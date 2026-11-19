@@ -61,6 +61,8 @@ final class MockDashboardService: DashboardManaging, @unchecked Sendable {
 
   var stubbedFirstRunSignals = FirstRunSignals(coachCount: 0, conversationCount: 0, favoriteSchoolName: nil)
   var shouldThrowFetchFirstRunSignals = false
+  /// Awaited after the stub is read, so tests can hold one call in flight.
+  var fetchFirstRunSignalsGate: (@Sendable () async -> Void)?
   private(set) var requestedFirstRunSignalFamilyUnitIds: [String] = []
 
   // MARK: - DashboardManaging
@@ -78,10 +80,12 @@ final class MockDashboardService: DashboardManaging, @unchecked Sendable {
 
   func fetchFirstRunSignals(familyUnitId: String) async throws -> FirstRunSignals {
     requestedFirstRunSignalFamilyUnitIds.append(familyUnitId)
+    let signals = stubbedFirstRunSignals
+    await fetchFirstRunSignalsGate?()
     if shouldThrowFetchFirstRunSignals {
       throw NSError(domain: "MockDashboard", code: 7, userInfo: [NSLocalizedDescriptionKey: "Mock signals error"])
     }
-    return stubbedFirstRunSignals
+    return signals
   }
 
   func fetchSchools(familyUnitId: String) async throws -> [School] {

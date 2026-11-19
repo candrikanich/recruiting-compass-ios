@@ -2,7 +2,7 @@ import os
 import XCTest
 @testable import TheRecruitingCompass
 
-private actor Latch {
+actor Latch {
   private var continuation: CheckedContinuation<Void, Never>?
   private var released = false
   func wait() async {
@@ -17,7 +17,7 @@ private actor Latch {
 }
 
 /// fetchPhase call N waits on latches[N]; later calls pass straight through.
-private final class OrderedGate: @unchecked Sendable {
+final class OrderedGate: @unchecked Sendable {
   private let counter = OSAllocatedUnfairLock(initialState: 0)
   let latches: [Latch]
   init(_ count: Int) { latches = (0..<count).map { _ in Latch() } }
@@ -35,11 +35,17 @@ final class TimelineViewModelStaleLoadTests: XCTestCase {
   nonisolated deinit {}
 
   private var api: MockTimelineAPIService!
+  private var dashboard: MockDashboardService!
   private var family: FamilyManager!
   private var sut: TimelineViewModel!
 
+  private func progress(_ percent: Double) -> MilestoneProgress {
+    MilestoneProgress(phase: .freshman, required: [], completed: [], remaining: [], percentComplete: percent)
+  }
+
   override func setUp() async throws {
     api = MockTimelineAPIService()
+    dashboard = MockDashboardService()
     let auth = MockAuthManager()
     family = ParentViewingAthleteFixture.makeFamilyManager(authManager: auth)
     sut = TimelineViewModel(
@@ -48,8 +54,15 @@ final class TimelineViewModelStaleLoadTests: XCTestCase {
       preferenceService: MockPreferenceManager(),
       authManager: auth,
       familyManager: family,
-      dashboardService: MockDashboardService()
+      dashboardService: dashboard
     )
+  }
+
+  override func tearDown() {
+    sut = nil
+    family = nil
+    dashboard = nil
+    api = nil
   }
 
   private func step(_ id: String) -> WhatMattersItem {
@@ -61,48 +74,220 @@ final class TimelineViewModelStaleLoadTests: XCTestCase {
     XCTAssertTrue(condition(), "timed out waiting")
   }
 
-  /// Athlete A's load is still in flight when the parent switches to B; B loads fine; A's answer lands last.
-  func testStaleLoad_landingAfterSwitch_doesNotShowThePreviousAthletesSteps() async {
-    let gate = OrderedGate(1)
-    api.fetchPhaseGate = { await gate.pass() }
-    api.stubbedWhatMatters = [step("A1")]
-    let loadA = Task { await sut.loadSummary() }
-    await waitFor { api.phaseCallCount == 1 && api.whatMattersCallCount == 1 }
+  private func signals(_ coaches: Int, _ school: String) -> FirstRunSignals {
+    FirstRunSignals(coachCount: coaches, conversationCount: coaches, favoriteSchoolName: school)
+  }
 
+  /// Athlete A's summary load starts first. Only the endpoint named by `hold` is gated, so each stale write guard
+  /// is exercised on its own rather than being covered for by an earlier one.
+  private enum Hold { case phase, status, items, signals }
+
+  private func startAthleteA(holding hold: Hold, gate: OrderedGate, full: Bool = false) async -> Task<Void, Never> {
+    let wait: @Sendable () async -> Void = { await gate.pass() }
+    switch hold {
+    case .phase: api.fetchPhaseGate = wait
+    case .status: api.fetchStatusGate = wait
+    case .items: api.fetchWhatMattersGate = wait
+    case .signals: dashboard.fetchFirstRunSignalsGate = wait
+    }
+    api.stubbedPhase = .senior
+    api.stubbedMilestoneProgress = progress(70)
+    api.stubbedStatusScore = 80
+    api.stubbedWhatMatters = [step("A1")]
+    dashboard.stubbedFirstRunSignals = signals(5, "A")
+    let load = Task { if full { await sut.load() } else { await sut.loadSummary() } }
+    await waitFor {
+      api.phaseCallCount == 1 && api.statusCallCount == 1 && api.whatMattersCallCount == 1
+        && dashboard.requestedFirstRunSignalFamilyUnitIds.count == 1
+    }
+    return load
+  }
+
+  private func switchToAthleteB() {
     ParentViewingAthleteFixture.selectSecondAthlete(in: family)
+    api.stubbedPhase = .freshman
+    api.stubbedMilestoneProgress = progress(10)
+    api.stubbedStatusScore = 40
     api.stubbedWhatMatters = [step("B1")]
+    dashboard.stubbedFirstRunSignals = signals(1, "B")
+  }
+
+  private func assertShowsB(file: StaticString = #filePath, line: UInt = #line) {
+    XCTAssertEqual(sut.currentPhase, .freshman, file: file, line: line)
+    XCTAssertEqual(sut.milestoneProgress?.percentComplete, 10.0, file: file, line: line)
+    XCTAssertEqual(sut.statusScore?.score, 40, file: file, line: line)
+    XCTAssertEqual(sut.nextSteps.map(\.taskId), ["B1"], file: file, line: line)
+    XCTAssertTrue(sut.isPhaseResolved, file: file, line: line)
+    XCTAssertEqual(sut.favoriteSchoolName, "B", file: file, line: line)
+    XCTAssertNil(sut.errorMessage, file: file, line: line)
+  }
+
+  // MARK: - Each success-path guard on its own
+
+  func testStaleLoad_phaseLandsLate_doesNotOverwriteTheNewAthletesPhase() async {
+    let gate = OrderedGate(1)
+    let loadA = await startAthleteA(holding: .phase, gate: gate)
+    switchToAthleteB()
     await sut.loadSummary()
-    XCTAssertEqual(sut.nextSteps.map(\.taskId), ["B1"])
 
     await gate.latches[0].release()
     await loadA.value
 
-    XCTAssertEqual(sut.currentAthleteId, ParentViewingAthleteFixture.secondAthleteUserId)
-    XCTAssertEqual(sut.nextSteps.map(\.taskId), ["B1"], "athlete A's steps shown while athlete B is selected")
+    assertShowsB()
   }
 
-  /// Same, but B's phase fetch fails: the card must say it couldn't load, not show A's steps as B's.
-  func testStaleLoad_landingAfterTheNewAthletesFetchFailed_doesNotShowThePreviousAthletesSteps() async {
+  func testStaleLoad_statusLandsLate_doesNotOverwriteTheNewAthletesScore() async {
     let gate = OrderedGate(1)
-    api.fetchPhaseGate = { await gate.pass() }
-    api.stubbedWhatMatters = [step("A1")]
-    let loadA = Task { await sut.loadSummary() }
-    await waitFor { api.phaseCallCount == 1 && api.whatMattersCallCount == 1 }
+    let loadA = await startAthleteA(holding: .status, gate: gate)
+    switchToAthleteB()
+    await sut.loadSummary()
 
-    ParentViewingAthleteFixture.selectSecondAthlete(in: family)
+    await gate.latches[0].release()
+    await loadA.value
+
+    assertShowsB()
+  }
+
+  func testStaleLoad_itemsLandLate_doNotReplaceTheNewAthletesSteps() async {
+    let gate = OrderedGate(1)
+    let loadA = await startAthleteA(holding: .items, gate: gate)
+    switchToAthleteB()
+    await sut.loadSummary()
+
+    await gate.latches[0].release()
+    await loadA.value
+
+    assertShowsB()
+    XCTAssertEqual(sut.currentTask?.taskId, "B1")
+  }
+
+  func testStaleLoad_finalStep_doesNotMarkTheNewAthletesFailedLoadResolved() async {
+    let gate = OrderedGate(1)
+    let loadA = await startAthleteA(holding: .signals, gate: gate)
+    await waitFor { self.sut.whatMattersItems.map(\.taskId) == ["A1"] }
+    switchToAthleteB()
     api.shouldThrowError = true
     await sut.loadSummary()
     XCTAssertFalse(sut.isPhaseResolved)
 
-    api.shouldThrowError = false
     await gate.latches[0].release()
     await loadA.value
 
-    XCTAssertTrue(sut.nextSteps.isEmpty, "athlete A's steps shown for athlete B: \(sut.nextSteps.map(\.taskId))")
+    XCTAssertFalse(sut.isPhaseResolved)
+    XCTAssertTrue(sut.nextSteps.isEmpty)
+  }
+
+  func testStaleLoad_landingAfterASwitchWithNoReloadYet_showsNothingForTheNewAthlete() async {
+    let gate = OrderedGate(1)
+    let loadA = await startAthleteA(holding: .phase, gate: gate)
+    switchToAthleteB()
+
+    await gate.latches[0].release()
+    await loadA.value
+
+    XCTAssertNotEqual(sut.currentPhase, .senior)
+    XCTAssertNil(sut.statusScore)
+    XCTAssertTrue(sut.nextSteps.isEmpty)
     XCTAssertFalse(sut.isPhaseResolved)
   }
 
-  /// Single athlete, no switch: success, then a refresh whose phase fetch fails. Items are not cleared here.
+  // MARK: - First-run signals guards
+
+  func testStaleLoad_signalsLandLate_doNotReplaceTheNewAthletesSignals() async {
+    let gate = OrderedGate(1)
+    let loadA = await startAthleteA(holding: .signals, gate: gate)
+    switchToAthleteB()
+    await sut.loadSummary()
+
+    await gate.latches[0].release()
+    await loadA.value
+
+    assertShowsB()
+    XCTAssertNotNil(sut.visibleStatus)
+  }
+
+  func testStaleLoad_signalsFailLate_doNotBlankTheNewAthletesSignals() async {
+    let gate = OrderedGate(1)
+    let loadA = await startAthleteA(holding: .signals, gate: gate)
+    switchToAthleteB()
+    await sut.loadSummary()
+    dashboard.shouldThrowFetchFirstRunSignals = true
+
+    await gate.latches[0].release()
+    await loadA.value
+
+    XCTAssertEqual(sut.favoriteSchoolName, "B")
+    XCTAssertNotNil(sut.visibleStatus)
+  }
+
+  // MARK: - Failure paths
+
+  func testStaleLoad_failsLate_doesNotBlankTheNewAthletesCard() async {
+    let gate = OrderedGate(1)
+    let loadA = await startAthleteA(holding: .phase, gate: gate)
+    switchToAthleteB()
+    await sut.loadSummary()
+    api.shouldThrowError = true
+
+    await gate.latches[0].release()
+    await loadA.value
+
+    assertShowsB()
+    XCTAssertTrue(sut.shouldShowNextStepsCard)
+  }
+
+  func testStaleFullLoad_failsLate_doesNotShowAnErrorOverTheNewAthletesData() async {
+    let gate = OrderedGate(1)
+    let loadA = await startAthleteA(holding: .phase, gate: gate, full: true)
+    switchToAthleteB()
+    await sut.loadSummary()
+    api.shouldThrowError = true
+
+    await gate.latches[0].release()
+    await loadA.value
+
+    assertShowsB()
+  }
+
+  func testStaleLoad_finishingFirst_doesNotClearLoadingForTheNewerLoad() async {
+    let gate = OrderedGate(2)
+    let loadA = await startAthleteA(holding: .phase, gate: gate)
+    switchToAthleteB()
+    let loadB = Task { await sut.loadSummary() }
+    await waitFor { self.api.phaseCallCount == 2 }
+
+    await gate.latches[0].release()
+    await loadA.value
+    XCTAssertTrue(sut.isLoading, "the newer load is still running")
+
+    await gate.latches[1].release()
+    await loadB.value
+    XCTAssertFalse(sut.isLoading)
+    assertShowsB()
+  }
+
+  // MARK: - Same athlete
+
+  func testOlderLoadForTheSameAthlete_landingAfterANewerSession_doesNotReplaceIt() async {
+    let gate = OrderedGate(1)
+    api.fetchPhaseGate = { await gate.pass() }
+    api.stubbedWhatMatters = [step("A-old")]
+    let loadOld = Task { await sut.loadSummary() }
+    await waitFor { self.api.phaseCallCount == 1 && self.api.whatMattersCallCount == 1 }
+
+    ParentViewingAthleteFixture.selectSecondAthlete(in: family)
+    await sut.loadSummary()
+    family.selectedAthleteId = "member-athlete-1"
+    api.stubbedWhatMatters = [step("A-new")]
+    await sut.loadSummary()
+    XCTAssertEqual(sut.nextSteps.map(\.taskId), ["A-new"])
+
+    await gate.latches[0].release()
+    await loadOld.value
+
+    XCTAssertEqual(sut.nextSteps.map(\.taskId), ["A-new"])
+  }
+
   func testRefreshFailureAfterSuccess_sameAthlete_nextStepsEmpty() async {
     api.stubbedWhatMatters = [step("1")]
     await sut.loadSummary()

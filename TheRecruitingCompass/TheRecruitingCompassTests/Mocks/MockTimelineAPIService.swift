@@ -27,6 +27,8 @@ final class MockTimelineAPIService: TimelineAPIManaging, @unchecked Sendable {
 
   /// Awaited inside `fetchPhase` so tests can hold a load in flight.
   var fetchPhaseGate: (@Sendable () async -> Void)?
+  var fetchStatusGate: (@Sendable () async -> Void)?
+  var fetchWhatMattersGate: (@Sendable () async -> Void)?
 
   // `fetchSummary` runs the three fetches as concurrent `async let`s, so every recorded call is lock-guarded.
   private struct Recorded {
@@ -55,20 +57,24 @@ final class MockTimelineAPIService: TimelineAPIManaging, @unchecked Sendable {
 
   func fetchPhase(accessToken: String?, athleteId: String?) async throws -> AthletePhaseResponse {
     record(\.phaseCallCount, accessToken: accessToken, athleteId: athleteId)
+    let phase = stubbedPhase
+    let milestones = stubbedMilestoneProgress
     await fetchPhaseGate?()
     try throwIfNeeded()
     return AthletePhaseResponse(
-      phase: stubbedPhase,
-      milestoneProgress: stubbedMilestoneProgress,
+      phase: phase,
+      milestoneProgress: milestones,
       canAdvance: stubbedCanAdvance
     )
   }
 
   func fetchStatus(accessToken: String?, athleteId: String?) async throws -> AthleteStatusResponse {
     record(\.statusCallCount, accessToken: accessToken, athleteId: athleteId)
+    let score = stubbedStatusScore
+    await fetchStatusGate?()
     try throwIfNeeded()
     return AthleteStatusResponse(
-      score: stubbedStatusScore,
+      score: score,
       label: stubbedStatusLabel,
       color: stubbedStatusColor,
       breakdown: stubbedBreakdown
@@ -77,8 +83,10 @@ final class MockTimelineAPIService: TimelineAPIManaging, @unchecked Sendable {
 
   func fetchWhatMattersNow(accessToken: String?, athleteId: String?) async throws -> [WhatMattersItem] {
     record(\.whatMattersCallCount, accessToken: accessToken, athleteId: athleteId)
+    let items = stubbedWhatMatters
+    await fetchWhatMattersGate?()
     try throwIfNeeded()
-    return stubbedWhatMatters
+    return items
   }
 
   private func throwIfNeeded() throws {
