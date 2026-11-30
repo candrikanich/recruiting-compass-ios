@@ -91,7 +91,7 @@ final class PrivacyManifestTests: XCTestCase {
     var scanned = 0
     for case let url as URL in walker where url.pathExtension == "swift" {
       let text = try String(contentsOf: url, encoding: .utf8)
-      let code = text.replacingOccurrences(of: "(?<!:)//.*", with: "", options: .regularExpression)
+      let code = Self.withoutCommentLines(text)
       scanned += 1
       XCTAssertFalse(code.contains("collectDeviceIdentifiers"), "\(url.lastPathComponent) collects device ids")
       XCTAssertNil(
@@ -102,15 +102,42 @@ final class PrivacyManifestTests: XCTestCase {
     XCTAssertGreaterThan(scanned, 50, "the source walk found too few files")
   }
 
-  /// No Info.plist may ask for tracking permission.
-  func test_noInfoPlistAsksForTrackingPermission() throws {
-    let config = URL(fileURLWithPath: #filePath)
+  /// Drops only whole-line comments. A trailing `//` can sit inside a string literal (`"a//b"; import AdSupport`),
+  /// so stripping from the first `//` would hide real code behind it.
+  static func withoutCommentLines(_ text: String) -> String {
+    text.split(separator: "\n", omittingEmptySubsequences: false)
+      .filter { !$0.drop(while: { $0 == " " || $0 == "\t" }).hasPrefix("//") }
+      .joined(separator: "\n")
+  }
+
+  func test_withoutCommentLines_keepsCodeAfterAnInStringSlashes() {
+    let source = "let s = \"a//b\"; import AdSupport"
+    XCTAssertTrue(Self.withoutCommentLines(source).contains("import AdSupport"))
+  }
+
+  func test_withoutCommentLines_dropsACommentedOutImport() {
+    let source = "let x = 1\n  // import AdSupport\n\t//import AppTrackingTransparency\nlet y = 2"
+    XCTAssertEqual(Self.withoutCommentLines(source), "let x = 1\nlet y = 2")
+  }
+
+  private var projectDirectory: URL {
+    URL(fileURLWithPath: #filePath)
       .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-      .appendingPathComponent("Config")
+  }
+
+  /// Nothing that ends up in the built Info.plist may ask for tracking permission: not the Config plists, not an
+  /// `INFOPLIST_KEY_*` build setting in the project file, and not an `.xcconfig`.
+  func test_noInfoPlistSourceAsksForTrackingPermission() throws {
+    let config = projectDirectory.appendingPathComponent("Config")
     let plists = try FileManager.default.contentsOfDirectory(at: config, includingPropertiesForKeys: nil)
       .filter { $0.lastPathComponent.hasPrefix("Info") && $0.pathExtension == "plist" }
     XCTAssertGreaterThanOrEqual(plists.count, 2, "expected Info.plist and Info-Release.plist")
-    for url in plists {
+
+    let project = projectDirectory.appendingPathComponent("TheRecruitingCompass.xcodeproj/project.pbxproj")
+    let walker = try XCTUnwrap(FileManager.default.enumerator(at: projectDirectory, includingPropertiesForKeys: nil))
+    let xcconfigs = walker.compactMap { $0 as? URL }.filter { $0.pathExtension == "xcconfig" }
+
+    for url in plists + [project] + xcconfigs {
       let text = try String(contentsOf: url, encoding: .utf8)
       XCTAssertFalse(text.contains("NSUserTrackingUsageDescription"), "\(url.lastPathComponent) asks for ATT")
     }
