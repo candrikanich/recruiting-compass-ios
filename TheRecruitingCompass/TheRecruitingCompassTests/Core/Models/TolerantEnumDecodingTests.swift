@@ -73,6 +73,14 @@ final class TolerantEnumDecodingTests: XCTestCase {
     XCTAssertEqual(try decode(StatusLabel.self, "slightly_behind"), .slightlyBehind)
   }
 
+  /// Web labels new and young accounts `getting_started` (statusScoreCalculation.ts); it must not
+  /// fall into the `.unknown` bucket meant for values this build has never seen.
+  func testStatusLabel_gettingStartedIsKnown() throws {
+    let label = try decode(StatusLabel.self, "getting_started")
+    XCTAssertEqual(label, .gettingStarted)
+    XCTAssertEqual(label.serverValue, "getting_started")
+  }
+
   // MARK: - One bad row doesn't sink the list
 
   func testListWithUnknownValueDecodesEveryRow() throws {

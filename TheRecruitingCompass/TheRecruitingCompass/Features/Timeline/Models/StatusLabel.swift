@@ -1,7 +1,9 @@
 import Foundation
 
-/// Status label derived from score (on_track / slightly_behind / at_risk).
+/// Status label from the server (getting_started / on_track / slightly_behind / at_risk).
 enum StatusLabel: String, Codable, Sendable {
+  /// New or young accounts, and families with too few signals to grade (web `statusScoreCalculation.ts`).
+  case gettingStarted = "getting_started"
   case onTrack = "on_track"
   case slightlyBehind = "slightly_behind"
   case atRisk = "at_risk"
