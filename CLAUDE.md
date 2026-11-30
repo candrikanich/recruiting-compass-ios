@@ -1,9 +1,5 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
----
-
 ## ⚠️ Path Structure — Read First
 
 The repo root is **not** the Xcode project. All source, tests, and builds live one level deeper:
@@ -29,21 +25,12 @@ When editing or creating source files, always use the full double-nested path, e
 
 - **Simulator names churn** between Xcode betas — run `xcrun simctl list devices available | grep iPhone` and target by `id=` rather than assuming `name=iPhone 17` exists.
 - CI uses `platform=iOS Simulator,OS=latest,name=iPhone 16` with explicit boot; `OS=latest` prevents xcodebuild from selecting unstable simulator clones.
-- **Run every simulator test through `scripts/run-ios-tests.sh`, never a raw `xcodebuild test`.** This Mac gets
-  overrun when two runs boot simulators at once, so the script takes one machine-wide lock (shared by every agent,
-  worktree and the nightly) and waits its turn. It builds first, outside the lock, then tests serially
-  (`-parallel-testing-enabled NO`, `-collect-test-diagnostics never`) on the shared `TRC Agent iPhone` and shuts it down
-  afterwards, pass or fail. Examples: `scripts/run-ios-tests.sh --only TheRecruitingCompassTests/FooTests`,
-  `--ui`, `--destination 'name=iPad Air 11-inch (M4)'`, `-- <extra xcodebuild args>`; `--help` lists the rest.
-  The last line is `run-ios-tests: ** TEST SUCCEEDED **` or `** TEST FAILED **`; exit 75 = gave up waiting for the
-  lock, 124 = stalled 20 min, 70 = invalid run (simulator error, not a test result). `make test-*` uses it too.
-  Never `simctl shutdown all`, `erase all` or `killall` CoreSimulator — other runs share the Mac. Name any
-  hand-made throwaway simulator `trc-<issue>`/`agent-<label>` so the hourly sweep (`scripts/sim_sweep.py`) can delete
-  it; `~/.config/recruiting-compass/sim-sweep-keep` exempts a device from the sweep and from shutdown.
-  `python3 scripts/sim_sweep.py --tests-running` shows who holds the lock.
-  Never rename or delete DerivedData, and never shut down keep-listed devices (including Perf iPhone 17).
-  When waiting on a run, match the script's final line, not `started`, with one monitor per run. On exit 124,
-  report the stall instead of retrying in a loop.
+- **Run simulator tests only through `scripts/run-ios-tests.sh`** (`--help` for flags). It holds one machine-wide
+  lock because every agent, worktree and the nightly share this Mac's simulators. Wait for its last line
+  (`** TEST SUCCEEDED **` / `** TEST FAILED **`), not `started`. Exit 75 = lock wait gave up (`python3 scripts/sim_sweep.py --tests-running` shows the holder), 70 = simulator error
+  (not a test result), 124 = stalled: report it, don't retry in a loop.
+- Shared Mac: never shut down/erase all simulators, keep-listed devices, or DerivedData. Name throwaway simulators
+  `trc-<issue>`/`agent-<label>` so the hourly sweep deletes them.
 - **~3700 unit tests.** The full suite exceeds 10 minutes — run the affected test classes via `--only` for fast evidence and trust the exit code.
 
 ### Environment Configuration
@@ -83,7 +70,8 @@ iOS 26; any API newer than iOS 18 needs an `#available` check with a fallback, a
 - All interactive elements have `.accessibilityLabel()`
 - Form fields grouped with `.accessibilityElement(children: .combine)`
 - Decorative icons hidden with `.accessibilityHidden(true)`
-- Use semantic fonts (.title, .body, .caption) - NEVER `.system(size: 14)`
+- Text uses semantic fonts (.title, .body, .caption) so it scales with Dynamic Type; a fixed
+  `.system(size:)` is fine only for SF Symbol/icon sizing
 - Button hit targets minimum 44x44pt
 
 ---
@@ -115,10 +103,4 @@ walks a release stage by stage from `scripts/release/release-status.mjs`. Rules 
 - User-visible features get a `WhatsNewCatalog` entry + `fastlane/metadata/en-US/release_notes.txt` text — drafted per
   release by the `whats-new` skill (`.claude/skills/whats-new`) from `scripts/release/changes-since-release.sh`.
 
----
-
-## Documentation & References
-
-- `docs/RELEASE.md` - Release checklist, versioning, update gate, hotfixes
-- `docs/CODE_PATTERNS.md` - Reusable code patterns
-- `docs/TROUBLESHOOTING.md` - Common issues & solutions
+Article takeaways live in `planning/reading-notes.md` (search when relevant); `planning/lessons.md` holds lessons from real work.
