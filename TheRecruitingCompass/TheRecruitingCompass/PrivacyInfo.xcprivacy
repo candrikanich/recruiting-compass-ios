@@ -32,10 +32,13 @@
 
 	<!--
 		Data collected from users of this app.
-		Must match the App Store Connect App Privacy label (last aligned 2026-09-27).
+		Must match the App Store Connect App Privacy label (last aligned 2026-11-30).
 		PostHog (first-party analytics) adds the Analytics purpose to User ID and collects Product
 		Interaction. Email is no longer sent to PostHog (ios#487), so Email Address has no Analytics
 		purpose. None is used for tracking.
+		RevenueCat (paywall, 5.102.3): purchases are tied to the Supabase user id, so Purchase History is linked,
+		and the SDK sends the vendor id (IDFV) in every request header, so Device ID is declared the same way.
+		`collectDeviceIdentifiers()` stays uncalled; PrivacyManifestTests enforces both.
 	-->
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array>
@@ -195,6 +198,32 @@
 			<array>
 				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
 				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
+			</array>
+		</dict>
+		<!-- Purchase History (RevenueCat customer, identified by the Supabase user id) -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypePurchaseHistory</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<!-- Device ID (RevenueCat sends IDFV in a request header; not used for tracking) -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeDeviceID</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
 			</array>
 		</dict>
 		<!-- Product Interaction (PostHog app lifecycle, screen views, custom events) -->
