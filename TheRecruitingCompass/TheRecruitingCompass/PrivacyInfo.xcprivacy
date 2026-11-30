@@ -200,7 +200,8 @@
 				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
 			</array>
 		</dict>
-		<!-- Purchase History (RevenueCat customer, identified by the Supabase user id) -->
+		<!-- Purchase History (RevenueCat customer, identified by the Supabase user id; RevenueCat's privacy guidance
+		     lists App Functionality + Analytics) -->
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypePurchaseHistory</string>
@@ -211,6 +212,7 @@
 			<key>NSPrivacyCollectedDataTypePurposes</key>
 			<array>
 				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
 			</array>
 		</dict>
 		<!-- Device ID (RevenueCat sends IDFV in a request header; not used for tracking) -->
