@@ -25,7 +25,7 @@ struct PlanView: View {
           if entitlementStore.isLoading || !entitlementStore.hasLoaded {
             ProgressView()
           } else {
-            Text(entitlementStore.planLabel)
+            Text(entitlementStore.planLabel(for: authManager.user?.role))
               .font(.brand(.headline))
           }
           if let message = entitlementStore.errorMessage {

@@ -22,7 +22,7 @@ final class EntitlementStoreTests: XCTestCase {
     XCTAssertEqual(mock.requestedFamilyIds, ["fam-1"])
     XCTAssertEqual(store.subscription, founding)
     XCTAssertTrue(store.canWrite)
-    XCTAssertEqual(store.planLabel, "Founding Family — free for life")
+    XCTAssertEqual(store.planLabel(for: .parent), "Founding Family — free for life")
     XCTAssertNil(store.errorMessage)
     XCTAssertTrue(store.hasLoaded)
   }
@@ -38,14 +38,14 @@ final class EntitlementStoreTests: XCTestCase {
     let (store, mock) = makeStore(trialing(daysLeft: 14))
     mock.countdownVisible = true
     await store.load(familyUnitId: "fam-1")
-    XCTAssertEqual(store.planLabel, "Free trial — 14 days left")
+    XCTAssertEqual(store.planLabel(for: .parent), "Free trial — 14 days left")
   }
 
   func test_trialCountdownVisibleFalse_hidesDayCountButKeepsWriteAccess() async {
     let (store, mock) = makeStore(trialing(daysLeft: 14))
     mock.countdownVisible = false
     await store.load(familyUnitId: "fam-1")
-    XCTAssertEqual(store.planLabel, "Free trial")
+    XCTAssertEqual(store.planLabel(for: .parent), "Free trial")
     XCTAssertTrue(store.canWrite)
   }
 
@@ -55,7 +55,7 @@ final class EntitlementStoreTests: XCTestCase {
     mock.countdownVisible = false
     mock.countdownError = Missing()
     await store.load(familyUnitId: "fam-1")
-    XCTAssertEqual(store.planLabel, "Free trial — 14 days left")
+    XCTAssertEqual(store.planLabel(for: .parent), "Free trial — 14 days left")
     XCTAssertNil(store.errorMessage)
   }
 
@@ -73,7 +73,7 @@ final class EntitlementStoreTests: XCTestCase {
     await store.load(familyUnitId: nil)
     XCTAssertNil(store.subscription)
     XCTAssertFalse(store.canWrite)
-    XCTAssertEqual(store.planLabel, PlanLabel.noFamily)
+    XCTAssertEqual(store.planLabel(for: .parent), PlanLabel.noFamily)
     XCTAssertEqual(mock.requestedFamilyIds, ["fam-1"])
     XCTAssertTrue(store.hasLoaded)
   }
@@ -90,7 +90,7 @@ final class EntitlementStoreTests: XCTestCase {
     await store.load(familyUnitId: "fam-1")
     XCTAssertNil(store.subscription)
     XCTAssertFalse(store.canWrite)
-    XCTAssertEqual(store.planLabel, PlanLabel.unavailable)
+    XCTAssertEqual(store.planLabel(for: .parent), PlanLabel.unavailable)
     XCTAssertNil(store.errorMessage)
     XCTAssertTrue(store.hasLoaded)
   }
@@ -151,8 +151,8 @@ final class EntitlementStoreTests: XCTestCase {
   func test_nilFamilyPromptsSetupInsteadOfUnavailable() async {
     let (store, _) = makeStore(nil)
     await store.load(familyUnitId: nil)
-    XCTAssertEqual(store.planLabel, PlanLabel.noFamily)
-    XCTAssertNotEqual(store.planLabel, PlanLabel.unavailable)
+    XCTAssertEqual(store.planLabel(for: .parent), PlanLabel.noFamily)
+    XCTAssertNotEqual(store.planLabel(for: .parent), PlanLabel.unavailable)
     XCTAssertNil(store.errorMessage)
   }
 
@@ -176,7 +176,7 @@ final class EntitlementStoreTests: XCTestCase {
     await settingsLoad.value
 
     XCTAssertEqual(store.subscription, founding)
-    XCTAssertEqual(store.planLabel, "Founding Family — free for life")
+    XCTAssertEqual(store.planLabel(for: .parent), "Founding Family — free for life")
     XCTAssertNil(store.errorMessage)
     XCTAssertTrue(store.hasLoaded)
     XCTAssertFalse(store.isLoading)

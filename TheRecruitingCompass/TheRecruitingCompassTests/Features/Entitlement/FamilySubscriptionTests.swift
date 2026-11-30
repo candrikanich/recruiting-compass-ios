@@ -34,21 +34,21 @@ final class FamilySubscriptionTests: XCTestCase {
 
   func test_planLabel_trialCountdownHidden() {
     let trial = sub(.trialing, trialEndsAt: now.addingTimeInterval(7 * 86_400))
-    XCTAssertEqual(trial.planLabel(now: now, countdownVisible: false), "Free trial")
-    XCTAssertEqual(trial.planLabel(now: now, countdownVisible: true), "Free trial — 7 days left")
-    XCTAssertEqual(sub(.founding).planLabel(now: now, countdownVisible: false), "Founding Family — free for life")
+    XCTAssertEqual(trial.planLabel(role: .parent, now: now, countdownVisible: false), "Free trial")
+    XCTAssertEqual(trial.planLabel(role: .parent, now: now, countdownVisible: true), "Free trial — 7 days left")
+    XCTAssertEqual(sub(.founding).planLabel(role: .parent, now: now, countdownVisible: false), "Founding Family — free for life")
   }
 
   func test_planLabel() {
-    XCTAssertEqual(sub(.founding).planLabel(now: now), "Founding Family — free for life")
-    XCTAssertEqual(sub(.comp).planLabel(now: now), "Complimentary access")
-    XCTAssertEqual(sub(.readOnly).planLabel(now: now), "Read-only — subscription needed")
+    XCTAssertEqual(sub(.founding).planLabel(role: .parent, now: now), "Founding Family — free for life")
+    XCTAssertEqual(sub(.comp).planLabel(role: .parent, now: now), "Complimentary access")
+    XCTAssertEqual(sub(.readOnly).planLabel(role: .parent, now: now), "Read-only — subscription needed")
     XCTAssertEqual(
-      sub(.trialing, trialEndsAt: now.addingTimeInterval(7 * 86_400)).planLabel(now: now),
+      sub(.trialing, trialEndsAt: now.addingTimeInterval(7 * 86_400)).planLabel(role: .parent, now: now),
       "Free trial — 7 days left"
     )
     let renews = Date(timeIntervalSince1970: 1_819_800_000) // 2027-09-03
-    XCTAssertTrue(sub(.active, currentPeriodEnd: renews).planLabel(now: now).hasPrefix("Active — renews "))
+    XCTAssertTrue(sub(.active, currentPeriodEnd: renews).planLabel(role: .parent, now: now).hasPrefix("Active — renews "))
     XCTAssertEqual(PlanLabel.unavailable, "Plan unavailable")
   }
 
