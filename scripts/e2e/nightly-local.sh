@@ -391,6 +391,8 @@ warm_sim() {
 }
 
 build_for_testing() {
+  "$IOS_DIR/scripts/e2e/drop-stale-modules.sh" "$DERIVED" \
+    "$IOS_DIR/TheRecruitingCompass/TheRecruitingCompass.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
   xcodebuild build-for-testing \
     -project "$IOS_DIR/TheRecruitingCompass/TheRecruitingCompass.xcodeproj" \
     -scheme TheRecruitingCompass \
