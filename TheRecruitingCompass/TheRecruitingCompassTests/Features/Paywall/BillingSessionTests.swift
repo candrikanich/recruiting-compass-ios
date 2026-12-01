@@ -175,4 +175,121 @@ final class BillingSessionTests: XCTestCase {
     XCTAssertEqual(fake.logInCalls, [uid])
     XCTAssertFalse(session.isIdentified(as: uid))
   }
+
+  // MARK: The SDK never starts before the server says the paywall is on (ios#703)
+
+  /// The same initializer the app uses, with a short wait so a test that never gets an answer stays quick.
+  private func wired(
+    flags: FeatureFlagStore, fake: FakePurchases, flagWait: Duration = .milliseconds(50)
+  ) -> BillingSession {
+    BillingSession(purchases: fake, flags: flags, flagWait: flagWait, role: { .parent })
+  }
+
+  private func freshStore(service: MockFeatureFlagService) -> FeatureFlagStore {
+    FeatureFlagStore(service: service, defaults: UserDefaults(suiteName: "Billing-\(UUID())")!)
+  }
+
+  func test_theSDKNeverStartsWhenTheServerHasNotAnswered() async {
+    let fake = FakePurchases()
+    let session = wired(flags: freshStore(service: MockFeatureFlagService()), fake: fake)
+    await session.sync(userId: uid)
+    let ensured = await session.ensureIdentified(as: uid)
+    XCTAssertTrue(fake.logInCalls.isEmpty)
+    XCTAssertFalse(ensured)
+  }
+
+  func test_theSDKNeverStartsWhenTheRefreshFailsWithNothingPersisted() async {
+    let service = MockFeatureFlagService()
+    service.error = URLError(.notConnectedToInternet)
+    let flags = freshStore(service: service)
+    await flags.refresh()
+    let fake = FakePurchases()
+    let session = wired(flags: flags, fake: fake)
+    await session.sync(userId: uid)
+    XCTAssertTrue(fake.logInCalls.isEmpty)
+    XCTAssertFalse(session.isIdentified(as: uid))
+  }
+
+  func test_theSDKStartsOnceTheServerAnswersWithoutListingThePaywall() async {
+    let flags = freshStore(service: MockFeatureFlagService())
+    await flags.refresh()
+    let fake = FakePurchases()
+    let session = wired(flags: flags, fake: fake)
+    await session.sync(userId: uid)
+    XCTAssertEqual(fake.logInCalls, [uid])
+  }
+
+  func test_theSDKNeverStartsWhenTheServerListsThePaywall() async {
+    let service = MockFeatureFlagService()
+    service.disabledKeys = ["paywall"]
+    let flags = freshStore(service: service)
+    await flags.refresh()
+    let fake = FakePurchases()
+    let session = wired(flags: flags, fake: fake)
+    await session.sync(userId: uid)
+    XCTAssertTrue(fake.logInCalls.isEmpty)
+  }
+
+  func test_theSDKWaitsForARefreshStillInFlight_thenStartsOnItsAnswer() async {
+    let service = MockFeatureFlagService()
+    service.delay = .milliseconds(150)
+    let flags = freshStore(service: service)
+    let fake = FakePurchases()
+    let session = wired(flags: flags, fake: fake, flagWait: .seconds(5))
+    let refresh = Task { await flags.refresh() }
+    await session.sync(userId: uid)
+    await refresh.value
+    XCTAssertEqual(fake.logInCalls, [uid])
+    XCTAssertTrue(session.isIdentified(as: uid))
+  }
+
+  func test_theSDKWaitsForARefreshStillInFlight_thenStaysStoppedWhenItListsThePaywall() async {
+    let service = MockFeatureFlagService()
+    service.delay = .milliseconds(150)
+    service.disabledKeys = ["paywall"]
+    let flags = freshStore(service: service)
+    let fake = FakePurchases()
+    let session = wired(flags: flags, fake: fake, flagWait: .seconds(5))
+    let refresh = Task { await flags.refresh() }
+    await session.sync(userId: uid)
+    await refresh.value
+    XCTAssertTrue(fake.logInCalls.isEmpty)
+  }
+
+  func test_theSDKGivesUpWaitingWhenTheRefreshIsSlowerThanTheWait() async {
+    let service = MockFeatureFlagService()
+    service.delay = .seconds(5)
+    let flags = freshStore(service: service)
+    let fake = FakePurchases()
+    let session = wired(flags: flags, fake: fake, flagWait: .milliseconds(50))
+    let refresh = Task { await flags.refresh() }
+    await session.sync(userId: uid)
+    refresh.cancel()
+    XCTAssertTrue(fake.logInCalls.isEmpty)
+    XCTAssertFalse(session.isIdentified(as: uid))
+  }
+
+  func test_theAppsDefaultWaitOutlastsASlowRefresh() async {
+    let service = MockFeatureFlagService()
+    service.delay = .milliseconds(150)
+    let flags = freshStore(service: service)
+    let fake = FakePurchases()
+    let session = BillingSession(purchases: fake, flags: flags, role: { .parent })
+    let refresh = Task { await flags.refresh() }
+    await session.sync(userId: uid)
+    await refresh.value
+    XCTAssertEqual(fake.logInCalls, [uid])
+  }
+
+  func test_aPersistedAnswerStartsTheSDKOnColdLaunchEvenIfTheRefreshNeverReturns() async {
+    let defaults = UserDefaults(suiteName: "Billing-\(UUID())")!
+    defaults.set([String](), forKey: FeatureFlagStore.persistedKey)
+    let service = MockFeatureFlagService()
+    service.delay = .seconds(5)
+    let flags = FeatureFlagStore(service: service, defaults: defaults)
+    let fake = FakePurchases()
+    let session = wired(flags: flags, fake: fake)
+    await session.sync(userId: uid)
+    XCTAssertEqual(fake.logInCalls, [uid])
+  }
 }

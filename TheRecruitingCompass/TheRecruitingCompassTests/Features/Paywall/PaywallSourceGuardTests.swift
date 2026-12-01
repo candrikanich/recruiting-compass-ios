@@ -144,15 +144,17 @@ final class PaywallSourceGuardTests: XCTestCase {
     )
   }
 
-  /// The kill switch must be read, after the cold-launch flag refresh, before the SDK can start.
-  func test_appBillingSessionWaitsForAndReadsThePaywallKillSwitch() {
+  /// The gate itself lives in `BillingSession(purchases:flags:flagWait:role:)`, which BillingSessionTests drive. The
+  /// app must build its session through that initializer, with the default wait, and never hand-roll a gate.
+  func test_appBuildsItsBillingSessionThroughTheTestedFlagGate() {
     let app = Self.compactSource(atRoot: "TheRecruitingCompassApp.swift")
     guard let start = app.range(of: "BillingSession("),
       let arguments = Self.firstBracedBlock(in: app[start.lowerBound...], open: "(", close: ")")
     else { return XCTFail("the app never creates a BillingSession") }
-    XCTAssertTrue(arguments.contains("isPaywallEnabled:{"), "billing must be told the kill switch, got \(arguments)")
-    XCTAssertTrue(arguments.contains("awaitflags.waitForInitialState()"), "the kill switch must be resolved first")
-    XCTAssertTrue(arguments.contains("returnflags.isEnabled(.paywall)"), "billing must read the paywall switch")
+    XCTAssertTrue(arguments.contains("flags:flags"), "billing must read the app's flag store, got \(arguments)")
+    XCTAssertFalse(arguments.contains("isPaywallEnabled:"), "the app must not hand-roll the gate, got \(arguments)")
+    XCTAssertFalse(arguments.contains("flagWait:"), "the app uses the default wait, got \(arguments)")
+    XCTAssertEqual(app.components(separatedBy: "BillingSession(").count - 1, 1, "one session, one gate")
     XCTAssertTrue(app.contains("_featureFlagStore=State(initialValue:flags)"), "billing must read the app's own store")
   }
 

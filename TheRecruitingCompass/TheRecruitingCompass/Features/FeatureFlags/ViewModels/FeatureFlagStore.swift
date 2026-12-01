@@ -7,7 +7,8 @@ private let logger = Logger(subsystem: "com.chrisandrikanich.TheRecruitingCompas
 
 /// Remote kill switches. A feature is on unless the server lists its key. The last server answer is persisted so a
 /// cold launch honours it before the first refresh returns; with nothing persisted (first install) or on a missing
-/// RPC, an error or being offline, the store fails open and never hides anything on its own.
+/// RPC, an error or being offline, the store fails open for every key except those that `failsClosed` (`paywall`),
+/// which stay off until a server answer exists.
 @Observable
 @MainActor
 final class FeatureFlagStore {
@@ -15,6 +16,8 @@ final class FeatureFlagStore {
 
   private(set) var disabled: Set<FeatureKey>
   private(set) var hasResolvedInitialState = false
+  /// A server answer exists: persisted from an earlier launch or received this launch. Fail-closed keys wait on it.
+  private var hasServerAnswer: Bool
 
   private let service: FeatureFlagFetching
   private let defaults: UserDefaults
@@ -23,18 +26,28 @@ final class FeatureFlagStore {
   init(service: FeatureFlagFetching = FeatureFlagService(), defaults: UserDefaults = .standard) {
     self.service = service
     self.defaults = defaults
-    let persisted = defaults.stringArray(forKey: Self.persistedKey) ?? []
-    disabled = Set(persisted.compactMap(FeatureKey.init(rawValue:)))
+    let persisted = defaults.stringArray(forKey: Self.persistedKey)
+    hasServerAnswer = persisted != nil
+    disabled = Set((persisted ?? []).compactMap(FeatureKey.init(rawValue:)))
   }
 
   nonisolated deinit {}
 
   func isEnabled(_ key: FeatureKey) -> Bool {
-    !disabled.contains(key)
+    if key.failsClosed, !hasServerAnswer { return false }
+    return !disabled.contains(key)
+  }
+
+  /// The answer for a decision that must not run on a guess (starting the purchase SDK): waits for the cold-launch
+  /// refresh, then reads the key. A fail-closed key stays off if the server never answered in time.
+  func isEnabledOnceResolved(_ key: FeatureKey, timeout: Duration = .seconds(3)) async -> Bool {
+    await waitForInitialState(timeout: timeout)
+    return isEnabled(key)
   }
 
   /// Deep links and push taps that arrive on a cold launch wait here so they are routed against the server's
-  /// current answer, not just the persisted one. Fails open after `timeout` (offline, slow or missing RPC).
+  /// current answer, not just the persisted one. Gives up after `timeout` (offline, slow or missing RPC), leaving
+  /// fail-open keys on and fail-closed keys off.
   func waitForInitialState(timeout: Duration = .seconds(3)) async {
     let deadline = ContinuousClock.now + timeout
     while !hasResolvedInitialState, ContinuousClock.now < deadline {
@@ -53,6 +66,7 @@ final class FeatureFlagStore {
       let keys = try await service.fetchDisabledFeatureKeys()
       guard thisRefresh == latestRefresh else { return }
       disabled = Set(keys.compactMap(FeatureKey.init(rawValue:)))
+      hasServerAnswer = true
       defaults.set(disabled.map(\.rawValue).sorted(), forKey: Self.persistedKey)
     } catch {
       logger.info("Feature flag refresh failed: \(error.localizedDescription, privacy: .public)")
@@ -61,10 +75,11 @@ final class FeatureFlagStore {
 }
 
 extension FeatureFlagStore? {
-  /// Views read the store as an optional environment value so previews and tests without one stay fully on.
+  /// Views read the store as an optional environment value. With no store, fail-open keys stay on (previews and
+  /// tests) and fail-closed keys are off, since no server answer exists.
   @MainActor
   func isEnabled(_ key: FeatureKey) -> Bool {
-    self?.isEnabled(key) ?? true
+    self?.isEnabled(key) ?? !key.failsClosed
   }
 }
 

@@ -25,7 +25,8 @@ final class BillingSession {
 
   private var latestSync = 0
   /// Read on every call: the kill switch can flip while the app runs. Resolves only once the cold-launch flag
-  /// refresh has finished (or timed out), so a switch the server has set is honoured before the SDK first starts.
+  /// refresh has finished (or timed out), and is false until the server has answered, so the SDK never starts on a
+  /// guess (ios#703).
   private let isPaywallEnabled: @MainActor () async -> Bool
   /// Read on every call: the role loads after sign-in, and a different user can sign in on the same device.
   private let role: () -> UserRole?
@@ -38,6 +39,22 @@ final class BillingSession {
     self.purchases = purchases
     self.isPaywallEnabled = isPaywallEnabled
     self.role = role
+  }
+
+  /// The shipped wiring: the paywall is on only once the flag store has a server answer that does not list it. The
+  /// app builds its session here, so the gate the tests run is the gate users get. `flagWait` bounds the wait for
+  /// the cold-launch refresh; past it the answer is whatever the store knows, which is off with nothing persisted.
+  convenience init(
+    purchases: any PurchasesProviding,
+    flags: FeatureFlagStore,
+    flagWait: Duration = .seconds(3),
+    role: @escaping () -> UserRole?
+  ) {
+    self.init(
+      purchases: purchases,
+      isPaywallEnabled: { await flags.isEnabledOnceResolved(.paywall, timeout: flagWait) },
+      role: role
+    )
   }
 
   /// Supabase reports `auth.uid()` in lowercase and the webhook compares it as text, so a Swift `uuidString`
