@@ -175,4 +175,61 @@ final class BillingSessionTests: XCTestCase {
     XCTAssertEqual(fake.logInCalls, [uid])
     XCTAssertFalse(session.isIdentified(as: uid))
   }
+
+  // MARK: The SDK never starts before the server says the paywall is on (ios#703)
+
+  private func wired(
+    flags: FeatureFlagStore, fake: FakePurchases
+  ) -> BillingSession {
+    BillingSession(
+      purchases: fake,
+      isPaywallEnabled: { await flags.isEnabledOnceResolved(.paywall, timeout: .milliseconds(50)) },
+      role: { .parent }
+    )
+  }
+
+  private func freshStore(service: MockFeatureFlagService) -> FeatureFlagStore {
+    FeatureFlagStore(service: service, defaults: UserDefaults(suiteName: "Billing-\(UUID())")!)
+  }
+
+  func test_theSDKNeverStartsWhenTheServerHasNotAnswered() async {
+    let fake = FakePurchases()
+    let session = wired(flags: freshStore(service: MockFeatureFlagService()), fake: fake)
+    await session.sync(userId: uid)
+    let ensured = await session.ensureIdentified(as: uid)
+    XCTAssertTrue(fake.logInCalls.isEmpty)
+    XCTAssertFalse(ensured)
+  }
+
+  func test_theSDKNeverStartsWhenTheRefreshFailsWithNothingPersisted() async {
+    let service = MockFeatureFlagService()
+    service.error = URLError(.notConnectedToInternet)
+    let flags = freshStore(service: service)
+    await flags.refresh()
+    let fake = FakePurchases()
+    let session = wired(flags: flags, fake: fake)
+    await session.sync(userId: uid)
+    XCTAssertTrue(fake.logInCalls.isEmpty)
+    XCTAssertFalse(session.isIdentified(as: uid))
+  }
+
+  func test_theSDKStartsOnceTheServerAnswersWithoutListingThePaywall() async {
+    let flags = freshStore(service: MockFeatureFlagService())
+    await flags.refresh()
+    let fake = FakePurchases()
+    let session = wired(flags: flags, fake: fake)
+    await session.sync(userId: uid)
+    XCTAssertEqual(fake.logInCalls, [uid])
+  }
+
+  func test_theSDKNeverStartsWhenTheServerListsThePaywall() async {
+    let service = MockFeatureFlagService()
+    service.disabledKeys = ["paywall"]
+    let flags = freshStore(service: service)
+    await flags.refresh()
+    let fake = FakePurchases()
+    let session = wired(flags: flags, fake: fake)
+    await session.sync(userId: uid)
+    XCTAssertTrue(fake.logInCalls.isEmpty)
+  }
 }

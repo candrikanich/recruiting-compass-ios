@@ -84,8 +84,21 @@ final class PaywallAccessTests: XCTestCase {
     XCTAssertTrue(available(.trialing, store))
   }
 
-  func test_withoutAFlagStoreTheKillSwitchFailsOpenLikeEveryOtherKey() {
-    XCTAssertTrue(available(.trialing, nil))
+  func test_withoutAFlagStoreThePaywallIsHidden() {
+    for status in [SubscriptionStatus.trialing, .readOnly, .active, .founding, .comp, .unknown] {
+      XCTAssertFalse(available(status, nil), "\(status)")
+      XCTAssertEqual(actions(status, nil, holdsSubscription: true), [], "\(status)")
+    }
+  }
+
+  func test_aStoreTheServerHasNotAnsweredHidesThePaywall() async {
+    let service = MockFeatureFlagService()
+    service.error = URLError(.notConnectedToInternet)
+    let store = FeatureFlagStore(service: service, defaults: UserDefaults(suiteName: "PaywallAccess-\(UUID())")!)
+    XCTAssertFalse(available(.trialing, store), "before the refresh returns")
+    await store.refresh()
+    XCTAssertFalse(available(.trialing, store), "after a failed refresh")
+    XCTAssertEqual(actions(.trialing, store, holdsSubscription: true), [])
   }
 
   func test_paywallKeyIsTheServerContract() {

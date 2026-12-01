@@ -9,4 +9,11 @@ enum FeatureKey: String, CaseIterable, Sendable {
   case athleteMessages = "athlete_messages"
   /// Hides every purchase surface. Builds before the paywall ignore the key, so it is safe to set early.
   case paywall = "paywall"
+
+  /// A key that fails closed reads as off until a server answer that does not list it exists (fresh this launch or
+  /// persisted from an earlier one). Only `paywall` does: a purchase surface or a started purchase SDK before the
+  /// server has said it is on can charge a family for access the server will not grant. Every other key fails open.
+  var failsClosed: Bool {
+    self == .paywall
+  }
 }

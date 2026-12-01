@@ -44,10 +44,7 @@ struct TheRecruitingCompassApp: App {
     _featureFlagStore = State(initialValue: flags)
     _billingSession = State(initialValue: BillingSession(
       purchases: RevenueCatPurchases(),
-      isPaywallEnabled: {
-        await flags.waitForInitialState()
-        return flags.isEnabled(.paywall)
-      },
+      isPaywallEnabled: { await flags.isEnabledOnceResolved(.paywall) },
       role: { AuthManager.shared.user?.role }
     ))
     BrandFont.configureNavigationBarAppearance()

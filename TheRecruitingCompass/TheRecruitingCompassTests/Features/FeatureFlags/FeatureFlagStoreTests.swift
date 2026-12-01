@@ -19,6 +19,9 @@ final class FeatureFlagStoreTests: XCTestCase {
     super.tearDown()
   }
 
+  /// Every kill switch except `paywall`, which fails closed (ios#703).
+  private var openKeys: [FeatureKey] { FeatureKey.allCases.filter { $0 != .paywall } }
+
   private func makeStore(disabled: [String] = []) -> (FeatureFlagStore, MockFeatureFlagService) {
     let service = MockFeatureFlagService()
     service.disabledKeys = disabled
@@ -35,9 +38,10 @@ final class FeatureFlagStoreTests: XCTestCase {
     XCTAssertTrue(relaunched.isEnabled(.familyInvites))
   }
 
-  func test_coldLaunch_withNothingPersisted_failsOpen() {
+  func test_coldLaunch_withNothingPersisted_failsOpenExceptTheFailClosedKeys() {
     let (store, _) = makeStore()
-    FeatureKey.allCases.forEach { XCTAssertTrue(store.isEnabled($0)) }
+    openKeys.forEach { XCTAssertTrue(store.isEnabled($0), "\($0)") }
+    XCTAssertFalse(store.isEnabled(.paywall))
   }
 
   func test_persistedSet_isReplacedWhenFeatureTurnedBackOn() async {
@@ -76,7 +80,8 @@ final class FeatureFlagStoreTests: XCTestCase {
     await store.waitForInitialState(timeout: .milliseconds(100))
     XCTAssertLessThan(ContinuousClock.now - started, .seconds(2))
     XCTAssertFalse(store.hasResolvedInitialState)
-    FeatureKey.allCases.forEach { XCTAssertTrue(store.isEnabled($0)) }
+    openKeys.forEach { XCTAssertTrue(store.isEnabled($0), "\($0)") }
+    XCTAssertFalse(store.isEnabled(.paywall))
   }
 
   func test_supersededRefresh_doesNotResolveInitialState_untilLatestCompletes() async {
@@ -104,9 +109,10 @@ final class FeatureFlagStoreTests: XCTestCase {
     XCTAssertTrue(store.hasResolvedInitialState)
   }
 
-  func test_beforeAnyRefresh_everythingIsOn() {
+  func test_beforeAnyRefresh_everyFailOpenKeyIsOn_andThePaywallIsOff() {
     let (store, _) = makeStore(disabled: ["inbound_drafts"])
-    FeatureKey.allCases.forEach { XCTAssertTrue(store.isEnabled($0)) }
+    openKeys.forEach { XCTAssertTrue(store.isEnabled($0), "\($0)") }
+    XCTAssertFalse(store.isEnabled(.paywall))
   }
 
   func test_emptyList_everythingIsOn() async {
@@ -124,11 +130,12 @@ final class FeatureFlagStoreTests: XCTestCase {
     XCTAssertTrue(store.isEnabled(.athleteMessages))
   }
 
-  func test_fetchThrows_everythingIsOn() async {
+  func test_fetchThrows_failOpenKeysAreOn_andThePaywallStaysOff() async {
     let (store, service) = makeStore()
     service.error = Offline()
     await store.refresh()
-    FeatureKey.allCases.forEach { XCTAssertTrue(store.isEnabled($0)) }
+    openKeys.forEach { XCTAssertTrue(store.isEnabled($0), "\($0)") }
+    XCTAssertFalse(store.isEnabled(.paywall))
   }
 
   func test_unknownKey_isIgnored() async {
@@ -153,6 +160,96 @@ final class FeatureFlagStoreTests: XCTestCase {
     service.error = Offline()
     await store.refresh()
     XCTAssertFalse(store.isEnabled(.athleteMessages))
+  }
+
+  // MARK: The paywall kill switch fails closed (ios#703)
+
+  func test_onlyThePaywallFailsClosed() {
+    XCTAssertEqual(FeatureKey.allCases.filter(\.failsClosed), [.paywall])
+  }
+
+  func test_paywall_isOnOnceTheServerAnswersWithoutListingIt() async {
+    let (store, _) = makeStore(disabled: ["guardian_claim"])
+    await store.refresh()
+    XCTAssertTrue(store.isEnabled(.paywall))
+  }
+
+  func test_paywall_isOnAfterAnEmptyServerAnswer() async {
+    let (store, _) = makeStore()
+    await store.refresh()
+    XCTAssertTrue(store.isEnabled(.paywall))
+  }
+
+  func test_paywall_isOffWhenTheServerListsIt() async {
+    let (store, _) = makeStore(disabled: ["paywall"])
+    await store.refresh()
+    XCTAssertFalse(store.isEnabled(.paywall))
+  }
+
+  func test_paywall_persistedAnswerWithoutIt_enablesItOnColdLaunchBeforeRefresh() async {
+    let (first, _) = makeStore(disabled: ["guardian_claim"])
+    await first.refresh()
+    let (relaunched, _) = makeStore()
+    XCTAssertTrue(relaunched.isEnabled(.paywall))
+  }
+
+  func test_paywall_persistedEmptyAnswer_enablesItOnColdLaunch() async {
+    let (first, _) = makeStore()
+    await first.refresh()
+    let (relaunched, _) = makeStore()
+    XCTAssertTrue(relaunched.isEnabled(.paywall))
+  }
+
+  func test_paywall_persistedAnswerListingIt_keepsItOffOnColdLaunch() async {
+    let (first, _) = makeStore(disabled: ["paywall"])
+    await first.refresh()
+    let (relaunched, _) = makeStore()
+    XCTAssertFalse(relaunched.isEnabled(.paywall))
+  }
+
+  func test_paywall_failedRefreshWithNothingPersisted_staysOff() async {
+    let (store, service) = makeStore()
+    service.error = Offline()
+    await store.refresh()
+    XCTAssertTrue(store.hasResolvedInitialState)
+    XCTAssertFalse(store.isEnabled(.paywall))
+  }
+
+  func test_paywall_failedRefreshAfterASuccess_keepsTheLastAnswer() async {
+    let (store, service) = makeStore()
+    await store.refresh()
+    service.error = Offline()
+    await store.refresh()
+    XCTAssertTrue(store.isEnabled(.paywall))
+  }
+
+  func test_paywall_failedRefreshOnAColdLaunchWithAPersistedAnswer_keepsItOn() async {
+    let (first, _) = makeStore()
+    await first.refresh()
+    let (relaunched, service) = makeStore()
+    service.error = Offline()
+    await relaunched.refresh()
+    XCTAssertTrue(relaunched.isEnabled(.paywall))
+  }
+
+  func test_isEnabledOnceResolved_waitsForTheServer_thenReadsIt() async {
+    let (store, _) = makeStore()
+    let answer = Task { await store.isEnabledOnceResolved(.paywall, timeout: .seconds(5)) }
+    await store.refresh()
+    let enabled = await answer.value
+    XCTAssertTrue(enabled)
+  }
+
+  func test_isEnabledOnceResolved_paywallIsOffWhenTheServerNeverAnswers() async {
+    let (store, _) = makeStore()
+    let enabled = await store.isEnabledOnceResolved(.paywall, timeout: .milliseconds(50))
+    XCTAssertFalse(enabled)
+  }
+
+  func test_isEnabledOnceResolved_otherKeysStillFailOpenAfterTheTimeout() async {
+    let (store, _) = makeStore()
+    let enabled = await store.isEnabledOnceResolved(.guardianClaim, timeout: .milliseconds(50))
+    XCTAssertTrue(enabled)
   }
 
   func test_keyRawValuesArePermanent() {

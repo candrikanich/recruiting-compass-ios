@@ -4,7 +4,8 @@ import Foundation
 @MainActor
 enum PaywallAccess {
   /// Founding and complimentary families never see a paywall; neither does a plan this build cannot read (`unknown`)
-  /// or one that has not loaded. The `paywall` kill switch hides it for everyone without a release.
+  /// or one that has not loaded. The `paywall` kill switch hides it for everyone without a release, and it fails
+  /// closed: with no store, or no server answer yet, the surface stays hidden.
   ///
   /// Only a parent can buy (Chris, 2026-11-24): an athlete is often a minor. A missing role is treated as not a
   /// parent. With no SDK key (`isConfigured` false) there is nothing to sell, so the surface is hidden too.

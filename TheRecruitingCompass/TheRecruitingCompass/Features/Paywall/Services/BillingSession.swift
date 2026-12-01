@@ -25,7 +25,8 @@ final class BillingSession {
 
   private var latestSync = 0
   /// Read on every call: the kill switch can flip while the app runs. Resolves only once the cold-launch flag
-  /// refresh has finished (or timed out), so a switch the server has set is honoured before the SDK first starts.
+  /// refresh has finished (or timed out), and is false until the server has answered, so the SDK never starts on a
+  /// guess (ios#703).
   private let isPaywallEnabled: @MainActor () async -> Bool
   /// Read on every call: the role loads after sign-in, and a different user can sign in on the same device.
   private let role: () -> UserRole?
