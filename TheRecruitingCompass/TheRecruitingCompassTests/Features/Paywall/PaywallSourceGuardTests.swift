@@ -79,6 +79,22 @@ final class PaywallSourceGuardTests: XCTestCase {
     return code.filter { !$0.isWhitespace }
   }
 
+  /// Every production Swift file, comment-free with whitespace removed.
+  private static var compactProductionSources: [(name: String, code: String)] {
+    guard let walker = FileManager.default.enumerator(at: sourceRoot, includingPropertiesForKeys: nil) else {
+      return []
+    }
+    return walker.compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" }.compactMap { url in
+      guard let text = try? String(contentsOf: url, encoding: .utf8) else { return nil }
+      return (url.lastPathComponent, strippingComments(from: text).filter { !$0.isWhitespace })
+    }
+  }
+
+  private static func matchCount(of pattern: String, in text: String) -> Int {
+    (try? NSRegularExpression(pattern: pattern))?
+      .numberOfMatches(in: text, range: NSRange(text.startIndex..., in: text)) ?? 0
+  }
+
   /// The write-gate alert must read the role-aware text, not the parent-only constant.
   func test_writeGateNoticeIsRoleAware() {
     let modifier = Self.source("Entitlement/Views/WriteGatedModifier.swift")
@@ -124,16 +140,9 @@ final class PaywallSourceGuardTests: XCTestCase {
   /// Starting the SDK contacts RevenueCat. Only the adapter may do it, once, already identified as the user, so no
   /// anonymous customer exists; a second call site (say, back in `App.init`) would send every install's IP.
   func test_onlyTheAdapterStartsTheSDK_andOnlyAsAnIdentifiedUser() {
-    var callers: [String] = []
-    if let walker = FileManager.default.enumerator(at: Self.sourceRoot, includingPropertiesForKeys: nil) {
-      for case let url as URL in walker where url.pathExtension == "swift" {
-        guard let text = try? String(contentsOf: url, encoding: .utf8) else { continue }
-        let code = Self.strippingComments(from: text).filter { !$0.isWhitespace }
-        if code.contains("Purchases.configure(") || code.contains("Configuration.Builder(") {
-          callers.append(url.lastPathComponent)
-        }
-      }
-    }
+    let callers = Self.compactProductionSources
+      .filter { $0.code.contains("Purchases.configure(") || $0.code.contains("Configuration.Builder(") }
+      .map(\.name)
     XCTAssertEqual(callers, ["RevenueCatPurchases.swift"], "only the adapter may start the SDK")
 
     let adapter = Self.source("Paywall/Services/RevenueCatPurchases.swift").filter { !$0.isWhitespace }
@@ -145,17 +154,40 @@ final class PaywallSourceGuardTests: XCTestCase {
   }
 
   /// The gate itself lives in `BillingSession(purchases:flags:flagWait:role:)`, which BillingSessionTests drive. The
-  /// app must build its session through that initializer, with the default wait, and never hand-roll a gate.
+  /// app must build its session through that initializer, with the default wait, never hand-roll a gate, and hand it
+  /// the one store the app refreshes and injects: a second store is never refreshed, so billing would gate on the
+  /// previous launch's answer (or on none at all).
   func test_appBuildsItsBillingSessionThroughTheTestedFlagGate() {
     let app = Self.compactSource(atRoot: "TheRecruitingCompassApp.swift")
     guard let start = app.range(of: "BillingSession("),
       let arguments = Self.firstBracedBlock(in: app[start.lowerBound...], open: "(", close: ")")
     else { return XCTFail("the app never creates a BillingSession") }
-    XCTAssertTrue(arguments.contains("flags:flags"), "billing must read the app's flag store, got \(arguments)")
+    XCTAssertEqual(
+      Self.matchCount(of: "(^|,)flags:flags(,|$)", in: String(arguments)), 1,
+      "billing must be handed exactly the app's `flags` store, got \(arguments)"
+    )
     XCTAssertFalse(arguments.contains("isPaywallEnabled:"), "the app must not hand-roll the gate, got \(arguments)")
     XCTAssertFalse(arguments.contains("flagWait:"), "the app uses the default wait, got \(arguments)")
     XCTAssertEqual(app.components(separatedBy: "BillingSession(").count - 1, 1, "one session, one gate")
+
+    XCTAssertEqual(
+      Self.matchCount(of: "(let|var)flags=", in: app), 1,
+      "`flags` must be bound once, so no inner scope can shadow it with another store"
+    )
+    XCTAssertTrue(app.contains("letflags=FeatureFlagStore()"), "`flags` must be the app's one flag store")
+    XCTAssertEqual(
+      Self.matchCount(of: "\\bFeatureFlagStore\\b", in: app), 2,
+      "the app names FeatureFlagStore only for its @State and its one construction; a second store is never refreshed"
+    )
     XCTAssertTrue(app.contains("_featureFlagStore=State(initialValue:flags)"), "billing must read the app's own store")
+    XCTAssertTrue(app.contains("featureFlagStore.refresh()"), "the store billing reads must be the one refreshed")
+    XCTAssertTrue(app.contains(".environment(featureFlagStore)"), "the store billing reads must be the one injected")
+  }
+
+  /// The closure initializer exists for tests; production code building a session with it would skip the tested gate.
+  func test_onlyBillingSessionItselfUsesTheClosureGate() {
+    let users = Self.compactProductionSources.filter { $0.code.contains("isPaywallEnabled:") }.map(\.name)
+    XCTAssertEqual(users, ["BillingSession.swift"], "only BillingSession may build the closure gate")
   }
 
   /// The text between the first `open` and its matching `close` in `text`, or nil when they do not balance.
