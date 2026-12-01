@@ -182,9 +182,10 @@ final class PaywallSourceGuardTests: XCTestCase {
     XCTAssertTrue(refreshesOnLaunch, "a launch .task must refresh the app's flag store")
   }
 
-  /// An alias would let a second store or session be built under a name no guard reads.
+  /// An alias would let a second store or session be built under a name no guard reads. Whitespace is stripped, so
+  /// the alias runs into the next token: no trailing word boundary.
   func test_noProductionAliasForTheFlagStoreOrBillingSession() {
-    let alias = "typealias\\w+=(FeatureFlagStore|BillingSession)\\b"
+    let alias = "typealias\\w+=(\\w+\\.)?(FeatureFlagStore|BillingSession)"
     let aliased = Self.compactProductionSources
       .filter { $0.code.range(of: alias, options: .regularExpression) != nil }
       .map(\.name)
