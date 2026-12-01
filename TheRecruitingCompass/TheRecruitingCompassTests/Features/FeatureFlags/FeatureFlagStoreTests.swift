@@ -84,21 +84,24 @@ final class FeatureFlagStoreTests: XCTestCase {
     XCTAssertFalse(store.isEnabled(.paywall))
   }
 
-  func test_supersededRefresh_doesNotResolveInitialState_untilLatestCompletes() async {
-    let gated = GatedFlagService()
-    let store = FeatureFlagStore(service: gated, defaults: defaults)
-    let first = Task { await store.refresh() }
-    await gated.waitForCalls(1)
-    let second = Task { await store.refresh() }
-    await gated.waitForCalls(2)
-
-    await gated.release(call: 0, keys: [])
-    await first.value
-    XCTAssertFalse(store.hasResolvedInitialState)
-
-    await gated.release(call: 1, keys: ["guardian_claim"])
-    await second.value
+  /// Launch, foreground and the billing gate can all ask at once; they share the fetch already running.
+  func test_overlappingRefreshes_shareOneFetch() async {
+    let (store, service) = makeStore(disabled: ["guardian_claim"])
+    service.delay = .milliseconds(100)
+    async let first: Void = store.refresh()
+    async let second: Void = store.refresh()
+    _ = await (first, second)
+    XCTAssertEqual(service.fetchCount, 1)
     XCTAssertTrue(store.hasResolvedInitialState)
+    XCTAssertFalse(store.isEnabled(.guardianClaim))
+  }
+
+  func test_aRefreshAfterTheLastOneFinished_fetchesAgain() async {
+    let (store, service) = makeStore()
+    await store.refresh()
+    service.disabledKeys = ["guardian_claim"]
+    await store.refresh()
+    XCTAssertEqual(service.fetchCount, 2)
     XCTAssertFalse(store.isEnabled(.guardianClaim))
   }
 
@@ -233,21 +236,41 @@ final class FeatureFlagStoreTests: XCTestCase {
   }
 
   func test_isEnabledOnceResolved_waitsForTheServer_thenReadsIt() async {
-    let (store, _) = makeStore()
+    let (store, service) = makeStore()
     let answer = Task { await store.isEnabledOnceResolved(.paywall, timeout: .seconds(5)) }
     await store.refresh()
     let enabled = await answer.value
     XCTAssertTrue(enabled)
+    XCTAssertEqual(service.fetchCount, 1)
+  }
+
+  /// Billing may hold a store nothing else refreshes; it still decides on this launch's answer (ios#703).
+  func test_isEnabledOnceResolved_fetchesForAStoreNobodyRefreshed() async {
+    let (store, service) = makeStore(disabled: ["paywall"])
+    let enabled = await store.isEnabledOnceResolved(.paywall, timeout: .seconds(5))
+    XCTAssertFalse(enabled)
+    XCTAssertEqual(service.fetchCount, 1)
+    XCTAssertTrue(store.hasResolvedInitialState)
+  }
+
+  func test_isEnabledOnceResolved_doesNotFetchAgainAfterThisLaunchsRefresh() async {
+    let (store, service) = makeStore()
+    await store.refresh()
+    let enabled = await store.isEnabledOnceResolved(.paywall, timeout: .seconds(5))
+    XCTAssertTrue(enabled)
+    XCTAssertEqual(service.fetchCount, 1)
   }
 
   func test_isEnabledOnceResolved_paywallIsOffWhenTheServerNeverAnswers() async {
-    let (store, _) = makeStore()
+    let (store, service) = makeStore()
+    service.delay = .seconds(5)
     let enabled = await store.isEnabledOnceResolved(.paywall, timeout: .milliseconds(50))
     XCTAssertFalse(enabled)
   }
 
   func test_isEnabledOnceResolved_otherKeysStillFailOpenAfterTheTimeout() async {
-    let (store, _) = makeStore()
+    let (store, service) = makeStore()
+    service.delay = .seconds(5)
     let enabled = await store.isEnabledOnceResolved(.guardianClaim, timeout: .milliseconds(50))
     XCTAssertTrue(enabled)
   }
@@ -257,22 +280,5 @@ final class FeatureFlagStoreTests: XCTestCase {
       Set(FeatureKey.allCases.map(\.rawValue)),
       ["inbound_drafts", "guardian_claim", "family_invites", "athlete_messages", "paywall"]
     )
-  }
-}
-
-/// Lets a test decide when each in-flight fetch returns.
-private actor GatedFlagService: FeatureFlagFetching {
-  private var continuations: [CheckedContinuation<[String], Never>] = []
-
-  func fetchDisabledFeatureKeys() async throws -> [String] {
-    await withCheckedContinuation { continuations.append($0) }
-  }
-
-  func waitForCalls(_ count: Int) async {
-    while continuations.count < count { try? await Task.sleep(for: .milliseconds(10)) }
-  }
-
-  func release(call index: Int, keys: [String]) {
-    continuations[index].resume(returning: keys)
   }
 }

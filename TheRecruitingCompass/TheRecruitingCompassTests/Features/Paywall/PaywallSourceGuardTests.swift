@@ -90,11 +90,6 @@ final class PaywallSourceGuardTests: XCTestCase {
     }
   }
 
-  private static func matchCount(of pattern: String, in text: String) -> Int {
-    (try? NSRegularExpression(pattern: pattern))?
-      .numberOfMatches(in: text, range: NSRange(text.startIndex..., in: text)) ?? 0
-  }
-
   /// The write-gate alert must read the role-aware text, not the parent-only constant.
   func test_writeGateNoticeIsRoleAware() {
     let modifier = Self.source("Entitlement/Views/WriteGatedModifier.swift")
@@ -151,45 +146,6 @@ final class PaywallSourceGuardTests: XCTestCase {
       adapter.contains("Purchases.configure(withAPIKey:apiKey,appUserID:appUserId)"),
       "the SDK must start identified as the signed-in user, never anonymous"
     )
-  }
-
-  /// `BillingSession.launchDependencies` builds the one flag store and the session gated on it; BillingSessionTests
-  /// prove the session reads that store. The app must take both from one call and never replace either, or billing
-  /// would gate on a store that nothing refreshes.
-  func test_appTakesItsFlagStoreAndBillingFromOneLaunchCall() {
-    let app = Self.compactSource(atRoot: "TheRecruitingCompassApp.swift")
-    XCTAssertEqual(Self.matchCount(of: "launchDependencies\\(", in: app), 1, "one launch call, one store, one gate")
-    XCTAssertEqual(Self.matchCount(of: "(let|var)launch=", in: app), 1, "no inner scope may shadow `launch`")
-    XCTAssertTrue(app.contains("letlaunch=BillingSession.launchDependencies("), "`launch` must be the launch call")
-    for (property, value) in [("featureFlagStore", "launch.flags"), ("billingSession", "launch.billing")] {
-      let assignment = "(?<![A-Za-z0-9_])[$_]?\(property)(\\.wrappedValue)?=(?!=)"
-      XCTAssertEqual(Self.matchCount(of: assignment, in: app), 1, "\(property) must be assigned exactly once")
-      XCTAssertTrue(app.contains("_\(property)=State(initialValue:\(value))"), "\(property) must be \(value)")
-    }
-  }
-
-  /// The cold-launch refresh is what gives the store billing reads this launch's answer; the foreground refresh
-  /// does not run on a cold launch.
-  func test_appRefreshesItsFlagStoreOnLaunch() {
-    let app = Self.compactSource(atRoot: "TheRecruitingCompassApp.swift")
-    var remaining = app[...]
-    var refreshesOnLaunch = false
-    while let task = remaining.range(of: ".task{") {
-      let body = Self.firstBracedBlock(in: remaining[task.lowerBound...]) ?? ""
-      refreshesOnLaunch = refreshesOnLaunch || body.contains("featureFlagStore.refresh()")
-      remaining = remaining[task.upperBound...]
-    }
-    XCTAssertTrue(refreshesOnLaunch, "a launch .task must refresh the app's flag store")
-  }
-
-  /// An alias would let a second store or session be built under a name no guard reads. Whitespace is stripped, so
-  /// the alias runs into the next token: no trailing word boundary.
-  func test_noProductionAliasForTheFlagStoreOrBillingSession() {
-    let alias = "typealias\\w+=(\\w+\\.)?(FeatureFlagStore|BillingSession)"
-    let aliased = Self.compactProductionSources
-      .filter { $0.code.range(of: alias, options: .regularExpression) != nil }
-      .map(\.name)
-    XCTAssertEqual(aliased, [], "no typealias may stand in for FeatureFlagStore or BillingSession")
   }
 
   /// The closure initializer exists for tests; production code building a session with it would skip the tested gate.
