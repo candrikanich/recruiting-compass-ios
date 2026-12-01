@@ -110,7 +110,7 @@ struct MoreMenuView: View {
       PublicTab(targetUserId: PublicProfileTarget.userId(
         user: authManager.user, selectedAthleteUserId: familyManager.selectedAthlete?.userId))
         .id(familyManager.selectedAthleteId)
-        .navigationTitle("Public Profile")
+        .navigationTitle("Public profile")
         .navigationBarTitleDisplayMode(.inline)
     case .notifications:
       NotificationsListView(viewModel: notificationsViewModel)

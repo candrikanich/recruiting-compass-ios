@@ -29,7 +29,7 @@ enum MoreMenuSection: String, CaseIterable, Identifiable {
     case .activity: return String(localized: "Activity History")
     case .inboundDrafts: return String(localized: "Coach Emails")
     case .helpCenter: return String(localized: "Help Center")
-    case .publicProfile: return String(localized: "Public Profile")
+    case .publicProfile: return String(localized: "Public profile")
     case .notifications: return String(localized: "Notifications")
     case .settings: return String(localized: "Player Details")
     }
