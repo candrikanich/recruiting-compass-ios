@@ -113,3 +113,18 @@ final class BillingSession {
     return try? await purchases.currentProductId()
   }
 }
+
+extension BillingSession {
+  /// The app's flag store and the billing session that gates on it, built together so billing can only read the
+  /// store the app refreshes and injects. A second store is never refreshed, so billing would gate on the previous
+  /// launch's answer, or on none at all (ios#703).
+  static func launchDependencies(
+    purchases: any PurchasesProviding = RevenueCatPurchases(),
+    flagService: any FeatureFlagFetching = FeatureFlagService(),
+    defaults: UserDefaults = .standard,
+    role: @escaping () -> UserRole?
+  ) -> (flags: FeatureFlagStore, billing: BillingSession) {
+    let flags = FeatureFlagStore(service: flagService, defaults: defaults)
+    return (flags, BillingSession(purchases: purchases, flags: flags, role: role))
+  }
+}

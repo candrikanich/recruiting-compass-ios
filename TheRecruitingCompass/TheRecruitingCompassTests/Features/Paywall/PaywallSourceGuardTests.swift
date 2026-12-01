@@ -119,11 +119,11 @@ final class PaywallSourceGuardTests: XCTestCase {
   /// when that role loads, not just when the user id changes.
   func test_appBillingSessionReadsTheSignedInRoleAndResyncsOnIt() {
     let app = Self.compactSource(atRoot: "TheRecruitingCompassApp.swift")
-    if let start = app.range(of: "BillingSession("),
+    if let start = app.range(of: "BillingSession.launchDependencies("),
       let arguments = Self.firstBracedBlock(in: app[start.lowerBound...], open: "(", close: ")") {
-      XCTAssertTrue(
-        arguments.hasSuffix("role:{AuthManager.shared.user?.role}"),
-        "billing must read the signed-in role, got \(arguments)"
+      XCTAssertNotNil(
+        arguments.range(of: "^role:\\{AuthManager\\.shared\\.user\\?\\.role\\},?$", options: .regularExpression),
+        "billing must read the signed-in role, with the shipped store and SDK, got \(arguments)"
       )
     } else {
       XCTFail("the app never creates a BillingSession")
@@ -153,35 +153,43 @@ final class PaywallSourceGuardTests: XCTestCase {
     )
   }
 
-  /// The gate itself lives in `BillingSession(purchases:flags:flagWait:role:)`, which BillingSessionTests drive. The
-  /// app must build its session through that initializer, with the default wait, never hand-roll a gate, and hand it
-  /// the one store the app refreshes and injects: a second store is never refreshed, so billing would gate on the
-  /// previous launch's answer (or on none at all).
-  func test_appBuildsItsBillingSessionThroughTheTestedFlagGate() {
+  /// `BillingSession.launchDependencies` builds the one flag store and the session gated on it; BillingSessionTests
+  /// prove the session reads that store. The app must take both from one call and never replace either, or billing
+  /// would gate on a store that nothing refreshes.
+  func test_appTakesItsFlagStoreAndBillingFromOneLaunchCall() {
     let app = Self.compactSource(atRoot: "TheRecruitingCompassApp.swift")
-    guard let start = app.range(of: "BillingSession("),
-      let arguments = Self.firstBracedBlock(in: app[start.lowerBound...], open: "(", close: ")")
-    else { return XCTFail("the app never creates a BillingSession") }
-    XCTAssertEqual(
-      Self.matchCount(of: "(^|,)flags:flags(,|$)", in: String(arguments)), 1,
-      "billing must be handed exactly the app's `flags` store, got \(arguments)"
-    )
-    XCTAssertFalse(arguments.contains("isPaywallEnabled:"), "the app must not hand-roll the gate, got \(arguments)")
-    XCTAssertFalse(arguments.contains("flagWait:"), "the app uses the default wait, got \(arguments)")
-    XCTAssertEqual(app.components(separatedBy: "BillingSession(").count - 1, 1, "one session, one gate")
+    XCTAssertEqual(Self.matchCount(of: "launchDependencies\\(", in: app), 1, "one launch call, one store, one gate")
+    XCTAssertEqual(Self.matchCount(of: "(let|var)launch=", in: app), 1, "no inner scope may shadow `launch`")
+    XCTAssertTrue(app.contains("letlaunch=BillingSession.launchDependencies("), "`launch` must be the launch call")
+    for (property, value) in [("featureFlagStore", "launch.flags"), ("billingSession", "launch.billing")] {
+      let assignment = "(?<![A-Za-z0-9_])[$_]?\(property)(\\.wrappedValue)?=(?!=)"
+      XCTAssertEqual(Self.matchCount(of: assignment, in: app), 1, "\(property) must be assigned exactly once")
+      XCTAssertTrue(app.contains("_\(property)=State(initialValue:\(value))"), "\(property) must be \(value)")
+    }
+  }
 
-    XCTAssertEqual(
-      Self.matchCount(of: "(let|var)flags=", in: app), 1,
-      "`flags` must be bound once, so no inner scope can shadow it with another store"
-    )
-    XCTAssertTrue(app.contains("letflags=FeatureFlagStore()"), "`flags` must be the app's one flag store")
-    XCTAssertEqual(
-      Self.matchCount(of: "\\bFeatureFlagStore\\b", in: app), 2,
-      "the app names FeatureFlagStore only for its @State and its one construction; a second store is never refreshed"
-    )
-    XCTAssertTrue(app.contains("_featureFlagStore=State(initialValue:flags)"), "billing must read the app's own store")
-    XCTAssertTrue(app.contains("featureFlagStore.refresh()"), "the store billing reads must be the one refreshed")
-    XCTAssertTrue(app.contains(".environment(featureFlagStore)"), "the store billing reads must be the one injected")
+  /// The cold-launch refresh is what gives the store billing reads this launch's answer; the foreground refresh
+  /// does not run on a cold launch.
+  func test_appRefreshesItsFlagStoreOnLaunch() {
+    let app = Self.compactSource(atRoot: "TheRecruitingCompassApp.swift")
+    var remaining = app[...]
+    var refreshesOnLaunch = false
+    while let task = remaining.range(of: ".task{") {
+      let body = Self.firstBracedBlock(in: remaining[task.lowerBound...]) ?? ""
+      refreshesOnLaunch = refreshesOnLaunch || body.contains("featureFlagStore.refresh()")
+      remaining = remaining[task.upperBound...]
+    }
+    XCTAssertTrue(refreshesOnLaunch, "a launch .task must refresh the app's flag store")
+  }
+
+  /// An alias would let a second store or session be built under a name no guard reads. Whitespace is stripped, so
+  /// the alias runs into the next token: no trailing word boundary.
+  func test_noProductionAliasForTheFlagStoreOrBillingSession() {
+    let alias = "typealias\\w+=(\\w+\\.)?(FeatureFlagStore|BillingSession)"
+    let aliased = Self.compactProductionSources
+      .filter { $0.code.range(of: alias, options: .regularExpression) != nil }
+      .map(\.name)
+    XCTAssertEqual(aliased, [], "no typealias may stand in for FeatureFlagStore or BillingSession")
   }
 
   /// The closure initializer exists for tests; production code building a session with it would skip the tested gate.
