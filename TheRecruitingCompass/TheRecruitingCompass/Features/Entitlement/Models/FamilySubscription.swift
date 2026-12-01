@@ -50,19 +50,24 @@ struct FamilySubscription: Codable, Sendable, Equatable {
     return max(0, Int((remaining / 86_400).rounded(.up)))
   }
 
-  func planLabel(now: Date = .now, countdownVisible: Bool = true) -> String {
+  /// Only a parent can buy (Chris, 2026-11-24), so an athlete, or a missing role, never reads a prompt to
+  /// subscribe or a renewal date they cannot act on.
+  func planLabel(role: UserRole?, now: Date = .now, countdownVisible: Bool = true) -> String {
+    let isParent = role == .parent
     switch status {
     case .founding:
       return String(localized: "Founding Family — free for life")
     case .comp:
       return String(localized: "Complimentary access")
     case .readOnly, .unknown:
-      return String(localized: "Read-only — subscription needed")
+      return isParent
+        ? String(localized: "Read-only — subscription needed")
+        : String(localized: "Your plan is read-only right now. A parent can choose a plan for your family.")
     case .trialing:
       guard countdownVisible else { return String(localized: "Free trial") }
       return String(localized: "Free trial — \(trialDaysLeft(now: now) ?? 0) days left")
     case .active:
-      guard let currentPeriodEnd else { return String(localized: "Active") }
+      guard isParent, let currentPeriodEnd else { return String(localized: "Active") }
       let date = currentPeriodEnd.formatted(date: .abbreviated, time: .omitted)
       return String(localized: "Active — renews \(date)")
     }

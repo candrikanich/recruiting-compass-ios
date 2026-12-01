@@ -47,10 +47,11 @@ enum PaywallAccess {
 }
 
 extension PaywallAccess {
-  /// An athlete whose family needs a plan is pointed to a parent instead of a purchase entry point.
+  /// An athlete on a trial is pointed to a parent instead of a purchase entry point. A read-only plan already says
+  /// so in its label (`FamilySubscription.planLabel`), so repeating the note there would show the sentence twice.
   static func showsAskAParentNote(subscription: FamilySubscription?, role: UserRole?) -> Bool {
     guard role == .player, let subscription else { return false }
-    return subscription.status == .trialing || subscription.status == .readOnly
+    return subscription.status == .trialing
   }
 
   static let askAParentCopy = String(localized: "A parent can choose a plan for your family.")

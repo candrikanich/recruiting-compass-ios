@@ -30,12 +30,12 @@ final class EntitlementMultiFamilyPayerTests: XCTestCase {
 
     await store.load(familyUnitId: "family-a")
     XCTAssertEqual(store.subscription?.familyUnitId, "family-a")
-    XCTAssertTrue(store.planLabel.hasPrefix("Active — renews"), store.planLabel)
+    XCTAssertTrue(store.planLabel(for: .parent).hasPrefix("Active — renews"), store.planLabel(for: .parent))
     XCTAssertTrue(store.canWrite)
 
     await store.load(familyUnitId: "family-b")
     XCTAssertEqual(store.subscription?.familyUnitId, "family-b")
-    XCTAssertEqual(store.planLabel, "Read-only — subscription needed")
+    XCTAssertEqual(store.planLabel(for: .parent), "Read-only — subscription needed")
     XCTAssertFalse(store.canWrite, "the unseated family stays read-only even though the payer's other family is active")
 
     await store.load(familyUnitId: "family-a")
@@ -116,7 +116,7 @@ final class EntitlementMultiFamilyPayerTests: XCTestCase {
     XCTAssertFalse(store.isLoading, "the overtaken fetch returns early, so the no-family load clears the spinner")
     XCTAssertTrue(store.hasLoaded)
     XCTAssertNil(store.subscription)
-    XCTAssertEqual(store.planLabel, PlanLabel.noFamily)
+    XCTAssertEqual(store.planLabel(for: .parent), PlanLabel.noFamily)
   }
 
   func test_afterASwitchThePlanIsNeverTheFamilyJustLeftNotEvenWhileTheNewOneLoads() async {
@@ -243,9 +243,9 @@ final class EntitlementMultiFamilyPayerTests: XCTestCase {
     XCTAssertNil(store.subscription, "family A's row must not stand in for B before anything has loaded B")
     XCTAssertFalse(store.canWrite)
     XCTAssertFalse(store.hasLoaded)
-    XCTAssertEqual(store.planLabel, PlanLabel.unavailable)
+    XCTAssertEqual(store.planLabel(for: .parent), PlanLabel.unavailable)
     await store.load(familyUnitId: "family-b")
-    XCTAssertEqual(store.planLabel, "Read-only — subscription needed")
+    XCTAssertEqual(store.planLabel(for: .parent), "Read-only — subscription needed")
   }
 
   func test_leavingTheLastFamilyWithNoLoadYetNeverReadsAsTheFamilyJustLeft() async {
@@ -305,7 +305,7 @@ final class EntitlementMultiFamilyPayerTests: XCTestCase {
 
     XCTAssertNil(store.subscription)
     XCTAssertFalse(store.canWrite)
-    XCTAssertEqual(store.planLabel, PlanLabel.noFamily)
+    XCTAssertEqual(store.planLabel(for: .parent), PlanLabel.noFamily)
   }
 
   func test_anOlderFailureWhileANewerLoadIsInFlightNeitherFlashesNorRevokesAPayingFamily() async {
@@ -358,7 +358,7 @@ final class EntitlementMultiFamilyPayerTests: XCTestCase {
   func test_noFamilyLabelDoesNotLingerOverTheNextFamilyWhileItLoads() async {
     let (store, mock) = makeStore()
     await store.load(familyUnitId: nil)
-    XCTAssertEqual(store.planLabel, PlanLabel.noFamily)
+    XCTAssertEqual(store.planLabel(for: .parent), PlanLabel.noFamily)
     let gate = AsyncGate()
     mock.fetchGateByFamily = { _ in await gate.wait() }
 
@@ -366,7 +366,7 @@ final class EntitlementMultiFamilyPayerTests: XCTestCase {
     let entered = await gate.untilEntered()
     XCTAssertTrue(entered)
 
-    XCTAssertEqual(store.planLabel, PlanLabel.unavailable)
+    XCTAssertEqual(store.planLabel(for: .parent), PlanLabel.unavailable)
     gate.open()
     await joining.value
   }

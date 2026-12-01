@@ -119,10 +119,9 @@ final class PaywallAccessTests: XCTestCase {
     }
   }
 
-  func test_athleteWhoseFamilyNeedsAPlanIsToldToAskAParent() {
+  func test_athleteOnATrialIsToldToAskAParent_andReadOnlyDoesNotRepeatTheLabelSentence() {
     XCTAssertTrue(PaywallAccess.showsAskAParentNote(subscription: subscription(.trialing), role: .player))
-    XCTAssertTrue(PaywallAccess.showsAskAParentNote(subscription: subscription(.readOnly), role: .player))
-    for status in [SubscriptionStatus.founding, .comp, .active, .unknown] {
+    for status in [SubscriptionStatus.readOnly, .founding, .comp, .active, .unknown] {
       XCTAssertFalse(PaywallAccess.showsAskAParentNote(subscription: subscription(status), role: .player), "\(status)")
     }
     XCTAssertFalse(PaywallAccess.showsAskAParentNote(subscription: subscription(.trialing), role: .parent))

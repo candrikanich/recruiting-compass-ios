@@ -68,8 +68,8 @@ final class EntitlementStore {
   /// has run for the active family (e.g. on session restore / family switch), or this will
   /// incorrectly read as read-only.
   var canWrite: Bool { subscription?.canWrite() ?? false }
-  var planLabel: String {
-    if let subscription { return subscription.planLabel(countdownVisible: trialCountdownVisible) }
+  func planLabel(for role: UserRole?) -> String {
+    if let subscription { return subscription.planLabel(role: role, countdownVisible: trialCountdownVisible) }
     return loadedWithoutFamily && hasLoaded ? PlanLabel.noFamily : PlanLabel.unavailable
   }
 

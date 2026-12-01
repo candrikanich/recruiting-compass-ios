@@ -169,7 +169,7 @@ final class EntitlementHeldFailureTests: XCTestCase {
     await finish(gates[0], a1)
     await store.load(familyUnitId: nil)
     XCTAssertEqual(shown(store), Shown(loading: false, error: false, loaded: true, canWrite: false), "no family")
-    XCTAssertEqual(store.planLabel, PlanLabel.noFamily)
+    XCTAssertEqual(store.planLabel(for: .parent), PlanLabel.noFamily)
     let a3 = await startLoad(store, "family-a", gate: gates[2])
 
     await finish(gates[1], a2)

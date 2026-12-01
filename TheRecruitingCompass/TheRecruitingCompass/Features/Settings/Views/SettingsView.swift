@@ -41,7 +41,7 @@ struct SettingsView: View {
               icon: "star.fill",
               title: String(localized: "Plan"),
               description: entitlementStore.hasLoaded
-                ? entitlementStore.planLabel
+                ? entitlementStore.planLabel(for: authManager.user?.role)
                 : String(localized: "Loading…"),
               color: .orange
             )
