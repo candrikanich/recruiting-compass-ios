@@ -292,4 +292,36 @@ final class BillingSessionTests: XCTestCase {
     await session.sync(userId: uid)
     XCTAssertEqual(fake.logInCalls, [uid])
   }
+
+  // MARK: The app's launch wiring: one store, refreshed by the app, read by billing (ios#703)
+
+  private func launch(
+    service: MockFeatureFlagService, fake: FakePurchases
+  ) -> (flags: FeatureFlagStore, billing: BillingSession) {
+    BillingSession.launchDependencies(
+      purchases: fake,
+      flagService: service,
+      defaults: UserDefaults(suiteName: "Launch-\(UUID())")!,
+      role: { .parent }
+    )
+  }
+
+  func test_launchDependencies_refreshingTheReturnedStoreToOn_startsTheSDK() async {
+    let fake = FakePurchases()
+    let deps = launch(service: MockFeatureFlagService(), fake: fake)
+    await deps.flags.refresh()
+    await deps.billing.sync(userId: uid)
+    XCTAssertEqual(fake.logInCalls, [uid], "billing must gate on the store the app refreshes")
+  }
+
+  func test_launchDependencies_refreshingTheReturnedStoreToOff_keepsTheSDKStopped() async {
+    let service = MockFeatureFlagService()
+    service.disabledKeys = ["paywall"]
+    let fake = FakePurchases()
+    let deps = launch(service: service, fake: fake)
+    await deps.flags.refresh()
+    await deps.billing.sync(userId: uid)
+    XCTAssertTrue(fake.logInCalls.isEmpty, "billing must gate on the store the app refreshes")
+    XCTAssertEqual(service.fetchCount, 1, "the returned store must be built on the given service")
+  }
 }
