@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Shown to parents: "Connect your athlete" when no athletes, or one-time "You're connected!" when an athlete has just joined.
 struct ParentOnboardingBanner: View {
-  /// When set, "Invite Athlete" presents the 2-step wizard instead of navigating to Family Management.
+  /// When set, "Invite Athlete" presents the 2-step wizard instead of navigating to Family management.
   var onInviteTapped: (() -> Void)?
 
   @Environment(FamilyManager.self) private var familyManager
@@ -88,11 +88,11 @@ struct ParentOnboardingBanner: View {
           .accessibilityLabel(String(localized: "Invite athlete with player details"))
 
           NavigationLink(value: DashboardDestination.familyManagement) {
-            Text("Family Management")
+            Text("Family management")
               .font(.brand(.caption))
               .foregroundStyle(Color.warningBannerBody)
           }
-          .accessibilityLabel(String(localized: "Open Family Management"))
+          .accessibilityLabel(String(localized: "Open Family management"))
         }
       } else {
         NavigationLink(value: DashboardDestination.familyManagement) {

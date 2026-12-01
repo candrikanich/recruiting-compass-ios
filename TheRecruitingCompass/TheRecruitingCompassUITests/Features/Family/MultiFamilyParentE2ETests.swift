@@ -167,10 +167,10 @@ final class MultiFamilyParentE2ETests: XCTestCase {
 
   private func openFamilyManagement() throws {
     XCTAssertTrue(tabs.goToSettings(), "Settings should open from the More tab")
-    let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Family Management'")).firstMatch
+    let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Family management'")).firstMatch
     for _ in 0..<6 where !(row.exists && row.isHittable) { app.swipeUp() }
     row.tap()
-    XCTAssertTrue(app.navigationBars["Family Management"].waitForExistence(timeout: 10))
+    XCTAssertTrue(app.navigationBars["Family management"].waitForExistence(timeout: 10))
   }
 
   /// Which of parent-multi's two families is showing, read from the seeded school the Schools tab lists.

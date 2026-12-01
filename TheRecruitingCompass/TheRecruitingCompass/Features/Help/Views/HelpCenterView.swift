@@ -2,7 +2,7 @@
 //  HelpCenterView.swift
 //  TheRecruitingCompass
 //
-//  Help Center overview: title + grid of section cards (matches web /help).
+//  Help center overview: title + grid of section cards (matches web /help).
 //
 
 import SwiftUI
@@ -29,14 +29,14 @@ struct HelpCenterView: View {
       }
       .padding()
     }
-    .navigationTitle("Help Center")
+    .navigationTitle("Help center")
     .navigationBarTitleDisplayMode(.inline)
   }
 
   @ViewBuilder
   private var headerView: some View {
     VStack(alignment: .leading, spacing: 4) {
-      Text("Help Center")
+      Text("Help center")
         .font(.brand(.title2))
         .bold()
         .foregroundStyle(.primary)
@@ -47,7 +47,7 @@ struct HelpCenterView: View {
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .accessibilityElement(children: .combine)
-    .accessibilityLabel(String(localized: "Help Center. Everything you need to use The Recruiting Compass."))
+    .accessibilityLabel(String(localized: "Help center. Everything you need to use The Recruiting Compass."))
   }
 }
 

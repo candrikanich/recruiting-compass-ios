@@ -1,6 +1,6 @@
 import XCTest
 
-/// E2E tests for Player Details preferences page
+/// E2E tests for Player details preferences page
 /// Tests critical user journeys including navigation, editing, persistence, and role-based access
 final class PlayerDetailsE2ETests: XCTestCase {
   private var app: XCUIApplication!
@@ -26,7 +26,7 @@ final class PlayerDetailsE2ETests: XCTestCase {
 
   // MARK: - Navigation Tests
 
-  /// Test: User can navigate to Player Details from Settings
+  /// Test: User can navigate to Player details from Settings
   @MainActor
   func testPlayerDetails_navigation_success() throws {
     // Given: User is logged in as player
@@ -38,15 +38,15 @@ final class PlayerDetailsE2ETests: XCTestCase {
 
     add(app.takeScreenshot(name: "01-player-dashboard"))
 
-    // When: Navigate to Player Details
+    // When: Navigate to Player details
     navigation.navigateToPlayerDetails()
 
     add(app.takeScreenshot(name: "02-player-details-screen"))
 
-    // Then: Player Details screen should load
+    // Then: Player details screen should load
     XCTAssertTrue(
       screen.waitForScreenToLoad(),
-      "Player Details screen should load"
+      "Player details screen should load"
     )
 
     XCTAssertTrue(
@@ -69,7 +69,7 @@ final class PlayerDetailsE2ETests: XCTestCase {
       throw XCTSkip("Login failed")
     }
 
-    // When: Navigate to Player Details
+    // When: Navigate to Player details
     navigation.navigateToPlayerDetails()
 
     guard screen.waitForScreenToLoad() else {
@@ -104,7 +104,7 @@ final class PlayerDetailsE2ETests: XCTestCase {
   /// Test: Player can edit and save basic information
   @MainActor
   func testPlayerDetails_editBasicInfo_savesPersists() throws {
-    // Given: Logged in as player and on Player Details screen
+    // Given: Logged in as player and on Player details screen
     app.loginAsParent(email: "test@example.com", password: "TestPassword1")
 
     guard app.waitForLogin(timeout: 10) else {
@@ -172,7 +172,7 @@ final class PlayerDetailsE2ETests: XCTestCase {
   /// Test: Player can edit athletic profile fields
   @MainActor
   func testPlayerDetails_editAthleticProfile_savesPersists() throws {
-    // Given: Logged in and on Player Details screen
+    // Given: Logged in and on Player details screen
     app.loginAsParent(email: "test@example.com", password: "TestPassword1")
 
     guard app.waitForLogin(timeout: 10) else {
@@ -213,7 +213,7 @@ final class PlayerDetailsE2ETests: XCTestCase {
   /// Test: Invalid GPA shows validation error
   @MainActor
   func testPlayerDetails_invalidGPA_showsError() throws {
-    // Given: Logged in and on Player Details screen
+    // Given: Logged in and on Player details screen
     app.loginAsParent(email: "test@example.com", password: "TestPassword1")
 
     guard app.waitForLogin(timeout: 10) else {
@@ -267,7 +267,7 @@ final class PlayerDetailsE2ETests: XCTestCase {
   /// Test: Player can add social media handles
   @MainActor
   func testPlayerDetails_addSocialMedia_savesPersists() throws {
-    // Given: Logged in and on Player Details screen
+    // Given: Logged in and on Player details screen
     app.loginAsParent(email: "test@example.com", password: "TestPassword1")
 
     guard app.waitForLogin(timeout: 10) else {
@@ -308,7 +308,7 @@ final class PlayerDetailsE2ETests: XCTestCase {
   /// Test: Player can toggle share permissions
   @MainActor
   func testPlayerDetails_toggleSharePermissions_savesPersists() throws {
-    // Given: Logged in and on Player Details screen
+    // Given: Logged in and on Player details screen
     app.loginAsParent(email: "test@example.com", password: "TestPassword1")
 
     guard app.waitForLogin(timeout: 10) else {
@@ -355,7 +355,7 @@ final class PlayerDetailsE2ETests: XCTestCase {
     // Note: This test is difficult without network mocking
     // It primarily verifies error UI exists and can be dismissed
 
-    // Given: Logged in and on Player Details screen
+    // Given: Logged in and on Player details screen
     app.loginAsParent(email: "test@example.com", password: "TestPassword1")
 
     guard app.waitForLogin(timeout: 10) else {
@@ -408,7 +408,7 @@ final class PlayerDetailsE2ETests: XCTestCase {
   /// Test: Player can fill multiple sections and save all at once
   @MainActor
   func testPlayerDetails_fillMultipleSections_savesPersists() throws {
-    // Given: Logged in and on Player Details screen
+    // Given: Logged in and on Player details screen
     app.loginAsParent(email: "test@example.com", password: "TestPassword1")
 
     guard app.waitForLogin(timeout: 10) else {

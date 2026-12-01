@@ -93,9 +93,9 @@ final class MarketingClipRecorderTests: XCTestCase {
     pause(2.5)
   }
 
-  /// V2: Coach Emails → review a forwarded email → save as interaction → coach detail shows it.
+  /// V2: Coach emails → review a forwarded email → save as interaction → coach detail shows it.
   private func recordForwardedEmail() {
-    openMoreRow("Coach Emails")
+    openMoreRow("Coach emails")
     pause(3)
     let confirm = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Confirm")).firstMatch
     XCTAssertTrue(confirm.waitForExistence(timeout: 10), "No pending forwarded-email draft (reseed?)")

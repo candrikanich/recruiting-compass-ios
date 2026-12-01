@@ -1,6 +1,6 @@
 import XCTest
 
-/// E2E tests for Home Location preferences page
+/// E2E tests for Home location preferences page
 /// Tests critical user journeys including geocoding, manual coordinates, and error handling
 final class HomeLocationE2ETests: XCTestCase {
   private var app: XCUIApplication!
@@ -26,7 +26,7 @@ final class HomeLocationE2ETests: XCTestCase {
 
   // MARK: - Navigation Tests
 
-  /// Test: User can navigate to Home Location from Settings
+  /// Test: User can navigate to Home location from Settings
   @MainActor
   func testHomeLocation_navigation_success() throws {
     // Given: User is logged in
@@ -38,15 +38,15 @@ final class HomeLocationE2ETests: XCTestCase {
 
     add(app.takeScreenshot(name: "01-home-location-dashboard"))
 
-    // When: Navigate to Home Location
+    // When: Navigate to Home location
     navigation.navigateToHomeLocation()
 
     add(app.takeScreenshot(name: "02-home-location-screen"))
 
-    // Then: Home Location screen should load
+    // Then: Home location screen should load
     XCTAssertTrue(
       screen.waitForScreenToLoad(),
-      "Home Location screen should load"
+      "Home location screen should load"
     )
 
     XCTAssertTrue(
@@ -62,7 +62,7 @@ final class HomeLocationE2ETests: XCTestCase {
   /// Test: User can enter address and auto-save ZIP code
   @MainActor
   func testHomeLocation_enterAddress_autoSavesZipCode() throws {
-    // Given: Logged in and on Home Location screen
+    // Given: Logged in and on Home location screen
     app.loginAsParent(email: "test@example.com", password: "TestPassword1")
 
     guard app.waitForLogin(timeout: 10) else {
@@ -106,7 +106,7 @@ final class HomeLocationE2ETests: XCTestCase {
   /// Test: User can geocode address to get coordinates
   @MainActor
   func testHomeLocation_geocodeAddress_getsCoordinates() throws {
-    // Given: Logged in and on Home Location screen with address entered
+    // Given: Logged in and on Home location screen with address entered
     app.loginAsParent(email: "test@example.com", password: "TestPassword1")
 
     guard app.waitForLogin(timeout: 10) else {
@@ -164,7 +164,7 @@ final class HomeLocationE2ETests: XCTestCase {
   /// Test: Geocode button disabled when address incomplete
   @MainActor
   func testHomeLocation_incompleteAddress_geocodeButtonDisabled() throws {
-    // Given: Logged in and on Home Location screen
+    // Given: Logged in and on Home location screen
     app.loginAsParent(email: "test@example.com", password: "TestPassword1")
 
     guard app.waitForLogin(timeout: 10) else {
@@ -209,7 +209,7 @@ final class HomeLocationE2ETests: XCTestCase {
   /// Test: User can clear location data
   @MainActor
   func testHomeLocation_clearLocation_removesData() throws {
-    // Given: Logged in and on Home Location screen with address entered
+    // Given: Logged in and on Home location screen with address entered
     app.loginAsParent(email: "test@example.com", password: "TestPassword1")
 
     guard app.waitForLogin(timeout: 10) else {
@@ -268,7 +268,7 @@ final class HomeLocationE2ETests: XCTestCase {
   /// Test: Invalid address shows geocoding error
   @MainActor
   func testHomeLocation_invalidAddress_showsGeocodingError() throws {
-    // Given: Logged in and on Home Location screen
+    // Given: Logged in and on Home location screen
     app.loginAsParent(email: "test@example.com", password: "TestPassword1")
 
     guard app.waitForLogin(timeout: 10) else {
@@ -320,7 +320,7 @@ final class HomeLocationE2ETests: XCTestCase {
   /// Test: Location data persists across sessions
   @MainActor
   func testHomeLocation_enterLocation_persistsAcrossSessions() throws {
-    // Given: Logged in and on Home Location screen
+    // Given: Logged in and on Home location screen
     app.loginAsParent(email: "test@example.com", password: "TestPassword1")
 
     guard app.waitForLogin(timeout: 10) else {
@@ -378,7 +378,7 @@ final class HomeLocationE2ETests: XCTestCase {
   /// Test: Complete flow from address entry to geocoding to persistence
   @MainActor
   func testHomeLocation_completeFlow_success() throws {
-    // Given: Logged in and on Home Location screen
+    // Given: Logged in and on Home location screen
     app.loginAsParent(email: "test@example.com", password: "TestPassword1")
 
     guard app.waitForLogin(timeout: 10) else {

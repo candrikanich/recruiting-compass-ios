@@ -50,7 +50,7 @@ struct SettingsView: View {
           Text("Plan")
         }
 
-        // Family Section (code when available + Family Management)
+        // Family Section (code when available + Family management)
         Section {
           if let code = familyManager.familyUnit?.familyCode {
             HStack {
@@ -86,7 +86,7 @@ struct SettingsView: View {
           NavigationLink(value: SettingsDestination.familyManagement) {
             SettingsRow(
               icon: "person.3.fill",
-              title: String(localized: "Family Management"),
+              title: String(localized: "Family management"),
               description: String(localized: "Manage family members and share recruiting data"),
               color: .red
             )
@@ -100,7 +100,7 @@ struct SettingsView: View {
           NavigationLink(value: SettingsDestination.homeLocation) {
             SettingsRow(
               icon: "house.fill",
-              title: String(localized: "Home Location"),
+              title: String(localized: "Home location"),
               description: String(localized: "Set your home address to calculate distances to schools"),
               color: Color.accentPrimary,
               badgeStatus: viewModel.homeLocationStatus
@@ -110,7 +110,7 @@ struct SettingsView: View {
           NavigationLink(value: SettingsDestination.playerDetails) {
             SettingsRow(
               icon: "person.fill",
-              title: String(localized: "Player Details"),
+              title: String(localized: "Player details"),
               description: String(localized: "Graduation year, positions, stats, and athletic profile"),
               color: .green,
               badgeStatus: viewModel.playerDetailsStatus
@@ -134,14 +134,14 @@ struct SettingsView: View {
           NavigationLink(value: SettingsDestination.schoolPreferences) {
             SettingsRow(
               icon: "target",
-              title: String(localized: "School Preferences"),
+              title: String(localized: "School preferences"),
               description: String(localized: "Set criteria for finding your ideal schools"),
               color: Color.Category.gold,
               badgeStatus: viewModel.schoolPreferencesStatus
             )
           }
         } header: {
-          Text("School Preferences")
+          Text("School preferences")
         }
 
         // Dashboard Section
@@ -219,7 +219,7 @@ struct SettingsView: View {
             NavigationLink(value: SettingsDestination.inboundDrafts) {
               SettingsRow(
                 icon: "tray.and.arrow.down.fill",
-                title: String(localized: "Review Forwarded Coach Emails"),
+                title: String(localized: "Review forwarded coach emails"),
                 description: String(localized: "Confirm or discard drafts created from forwarded emails"),
                 color: .accentPrimary
               )

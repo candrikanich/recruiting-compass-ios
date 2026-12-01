@@ -106,7 +106,7 @@ final class OnboardingViewModel {
         errorMessage = "Family not set up yet. Complete onboarding first."
       }
     } catch {
-      errorMessage = "Failed to send invite. You can do this later from Family Management."
+      errorMessage = "Failed to send invite. You can do this later from Family management."
     }
   }
 

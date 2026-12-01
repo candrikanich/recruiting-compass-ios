@@ -22,7 +22,7 @@ final class ActivityFeedErrorStatesE2ETests: XCTestCase {
     screen = nil
   }
 
-  /// Navigate to the Activity History page
+  /// Navigate to the Activity history page
   @MainActor
   private func navigateToActivityPage() throws {
     app.loginAsParent(email: "test@example.com", password: "TestPassword1")
@@ -34,7 +34,7 @@ final class ActivityFeedErrorStatesE2ETests: XCTestCase {
     screen.navigateToActivityFromDashboard()
 
     guard screen.waitForScreenToLoad() else {
-      throw XCTSkip("Activity History page not reachable - navigation may not be wired")
+      throw XCTSkip("Activity history page not reachable - navigation may not be wired")
     }
   }
 

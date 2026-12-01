@@ -1,7 +1,7 @@
 import XCTest
 
 /// Page Object Model for the Activity Feed screens
-/// Covers both the full Activity History page and the Dashboard RecentActivityFeed widget
+/// Covers both the full Activity history page and the Dashboard RecentActivityFeed widget
 final class ActivityFeedScreenObject {
   private let app: XCUIApplication
 
@@ -12,7 +12,7 @@ final class ActivityFeedScreenObject {
   // MARK: - Full Page Navigation
 
   var navigationTitle: XCUIElement {
-    app.navigationBars["Activity History"]
+    app.navigationBars["Activity history"]
   }
 
   // MARK: - Filter Controls
@@ -154,11 +154,11 @@ final class ActivityFeedScreenObject {
 
   // MARK: - Navigation Actions
 
-  /// Navigate to Activity History from dashboard (requires navigation link to be wired)
+  /// Navigate to Activity history from dashboard (requires navigation link to be wired)
   func navigateToActivityFromDashboard() {
     // If there's a NavigationLink to Activity on dashboard
     let activityLink = app.buttons.matching(NSPredicate(
-      format: "label CONTAINS 'View All Activity' OR label CONTAINS 'Activity History'"
+      format: "label CONTAINS 'View All Activity' OR label CONTAINS 'Activity history'"
     )).firstMatch
     if activityLink.waitForExistence(timeout: 5) {
       activityLink.tap()

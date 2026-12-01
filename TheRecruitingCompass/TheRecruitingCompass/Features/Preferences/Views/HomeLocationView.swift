@@ -138,7 +138,7 @@ struct HomeLocationView: View {
           .font(.brand(.caption))
       }
     }
-    .navigationTitle("Home Location")
+    .navigationTitle("Home location")
     .navigationBarTitleDisplayMode(.inline)
     .toolbar {
       ToolbarItem(placement: .principal) {

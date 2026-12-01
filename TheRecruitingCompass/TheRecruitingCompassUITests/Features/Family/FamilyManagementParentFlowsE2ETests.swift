@@ -1,6 +1,6 @@
 import XCTest
 
-/// E2E tests for Family Management - Parent flows
+/// E2E tests for Family management - Parent flows
 /// Tests critical user journeys for parents joining families
 final class FamilyManagementParentFlowsE2ETests: XCTestCase {
   private var app: XCUIApplication!
@@ -470,7 +470,7 @@ final class FamilyManagementParentFlowsE2ETests: XCTestCase {
 
     // Wait for Family screen to load
     guard screen.waitForScreenToLoad() else {
-      throw XCTSkip("Family Management screen did not load")
+      throw XCTSkip("Family management screen did not load")
     }
   }
 }

@@ -21,11 +21,11 @@ final class PreferencesNavigationScreenObject {
 
   // Preference Category Buttons
   var playerDetailsButton: XCUIElement {
-    app.buttons["Player Details"]
+    app.buttons["Player details"]
   }
 
   var schoolPreferencesButton: XCUIElement {
-    app.buttons["School Preferences"]
+    app.buttons["School preferences"]
   }
 
   var notificationPreferencesButton: XCUIElement {
@@ -37,7 +37,7 @@ final class PreferencesNavigationScreenObject {
   }
 
   var homeLocationButton: XCUIElement {
-    app.buttons["Home Location"]
+    app.buttons["Home location"]
   }
 
   // MARK: - Navigation Methods
@@ -52,7 +52,7 @@ final class PreferencesNavigationScreenObject {
     _ = settingsNavigationBar.waitForExistence(timeout: 5)
   }
 
-  /// Navigate to Player Details from Dashboard
+  /// Navigate to Player details from Dashboard
   func navigateToPlayerDetails() {
     navigateToSettings()
 
@@ -61,7 +61,7 @@ final class PreferencesNavigationScreenObject {
     }
   }
 
-  /// Navigate to School Preferences from Dashboard
+  /// Navigate to School preferences from Dashboard
   func navigateToSchoolPreferences() {
     navigateToSettings()
 
@@ -88,7 +88,7 @@ final class PreferencesNavigationScreenObject {
     }
   }
 
-  /// Navigate to Home Location from Dashboard
+  /// Navigate to Home location from Dashboard
   func navigateToHomeLocation() {
     navigateToSettings()
 

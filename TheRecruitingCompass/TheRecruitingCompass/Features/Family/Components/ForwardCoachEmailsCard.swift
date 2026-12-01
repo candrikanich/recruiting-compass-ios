@@ -21,7 +21,7 @@ struct ForwardCoachEmailsCard: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
 
-        Text("Forward Coach Emails")
+        Text("Forward coach emails")
           .font(.brand(.headline))
           .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -49,7 +49,7 @@ struct ForwardCoachEmailsCard: View {
         .clipShape(.rect(cornerRadius: 8))
       }
       .accessibilityElement(children: .combine)
-      .accessibilityLabel(String(localized: "Forward Coach Emails, forwarding address \(address)"))
+      .accessibilityLabel(String(localized: "Forward coach emails, forwarding address \(address)"))
 
       if Self.showsDraftsLink(flags: featureFlags) {
         NavigationLink {

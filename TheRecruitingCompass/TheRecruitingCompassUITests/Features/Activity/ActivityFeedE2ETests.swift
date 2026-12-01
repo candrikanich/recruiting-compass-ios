@@ -1,6 +1,6 @@
 import XCTest
 
-/// E2E tests for the full Activity History page
+/// E2E tests for the full Activity history page
 /// Tests navigation, activity loading, filtering, search, pagination, and item navigation
 final class ActivityFeedE2ETests: XCTestCase {
   private var app: XCUIApplication!
@@ -21,7 +21,7 @@ final class ActivityFeedE2ETests: XCTestCase {
     screen = nil
   }
 
-  /// Navigate to the Activity History page from the dashboard
+  /// Navigate to the Activity history page from the dashboard
   /// Skips the test if navigation is not yet wired up
   @MainActor
   private func navigateToActivityPage() throws {
@@ -34,7 +34,7 @@ final class ActivityFeedE2ETests: XCTestCase {
     screen.navigateToActivityFromDashboard()
 
     guard screen.waitForScreenToLoad() else {
-      throw XCTSkip("Activity History page not reachable - navigation may not be wired")
+      throw XCTSkip("Activity history page not reachable - navigation may not be wired")
     }
   }
 
@@ -437,7 +437,7 @@ final class ActivityFeedE2ETests: XCTestCase {
 
       XCTAssertTrue(
         screen.waitForScreenToLoad(),
-        "Should return to Activity History after back navigation"
+        "Should return to Activity history after back navigation"
       )
 
       add(app.takeScreenshot(name: "31-nav-returned"))

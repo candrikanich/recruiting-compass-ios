@@ -1,6 +1,6 @@
 import XCTest
 
-/// Page Object Model for Home Location preference page
+/// Page Object Model for Home location preference page
 final class HomeLocationScreenObject {
   private let app: XCUIApplication
 
@@ -11,7 +11,7 @@ final class HomeLocationScreenObject {
   // MARK: - Navigation
 
   var navigationTitle: XCUIElement {
-    app.navigationBars["Home Location"]
+    app.navigationBars["Home location"]
   }
 
   var saveButton: XCUIElement {
@@ -73,7 +73,7 @@ final class HomeLocationScreenObject {
     if labelElement.exists {
       // Find coordinate values displayed near the label
       let coordinateTexts = app.staticTexts.matching(NSPredicate(format: "label MATCHES '[0-9-]+\\\\.[0-9]+'"))
-      if coordinateTexts.count > 0 {
+      if coordinateTexts.firstMatch.exists {
         return coordinateTexts.element(boundBy: 0).label
       }
     }

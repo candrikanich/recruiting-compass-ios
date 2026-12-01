@@ -15,10 +15,10 @@ final class SettingsNavigationE2ETests: XCTestCase {
   /// Excludes the two Legal rows, which are sheet-presenting Buttons.
   /// Kept in on-screen order: `settingsRow` only scrolls down the list.
   private let navigationRowTitles = [
-    "Family Management",
-    "Home Location",
-    "Player Details",
-    "School Preferences",
+    "Family management",
+    "Home location",
+    "Player details",
+    "School preferences",
     "Dashboard Customization",
     "Notifications",
     "Communication Templates",
@@ -91,16 +91,16 @@ final class SettingsNavigationE2ETests: XCTestCase {
   }
 
   /// Player profile completion — the flow the user could not reach.
-  /// The row is titled "Player Details"; the pushed screen's nav bar is "Player Profile".
+  /// The row is titled "Player details"; the pushed screen's nav bar is "Player Profile".
   @MainActor
   func testSettings_playerDetails_opensPlayerProfileScreen() throws {
     try loginAndOpenSettings()
 
-    settingsRow("Player Details").tap()
+    settingsRow("Player details").tap()
 
     XCTAssertTrue(
       app.navigationBars["Player Profile"].waitForExistence(timeout: 10),
-      "Tapping Player Details should push the player profile editor"
+      "Tapping Player details should push the player profile editor"
     )
     add(app.takeScreenshot(name: "player-profile-open"))
   }
