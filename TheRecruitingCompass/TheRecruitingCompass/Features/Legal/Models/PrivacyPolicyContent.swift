@@ -74,7 +74,7 @@ enum PrivacyPolicyContent {
       "Some of the profile information we collect — such as a minor's date of birth, academic records " +
         "(GPA, standardized test scores), and graduation year — may be considered sensitive under certain " +
         "state privacy laws. We use this information solely to operate the Service (for example, to enforce " +
-        "age eligibility and calculate Fit Scores) and we never sell it or use it for targeted advertising. " +
+        "age eligibility and show academic fit signals) and we never sell it or use it for targeted advertising. " +
         "We are not a school or educational agency, and the academic information you enter is not a FERPA " +
         "\"education record\"; it is data you voluntarily provide and control."
     ),
@@ -98,8 +98,9 @@ enum PrivacyPolicyContent {
     .bullets([
       "To create and maintain your account",
       "To provide, maintain, and improve the Service",
-      "To calculate your Fit Score — an algorithmic estimate of school compatibility based on your profile " +
-        "data and publicly available school information",
+      "To show fit signals — how a school matches your location, campus size, and cost preferences, and how " +
+        "your SAT or ACT scores compare with its published ranges — based on your profile data and publicly " +
+        "available school information",
       "To send transactional emails (account confirmations, family invitations, and password resets)",
       "To send marketing emails — recruiting tips, product updates, and offers — to adults who have opted in " +
         "(see \"Marketing Emails\" below)",

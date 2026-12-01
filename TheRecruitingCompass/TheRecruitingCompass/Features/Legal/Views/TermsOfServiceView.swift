@@ -53,7 +53,7 @@ struct TermsOfServiceView: View {
         section13AccountTermination
         section14UserContent
         section15ThirdPartyData
-        section16FitScore
+        section16FitSignals
         section17EmailCommunications
         section18Indemnification
         section19Severability
@@ -361,23 +361,13 @@ struct TermsOfServiceView: View {
     }
   }
 
-  // MARK: - Section 16: Fit Score Disclaimer
+  // MARK: - Section 16: Fit Signals Disclaimer
 
   @ViewBuilder
-  private var section16FitScore: some View {
+  private var section16FitSignals: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "16. Fit Score Disclaimer")
-      LegalBodyText(text:
-        "The Recruiting Compass calculates a \"Fit Score\" as an algorithmic estimate to help athletes gauge potential compatibility with schools. " +
-          "Fit Scores are based on user-entered data and publicly available school information."
-      )
-      LegalBodyText(text:
-        "Fit Scores are not an official assessment, guarantee of admission, scholarship offer, or endorsement by any institution or athletic program. " +
-          "They are a general gauge only and should be used as one of many tools in the recruiting process — not as the sole basis for any decision."
-      )
-      LegalBodyText(text:
-        "Note: The relationship between Fit Scores and NCAA recruiting rules is subject to attorney review."
-      )
+      LegalSectionHeader(text: TermsOfServiceContent.fitSignalsHeading)
+      ForEach(TermsOfServiceContent.fitSignalsClauses, id: \.self) { LegalBodyText(text: $0) }
     }
   }
 
