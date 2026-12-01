@@ -151,8 +151,12 @@ final class PaywallSourceGuardTests: XCTestCase {
       let arguments = Self.firstBracedBlock(in: app[start.lowerBound...], open: "(", close: ")")
     else { return XCTFail("the app never creates a BillingSession") }
     XCTAssertTrue(arguments.contains("isPaywallEnabled:{"), "billing must be told the kill switch, got \(arguments)")
-    XCTAssertTrue(arguments.contains("awaitflags.waitForInitialState()"), "the kill switch must be resolved first")
-    XCTAssertTrue(arguments.contains("returnflags.isEnabled(.paywall)"), "billing must read the paywall switch")
+    XCTAssertTrue(
+      arguments.contains("awaitflags.isEnabledOnceResolved(.paywall)"),
+      "billing must wait for the server's answer, then read the paywall switch, got \(arguments)"
+    )
+    XCTAssertFalse(arguments.contains("flags.isEnabled("), "a bare read skips the wait for the refresh")
+    XCTAssertFalse(arguments.contains("timeout:"), "the app uses the store's own wait, not a shorter one")
     XCTAssertTrue(app.contains("_featureFlagStore=State(initialValue:flags)"), "billing must read the app's own store")
   }
 
