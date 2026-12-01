@@ -1,4 +1,1 @@
-Parents can now choose a plan right in the app.
-
-• See plans, subscribe, restore a purchase and manage your subscription from Plan.
-• Athletes no longer see a "subscription needed" message about their family's plan.
+Athletes no longer see a "subscription needed" message about their family's plan.
