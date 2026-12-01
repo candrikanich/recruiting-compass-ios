@@ -14,6 +14,7 @@ struct StatusScore: Sendable {
 
   var color: Color {
     switch label {
+    case .gettingStarted: return .secondary
     case .onTrack: return .successGreen
     case .slightlyBehind: return Color(hex: "F59E0B")
     case .atRisk: return .errorRed
