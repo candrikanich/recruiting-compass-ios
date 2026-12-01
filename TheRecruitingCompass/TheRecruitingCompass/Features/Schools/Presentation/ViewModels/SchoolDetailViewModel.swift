@@ -79,7 +79,7 @@ final class SchoolDetailViewModel {
   var isLookingUpCollegeData = false
   var collegeDataError: String?
 
-  // MARK: - Home Location (for distance)
+  // MARK: - Home location (for distance)
   private(set) var homeCoordinate: CLLocationCoordinate2D?
 
   // MARK: - Coaches
@@ -209,7 +209,7 @@ final class SchoolDetailViewModel {
   }
 
   /// Loads the player's home coordinate from user_preferences (category `location`),
-  /// the same store the web app and the Home Location settings screen use.
+  /// the same store the web app and the Home location settings screen use.
   /// Silent on failure: a preferences fetch error must not block the detail view —
   /// distance simply won't show.
   func loadHomeLocation() async {

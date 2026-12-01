@@ -2,7 +2,7 @@
 //  HelpSection.swift
 //  TheRecruitingCompass
 //
-//  Help Center topic sections matching the web app.
+//  Help center topic sections matching the web app.
 //
 
 import SwiftUI

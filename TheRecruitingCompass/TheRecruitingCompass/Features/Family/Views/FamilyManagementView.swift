@@ -12,7 +12,7 @@ struct FamilyManagementView: View {
 
   var body: some View {
     contentView
-      .navigationTitle("Family Management")
+      .navigationTitle("Family management")
       .navigationBarTitleDisplayMode(.large)
       .onChange(of: familyManager.familyUnitId, initial: true) { _, familyId in
         viewModel.selectedFamilyId = familyId

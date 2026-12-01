@@ -12,8 +12,8 @@ final class ActivityFeedViewAccessibilityTests: XCTestCase {
     let view = ActivityFeedView()
     XCTAssertEqual(
       view.navigationTitleText,
-      "Activity History",
-      "View should expose 'Activity History' as its VoiceOver heading"
+      "Activity history",
+      "View should expose 'Activity history' as its VoiceOver heading"
     )
   }
 

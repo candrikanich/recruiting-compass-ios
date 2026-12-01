@@ -2,7 +2,7 @@ import Foundation
 import Supabase
 import OSLog
 
-// MARK: - Family Management (Player + Parent)
+// MARK: - Family management (Player + Parent)
 
 extension FamilyServiceImpl {
   var apiClient: FamilyAPIClient { .live(supabaseManager) }
@@ -90,7 +90,7 @@ extension FamilyServiceImpl {
     return outcome
   }
 
-  // MARK: - Family Management (Parent)
+  // MARK: - Family management (Parent)
 
   func joinFamilyWithCode(familyCode: String) async throws -> JoinFamilyResponse? {
     familyServiceLogger.debug("Joining family with code")

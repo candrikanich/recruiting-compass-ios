@@ -32,7 +32,7 @@ enum UserRole: String, Codable, CaseIterable, Sendable {
   }
 
   /// Both roles create their own family at signup; neither requires a family code at signup.
-  /// Parents join additional families via code in Family Management; players invite parents via email.
+  /// Parents join additional families via code in Family management; players invite parents via email.
   var requiresFamilyCode: Bool {
     false
   }

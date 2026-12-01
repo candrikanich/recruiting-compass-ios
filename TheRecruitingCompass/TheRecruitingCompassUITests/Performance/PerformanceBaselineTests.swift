@@ -103,7 +103,7 @@ final class PerformanceBaselineTests: XCTestCase {
     case .schools:
       XCTAssertTrue(navigator.goTo(.schools), "Schools tab not reached")
     case .timeline:
-      openMoreRow("Recruiting Timeline", navigator: navigator)
+      openMoreRow("Recruiting timeline", navigator: navigator)
     case .notifications:
       openMoreRow("Notifications", navigator: navigator)
     }

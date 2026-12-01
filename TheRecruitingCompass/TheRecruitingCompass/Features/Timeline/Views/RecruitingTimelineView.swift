@@ -26,7 +26,7 @@ struct RecruitingTimelineView: View {
     if viewModel.isViewingAsParent, let athlete = familyManager.selectedAthlete {
       return String(localized: "\(athlete.user?.fullName ?? "Athlete")'s Timeline")
     }
-    return String(localized: "Recruiting Timeline")
+    return String(localized: "Recruiting timeline")
   }
 
   private var showLockedTaskAlert: Binding<Bool> {

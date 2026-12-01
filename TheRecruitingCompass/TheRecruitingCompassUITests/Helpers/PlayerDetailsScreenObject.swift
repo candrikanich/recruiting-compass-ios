@@ -1,6 +1,6 @@
 import XCTest
 
-/// Page Object Model for Player Details preference page
+/// Page Object Model for Player details preference page
 /// Provides helper methods for UI test interactions with player profile fields
 final class PlayerDetailsScreenObject {
   private let app: XCUIApplication
@@ -12,7 +12,7 @@ final class PlayerDetailsScreenObject {
   // MARK: - Navigation Elements
 
   var navigationTitle: XCUIElement {
-    app.navigationBars["Player Details"]
+    app.navigationBars["Player details"]
   }
 
   var saveButton: XCUIElement {

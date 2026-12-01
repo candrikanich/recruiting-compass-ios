@@ -1,6 +1,6 @@
 import XCTest
 
-/// E2E tests for Family Management - Player flows
+/// E2E tests for Family management - Player flows
 /// Tests critical user journeys for players managing their family code and members
 final class FamilyManagementPlayerFlowsE2ETests: XCTestCase {
   private var app: XCUIApplication!
@@ -44,7 +44,7 @@ final class FamilyManagementPlayerFlowsE2ETests: XCTestCase {
     // Then: Family screen should load
     XCTAssertTrue(
       screen.waitForScreenToLoad(),
-      "Family Management screen should load"
+      "Family management screen should load"
     )
 
     // Then: Family code should be auto-created and visible
@@ -323,7 +323,7 @@ final class FamilyManagementPlayerFlowsE2ETests: XCTestCase {
     // For now, we'll check if any remove button exists
     let removeButtons = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Remove'"))
 
-    guard removeButtons.count > 0 else {
+    guard removeButtons.firstMatch.exists else {
       throw XCTSkip("No remove buttons found - no removable members")
     }
 
@@ -380,7 +380,7 @@ final class FamilyManagementPlayerFlowsE2ETests: XCTestCase {
 
     let removeButtons = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Remove'"))
 
-    guard removeButtons.count > 0 else {
+    guard removeButtons.firstMatch.exists else {
       throw XCTSkip("No remove buttons found")
     }
 
@@ -471,7 +471,7 @@ final class FamilyManagementPlayerFlowsE2ETests: XCTestCase {
 
     // Wait for Family screen to load
     guard screen.waitForScreenToLoad() else {
-      throw XCTSkip("Family Management screen did not load")
+      throw XCTSkip("Family management screen did not load")
     }
   }
 }

@@ -265,7 +265,7 @@ struct FamilyManagementParentView: View {
     }
   }
 
-  // MARK: - Forward Coach Emails
+  // MARK: - Forward coach emails
   @ViewBuilder
   private var forwardCoachEmailsSection: some View {
     ForEach(viewModel.inboundAddresses) { entry in

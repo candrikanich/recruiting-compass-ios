@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Review queue for coach emails forwarded to the family's inbound address.
-/// Reached from the More menu's "Coach Emails" row and from a notification tap
+/// Reached from the More menu's "Coach emails" row and from a notification tap
 /// with `relatedEntityType == "inbound_email_draft"`.
 struct InboundDraftsView: View {
   @State private var viewModel = InboundDraftsViewModel()
@@ -13,7 +13,7 @@ struct InboundDraftsView: View {
   @ViewBuilder
   private var draftsBody: some View {
     contentView
-      .navigationTitle("Coach Emails")
+      .navigationTitle("Coach emails")
       .navigationBarTitleDisplayMode(.inline)
       .refreshable { await viewModel.loadDrafts() }
       .task { await viewModel.loadDrafts() }

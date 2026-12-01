@@ -24,7 +24,7 @@ struct ActivityFeedView: View {
 
   // MARK: - Accessibility
 
-  let navigationTitleText = "Activity History"
+  let navigationTitleText = "Activity history"
   var clearSearchAccessibilityLabel: String { "Clear search" }
 
   func pageIndicatorAccessibilityLabel(currentPage: Int, totalPages: Int) -> String {

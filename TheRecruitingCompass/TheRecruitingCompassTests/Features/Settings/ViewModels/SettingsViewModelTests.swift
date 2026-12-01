@@ -44,7 +44,7 @@ final class SettingsViewModelTests: XCTestCase {
     XCTAssertNil(viewModel.schoolPreferencesStatus)
   }
 
-  // MARK: - Home Location
+  // MARK: - Home location
 
   func testHomeLocationStatus_WithCoordinates_IsComplete() async {
     mockService.results[.location] = HomeLocation(
@@ -80,7 +80,7 @@ final class SettingsViewModelTests: XCTestCase {
     XCTAssertEqual(viewModel.homeLocationStatus, .incomplete)
   }
 
-  // MARK: - Player Details
+  // MARK: - Player details
 
   func testPlayerDetailsStatus_WithGraduationYearOnly_IsIncomplete() async {
     var details = PlayerDetails()
@@ -128,7 +128,7 @@ final class SettingsViewModelTests: XCTestCase {
     XCTAssertEqual(viewModel.playerDetailsStatus, .incomplete)
   }
 
-  // MARK: - School Preferences
+  // MARK: - School preferences
 
   func testSchoolPreferencesStatus_WithPreferences_IsComplete() async {
     let prefs = SchoolPreferences(

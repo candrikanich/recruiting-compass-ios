@@ -51,7 +51,7 @@ final class SchoolsListViewModel {
     }
   }
 
-  /// Cached home location from user_preferences (Settings → Home Location). Loaded in loadSchools().
+  /// Cached home location from user_preferences (Settings → Home location). Loaded in loadSchools().
   private var homeLocationFromPreferences: CLLocationCoordinate2D?
 
   /// Cached athlete profile for Personal Fit signals. Loaded in loadSchools().

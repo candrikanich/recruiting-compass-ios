@@ -14,7 +14,7 @@ protocol FamilyManaging: Sendable {
   /// The user's most recently joined family unit, or `nil` if they have not joined one.
   func getFamilyUnit(forUserId userId: String) async throws -> FamilyUnit?
 
-  // Family Management methods (Player + Parent)
+  // Family management methods (Player + Parent)
   /// Creates a new family unit for the current user and returns a response containing the join code.
   func createFamily(role: UserRole) async throws -> CreateFamilyResponse
   /// Rotates the family join code and returns the updated code.
@@ -28,7 +28,7 @@ protocol FamilyManaging: Sendable {
   /// Removes the specified member from the family unit.
   func removeFamilyMember(memberId: String) async throws
 
-  // Family Management methods (Parent)
+  // Family management methods (Parent)
   /// Adds the current user to an existing family using the given join code.
   /// Returns the server's join response (nil when its body couldn't be read — the join still succeeded).
   func joinFamilyWithCode(familyCode: String) async throws -> JoinFamilyResponse?

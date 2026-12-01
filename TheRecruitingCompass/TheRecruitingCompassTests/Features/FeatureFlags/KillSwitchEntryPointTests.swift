@@ -105,7 +105,7 @@ final class KillSwitchEntryPointTests: XCTestCase {
     XCTAssertTrue(CoachDetailView.allowsSendProfile(isPublished: true, flags: nil))
   }
 
-  // MARK: Family Management forwarding card
+  // MARK: Family management forwarding card
 
   func test_forwardCard_draftsLinkHiddenWhenInboundDraftsDisabled() async {
     let off = await store(disabled: ["inbound_drafts"])

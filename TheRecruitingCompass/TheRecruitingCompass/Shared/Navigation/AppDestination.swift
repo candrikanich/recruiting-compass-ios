@@ -34,7 +34,7 @@ enum AppDestination: String, CaseIterable, Identifiable {
     case .analytics: return "Analytics"
     case .documents: return "Documents"
     case .deadlines: return "Deadlines"
-    case .inboundDrafts: return "Coach Emails"
+    case .inboundDrafts: return "Coach emails"
     case .settings: return "Settings"
     }
   }

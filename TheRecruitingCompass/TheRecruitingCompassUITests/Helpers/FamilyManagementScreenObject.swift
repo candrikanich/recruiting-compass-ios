@@ -1,6 +1,6 @@
 import XCTest
 
-/// Page Object Model for the Family Management screens (Player and Parent views)
+/// Page Object Model for the Family management screens (Player and Parent views)
 /// Provides helper methods for UI test interactions
 final class FamilyManagementScreenObject {
   private let app: XCUIApplication
@@ -140,7 +140,7 @@ final class FamilyManagementScreenObject {
 
   // MARK: - Navigation Actions
 
-  /// Navigates to Family Management screen from dashboard
+  /// Navigates to Family management screen from dashboard
   func navigateToFamilyFromDashboard() {
     if familyTab.waitForExistence(timeout: 5) {
       familyTab.tap()

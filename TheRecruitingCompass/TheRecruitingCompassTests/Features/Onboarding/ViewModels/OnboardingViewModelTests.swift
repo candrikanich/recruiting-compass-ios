@@ -145,7 +145,7 @@ final class OnboardingViewModelTests: XCTestCase {
 
     await viewModel.sendParentInvite()
 
-    XCTAssertEqual(viewModel.errorMessage, "Failed to send invite. You can do this later from Family Management.")
+    XCTAssertEqual(viewModel.errorMessage, "Failed to send invite. You can do this later from Family management.")
     XCTAssertFalse(viewModel.isInviteSent)
   }
 

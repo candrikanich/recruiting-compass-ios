@@ -62,11 +62,11 @@ struct MainTabNavigator {
     return app.navigationBars[navigationTitle ?? title].waitForExistence(timeout: 10)
   }
 
-  /// The More row for Settings is titled "Player Details" (`MoreMenuSection`), but the
+  /// The More row for Settings is titled "Player details" (`MoreMenuSection`), but the
   /// screen it pushes is still titled "Settings".
   @discardableResult
   func goToSettings() -> Bool {
-    goToMoreSection("Player Details", navigationTitle: "Settings")
+    goToMoreSection("Player details", navigationTitle: "Settings")
   }
 
   /// Taps even when XCUITest reports the element as not hittable.

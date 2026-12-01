@@ -19,19 +19,19 @@ enum MoreMenuSection: String, CaseIterable, Identifiable {
 
   var title: String {
     switch self {
-    case .timeline: return String(localized: "Recruiting Timeline")
+    case .timeline: return String(localized: "Recruiting timeline")
     case .events: return String(localized: "Events")
     case .deadlines: return String(localized: "Deadlines")
     case .documents: return String(localized: "Documents")
     case .offers: return String(localized: "Offers")
     case .performance: return String(localized: "Performance")
     case .analytics: return String(localized: "Analytics")
-    case .activity: return String(localized: "Activity History")
-    case .inboundDrafts: return String(localized: "Coach Emails")
-    case .helpCenter: return String(localized: "Help Center")
-    case .publicProfile: return String(localized: "Public Profile")
+    case .activity: return String(localized: "Activity history")
+    case .inboundDrafts: return String(localized: "Coach emails")
+    case .helpCenter: return String(localized: "Help center")
+    case .publicProfile: return String(localized: "Public profile")
     case .notifications: return String(localized: "Notifications")
-    case .settings: return String(localized: "Player Details")
+    case .settings: return String(localized: "Player details")
     }
   }
 

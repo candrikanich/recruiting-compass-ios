@@ -91,7 +91,7 @@ struct SchoolPreferencesView: View {
         .accessibilityLabel(String(localized: "Add custom preference"))
       }
     }
-    .navigationTitle("School Preferences")
+    .navigationTitle("School preferences")
     .navigationBarTitleDisplayMode(.inline)
     .toolbar {
       ToolbarItem(placement: .topBarLeading) {

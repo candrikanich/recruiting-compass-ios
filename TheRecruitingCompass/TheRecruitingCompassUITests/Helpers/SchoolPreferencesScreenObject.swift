@@ -1,6 +1,6 @@
 import XCTest
 
-/// Page Object Model for School Preferences page
+/// Page Object Model for School preferences page
 final class SchoolPreferencesScreenObject {
   private let app: XCUIApplication
 
@@ -11,7 +11,7 @@ final class SchoolPreferencesScreenObject {
   // MARK: - Navigation
 
   var navigationTitle: XCUIElement {
-    app.navigationBars["School Preferences"]
+    app.navigationBars["School preferences"]
   }
 
   var saveButton: XCUIElement {
