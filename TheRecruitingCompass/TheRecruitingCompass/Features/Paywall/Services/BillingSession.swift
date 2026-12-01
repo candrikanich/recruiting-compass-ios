@@ -41,6 +41,22 @@ final class BillingSession {
     self.role = role
   }
 
+  /// The shipped wiring: the paywall is on only once the flag store has a server answer that does not list it. The
+  /// app builds its session here, so the gate the tests run is the gate users get. `flagWait` bounds the wait for
+  /// the cold-launch refresh; past it the answer is whatever the store knows, which is off with nothing persisted.
+  convenience init(
+    purchases: any PurchasesProviding,
+    flags: FeatureFlagStore,
+    flagWait: Duration = .seconds(3),
+    role: @escaping () -> UserRole?
+  ) {
+    self.init(
+      purchases: purchases,
+      isPaywallEnabled: { await flags.isEnabledOnceResolved(.paywall, timeout: flagWait) },
+      role: role
+    )
+  }
+
   /// Supabase reports `auth.uid()` in lowercase and the webhook compares it as text, so a Swift `uuidString`
   /// (uppercase) must never reach the SDK.
   static func appUserId(for userId: String) -> String {
