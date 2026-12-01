@@ -38,4 +38,25 @@ final class TermsOfServiceContentTests: XCTestCase {
       XCTAssertNil(subscriptionText.range(of: old, options: .caseInsensitive), old)
     }
   }
+
+  // MARK: - Section 16 (mirrors web termsCopy.spec.ts "terms of service fit disclaimer")
+
+  private var fitSignalsText: String {
+    ([TermsOfServiceContent.fitSignalsHeading] + TermsOfServiceContent.fitSignalsClauses).joined(separator: " ")
+  }
+
+  func testFitSignalsHeading() {
+    XCTAssertEqual(TermsOfServiceContent.fitSignalsHeading, "16. Fit Signals Disclaimer")
+  }
+
+  func testFitSignalsNeverMentionFitScore() {
+    XCTAssertNil(fitSignalsText.range(of: "fit score", options: .caseInsensitive))
+  }
+
+  func testFitSignalsKeepNotAGuaranteeWording() {
+    XCTAssertTrue(fitSignalsText.contains(
+      "Fit signals are not an official assessment, guarantee of admission, scholarship offer, or endorsement by any "
+        + "institution or athletic program."))
+    XCTAssertTrue(fitSignalsText.contains("They do not assess athletic ability or roster opportunity."))
+  }
 }

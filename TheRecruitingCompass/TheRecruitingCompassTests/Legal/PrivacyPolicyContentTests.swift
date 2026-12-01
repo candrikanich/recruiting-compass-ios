@@ -43,10 +43,10 @@ final class PrivacyPolicyContentTests: XCTestCase {
     XCTAssertEqual(PrivacyPolicyContent.sections.map(\.heading), expectedHeadings)
   }
 
-  func testLastUpdatedIsNovember12_2026() {
+  func testLastUpdatedIsDecember1_2026() {
     let parts = Calendar(identifier: .gregorian).dateComponents(
       [.year, .month, .day], from: LegalRevision.lastUpdated)
-    XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 11, 12])
+    XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 12, 1])
   }
 
   func testDisclosesForwardedEmailsAndResendInboundRetention() throws {
@@ -60,10 +60,21 @@ final class PrivacyPolicyContentTests: XCTestCase {
         "deleted sooner."))
   }
 
-  func testTermsRevisionIsOctober26_2026() {
+  func testTermsRevisionIsDecember1_2026() {
     let parts = Calendar(identifier: .gregorian).dateComponents(
       [.year, .month, .day], from: LegalRevision.termsLastUpdated)
-    XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 10, 26])
+    XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 12, 1])
+  }
+
+  /// The app shows fit signals (personal fit, academic comparison), never a numeric Fit Score.
+  func testDescribesFitSignalsNotFitScore() throws {
+    XCTAssertNil(allText.range(of: "fit score", options: .caseInsensitive))
+    XCTAssertTrue(try text(of: "3. How We Use Your Information").contains(
+      "To show fit signals — how a school matches your location, campus size, and cost preferences, and how " +
+        "your SAT or ACT scores compare with its published ranges — based on your profile data and publicly " +
+        "available school information"))
+    XCTAssertTrue(try text(of: "2. Information We Collect").contains(
+      "(for example, to enforce age eligibility and show academic fit signals)"))
   }
 
   func testMarketingEmailsSubsectionDescribesAdultOptIn() throws {
