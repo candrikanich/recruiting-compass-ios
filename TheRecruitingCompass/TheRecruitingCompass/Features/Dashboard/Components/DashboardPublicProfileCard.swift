@@ -3,11 +3,13 @@ import UIKit
 
 /// Dashboard entry point for the public profile (web parity with
 /// `DashboardPublicProfileLinkCard.vue`). Published → shows the shareable link with
-/// Copy + Manage; not published → prompts setup. Both open the full `PublicTab` editor.
+/// Copy + Preview buttons and an "Edit" link in the header that opens the full `PublicTab`
+/// editor; not published → a "Set up public profile" button opens the same editor.
 struct DashboardPublicProfileCard: View {
   @State private var vm: PublicProfileViewModel
   @State private var showEditor = false
   @State private var didCopy = false
+  @Environment(\.openURL) private var openURL
   private let targetUserId: String?
 
   init(targetUserId: String?) {
@@ -40,7 +42,7 @@ struct DashboardPublicProfileCard: View {
     .sheet(isPresented: $showEditor, onDismiss: { Task { await vm.load() } }) {
       NavigationStack {
         PublicTab(targetUserId: targetUserId)
-          .navigationTitle("Public Profile")
+          .navigationTitle("Public profile")
           .navigationBarTitleDisplayMode(.inline)
           .toolbar {
             ToolbarItem(placement: .confirmationAction) {
@@ -57,8 +59,16 @@ struct DashboardPublicProfileCard: View {
       Image(systemName: "person.crop.circle.badge.checkmark")
         .foregroundStyle(Color.Category.clay)
         .accessibilityHidden(true)
-      Text(String(localized: "Public Profile"))
+      Text(String(localized: "Public profile"))
         .font(.brand(.headline))
+      Spacer(minLength: 8)
+      if vm.isPublished, vm.shareURL != nil {
+        Button(String(localized: "Edit")) { showEditor = true }
+          .font(.brand(.subheadline, weight: .semibold))
+          .frame(minHeight: 44)
+          .contentShape(Rectangle())
+          .accessibilityLabel(String(localized: "Edit public profile"))
+      }
     }
   }
 
@@ -109,14 +119,15 @@ struct DashboardPublicProfileCard: View {
       .accessibilityLabel(String(localized: "Copy public profile link"))
 
       Button {
-        showEditor = true
+        openURL(url)
       } label: {
-        Text(String(localized: "Manage"))
+        Text(String(localized: "Preview"))
           .font(.brand(.callout, weight: .semibold))
           .frame(maxWidth: .infinity)
           .frame(minHeight: 44)
       }
       .buttonStyle(.bordered)
+      .accessibilityLabel(String(localized: "Preview public profile"))
     }
   }
 
