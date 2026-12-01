@@ -21,7 +21,8 @@ final class FeatureFlagStore {
 
   private let service: FeatureFlagFetching
   private let defaults: UserDefaults
-  private var latestRefresh = 0
+  /// The fetch now running. Launch, foreground and the billing gate can ask at once; they share it.
+  private var inFlight: Task<Void, Never>?
 
   init(service: FeatureFlagFetching = FeatureFlagService(), defaults: UserDefaults = .standard) {
     self.service = service
@@ -40,7 +41,11 @@ final class FeatureFlagStore {
 
   /// The answer for a decision that must not run on a guess (starting the purchase SDK): waits for the cold-launch
   /// refresh, then reads the key. A fail-closed key stays off if the server never answered in time.
+  ///
+  /// Fetches itself when nothing has asked the server this launch, so billing never decides on a store nobody
+  /// refreshed, whichever store it was handed (ios#703).
   func isEnabledOnceResolved(_ key: FeatureKey, timeout: Duration = .seconds(3)) async -> Bool {
+    if !hasResolvedInitialState, inFlight == nil { startFetch() }
     await waitForInitialState(timeout: timeout)
     return isEnabled(key)
   }
@@ -56,21 +61,29 @@ final class FeatureFlagStore {
   }
 
   /// On error the last known state stands: a flaky network shouldn't switch a killed feature back on.
-  /// Launch and foreground refreshes can overlap; only the most recently started one applies.
+  /// A call while a fetch is running waits for that fetch instead of starting another.
   func refresh() async {
-    latestRefresh += 1
-    let thisRefresh = latestRefresh
-    // A superseded refresh must not release cold-launch waiters; the newest one will.
-    defer { if thisRefresh == latestRefresh { hasResolvedInitialState = true } }
-    do {
-      let keys = try await service.fetchDisabledFeatureKeys()
-      guard thisRefresh == latestRefresh else { return }
-      disabled = Set(keys.compactMap(FeatureKey.init(rawValue:)))
-      hasServerAnswer = true
-      defaults.set(disabled.map(\.rawValue).sorted(), forKey: Self.persistedKey)
-    } catch {
-      logger.info("Feature flag refresh failed: \(error.localizedDescription, privacy: .public)")
+    await (inFlight ?? startFetch()).value
+  }
+
+  @discardableResult
+  private func startFetch() -> Task<Void, Never> {
+    let fetch = Task {
+      defer {
+        hasResolvedInitialState = true
+        inFlight = nil
+      }
+      do {
+        let keys = try await service.fetchDisabledFeatureKeys()
+        disabled = Set(keys.compactMap(FeatureKey.init(rawValue:)))
+        hasServerAnswer = true
+        defaults.set(disabled.map(\.rawValue).sorted(), forKey: Self.persistedKey)
+      } catch {
+        logger.info("Feature flag refresh failed: \(error.localizedDescription, privacy: .public)")
+      }
     }
+    inFlight = fetch
+    return fetch
   }
 }
 

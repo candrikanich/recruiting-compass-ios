@@ -190,8 +190,10 @@ final class BillingSessionTests: XCTestCase {
   }
 
   func test_theSDKNeverStartsWhenTheServerHasNotAnswered() async {
+    let service = MockFeatureFlagService()
+    service.delay = .seconds(5)
     let fake = FakePurchases()
-    let session = wired(flags: freshStore(service: MockFeatureFlagService()), fake: fake)
+    let session = wired(flags: freshStore(service: service), fake: fake)
     await session.sync(userId: uid)
     let ensured = await session.ensureIdentified(as: uid)
     XCTAssertTrue(fake.logInCalls.isEmpty)
@@ -307,11 +309,13 @@ final class BillingSessionTests: XCTestCase {
   }
 
   func test_launchDependencies_refreshingTheReturnedStoreToOn_startsTheSDK() async {
+    let service = MockFeatureFlagService()
     let fake = FakePurchases()
-    let deps = launch(service: MockFeatureFlagService(), fake: fake)
+    let deps = launch(service: service, fake: fake)
     await deps.flags.refresh()
     await deps.billing.sync(userId: uid)
     XCTAssertEqual(fake.logInCalls, [uid], "billing must gate on the store the app refreshes")
+    XCTAssertEqual(service.fetchCount, 1, "billing must not fetch again after this launch's refresh")
   }
 
   func test_launchDependencies_refreshingTheReturnedStoreToOff_keepsTheSDKStopped() async {
@@ -323,5 +327,70 @@ final class BillingSessionTests: XCTestCase {
     await deps.billing.sync(userId: uid)
     XCTAssertTrue(fake.logInCalls.isEmpty, "billing must gate on the store the app refreshes")
     XCTAssertEqual(service.fetchCount, 1, "the returned store must be built on the given service")
+  }
+
+  // MARK: Billing decides on this launch's answer whatever store it holds (ios#703)
+
+  /// Waits until the mock has been asked, so a test can control who starts the fetch.
+  private func waitForFetch(_ service: MockFeatureFlagService) async {
+    let deadline = ContinuousClock.now + .seconds(2)
+    while service.fetchCount == 0, ContinuousClock.now < deadline {
+      try? await Task.sleep(for: .milliseconds(5))
+    }
+  }
+
+  func test_aStoreNobodyRefreshes_isFetchedByBilling_andStartsTheSDKOnItsAnswer() async {
+    let service = MockFeatureFlagService()
+    let fake = FakePurchases()
+    let deps = launch(service: service, fake: fake)
+    await deps.billing.sync(userId: uid)
+    XCTAssertEqual(fake.logInCalls, [uid])
+    XCTAssertEqual(service.fetchCount, 1)
+  }
+
+  func test_aStoreNobodyRefreshes_whoseAnswerListsThePaywall_keepsTheSDKStopped() async {
+    let service = MockFeatureFlagService()
+    service.disabledKeys = ["paywall"]
+    let fake = FakePurchases()
+    let deps = launch(service: service, fake: fake)
+    await deps.billing.sync(userId: uid)
+    XCTAssertTrue(fake.logInCalls.isEmpty)
+    XCTAssertEqual(service.fetchCount, 1)
+  }
+
+  func test_aStoreNobodyRefreshes_whoseFetchFails_keepsTheSDKStopped() async {
+    let service = MockFeatureFlagService()
+    service.error = URLError(.notConnectedToInternet)
+    let fake = FakePurchases()
+    let deps = launch(service: service, fake: fake)
+    await deps.billing.sync(userId: uid)
+    XCTAssertTrue(fake.logInCalls.isEmpty)
+    XCTAssertEqual(service.fetchCount, 1)
+  }
+
+  func test_theAppsLaunchRefreshThenBilling_shareOneFetch() async {
+    let service = MockFeatureFlagService()
+    service.delay = .milliseconds(150)
+    let fake = FakePurchases()
+    let deps = launch(service: service, fake: fake)
+    let refresh = Task { await deps.flags.refresh() }
+    await waitForFetch(service)
+    await deps.billing.sync(userId: uid)
+    await refresh.value
+    XCTAssertEqual(fake.logInCalls, [uid], "billing must wait for the launch refresh in flight")
+    XCTAssertEqual(service.fetchCount, 1)
+  }
+
+  func test_billingThenTheAppsLaunchRefresh_shareOneFetch() async {
+    let service = MockFeatureFlagService()
+    service.delay = .milliseconds(150)
+    let fake = FakePurchases()
+    let deps = launch(service: service, fake: fake)
+    let sync = Task { await deps.billing.sync(userId: uid) }
+    await waitForFetch(service)
+    await deps.flags.refresh()
+    await sync.value
+    XCTAssertEqual(fake.logInCalls, [uid])
+    XCTAssertEqual(service.fetchCount, 1)
   }
 }
