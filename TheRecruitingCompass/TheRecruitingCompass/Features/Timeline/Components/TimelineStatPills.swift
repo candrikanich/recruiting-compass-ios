@@ -161,7 +161,7 @@ struct TimelineStatPills: View {
         .tint(accent)
         .scaleEffect(x: 1, y: 0.8, anchor: .center)
     }
-    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     .padding(12)
     .background(Color(.secondarySystemBackground))
     .clipShape(RoundedRectangle(cornerRadius: 12))
