@@ -33,8 +33,12 @@ class SkeletonScreenTestCase: XCTestCase {
 
   func makeGate() -> AsyncGate { AsyncGate(timeout: .seconds(30)) }
 
-  private func host(_ screen: some View) -> UIWindow {
-    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+  func host(_ screen: some View, dark: Bool = false) -> UIWindow {
+    // In the host app's scene, so the window is really on screen (drawn, laid out per frame) like a user's.
+    let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+    let window = scene.map(UIWindow.init(windowScene:)) ?? UIWindow()
+    window.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+    window.overrideUserInterfaceStyle = dark ? .dark : .light
     window.rootViewController = UIHostingController(
       rootView: screen.environment(environmentAuth).environment(family).environment(entitlements)
     )
@@ -44,14 +48,14 @@ class SkeletonScreenTestCase: XCTestCase {
 
   /// A test window gets no display-driven layout, so a `List` that replaces other content would keep a zero
   /// frame and no rows. Force the pass a frame would run.
-  private func traverse(_ window: UIWindow) -> [String] {
+  func traverse(_ window: UIWindow) -> [String] {
     window.rootViewController?.view.setNeedsLayout()
     window.layoutIfNeeded()
     return VoiceOverProbe.focusableLabels(in: window)
   }
 
   /// Polls the probe until `done` holds or ~3 s pass; returns the last traversal.
-  private func reachable(in window: UIWindow, until done: ([String]) -> Bool) async -> [String] {
+  func reachable(in window: UIWindow, until done: @escaping ([String]) -> Bool) async -> [String] {
     var labels: [String] = []
     for _ in 0..<60 {
       labels = traverse(window)
