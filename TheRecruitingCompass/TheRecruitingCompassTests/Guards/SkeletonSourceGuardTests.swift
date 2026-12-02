@@ -121,9 +121,33 @@ final class SkeletonSourceGuardTests: XCTestCase {
     ("CommunicationTemplates/Views/CommunicationTemplatesView", "Loading templates")
   ]
 
-  /// Calls whose effect differs between Debug and Release builds.
-  private static let buildDependentCall =
-    /\b(_is(Debug|Release|Fast)AssertConfiguration|assert(ionFailure)?|precondition(Failure)?|debugPrint)\b/
+  /// Names whose effect differs between Debug (where the screen tests run) and Release, or between the test host
+  /// and the shipped app: build-configuration checks, assertions, launch arguments and environment, the app's own
+  /// launch flags, class lookups and the main bundle. Simple word boundaries, so `Swift.assert` and `` `assert` ``
+  /// count; the default Unicode rules read `Swift.assert` as one word.
+  private static let buildDependentNames = [
+    /\b(?:_is(?:Debug|Release|Fast)AssertConfiguration|assert(?:ionFailure)?|precondition(?:Failure)?|debugPrint)\b/
+      .wordBoundaryKind(.simple),
+    /\b(?:ProcessInfo|AppEntryPoint|LaunchEnvironment|NSClassFromString)\b|\bBundle\s*\.\s*main\b/
+      .wordBoundaryKind(.simple)
+  ]
+
+  /// The first build- or host-dependent name in lexed screen code, if any.
+  static func buildDependentUse(in code: String) -> String? {
+    buildDependentNames.lazy.compactMap { code.firstMatch(of: $0).map { String($0.output) } }.first
+  }
+
+  func test_buildDependentUse_catchesQualifiedAndEscapedCalls_notLookalikes() {
+    for call in ["Swift.assert(x)", "Swift.precondition(x)", "Swift.debugPrint(x)", "`assert`(x)", "assert(x)",
+                 "a && Swift._isDebugAssertConfiguration()", "ProcessInfo.processInfo.arguments",
+                 "AppEntryPoint.launchedAsUnitTestHost", "NSClassFromString(c)", "Bundle.main.bundleURL",
+                 "LaunchEnvironment.isUnitTestHost(environment: e)"] {
+      XCTAssertNotNil(Self.buildDependentUse(in: call), "should catch \(call)")
+    }
+    for lookalike in ["assertSomething(x)", "myassert(x)", "preconditions", "debugPrinter", "Bundle.mainView"] {
+      XCTAssertNil(Self.buildDependentUse(in: lookalike), "should not catch \(lookalike)")
+    }
+  }
 
   func test_everyListScreen_usesSkeletonWithItsOwnLabel_andNoFullScreenSpinner() throws {
     XCTAssertEqual(Self.migratedScreens.count, 14)
@@ -143,9 +167,8 @@ final class SkeletonSourceGuardTests: XCTestCase {
         source.code.firstMatch(of: /\b(if|guard|while)\s+!?(true|false)\b/),
         "\(screen.file) gates its loading UI on a constant"
       )
-      // Debug-only behaviour without `#if`: these differ between Debug (where the tests run) and Release.
-      // None of the 14 screens uses them on main.
-      let buildDependent = source.code.firstMatch(of: Self.buildDependentCall).map { String($0.output.0) }
+      // Debug- or host-only behaviour without `#if`. None of the 14 screens uses any of these on main.
+      let buildDependent = Self.buildDependentUse(in: source.code)
       XCTAssertTrue(buildDependent == nil,
                     "\(screen.file) uses \(buildDependent ?? ""), which behaves differently in Release")
     }
