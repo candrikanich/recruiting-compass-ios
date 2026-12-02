@@ -29,7 +29,8 @@ struct TimelineStatPills: View {
     return Int(round(Double(taskCompleted) / Double(taskTotal) * 100))
   }
 
-  /// What a card prints and speaks. Every card draws exactly this, so a test can pin what the screen shows.
+  /// What a card prints and speaks. `TimelineStatPillsTests` pins these values; `TimelineStatPillsRenderingTests`
+  /// renders the view to prove `statCard` paints the caption.
   struct CardText: Equatable {
     let value: String
     let caption: String?
