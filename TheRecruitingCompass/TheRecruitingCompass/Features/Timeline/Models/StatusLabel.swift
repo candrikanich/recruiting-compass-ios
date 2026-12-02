@@ -12,6 +12,17 @@ enum StatusLabel: String, Codable, Sendable {
   /// Raw value safe to send to the server; nil for the decode-only `unknown` fallback so the key is omitted.
   var serverValue: String? { self == .unknown ? nil : rawValue }
 
+  /// Sentence-case copy matching web's `STATUS_LABEL_TEXT` (voice guide); nil for `unknown`, never the raw value.
+  var displayText: String? {
+    switch self {
+    case .gettingStarted: return String(localized: "Getting started")
+    case .onTrack: return String(localized: "On track")
+    case .slightlyBehind: return String(localized: "Slightly behind")
+    case .atRisk: return String(localized: "At risk")
+    case .unknown: return nil
+    }
+  }
+
   init(from decoder: Decoder) throws {
     let rawValue = try decoder.singleValueContainer().decode(String.self)
     self = StatusLabel(rawValue: rawValue) ?? .unknown
