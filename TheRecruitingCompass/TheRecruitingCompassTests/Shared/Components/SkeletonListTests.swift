@@ -64,9 +64,9 @@ final class SkeletonListTests: XCTestCase {
                                style: UIUserInterfaceStyle) -> Double {
     let traits = UITraitCollection(userInterfaceStyle: style)
     func rgba(_ color: Color) -> [Double] {
-      var (r, g, b, a) = (CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0))
-      UIColor(color).resolvedColor(with: traits).getRed(&r, green: &g, blue: &b, alpha: &a)
-      return [r, g, b, a].map(Double.init)
+      var (red, green, blue, alpha) = (CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0))
+      UIColor(color).resolvedColor(with: traits).getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+      return [red, green, blue, alpha].map(Double.init)
     }
     let page = rgba(background)
     let paint = rgba(fill)
