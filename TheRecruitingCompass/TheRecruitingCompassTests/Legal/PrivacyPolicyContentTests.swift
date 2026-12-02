@@ -110,6 +110,66 @@ final class PrivacyPolicyContentTests: XCTestCase {
     XCTAssertEqual(PrivacyPolicyContent.contact.supportEmail, "support@therecruitingcompass.com")
   }
 
+  // MARK: - Payment parties (ios#698, web#1930)
+
+  func testNoLongerClaimsNoPaymentProcessor() {
+    XCTAssertFalse(allText.contains("no payment processor"))
+    XCTAssertFalse(allText.contains("Financial data or payment card information"))
+  }
+
+  func testStatesApplePaymentCardHandling() throws {
+    XCTAssertTrue(try text(of: "2. Information We Collect").contains(
+      "Payment card or bank details. We never see or store your payment card number. Apple handles billing for " +
+        "purchases made in the iOS app."))
+  }
+
+  func testCollectsPurchaseAndSubscriptionData() throws {
+    XCTAssertTrue(try text(of: "2. Information We Collect").contains(
+      "Purchase and Subscription Data: If a parent buys a subscription in the iOS app, we and RevenueCat receive " +
+        "your purchase history, subscription status, and purchase receipt, linked to your account. Only parents " +
+        "and guardians can buy a subscription. Athletes do not create a RevenueCat customer record."))
+  }
+
+  func testNamesRevenueCatAndAppleAsServiceProviders() throws {
+    let sharing = try text(of: "5. Sharing Your Information")
+    XCTAssertTrue(sharing.contains(
+      "We use RevenueCat to manage subscriptions. It receives your account ID, your purchase history and " +
+        "subscription status, the purchase receipt, a device identifier, and your IP address, device model and " +
+        "operating system version. RevenueCat uses this data on our behalf to validate purchases and prevent " +
+        "fraud, to unlock your subscription, and to give us subscription analytics. It does not use it to track " +
+        "you or for advertising. Apple is the billing party for purchases in the iOS app and handles payment " +
+        "under its own privacy policy."))
+  }
+
+  func testListsRevenueCatAmongThirdPartyProviders() throws {
+    let cookies = try text(of: "9. Cookies and Tracking Technologies")
+    XCTAssertTrue(cookies.contains("RevenueCat (subscription management)"))
+    XCTAssertTrue(cookies.contains(
+      "These providers process usage, purchase, and device data on our behalf. Sentry, PostHog, and Vercel are " +
+        "not permitted to use it for their own purposes. RevenueCat uses purchase data only for the purposes " +
+        "described in Section 5 and does not use it to track you or for advertising."))
+    XCTAssertFalse(cookies.contains("These providers process usage and device data on our behalf"))
+  }
+
+  func testRetentionCoversPurchaseDataAndAppleCancelLink() throws {
+    let retention = try text(of: "7. Data Retention")
+    XCTAssertTrue(retention.contains(
+      "we also have PostHog delete your analytics profile, Resend remove you from our email list, and RevenueCat " +
+        "delete your customer record, and the account is not deleted until they have."))
+    XCTAssertTrue(retention.contains(
+      "Purchase and subscription data: Kept while your account is active. After your account is deleted we keep " +
+        "a record of subscription events (event type, dates, Apple's transaction ID and refund status), no " +
+        "longer linked to your account, so refunds and renewals stay correct. Deleting your account deletes " +
+        "your RevenueCat customer record. It does not cancel an Apple subscription, so cancel it first in your " +
+        "Apple account settings (how to cancel: https://support.apple.com/en-us/118428)."))
+  }
+
+  func testExportNoteMentionsSubscriptionDetails() throws {
+    XCTAssertTrue(try text(of: "8. Your Privacy Rights").contains(
+      "Your export includes your subscription details. Your full purchase history and receipts are available " +
+        "from Apple."))
+  }
+
   func testRemovedLegacyMarketingWordingIsGone() {
     XCTAssertFalse(allText.contains("promotional information about paid features"))
   }
