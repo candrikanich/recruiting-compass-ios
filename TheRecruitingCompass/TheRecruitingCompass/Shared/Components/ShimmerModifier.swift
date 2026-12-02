@@ -12,17 +12,11 @@ struct ShimmerModifier: ViewModifier {
   }
 
   func body(content: Content) -> some View {
-    content
+    let pulse = Self.pulse(reduceMotion: reduceMotion)
+    return content
       .opacity(isAnimating ? 0.4 : 0.8)
-      .animation(
-        Self.pulse(reduceMotion: reduceMotion),
-        value: isAnimating
-      )
-      .onAppear {
-        if Self.pulse(reduceMotion: reduceMotion) != nil {
-          isAnimating = true
-        }
-      }
+      .animation(pulse, value: isAnimating)
+      .onAppear { isAnimating = pulse != nil }
   }
 }
 

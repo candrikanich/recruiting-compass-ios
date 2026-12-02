@@ -1,0 +1,148 @@
+import XCTest
+@testable import TheRecruitingCompass
+
+/// Structure checks for the skeleton work that XCTest cannot observe at runtime (SwiftUI builds no accessibility tree
+/// or live animation here; `SkeletonLoadingUITests` covers VoiceOver on a simulator). Every scan reads the file through
+/// `SwiftSourceLexer`, so text in a comment or a string literal can neither satisfy nor hide a match, and bans `#if`
+/// so a compiled-out branch cannot either. The a11y chain and the Reduce Motion body are compared whole: a change to
+/// either has to be a deliberate edit of the expected text below, reviewed against the Must-never.
+final class SkeletonSourceGuardTests: XCTestCase {
+  // MARK: - Source access
+
+  private static let appSourceRoot = URL(fileURLWithPath: #filePath)
+    .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+    .appendingPathComponent("TheRecruitingCompass")
+
+  private static func lexed(_ relativePath: String) throws -> SwiftSourceLexer.Lexed {
+    SwiftSourceLexer.lex(try String(
+      contentsOf: appSourceRoot.appendingPathComponent(relativePath), encoding: .utf8))
+  }
+
+  /// The brace-balanced block that starts at `header` in already-lexed code.
+  private static func block(starting header: String, in code: String) -> String? {
+    guard let start = code.range(of: header) else { return nil }
+    var depth = 0
+    var end = start.upperBound
+    for index in code[start.lowerBound...].indices {
+      if code[index] == "{" { depth += 1 }
+      if code[index] == "}" {
+        depth -= 1
+        if depth == 0 { end = code.index(after: index); break }
+      }
+    }
+    return String(code[start.lowerBound..<end])
+  }
+
+  private func assertNoConditionalCompilation(_ lexed: SwiftSourceLexer.Lexed, _ file: String) {
+    for directive in ["#if", "#elseif", "#else"] {
+      XCTAssertFalse(lexed.code.contains(directive), "\(file) must not use \(directive): it can compile code out")
+    }
+  }
+
+  // MARK: - VoiceOver: one "Loading <thing>" element, rows not exposed
+
+  func test_skeletonView_isOneLabelledElement_withItsPlaceholderRowsIgnored() throws {
+    let path = "Shared/Components/SkeletonListView.swift"
+    let skeleton = try Self.lexed(path)
+    assertNoConditionalCompilation(skeleton, path)
+    let code = skeleton.normalized
+    XCTAssertTrue(code.contains(".redacted(reason: .placeholder)"))
+    XCTAssertFalse(code.contains("ProgressView"))
+    XCTAssertTrue(code.contains(
+      ".shimmer() .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top) "
+        + ".accessibilityElement(children: .ignore) .accessibilityLabel(label) "
+        + ".accessibilityAddTraits(.updatesFrequently)"
+    ), "container chain changed: the skeleton must be one labelled element with its placeholder rows ignored")
+    XCTAssertEqual(code.components(separatedBy: ".accessibilityElement(").count - 1, 1)
+    XCTAssertFalse(code.contains(".accessibilityHidden("), "hidden views are still listed to automation; use .ignore")
+    XCTAssertTrue(code.contains(".fill(SkeletonListView.avatarFill)"))
+  }
+
+  // MARK: - Reduce Motion
+
+  func test_shimmerBody_hasOneDecision_andNothingBypassesIt() throws {
+    let path = "Shared/Components/ShimmerModifier.swift"
+    let shimmer = try Self.lexed(path)
+    assertNoConditionalCompilation(shimmer, path)
+    let code = shimmer.normalized
+    XCTAssertTrue(code.contains("@Environment(\\.accessibilityReduceMotion) private var reduceMotion"))
+    XCTAssertTrue(code.contains("extension View { func shimmer() -> some View { modifier(ShimmerModifier()) } }"))
+    XCTAssertEqual(
+      Self.block(starting: "func body(content: Content)", in: code),
+      "func body(content: Content) -> some View { let pulse = Self.pulse(reduceMotion: reduceMotion) return content "
+        + ".opacity(isAnimating ? 0.4 : 0.8) .animation(pulse, value: isAnimating) "
+        + ".onAppear { isAnimating = pulse != nil } }",
+      "the body must take its only animation, and its start/stop, from pulse(reduceMotion:)"
+    )
+  }
+
+  // MARK: - Screens
+
+  static let migratedScreens: [(file: String, label: String)] = [
+    ("Coaches/Views/CoachesListView", "Loading coaches"),
+    ("Schools/Presentation/Views/SchoolsListView", "Loading schools"),
+    ("Interactions/Views/InteractionsListView", "Loading interactions"),
+    ("Events/Views/EventsListView", "Loading events"),
+    ("Deadlines/Views/DeadlinesListView", "Loading deadlines"),
+    ("Tasks/Views/TasksListView", "Loading tasks"),
+    ("Offers/Views/OffersListView", "Loading offers"),
+    ("Documents/Views/DocumentsListView", "Loading documents"),
+    ("Notifications/Views/NotificationsListView", "Loading notifications"),
+    ("InboundDrafts/Views/InboundDraftsView", "Loading drafts"),
+    ("Suggestions/Views/SuggestionsListView", "Loading action items"),
+    ("ActivityFeed/Views/ActivityFeedView", "Loading activity"),
+    ("VideoLinks/Views/VideoLinksEditorView", "Loading video links"),
+    ("CommunicationTemplates/Views/CommunicationTemplatesView", "Loading templates")
+  ]
+
+  func test_everyListScreen_usesSkeletonWithItsOwnLabel_andNoFullScreenSpinner() throws {
+    XCTAssertEqual(Self.migratedScreens.count, 14)
+    let call = try Regex(#"SkeletonListView\(label: String\(localized: "⟦(\d+)⟧"\)"#)
+    for screen in Self.migratedScreens {
+      let path = "Features/\(screen.file).swift"
+      let source = try Self.lexed(path)
+      assertNoConditionalCompilation(source, screen.file)
+      let labels = source.code.matches(of: call).compactMap { $0.output[1].substring }
+        .compactMap { source.literal(at: String($0)) }
+      XCTAssertEqual(labels, [screen.label],
+                     "\(screen.file) must show SkeletonListView labelled \"\(screen.label)\" once")
+      for spinner in ["LoadingStateView(", "ProgressView("] {
+        XCTAssertFalse(source.code.contains(spinner), "\(screen.file) still has a full-screen spinner (\(spinner))")
+      }
+      XCTAssertNil(
+        source.code.firstMatch(of: /\b(if|guard|while)\s+!?(true|false)\b/),
+        "\(screen.file) gates its loading UI on a constant"
+      )
+    }
+  }
+
+  // MARK: - The debug gallery cannot reach Release
+
+  func test_skeletonGallery_isCompiledOutOfRelease_atEveryLayer() throws {
+    for file in ["SkeletonGalleryApp", "VoiceOverProbe"] {
+      let debugOnly = try Self.lexed("Shared/Debug/\(file).swift").normalized
+      XCTAssertTrue(debugOnly.hasPrefix("#if DEBUG ") && debugOnly.hasSuffix(" #endif"),
+                    "\(file) must be Debug-only")
+      XCTAssertEqual(debugOnly.components(separatedBy: "#if").count - 1, 1, "\(file): one #if wrapping everything")
+    }
+
+    let launch = try Self.lexed("Core/Utilities/LaunchEnvironment.swift").normalized
+    let reader = try XCTUnwrap(Self.block(
+      starting: "static func skeletonGalleryLabel(arguments: [String]) -> String? {", in: launch))
+    XCTAssertTrue(reader.contains("{ #if DEBUG guard let flag") && reader.hasSuffix("#else nil #endif }"),
+                  "Release must return nil without looking at the arguments")
+
+    let entry = try Self.lexed("AppEntryPoint.swift").normalized
+    XCTAssertTrue(entry.contains(
+      "#if DEBUG if LaunchEnvironment.skeletonGalleryLabel(arguments: ProcessInfo.processInfo.arguments) != nil "
+        + "{ SkeletonGalleryApp.main() return } #endif"
+    ), "the entry-point branch into the gallery must sit inside #if DEBUG")
+  }
+
+  func test_skeletonGalleryLabel_readsTheValueAfterTheFlag() {
+    XCTAssertEqual(LaunchEnvironment.skeletonGalleryLabel(arguments: ["app", "--skeleton-gallery", "Loading coaches"]),
+                   "Loading coaches")
+    XCTAssertNil(LaunchEnvironment.skeletonGalleryLabel(arguments: ["app", "--uitesting"]))
+    XCTAssertNil(LaunchEnvironment.skeletonGalleryLabel(arguments: ["app", "--skeleton-gallery"]))
+  }
+}

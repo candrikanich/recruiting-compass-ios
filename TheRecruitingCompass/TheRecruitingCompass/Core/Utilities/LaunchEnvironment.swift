@@ -23,4 +23,17 @@ enum LaunchEnvironment {
     false
     #endif
   }
+
+  /// Debug-only: `--skeleton-gallery "Loading coaches"` launches a backend-free screen that shows
+  /// `SkeletonListView` the way the list screens do while loading. Nil in Release, so the argument is inert there.
+  static func skeletonGalleryLabel(arguments: [String]) -> String? {
+    #if DEBUG
+    guard let flag = arguments.firstIndex(of: "--skeleton-gallery"), arguments.indices.contains(flag + 1) else {
+      return nil
+    }
+    return arguments[flag + 1]
+    #else
+    nil
+    #endif
+  }
 }
