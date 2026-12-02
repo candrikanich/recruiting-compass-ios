@@ -64,7 +64,7 @@ enum AuthError: LocalizedError {
     case .networkError(let message):
       return message
     case .serverError:
-      return "Couldn't reach the server. Try again in a few minutes."
+      return "That didn't work on our end. Try again in a few minutes."
     case .tooManyAttempts(let retryAfter):
       if let retryAfter {
         return "Too many login attempts. Please try again \(retryAfter)"
@@ -104,6 +104,15 @@ enum AuthError: LocalizedError {
         return "That didn't work. Check your connection and try again."
       }
       return msg
+    }
+  }
+
+  /// `.serverError` and `.unknown` are what `SupabaseManager` throws for most failures and carry no text safe to
+  /// show, so the caller's sentence naming its action wins. Any other error shows its own copy.
+  static func userMessage(for error: Error, fallback: String) -> String {
+    switch error as? AuthError {
+    case .none, .some(.serverError), .some(.unknown): return fallback
+    case .some(let authError): return authError.errorDescription ?? fallback
     }
   }
 

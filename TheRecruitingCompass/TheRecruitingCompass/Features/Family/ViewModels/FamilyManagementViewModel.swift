@@ -355,8 +355,7 @@ final class FamilyManagementViewModel {
       showLastMemberConfirmation = true
     } catch {
       logger.error("Failed to leave family: \(error.localizedDescription)")
-      errorMessage = (error as? FamilyError)?.errorDescription
-        ?? "Couldn't leave the family. Check your connection and try again."
+      errorMessage = FamilyError.userMessage(for: error, fallback: "Couldn't leave the family. Check your connection and try again.")
       familyToLeave = nil
       await refreshMembers(inFamily: family.familyId)
     }
@@ -441,11 +440,11 @@ final class FamilyManagementViewModel {
       codeInput = ""
 
       showSuccess(response?.displayLabel.map { "Successfully joined \($0)!" } ?? "Successfully joined family!")
-    } catch let error as FamilyError {
-      errorMessage = error.errorDescription
     } catch {
       logger.error("Failed to join family: \(error.localizedDescription)")
-      errorMessage = "Couldn't join the family. Check your connection and try again."
+      errorMessage = FamilyError.userMessage(
+        for: error, fallback: "Couldn't join the family. Check your connection and try again."
+      )
     }
   }
 
@@ -484,8 +483,7 @@ final class FamilyManagementViewModel {
       showSuccess("Invite sent to \(email)!")
     } catch {
       logger.error("Failed to send invite: \(error.localizedDescription)")
-      errorMessage = (error as? FamilyError)?.errorDescription
-        ?? "Couldn't send the invite. Check your connection and try again."
+      errorMessage = FamilyError.userMessage(for: error, fallback: "Couldn't send the invite. Check your connection and try again.")
     }
   }
 

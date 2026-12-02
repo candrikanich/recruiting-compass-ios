@@ -18,44 +18,131 @@ final class GenericErrorCopyTests: XCTestCase {
     }
   }
 
-  // MARK: - AuthManager fallbacks (error is not an AuthError)
+  // MARK: - AuthManager fallbacks
 
-  func test_authManager_login_nonAuthError_namesSignIn() async {
+  /// What `SupabaseManager` really throws (`serverError`, `unknown`) plus a bare transport error.
+  private var thrownByProduction: [Error] {
+    [
+      AuthError.serverError("Failed to update password"),
+      AuthError.unknown(URLError(.badServerResponse)),
+      NSError(domain: "Raw", code: 1)
+    ]
+  }
+
+  private func makeAuthManager(_ mock: MockSupabaseManager) -> AuthManager {
     try? KeychainHelper.shared.delete(forKey: "savedSession")
+    return AuthManager(supabaseManager: mock, accountProvisioning: MockAccountProvisioning())
+  }
+
+  func test_authManager_login_namesSignIn() async {
+    for error in thrownByProduction {
+      let mock = MockSupabaseManager()
+      mock.signInResult = .failure(error)
+      let sut = makeAuthManager(mock)
+
+      _ = try? await sut.login(email: "a@b.co", password: "password123", captchaToken: "t")
+
+      assertFixedCopy(sut.errorMessage, "Couldn't sign you in. Check your connection and try again.")
+    }
+  }
+
+  func test_authManager_login_specificAuthError_keepsItsOwnCopy() async {
     let mock = MockSupabaseManager()
-    mock.signInResult = .failure(NSError(domain: "Raw", code: 1))
-    let sut = AuthManager(supabaseManager: mock, accountProvisioning: MockAccountProvisioning())
+    mock.signInResult = .failure(AuthError.invalidCredentials)
+    let sut = makeAuthManager(mock)
 
     _ = try? await sut.login(email: "a@b.co", password: "password123", captchaToken: "t")
 
-    assertFixedCopy(sut.errorMessage, "Couldn't sign you in. Check your connection and try again.")
+    XCTAssertEqual(sut.errorMessage, "Invalid email or password")
   }
 
-  func test_authManager_signup_nonAuthError_namesCreateAccount() async {
-    try? KeychainHelper.shared.delete(forKey: "savedSession")
-    let mock = MockSupabaseManager()
-    mock.signUpResult = .failure(NSError(domain: "Raw", code: 1))
-    let sut = AuthManager(supabaseManager: mock, accountProvisioning: MockAccountProvisioning())
+  func test_authManager_signup_namesCreateAccount() async {
+    for error in thrownByProduction {
+      let mock = MockSupabaseManager()
+      mock.signUpResult = .failure(error)
+      let sut = makeAuthManager(mock)
 
-    _ = try? await sut.signup(
-      email: "a@b.co", password: "password123", fullName: "A B", role: .player,
-      familyCode: nil, captchaToken: "t"
-    )
+      _ = try? await sut.signup(
+        email: "a@b.co", password: "password123", fullName: "A B", role: .player,
+        familyCode: nil, captchaToken: "t"
+      )
 
-    assertFixedCopy(sut.errorMessage, "Couldn't create your account. Check your connection and try again.")
+      assertFixedCopy(sut.errorMessage, "Couldn't create your account. Check your connection and try again.")
+    }
   }
 
-  func test_authManager_establishSession_nonAuthError_namesTheLink() async {
-    try? KeychainHelper.shared.delete(forKey: "savedSession")
+  func test_authManager_establishSession_namesTheLink() async {
+    for error in thrownByProduction {
+      let mock = MockSupabaseManager()
+      mock.signInWithTokenHashResult = .failure(error)
+      let sut = makeAuthManager(mock)
+
+      _ = try? await sut.establishSession(fromTokenHash: "hash")
+
+      assertFixedCopy(
+        sut.errorMessage, "Couldn't sign you in with that link. Check your connection and try again."
+      )
+    }
+  }
+
+  func test_authManager_refreshSession_namesRefreshingTheSession() async {
+    for error in thrownByProduction {
+      let mock = MockSupabaseManager()
+      mock.currentSessionError = error
+      let sut = makeAuthManager(mock)
+
+      _ = try? await sut.refreshSession()
+
+      assertFixedCopy(sut.errorMessage, "Couldn't refresh your session. Check your connection and try again.")
+    }
+  }
+
+  func test_authManager_refreshSession_noSession_namesRefreshingTheSession() async {
     let mock = MockSupabaseManager()
-    mock.signInWithTokenHashResult = .failure(NSError(domain: "Raw", code: 1))
-    let sut = AuthManager(supabaseManager: mock, accountProvisioning: MockAccountProvisioning())
+    mock.currentSessionResult = nil
+    let sut = makeAuthManager(mock)
 
-    _ = try? await sut.establishSession(fromTokenHash: "hash")
+    _ = try? await sut.refreshSession()
 
-    assertFixedCopy(
-      sut.errorMessage, "Couldn't sign you in with that link. Check your connection and try again."
-    )
+    assertFixedCopy(sut.errorMessage, "Couldn't refresh your session. Check your connection and try again.")
+  }
+
+  func test_authManager_resendVerificationEmail_namesResending() async {
+    for error in thrownByProduction {
+      let mock = MockSupabaseManager()
+      mock.resendVerificationEmailError = error
+      let sut = makeAuthManager(mock)
+
+      _ = try? await sut.resendVerificationEmail(email: "a@b.co", captchaToken: "t")
+
+      assertFixedCopy(
+        sut.errorMessage, "Couldn't resend the verification email. Check your connection and try again."
+      )
+    }
+  }
+
+  func test_authManager_resetPassword_namesSendingTheResetEmail() async {
+    for error in thrownByProduction {
+      let mock = MockSupabaseManager()
+      mock.resetPasswordError = error
+      let sut = makeAuthManager(mock)
+
+      _ = try? await sut.resetPasswordForEmail(email: "a@b.co", captchaToken: "t")
+
+      assertFixedCopy(sut.errorMessage, "Couldn't send the reset email. Check your connection and try again.")
+    }
+  }
+
+  func test_authManager_updatePassword_namesUpdatingThePassword() async {
+    for error in thrownByProduction {
+      let mock = MockSupabaseManager()
+      mock.updatePasswordError = error
+      let sut = makeAuthManager(mock)
+
+      _ = try? await sut.updatePassword(newPassword: "password123")
+
+      assertFixedCopy(sut.errorMessage, "Couldn't update your password. Check your connection and try again.")
+    }
   }
 
   // MARK: - Service error descriptions
@@ -78,7 +165,7 @@ final class GenericErrorCopyTests: XCTestCase {
     )
     assertFixedCopy(
       GuardianServiceError.server(500, message: nil).errorDescription,
-      "Couldn't create the account. Check your connection and try again."
+      "That didn't work. Check your connection and try again."
     )
   }
 
@@ -97,7 +184,7 @@ final class GenericErrorCopyTests: XCTestCase {
   func test_authError_captchaServerAndRateLimit_copy() {
     assertFixedCopy(AuthError.captchaFailed.errorDescription, "Couldn't verify you're human. Try the check again.")
     assertFixedCopy(
-      AuthError.serverError("x").errorDescription, "Couldn't reach the server. Try again in a few minutes."
+      AuthError.serverError("x").errorDescription, "That didn't work on our end. Try again in a few minutes."
     )
     assertFixedCopy(
       AuthError.tooManyAttempts(retryAfter: nil).errorDescription,
@@ -121,10 +208,10 @@ final class GenericErrorCopyTests: XCTestCase {
     )
   }
 
-  func test_familyAPIClient_genericFailureMessage_namesFamily() {
+  func test_familyAPIClient_genericFailureMessage_isNeutral() {
     assertFixedCopy(
       FamilyAPIClient.genericFailureMessage,
-      "Couldn't update your family. Check your connection and try again."
+      "That didn't work. Check your connection and try again."
     )
   }
 }

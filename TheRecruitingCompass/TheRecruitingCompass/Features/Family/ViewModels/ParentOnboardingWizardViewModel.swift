@@ -177,8 +177,9 @@ final class ParentOnboardingWizardViewModel {
       OnboardingAnalytics.onboardingComplete(role: .parent)
     } catch {
       logger.error("finishOnboarding failed: \(error.localizedDescription, privacy: .public) — full error: \(String(describing: error), privacy: .private)")
-      errorMessage = (error as? FamilyError)?.errorDescription
-        ?? "Couldn't save your athlete's details. Check your connection and try again."
+      errorMessage = FamilyError.userMessage(
+        for: error, fallback: "Couldn't save your athlete's details. Check your connection and try again."
+      )
     }
   }
 
@@ -244,8 +245,7 @@ final class ParentOnboardingWizardViewModel {
       didComplete = true
     } catch {
       logger.error("sendInvite failed: \(error.localizedDescription, privacy: .public)")
-      errorMessage = (error as? FamilyError)?.errorDescription
-        ?? "Couldn't send the invite. Check your connection and try again."
+      errorMessage = FamilyError.userMessage(for: error, fallback: "Couldn't send the invite. Check your connection and try again.")
     }
   }
 

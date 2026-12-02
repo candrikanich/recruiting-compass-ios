@@ -405,7 +405,7 @@ final class EmailVerificationViewModelTests: XCTestCase {
 
     await sut.resendVerificationEmail()
 
-    XCTAssertEqual(sut.errorMessage, "Couldn't reach the server. Try again in a few minutes.")
+    XCTAssertEqual(sut.errorMessage, "That didn't work on our end. Try again in a few minutes.")
   }
 
   func testResendSuccessClearsPriorError() async {

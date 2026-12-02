@@ -10,8 +10,14 @@ enum GuardianServiceError: LocalizedError {
     case .notConfigured:
       return "Couldn't reach the server. Check your connection and try again."
     case .server(_, let message):
-      return message ?? "Couldn't create the account. Check your connection and try again."
+      return message ?? "That didn't work. Check your connection and try again."
     }
+  }
+
+  /// The server's own text when it sent some, otherwise the sentence naming the caller's action.
+  func message(fallback: String) -> String {
+    if case .server(_, let message?) = self { return message }
+    return fallback
   }
 }
 

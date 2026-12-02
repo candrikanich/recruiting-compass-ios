@@ -53,6 +53,8 @@ final class GuardianStatusViewModel {
     }
   }
 
+  private static let resendFailed = "Couldn't resend the confirmation email. Check your connection and try again."
+
   func resend() async {
     guard let token = authManager.session?.accessToken else { return }
     isResending = true
@@ -61,7 +63,8 @@ final class GuardianStatusViewModel {
       try await guardianService.resend(accessToken: token, guardianEmail: nil)
       resendMessage = "Confirmation email resent."
     } catch {
-      resendMessage = (error as? GuardianServiceError)?.errorDescription ?? "Could not resend. Please try again."
+      resendMessage = (error as? GuardianServiceError)?.message(fallback: Self.resendFailed)
+        ?? Self.resendFailed
     }
   }
 }

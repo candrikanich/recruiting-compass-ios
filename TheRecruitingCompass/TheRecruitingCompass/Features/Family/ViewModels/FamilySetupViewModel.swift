@@ -83,8 +83,7 @@ final class FamilySetupViewModel {
       await checkForPendingInvite()
     } catch {
       logger.error("Family setup request failed: \(error.localizedDescription, privacy: .public)")
-      errorMessage = (error as? FamilyError)?.errorDescription
-        ?? "Couldn't set up your family. Check your connection and try again."
+      errorMessage = FamilyError.userMessage(for: error, fallback: "Couldn't set up your family. Check your connection and try again.")
     }
   }
 }

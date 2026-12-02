@@ -508,6 +508,18 @@ final class SignupViewModelTests: XCTestCase {
     XCTAssertTrue(transport.events(named: "signup_completed").isEmpty)
   }
 
+  func testSignupMinor_serverWithoutText_namesCreatingTheAccount() async {
+    fillValidForm(role: .player)
+    sut.dateOfBirth = Calendar.current.date(byAdding: .year, value: -15, to: .now)!
+    sut.guardianEmail = "guardian@example.com"
+    mockGuardianService.shouldThrowSignupMinorError = true
+    mockGuardianService.mockErrorToThrow = GuardianServiceError.server(-1, message: nil)
+
+    await sut.signup()
+
+    XCTAssertEqual(sut.errorMessage, "Couldn't create the account. Check your connection and try again.")
+  }
+
   func testSignupMinorSurfacesServerErrorMessage() async {
     fillValidForm(role: .player)
     sut.dateOfBirth = Calendar.current.date(byAdding: .year, value: -15, to: .now)!
@@ -685,7 +697,7 @@ final class SignupViewModelTests: XCTestCase {
 
     await sut.signup()
 
-    XCTAssertEqual(sut.errorMessage, "Couldn't reach the server. Try again in a few minutes.")
+    XCTAssertEqual(sut.errorMessage, "That didn't work on our end. Try again in a few minutes.")
     XCTAssertFalse(sut.shouldNavigateToVerifyEmail)
   }
 
