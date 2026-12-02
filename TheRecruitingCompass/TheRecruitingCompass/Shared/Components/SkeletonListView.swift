@@ -30,7 +30,7 @@ private struct SkeletonListRow: View {
   var body: some View {
     HStack(spacing: 12) {
       Circle()
-        .fill(Color.Brand.slate100)
+        .fill(Color.Surface.muted)
         .frame(width: 40, height: 40)
       VStack(alignment: .leading, spacing: 6) {
         Text(verbatim: "Placeholder name")

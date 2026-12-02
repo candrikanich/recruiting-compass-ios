@@ -6,18 +6,20 @@ struct ShimmerModifier: ViewModifier {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var isAnimating = false
 
-  /// The pulse runs only when the user has not asked for reduced motion.
-  static func pulses(reduceMotion: Bool) -> Bool { !reduceMotion }
+  /// The pulse animation; nil under Reduce Motion so the placeholder stays still.
+  static func pulse(reduceMotion: Bool) -> Animation? {
+    reduceMotion ? nil : .easeInOut(duration: 0.9).repeatForever(autoreverses: true)
+  }
 
   func body(content: Content) -> some View {
     content
       .opacity(isAnimating ? 0.4 : 0.8)
       .animation(
-        Self.pulses(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.9).repeatForever(autoreverses: true) : nil,
+        Self.pulse(reduceMotion: reduceMotion),
         value: isAnimating
       )
       .onAppear {
-        if Self.pulses(reduceMotion: reduceMotion) {
+        if Self.pulse(reduceMotion: reduceMotion) != nil {
           isAnimating = true
         }
       }

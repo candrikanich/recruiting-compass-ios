@@ -40,8 +40,67 @@ final class SkeletonListTests: XCTestCase {
   // MARK: - SkeletonListView accessibility contract
 
   func test_shimmer_stopsUnderReduceMotion() {
-    XCTAssertFalse(ShimmerModifier.pulses(reduceMotion: true))
-    XCTAssertTrue(ShimmerModifier.pulses(reduceMotion: false))
+    XCTAssertNil(ShimmerModifier.pulse(reduceMotion: true))
+    XCTAssertNotNil(ShimmerModifier.pulse(reduceMotion: false))
+  }
+
+  func test_shimmerBody_decidesAnimationThroughThePulseGuard() throws {
+    let body = try Self.source("Shared/Components/ShimmerModifier.swift")
+    XCTAssertEqual(body.components(separatedBy: "Self.pulse(reduceMotion: reduceMotion)").count - 1, 2,
+                   "both the .animation and the onAppear start must consult pulse(reduceMotion:)")
+  }
+
+  func test_placeholderFill_adaptsToDarkMode() throws {
+    func resolved(_ style: UIUserInterfaceStyle) -> UIColor {
+      UIColor(Color.Surface.muted).resolvedColor(with: UITraitCollection(userInterfaceStyle: style))
+    }
+    XCTAssertNotEqual(resolved(.light), resolved(.dark))
+    let source = try Self.source("Shared/Components/SkeletonListView.swift")
+    XCTAssertTrue(source.contains("Color.Surface.muted"))
+    XCTAssertFalse(source.contains("slate100"), "slate100 is invisible on the light page background")
+  }
+
+  func test_commentStripper_removesLineAndBlockCommentsButKeepsCode() {
+    let stripped = Self.strippingComments(from: """
+      let a = 1 // .accessibilityHidden(true)
+      /* SkeletonListView(
+         ProgressView() */
+      let url = "https://x.test" // tail
+      """)
+    XCTAssertFalse(stripped.contains("accessibilityHidden"))
+    XCTAssertFalse(stripped.contains("SkeletonListView"))
+    XCTAssertTrue(stripped.contains("let a = 1"))
+    XCTAssertTrue(stripped.contains("https://x.test"))
+  }
+
+  // MARK: - Evidence images (backend-free)
+
+  func test_rendersSkeletonImages_forReview() throws {
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent("trc-707-skeleton-shots")
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    let loading = LoadableContent(
+      phase: .loading,
+      skeleton: SkeletonListView(label: "Loading coaches"),
+      empty: { EmptyMarker() },
+      failure: { FailureMarker() },
+      content: { ContentMarker() }
+    )
+    for (scheme, name) in [(ColorScheme.light, "light"), (ColorScheme.dark, "dark")] {
+      for (shot, view) in [("skeleton", AnyView(SkeletonListView(label: "Loading coaches"))),
+                           ("loadable-content", AnyView(loading))] {
+        let framed = view
+          .frame(width: 390, height: 600)
+          .background(Color.Surface.background)
+          .environment(\.colorScheme, scheme)
+        let renderer = ImageRenderer(content: framed)
+        renderer.scale = 2
+        let png = try XCTUnwrap(renderer.uiImage?.pngData())
+        let url = directory.appendingPathComponent("\(shot)-\(name).png")
+        try png.write(to: url)
+        NSLog("SKELETON_SHOT %@", url.path)
+        XCTAssertGreaterThan(png.count, 1000)
+      }
+    }
   }
 
   func test_skeleton_sourceHidesPlaceholdersAndAnnouncesLoadingOnce() throws {
@@ -123,6 +182,14 @@ final class SkeletonListTests: XCTestCase {
     .deletingLastPathComponent().appendingPathComponent("TheRecruitingCompass")
 
   private static func source(_ relativePath: String) throws -> String {
-    try String(contentsOf: appSourceRoot.appendingPathComponent(relativePath), encoding: .utf8)
+    strippingComments(from: try String(
+      contentsOf: appSourceRoot.appendingPathComponent(relativePath), encoding: .utf8))
+  }
+
+  /// Drops block and end-of-line comments so a mutated file can't pass on text left in a comment; `://` survives.
+  static func strippingComments(from source: String) -> String {
+    source
+      .replacingOccurrences(of: "/\\*[\\s\\S]*?\\*/", with: "", options: .regularExpression)
+      .replacingOccurrences(of: "(?<!:)//.*", with: "", options: .regularExpression)
   }
 }
