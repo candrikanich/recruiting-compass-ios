@@ -296,3 +296,13 @@ struct DeadlinesListView: View {
     .frame(maxHeight: .infinity)
   }
 }
+
+#if DEBUG
+extension DeadlinesListView {
+  /// Test seam: the real screen around an injected view model (services mocked, no backend).
+  init(viewModel: DeadlinesListViewModel) {
+    self.init()
+    _viewModel = State(initialValue: viewModel)
+  }
+}
+#endif

@@ -1,11 +1,12 @@
 import XCTest
 @testable import TheRecruitingCompass
 
-/// Structure checks for the skeleton work that XCTest cannot observe at runtime (SwiftUI builds no accessibility tree
-/// or live animation here; `SkeletonLoadingUITests` covers VoiceOver on a simulator). Every scan reads the file through
-/// `SwiftSourceLexer`, so text in a comment or a string literal can neither satisfy nor hide a match, and bans `#if`
-/// so a compiled-out branch cannot either. The a11y chain and the Reduce Motion body are compared whole: a change to
-/// either has to be a deliberate edit of the expected text below, reviewed against the Must-never.
+/// Structure checks for what the runtime tests cannot see: Release-only branches, the Reduce Motion body, and the
+/// Debug gallery's gating. Behaviour is covered by `SkeletonScreensTests` (each real screen, cold load, refresh,
+/// empty and failed load) and `SkeletonLoadingUITests`. Every scan reads the file through `SwiftSourceLexer`, so text
+/// in a comment or a string literal can neither satisfy nor hide a match, and bans `#if` (bar a screen's trailing
+/// Debug test seam) so a compiled-out branch cannot either. The a11y chain and the Reduce Motion body are compared
+/// whole: a change to either has to be a deliberate edit of the expected text below, reviewed against the Must-never.
 final class SkeletonSourceGuardTests: XCTestCase {
   // MARK: - Source access
 
@@ -34,9 +35,27 @@ final class SkeletonSourceGuardTests: XCTestCase {
   }
 
   private func assertNoConditionalCompilation(_ lexed: SwiftSourceLexer.Lexed, _ file: String) {
+    assertNoConditionalCompilation(in: lexed.code, file)
+  }
+
+  private func assertNoConditionalCompilation(in code: String, _ file: String) {
     for directive in ["#if", "#elseif", "#else"] {
-      XCTAssertFalse(lexed.code.contains(directive), "\(file) must not use \(directive): it can compile code out")
+      XCTAssertFalse(code.contains(directive), "\(file) must not use \(directive): it can compile code out")
     }
+  }
+
+  /// A screen may end with one Debug-only extension, its test seam (`SkeletonScreensTests`), and no other
+  /// conditional: the behaviour tests run Debug builds, so an `#else` branch could ship a different loading UI.
+  private func assertOnlyTrailingTestSeam(_ lexed: SwiftSourceLexer.Lexed, _ file: String) {
+    let code = lexed.normalized
+    guard let seam = code.range(of: "#if DEBUG extension ", options: .backwards) else {
+      return assertNoConditionalCompilation(in: code, file)
+    }
+    let tail = code[seam.lowerBound...]
+    XCTAssertTrue(tail.hasSuffix(" #endif") && tail.contains(" init(viewModel: "),
+                  "\(file): the Debug block must be the trailing test-seam extension")
+    XCTAssertEqual(tail.components(separatedBy: "#").count - 1, 2, "\(file): the test seam is one #if … #endif")
+    assertNoConditionalCompilation(in: String(code[..<seam.lowerBound]), file)
   }
 
   // MARK: - VoiceOver: one "Loading <thing>" element, rows not exposed
@@ -101,7 +120,7 @@ final class SkeletonSourceGuardTests: XCTestCase {
     for screen in Self.migratedScreens {
       let path = "Features/\(screen.file).swift"
       let source = try Self.lexed(path)
-      assertNoConditionalCompilation(source, screen.file)
+      assertOnlyTrailingTestSeam(source, screen.file)
       let labels = source.code.matches(of: call).compactMap { $0.output[1].substring }
         .compactMap { source.literal(at: String($0)) }
       XCTAssertEqual(labels, [screen.label],

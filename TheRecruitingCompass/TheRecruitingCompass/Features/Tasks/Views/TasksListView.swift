@@ -5,7 +5,8 @@ struct TasksListView: View {
   @Environment(FamilyManager.self) private var familyManager
   @State private var lockedTaskAlertTask: TaskWithStatus?
   @State private var successMessageDismissWork: Task<Void, Never>?
-  @State private var realtimeService: TasksRealtimeService?
+  @State private var realtimeService: (any TasksRealtimeManaging)?
+  private var makeRealtimeService: @Sendable () -> any TasksRealtimeManaging = { TasksRealtimeService() }
 
   private var statusFilterBinding: Binding<TaskStatusFilter> {
     Binding(
@@ -166,7 +167,7 @@ struct TasksListView: View {
 
   private func subscribeRealtime() async {
     guard realtimeService == nil, let athleteId = viewModel.currentAthleteId else { return }
-    let service = TasksRealtimeService()
+    let service = makeRealtimeService()
     realtimeService = service
     do {
       try await service.subscribe(athleteId: athleteId) { [viewModel] in
@@ -184,3 +185,14 @@ struct TasksListView: View {
       .environment(FamilyManager.shared)
   }
 }
+
+#if DEBUG
+extension TasksListView {
+  /// Test seam: the real screen around an injected view model and realtime channel (no backend).
+  init(viewModel: TasksListViewModel, realtime: any TasksRealtimeManaging) {
+    self.init()
+    _viewModel = State(initialValue: viewModel)
+    makeRealtimeService = { realtime }
+  }
+}
+#endif

@@ -243,3 +243,13 @@ struct CoachesListView: View {
   .environment(FamilyManager.shared)
   .environment(AuthManager.shared)
 }
+
+#if DEBUG
+extension CoachesListView {
+  /// Test seam: the real screen around an injected view model (services mocked, no backend).
+  init(viewModel: CoachesListViewModel) {
+    self.init()
+    _viewModel = State(initialValue: viewModel)
+  }
+}
+#endif

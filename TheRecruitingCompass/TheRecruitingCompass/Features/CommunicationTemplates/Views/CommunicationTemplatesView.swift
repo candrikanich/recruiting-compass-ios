@@ -164,3 +164,13 @@ struct CommunicationTemplatesView: View {
     CommunicationTemplatesView()
   }
 }
+
+#if DEBUG
+extension CommunicationTemplatesView {
+  /// Test seam: the real screen around an injected view model (services mocked, no backend).
+  init(viewModel: CommunicationTemplatesViewModel) {
+    self.init()
+    _viewModel = State(initialValue: viewModel)
+  }
+}
+#endif

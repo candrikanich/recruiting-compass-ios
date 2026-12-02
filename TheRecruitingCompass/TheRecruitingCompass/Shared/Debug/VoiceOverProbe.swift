@@ -12,7 +12,12 @@ enum VoiceOverProbe {
   static func focusableLabels() -> [String] {
     let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
     guard let root = windows.first(where: \.isKeyWindow) ?? windows.first else { return [] }
-    return focusable(in: root)
+    return focusableLabels(in: root)
+  }
+
+  /// Labels of the elements VoiceOver would focus under `root`, in traversal order.
+  static func focusableLabels(in root: UIView) -> [String] {
+    focusable(in: root)
   }
 
   private static func focusable(in node: NSObject) -> [String] {

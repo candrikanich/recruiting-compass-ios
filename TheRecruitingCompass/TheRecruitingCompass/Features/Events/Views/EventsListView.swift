@@ -321,3 +321,13 @@ struct EventsListView: View {
     return String(localized: "\(type): \(event.name), \(event.startDate), \(status)")
   }
 }
+
+#if DEBUG
+extension EventsListView {
+  /// Test seam: the real screen around an injected view model (services mocked, no backend).
+  init(viewModel: EventsListViewModel) {
+    self.init()
+    _viewModel = State(initialValue: viewModel)
+  }
+}
+#endif

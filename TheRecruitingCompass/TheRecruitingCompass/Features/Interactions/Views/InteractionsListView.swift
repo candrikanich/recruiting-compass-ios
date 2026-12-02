@@ -216,3 +216,13 @@ struct InteractionsListView: View {
   .environment(FamilyManager.shared)
   .environment(AuthManager.shared)
 }
+
+#if DEBUG
+extension InteractionsListView {
+  /// Test seam: the real screen around an injected view model (services mocked, no backend).
+  init(viewModel: InteractionsListViewModel) {
+    self.init()
+    _viewModel = State(initialValue: viewModel)
+  }
+}
+#endif

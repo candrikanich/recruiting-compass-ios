@@ -6,7 +6,11 @@ final class MockVideoLinksService: VideoLinksManaging, @unchecked Sendable {
   var createError: Error?
   var fetchError: Error?
 
+  /// When set, the list fetch waits here until opened (holds a screen in its loading state).
+  var fetchGate: AsyncGate?
+
   func fetchVideoLinks(userId: String) async throws -> [VideoLink] {
+    await fetchGate?.wait()
     if let fetchError { throw fetchError }
     return links.filter { $0.userId == userId }.sorted { $0.position < $1.position }
   }

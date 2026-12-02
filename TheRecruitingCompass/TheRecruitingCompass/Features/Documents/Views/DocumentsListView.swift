@@ -3,7 +3,8 @@ import SwiftUI
 struct DocumentsListView: View {
   @State private var viewModel = DocumentsListViewModel()
   @State private var documentToDelete: Document?
-  @State private var realtimeService: DocumentsRealtimeService?
+  @State private var realtimeService: (any DocumentsRealtimeManaging)?
+  private var makeRealtimeService: @Sendable () -> any DocumentsRealtimeManaging = { DocumentsRealtimeService() }
   @Environment(FamilyManager.self) private var familyManager
 
   private var showDeleteConfirmation: Binding<Bool> {
@@ -236,7 +237,7 @@ struct DocumentsListView: View {
     await realtimeService?.unsubscribe()
     realtimeService = nil
     guard let familyUnitId = familyManager.familyUnitId else { return }
-    let service = DocumentsRealtimeService()
+    let service = makeRealtimeService()
     realtimeService = service
     do {
       try await service.subscribe(familyUnitId: familyUnitId) { [viewModel] in
@@ -247,3 +248,14 @@ struct DocumentsListView: View {
     }
   }
 }
+
+#if DEBUG
+extension DocumentsListView {
+  /// Test seam: the real screen around an injected view model and realtime channel (no backend).
+  init(viewModel: DocumentsListViewModel, realtime: any DocumentsRealtimeManaging) {
+    self.init()
+    _viewModel = State(initialValue: viewModel)
+    makeRealtimeService = { realtime }
+  }
+}
+#endif

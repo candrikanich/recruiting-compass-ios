@@ -87,3 +87,13 @@ struct InboundDraftsView: View {
   .environment(AuthManager.shared)
   .environment(FamilyManager.shared)
 }
+
+#if DEBUG
+extension InboundDraftsView {
+  /// Test seam: the real screen around an injected view model (services mocked, no backend).
+  init(viewModel: InboundDraftsViewModel) {
+    self.init()
+    _viewModel = State(initialValue: viewModel)
+  }
+}
+#endif

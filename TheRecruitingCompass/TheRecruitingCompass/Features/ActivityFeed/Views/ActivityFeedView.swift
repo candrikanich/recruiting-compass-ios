@@ -240,3 +240,13 @@ extension LabelStyle where Self == TrailingIconLabelStyle {
   }
   .environment(FamilyManager.shared)
 }
+
+#if DEBUG
+extension ActivityFeedView {
+  /// Test seam: the real screen around an injected view model (services mocked, no backend).
+  init(viewModel: ActivityFeedViewModel) {
+    self.init()
+    _viewModel = State(initialValue: viewModel)
+  }
+}
+#endif

@@ -23,7 +23,11 @@ final class MockInboundDraftsAPIService: InboundDraftsAPIManaging, @unchecked Se
   var confirmCallCount = 0
   var discardCallCount = 0
 
+  /// When set, the list fetch waits here until opened (holds a screen in its loading state).
+  var fetchGate: AsyncGate?
+
   func fetchPendingDrafts(accessToken: String?) async throws -> [InboundEmailDraft] {
+    await fetchGate?.wait()
     if let errorToThrow { throw errorToThrow }
     return draftsToReturn
   }
