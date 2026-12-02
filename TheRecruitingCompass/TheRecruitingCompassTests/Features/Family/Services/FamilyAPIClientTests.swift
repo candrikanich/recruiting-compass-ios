@@ -67,14 +67,16 @@ final class FamilyAPIClientTests: XCTestCase {
     }
   }
 
-  func test_regenerateCode_non2xxWithoutJsonMessage_usesGenericMessage() async {
+  func test_regenerateCode_non2xxWithoutJsonMessage_leavesTheMessageToTheCaller() async {
     respond(502, "<html>bad gateway</html>")
 
     do {
       _ = try await makeClient().regenerateCode(familyId: "fam-1")
       XCTFail("expected throw")
     } catch {
-      XCTAssertEqual(error.localizedDescription, "Something went wrong. Please try again.")
+      guard case FamilyError.noServerMessage = error else { return XCTFail("expected noServerMessage, got \(error)") }
+      XCTAssertEqual(FamilyError.userMessage(for: error, fallback: "Caller's sentence."), "Caller's sentence.")
+      XCTAssertEqual(error.localizedDescription, "That didn't work. Check your connection and try again.")
     }
   }
 

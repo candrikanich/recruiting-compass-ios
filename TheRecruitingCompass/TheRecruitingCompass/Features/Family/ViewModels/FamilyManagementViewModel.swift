@@ -197,7 +197,7 @@ final class FamilyManagementViewModel {
       }
     } catch {
       logger.error("Failed to load player data: \(error.localizedDescription)")
-      errorMessage = "Failed to load family data. Please try again."
+      errorMessage = "Couldn't load your family. Check your connection and try again."
     }
   }
 
@@ -355,7 +355,7 @@ final class FamilyManagementViewModel {
       showLastMemberConfirmation = true
     } catch {
       logger.error("Failed to leave family: \(error.localizedDescription)")
-      errorMessage = (error as? FamilyError)?.errorDescription ?? "Failed to leave the family. Please try again."
+      errorMessage = FamilyError.userMessage(for: error, fallback: "Couldn't leave the family. Check your connection and try again.")
       familyToLeave = nil
       await refreshMembers(inFamily: family.familyId)
     }
@@ -377,7 +377,7 @@ final class FamilyManagementViewModel {
       await loadPendingInvitations()
     } catch {
       logger.error("Failed to load parent families: \(error.localizedDescription)")
-      errorMessage = "Failed to load families. Please try again."
+      errorMessage = "Couldn't load your families. Check your connection and try again."
     }
   }
 
@@ -410,7 +410,7 @@ final class FamilyManagementViewModel {
     }
 
     if anyFailed {
-      errorMessage = "Some family member lists couldn't be loaded. Please try again."
+      errorMessage = "Couldn't load some family members. Check your connection and try again."
     }
     return updated
   }
@@ -440,11 +440,11 @@ final class FamilyManagementViewModel {
       codeInput = ""
 
       showSuccess(response?.displayLabel.map { "Successfully joined \($0)!" } ?? "Successfully joined family!")
-    } catch let error as FamilyError {
-      errorMessage = error.errorDescription
     } catch {
       logger.error("Failed to join family: \(error.localizedDescription)")
-      errorMessage = "Failed to join family. Please try again."
+      errorMessage = FamilyError.userMessage(
+        for: error, fallback: "Couldn't join the family. Check your connection and try again."
+      )
     }
   }
 
@@ -483,7 +483,7 @@ final class FamilyManagementViewModel {
       showSuccess("Invite sent to \(email)!")
     } catch {
       logger.error("Failed to send invite: \(error.localizedDescription)")
-      errorMessage = (error as? FamilyError)?.errorDescription ?? "Failed to send invite. Please try again."
+      errorMessage = FamilyError.userMessage(for: error, fallback: "Couldn't send the invite. Check your connection and try again.")
     }
   }
 
@@ -496,7 +496,7 @@ final class FamilyManagementViewModel {
       pendingInvitations.removeAll { $0.id == invitation.id }
       showSuccess("Invite revoked.")
     } catch {
-      errorMessage = "Failed to revoke invite. Please try again."
+      errorMessage = "Couldn't revoke the invite. Check your connection and try again."
     }
   }
 
@@ -516,7 +516,7 @@ final class FamilyManagementViewModel {
       showSuccess("Invite resent to \(email)")
     } catch {
       logger.error("Failed to resend invite: \(error.localizedDescription)")
-      errorMessage = "Failed to resend invite. Please try again."
+      errorMessage = "Couldn't resend the invite. Check your connection and try again."
     }
   }
 

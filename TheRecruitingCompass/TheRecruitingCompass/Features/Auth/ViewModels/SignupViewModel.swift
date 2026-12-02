@@ -422,7 +422,8 @@ final class SignupViewModel {
         try await authManager.login(email: email, password: password, captchaToken: freshCaptchaToken, beforePublish: nil)
       }
     } catch {
-      errorMessage = (error as? GuardianServiceError)?.errorDescription
+      errorMessage = (error as? GuardianServiceError)?
+        .message(fallback: "Couldn't create the account. Check your connection and try again.")
         ?? mapAuthError(error).userMessage
     }
   }

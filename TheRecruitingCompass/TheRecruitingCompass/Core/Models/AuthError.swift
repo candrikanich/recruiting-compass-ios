@@ -64,12 +64,12 @@ enum AuthError: LocalizedError {
     case .networkError(let message):
       return message
     case .serverError:
-      return "Server error. Please try again later."
+      return "That didn't work on our end. Try again in a few minutes."
     case .tooManyAttempts(let retryAfter):
       if let retryAfter {
         return "Too many login attempts. Please try again \(retryAfter)"
       }
-      return "Too many login attempts. Please try again later."
+      return "Too many login attempts. Wait a few minutes, then try again."
     case .userNotFound:
       return "Email not found. Please sign up first."
     case .emailNotVerified:
@@ -95,15 +95,24 @@ enum AuthError: LocalizedError {
     case .coppaUnderAge:
       return "You must be at least 13 years old to create an account."
     case .captchaFailed:
-      return "Couldn't verify you're human. Please try again."
+      return "Couldn't verify you're human. Try the check again."
     case .accountCreatedButSignInFailed:
       return "Your account was created. Please log in to continue."
     case .unknown(let err):
       let msg = err.localizedDescription.trimmingCharacters(in: .whitespaces)
       if msg.isEmpty || msg.contains("The operation couldn't be completed") {
-        return "An unexpected error occurred. Please try again."
+        return "That didn't work. Check your connection and try again."
       }
       return msg
+    }
+  }
+
+  /// `.serverError` and `.unknown` are what `SupabaseManager` throws for most failures and carry no text safe to
+  /// show, so the caller's sentence naming its action wins. Any other error shows its own copy.
+  static func userMessage(for error: Error, fallback: String) -> String {
+    switch error as? AuthError {
+    case .none, .some(.serverError), .some(.unknown): return fallback
+    case .some(let authError): return authError.errorDescription ?? fallback
     }
   }
 
@@ -146,7 +155,7 @@ enum AuthError: LocalizedError {
     case .accountCreatedButSignInFailed:
       return "Sign in with the email and password you just created."
     case .unknown:
-      return "Please try again or contact support."
+      return "Check your connection and try again. If it keeps happening, contact support."
     }
   }
 }

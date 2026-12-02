@@ -174,7 +174,7 @@ private func titleForError(_ error: InviteError) -> String {
   case .expired: return String(localized: "This invite has expired")
   case .alreadyAccepted: return String(localized: "Already connected")
   case .notFound: return String(localized: "Invite not found")
-  case .serverError: return String(localized: "Something went wrong")
+  case .serverError: return String(localized: "Couldn't load this invite")
   }
 }
 

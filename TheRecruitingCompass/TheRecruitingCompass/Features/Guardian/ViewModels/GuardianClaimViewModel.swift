@@ -67,6 +67,9 @@ final class GuardianClaimViewModel {
     self.turnstileTokenProvider = turnstileTokenProvider ?? TurnstileTokenProvider.shared
   }
 
+  private static let loadFailed = "Couldn't load this confirmation link. Check your connection and try again."
+  private static let confirmFailed = "Couldn't confirm this account. Check your connection and try again."
+
   func load() async {
     state = .loading
     do {
@@ -75,7 +78,9 @@ final class GuardianClaimViewModel {
       loginEmail = details.guardianEmail
     } catch {
       logger.error("resolveClaim failed: \(error.localizedDescription)")
-      state = .error((error as? GuardianServiceError)?.errorDescription ?? "Could not load this confirmation link.")
+      state = .error(
+        (error as? GuardianServiceError)?.message(fallback: Self.loadFailed) ?? Self.loadFailed
+      )
     }
   }
 
@@ -97,9 +102,9 @@ final class GuardianClaimViewModel {
       state = .confirmed
     } catch {
       logger.error("acceptClaim failed: \(error.localizedDescription)")
-      errorMessage = (error as? AuthError)?.errorDescription
-        ?? (error as? GuardianServiceError)?.errorDescription
-        ?? "Could not confirm this account. Please try again."
+      errorMessage = error is AuthError
+        ? AuthError.userMessage(for: error, fallback: Self.confirmFailed)
+        : (error as? GuardianServiceError)?.message(fallback: Self.confirmFailed) ?? Self.confirmFailed
     }
   }
 }

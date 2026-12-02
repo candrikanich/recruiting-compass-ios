@@ -467,7 +467,7 @@ final class InviteJoinViewModelTests: XCTestCase {
 
     await viewModel.decline()
 
-    XCTAssertEqual(viewModel.errorMessage, "Failed to decline invite. Please try again.")
+    XCTAssertEqual(viewModel.errorMessage, "Couldn't decline the invite. Check your connection and try again.")
     XCTAssertNotEqual(viewModel.state, .declined)
   }
 

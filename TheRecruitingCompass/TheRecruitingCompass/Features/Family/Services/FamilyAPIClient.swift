@@ -8,7 +8,7 @@ import Supabase
 /// Supabase edge functions to call.
 struct FamilyAPIClient: Sendable {
   static let notConfiguredMessage = "App is not configured correctly. Please contact support."
-  static let genericFailureMessage = "Something went wrong. Please try again."
+  static let genericFailureMessage = "That didn't work. Check your connection and try again."
 
   let session: URLSession
   let baseURL: URL?
@@ -103,10 +103,10 @@ struct FamilyAPIClient: Sendable {
     if !query.isEmpty {
       // Never fall through without the query: a dropped familyUnitId would silently target the server default.
       guard var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
-        throw FamilyError.serverError(Self.genericFailureMessage)
+        throw FamilyError.noServerMessage
       }
       components.queryItems = query
-      guard let withQuery = components.url else { throw FamilyError.serverError(Self.genericFailureMessage) }
+      guard let withQuery = components.url else { throw FamilyError.noServerMessage }
       url = withQuery
     }
     var request = URLRequest(url: url)
@@ -136,11 +136,11 @@ struct FamilyAPIClient: Sendable {
 
   /// Every failure keeps the server's own text; the machine-readable `data.code` only picks the case.
   static func error(forFailure data: Data) -> FamilyError {
-    let message = serverMessage(in: data) ?? genericFailureMessage
+    let message = serverMessage(in: data)
     switch errorCode(in: data) {
-    case "last_member_confirmation_required": return .lastMemberConfirmationRequired(message)
-    case "family_busy_retry": return .busyRetry(message)
-    default: return .serverError(message)
+    case "last_member_confirmation_required": return .lastMemberConfirmationRequired(message ?? genericFailureMessage)
+    case "family_busy_retry": return .busyRetry(message ?? genericFailureMessage)
+    default: return message.map(FamilyError.serverError) ?? .noServerMessage
     }
   }
 
