@@ -7,22 +7,11 @@ import XCTest
 ///
 /// Cold load: the first fetch is held, so each screen must show its skeleton: one "Loading <thing>" element.
 /// Refresh: with rows on screen and a reload held, the rows stay and the skeleton does not appear.
+/// (Empty and failed loads: `SkeletonScreensSettleTests`.)
 /// These check behaviour, not source text, so a dead branch, a flag, `.hidden()`, an `EmptyView` or a wrong
 /// loading condition fails here however it is spelled.
 final class SkeletonScreensTests: SkeletonScreenTestCase {
-  private static let athleteId = ParentViewingAthleteFixture.athleteUserId
-  private static let familyId = ParentViewingAthleteFixture.familyUnitId
-  private static let now = "2026-11-01T00:00:00Z"
-
   // MARK: - Coaches
-
-  private func coaches(
-    _ service: MockCoachesService, _ cache: MissingCache
-  ) -> (CoachesListView, CoachesListViewModel) {
-    let viewModel = CoachesListViewModel(coachesService: service, familyManager: family, authManager: mockAuth,
-                                         cache: cache)
-    return (CoachesListView(viewModel: viewModel), viewModel)
-  }
 
   func test_coaches_coldLoad_showsSkeleton() async {
     let gate = makeGate()
@@ -44,17 +33,6 @@ final class SkeletonScreensTests: SkeletonScreenTestCase {
 
   // MARK: - Schools
 
-  private func schools(
-    _ service: MockSchoolsService, _ cache: MissingCache
-  ) -> (SchoolsListView, SchoolsListViewModel) {
-    let viewModel = SchoolsListViewModel(
-      schoolsService: service, familyManager: family, preferenceService: MockPreferenceService(),
-      authManager: mockAuth, interactionsService: MockInteractionsService(), eventsService: MockEventsService(),
-      coachesService: MockCoachesService(), offersService: MockOffersService(), cache: cache
-    )
-    return (SchoolsListView(viewModel: viewModel), viewModel)
-  }
-
   func test_schools_coldLoad_showsSkeleton() async {
     let gate = makeGate()
     await assertColdLoadShowsSkeleton(schools(MockSchoolsService(), MissingCache(gate: gate)).0,
@@ -73,14 +51,6 @@ final class SkeletonScreensTests: SkeletonScreenTestCase {
   }
 
   // MARK: - Interactions
-
-  private func interactions(
-    _ service: MockInteractionsService, _ cache: MissingCache
-  ) -> (InteractionsListView, InteractionsListViewModel) {
-    let viewModel = InteractionsListViewModel(interactionsService: service, familyManager: family,
-                                              authManager: mockAuth, cache: cache)
-    return (InteractionsListView(viewModel: viewModel), viewModel)
-  }
 
   func test_interactions_coldLoad_showsSkeleton() async {
     let gate = makeGate()
@@ -105,14 +75,6 @@ final class SkeletonScreensTests: SkeletonScreenTestCase {
   }
 
   // MARK: - Events
-
-  private func events(
-    _ service: MockEventsService, _ cache: MissingCache
-  ) -> (EventsListView, EventsListViewModel) {
-    let viewModel = EventsListViewModel(eventsService: service, familyManager: family, authManager: mockAuth,
-                                        cache: cache)
-    return (EventsListView(viewModel: viewModel), viewModel)
-  }
 
   func test_events_coldLoad_showsSkeleton() async {
     let gate = makeGate()
@@ -140,12 +102,6 @@ final class SkeletonScreensTests: SkeletonScreenTestCase {
 
   // MARK: - Deadlines
 
-  private func deadlines(_ service: MockDeadlinesService) -> (DeadlinesListView, DeadlinesListViewModel) {
-    let viewModel = DeadlinesListViewModel(service: service, familyManager: family, authManager: mockAuth,
-                                           preferenceService: MockPreferenceService())
-    return (DeadlinesListView(viewModel: viewModel), viewModel)
-  }
-
   func test_deadlines_coldLoad_showsSkeleton() async {
     let service = MockDeadlinesService()
     let gate = makeGate()
@@ -167,14 +123,6 @@ final class SkeletonScreensTests: SkeletonScreenTestCase {
   }
 
   // MARK: - Tasks
-
-  private func tasks(
-    _ service: MockTasksService, _ cache: MissingCache
-  ) -> (TasksListView, TasksListViewModel) {
-    let viewModel = TasksListViewModel(tasksService: service, authManager: mockAuth, familyManager: family,
-                                       cache: cache, preferenceService: MockPreferenceService())
-    return (TasksListView(viewModel: viewModel, realtime: NoRealtime()), viewModel)
-  }
 
   func test_tasks_coldLoad_showsSkeleton() async {
     let gate = makeGate()
@@ -198,14 +146,6 @@ final class SkeletonScreensTests: SkeletonScreenTestCase {
 
   // MARK: - Offers
 
-  private func offers(
-    _ service: MockOffersService, _ cache: MissingCache
-  ) -> (OffersListView, OffersListViewModel) {
-    let viewModel = OffersListViewModel(offersService: service, familyManager: family, authManager: mockAuth,
-                                        cache: cache)
-    return (OffersListView(viewModel: viewModel), viewModel)
-  }
-
   func test_offers_coldLoad_showsSkeleton() async {
     let gate = makeGate()
     await assertColdLoadShowsSkeleton(offers(MockOffersService(), MissingCache(gate: gate)).0,
@@ -226,14 +166,6 @@ final class SkeletonScreensTests: SkeletonScreenTestCase {
 
   // MARK: - Documents
 
-  private func documents(
-    _ service: MockDocumentsService, _ cache: MissingCache
-  ) -> (DocumentsListView, DocumentsListViewModel) {
-    let viewModel = DocumentsListViewModel(documentsService: service, schoolsService: MockSchoolsService(),
-                                           authManager: mockAuth, familyManager: family, cache: cache)
-    return (DocumentsListView(viewModel: viewModel, realtime: NoRealtime()), viewModel)
-  }
-
   func test_documents_coldLoad_showsSkeleton() async {
     let gate = makeGate()
     await assertColdLoadShowsSkeleton(documents(MockDocumentsService(), MissingCache(gate: gate)).0,
@@ -252,14 +184,6 @@ final class SkeletonScreensTests: SkeletonScreenTestCase {
   }
 
   // MARK: - Notifications
-
-  private func notifications(
-    _ service: MockNotificationsService
-  ) -> (NotificationsListView, NotificationsListViewModel) {
-    let viewModel = NotificationsListViewModel(notificationsService: service, authManager: mockAuth,
-                                               cache: InMemoryCache())
-    return (NotificationsListView(viewModel: viewModel), viewModel)
-  }
 
   func test_notifications_coldLoad_showsSkeleton() async {
     let service = MockNotificationsService()
@@ -286,11 +210,6 @@ final class SkeletonScreensTests: SkeletonScreenTestCase {
 
   // MARK: - Coach email drafts
 
-  private func drafts(_ api: MockInboundDraftsAPIService) -> (InboundDraftsView, InboundDraftsViewModel) {
-    let viewModel = InboundDraftsViewModel(apiService: api, authManager: mockAuth)
-    return (InboundDraftsView(viewModel: viewModel), viewModel)
-  }
-
   func test_drafts_coldLoad_showsSkeleton() async {
     let api = MockInboundDraftsAPIService()
     let gate = makeGate()
@@ -313,15 +232,6 @@ final class SkeletonScreensTests: SkeletonScreenTestCase {
   }
 
   // MARK: - Action items (suggestions are loaded by the dashboard, not on appear)
-
-  private func suggestions(_ service: MockDashboardService) -> (SuggestionsListView, DashboardViewModel) {
-    let viewModel = DashboardViewModel(
-      authManager: mockAuth, dashboardService: service, taskStorage: MockQuickTaskStorage(), familyManager: family,
-      preferenceService: MockPreferenceService(), deadlinesService: MockDeadlinesService(),
-      videoLinksService: MockVideoLinksService(), schoolsService: MockSchoolsService()
-    )
-    return (SuggestionsListView(viewModel: viewModel), viewModel)
-  }
 
   func test_suggestions_coldLoad_showsSkeleton() async {
     let service = MockDashboardService()
@@ -348,14 +258,6 @@ final class SkeletonScreensTests: SkeletonScreenTestCase {
 
   // MARK: - Activity
 
-  private func activity(
-    _ service: MockActivityFeedService, _ cache: MissingCache
-  ) -> (ActivityFeedView, ActivityFeedViewModel) {
-    let viewModel = ActivityFeedViewModel(activityService: service, familyManager: family, authManager: mockAuth,
-                                          cache: cache, realtime: MockActivityRealtimeService())
-    return (ActivityFeedView(viewModel: viewModel), viewModel)
-  }
-
   func test_activity_coldLoad_showsSkeleton() async {
     let gate = makeGate()
     await assertColdLoadShowsSkeleton(activity(MockActivityFeedService(), MissingCache(gate: gate)).0,
@@ -381,12 +283,6 @@ final class SkeletonScreensTests: SkeletonScreenTestCase {
 
   // MARK: - Video links
 
-  private func videoLinks(_ service: MockVideoLinksService) -> (VideoLinksEditorView, VideoLinksEditorViewModel) {
-    let viewModel = VideoLinksEditorViewModel(service: service, athleteUserId: Self.athleteId,
-                                              familyUnitId: Self.familyId, isReadOnly: false)
-    return (VideoLinksEditorView(viewModel: viewModel), viewModel)
-  }
-
   func test_videoLinks_coldLoad_showsSkeleton() async {
     let service = MockVideoLinksService()
     let gate = makeGate()
@@ -410,13 +306,6 @@ final class SkeletonScreensTests: SkeletonScreenTestCase {
 
   // MARK: - Communication templates
 
-  private func templates(
-    _ service: MockCommunicationTemplatesService
-  ) -> (CommunicationTemplatesView, CommunicationTemplatesViewModel) {
-    let viewModel = CommunicationTemplatesViewModel(service: service)
-    return (CommunicationTemplatesView(viewModel: viewModel), viewModel)
-  }
-
   func test_templates_coldLoad_showsSkeleton() async {
     let service = MockCommunicationTemplatesService()
     let gate = makeGate()
@@ -435,169 +324,5 @@ final class SkeletonScreensTests: SkeletonScreenTestCase {
     await assertRefreshKeepsRows(screen, label: "Loading templates", row: "Demo intro email", gate: gate,
                                  isLoading: { viewModel.isLoading }, arm: { service.fetchGate = gate },
                                  refresh: { await viewModel.loadTemplates() })
-  }
-
-  // MARK: - Empty or failed load: the skeleton goes away (never an endless skeleton)
-
-  func test_coaches_emptyOrFailedLoad_settlesWithoutSkeleton() async {
-    for failed in [false, true] {
-      let service = MockCoachesService()
-      service.shouldThrowFetchCoaches = failed
-      let gate = makeGate()
-      let (screen, viewModel) = coaches(service, MissingCache(gate: gate))
-      await assertSettlesWithoutSkeleton(screen, label: "Loading coaches", failed: failed, gate: gate,
-                                         isLoading: { viewModel.isLoading })
-    }
-  }
-
-  func test_schools_emptyOrFailedLoad_settlesWithoutSkeleton() async {
-    for failed in [false, true] {
-      let service = MockSchoolsService()
-      service.shouldThrowError = failed
-      let gate = makeGate()
-      let (screen, viewModel) = schools(service, MissingCache(gate: gate))
-      await assertSettlesWithoutSkeleton(screen, label: "Loading schools", failed: failed, gate: gate,
-                                         isLoading: { viewModel.isLoading })
-    }
-  }
-
-  func test_interactions_emptyOrFailedLoad_settlesWithoutSkeleton() async {
-    for failed in [false, true] {
-      let service = MockInteractionsService()
-      let gate = makeGate()
-      let (screen, viewModel) = interactions(service, MissingCache(gate: gate))
-      // The flag fails every fetch, so set it once the schools fetch is behind the held load.
-      await assertSettlesWithoutSkeleton(screen, label: "Loading interactions", failed: failed, gate: gate,
-                                         isLoading: { viewModel.isLoading },
-                                         onEntered: { service.shouldSucceed = !failed })
-    }
-  }
-
-  func test_events_emptyOrFailedLoad_settlesWithoutSkeleton() async {
-    for failed in [false, true] {
-      let service = MockEventsService()
-      service.shouldThrowFetchEvents = failed
-      let gate = makeGate()
-      let (screen, viewModel) = events(service, MissingCache(gate: gate))
-      await assertSettlesWithoutSkeleton(screen, label: "Loading events", failed: failed, gate: gate,
-                                         isLoading: { viewModel.isLoading })
-    }
-  }
-
-  func test_deadlines_emptyOrFailedLoad_settlesWithoutSkeleton() async {
-    for failed in [false, true] {
-      let service = MockDeadlinesService()
-      service.fetchError = failed ? URLError(.notConnectedToInternet) : nil
-      let gate = makeGate()
-      service.fetchGate = gate
-      let (screen, viewModel) = deadlines(service)
-      await assertSettlesWithoutSkeleton(screen, label: "Loading deadlines", failed: failed, gate: gate,
-                                         isLoading: { viewModel.isLoading })
-    }
-  }
-
-  func test_tasks_emptyOrFailedLoad_settlesWithoutSkeleton() async {
-    for failed in [false, true] {
-      let service = MockTasksService()
-      service.shouldThrowFetchError = failed
-      let gate = makeGate()
-      let (screen, viewModel) = tasks(service, MissingCache(gate: gate))
-      await assertSettlesWithoutSkeleton(screen, label: "Loading tasks", failed: failed, gate: gate,
-                                         isLoading: { viewModel.isLoading })
-    }
-  }
-
-  func test_offers_emptyOrFailedLoad_settlesWithoutSkeleton() async {
-    for failed in [false, true] {
-      let service = MockOffersService()
-      service.shouldThrowFetchError = failed
-      let gate = makeGate()
-      let (screen, viewModel) = offers(service, MissingCache(gate: gate))
-      await assertSettlesWithoutSkeleton(screen, label: "Loading offers", failed: failed, gate: gate,
-                                         isLoading: { viewModel.isLoading })
-    }
-  }
-
-  func test_documents_emptyOrFailedLoad_settlesWithoutSkeleton() async {
-    for failed in [false, true] {
-      let service = MockDocumentsService()
-      service.shouldThrowFetchDocuments = failed
-      let gate = makeGate()
-      let (screen, viewModel) = documents(service, MissingCache(gate: gate))
-      await assertSettlesWithoutSkeleton(screen, label: "Loading documents", failed: failed, gate: gate,
-                                         isLoading: { viewModel.isLoading })
-    }
-  }
-
-  func test_notifications_emptyOrFailedLoad_settlesWithoutSkeleton() async {
-    for failed in [false, true] {
-      let service = MockNotificationsService()
-      service.fetchError = failed ? URLError(.notConnectedToInternet) : nil
-      let gate = makeGate()
-      service.fetchGate = gate
-      let (screen, viewModel) = notifications(service)
-      await assertSettlesWithoutSkeleton(screen, label: "Loading notifications", failed: failed, gate: gate,
-                                         isLoading: { viewModel.isLoading })
-    }
-  }
-
-  func test_drafts_emptyOrFailedLoad_settlesWithoutSkeleton() async {
-    for failed in [false, true] {
-      let api = MockInboundDraftsAPIService()
-      api.errorToThrow = failed ? URLError(.notConnectedToInternet) : nil
-      let gate = makeGate()
-      api.fetchGate = gate
-      let (screen, viewModel) = drafts(api)
-      await assertSettlesWithoutSkeleton(screen, label: "Loading drafts", failed: failed, gate: gate,
-                                         isLoading: { viewModel.isLoading })
-    }
-  }
-
-  func test_suggestions_emptyOrFailedLoad_settlesWithoutSkeleton() async {
-    for failed in [false, true] {
-      let service = MockDashboardService()
-      service.shouldThrowFetchSuggestions = failed
-      let gate = makeGate()
-      service.fetchGate = gate
-      let (screen, viewModel) = suggestions(service)
-      await assertSettlesWithoutSkeleton(screen, label: "Loading action items", failed: failed, gate: gate,
-                                         isLoading: { viewModel.isSuggestionsLoading },
-                                         start: { await viewModel.fetchSuggestions() })
-    }
-  }
-
-  func test_activity_emptyOrFailedLoad_settlesWithoutSkeleton() async {
-    for failed in [false, true] {
-      let service = MockActivityFeedService()
-      service.shouldThrowOnInteractions = failed
-      let gate = makeGate()
-      let (screen, viewModel) = activity(service, MissingCache(gate: gate))
-      await assertSettlesWithoutSkeleton(screen, label: "Loading activity", failed: failed, gate: gate,
-                                         isLoading: { viewModel.isLoading })
-    }
-  }
-
-  func test_videoLinks_emptyOrFailedLoad_settlesWithoutSkeleton() async {
-    for failed in [false, true] {
-      let service = MockVideoLinksService()
-      service.fetchError = failed ? URLError(.notConnectedToInternet) : nil
-      let gate = makeGate()
-      service.fetchGate = gate
-      let (screen, viewModel) = videoLinks(service)
-      await assertSettlesWithoutSkeleton(screen, label: "Loading video links", failed: failed, gate: gate,
-                                         isLoading: { viewModel.isLoading })
-    }
-  }
-
-  func test_templates_emptyOrFailedLoad_settlesWithoutSkeleton() async {
-    for failed in [false, true] {
-      let service = MockCommunicationTemplatesService()
-      service.shouldThrowOnFetch = failed
-      let gate = makeGate()
-      service.fetchGate = gate
-      let (screen, viewModel) = templates(service)
-      await assertSettlesWithoutSkeleton(screen, label: "Loading templates", failed: failed, gate: gate,
-                                         isLoading: { viewModel.isLoading })
-    }
   }
 }
