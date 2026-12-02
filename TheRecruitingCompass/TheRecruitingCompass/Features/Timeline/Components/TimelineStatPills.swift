@@ -29,6 +29,15 @@ struct TimelineStatPills: View {
     return Int(round(Double(taskCompleted) / Double(taskTotal) * 100))
   }
 
+  var statusText: String? { status?.label?.displayText }
+
+  var statusAccessibility: String {
+    let score = status?.score ?? 0
+    let base = String(localized: "Status score \(score) out of 100")
+    guard let statusText else { return base }
+    return "\(base), \(statusText)"
+  }
+
   private var statusColor: Color {
     guard let label = status?.label else { return .secondary }
     switch label {
@@ -65,7 +74,8 @@ struct TimelineStatPills: View {
       accent: statusColor,
       progress: Double(statusScore),
       total: 100,
-      accessibility: String(localized: "Status score \(statusScore) out of 100")
+      caption: statusText,
+      accessibility: statusAccessibility
     )
   }
 
@@ -102,6 +112,7 @@ struct TimelineStatPills: View {
     accent: Color,
     progress: Double,
     total: Double,
+    caption: String? = nil,
     accessibility: String
   ) -> some View {
     VStack(alignment: .leading, spacing: 8) {
@@ -118,6 +129,12 @@ struct TimelineStatPills: View {
         .font(.brand(.title3, weight: .bold))
         .foregroundStyle(.primary)
         .contentTransition(.numericText())
+
+      if let caption {
+        Text(caption)
+          .font(.brand(.caption))
+          .foregroundStyle(.secondary)
+      }
 
       ProgressView(value: min(progress, total), total: max(1, total))
         .tint(accent)
