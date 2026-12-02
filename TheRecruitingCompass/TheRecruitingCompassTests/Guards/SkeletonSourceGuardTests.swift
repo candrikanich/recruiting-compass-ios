@@ -46,15 +46,22 @@ final class SkeletonSourceGuardTests: XCTestCase {
 
   /// A screen may end with one Debug-only extension, its test seam (`SkeletonScreensTests`), and no other
   /// conditional: the behaviour tests run Debug builds, so an `#else` branch could ship a different loading UI.
-  private func assertOnlyTrailingTestSeam(_ lexed: SwiftSourceLexer.Lexed, _ file: String) {
+  /// The seam may only build the screen the normal way and swap in the injected view model (and, on Tasks and
+  /// Documents, the realtime channel). Anything more, such as switching a flag on, would be behaviour Release
+  /// never gets and the Debug-only runtime tests could not see.
+  private func assertOnlyTrailingTestSeam(_ lexed: SwiftSourceLexer.Lexed, _ file: String) throws {
     let code = lexed.normalized
     guard let seam = code.range(of: "#if DEBUG extension ", options: .backwards) else {
       return assertNoConditionalCompilation(in: code, file)
     }
-    let tail = code[seam.lowerBound...]
-    XCTAssertTrue(tail.hasSuffix(" #endif") && tail.contains(" init(viewModel: "),
-                  "\(file): the Debug block must be the trailing test-seam extension")
-    XCTAssertEqual(tail.components(separatedBy: "#").count - 1, 2, "\(file): the test seam is one #if … #endif")
+    let seamShape = try Regex(
+      #"#if DEBUG extension \w+ \{ init\(viewModel: \w+(, realtime: any \w+)?\) \{ "#
+        + #"self\.init\((athleteUserId: "⟦\d+⟧", familyUnitId: nil, isReadOnly: viewModel\.isReadOnly)?\) "#
+        + #"_viewModel = State\(initialValue: viewModel\)( makeRealtimeService = \{ realtime \})? \} \} #endif"#
+    )
+    let tail = String(code[seam.lowerBound...])
+    XCTAssertNotNil(try seamShape.wholeMatch(in: tail),
+                    "\(file): the trailing Debug seam may only swap in the injected view model; got \(tail)")
     assertNoConditionalCompilation(in: String(code[..<seam.lowerBound]), file)
   }
 
@@ -120,7 +127,7 @@ final class SkeletonSourceGuardTests: XCTestCase {
     for screen in Self.migratedScreens {
       let path = "Features/\(screen.file).swift"
       let source = try Self.lexed(path)
-      assertOnlyTrailingTestSeam(source, screen.file)
+      try assertOnlyTrailingTestSeam(source, screen.file)
       let labels = source.code.matches(of: call).compactMap { $0.output[1].substring }
         .compactMap { source.literal(at: String($0)) }
       XCTAssertEqual(labels, [screen.label],

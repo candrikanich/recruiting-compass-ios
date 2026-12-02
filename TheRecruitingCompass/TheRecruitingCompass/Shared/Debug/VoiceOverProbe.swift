@@ -17,13 +17,18 @@ enum VoiceOverProbe {
 
   /// Labels of the elements VoiceOver would focus under `root`, in traversal order.
   static func focusableLabels(in root: UIView) -> [String] {
+    focusableElements(in: root).map { $0.accessibilityLabel ?? "" }
+  }
+
+  /// The elements VoiceOver would focus under `root`, in traversal order.
+  static func focusableElements(in root: UIView) -> [NSObject] {
     focusable(in: root)
   }
 
-  private static func focusable(in node: NSObject) -> [String] {
+  private static func focusable(in node: NSObject) -> [NSObject] {
     if (node as? UIAccessibilityIdentification)?.accessibilityIdentifier == reportIdentifier
       || node.accessibilityElementsHidden { return [] }
-    if node.isAccessibilityElement { return [node.accessibilityLabel ?? ""] }
+    if node.isAccessibilityElement { return [node] }
     if let elements = node.accessibilityElements as? [NSObject] {
       return elements.flatMap(focusable(in:))
     }

@@ -8,14 +8,25 @@ import XCTest
 class SkeletonScreenTestCase: XCTestCase {
   nonisolated deinit {}
 
-  /// SwiftUI only builds its accessibility tree when an assistive client is on. XCUITest switches automation on
-  /// for the app it drives; a hosted unit test has to do it itself (the call AccessibilitySnapshot makes). Test
-  /// target only, never shipped. If it stops working the probe sees nothing and every cold-load test fails.
-  private static let accessibilityAutomation: Void = {
+  /// SwiftUI only builds its accessibility tree while an assistive client is on. XCUITest switches automation on
+  /// for the app it drives; a hosted unit test does it itself (the calls AccessibilitySnapshot makes). The setting
+  /// persists on the simulator, so it is switched off and checked off, then on and checked on: a broken call fails
+  /// every test here even on a simulator an earlier run left with automation on. Test target only, never shipped.
+  private static let automationProblem: String? = {
     guard let library = dlopen("/usr/lib/libAccessibility.dylib", RTLD_NOW),
-          let setEnabled = dlsym(library, "_AXSSetAutomationEnabled") else { return }
-    typealias SetEnabled = @convention(c) (Int32) -> Void
-    unsafeBitCast(setEnabled, to: SetEnabled.self)(1)
+          let setter = dlsym(library, "_AXSSetAutomationEnabled"),
+          let getter = dlsym(library, "_AXSAutomationEnabled") else {
+      return "libAccessibility's automation calls were not found"
+    }
+    typealias Setter = @convention(c) (Int32) -> Void
+    typealias Getter = @convention(c) () -> Int32
+    let setEnabled = unsafeBitCast(setter, to: Setter.self)
+    let isEnabled = unsafeBitCast(getter, to: Getter.self)
+    setEnabled(0)
+    guard isEnabled() == 0 else { return "accessibility automation did not switch off" }
+    setEnabled(1)
+    guard isEnabled() != 0 else { return "accessibility automation did not switch on" }
+    return nil
   }()
 
   let mockAuth = MockAuthManager()
@@ -28,7 +39,7 @@ class SkeletonScreenTestCase: XCTestCase {
 
   override func setUp() {
     super.setUp()
-    Self.accessibilityAutomation
+    if let problem = Self.automationProblem { XCTFail(problem) }
   }
 
   func makeGate() -> AsyncGate { AsyncGate(timeout: .seconds(30)) }
@@ -66,7 +77,8 @@ class SkeletonScreenTestCase: XCTestCase {
   }
 
   /// Cold load: `gate` holds the screen's first fetch, so the screen sits in its loading state. VoiceOver must
-  /// reach exactly one `label` element, no placeholder text, and no other loading indicator.
+  /// reach exactly one `label` element, no placeholder text, and no other loading indicator; no spinner is on
+  /// screen; and at least 3 placeholder rows are drawn where that element is.
   /// `start` kicks the load off for a screen that does not load itself on appear.
   func assertColdLoadShowsSkeleton(
     _ screen: some View, label: String, gate: AsyncGate, start: (() async -> Void)? = nil,
@@ -88,8 +100,57 @@ class SkeletonScreenTestCase: XCTestCase {
     // Two screens labelled their old spinner "Loading <thing>" too, so VoiceOver alone can't tell it apart.
     XCTAssertEqual(spinnerCount(in: window), 0, "\(label): a spinner is on screen while loading",
                    file: file, line: line)
+    // The element alone could be a bare `Text`, zero rows, or a clipped sliver: require rows actually drawn.
+    let skeleton = VoiceOverProbe.focusableElements(in: window).first { $0.accessibilityLabel == label }
+    let frame = skeleton.map { window.convert($0.accessibilityFrame, from: window.screen.coordinateSpace) } ?? .zero
+    XCTAssertGreaterThanOrEqual(drawnPlaceholderRows(in: window, within: frame), 3,
+                                "\(label): fewer than 3 placeholder rows drawn in \(frame)", file: file, line: line)
     gate.open()
     await load?.value
+  }
+
+  /// Placeholder rows drawn inside `frame`: vertical runs of at least 24 pt (each avatar is 40 pt) where something in
+  /// the leading 90 pt differs from the screen background at the window's right edge. Shimmer only dims the fill,
+  /// and even the dimmest pulse stays above the 6-level threshold. A text line is too short to count as a row.
+  private func drawnPlaceholderRows(in window: UIWindow, within frame: CGRect) -> Int {
+    let area = frame.intersection(window.bounds)
+    guard !area.isNull, area.height >= 24 else { return 0 }
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    let image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
+      window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+    }
+    guard let cgImage = image.cgImage else { return 0 }
+    let width = cgImage.width
+    let height = cgImage.height
+    var pixels = [UInt8](repeating: 0, count: width * height * 4)
+    let drawn = pixels.withUnsafeMutableBytes { buffer -> Bool in
+      guard let context = CGContext(
+        data: buffer.baseAddress, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+        space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+      ) else { return false }
+      context.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
+      return true
+    }
+    guard drawn else { return 0 }
+    func differs(_ x: Int, _ other: Int, _ y: Int) -> Bool {
+      let first = (y * width + x) * 4
+      let second = (y * width + other) * 4
+      return (0..<3).contains { abs(Int(pixels[first + $0]) - Int(pixels[second + $0])) >= 6 }
+    }
+    let columns = stride(from: Int(area.minX), to: min(Int(area.minX) + 90, width - 4), by: 2)
+    let backgroundX = width - 3
+    var rows = 0
+    var run = 0
+    for y in Int(area.minY)..<min(Int(area.maxY), height) {
+      if columns.contains(where: { differs($0, backgroundX, y) }) {
+        run += 1
+      } else {
+        if run >= 24 { rows += 1 }
+        run = 0
+      }
+    }
+    return run >= 24 ? rows + 1 : rows
   }
 
   /// SwiftUI draws a circular `ProgressView` with a `UIActivityIndicatorView`.
