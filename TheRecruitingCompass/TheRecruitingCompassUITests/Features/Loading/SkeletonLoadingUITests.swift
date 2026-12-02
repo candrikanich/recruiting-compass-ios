@@ -14,12 +14,17 @@ final class SkeletonLoadingUITests: XCTestCase {
     (title: "Events", label: "Loading events")
   ]
 
+  override func tearDown() {
+    XCUIDevice.shared.appearance = .light
+    super.tearDown()
+  }
+
   private func launchGallery(label: String, dark: Bool = false, probe: Bool = false) -> XCUIApplication {
     let app = XCUIApplication()
     E2ETestEnvironment.configure(app)
     app.launchArguments.append(contentsOf: ["--skeleton-gallery", label])
     if probe { app.launchArguments.append("--voiceover-probe") }
-    if dark { app.launchArguments.append(contentsOf: ["-AppleInterfaceStyle", "Dark"]) }
+    XCUIDevice.shared.appearance = dark ? .dark : .light
     app.launch()
     return app
   }
