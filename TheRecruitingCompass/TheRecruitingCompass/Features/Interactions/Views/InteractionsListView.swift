@@ -101,7 +101,7 @@ struct InteractionsListView: View {
           .padding(.horizontal)
       }
       if viewModel.isLoading && viewModel.allInteractions.isEmpty {
-        LoadingStateView(message: "Loading interactions...")
+        SkeletonListView(label: String(localized: "Loading interactions"))
       } else if viewModel.allInteractions.isEmpty && viewModel.allCoaches.isEmpty {
         InteractionEmptyState(
           isFilteredEmpty: false,

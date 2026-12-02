@@ -276,8 +276,7 @@ struct EventsListView: View {
 
   @ViewBuilder
   private var loadingState: some View {
-    LoadingStateView(message: "Loading events...")
-      .accessibilityLabel(String(localized: "Loading events"))
+    SkeletonListView(label: String(localized: "Loading events"))
   }
 
   @ViewBuilder

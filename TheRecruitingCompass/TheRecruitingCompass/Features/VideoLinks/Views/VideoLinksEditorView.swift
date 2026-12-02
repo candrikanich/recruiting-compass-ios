@@ -22,7 +22,7 @@ struct VideoLinksEditorView: View {
   var body: some View {
     Group {
       if viewModel.isLoading && viewModel.links.isEmpty {
-        LoadingStateView(message: "Loading video links...")
+        SkeletonListView(label: String(localized: "Loading video links"))
       } else if viewModel.links.isEmpty {
         emptyState
       } else {

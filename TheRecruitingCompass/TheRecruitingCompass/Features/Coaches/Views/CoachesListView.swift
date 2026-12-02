@@ -99,7 +99,7 @@ struct CoachesListView: View {
           .padding(.horizontal)
       }
       if viewModel.isLoading && viewModel.allCoaches.isEmpty {
-        LoadingStateView(message: "Loading coaches...")
+        SkeletonListView(label: String(localized: "Loading coaches"))
       } else if viewModel.allSchools.isEmpty {
         CoachEmptyState(
           isFilteredEmpty: false,

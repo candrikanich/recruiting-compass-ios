@@ -11,7 +11,7 @@ struct SuggestionsListView: View {
       }
 
       if viewModel.isSuggestionsLoading && viewModel.suggestions.isEmpty {
-        LoadingStateView(message: "Loading action items…")
+        SkeletonListView(label: String(localized: "Loading action items"), rowCount: 3)
           .frame(maxWidth: .infinity)
           .listRowSeparator(.hidden)
       } else if viewModel.suggestions.isEmpty {

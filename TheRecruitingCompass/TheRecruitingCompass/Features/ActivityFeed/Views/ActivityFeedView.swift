@@ -7,7 +7,7 @@ struct ActivityFeedView: View {
   var body: some View {
     Group {
       if viewModel.isLoading && viewModel.activities.isEmpty {
-        LoadingStateView(message: "Loading activities...")
+        SkeletonListView(label: String(localized: "Loading activity"))
       } else if let error = viewModel.errorMessage, viewModel.activities.isEmpty {
         errorState(error)
       } else if viewModel.activities.isEmpty {

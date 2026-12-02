@@ -279,8 +279,7 @@ struct DeadlinesListView: View {
 
   @ViewBuilder
   private var loadingState: some View {
-    LoadingStateView(message: "Loading deadlines...")
-      .accessibilityLabel(String(localized: "Loading deadlines"))
+    SkeletonListView(label: String(localized: "Loading deadlines"))
   }
 
   @ViewBuilder

@@ -110,7 +110,7 @@ struct TasksListView: View {
   @ViewBuilder
   private var mainContent: some View {
     if viewModel.isLoading, viewModel.tasks.isEmpty {
-      LoadingStateView(message: "Loading tasks...")
+      SkeletonListView(label: String(localized: "Loading tasks"))
     } else if let error = viewModel.errorMessage {
       InlineErrorView(message: error, onRetry: { Task { await viewModel.refresh() } })
         .padding(.horizontal)

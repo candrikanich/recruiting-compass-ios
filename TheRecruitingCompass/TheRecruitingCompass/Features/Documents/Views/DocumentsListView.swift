@@ -95,7 +95,7 @@ struct DocumentsListView: View {
 
   @ViewBuilder
   private var loadingState: some View {
-    LoadingStateView(message: "Loading documents...")
+    SkeletonListView(label: String(localized: "Loading documents"))
   }
 
   @ViewBuilder

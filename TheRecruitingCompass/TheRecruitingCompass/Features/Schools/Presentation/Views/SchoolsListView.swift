@@ -21,7 +21,8 @@ struct SchoolsListView: View {
       LoadableContent(
         isLoading: viewModel.isLoading,
         isEmpty: viewModel.allSchools.isEmpty,
-        loadingMessage: "Loading schools..."
+        loadingMessage: "Loading schools...",
+        skeleton: SkeletonListView(label: String(localized: "Loading schools"))
       ) {
         SchoolEmptyState(
           isFiltered: false,

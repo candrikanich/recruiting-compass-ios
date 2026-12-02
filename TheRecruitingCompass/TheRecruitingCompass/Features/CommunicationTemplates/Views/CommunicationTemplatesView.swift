@@ -85,7 +85,7 @@ struct CommunicationTemplatesView: View {
         filterRow
 
         if viewModel.isLoading, viewModel.templates.isEmpty {
-          LoadingStateView(message: "Loading templates...")
+          SkeletonListView(label: String(localized: "Loading templates"))
         } else if viewModel.filteredTemplates.isEmpty {
           emptyState
         } else {
