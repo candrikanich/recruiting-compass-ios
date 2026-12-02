@@ -51,4 +51,33 @@ final class TimelineStatPillsTests: XCTestCase {
       XCTAssertFalse(label.displayText?.contains("_") ?? false)
     }
   }
+
+  func testStatusCardText_drawsTheCaptionForEveryLabel() {
+    let expected: [(StatusLabel, String)] = [
+      (.gettingStarted, "Getting started"), (.onTrack, "On track"),
+      (.slightlyBehind, "Slightly behind"), (.atRisk, "At risk")
+    ]
+    for (label, text) in expected {
+      let card = pills(status: .init(score: 40, label: label)).cardText(for: .status)
+      XCTAssertEqual(card.value, "40/100")
+      XCTAssertEqual(card.caption, text)
+      XCTAssertTrue(card.accessibility.contains(text))
+    }
+  }
+
+  func testStatusCardText_noCaptionForUnknownOrMissingLabel() {
+    for status in [TimelineStatPills.Status(score: 40, label: .unknown), .init(score: 40, label: nil)] {
+      let card = pills(status: status).cardText(for: .status)
+      XCTAssertNil(card.caption)
+      XCTAssertEqual(card.value, "40/100")
+    }
+  }
+
+  func testOtherCards_haveNoCaption() {
+    let view = pills(status: .init(score: 40, label: .atRisk))
+    XCTAssertNil(view.cardText(for: .tasks).caption)
+    XCTAssertEqual(view.cardText(for: .tasks).value, "1/2")
+    XCTAssertNil(view.cardText(for: .milestones).caption)
+    XCTAssertEqual(view.cardText(for: .milestones).value, "1/4")
+  }
 }

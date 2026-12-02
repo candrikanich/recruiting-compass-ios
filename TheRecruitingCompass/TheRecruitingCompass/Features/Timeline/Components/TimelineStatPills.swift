@@ -29,6 +29,13 @@ struct TimelineStatPills: View {
     return Int(round(Double(taskCompleted) / Double(taskTotal) * 100))
   }
 
+  /// What a card prints and speaks. Every card draws exactly this, so a test can pin what the screen shows.
+  struct CardText: Equatable {
+    let value: String
+    let caption: String?
+    let accessibility: String
+  }
+
   var statusText: String? { status?.label?.displayText }
 
   var statusAccessibility: String {
@@ -36,6 +43,25 @@ struct TimelineStatPills: View {
     let base = String(localized: "Status score \(score) out of 100")
     guard let statusText else { return base }
     return "\(base), \(statusText)"
+  }
+
+  func cardText(for card: Card) -> CardText {
+    switch card {
+    case .status:
+      CardText(value: "\(status?.score ?? 0)/100", caption: statusText, accessibility: statusAccessibility)
+    case .tasks:
+      CardText(
+        value: "\(taskCompleted)/\(taskTotal)",
+        caption: nil,
+        accessibility: String(localized: "Tasks \(taskCompleted) of \(taskTotal) complete, \(taskPercent) percent")
+      )
+    case .milestones:
+      CardText(
+        value: "\(milestonesCompleted)/\(milestonesTotal)",
+        caption: nil,
+        accessibility: String(localized: "Milestones \(milestonesCompleted) of \(milestonesTotal) complete")
+      )
+    }
   }
 
   private var statusColor: Color {
@@ -70,12 +96,10 @@ struct TimelineStatPills: View {
     statCard(
       icon: "gauge.with.dots.needle.bottom.50percent",
       label: String(localized: "Status"),
-      value: "\(statusScore)/100",
+      text: cardText(for: .status),
       accent: statusColor,
       progress: Double(statusScore),
-      total: 100,
-      caption: statusText,
-      accessibility: statusAccessibility
+      total: 100
     )
   }
 
@@ -84,11 +108,10 @@ struct TimelineStatPills: View {
     statCard(
       icon: "checklist",
       label: String(localized: "Tasks"),
-      value: "\(taskCompleted)/\(taskTotal)",
+      text: cardText(for: .tasks),
       accent: Color.accentPrimary,
       progress: Double(taskCompleted),
-      total: Double(taskTotal),
-      accessibility: String(localized: "Tasks \(taskCompleted) of \(taskTotal) complete, \(taskPercent) percent")
+      total: Double(taskTotal)
     )
   }
 
@@ -97,23 +120,20 @@ struct TimelineStatPills: View {
     statCard(
       icon: "flag.checkered",
       label: String(localized: "Milestones"),
-      value: "\(milestonesCompleted)/\(milestonesTotal)",
+      text: cardText(for: .milestones),
       accent: Color.amberGold,
       progress: Double(milestonesCompleted),
-      total: Double(milestonesTotal),
-      accessibility: String(localized: "Milestones \(milestonesCompleted) of \(milestonesTotal) complete")
+      total: Double(milestonesTotal)
     )
   }
 
   private func statCard(
     icon: String,
     label: String,
-    value: String,
+    text: CardText,
     accent: Color,
     progress: Double,
-    total: Double,
-    caption: String? = nil,
-    accessibility: String
+    total: Double
   ) -> some View {
     VStack(alignment: .leading, spacing: 8) {
       HStack(spacing: 5) {
@@ -125,12 +145,12 @@ struct TimelineStatPills: View {
           .foregroundStyle(.secondary)
       }
 
-      Text(value)
+      Text(text.value)
         .font(.brand(.title3, weight: .bold))
         .foregroundStyle(.primary)
         .contentTransition(.numericText())
 
-      if let caption {
+      if let caption = text.caption {
         Text(caption)
           .font(.brand(.caption))
           .foregroundStyle(.secondary)
@@ -145,7 +165,7 @@ struct TimelineStatPills: View {
     .background(Color(.secondarySystemBackground))
     .clipShape(RoundedRectangle(cornerRadius: 12))
     .accessibilityElement(children: .combine)
-    .accessibilityLabel(accessibility)
+    .accessibilityLabel(text.accessibility)
   }
 }
 
