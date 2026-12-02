@@ -44,9 +44,11 @@ extension SkeletonScreenTestCase {
     return (EventsListView(viewModel: viewModel), viewModel)
   }
 
-  func deadlines(_ service: MockDeadlinesService) -> (DeadlinesListView, DeadlinesListViewModel) {
+  func deadlines(
+    _ service: MockDeadlinesService, preferences: MockPreferenceService = MockPreferenceService()
+  ) -> (DeadlinesListView, DeadlinesListViewModel) {
     let viewModel = DeadlinesListViewModel(service: service, familyManager: family, authManager: mockAuth,
-                                           preferenceService: MockPreferenceService())
+                                           preferenceService: preferences)
     return (DeadlinesListView(viewModel: viewModel), viewModel)
   }
 

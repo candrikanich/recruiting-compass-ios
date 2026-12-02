@@ -56,7 +56,10 @@ final class SkeletonScreensSettleTests: SkeletonScreenTestCase {
       service.fetchError = failed ? URLError(.notConnectedToInternet) : nil
       let gate = makeGate()
       service.fetchGate = gate
-      let (screen, viewModel) = deadlines(service)
+      // Without a player profile there are no NCAA milestones either, so the list is truly empty.
+      let noProfile = MockPreferenceService()
+      noProfile.errorToThrow = URLError(.notConnectedToInternet)
+      let (screen, viewModel) = deadlines(service, preferences: noProfile)
       await assertSettlesWithoutSkeleton(screen, label: "Loading deadlines", failed: failed, gate: gate,
                                          isLoading: { viewModel.isLoading })
     }
