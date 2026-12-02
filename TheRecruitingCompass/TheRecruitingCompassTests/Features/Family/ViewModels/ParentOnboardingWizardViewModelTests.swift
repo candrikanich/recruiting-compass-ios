@@ -134,7 +134,7 @@ final class ParentOnboardingWizardViewModelTests: XCTestCase {
 
     XCTAssertNil(viewModel.familyCode)
     XCTAssertEqual(mockFamilyService.createFamilyCallCount, 0)
-    XCTAssertEqual(viewModel.errorMessage, "Couldn't load your Family Code. Please try again.")
+    XCTAssertEqual(viewModel.errorMessage, "Couldn't load your Family Code. Check your connection and try again.")
   }
 
   func testLoadFamilyCode_failure_setsErrorAndClearsCode() async {
@@ -143,7 +143,7 @@ final class ParentOnboardingWizardViewModelTests: XCTestCase {
     await viewModel.loadFamilyCode()
 
     XCTAssertNil(viewModel.familyCode)
-    XCTAssertEqual(viewModel.errorMessage, "Couldn't load your Family Code. Please try again.")
+    XCTAssertEqual(viewModel.errorMessage, "Couldn't load your Family Code. Check your connection and try again.")
   }
 
   // MARK: - sendInvite
@@ -200,7 +200,7 @@ final class ParentOnboardingWizardViewModelTests: XCTestCase {
 
     await viewModel.sendInvite()
 
-    XCTAssertEqual(viewModel.errorMessage, "Failed to send invite. Please try again.")
+    XCTAssertEqual(viewModel.errorMessage, "Couldn't send the invite. Check your connection and try again.")
   }
 
   // MARK: - finishOnboarding (single step, matches production web: no invite, no schools step)

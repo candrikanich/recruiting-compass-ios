@@ -74,7 +74,7 @@ final class FamilyAPIClientTests: XCTestCase {
       _ = try await makeClient().regenerateCode(familyId: "fam-1")
       XCTFail("expected throw")
     } catch {
-      XCTAssertEqual(error.localizedDescription, "Something went wrong. Please try again.")
+      XCTAssertEqual(error.localizedDescription, "Couldn't update your family. Check your connection and try again.")
     }
   }
 

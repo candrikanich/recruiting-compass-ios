@@ -45,7 +45,7 @@ extension LoadableContent where Failure == InlineErrorView {
       empty: empty,
       failure: {
         InlineErrorView(
-          message: errorMessage ?? String(localized: "Something went wrong"),
+          message: errorMessage ?? "",
           onRetry: onRetry
         )
       },

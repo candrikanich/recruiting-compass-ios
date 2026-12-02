@@ -25,7 +25,7 @@ func userFacingMessage(
     case .notConnectedToInternet, .networkConnectionLost:
       return "No internet connection. Please check your connection."
     case .timedOut:
-      return "Connection timed out. Please try again."
+      return "That took too long. Check your connection and try again."
     case .serverCertificateHasBadDate, .serverCertificateUntrusted, .serverCertificateHasUnknownRoot,
          .serverCertificateNotYetValid:
       if let secureConnectionFailed { return secureConnectionFailed }

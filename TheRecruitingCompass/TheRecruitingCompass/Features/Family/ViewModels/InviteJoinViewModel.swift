@@ -241,7 +241,8 @@ final class InviteJoinViewModel {
       }
     } catch {
       logger.error("signupAndConnect: \(error.localizedDescription)")
-      signupError = (error as? AuthError)?.errorDescription ?? "Could not create account. Please try again."
+      signupError = (error as? AuthError)?.errorDescription
+        ?? "Couldn't create your account. Check your connection and try again."
     }
   }
 
@@ -265,7 +266,7 @@ final class InviteJoinViewModel {
   private static func acceptErrorMessage(for error: Error) -> String {
     (error as? AuthError)?.errorDescription
       ?? (error as? FamilyError)?.errorDescription
-      ?? "Failed to connect to family. Please try again."
+      ?? "Couldn't connect you to the family. Check your connection and try again."
   }
 
   private func prefillBirthdayConfirmStep(from response: AcceptInviteResponse?) {
@@ -324,7 +325,7 @@ final class InviteJoinViewModel {
       state = .declined
     } catch {
       logger.error("declineInvite: \(error.localizedDescription)")
-      errorMessage = "Failed to decline invite. Please try again."
+      errorMessage = "Couldn't decline the invite. Check your connection and try again."
     }
   }
 

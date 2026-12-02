@@ -157,7 +157,7 @@ final class LoginViewModelTests: XCTestCase {
     await sut.login()
 
     XCTAssertEqual(mockAuthManager.loginCallCount, 0)
-    XCTAssertEqual(sut.errorMessage, "Couldn't verify you're human. Please try again.")
+    XCTAssertEqual(sut.errorMessage, "Couldn't verify you're human. Try the check again.")
   }
 
   func testValidateEmailOnBlurWithValidEmail() {
@@ -330,7 +330,7 @@ final class LoginViewModelTests: XCTestCase {
     await sut.login()
 
     XCTAssertNotNil(sut.errorMessage)
-    XCTAssertEqual(sut.errorMessage, "Server error. Please try again later.")
+    XCTAssertEqual(sut.errorMessage, "Couldn't reach the server. Try again in a few minutes.")
   }
 
   func testUserNotFoundError() async {
@@ -560,7 +560,7 @@ final class LoginViewModelTests: XCTestCase {
 
     await sut.login()
 
-    XCTAssertEqual(sut.errorMessage, "Too many login attempts. Please try again later.")
+    XCTAssertEqual(sut.errorMessage, "Too many login attempts. Wait a few minutes, then try again.")
   }
 
   func testMapErrorHandlesNetworkError() async {
@@ -582,7 +582,7 @@ final class LoginViewModelTests: XCTestCase {
 
     await sut.login()
 
-    XCTAssertEqual(sut.errorMessage, "Server error. Please try again later.")
+    XCTAssertEqual(sut.errorMessage, "Couldn't reach the server. Try again in a few minutes.")
   }
 
   // MARK: - Validation State Tests

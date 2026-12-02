@@ -8,7 +8,7 @@ import Supabase
 /// Supabase edge functions to call.
 struct FamilyAPIClient: Sendable {
   static let notConfiguredMessage = "App is not configured correctly. Please contact support."
-  static let genericFailureMessage = "Something went wrong. Please try again."
+  static let genericFailureMessage = "Couldn't update your family. Check your connection and try again."
 
   let session: URLSession
   let baseURL: URL?

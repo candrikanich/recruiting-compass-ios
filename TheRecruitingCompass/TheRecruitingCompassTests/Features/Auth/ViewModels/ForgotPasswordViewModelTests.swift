@@ -133,7 +133,7 @@ final class ForgotPasswordViewModelTests: XCTestCase {
     await sut.sendResetLink()
 
     XCTAssertEqual(mockAuthManager.resetEmailCallCount, 0)
-    XCTAssertEqual(sut.errorMessage, "Couldn't verify you're human. Please try again.")
+    XCTAssertEqual(sut.errorMessage, "Couldn't verify you're human. Try the check again.")
   }
 
   func testSendResetLinkFailure() async {

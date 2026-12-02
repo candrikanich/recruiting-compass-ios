@@ -90,7 +90,8 @@ final class AuthManager: AuthManaging {
       logger.info("Login successful for user: \(user.id, privacy: .private)")
     } catch {
       self.isAuthenticated = false
-      self.errorMessage = (error as? AuthError)?.errorDescription ?? "An unexpected error occurred. Please try again."
+      self.errorMessage = (error as? AuthError)?.errorDescription
+        ?? "Couldn't sign you in. Check your connection and try again."
       logger.error("Login failed: \(error.localizedDescription)")
       throw error
     }
@@ -127,7 +128,8 @@ final class AuthManager: AuthManaging {
       self.user = nil
       self.session = nil
       self.isAuthenticated = false
-      let message = (error as? AuthError)?.errorDescription ?? "An unexpected error occurred. Please try again."
+      let message = (error as? AuthError)?.errorDescription
+        ?? "Couldn't sign you in with that link. Check your connection and try again."
       self.errorMessage = message
       logger.error("Session establishment failed: \(error.localizedDescription)")
       throw AuthError.accountCreatedButSignInFailed(message)
@@ -217,7 +219,8 @@ final class AuthManager: AuthManaging {
       if identifiedDuringSignup { Analytics.reset() }
       self.parentSignupThisSession = nil
       self.isAuthenticated = false
-      self.errorMessage = (error as? AuthError)?.errorDescription ?? "An unexpected error occurred. Please try again."
+      self.errorMessage = (error as? AuthError)?.errorDescription
+        ?? "Couldn't create your account. Check your connection and try again."
       logger.error("Signup failed: \(error.localizedDescription)")
       throw error
     }
@@ -235,7 +238,8 @@ final class AuthManager: AuthManaging {
       logger.info("Session refreshed for user: \(newSession.user.id, privacy: .private)")
       return newSession.user
     } catch {
-      self.errorMessage = (error as? AuthError)?.errorDescription ?? "An unexpected error occurred. Please try again."
+      self.errorMessage = (error as? AuthError)?.errorDescription
+        ?? "Couldn't refresh your session. Check your connection and try again."
       logger.error("Session refresh failed: \(error.localizedDescription)")
       throw error
     }
@@ -248,7 +252,8 @@ final class AuthManager: AuthManaging {
       self.errorMessage = nil
       logger.info("Verification email sent")
     } catch {
-      self.errorMessage = (error as? AuthError)?.errorDescription ?? "An unexpected error occurred. Please try again."
+      self.errorMessage = (error as? AuthError)?.errorDescription
+        ?? "Couldn't resend the verification email. Check your connection and try again."
       logger.error("Resend verification failed: \(error.localizedDescription)")
       throw error
     }
@@ -261,7 +266,8 @@ final class AuthManager: AuthManaging {
       self.errorMessage = nil
       logger.info("Password reset email sent")
     } catch {
-      self.errorMessage = (error as? AuthError)?.errorDescription ?? "An unexpected error occurred. Please try again."
+      self.errorMessage = (error as? AuthError)?.errorDescription
+        ?? "Couldn't send the reset email. Check your connection and try again."
       logger.error("Password reset request failed: \(error.localizedDescription)")
       throw error
     }
@@ -274,7 +280,8 @@ final class AuthManager: AuthManaging {
       self.errorMessage = nil
       logger.info("Password updated successfully")
     } catch {
-      self.errorMessage = (error as? AuthError)?.errorDescription ?? "An unexpected error occurred. Please try again."
+      self.errorMessage = (error as? AuthError)?.errorDescription
+        ?? "Couldn't update your password. Check your connection and try again."
       logger.error("Password update failed: \(error.localizedDescription)")
       throw error
     }

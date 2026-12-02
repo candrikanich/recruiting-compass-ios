@@ -8,9 +8,9 @@ enum GuardianServiceError: LocalizedError {
   var errorDescription: String? {
     switch self {
     case .notConfigured:
-      return "Could not reach the server. Please try again."
+      return "Couldn't reach the server. Check your connection and try again."
     case .server(_, let message):
-      return message ?? "Something went wrong. Please try again."
+      return message ?? "Couldn't create the account. Check your connection and try again."
     }
   }
 }

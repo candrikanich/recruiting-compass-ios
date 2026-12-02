@@ -685,7 +685,7 @@ final class SignupViewModelTests: XCTestCase {
 
     await sut.signup()
 
-    XCTAssertEqual(sut.errorMessage, "Server error. Please try again later.")
+    XCTAssertEqual(sut.errorMessage, "Couldn't reach the server. Try again in a few minutes.")
     XCTAssertFalse(sut.shouldNavigateToVerifyEmail)
   }
 
@@ -821,6 +821,6 @@ final class SignupViewModelTests: XCTestCase {
     await sut.signup()
 
     XCTAssertEqual(mockAuthManager.signupCallCount, 0)
-    XCTAssertEqual(sut.errorMessage, "Couldn't verify you're human. Please try again.")
+    XCTAssertEqual(sut.errorMessage, "Couldn't verify you're human. Try the check again.")
   }
 }

@@ -47,6 +47,6 @@ struct InlineErrorView: View {
   VStack(spacing: 40) {
     InlineErrorView(message: "Unable to load coach details")
     InlineErrorView(message: "Network connection failed", icon: "wifi.slash")
-    InlineErrorView(message: "Something went wrong")
+    InlineErrorView(message: "Couldn't load your schools. Check your connection and try again.")
   }
 }

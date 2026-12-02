@@ -48,7 +48,7 @@ final class FamilyManagementViewModelTests: XCTestCase {
 
     await sut.sendEmailInvite()
 
-    XCTAssertEqual(sut.errorMessage, "Failed to send invite. Please try again.")
+    XCTAssertEqual(sut.errorMessage, "Couldn't send the invite. Check your connection and try again.")
   }
 
   func testSendEmailInvite_parentWhoseFamilyHasPlayer_invitesWithParentRole() async {
@@ -351,7 +351,7 @@ final class FamilyManagementViewModelTests: XCTestCase {
     await sut.loadData()
 
     XCTAssertNotNil(sut.errorMessage)
-    XCTAssertEqual(sut.errorMessage, "Failed to load family data. Please try again.")
+    XCTAssertEqual(sut.errorMessage, "Couldn't load your family. Check your connection and try again.")
     XCTAssertFalse(sut.isLoading)
   }
 
@@ -669,7 +669,7 @@ final class FamilyManagementViewModelTests: XCTestCase {
     await sut.loadData()
 
     XCTAssertNotNil(sut.errorMessage)
-    XCTAssertEqual(sut.errorMessage, "Failed to load families. Please try again.")
+    XCTAssertEqual(sut.errorMessage, "Couldn't load your families. Check your connection and try again.")
     XCTAssertFalse(sut.isLoading)
   }
 
@@ -712,7 +712,7 @@ final class FamilyManagementViewModelTests: XCTestCase {
     await sut.joinFamily()
 
     XCTAssertNotNil(sut.errorMessage)
-    XCTAssertEqual(sut.errorMessage, "Failed to join family. Please try again.")
+    XCTAssertEqual(sut.errorMessage, "Couldn't join the family. Check your connection and try again.")
     XCTAssertFalse(sut.isLoading)
   }
 

@@ -377,7 +377,8 @@ final class SupabaseManager: SupabaseManaging, @unchecked Sendable {
         // failures are indistinguishable (accountCreation.ts) to avoid an
         // account-existence-enumeration oracle. Surface the server's message as-is.
         let errorBody = try? JSONDecoder().decode(WebSignupErrorBody.self, from: data)
-        throw AuthError.serverError(errorBody?.statusMessage ?? "Unable to create account. Please try again.")
+        throw AuthError.serverError(errorBody?.statusMessage
+          ?? "Couldn't create your account. Check your connection and try again.")
       }
       return try JSONDecoder().decode(WebSignupResult.self, from: data)
     } catch {

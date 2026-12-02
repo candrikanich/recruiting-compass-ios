@@ -87,7 +87,7 @@ enum AppError: Equatable, Identifiable {
         case .serverError(let code):
             return AppErrorConfig(
                 headline: String(localized: "We fumbled. It's on us."),
-                body: String(localized: "Something went wrong on our end. Your data is safe, but we hit an unexpected snag. Our team has been notified."),
+                body: String(localized: "We hit a snag on our end. Your data is safe, and our team has been notified."),
                 iconName: "exclamationmark.triangle.fill",
                 iconBackground: Color(hex: "FEF2F2"),
                 iconForeground: Color(hex: "EF4444"),

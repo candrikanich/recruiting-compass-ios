@@ -115,7 +115,7 @@ final class ParentOnboardingWizardViewModel {
     } catch {
       logger.error("loadFamilyCode failed: \(error.localizedDescription, privacy: .public) — full error: \(String(describing: error), privacy: .private)")
       familyCode = nil
-      errorMessage = "Couldn't load your Family Code. Please try again."
+      errorMessage = "Couldn't load your Family Code. Check your connection and try again."
     }
   }
 
@@ -177,7 +177,8 @@ final class ParentOnboardingWizardViewModel {
       OnboardingAnalytics.onboardingComplete(role: .parent)
     } catch {
       logger.error("finishOnboarding failed: \(error.localizedDescription, privacy: .public) — full error: \(String(describing: error), privacy: .private)")
-      errorMessage = (error as? FamilyError)?.errorDescription ?? "Couldn't save your athlete's details. Please try again."
+      errorMessage = (error as? FamilyError)?.errorDescription
+        ?? "Couldn't save your athlete's details. Check your connection and try again."
     }
   }
 
@@ -243,7 +244,8 @@ final class ParentOnboardingWizardViewModel {
       didComplete = true
     } catch {
       logger.error("sendInvite failed: \(error.localizedDescription, privacy: .public)")
-      errorMessage = (error as? FamilyError)?.errorDescription ?? "Failed to send invite. Please try again."
+      errorMessage = (error as? FamilyError)?.errorDescription
+        ?? "Couldn't send the invite. Check your connection and try again."
     }
   }
 

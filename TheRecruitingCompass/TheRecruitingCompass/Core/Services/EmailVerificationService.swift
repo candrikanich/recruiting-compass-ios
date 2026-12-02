@@ -7,9 +7,9 @@ enum EmailVerificationServiceError: LocalizedError {
   var errorDescription: String? {
     switch self {
     case .notConfigured:
-      return "Could not reach the server. Please try again."
+      return "Couldn't reach the server. Check your connection and try again."
     case .server(_, let message):
-      return message ?? "Something went wrong. Please try again."
+      return message ?? "Couldn't send the verification email. Check your connection and try again."
     }
   }
 }
