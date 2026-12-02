@@ -1,1 +1,5 @@
-Athletes no longer see a "subscription needed" message about their family's plan.
+- Lists show placeholder rows while they load, instead of a spinner.
+- Your timeline status now shows in words next to the score: Getting started, On track, Slightly behind or At risk.
+- Error messages for signing in, your account and your family now say what didn't work.
+- Help now explains correctly how academic fit and school suggestions work.
+- Athletes no longer see a "subscription needed" message about their family's plan.
