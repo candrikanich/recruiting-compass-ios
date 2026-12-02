@@ -6,6 +6,8 @@ import SwiftUI
 struct LoadableContent<Content: View, Empty: View, Failure: View>: View {
   let phase: LoadablePhase
   var loadingMessage: String = "Loading..."
+  /// Shown while loading instead of the spinner; nil keeps `LoadingStateView`.
+  var skeleton: SkeletonListView?
   @ViewBuilder var empty: () -> Empty
   @ViewBuilder var failure: () -> Failure
   @ViewBuilder var content: () -> Content
@@ -13,7 +15,11 @@ struct LoadableContent<Content: View, Empty: View, Failure: View>: View {
   var body: some View {
     switch phase {
     case .loading:
-      LoadingStateView(message: loadingMessage)
+      if let skeleton {
+        skeleton
+      } else {
+        LoadingStateView(message: loadingMessage)
+      }
     case .empty:
       empty()
     case .failed:
@@ -30,6 +36,7 @@ extension LoadableContent where Failure == InlineErrorView {
     isEmpty: Bool,
     errorMessage: String? = nil,
     loadingMessage: String = "Loading...",
+    skeleton: SkeletonListView? = nil,
     onRetry: (() -> Void)? = nil,
     @ViewBuilder empty: @escaping () -> Empty,
     @ViewBuilder content: @escaping () -> Content
@@ -42,6 +49,7 @@ extension LoadableContent where Failure == InlineErrorView {
     self.init(
       phase: phase,
       loadingMessage: loadingMessage,
+      skeleton: skeleton,
       empty: empty,
       failure: {
         InlineErrorView(

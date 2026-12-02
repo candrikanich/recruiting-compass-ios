@@ -85,7 +85,7 @@ struct CommunicationTemplatesView: View {
         filterRow
 
         if viewModel.isLoading, viewModel.templates.isEmpty {
-          LoadingStateView(message: "Loading templates...")
+          SkeletonListView(label: String(localized: "Loading templates"))
         } else if viewModel.filteredTemplates.isEmpty {
           emptyState
         } else {
@@ -164,3 +164,13 @@ struct CommunicationTemplatesView: View {
     CommunicationTemplatesView()
   }
 }
+
+#if DEBUG
+extension CommunicationTemplatesView {
+  /// Test seam: the real screen around an injected view model (services mocked, no backend).
+  init(viewModel: CommunicationTemplatesViewModel) {
+    self.init()
+    _viewModel = State(initialValue: viewModel)
+  }
+}
+#endif

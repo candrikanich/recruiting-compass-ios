@@ -7,7 +7,7 @@ struct ActivityFeedView: View {
   var body: some View {
     Group {
       if viewModel.isLoading && viewModel.activities.isEmpty {
-        LoadingStateView(message: "Loading activities...")
+        SkeletonListView(label: String(localized: "Loading activity"))
       } else if let error = viewModel.errorMessage, viewModel.activities.isEmpty {
         errorState(error)
       } else if viewModel.activities.isEmpty {
@@ -240,3 +240,13 @@ extension LabelStyle where Self == TrailingIconLabelStyle {
   }
   .environment(FamilyManager.shared)
 }
+
+#if DEBUG
+extension ActivityFeedView {
+  /// Test seam: the real screen around an injected view model (services mocked, no backend).
+  init(viewModel: ActivityFeedViewModel) {
+    self.init()
+    _viewModel = State(initialValue: viewModel)
+  }
+}
+#endif

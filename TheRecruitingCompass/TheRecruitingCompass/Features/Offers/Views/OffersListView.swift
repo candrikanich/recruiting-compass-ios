@@ -6,7 +6,7 @@ struct OffersListView: View {
   var body: some View {
     Group {
       if viewModel.isLoading && viewModel.allOffers.isEmpty {
-        LoadingStateView(message: "Loading offers...")
+        SkeletonListView(label: String(localized: "Loading offers"))
       } else if viewModel.allOffers.isEmpty {
         OfferEmptyState(
           isFilteredEmpty: false,
@@ -184,3 +184,13 @@ struct OffersListView: View {
   }
   .environment(FamilyManager.shared)
 }
+
+#if DEBUG
+extension OffersListView {
+  /// Test seam: the real screen around an injected view model (services mocked, no backend).
+  init(viewModel: OffersListViewModel) {
+    self.init()
+    _viewModel = State(initialValue: viewModel)
+  }
+}
+#endif

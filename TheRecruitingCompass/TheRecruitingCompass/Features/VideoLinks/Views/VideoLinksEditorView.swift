@@ -22,7 +22,7 @@ struct VideoLinksEditorView: View {
   var body: some View {
     Group {
       if viewModel.isLoading && viewModel.links.isEmpty {
-        LoadingStateView(message: "Loading video links...")
+        SkeletonListView(label: String(localized: "Loading video links"))
       } else if viewModel.links.isEmpty {
         emptyState
       } else {
@@ -152,3 +152,13 @@ private struct VideoLinkRow: View {
     }
   }
 }
+
+#if DEBUG
+extension VideoLinksEditorView {
+  /// Test seam: the real screen around an injected view model (services mocked, no backend).
+  init(viewModel: VideoLinksEditorViewModel) {
+    self.init(athleteUserId: "", familyUnitId: nil, isReadOnly: viewModel.isReadOnly)
+    _viewModel = State(initialValue: viewModel)
+  }
+}
+#endif

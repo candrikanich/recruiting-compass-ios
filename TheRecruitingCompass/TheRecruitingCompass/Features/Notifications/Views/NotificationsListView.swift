@@ -37,7 +37,7 @@ struct NotificationsListView: View {
         }
 
         if viewModel.isLoading && viewModel.notifications.isEmpty {
-          LoadingStateView(message: "Loading notifications...")
+          SkeletonListView(label: String(localized: "Loading notifications"))
         } else if viewModel.filteredNotifications.isEmpty {
           ScrollView {
             NotificationEmptyState()

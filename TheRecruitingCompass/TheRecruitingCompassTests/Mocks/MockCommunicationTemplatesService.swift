@@ -31,7 +31,11 @@ final class MockCommunicationTemplatesService: CommunicationTemplatesServicing, 
 
   // MARK: - CommunicationTemplatesServicing
 
+  /// When set, the list fetch waits here until opened (holds a screen in its loading state).
+  var fetchGate: AsyncGate?
+
   func fetchTemplates() async throws -> [CommunicationTemplate] {
+    await fetchGate?.wait()
     fetchTemplatesCallCount += 1
     if shouldThrowOnFetch {
       throw NSError(

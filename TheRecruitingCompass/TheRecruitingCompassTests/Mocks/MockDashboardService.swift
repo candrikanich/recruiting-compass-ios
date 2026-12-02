@@ -150,7 +150,11 @@ final class MockDashboardService: DashboardManaging, @unchecked Sendable {
     return stubbedMetrics
   }
 
+  /// When set, the list fetch waits here until opened (holds a screen in its loading state).
+  var fetchGate: AsyncGate?
+
   func fetchSuggestions(location: String, athleteId: String?, accessToken: String?) async throws -> (suggestions: [Suggestion], pendingCount: Int) {
+    await fetchGate?.wait()
     fetchSuggestionsCallCount += 1
     lastSuggestionsAthleteId = athleteId
     if shouldThrowFetchSuggestions {

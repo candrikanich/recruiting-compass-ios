@@ -14,7 +14,11 @@ final class MockNotificationsService: NotificationsManaging, @unchecked Sendable
   var lastMarkedReadId: String?
   var lastDeletedId: String?
 
+  /// When set, the list fetch waits here until opened (holds a screen in its loading state).
+  var fetchGate: AsyncGate?
+
   func fetchNotifications(userId: String) async throws -> [AppNotification] {
+    await fetchGate?.wait()
     fetchNotificationsCallCount += 1
     if let fetchError { throw fetchError }
     if !shouldSucceed { throw NotificationServiceError.networkTimeout }

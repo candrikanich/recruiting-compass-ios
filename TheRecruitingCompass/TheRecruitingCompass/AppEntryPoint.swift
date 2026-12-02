@@ -9,6 +9,12 @@ enum AppEntryPoint {
   static let launchedAsUnitTestHost = LaunchEnvironment.isUnitTestHost(environment: ProcessInfo.processInfo.environment)
 
   static func main() {
+    #if DEBUG
+    if LaunchEnvironment.skeletonGalleryLabel(arguments: ProcessInfo.processInfo.arguments) != nil {
+      SkeletonGalleryApp.main()
+      return
+    }
+    #endif
     if launchedAsUnitTestHost {
       UnitTestHostApp.main()
     } else {

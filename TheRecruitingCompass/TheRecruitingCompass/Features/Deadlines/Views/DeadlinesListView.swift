@@ -279,8 +279,7 @@ struct DeadlinesListView: View {
 
   @ViewBuilder
   private var loadingState: some View {
-    LoadingStateView(message: "Loading deadlines...")
-      .accessibilityLabel(String(localized: "Loading deadlines"))
+    SkeletonListView(label: String(localized: "Loading deadlines"))
   }
 
   @ViewBuilder
@@ -297,3 +296,13 @@ struct DeadlinesListView: View {
     .frame(maxHeight: .infinity)
   }
 }
+
+#if DEBUG
+extension DeadlinesListView {
+  /// Test seam: the real screen around an injected view model (services mocked, no backend).
+  init(viewModel: DeadlinesListViewModel) {
+    self.init()
+    _viewModel = State(initialValue: viewModel)
+  }
+}
+#endif

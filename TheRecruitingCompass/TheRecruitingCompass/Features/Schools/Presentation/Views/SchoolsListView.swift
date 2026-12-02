@@ -21,7 +21,8 @@ struct SchoolsListView: View {
       LoadableContent(
         isLoading: viewModel.isLoading,
         isEmpty: viewModel.allSchools.isEmpty,
-        loadingMessage: "Loading schools..."
+        loadingMessage: "Loading schools...",
+        skeleton: SkeletonListView(label: String(localized: "Loading schools"))
       ) {
         SchoolEmptyState(
           isFiltered: false,
@@ -198,3 +199,13 @@ struct SchoolsListView: View {
   .environment(FamilyManager.shared)
   .environment(AuthManager.shared)
 }
+
+#if DEBUG
+extension SchoolsListView {
+  /// Test seam: the real screen around an injected view model (services mocked, no backend).
+  init(viewModel: SchoolsListViewModel) {
+    self.init()
+    _viewModel = State(initialValue: viewModel)
+  }
+}
+#endif

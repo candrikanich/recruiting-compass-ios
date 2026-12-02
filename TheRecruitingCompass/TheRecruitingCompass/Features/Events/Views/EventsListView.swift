@@ -276,8 +276,7 @@ struct EventsListView: View {
 
   @ViewBuilder
   private var loadingState: some View {
-    LoadingStateView(message: "Loading events...")
-      .accessibilityLabel(String(localized: "Loading events"))
+    SkeletonListView(label: String(localized: "Loading events"))
   }
 
   @ViewBuilder
@@ -322,3 +321,13 @@ struct EventsListView: View {
     return String(localized: "\(type): \(event.name), \(event.startDate), \(status)")
   }
 }
+
+#if DEBUG
+extension EventsListView {
+  /// Test seam: the real screen around an injected view model (services mocked, no backend).
+  init(viewModel: EventsListViewModel) {
+    self.init()
+    _viewModel = State(initialValue: viewModel)
+  }
+}
+#endif

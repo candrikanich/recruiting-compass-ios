@@ -10,7 +10,11 @@ final class MockDeadlinesService: DeadlinesManaging, @unchecked Sendable {
   var updateError: Error?
   var deleteError: Error?
 
+  /// When set, the list fetch waits here until opened (holds a screen in its loading state).
+  var fetchGate: AsyncGate?
+
   func fetchDeadlines(familyUnitId: String) async throws -> [Deadline] {
+    await fetchGate?.wait()
     if let fetchError { throw fetchError }
     return deadlines
       .filter { $0.familyUnitId == familyUnitId }

@@ -99,7 +99,7 @@ struct CoachesListView: View {
           .padding(.horizontal)
       }
       if viewModel.isLoading && viewModel.allCoaches.isEmpty {
-        LoadingStateView(message: "Loading coaches...")
+        SkeletonListView(label: String(localized: "Loading coaches"))
       } else if viewModel.allSchools.isEmpty {
         CoachEmptyState(
           isFilteredEmpty: false,
@@ -243,3 +243,13 @@ struct CoachesListView: View {
   .environment(FamilyManager.shared)
   .environment(AuthManager.shared)
 }
+
+#if DEBUG
+extension CoachesListView {
+  /// Test seam: the real screen around an injected view model (services mocked, no backend).
+  init(viewModel: CoachesListViewModel) {
+    self.init()
+    _viewModel = State(initialValue: viewModel)
+  }
+}
+#endif

@@ -42,7 +42,7 @@ struct InboundDraftsView: View {
   @ViewBuilder
   private var contentView: some View {
     if viewModel.isLoading && viewModel.drafts.isEmpty {
-      LoadingStateView(message: "Loading drafts...")
+      SkeletonListView(label: String(localized: "Loading drafts"))
     } else if let errorMessage = viewModel.errorMessage, viewModel.drafts.isEmpty {
       ContentUnavailableView {
         Label("Couldn't load drafts", systemImage: "exclamationmark.triangle")
@@ -87,3 +87,13 @@ struct InboundDraftsView: View {
   .environment(AuthManager.shared)
   .environment(FamilyManager.shared)
 }
+
+#if DEBUG
+extension InboundDraftsView {
+  /// Test seam: the real screen around an injected view model (services mocked, no backend).
+  init(viewModel: InboundDraftsViewModel) {
+    self.init()
+    _viewModel = State(initialValue: viewModel)
+  }
+}
+#endif
