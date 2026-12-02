@@ -69,7 +69,13 @@ private struct HelpGettingStartedContent: View {
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
         HelpStepCard(step: 1, title: "Navigate to Settings", bodyText: "From the dashboard, go to Settings → Athlete Profile.")
-        HelpStepCard(step: 2, title: "Fill in your details", bodyText: "Enter your name, graduation year, sport, position(s), GPA, and test scores. All fields help generate accurate personal fit signals for schools.")
+        HelpStepCard(
+          step: 2,
+          title: "Fill in your details",
+          bodyText: "Enter your name, graduation year, sport, position(s), GPA, and test scores. "
+            + "Your SAT or ACT score powers academic fit at each school, "
+            + "and your GPA tailors the divisions in your school suggestions."
+        )
         HelpStepCard(step: 3, title: "Save your profile", bodyText: "Tap Save changes. Your profile is now visible to coaches who view your recruiting page.", isLast: true)
       }
 
@@ -167,7 +173,7 @@ private struct HelpSchoolsContent: View {
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
         bulletList(items: [
-          ("Academic fit", "your GPA and test scores vs. the school's average admit profile")
+          ("Academic fit", "your SAT or ACT score vs. the school's typical admitted-student range")
         ])
         HelpCallout(type: .info, text: "Fit signals update automatically when you update your athlete profile. Keep your profile current for the most accurate signals.")
       }

@@ -74,6 +74,16 @@ identifier_name:
 
 # Custom rules — these are the only errors that block commits
 custom_rules:
+  # GPA isn't part of any school's fit signals: academic fit compares SAT/ACT
+  # with the school's range. Keep copy from claiming otherwise (web mirrors
+  # this in tests/unit/copy/gpaClaims.spec.ts).
+  no_gpa_fit_claim:
+    name: "No GPA fit claims"
+    regex: '(?i)(GPA and test scores vs|all fields help generate accurate|add your GPA to see academic fit|academic (match|safety|reach)\b|matches academic range|reachable division)'
+    match_kinds: string
+    message: "GPA doesn't feed school fit signals; academic fit uses SAT/ACT. Describe GPA as tailoring school suggestions."
+    severity: error
+
   no_print:
     name: "No print statements"
     regex: '^\s*print\('
