@@ -121,6 +121,10 @@ final class SkeletonSourceGuardTests: XCTestCase {
     ("CommunicationTemplates/Views/CommunicationTemplatesView", "Loading templates")
   ]
 
+  /// Calls whose effect differs between Debug and Release builds.
+  private static let buildDependentCall =
+    /\b(_is(Debug|Release|Fast)AssertConfiguration|assert(ionFailure)?|precondition(Failure)?|debugPrint)\b/
+
   func test_everyListScreen_usesSkeletonWithItsOwnLabel_andNoFullScreenSpinner() throws {
     XCTAssertEqual(Self.migratedScreens.count, 14)
     let call = try Regex(#"SkeletonListView\(label: String\(localized: "⟦(\d+)⟧"\)"#)
@@ -139,6 +143,11 @@ final class SkeletonSourceGuardTests: XCTestCase {
         source.code.firstMatch(of: /\b(if|guard|while)\s+!?(true|false)\b/),
         "\(screen.file) gates its loading UI on a constant"
       )
+      // Debug-only behaviour without `#if`: these differ between Debug (where the tests run) and Release.
+      // None of the 14 screens uses them on main.
+      let buildDependent = source.code.firstMatch(of: Self.buildDependentCall).map { String($0.output.0) }
+      XCTAssertTrue(buildDependent == nil,
+                    "\(screen.file) uses \(buildDependent ?? ""), which behaves differently in Release")
     }
   }
 
