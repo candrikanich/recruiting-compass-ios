@@ -4,13 +4,19 @@ import UIKit
 /// Turns a `ShareCardContent` into the shareable 1080x1080 PNG. `ImageRenderer` cannot wait on `AsyncImage`,
 /// so the school logo is fetched first; any failure leaves `logo` nil and the card shows initials instead.
 enum ShareCardRenderer {
-  static func loadLogo(_ urlString: String?, session: URLSession = .shared) async -> UIImage? {
+  /// Logos come from a third-party host, so they skip our `X-Client-*` headers; the short timeout keeps a slow
+  /// logo host from holding up the card.
+  static let logoSession: URLSession = {
+    let config = URLSessionConfiguration.ephemeral
+    config.timeoutIntervalForRequest = 10
+    return URLSession(configuration: config)
+  }()
+
+  static func loadLogo(_ urlString: String?, session: URLSession = logoSession) async -> UIImage? {
     guard let urlString, let url = URL(string: urlString), url.scheme == "https" || url.scheme == "http" else {
       return nil
     }
-    var request = URLRequest(url: url)
-    request.timeoutInterval = 10
-    guard let (data, response) = try? await session.data(for: request),
+    guard let (data, response) = try? await session.data(from: url),
           (response as? HTTPURLResponse).map({ (200..<300).contains($0.statusCode) }) ?? true
     else { return nil }
     return UIImage(data: data)
