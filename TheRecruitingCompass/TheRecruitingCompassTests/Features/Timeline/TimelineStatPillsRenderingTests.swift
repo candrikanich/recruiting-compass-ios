@@ -114,4 +114,30 @@ final class TimelineStatPillsRenderingTests: XCTestCase {
       }
     }
   }
+
+  /// Row of the last ink pixel in a column: the progress bar, whose shape does not depend on the card's icon.
+  private func lastInkRow(_ render: Render, column: Int) -> Int? {
+    let columnWidth = Int((width - 2 * spacing) / 3 * scale)
+    let left = column * Int((width - 2 * spacing) / 3 * scale + spacing * scale)
+    let fill = render.rgba(left + columnWidth / 2, 2)
+    for y in stride(from: render.height - 1, through: 0, by: -1) {
+      for x in (left + 24)..<(left + columnWidth - 24) {
+        let pixel = render.rgba(x, y)
+        let differs = (0..<3).contains { abs(pixel[$0] - fill[$0]) > 24 }
+        if pixel[3] > 200 && differs { return y }
+      }
+    }
+    return nil
+  }
+
+  /// ios#728: "Milestones" broke mid-word at xxxLarge, so that card's content ran a line taller than Tasks'
+  /// and its progress bar landed below its neighbour's. Neither card has a caption, so the bars must line up.
+  func testProgressBars_lineUpAcrossCards_atXLargeAndXXXLarge() throws {
+    for typeSize in [DynamicTypeSize.xLarge, .xxLarge, .xxxLarge] {
+      let render = try render(status(.onTrack), typeSize: typeSize)
+      XCTAssertEqual(
+        try XCTUnwrap(lastInkRow(render, column: 2)), try XCTUnwrap(lastInkRow(render, column: 1)),
+        "\(typeSize): the Milestones bar should sit at the Tasks bar's row")
+    }
+  }
 }
