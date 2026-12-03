@@ -114,4 +114,29 @@ final class ShareCardViewModelTests: XCTestCase {
     XCTAssertEqual(viewModel.saveState, .idle)
     XCTAssertTrue(transport.events.isEmpty)
   }
+
+  func testSecondSaveWhileFirstIsInFlightIsIgnored() async {
+    var saves = 0
+    var release: CheckedContinuation<Void, Never>?
+    let viewModel = makeViewModel(save: { _ in
+      saves += 1
+      if saves == 1 { await withCheckedContinuation { release = $0 } }
+      return .saved
+    })
+    await viewModel.load()
+
+    let first = Task { await viewModel.saveToPhotos() }
+    while release == nil { await Task.yield() }
+    XCTAssertEqual(viewModel.saveState, .saving)
+
+    await viewModel.saveToPhotos()
+    XCTAssertEqual(saves, 1)
+
+    release?.resume()
+    await first.value
+
+    XCTAssertEqual(saves, 1)
+    XCTAssertEqual(viewModel.saveState, .saved)
+    XCTAssertEqual(transport.events.filter { $0.properties["action"] as? String == "download" }.count, 1)
+  }
 }
