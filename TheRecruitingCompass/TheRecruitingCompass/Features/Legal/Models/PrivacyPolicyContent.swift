@@ -67,6 +67,9 @@ enum PrivacyPolicyContent {
         "including the sender, subject, message text, and attachments, which we turn into drafts for you to review",
       "Family Unit Data: Email addresses of family members you invite to join your family unit, which are " +
         "retained until the invitation is accepted, declined, or expires",
+      "Purchase and Subscription Data: If a parent buys a subscription in the iOS app, we and RevenueCat " +
+        "receive your purchase history, subscription status, and purchase receipt, linked to your account. " +
+        "Only parents and guardians can buy a subscription. Athletes do not create a RevenueCat customer record.",
       "Preference Data: Location preferences, school type preferences, and other customization settings"
     ]),
     .subheading("Sensitive Information"),
@@ -81,7 +84,8 @@ enum PrivacyPolicyContent {
     .subheading("Data We Do Not Collect"),
     .bullets([
       "Health, medical, or injury information",
-      "Financial data or payment card information (no payment processor is currently in use)",
+      "Payment card or bank details. We never see or store your payment card number. Apple handles billing " +
+        "for purchases made in the iOS app.",
       "Social Security numbers or government-issued identification numbers"
     ]),
     .subheading("Automatically Collected Information"),
@@ -161,7 +165,12 @@ enum PrivacyPolicyContent {
     .bullets([
       "Service Providers: Third-party vendors who assist in operating our Service (e.g., hosting, email " +
         "delivery), subject to confidentiality obligations. We use Resend to deliver email, to receive " +
-        "forwarded emails, and to maintain our marketing email list.",
+        "forwarded emails, and to maintain our marketing email list. We use RevenueCat to manage subscriptions. " +
+        "It receives your account ID, your purchase history and subscription status, the purchase receipt, a " +
+        "device identifier, and your IP address, device model and operating system version. RevenueCat uses " +
+        "this data on our behalf to validate purchases and prevent fraud, to unlock your subscription, and to " +
+        "give us subscription analytics. It does not use it to track you or for advertising. Apple is the " +
+        "billing party for purchases in the iOS app and handles payment under its own privacy policy.",
       "Family Unit Members: If you are part of a family unit, limited profile information is visible to " +
         "other members of that unit",
       "Legal Requirements: When required by law, court order, or government request",
@@ -195,11 +204,18 @@ enum PrivacyPolicyContent {
       "Pending invitations: Invitation email addresses are retained until the invitation is accepted, " +
         "declined, or expires (invitations expire after 30 days)",
       "Deleted accounts: Following an account deletion request, your personal data is purged within 30 days. " +
-        "You may cancel a deletion request within that 30-day window.",
+        "You may cancel a deletion request within that 30-day window. When the account is deleted, we also " +
+        "have PostHog delete your analytics profile, Resend remove you from our email list, and RevenueCat " +
+        "delete your customer record, and the account is not deleted until they have.",
       "Forwarded emails: We keep the full original email for up to two weeks so we can process it, then " +
         "delete it. The draft made from it, and anything you save from it, stays in your account like the rest " +
         "of your data. Our email provider, Resend, also keeps a copy of each email it receives for 30 days, and " +
         "that copy cannot be deleted sooner.",
+      "Purchase and subscription data: Kept while your account is active. After your account is deleted we " +
+        "keep a record of subscription events (event type, dates, Apple's transaction ID and refund status), " +
+        "no longer linked to your account, so refunds and renewals stay correct. Deleting your account " +
+        "deletes your RevenueCat customer record. It does not cancel an Apple subscription, so cancel it " +
+        "first in your Apple account settings (how to cancel: https://support.apple.com/en-us/118428).",
       "Audit logs: Security- and account-related audit logs are retained for up to one year for fraud " +
         "prevention and legal compliance purposes"
     ])
@@ -250,7 +266,8 @@ enum PrivacyPolicyContent {
     ),
     .body(
       "You can export a portable copy of your data and delete your account directly from your account " +
-        "settings (Data & Privacy). To exercise any other right, please contact us at " +
+        "settings (Data & Privacy). Your export includes your subscription details. Your full purchase " +
+        "history and receipts are available from Apple. To exercise any other right, please contact us at " +
         "privacy@therecruitingcompass.com."
     )
   ])
@@ -263,9 +280,11 @@ enum PrivacyPolicyContent {
     ),
     .body(
       "We use the following third-party providers to operate and improve the Service: Sentry (error " +
-        "monitoring), PostHog (product analytics), and Vercel Analytics and Speed Insights (performance " +
-        "measurement). These providers process usage and device data on our behalf and are not permitted " +
-        "to use it for their own purposes."
+        "monitoring), PostHog (product analytics), RevenueCat (subscription management), and Vercel " +
+        "Analytics and Speed Insights (performance measurement). These providers process usage, purchase, " +
+        "and device data on our behalf. Sentry, PostHog, and Vercel are not permitted to use it for their " +
+        "own purposes. RevenueCat uses purchase data only for the purposes described in Section 5 and does " +
+        "not use it to track you or for advertising."
     )
   ])
 
