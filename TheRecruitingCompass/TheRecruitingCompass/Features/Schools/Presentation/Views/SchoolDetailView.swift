@@ -16,6 +16,7 @@ struct SchoolDetailView: View {
   @State private var quickCommunicationContext: QuickCommunicationContext?
   @State private var showCoachPickerForQuickComm = false
   @State private var showAddCoach = false
+  @State private var shareCardViewModel: ShareCardViewModel?
   @State private var realtimeService: SchoolDetailRealtimeService?
   private let preferenceService: any PreferenceManaging = PreferenceServiceImpl(supabaseManager: .shared)
 
@@ -234,6 +235,9 @@ struct SchoolDetailView: View {
         }
       }
     }
+    .sheet(item: $shareCardViewModel) { shareViewModel in
+      ShareCardSheet(viewModel: shareViewModel)
+    }
     .sheet(isPresented: $showAddCoach) {
       NavigationStack {
         AddCoachView(
@@ -252,11 +256,31 @@ struct SchoolDetailView: View {
 
   @ViewBuilder
   private func headerSection(school: School) -> some View {
-    SchoolDetailHeader(
-      school: school,
-      onToggleFavorite: {
-        Task { await viewModel.toggleFavorite() }
+    VStack(spacing: 0) {
+      SchoolDetailHeader(
+        school: school,
+        onToggleFavorite: {
+          Task { await viewModel.toggleFavorite() }
+        }
+      )
+      if let kind = ShareCardKind(statusRawValue: school.status) {
+        ShareCardEntryRow(kind: kind) { shareCardViewModel = makeShareCardViewModel(kind: kind, school: school) }
       }
+    }
+  }
+
+  private func makeShareCardViewModel(kind: ShareCardKind, school: School) -> ShareCardViewModel {
+    let user = AuthManager.shared.user
+    let selected = familyManager.selectedAthlete
+    return ShareCardViewModel(
+      kind: kind,
+      schoolName: school.name,
+      logoUrl: school.faviconUrl,
+      athleteName: ShareCardAthleteName.resolve(
+        role: user?.role, ownName: user?.fullName, selectedAthleteName: selected?.user?.fullName),
+      athleteUserId: ShareCardAthleteName.userId(
+        role: user?.role, ownId: user?.id, selectedAthleteUserId: selected?.userId),
+      preferenceService: preferenceService
     )
   }
 
