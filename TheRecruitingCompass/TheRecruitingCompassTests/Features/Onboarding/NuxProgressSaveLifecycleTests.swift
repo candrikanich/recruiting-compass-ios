@@ -244,6 +244,26 @@ struct NuxProgressSaveLifecycleTests {
       "user-b's next save builds on user-b's progress, not user-a's confirmed state")
   }
 
+  @Test func signingBackInAsTheSameAccountIgnoresTheOldSessionsSuccess() async {
+    let rig = await makeHarness()
+    let gate = AsyncGate(blockedEntries: 1)
+    rig.service.saveGate = { await gate.wait() }
+
+    rig.sut.completeItem(.sport)
+    #expect(await gate.untilEntered())
+    rig.sut.reset()
+    rig.service.stubbedProgress = progress(completing: .academics)
+    await rig.sut.load(userId: "user-a")
+    gate.open()
+    await settle()
+    rig.sut.completeItem(.firstSchool)
+    await rig.sut.waitForPendingSaves()
+
+    #expect(rig.service.savedProgresses.last?.isItemCompleted(.academics) == true,
+      "the old session's success must not replace the state the new session loaded")
+    #expect(rig.sut.progress.isItemCompleted(.academics))
+  }
+
   @Test func savesQueuedBehindAnInFlightSaveAreDroppedOnSignOut() async {
     let rig = await makeHarness()
     let gate = AsyncGate(blockedEntries: 1)

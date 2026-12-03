@@ -9,12 +9,33 @@ protocol NuxProgressManaging: Sendable {
   func saveNuxProgress(userId: String, progress: NuxProgress) async throws
 }
 
+/// The signed-in session a save would be sent under.
+struct NuxSaveSession: Sendable {
+  let accessToken: String
+  let userId: UUID
+}
+
 /// Sendable: Stateless service with no mutable properties
 final class NuxProgressServiceImpl: NuxProgressManaging, Sendable {
   private let supabaseManager: SupabaseManager
+  private let apiBaseURL: @Sendable () -> URL?
+  private let currentSession: @Sendable () async -> NuxSaveSession?
+  private let send: @Sendable (URLRequest) async throws -> URLResponse
 
-  init(supabaseManager: SupabaseManager) {
+  /// The closures are seams for tests; production reads the real config, auth session and `URLSession`.
+  init(
+    supabaseManager: SupabaseManager,
+    apiBaseURL: @escaping @Sendable () -> URL? = { SupabaseConfig.apiBaseURL },
+    currentSession: (@Sendable () async -> NuxSaveSession?)? = nil,
+    send: @escaping @Sendable (URLRequest) async throws -> URLResponse = { try await URLSession.shared.data(for: $0).1 }
+  ) {
     self.supabaseManager = supabaseManager
+    self.apiBaseURL = apiBaseURL
+    self.currentSession = currentSession ?? { [supabaseManager] in
+      guard let session = try? await supabaseManager.client.auth.session else { return nil }
+      return NuxSaveSession(accessToken: session.accessToken, userId: session.user.id)
+    }
+    self.send = send
   }
 
   func fetchNuxProgress(userId: String) async throws -> NuxProgress {
@@ -46,17 +67,17 @@ final class NuxProgressServiceImpl: NuxProgressManaging, Sendable {
   }
 
   func saveNuxProgress(userId: String, progress: NuxProgress) async throws {
-    guard let baseURL = SupabaseConfig.apiBaseURL else {
+    guard let baseURL = apiBaseURL() else {
       logger.warning("API_BASE_URL not configured, nux_progress not saved")
       throw NuxProgressAPIError.notConfigured
     }
 
-    guard let session = try? await supabaseManager.client.auth.session else {
+    guard let session = await currentSession() else {
       logger.warning("No auth session, nux_progress not saved")
       throw NuxProgressAPIError.noSession
     }
     // The save carries whoever is signed in now; refuse when that is no longer the account that asked.
-    guard NuxProgressAPIError.session(session.user.id, belongsTo: userId) else {
+    guard NuxProgressAPIError.session(session.userId, belongsTo: userId) else {
       logger.warning("Signed-in account changed, nux_progress not saved")
       throw NuxProgressAPIError.accountChanged
     }
@@ -73,7 +94,7 @@ final class NuxProgressServiceImpl: NuxProgressManaging, Sendable {
     let payload = try encoder.encode(["nux_progress": progress])
     request.httpBody = payload
 
-    let (_, response) = try await URLSession.shared.data(for: request)
+    let response = try await send(request)
 
     guard let http = response as? HTTPURLResponse else {
       logger.error("nux_progress save: invalid response")
@@ -89,7 +110,7 @@ final class NuxProgressServiceImpl: NuxProgressManaging, Sendable {
   }
 }
 
-enum NuxProgressAPIError: LocalizedError {
+enum NuxProgressAPIError: LocalizedError, Equatable {
   case invalidResponse
   case serverError(Int)
   case notConfigured
