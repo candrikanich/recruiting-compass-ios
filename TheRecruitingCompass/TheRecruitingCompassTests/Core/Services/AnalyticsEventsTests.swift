@@ -328,7 +328,7 @@ final class AnalyticsEventsTests: XCTestCase {
     _ = await gate.untilEntered()
     manager.reset()
     gate.open()
-    await manager.waitForPendingSaves()
+    for _ in 0..<100 { await Task.yield() }
 
     XCTAssertTrue(transport.events(named: "checklist_item_completed").isEmpty)
   }

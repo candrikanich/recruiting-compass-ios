@@ -28,6 +28,11 @@ struct NuxProgressSaveLifecycleTests {
     return Harness(sut: sut, service: service, reported: reported)
   }
 
+  /// Sign-out abandons the old save queue, so `waitForPendingSaves` cannot see its tail; let the main actor drain.
+  private func settle() async {
+    for _ in 0..<100 { await Task.yield() }
+  }
+
   private func progress(completing keys: NuxChecklistKey...) -> NuxProgress {
     var value = NuxProgress.empty
     keys.forEach { value.completeItem($0) }
@@ -134,6 +139,7 @@ struct NuxProgressSaveLifecycleTests {
 
   @Test func earlierSuccessThenLaterFailureRollsBackOnlyTheLaterItem() async {
     let rig = await makeHarness()
+    rig.service.failingSaveCalls = [2]
     let gate = AsyncGate(blockedEntries: 1)
     rig.service.saveGate = { await gate.wait() }
 
@@ -141,9 +147,6 @@ struct NuxProgressSaveLifecycleTests {
     #expect(await gate.untilEntered())
     rig.sut.completeItem(.firstSchool)
     gate.open()
-    // Let the first save confirm, then fail everything after it.
-    while rig.service.saveCallCount < 2 { await Task.yield() }
-    rig.service.shouldThrowOnSave = true
     await rig.sut.waitForPendingSaves()
 
     #expect(rig.sut.progress.isItemCompleted(.sport), "rolling back must not undo an earlier confirmed save")
@@ -197,7 +200,7 @@ struct NuxProgressSaveLifecycleTests {
     rig.service.stubbedProgress = userB
     await rig.sut.load(userId: "user-b")
     gate.open()
-    await rig.sut.waitForPendingSaves()
+    await settle()
 
     #expect(rig.sut.progress == userB)
     #expect(rig.reported.errors.isEmpty, "a save for a signed-out account is not this session's failure")
@@ -215,7 +218,7 @@ struct NuxProgressSaveLifecycleTests {
     rig.service.stubbedProgress = userB
     await rig.sut.load(userId: "user-b")
     gate.open()
-    await rig.sut.waitForPendingSaves()
+    await settle()
     rig.sut.completeItem(.sport)
     await rig.sut.waitForPendingSaves()
 
@@ -237,7 +240,7 @@ struct NuxProgressSaveLifecycleTests {
     rig.sut.reset()
     await rig.sut.load(userId: "user-b")
     gate.open()
-    await rig.sut.waitForPendingSaves()
+    await settle()
 
     #expect(rig.service.saveCallCount == 1, "the queued save for user-a must never be sent")
     #expect(rig.service.savedUserIds == ["user-a"])
@@ -256,7 +259,7 @@ struct NuxProgressSaveLifecycleTests {
     rig.service.stubbedProgress = userB
     await rig.sut.load(userId: "user-b")
     gate.open()
-    await rig.sut.waitForPendingSaves()
+    await settle()
 
     #expect(rig.sut.progress == userB)
     #expect(rig.service.savedUserIds == ["user-a"])
@@ -276,7 +279,7 @@ struct NuxProgressSaveLifecycleTests {
 
     #expect(rig.service.savedUserIds == ["user-a", "user-b"])
     gate.open()
-    await rig.sut.waitForPendingSaves()
+    await settle()
   }
 
   // MARK: - error reporting
