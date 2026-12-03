@@ -1,2 +1,4 @@
 - The Privacy Policy now explains how subscription purchases work and which companies handle your payments.
 - Fixed the stat cards on your timeline not lining up when the status shows in words.
+- Timeline stat card titles stay whole at larger text sizes instead of breaking mid-word.
+- Fixed getting-started progress sometimes looking saved when the save had failed.
