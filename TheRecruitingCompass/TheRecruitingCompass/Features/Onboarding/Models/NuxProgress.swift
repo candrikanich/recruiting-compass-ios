@@ -11,14 +11,14 @@ enum NuxChecklistKey: String, CaseIterable, Codable, Sendable {
   case checkTimeline = "check_timeline"
 }
 
-struct NuxChecklistItem: Codable, Sendable {
+struct NuxChecklistItem: Codable, Sendable, Equatable {
   var completed: Bool
   var completedAt: Date?
 
   static let incomplete = NuxChecklistItem(completed: false, completedAt: nil)
 }
 
-struct NuxChecklist: Codable, Sendable {
+struct NuxChecklist: Codable, Sendable, Equatable {
   var items: [String: NuxChecklistItem]
   var dismissedAt: Date?
   /// Set the instant all checklist items are complete; cleared if completion regresses.
@@ -36,13 +36,13 @@ struct NuxChecklist: Codable, Sendable {
 
 /// Tracks when the player profile first reached 100% completeness, for the
 /// 24h auto-hide banner. Cleared if completeness regresses below 100%.
-struct NuxProfileCompletion: Codable, Sendable {
+struct NuxProfileCompletion: Codable, Sendable, Equatable {
   var completedAt: Date?
 
   static let empty = NuxProfileCompletion(completedAt: nil)
 }
 
-struct NuxProgress: Codable, Sendable {
+struct NuxProgress: Codable, Sendable, Equatable {
   var version: Int
   var checklist: NuxChecklist
   var firstVisits: [String: Date]
@@ -90,9 +90,9 @@ struct NuxProgress: Codable, Sendable {
     checklist.items[key.rawValue]?.completed == true
   }
 
-  mutating func completeItem(_ key: NuxChecklistKey) {
+  mutating func completeItem(_ key: NuxChecklistKey, now: Date = Date()) {
     guard !isItemCompleted(key) else { return }
-    checklist.items[key.rawValue] = NuxChecklistItem(completed: true, completedAt: Date())
+    checklist.items[key.rawValue] = NuxChecklistItem(completed: true, completedAt: now)
   }
 
   func isPromptDismissed(_ key: String, cooldownDays: Int) -> Bool {
@@ -100,18 +100,18 @@ struct NuxProgress: Codable, Sendable {
     return Date().timeIntervalSince(dismissedAt) < Double(cooldownDays) * 86_400
   }
 
-  mutating func dismissPrompt(_ key: String) {
-    dismissals[key] = Date()
+  mutating func dismissPrompt(_ key: String, now: Date = Date()) {
+    dismissals[key] = now
   }
 
   /// Sets `checklist.allCompleteAt` the instant all items are complete (guarded so
   /// re-running with all-complete doesn't reset an existing timestamp); clears it
   /// if completion regresses.
-  mutating func updateChecklistCompletion() {
+  mutating func updateChecklistCompletion(now: Date = Date()) {
     let allComplete = checklist.completedCount == NuxChecklistKey.allCases.count
     if allComplete {
       if checklist.allCompleteAt == nil {
-        checklist.allCompleteAt = Date()
+        checklist.allCompleteAt = now
       }
     } else {
       checklist.allCompleteAt = nil
@@ -120,10 +120,10 @@ struct NuxProgress: Codable, Sendable {
 
   /// Sets `profileCompletion.completedAt` the instant the profile reaches 100%
   /// (guarded against redundant writes); clears it if completeness regresses.
-  mutating func updateProfileCompletion(percentage: Double) {
+  mutating func updateProfileCompletion(percentage: Double, now: Date = Date()) {
     if percentage >= 1.0 {
       if profileCompletion.completedAt == nil {
-        profileCompletion.completedAt = Date()
+        profileCompletion.completedAt = now
       }
     } else {
       profileCompletion.completedAt = nil

@@ -47,13 +47,18 @@ final class NuxProgressServiceImpl: NuxProgressManaging, Sendable {
 
   func saveNuxProgress(userId: String, progress: NuxProgress) async throws {
     guard let baseURL = SupabaseConfig.apiBaseURL else {
-      logger.warning("API_BASE_URL not configured, skipping nux_progress save")
-      return
+      logger.warning("API_BASE_URL not configured, nux_progress not saved")
+      throw NuxProgressAPIError.notConfigured
     }
 
     guard let session = try? await supabaseManager.client.auth.session else {
-      logger.warning("No auth session, skipping nux_progress save")
-      return
+      logger.warning("No auth session, nux_progress not saved")
+      throw NuxProgressAPIError.noSession
+    }
+    // The save carries whoever is signed in now; refuse when that is no longer the account that asked.
+    guard NuxProgressAPIError.session(session.user.id, belongsTo: userId) else {
+      logger.warning("Signed-in account changed, nux_progress not saved")
+      throw NuxProgressAPIError.accountChanged
     }
 
     let url = baseURL.appendingPathComponent("api/user/nux-progress")
@@ -87,11 +92,21 @@ final class NuxProgressServiceImpl: NuxProgressManaging, Sendable {
 enum NuxProgressAPIError: LocalizedError {
   case invalidResponse
   case serverError(Int)
+  case notConfigured
+  case noSession
+  case accountChanged
+
+  static func session(_ sessionUserId: UUID, belongsTo userId: String) -> Bool {
+    sessionUserId.uuidString.caseInsensitiveCompare(userId) == .orderedSame
+  }
 
   var errorDescription: String? {
     switch self {
     case .invalidResponse: return "Couldn't reach the server."
     case .serverError(let code): return "Server error (\(code)). Please try again."
+    case .notConfigured: return "API base URL is not configured."
+    case .noSession: return "No signed-in session."
+    case .accountChanged: return "The signed-in account changed before the save."
     }
   }
 }
