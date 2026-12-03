@@ -60,6 +60,21 @@ final class TimelineStatPillsRenderingTests: XCTestCase {
     return ink
   }
 
+  /// Row of the first ink pixel (the icon or title) inside one of the three equal columns, away from the corners.
+  private func firstInkRow(_ render: Render, column: Int) -> Int? {
+    let columnWidth = Int((width - 2 * spacing) / 3 * scale)
+    let left = column * Int((width - 2 * spacing) / 3 * scale + spacing * scale)
+    let fill = render.rgba(left + columnWidth / 2, 2)
+    for y in 0..<render.height {
+      for x in (left + 24)..<(left + columnWidth - 24) {
+        let pixel = render.rgba(x, y)
+        let differs = (0..<3).contains { abs(pixel[$0] - fill[$0]) > 24 }
+        if pixel[3] > 200 && differs { return y }
+      }
+    }
+    return nil
+  }
+
   private func status(_ label: StatusLabel?) -> TimelineStatPills.Status {
     .init(score: 40, label: label)
   }
@@ -85,6 +100,18 @@ final class TimelineStatPillsRenderingTests: XCTestCase {
     for label in labelsWithText {
       let captioned = inkInStatusCard(try render(status(label)))
       XCTAssertGreaterThan(captioned - bare, 150, "\(label) caption should leave visible text pixels")
+    }
+  }
+
+  func testHeaders_lineUpAcrossCards_whenStatusCardShowsItsLabel() throws {
+    for label in labelsWithText {
+      let render = try render(status(label))
+      let statusRow = try XCTUnwrap(firstInkRow(render, column: 0))
+      for column in [1, 2] {
+        XCTAssertEqual(
+          try XCTUnwrap(firstInkRow(render, column: column)), statusRow,
+          "\(label): card \(column) header should sit at the status card's header row")
+      }
     }
   }
 }
