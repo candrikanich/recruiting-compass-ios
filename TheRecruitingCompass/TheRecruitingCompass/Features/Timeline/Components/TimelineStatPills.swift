@@ -141,9 +141,19 @@ struct TimelineStatPills: View {
         Image(systemName: icon)
           .font(.brand(.caption))
           .foregroundStyle(accent)
+        // Shrinking the glyphs also shrinks the line, which would lift this card's bar above its neighbours';
+        // the hidden unscaled copy keeps the row height the same on every card.
         Text(label)
           .font(.brand(.caption))
-          .foregroundStyle(.secondary)
+          .lineLimit(1)
+          .hidden()
+          .overlay(alignment: .leading) {
+            Text(label)
+              .font(.brand(.caption))
+              .foregroundStyle(.secondary)
+              .lineLimit(1)
+              .minimumScaleFactor(0.6)
+          }
       }
 
       Text(text.value)
