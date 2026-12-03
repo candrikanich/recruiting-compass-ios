@@ -137,6 +137,21 @@ struct NuxProgressSaveLifecycleTests {
     #expect(rig.service.savedProgresses.last?.isItemCompleted(.firstSchool) == true)
   }
 
+  @Test func eachSaveCarriesOnlyItsOwnChangeOnTopOfTheConfirmedState() async {
+    let rig = await makeHarness()
+
+    rig.sut.completeItem(.sport)
+    rig.sut.completeItem(.firstSchool)
+    await rig.sut.waitForPendingSaves()
+
+    let sent = rig.service.savedProgresses
+    #expect(sent.count == 2)
+    #expect(sent.first?.isItemCompleted(.sport) == true)
+    #expect(sent.first?.isItemCompleted(.firstSchool) == false, "the second change is not smuggled into the first save")
+    #expect(sent.last?.isItemCompleted(.sport) == true)
+    #expect(sent.last?.isItemCompleted(.firstSchool) == true)
+  }
+
   @Test func earlierSuccessThenLaterFailureRollsBackOnlyTheLaterItem() async {
     let rig = await makeHarness()
     rig.service.failingSaveCalls = [2]
