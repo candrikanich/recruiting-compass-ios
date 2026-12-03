@@ -204,10 +204,12 @@ final class AnalyticsEventsTests: XCTestCase {
     XCTAssertEqual(fired?.properties["completedItems"] as? Int, 2)
   }
 
-  func testChecklistItemCompleted_carriesRoleOfSignedInUser() {
+  func testChecklistItemCompleted_carriesRoleOfSignedInUser() async {
     let manager = NuxProgressManager(service: MockNuxProgressService(), roleProvider: { .parent })
+    await manager.load(userId: "user-1")
 
     manager.completeItem(.sport)
+    await manager.waitForPendingSaves()
 
     let fired = transport.events(named: "checklist_item_completed")
     XCTAssertEqual(fired.count, 1)
@@ -256,14 +258,79 @@ final class AnalyticsEventsTests: XCTestCase {
     XCTAssertEqual(transport.events(named: "signup_completed").first?.properties["role"] as? String, "player")
   }
 
-  func testChecklistItemCompleted_unknownRoleIsOmittedNotGuessed() {
+  func testChecklistItemCompleted_unknownRoleIsOmittedNotGuessed() async {
     let manager = NuxProgressManager(service: MockNuxProgressService(), roleProvider: { nil })
+    await manager.load(userId: "user-1")
 
     manager.completeItem(.sport)
+    await manager.waitForPendingSaves()
 
     let fired = transport.events(named: "checklist_item_completed")
     XCTAssertEqual(fired.count, 1)
     XCTAssertNil(fired.first?.properties["role"])
+  }
+
+  // MARK: - checklist analytics follow a successful save (ios#729)
+
+  func testChecklistItemCompleted_notFiredWhenSaveFails() async {
+    let service = MockNuxProgressService()
+    service.shouldThrowOnSave = true
+    let manager = NuxProgressManager(service: service, roleProvider: { .parent }, errorReporter: { _ in })
+    await manager.load(userId: "user-1")
+
+    manager.completeItem(.sport)
+    await manager.waitForPendingSaves()
+
+    XCTAssertTrue(transport.events(named: "checklist_item_completed").isEmpty)
+  }
+
+  func testChecklistItemCompleted_notFiredBeforeTheSaveReturns() async {
+    let service = MockNuxProgressService()
+    let gate = AsyncGate()
+    service.saveGate = { await gate.wait() }
+    let manager = NuxProgressManager(service: service, roleProvider: { .parent })
+    await manager.load(userId: "user-1")
+
+    manager.completeItem(.sport)
+    let reachedServer = await gate.untilEntered()
+
+    XCTAssertTrue(reachedServer)
+    XCTAssertTrue(transport.events(named: "checklist_item_completed").isEmpty)
+    gate.open()
+    await manager.waitForPendingSaves()
+    XCTAssertEqual(transport.events(named: "checklist_item_completed").count, 1)
+  }
+
+  func testChecklistDismissed_firesOnceAfterSuccessAndNeverAfterFailure() async {
+    let service = MockNuxProgressService()
+    let manager = NuxProgressManager(service: service, roleProvider: { .parent }, errorReporter: { _ in })
+    await manager.load(userId: "user-1")
+
+    service.shouldThrowOnSave = true
+    manager.dismissChecklist()
+    await manager.waitForPendingSaves()
+    XCTAssertTrue(transport.events(named: "checklist_dismissed").isEmpty)
+
+    service.shouldThrowOnSave = false
+    manager.dismissChecklist()
+    await manager.waitForPendingSaves()
+    XCTAssertEqual(transport.events(named: "checklist_dismissed").count, 1)
+  }
+
+  func testChecklistItemCompleted_notFiredForASaveThatFinishesAfterSignOut() async {
+    let service = MockNuxProgressService()
+    let gate = AsyncGate()
+    service.saveGate = { await gate.wait() }
+    let manager = NuxProgressManager(service: service, roleProvider: { .player })
+    await manager.load(userId: "user-a")
+
+    manager.completeItem(.sport)
+    _ = await gate.untilEntered()
+    manager.reset()
+    gate.open()
+    for _ in 0..<100 { await Task.yield() }
+
+    XCTAssertTrue(transport.events(named: "checklist_item_completed").isEmpty)
   }
 
   func testWizardView_appearingReportsParentOnboardingStarted() throws {
