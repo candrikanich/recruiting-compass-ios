@@ -25,12 +25,12 @@ final class TimelineStatPillsRenderingTests: XCTestCase {
   }
 
   private func render(
-    _ status: TimelineStatPills.Status?, typeSize: DynamicTypeSize = .large
+    _ status: TimelineStatPills.Status?, typeSize: DynamicTypeSize = .large, width: CGFloat? = nil
   ) throws -> Render {
     let view = TimelineStatPills(
       status: status, taskCompleted: 1, taskTotal: 2, milestonesCompleted: 1, milestonesTotal: 4
     )
-    .frame(width: width)
+    .frame(width: width ?? self.width)
     .environment(\.dynamicTypeSize, typeSize)
     .environment(\.colorScheme, .light)
     let renderer = ImageRenderer(content: view)
@@ -116,11 +116,12 @@ final class TimelineStatPillsRenderingTests: XCTestCase {
   }
 
   /// Row of the last ink pixel in a column: the progress bar, whose shape does not depend on the card's icon.
-  private func lastInkRow(_ render: Render, column: Int) -> Int? {
+  /// The card's anti-aliased bottom edge (the last few rows) is not ink.
+  private func lastInkRow(_ render: Render, column: Int, width: CGFloat) -> Int? {
     let columnWidth = Int((width - 2 * spacing) / 3 * scale)
     let left = column * Int((width - 2 * spacing) / 3 * scale + spacing * scale)
     let fill = render.rgba(left + columnWidth / 2, 2)
-    for y in stride(from: render.height - 1, through: 0, by: -1) {
+    for y in stride(from: render.height - 6, through: 0, by: -1) {
       for x in (left + 24)..<(left + columnWidth - 24) {
         let pixel = render.rgba(x, y)
         let differs = (0..<3).contains { abs(pixel[$0] - fill[$0]) > 24 }
@@ -130,14 +131,67 @@ final class TimelineStatPillsRenderingTests: XCTestCase {
     return nil
   }
 
+  /// A width that fits every card on one row at any non-accessibility size: the height a one-row render has.
+  private let roomyWidth: CGFloat = 600
+
+  private func rowHeight(
+    _ status: TimelineStatPills.Status?, typeSize: DynamicTypeSize
+  ) throws -> Int {
+    try render(status, typeSize: typeSize, width: roomyWidth).height
+  }
+
+  /// Side by side is one row tall (a wrapped caption adds a line at most); stacked is three cards tall.
+  private func assertSideBySide(
+    _ status: TimelineStatPills.Status?, _ typeSize: DynamicTypeSize, width: CGFloat,
+    file: StaticString = #filePath, line: UInt = #line
+  ) throws {
+    let row = try rowHeight(status, typeSize: typeSize)
+    let height = try render(status, typeSize: typeSize, width: width).height
+    XCTAssertLessThan(height * 2, row * 3, "\(typeSize) at \(width)pt should stay one row", file: file, line: line)
+  }
+
   /// ios#728: "Milestones" broke mid-word at xxxLarge, so that card's content ran a line taller than Tasks'
-  /// and its progress bar landed below its neighbour's. Neither card has a caption, so the bars must line up.
-  func testProgressBars_lineUpAcrossCards_atXLargeAndXXXLarge() throws {
-    for typeSize in [DynamicTypeSize.xLarge, .xxLarge, .xxxLarge] {
-      let render = try render(status(.onTrack), typeSize: typeSize)
-      XCTAssertEqual(
-        try XCTUnwrap(lastInkRow(render, column: 2)), try XCTUnwrap(lastInkRow(render, column: 1)),
-        "\(typeSize): the Milestones bar should sit at the Tasks bar's row")
+  /// and its progress bar landed below its neighbour's. Titles one Dynamic Type step down keep these widths in one
+  /// row, where the bars must line up (a stacked strip would pass the bar check by accident, so it asserts the row).
+  func testProgressBars_lineUpAcrossCards_inOneRow_onPhoneWidths() throws {
+    let cases: [(DynamicTypeSize, [CGFloat])] = [
+      (.xLarge, [343, 358, 390]), (.xxLarge, [343, 358, 390]), (.xxxLarge, [358, 361, 370, 390, 398])
+    ]
+    for (typeSize, widths) in cases {
+      for width in widths {
+        try assertSideBySide(status(.slightlyBehind), typeSize, width: width)
+        let render = try render(status(.slightlyBehind), typeSize: typeSize, width: width)
+        XCTAssertEqual(
+          try XCTUnwrap(lastInkRow(render, column: 2, width: width)),
+          try XCTUnwrap(lastInkRow(render, column: 1, width: width)),
+          "\(typeSize) at \(width)pt: the Milestones bar should sit at the Tasks bar's row")
+      }
     }
+  }
+
+  /// At 288pt (iPad Slide Over, Display Zoom) and 343pt (iPhone SE, mini) xxxLarge, titles cannot fit three across
+  /// even one step down. The strip must stack rather than truncate "Milestones" or split it mid-word.
+  func testCards_stack_whenTitlesCannotFitOnOneLine() throws {
+    let row = try rowHeight(status(.onTrack), typeSize: .xxxLarge)
+    for width in [288, 343] as [CGFloat] {
+      let narrow = try render(status(.onTrack), typeSize: .xxxLarge, width: width)
+      XCTAssertGreaterThan(narrow.height, row * 2, "\(width)pt: three stacked cards are over twice one row's height")
+    }
+  }
+
+  /// Stacked cards each hold a one-line title and value: their heights add up to the one-row card height plus the gaps.
+  /// A title or value that wrapped or broke mid-word would make a card, and so the total, taller.
+  func testStackedCards_keepTitleAndValueOnOneLine() throws {
+    let threeRow = try rowHeight(status(.unknown), typeSize: .xxxLarge)
+    let threeStacked = try render(status(.unknown), typeSize: .xxxLarge, width: 288).height
+    let expected = 3 * threeRow + 2 * Int(spacing * scale)
+    XCTAssertEqual(threeStacked, expected, accuracy: 3, "Status, Tasks and Milestones at 288pt")
+  }
+
+  /// AX1-AX5 have always stacked; a wide window must not pull them into a row.
+  func testCards_stackAtAccessibilitySizes_evenWhenThereIsRoom() throws {
+    let row = try rowHeight(status(.onTrack), typeSize: .xxxLarge)
+    let stacked = try render(status(.onTrack), typeSize: .accessibility1, width: roomyWidth)
+    XCTAssertGreaterThan(stacked.height, row * 2, "accessibility1 at \(roomyWidth)pt should stack")
   }
 }

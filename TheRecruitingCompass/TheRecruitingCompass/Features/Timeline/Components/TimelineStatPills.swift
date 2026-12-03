@@ -76,17 +76,27 @@ struct TimelineStatPills: View {
     }
   }
 
+  @ViewBuilder
+  private var cards: some View {
+    ForEach(visibleCards, id: \.self) { card in
+      switch card {
+      case .status: statusCard
+      case .tasks: tasksCard
+      case .milestones: milestonesCard
+      }
+    }
+  }
+
+  /// Side by side while every title and value fits its card on one line. Failing that, titles drop two Dynamic Type
+  /// steps (still scaling with the user's setting); failing that, the cards stack as they do at accessibility sizes.
   var body: some View {
-    let layout = dynamicTypeSize.isAccessibilitySize
-      ? AnyLayout(VStackLayout(spacing: 12))
-      : AnyLayout(HStackLayout(spacing: 12))
-    layout {
-      ForEach(visibleCards, id: \.self) { card in
-        switch card {
-        case .status: statusCard
-        case .tasks: tasksCard
-        case .milestones: milestonesCard
-        }
+    if dynamicTypeSize.isAccessibilitySize {
+      VStack(spacing: 12) { cards }
+    } else {
+      ViewThatFits(in: .horizontal) {
+        EqualColumns(spacing: 12) { cards }
+        EqualColumns(spacing: 12) { cards }.environment(\.statCardTitleSteps, 2)
+        VStack(spacing: 12) { cards }
       }
     }
   }
@@ -137,24 +147,7 @@ struct TimelineStatPills: View {
     total: Double
   ) -> some View {
     VStack(alignment: .leading, spacing: 8) {
-      HStack(spacing: 5) {
-        Image(systemName: icon)
-          .font(.brand(.caption))
-          .foregroundStyle(accent)
-        // Shrinking the glyphs also shrinks the line, which would lift this card's bar above its neighbours';
-        // the hidden unscaled copy keeps the row height the same on every card.
-        Text(label)
-          .font(.brand(.caption))
-          .lineLimit(1)
-          .hidden()
-          .overlay(alignment: .leading) {
-            Text(label)
-              .font(.brand(.caption))
-              .foregroundStyle(.secondary)
-              .lineLimit(1)
-              .minimumScaleFactor(0.6)
-          }
-      }
+      StatCardTitle(icon: icon, label: label, accent: accent)
 
       Text(text.value)
         .font(.brand(.title3, weight: .bold))
@@ -165,6 +158,8 @@ struct TimelineStatPills: View {
         Text(caption)
           .font(.brand(.caption))
           .foregroundStyle(.secondary)
+          // The caption may wrap, so it must not make the row look too wide to fit side by side.
+          .frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity, alignment: .leading)
       }
 
       ProgressView(value: min(progress, total), total: max(1, total))
@@ -189,4 +184,67 @@ struct TimelineStatPills: View {
     milestonesTotal: 4
   )
   .padding()
+}
+
+/// Icon and label on one line. Squeezed rows drop its Dynamic Type size a couple of steps (via the environment)
+/// rather than truncating or breaking the word.
+private struct StatCardTitle: View {
+  let icon: String
+  let label: String
+  let accent: Color
+
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.statCardTitleSteps) private var steps
+
+  var body: some View {
+    HStack(spacing: 5) {
+      Image(systemName: icon)
+        .font(.brand(.caption))
+        .foregroundStyle(accent)
+      Text(label)
+        .font(.brand(.caption))
+        .foregroundStyle(.secondary)
+    }
+    .environment(\.dynamicTypeSize, dynamicTypeSize.steppedDown(by: steps))
+  }
+}
+
+private extension EnvironmentValues {
+  @Entry var statCardTitleSteps = 0
+}
+
+private extension DynamicTypeSize {
+  func steppedDown(by steps: Int) -> DynamicTypeSize {
+    let all = DynamicTypeSize.allCases
+    guard let index = all.firstIndex(of: self) else { return self }
+    return all[max(0, index - steps)]
+  }
+}
+
+/// Equal-width columns whose ideal width is `count` times the widest child's ideal width, so `ViewThatFits`
+/// can tell when the cards no longer fit side by side.
+private struct EqualColumns: Layout {
+  let spacing: CGFloat
+
+  private func columnWidth(_ proposal: ProposedViewSize, _ subviews: Subviews) -> CGFloat {
+    let gaps = spacing * CGFloat(max(0, subviews.count - 1))
+    if let width = proposal.width { return (width - gaps) / CGFloat(max(1, subviews.count)) }
+    return subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+  }
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    let column = columnWidth(proposal, subviews)
+    let gaps = spacing * CGFloat(max(0, subviews.count - 1))
+    let height = subviews.map { $0.sizeThatFits(ProposedViewSize(width: column, height: nil)).height }.max() ?? 0
+    return CGSize(width: proposal.width ?? column * CGFloat(subviews.count) + gaps, height: height)
+  }
+
+  func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    let column = columnWidth(ProposedViewSize(width: bounds.width, height: nil), subviews)
+    for (index, subview) in subviews.enumerated() {
+      subview.place(
+        at: CGPoint(x: bounds.minX + CGFloat(index) * (column + spacing), y: bounds.minY),
+        proposal: ProposedViewSize(width: column, height: bounds.height))
+    }
+  }
 }
