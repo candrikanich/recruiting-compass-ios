@@ -5,16 +5,11 @@ import OSLog
 // MARK: - Invite Methods
 
 extension FamilyServiceImpl {
-  // Surfaces the h3 `createError` body (`{statusCode, statusMessage}`) from the invite API
-  // so the UI shows the real reason (e.g. "already a member"). No message means `.noServerMessage`,
-  // so the calling view model shows its own sentence instead of a status code.
+  // Surfaces the server's own text (see `FamilyAPIClient.serverMessage(in:)`) so the UI shows the real
+  // reason (e.g. "already a member"). No usable message means `.noServerMessage`, so the calling view
+  // model shows its own sentence instead of a status code or a bare "Server Error".
   static func serverFailure(from data: Data) -> FamilyError {
-    struct ServerError: Decodable { let statusMessage: String? }
-    if let decoded = try? JSONDecoder().decode(ServerError.self, from: data),
-       let message = decoded.statusMessage, !message.isEmpty {
-      return .serverError(message)
-    }
-    return .noServerMessage
+    FamilyAPIClient.serverMessage(in: data).map(FamilyError.serverError) ?? .noServerMessage
   }
 
   struct InviteRequestBody: Encodable {
