@@ -36,6 +36,7 @@ final class ShareCardViewModel: Identifiable {
   private let preferenceService: any PreferenceManaging
   private let loadLogo: (String?) async -> UIImage?
   private let savePhoto: (UIImage) async -> ShareCardPhotoSaver.Outcome
+  private let loadUserGraduationYear: (String) async -> Int?
 
   init(
     kind: ShareCardKind,
@@ -45,7 +46,8 @@ final class ShareCardViewModel: Identifiable {
     athleteUserId: String?,
     preferenceService: any PreferenceManaging,
     loadLogo: @escaping (String?) async -> UIImage? = { await ShareCardRenderer.loadLogo($0) },
-    savePhoto: @escaping (UIImage) async -> ShareCardPhotoSaver.Outcome = { await ShareCardPhotoSaver.save($0) }
+    savePhoto: @escaping (UIImage) async -> ShareCardPhotoSaver.Outcome = { await ShareCardPhotoSaver.save($0) },
+    loadUserGraduationYear: @escaping (String) async -> Int? = { await ShareCardGraduationYear.fetch(userId: $0) }
   ) {
     self.kind = kind
     self.logoUrl = logoUrl
@@ -53,6 +55,7 @@ final class ShareCardViewModel: Identifiable {
     self.preferenceService = preferenceService
     self.loadLogo = loadLogo
     self.savePhoto = savePhoto
+    self.loadUserGraduationYear = loadUserGraduationYear
     self.content = ShareCardContent(
       kind: kind, schoolName: schoolName, athleteName: athleteName, sport: nil, graduationYear: nil)
   }
@@ -61,16 +64,20 @@ final class ShareCardViewModel: Identifiable {
   func load() async {
     phase = .loading
     var details: PlayerDetails?
+    var graduationYear: Int?
     if let athleteUserId {
       do {
         details = try await preferenceService.fetchPreferences(category: .player, userId: athleteUserId)
       } catch {
         logger.debug("Share card could not read player details: \(error.localizedDescription)")
       }
+      // Same order as web: player details first, then the athlete's own `users` row (never the signed-in parent's).
+      graduationYear = details?.graduationYear
+      if graduationYear == nil { graduationYear = await loadUserGraduationYear(athleteUserId) }
     }
     content = ShareCardContent(
       kind: kind, schoolName: content.schoolName, athleteName: content.athleteName,
-      sport: details?.primarySport, graduationYear: details?.graduationYear)
+      sport: details?.primarySport, graduationYear: graduationYear)
     let logo = await loadLogo(logoUrl)
     image = ShareCardRenderer.render(content, logo: logo)
     phase = image == nil ? .failed : .ready
