@@ -17,7 +17,7 @@ extension FamilyServiceImpl {
   /// iOS build configuration now (it already has a production fallback for Release;
   /// only a misconfigured DEBUG build can hit this).
   func createFamily(role: UserRole) async throws -> CreateFamilyResponse {
-    guard let baseURL = SupabaseConfig.apiBaseURL else {
+    guard let baseURL = apiBaseURL else {
       familyServiceLogger.error("createFamily: API_BASE_URL is not configured")
       throw FamilyError.serverError(
         "App is not configured correctly. Please contact support.")
@@ -27,7 +27,7 @@ extension FamilyServiceImpl {
 
   fileprivate func createFamilyViaAPI(baseURL: URL) async throws -> CreateFamilyResponse {
     let url = baseURL.appendingPathComponent("api/family/create")
-    let token = try await supabaseManager.client.auth.session.accessToken
+    let token = try await apiAccessToken()
     var request = URLRequest(url: url)
     request.addClientHeaders()
     request.httpMethod = "POST"
@@ -39,15 +39,15 @@ extension FamilyServiceImpl {
     let data: Data
     let response: URLResponse
     do {
-      (data, response) = try await URLSession.shared.data(for: request)
+      (data, response) = try await apiSession.data(for: request)
     } catch {
       familyServiceLogger.error("createFamily network error: \(error.localizedDescription, privacy: .public)")
-      throw FamilyError.serverError("Failed to create family: \(error.localizedDescription)")
+      throw FamilyError.noServerMessage
     }
 
     guard let http = response as? HTTPURLResponse else {
       familyServiceLogger.error("createFamily: response was not HTTPURLResponse")
-      throw FamilyError.serverError("Failed to create family")
+      throw FamilyError.noServerMessage
     }
 
     if http.statusCode == 409 {
@@ -58,7 +58,7 @@ extension FamilyServiceImpl {
     guard (200..<300).contains(http.statusCode) else {
       let body = String(data: data, encoding: .utf8) ?? "(unreadable)"
       familyServiceLogger.error("createFamily failed: status=\(http.statusCode), body=\(body, privacy: .private)")
-      throw FamilyError.serverError("Failed to create family")
+      throw FamilyServiceImpl.serverFailure(from: data)
     }
 
     let decoded = try JSONDecoder().decode(CreateFamilyResponse.self, from: data)
