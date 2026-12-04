@@ -131,7 +131,9 @@ final class ForgotPasswordViewModel {
   }
 
   private func handleSendResetError(_ error: Error) {
-    let errorInfo = mapAuthError(error)
+    let errorInfo = mapAuthError(
+      error, fallback: "Couldn't send the reset email. Check your connection and try again."
+    )
     state = .error(message: errorInfo.userMessage)
   }
 

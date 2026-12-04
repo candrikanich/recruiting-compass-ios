@@ -12,7 +12,6 @@ class MockAuthManager: AuthManaging {
   var isCheckingSession: Bool = false
   var user: User?
   var session: Session?
-  var errorMessage: String?
 
   // MARK: - Mock State
 
@@ -112,7 +111,6 @@ class MockAuthManager: AuthManaging {
     self.user = user
     self.session = session
     self.isAuthenticated = true
-    self.errorMessage = nil
   }
 
   var establishSessionCallCount = 0
@@ -150,7 +148,6 @@ class MockAuthManager: AuthManaging {
     self.user = user
     self.session = session
     self.isAuthenticated = true
-    self.errorMessage = nil
   }
 
   func signup(
@@ -209,7 +206,6 @@ class MockAuthManager: AuthManaging {
     if setAuthenticatedAfterSignup {
       self.isAuthenticated = true
     }
-    self.errorMessage = nil
   }
 
   func refreshSession() async throws -> User {
@@ -266,7 +262,6 @@ class MockAuthManager: AuthManaging {
     self.user = nil
     self.session = nil
     self.isAuthenticated = false
-    self.errorMessage = nil
   }
 
   // MARK: - Helper Methods
@@ -315,7 +310,6 @@ class MockAuthManager: AuthManaging {
     session = nil
     mockSessionToReturn = nil
     isAuthenticated = false
-    errorMessage = nil
     biometricEnabled = false
     pendingBiometricEnrollmentOffer = false
     enableBiometricsCallCount = 0

@@ -152,14 +152,15 @@ final class LoginViewModel {
   ]
 
   func mapError(_ error: Error) -> String {
-    if let authError = error as? AuthError {
-      return authError.errorDescription ?? "An error occurred"
+    let fallback = "Couldn't sign you in. Check your connection and try again."
+    if error is AuthError {
+      return AuthError.userMessage(for: error, fallback: fallback)
     }
     let description = error.localizedDescription.lowercased()
     return Self.errorPatterns
       .first { description.contains($0.pattern) }
       .map(\.message)
-      ?? "An error occurred. Please try again."
+      ?? fallback
   }
 
 }

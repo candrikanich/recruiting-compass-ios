@@ -15,7 +15,6 @@ final class AuthManager: AuthManaging {
   var isCheckingSession = true
   var user: User?
   var session: Session?
-  var errorMessage: String?
   var pendingBiometricEnrollmentOffer: Bool = false
   private(set) var parentSignupThisSession: ParentSignupKind?
 
@@ -82,7 +81,6 @@ final class AuthManager: AuthManaging {
       self.user = user
       self.session = session
       self.isAuthenticated = true
-      self.errorMessage = nil
 
       // Save session to Keychain
       try keychain.save(session, forKey: sessionKey)
@@ -90,9 +88,6 @@ final class AuthManager: AuthManaging {
       logger.info("Login successful for user: \(user.id, privacy: .private)")
     } catch {
       self.isAuthenticated = false
-      self.errorMessage = AuthError.userMessage(
-        for: error, fallback: "Couldn't sign you in. Check your connection and try again."
-      )
       logger.error("Login failed: \(error.localizedDescription)")
       throw error
     }
@@ -116,7 +111,6 @@ final class AuthManager: AuthManaging {
       self.user = user
       self.session = session
       self.isAuthenticated = true
-      self.errorMessage = nil
 
       Analytics.identify(userId: user.id, role: user.role?.rawValue)
       logger.info("Session established for user: \(user.id, privacy: .private)")
@@ -132,7 +126,6 @@ final class AuthManager: AuthManaging {
       let message = AuthError.userMessage(
         for: error, fallback: "Couldn't sign you in with that link. Check your connection and try again."
       )
-      self.errorMessage = message
       logger.error("Session establishment failed: \(error.localizedDescription)")
       throw AuthError.accountCreatedButSignInFailed(message)
     }
@@ -209,7 +202,6 @@ final class AuthManager: AuthManaging {
       self.user = user
       self.session = session
       self.isAuthenticated = session != nil
-      self.errorMessage = nil
       logger.info("Signup successful for user: \(user.id, privacy: .private), session: \(session != nil)")
     } catch {
       // The account was created even though the follow-up sign-in failed, so it still counts. The error
@@ -221,9 +213,6 @@ final class AuthManager: AuthManaging {
       if identifiedDuringSignup { Analytics.reset() }
       self.parentSignupThisSession = nil
       self.isAuthenticated = false
-      self.errorMessage = AuthError.userMessage(
-        for: error, fallback: "Couldn't create your account. Check your connection and try again."
-      )
       logger.error("Signup failed: \(error.localizedDescription)")
       throw error
     }
@@ -241,9 +230,6 @@ final class AuthManager: AuthManaging {
       logger.info("Session refreshed for user: \(newSession.user.id, privacy: .private)")
       return newSession.user
     } catch {
-      self.errorMessage = AuthError.userMessage(
-        for: error, fallback: "Couldn't refresh your session. Check your connection and try again."
-      )
       logger.error("Session refresh failed: \(error.localizedDescription)")
       throw error
     }
@@ -253,12 +239,8 @@ final class AuthManager: AuthManaging {
     logger.debug("Resending verification email to: \(email.prefix(3))***")
     do {
       try await supabaseManager.resendVerificationEmail(email: email, captchaToken: captchaToken)
-      self.errorMessage = nil
       logger.info("Verification email sent")
     } catch {
-      self.errorMessage = AuthError.userMessage(
-        for: error, fallback: "Couldn't resend the verification email. Check your connection and try again."
-      )
       logger.error("Resend verification failed: \(error.localizedDescription)")
       throw error
     }
@@ -268,12 +250,8 @@ final class AuthManager: AuthManaging {
     logger.debug("Requesting password reset for: \(email.prefix(3))***")
     do {
       try await supabaseManager.resetPasswordForEmail(email: email, captchaToken: captchaToken)
-      self.errorMessage = nil
       logger.info("Password reset email sent")
     } catch {
-      self.errorMessage = AuthError.userMessage(
-        for: error, fallback: "Couldn't send the reset email. Check your connection and try again."
-      )
       logger.error("Password reset request failed: \(error.localizedDescription)")
       throw error
     }
@@ -283,12 +261,8 @@ final class AuthManager: AuthManaging {
     logger.debug("Updating password")
     do {
       try await supabaseManager.updatePassword(newPassword: newPassword)
-      self.errorMessage = nil
       logger.info("Password updated successfully")
     } catch {
-      self.errorMessage = AuthError.userMessage(
-        for: error, fallback: "Couldn't update your password. Check your connection and try again."
-      )
       logger.error("Password update failed: \(error.localizedDescription)")
       throw error
     }
@@ -342,7 +316,6 @@ final class AuthManager: AuthManaging {
     self.parentSignupThisSession = nil
     self.session = nil
     self.isAuthenticated = false
-    self.errorMessage = nil
 
     // Clear session from Keychain
     try? keychain.delete(forKey: sessionKey)
@@ -405,7 +378,6 @@ final class AuthManager: AuthManaging {
         self.session = newSession
         self.user = updatedUser
         self.isAuthenticated = true
-        self.errorMessage = nil
         try? keychain.save(newSession, forKey: sessionKey)
         Analytics.identify(userId: updatedUser.id, role: updatedUser.role?.rawValue)
         logger.info("Session refreshed and saved for user: \(updatedUser.id, privacy: .private)")
@@ -442,6 +414,5 @@ final class AuthManager: AuthManaging {
     self.user = nil
     self.parentSignupThisSession = nil
     self.isAuthenticated = false
-    self.errorMessage = nil
   }
 }
