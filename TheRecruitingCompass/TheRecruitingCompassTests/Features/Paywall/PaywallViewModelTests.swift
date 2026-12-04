@@ -318,11 +318,25 @@ final class PaywallViewModelTests: XCTestCase {
     rig.claimSender.results = [.failure(.transient)]
     await rig.model.purchase()
     XCTAssertEqual(rig.model.notice, .claimPending)
+    let sentBeforeRetry = rig.claimSender.sent.count
     rig.claimSender.results = [.success(())]
     rig.entitlements.subscription = subscription(.active)
     await rig.model.retryClaim()
+    XCTAssertEqual(rig.claimSender.sent.count, sentBeforeRetry + 1)
     XCTAssertTrue(rig.model.didActivate)
     XCTAssertNil(rig.model.notice)
+  }
+
+  func test_aRetryTheServerStillCannotAcknowledgeStaysRecoverable() async {
+    let rig = await rig(pollAttempts: 1)
+    await rig.model.load()
+    rig.claimSender.results = [.failure(.transient)]
+    rig.entitlements.subscription = subscription(.active)
+    await rig.model.purchase()
+    await rig.model.retryClaim()
+    XCTAssertEqual(rig.model.notice, .claimPending)
+    XCTAssertFalse(rig.model.didActivate)
+    XCTAssertNil(rig.model.busy)
   }
 
   func test_aRestoreClaimsTheEntitledTransactionsToo() async {
