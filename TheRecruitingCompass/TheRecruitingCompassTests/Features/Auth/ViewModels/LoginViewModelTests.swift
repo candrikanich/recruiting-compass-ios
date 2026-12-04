@@ -330,7 +330,7 @@ final class LoginViewModelTests: XCTestCase {
     await sut.login()
 
     XCTAssertNotNil(sut.errorMessage)
-    XCTAssertEqual(sut.errorMessage, "That didn't work on our end. Try again in a few minutes.")
+    XCTAssertEqual(sut.errorMessage, "Couldn't sign you in. Check your connection and try again.")
   }
 
   func testUserNotFoundError() async {
@@ -582,7 +582,7 @@ final class LoginViewModelTests: XCTestCase {
 
     await sut.login()
 
-    XCTAssertEqual(sut.errorMessage, "That didn't work on our end. Try again in a few minutes.")
+    XCTAssertEqual(sut.errorMessage, "Couldn't sign you in. Check your connection and try again.")
   }
 
   // MARK: - Validation State Tests

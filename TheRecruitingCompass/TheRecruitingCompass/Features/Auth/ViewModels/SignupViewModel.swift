@@ -377,9 +377,11 @@ final class SignupViewModel {
         shouldNavigateToVerifyEmail = true
       }
     } catch {
-      errorMessage = mapAuthError(error).userMessage
+      errorMessage = mapAuthError(error, fallback: Self.createAccountFailed).userMessage
     }
   }
+
+  private static let createAccountFailed = "Couldn't create your account. Check your connection and try again."
 
   /// Standalone signup for a 13-17 player who names a guardian, via the
   /// dedicated `signup-minor` endpoint (parity with web PR #784). No family
@@ -424,7 +426,7 @@ final class SignupViewModel {
     } catch {
       errorMessage = (error as? GuardianServiceError)?
         .message(fallback: "Couldn't create the account. Check your connection and try again.")
-        ?? mapAuthError(error).userMessage
+        ?? mapAuthError(error, fallback: Self.createAccountFailed).userMessage
     }
   }
 

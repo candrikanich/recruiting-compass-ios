@@ -697,7 +697,7 @@ final class SignupViewModelTests: XCTestCase {
 
     await sut.signup()
 
-    XCTAssertEqual(sut.errorMessage, "That didn't work on our end. Try again in a few minutes.")
+    XCTAssertEqual(sut.errorMessage, "Couldn't create your account. Check your connection and try again.")
     XCTAssertFalse(sut.shouldNavigateToVerifyEmail)
   }
 

@@ -44,7 +44,7 @@ final class AuthManagerSessionRefreshTests: XCTestCase {
       _ = try await sut.refreshSession()
       XCTFail("Expected refreshSession to throw without a session")
     } catch {
-      XCTAssertNotNil(sut.errorMessage)
+      XCTAssertNotNil(error as? AuthError)
     }
   }
 

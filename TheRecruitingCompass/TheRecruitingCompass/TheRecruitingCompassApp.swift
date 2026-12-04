@@ -127,13 +127,8 @@ struct TheRecruitingCompassApp: App {
             onSuccess: { showBiometricLock = false },
             onFailure: {
               showBiometricLock = false
-              Task {
-                do {
-                  try await authManager.logout()
-                } catch {
-                  authManager.errorMessage = error.localizedDescription
-                }
-              }
+              // The user is already back at sign-in; a failed server-side sign-out has nothing to tell them.
+              Task { try? await authManager.logout() }
             }
           )
           .transition(.opacity)

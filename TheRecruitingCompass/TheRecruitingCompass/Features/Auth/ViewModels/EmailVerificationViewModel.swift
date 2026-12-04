@@ -187,7 +187,9 @@ final class EmailVerificationViewModel {
       errorMessage = nil
       startResendCooldown()
     } catch {
-      errorMessage = (error as? AuthError)?.errorDescription ?? error.localizedDescription
+      errorMessage = AuthError.userMessage(
+        for: error, fallback: "Couldn't resend the verification email. Check your connection and try again."
+      )
     }
   }
 
@@ -235,7 +237,9 @@ final class EmailVerificationViewModel {
       verificationState = .pending
     } else {
       verificationState = .error(message: "Unable to verify email. Please check your connection.")
-      errorMessage = (error as? AuthError)?.errorDescription ?? error.localizedDescription
+      errorMessage = AuthError.userMessage(
+        for: error, fallback: "Couldn't check your verification status. Check your connection and try again."
+      )
       stopPolling()
     }
   }
