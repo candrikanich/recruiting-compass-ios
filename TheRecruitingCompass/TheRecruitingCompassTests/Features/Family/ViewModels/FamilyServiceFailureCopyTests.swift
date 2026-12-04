@@ -107,6 +107,26 @@ final class FamilyServiceFailureCopyTests: XCTestCase {
     }
   }
 
+  /// web's create.post.ts sets only `message`; Nitro adds `statusMessage: "Server Error"`.
+  func test_nitroShapedBody_showsMessageNotReasonPhrase() async {
+    let body = Data(#"{"statusCode":500,"statusMessage":"Server Error","message":"Failed to create family"}"#.utf8)
+    let shown = await setupMessage(status: 500, body: body)
+    XCTAssertEqual(shown, "Failed to create family")
+    XCTAssertNotEqual(shown, "Server Error")
+  }
+
+  func test_onlyGenericReasonPhrase_showsEachCallersSentence() async {
+    for phrase in ["Server Error", "Internal Server Error", "Bad Gateway", "Conflict"] {
+      let body = Data(#"{"statusCode":500,"statusMessage":"\#(phrase)"}"#.utf8)
+      let setup = await setupMessage(status: 500, body: body)
+      let send = await sendInviteMessage(status: 500, body: body)
+      let accept = await acceptMessage(status: 500, body: body)
+      assertSentence(setup, "Couldn't set up your family. \(Self.tryAgain)", status: 500)
+      assertSentence(send, "Couldn't send the invite. \(Self.tryAgain)", status: 500)
+      assertSentence(accept, "Couldn't connect you to the family. \(Self.tryAgain)", status: 500)
+    }
+  }
+
   func test_serverMessage_stillShownForEachCaller() async {
     let body = Data(#"{"statusCode":409,"statusMessage":"Invitation is no longer valid"}"#.utf8)
     let send = await sendInviteMessage(status: 409, body: body)

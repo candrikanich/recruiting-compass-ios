@@ -152,15 +152,23 @@ struct FamilyAPIClient: Sendable {
     return (try? JSONDecoder().decode(ErrorBody.self, from: data))?.data?.code
   }
 
-  /// h3 error bodies carry `message` (and `statusMessage`); anything else is not safe to show.
-  private static func serverMessage(in data: Data) -> String? {
+  /// Nitro fills `statusMessage` with the HTTP reason phrase when a route sets none; that is not text to show.
+  private static let genericReasonPhrases: Set<String> = [
+    "bad request", "unauthorized", "forbidden", "not found", "conflict", "gone", "too many requests",
+    "server error", "internal server error", "bad gateway", "service unavailable", "gateway timeout"
+  ]
+
+  /// h3 error bodies carry `message` (and `statusMessage`); anything else, or a bare HTTP reason phrase,
+  /// is not safe to show.
+  static func serverMessage(in data: Data) -> String? {
     struct ErrorBody: Decodable {
       let message: String?
       let statusMessage: String?
     }
     guard let body = try? JSONDecoder().decode(ErrorBody.self, from: data) else { return nil }
-    let text = (body.message ?? body.statusMessage)?.trimmingCharacters(in: .whitespacesAndNewlines)
-    return text?.isEmpty == false ? text : nil
+    return [body.message, body.statusMessage]
+      .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+      .first { !$0.isEmpty && !genericReasonPhrases.contains($0.lowercased()) }
   }
 }
 
