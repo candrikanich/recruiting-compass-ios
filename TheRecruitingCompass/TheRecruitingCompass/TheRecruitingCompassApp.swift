@@ -148,6 +148,7 @@ struct TheRecruitingCompassApp: App {
       // Re-runs when the role loads or the account changes: only a parent is ever sent to the SDK.
       .task(id: BillingSyncKey(userId: authManager.user?.id, role: authManager.user?.role)) {
         await billingSession.sync(userId: authManager.user?.id)
+        await billingSession.claimUnacknowledgedPurchases(as: authManager.user?.id)
       }
       .task {
         async let flags: Void = featureFlagStore.refresh()

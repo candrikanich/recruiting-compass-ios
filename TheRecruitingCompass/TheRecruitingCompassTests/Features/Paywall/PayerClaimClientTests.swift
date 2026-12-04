@@ -1,0 +1,90 @@
+import XCTest
+@testable import TheRecruitingCompass
+
+final class PayerClaimClientTests: XCTestCase {
+  override func tearDown() {
+    StubURLProtocol.handler = nil
+    super.tearDown()
+  }
+
+  private func makeClient(token: String? = "tok") -> PayerClaimClient {
+    let config = URLSessionConfiguration.ephemeral
+    config.protocolClasses = [StubURLProtocol.self]
+    return PayerClaimClient(
+      session: URLSession(configuration: config),
+      baseURLOverride: URL(string: "https://test.local")!,
+      accessTokenProvider: { token }
+    )
+  }
+
+  private func respond(_ status: Int) {
+    StubURLProtocol.handler = { request in
+      (HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!, Data("{}".utf8))
+    }
+  }
+
+  private func claimError(_ client: PayerClaimClient) async -> PayerClaimError? {
+    do {
+      try await client.claim(originalTransactionId: "2000000111")
+      return nil
+    } catch {
+      return error as? PayerClaimError
+    }
+  }
+
+  func test_postsTheTransactionIdWithBearerAuthAndClientHeaders() async throws {
+    StubURLProtocol.handler = { request in
+      XCTAssertEqual(request.httpMethod, "POST")
+      XCTAssertEqual(request.url?.path, "/api/billing/claim")
+      XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer tok")
+      XCTAssertEqual(request.value(forHTTPHeaderField: "X-Client-Platform"), "ios")
+      XCTAssertEqual(request.value(forHTTPHeaderField: "Content-Type"), "application/json")
+      let body = request.httpBody ?? request.httpBodyStream.map { stream -> Data in
+        stream.open()
+        defer { stream.close() }
+        var data = Data()
+        var buffer = [UInt8](repeating: 0, count: 1024)
+        while stream.hasBytesAvailable {
+          let read = stream.read(&buffer, maxLength: buffer.count)
+          if read <= 0 { break }
+          data.append(buffer, count: read)
+        }
+        return data
+      }
+      XCTAssertEqual(body.flatMap { String(data: $0, encoding: .utf8) }, #"{"originalTransactionId":"2000000111"}"#)
+      return (HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!, Data())
+    }
+    try await makeClient().claim(originalTransactionId: "2000000111")
+  }
+
+  func test_aServerErrorAndAThrottleAreRetryable() async {
+    respond(503)
+    let serverError = await claimError(makeClient())
+    XCTAssertEqual(serverError, .transient)
+    respond(429)
+    let throttled = await claimError(makeClient())
+    XCTAssertEqual(throttled, .transient)
+  }
+
+  func test_noConnectionIsRetryable() async {
+    StubURLProtocol.handler = { _ in throw URLError(.notConnectedToInternet) }
+    let error = await claimError(makeClient())
+    XCTAssertEqual(error, .transient)
+  }
+
+  func test_aRefusalIsFinal() async {
+    respond(400)
+    let error = await claimError(makeClient())
+    XCTAssertEqual(error, .rejected(400))
+    XCTAssertFalse(error?.isRetryable ?? true)
+  }
+
+  func test_signedOutSendsNothing() async {
+    StubURLProtocol.handler = { _ in
+      XCTFail("a claim must not be sent without a session")
+      throw URLError(.badURL)
+    }
+    let error = await claimError(makeClient(token: nil))
+    XCTAssertEqual(error, .unauthenticated)
+  }
+}

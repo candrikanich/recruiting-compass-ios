@@ -393,4 +393,37 @@ final class BillingSessionTests: XCTestCase {
     XCTAssertEqual(fake.logInCalls, [uid])
     XCTAssertEqual(service.fetchCount, 1)
   }
+
+  // MARK: Launch re-claim (web#1984)
+
+  private func claimingSession(role: UserRole?, sender: FakeClaimSender) -> BillingSession {
+    let claims = makeClaimService(sender: sender, storeKit: FakeStoreKitTransactions(entitlementIds: ["111"]))
+    return BillingSession(purchases: FakePurchases(), claims: claims, isPaywallEnabled: { true }, role: { role })
+  }
+
+  func test_launchReclaimsForTheIdentifiedPayer() async {
+    let sender = FakeClaimSender()
+    let session = claimingSession(role: .parent, sender: sender)
+    await session.sync(userId: uid)
+    await session.claimUnacknowledgedPurchases(as: uid)
+    XCTAssertEqual(sender.sent, ["111"])
+  }
+
+  func test_launchNeverReclaimsBeforeTheLoginFinishes() async {
+    let sender = FakeClaimSender()
+    let session = claimingSession(role: .parent, sender: sender)
+    await session.claimUnacknowledgedPurchases(as: uid)
+    XCTAssertTrue(sender.sent.isEmpty)
+  }
+
+  func test_launchNeverReclaimsForAnAthleteOrASignedOutDevice() async {
+    let sender = FakeClaimSender()
+    let athlete = claimingSession(role: .player, sender: sender)
+    await athlete.sync(userId: uid)
+    await athlete.claimUnacknowledgedPurchases(as: uid)
+    let parent = claimingSession(role: .parent, sender: sender)
+    await parent.sync(userId: nil)
+    await parent.claimUnacknowledgedPurchases(as: nil)
+    XCTAssertTrue(sender.sent.isEmpty)
+  }
 }
