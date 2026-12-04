@@ -24,12 +24,14 @@ final class ShareCardViewModelTests: XCTestCase {
     athleteUserId: String? = "athlete-1",
     prefs: MockPreferenceManager = MockPreferenceManager(),
     logo: UIImage? = nil,
+    userGraduationYear: @escaping (String) async -> Int? = { _ in nil },
     save: @escaping (UIImage) async -> ShareCardPhotoSaver.Outcome = { _ in .saved }
   ) -> ShareCardViewModel {
     ShareCardViewModel(
       kind: kind, schoolName: "University of Texas at Austin", logoUrl: nil,
       athleteName: "Jamie Rivera", athleteUserId: athleteUserId,
-      preferenceService: prefs, loadLogo: { _ in logo }, savePhoto: save)
+      preferenceService: prefs, loadLogo: { _ in logo },
+      savePhoto: save, loadUserGraduationYear: userGraduationYear)
   }
 
   func testLoadRendersFixedSquareCardWithPlayerDetails() async {
@@ -47,6 +49,55 @@ final class ShareCardViewModelTests: XCTestCase {
     XCTAssertEqual(viewModel.image?.size, CGSize(width: 1080, height: 1080))
     XCTAssertEqual(viewModel.image?.scale, 1)
     XCTAssertEqual(prefs.fetchPreferencesCalls.first?.userId, "athlete-1")
+  }
+
+  func testClassYearFallsBackToUsersRowWhenPlayerDetailsHaveNone() async {
+    var details = PlayerDetails()
+    details.primarySport = "Soccer"
+    let prefs = MockPreferenceManager()
+    prefs.fetchPreferencesResult = .success(details)
+    var requestedIds: [String] = []
+    let viewModel = makeViewModel(prefs: prefs, userGraduationYear: { id in
+      requestedIds.append(id)
+      return 2028
+    })
+
+    await viewModel.load()
+
+    XCTAssertEqual(viewModel.content.details, "Soccer · Class of 2028")
+    XCTAssertEqual(requestedIds, ["athlete-1"])
+  }
+
+  func testPlayerDetailsClassYearWinsOverUsersRow() async {
+    var details = PlayerDetails()
+    details.graduationYear = 2027
+    let prefs = MockPreferenceManager()
+    prefs.fetchPreferencesResult = .success(details)
+    let viewModel = makeViewModel(prefs: prefs, userGraduationYear: { _ in 2030 })
+
+    await viewModel.load()
+
+    XCTAssertEqual(viewModel.content.details, "Class of 2027")
+  }
+
+  func testClassYearFallbackStillWorksWhenPlayerDetailsReadFails() async {
+    let prefs = MockPreferenceManager()
+    prefs.fetchPreferencesResult = .failure(URLError(.notConnectedToInternet))
+    let viewModel = makeViewModel(prefs: prefs, userGraduationYear: { _ in 2028 })
+
+    await viewModel.load()
+
+    XCTAssertEqual(viewModel.content.details, "Class of 2028")
+  }
+
+  func testWithoutAthleteIdNeverReadsUsersRow() async {
+    var reads = 0
+    let viewModel = makeViewModel(athleteUserId: nil, userGraduationYear: { _ in reads += 1; return 2028 })
+
+    await viewModel.load()
+
+    XCTAssertEqual(reads, 0)
+    XCTAssertEqual(viewModel.content.details, "")
   }
 
   func testLoadWithoutAthleteIdNeverReadsPreferences() async {
