@@ -101,6 +101,11 @@ struct PaywallView: View {
             .font(.brand(.footnote))
             .foregroundStyle(.secondary)
             .accessibilityAddTraits(.updatesFrequently)
+          if notice == .claimPending {
+            Button("Finish plan setup") { Task { await model.retryClaim() } }
+              .font(.brand(.footnote))
+              .frame(minHeight: 44)
+          }
         }
 
         if let package = model.selectedPackage {

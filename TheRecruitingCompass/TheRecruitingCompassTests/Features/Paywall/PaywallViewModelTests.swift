@@ -7,6 +7,7 @@ final class PaywallViewModelTests: XCTestCase {
 
   private let uid = "3f2b8c1e-9a4d-4e6f-8b1a-5c7d9e0f1a2b"
   private let family = "fam-1"
+  private let storeKitTransactionId = "2000000111"
   /// What the auth layer reports right now; a test changes it to simulate an account switch.
   private var signedInUserId: String?
   private var signedInRole: UserRole? = .parent
@@ -19,6 +20,7 @@ final class PaywallViewModelTests: XCTestCase {
     let flagStore: FeatureFlagStore
     let flagService: MockFeatureFlagService
     let sleeps: SleepLog
+    let claimSender: FakeClaimSender
   }
 
   @MainActor
@@ -53,8 +55,16 @@ final class PaywallViewModelTests: XCTestCase {
     flagService.disabledKeys = disabled
     let flags = FeatureFlagStore(service: flagService, defaults: UserDefaults(suiteName: "PaywallVM-\(UUID())")!)
     await flags.refresh()
+    let claimSender = FakeClaimSender()
+    let claims = makeClaimService(
+      sender: claimSender,
+      storeKit: FakeStoreKitTransactions(
+        latestByProduct: ["trc_players_1_annual": storeKitTransactionId], entitlementIds: [storeKitTransactionId]
+      )
+    )
     let session = BillingSession(
-      purchases: purchases, isPaywallEnabled: { flags.isEnabled(.paywall) }, role: { [unowned self] in signedInRole }
+      purchases: purchases, claims: claims,
+      isPaywallEnabled: { flags.isEnabled(.paywall) }, role: { [unowned self] in signedInRole }
     )
     let sleeps = SleepLog()
     let model = PaywallViewModel(
@@ -70,7 +80,7 @@ final class PaywallViewModelTests: XCTestCase {
     )
     return Rig(
       model: model, purchases: purchases, entitlements: entitlements, store: store,
-      flagStore: flags, flagService: flagService, sleeps: sleeps
+      flagStore: flags, flagService: flagService, sleeps: sleeps, claimSender: claimSender
     )
   }
 
@@ -279,12 +289,82 @@ final class PaywallViewModelTests: XCTestCase {
     XCTAssertEqual(rig.sleeps.count, 2)
   }
 
+  func test_aPurchaseIsClaimedWithTheStoreKitTransactionBeforeTheServerIsAsked() async {
+    let rig = await rig(pollAttempts: 1)
+    await rig.model.load()
+    let requestsBeforePurchase = rig.entitlements.requestedFamilyIds.count
+    rig.claimSender.results = [.success(())]
+    await rig.model.purchase()
+    XCTAssertEqual(rig.claimSender.sent, [storeKitTransactionId])
+    XCTAssertEqual(rig.entitlements.requestedFamilyIds.count, requestsBeforePurchase + 1)
+  }
+
+  func test_aPurchaseWhoseClaimIsNotAcknowledgedIsNeverReportedAsSuccess() async {
+    let rig = await rig(status: .trialing, pollAttempts: 3)
+    await rig.model.load()
+    let requestsBeforePurchase = rig.entitlements.requestedFamilyIds.count
+    rig.claimSender.results = [.failure(.transient)]
+    rig.entitlements.subscription = subscription(.active)
+    await rig.model.purchase()
+    XCTAssertEqual(rig.model.notice, .claimPending)
+    XCTAssertFalse(rig.model.didActivate)
+    XCTAssertEqual(rig.entitlements.requestedFamilyIds.count, requestsBeforePurchase)
+    XCTAssertNil(rig.model.busy)
+  }
+
+  func test_retryingAFailedClaimRecoversTheSetup() async {
+    let rig = await rig(pollAttempts: 1)
+    await rig.model.load()
+    rig.claimSender.results = [.failure(.transient)]
+    await rig.model.purchase()
+    XCTAssertEqual(rig.model.notice, .claimPending)
+    let sentBeforeRetry = rig.claimSender.sent.count
+    rig.claimSender.results = [.success(())]
+    rig.entitlements.subscription = subscription(.active)
+    await rig.model.retryClaim()
+    XCTAssertEqual(rig.claimSender.sent.count, sentBeforeRetry + 1)
+    XCTAssertTrue(rig.model.didActivate)
+    XCTAssertNil(rig.model.notice)
+  }
+
+  func test_aRetryTheServerStillCannotAcknowledgeStaysRecoverable() async {
+    let rig = await rig(pollAttempts: 1)
+    await rig.model.load()
+    rig.claimSender.results = [.failure(.transient)]
+    rig.entitlements.subscription = subscription(.active)
+    await rig.model.purchase()
+    await rig.model.retryClaim()
+    XCTAssertEqual(rig.model.notice, .claimPending)
+    XCTAssertFalse(rig.model.didActivate)
+    XCTAssertNil(rig.model.busy)
+  }
+
+  func test_aRestoreClaimsTheEntitledTransactionsToo() async {
+    let rig = await rig { $0.productAfterRestore = "trc_players_1_annual" }
+    await rig.model.load()
+    rig.sleeps.onSleep = { rig.entitlements.subscription = self.subscription(.active) }
+    await rig.model.restore()
+    XCTAssertEqual(rig.claimSender.sent, [storeKitTransactionId])
+    XCTAssertTrue(rig.model.didActivate)
+  }
+
+  func test_aRestoreWhoseClaimFailsIsNotReportedAsSuccess() async {
+    let rig = await rig { $0.productAfterRestore = "trc_players_1_annual" }
+    await rig.model.load()
+    rig.claimSender.results = [.failure(.transient)]
+    rig.entitlements.subscription = subscription(.active)
+    await rig.model.restore()
+    XCTAssertEqual(rig.model.notice, .claimPending)
+    XCTAssertFalse(rig.model.didActivate)
+  }
+
   func test_cancelledPurchaseIsQuiet() async {
     let rig = await rig { $0.purchaseOutcome = .cancelled }
     await rig.model.load()
     await rig.model.purchase()
     XCTAssertNil(rig.model.notice)
     XCTAssertFalse(rig.model.didActivate)
+    XCTAssertTrue(rig.claimSender.sent.isEmpty)
     XCTAssertEqual(rig.entitlements.requestedFamilyIds.count, 1)
     XCTAssertNil(rig.model.busy)
   }

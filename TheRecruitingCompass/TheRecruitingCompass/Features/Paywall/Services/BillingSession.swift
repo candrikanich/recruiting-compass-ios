@@ -18,6 +18,7 @@ final class BillingSession {
   nonisolated deinit {}
 
   let purchases: any PurchasesProviding
+  let claims: PayerClaimService
 
   /// The user the SDK is logged in as, or nil while a login is pending, failed, or nobody is signed in.
   /// Purchases and restores wait on it.
@@ -33,10 +34,12 @@ final class BillingSession {
 
   init(
     purchases: any PurchasesProviding,
+    claims: PayerClaimService = PayerClaimService(),
     isPaywallEnabled: @escaping @MainActor () async -> Bool,
     role: @escaping () -> UserRole?
   ) {
     self.purchases = purchases
+    self.claims = claims
     self.isPaywallEnabled = isPaywallEnabled
     self.role = role
   }
@@ -46,12 +49,14 @@ final class BillingSession {
   /// the cold-launch refresh; past it the answer is whatever the store knows, which is off with nothing persisted.
   convenience init(
     purchases: any PurchasesProviding,
+    claims: PayerClaimService = PayerClaimService(),
     flags: FeatureFlagStore,
     flagWait: Duration = .seconds(3),
     role: @escaping () -> UserRole?
   ) {
     self.init(
       purchases: purchases,
+      claims: claims,
       isPaywallEnabled: { await flags.isEnabledOnceResolved(.paywall, timeout: flagWait) },
       role: role
     )
@@ -105,6 +110,14 @@ final class BillingSession {
     if isIdentified(as: userId) { return true }
     await sync(userId: userId)
     return isIdentified(as: userId)
+  }
+
+  /// Launch re-claim (web#1936, web#1984): re-sends the claim for any StoreKit transaction the server has not
+  /// acknowledged, so a purchase whose claim was lost still binds. Only for the identified payer: a child, another
+  /// family member or a signed-out device never claims.
+  func claimUnacknowledgedPurchases(as userId: String?) async {
+    guard let userId, isIdentified(as: userId) else { return }
+    await claims.claimUnacknowledged(userId: Self.appUserId(for: userId))
   }
 
   /// The product this user's own subscription comes from, if they are the payer. Nil for anyone else.

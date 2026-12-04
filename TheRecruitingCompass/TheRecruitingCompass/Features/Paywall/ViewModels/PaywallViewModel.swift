@@ -12,7 +12,7 @@ final class PaywallViewModel {
   enum Phase: Equatable { case loading, ready, unavailable }
   enum Busy: Equatable { case purchasing, restoring }
   enum Notice: Equatable {
-    case purchaseFailed, restoreFailed, nothingToRestore, settingUp
+    case purchaseFailed, restoreFailed, nothingToRestore, settingUp, claimPending
 
     var message: String {
       switch self {
@@ -21,6 +21,8 @@ final class PaywallViewModel {
       case .nothingToRestore: String(localized: "No purchases to restore for this account.")
       case .settingUp:
         String(localized: "Thanks. We're setting up your plan. It will show here in a moment.")
+      case .claimPending:
+        String(localized: "Your purchase went through, but we couldn't finish setting up your plan. Try again.")
       }
     }
   }
@@ -125,7 +127,7 @@ final class PaywallViewModel {
   }
 
   func purchase() async {
-    guard canPurchase, let package = selectedPackage else { return }
+    guard canPurchase, let package = selectedPackage, let payerId = userId() else { return }
     busy = .purchasing
     notice = nil
     defer { busy = nil }
@@ -134,6 +136,10 @@ final class PaywallViewModel {
       case .cancelled:
         return
       case .purchased:
+        guard await session.claims.claimPurchase(productId: package.product.id, userId: payerId) else {
+          notice = .claimPending
+          return
+        }
         await confirmPlan()
       }
     } catch {
@@ -143,7 +149,7 @@ final class PaywallViewModel {
   }
 
   func restore() async {
-    guard isAvailable, busy == nil, session.isIdentified(as: userId()) else { return }
+    guard isAvailable, busy == nil, session.isIdentified(as: userId()), let payerId = userId() else { return }
     busy = .restoring
     notice = nil
     defer { busy = nil }
@@ -153,11 +159,28 @@ final class PaywallViewModel {
         notice = .nothingToRestore
         return
       }
+      guard await session.claims.claimUnacknowledged(userId: payerId) else {
+        notice = .claimPending
+        return
+      }
       await confirmPlan()
     } catch {
       logger.error("Restore failed: \(error.localizedDescription, privacy: .public)")
       notice = .restoreFailed
     }
+  }
+
+  /// The way out of `.claimPending`: re-sends every claim the server has not acknowledged, then waits for the plan.
+  func retryClaim() async {
+    guard isAvailable, busy == nil, session.isIdentified(as: userId()), let payerId = userId() else { return }
+    busy = .restoring
+    notice = nil
+    defer { busy = nil }
+    guard await session.claims.claimUnacknowledged(userId: payerId) else {
+      notice = .claimPending
+      return
+    }
+    await confirmPlan()
   }
 
   func manageSubscription() async {
