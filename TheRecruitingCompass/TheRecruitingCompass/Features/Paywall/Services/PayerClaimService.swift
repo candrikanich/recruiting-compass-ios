@@ -13,12 +13,14 @@ final class PayerClaimService: @unchecked Sendable {
   private let backoff: [Duration]
   private let sleep: @Sendable (Duration) async -> Void
 
+  static let defaultBackoff: [Duration] = [.seconds(1), .seconds(2), .seconds(4)]
+
   /// `backoff` holds the wait before each retry, so a claim is attempted `backoff.count + 1` times.
   init(
     sender: any PayerClaimSending = PayerClaimClient(),
     storeKit: any StoreKitTransactionSource = LiveStoreKitTransactions(),
     defaults: UserDefaults = .standard,
-    backoff: [Duration] = [.seconds(1), .seconds(2), .seconds(4)],
+    backoff: [Duration] = PayerClaimService.defaultBackoff,
     sleep: @escaping @Sendable (Duration) async -> Void = { try? await Task.sleep(for: $0) }
   ) {
     self.sender = sender

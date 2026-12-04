@@ -186,4 +186,15 @@ final class PaywallSourceGuardTests: XCTestCase {
       XCTAssertTrue(labelBody.contains(".contentShape(Rectangle())"), "\(marker): contentShape outside the label")
     }
   }
+
+  /// The tap target is the Button's label: a frame applied outside the Button only grows the layout, not the hit area.
+  func test_claimRetryButtonHasA44ptHitAreaOnItsLabel() throws {
+    let view = try XCTUnwrap(Self.sources.first { $0.name == "PaywallView.swift" }).code
+    let label = try XCTUnwrap(
+      view.range(of: "Button\\(action: retryClaim\\) \\{[\\s\\S]*?\\n      \\}", options: .regularExpression)
+    )
+    let block = String(view[label])
+    XCTAssertTrue(block.contains(".frame(minHeight: 44)"), block)
+    XCTAssertTrue(block.contains(".contentShape(Rectangle())"), block)
+  }
 }

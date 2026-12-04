@@ -97,15 +97,7 @@ struct PaywallView: View {
         subscribeButton(model)
 
         if let notice = model.notice {
-          Text(notice.message)
-            .font(.brand(.footnote))
-            .foregroundStyle(.secondary)
-            .accessibilityAddTraits(.updatesFrequently)
-          if notice == .claimPending {
-            Button("Finish plan setup") { Task { await model.retryClaim() } }
-              .font(.brand(.footnote))
-              .frame(minHeight: 44)
-          }
+          NoticeRow(notice: notice) { Task { await model.retryClaim() } }
         }
 
         if let package = model.selectedPackage {
@@ -225,4 +217,30 @@ private struct TierRow: View {
     case .monthly: String(localized: "\(package.priceText) per month")
     }
   }
+}
+
+/// The paywall's status line. An unacknowledged claim adds the one action that recovers from it.
+struct NoticeRow: View {
+  let notice: PaywallViewModel.Notice
+  let retryClaim: () -> Void
+
+  var body: some View {
+    Text(notice.message)
+      .font(.brand(.footnote))
+      .foregroundStyle(.secondary)
+      .accessibilityAddTraits(.updatesFrequently)
+    if notice == .claimPending {
+      Button(action: retryClaim) {
+        Text("Finish plan setup")
+          .frame(minHeight: 44)
+          .contentShape(Rectangle())
+      }
+      .font(.brand(.footnote))
+    }
+  }
+}
+
+#Preview("Claim pending") {
+  VStack { NoticeRow(notice: .claimPending) {} }
+    .padding()
 }
