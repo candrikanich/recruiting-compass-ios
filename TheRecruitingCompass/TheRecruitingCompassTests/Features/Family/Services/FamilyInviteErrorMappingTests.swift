@@ -10,7 +10,7 @@ final class FamilyInviteErrorMappingTests: XCTestCase {
   }
 
   private func assertAcceptMessage(status: Int, message: String, file: StaticString = #filePath, line: UInt = #line) {
-    let error = FamilyServiceImpl.acceptInviteFailure(data: body(message, status: status), statusCode: status)
+    let error = FamilyServiceImpl.serverFailure(from: body(message, status: status))
     XCTAssertEqual(error.errorDescription, message, file: file, line: line)
   }
 
@@ -30,15 +30,15 @@ final class FamilyInviteErrorMappingTests: XCTestCase {
     assertAcceptMessage(status: 410, message: "This invitation has expired")
   }
 
-  func testAcceptFailure_withoutBody_usesAcceptFallback() {
-    let error = FamilyServiceImpl.acceptInviteFailure(data: Data(), statusCode: 502)
-    XCTAssertEqual(error.errorDescription, "Failed to accept invite (status 502)")
+  func testServerFailure_withoutBody_isNoServerMessage() {
+    guard case .noServerMessage = FamilyServiceImpl.serverFailure(from: Data()) else {
+      return XCTFail("expected noServerMessage")
+    }
   }
 
-  func testServerErrorMessage_withoutBody_keepsSendFallback() {
-    XCTAssertEqual(
-      FamilyServiceImpl.serverErrorMessage(from: Data(), statusCode: 500),
-      "Failed to send invite (status 500)"
-    )
+  func testServerFailure_emptyStatusMessage_isNoServerMessage() {
+    guard case .noServerMessage = FamilyServiceImpl.serverFailure(from: Data(#"{"statusMessage":""}"#.utf8)) else {
+      return XCTFail("expected noServerMessage")
+    }
   }
 }

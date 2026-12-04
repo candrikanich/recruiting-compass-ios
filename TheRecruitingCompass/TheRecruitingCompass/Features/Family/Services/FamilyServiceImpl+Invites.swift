@@ -6,24 +6,15 @@ import OSLog
 
 extension FamilyServiceImpl {
   // Surfaces the h3 `createError` body (`{statusCode, statusMessage}`) from the invite API
-  // so the UI shows the real reason (e.g. "already a member") instead of a generic string.
-  static func serverErrorMessage(
-    from data: Data,
-    statusCode: Int,
-    fallback: String = "Failed to send invite"
-  ) -> String {
+  // so the UI shows the real reason (e.g. "already a member"). No message means `.noServerMessage`,
+  // so the calling view model shows its own sentence instead of a status code.
+  static func serverFailure(from data: Data) -> FamilyError {
     struct ServerError: Decodable { let statusMessage: String? }
     if let decoded = try? JSONDecoder().decode(ServerError.self, from: data),
        let message = decoded.statusMessage, !message.isEmpty {
-      return message
+      return .serverError(message)
     }
-    return "\(fallback) (status \(statusCode))"
-  }
-
-  /// Accept failures (403 wrong email, 409 used, 410 expired, one-player-per-family 409s) carry the
-  /// message web's join.vue shows; keep it instead of a generic string.
-  static func acceptInviteFailure(data: Data, statusCode: Int) -> FamilyError {
-    .serverError(serverErrorMessage(from: data, statusCode: statusCode, fallback: "Failed to accept invite"))
+    return .noServerMessage
   }
 
   struct InviteRequestBody: Encodable {
@@ -72,18 +63,18 @@ extension FamilyServiceImpl {
       (data, response) = try await apiSession.data(for: request)
     } catch {
       familyServiceLogger.error("sendEmailInvite network error: \(error.localizedDescription, privacy: .public)")
-      throw FamilyError.serverError("Failed to send invite: \(error.localizedDescription)")
+      throw FamilyError.noServerMessage
     }
 
     guard let http = response as? HTTPURLResponse else {
       familyServiceLogger.error("sendEmailInvite: response was not HTTPURLResponse")
-      throw FamilyError.serverError("Failed to send invite")
+      throw FamilyError.noServerMessage
     }
 
     guard (200..<300).contains(http.statusCode) else {
       let bodyString = String(data: data, encoding: .utf8) ?? "(unable to decode)"
       familyServiceLogger.error("sendEmailInvite failed: status=\(http.statusCode), body=\(bodyString, privacy: .private)")
-      throw FamilyError.serverError(Self.serverErrorMessage(from: data, statusCode: http.statusCode))
+      throw Self.serverFailure(from: data)
     }
 
     familyServiceLogger.info("sendEmailInvite success: status=\(http.statusCode)")
@@ -198,10 +189,10 @@ extension FamilyServiceImpl {
   @discardableResult
   func acceptInvite(token: String) async throws -> AcceptInviteResponse {
     familyServiceLogger.debug("Accepting invite")
-    guard let baseURL = SupabaseConfig.apiBaseURL else {
+    guard let baseURL = apiBaseURL else {
       throw FamilyError.serverError("API base URL not configured")
     }
-    let accessToken = try await supabaseManager.client.auth.session.accessToken
+    let accessToken = try await apiAccessToken()
 
     let safeToken = token.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? token
     var request = URLRequest(
@@ -216,10 +207,10 @@ extension FamilyServiceImpl {
     request.setValue("application/json", forHTTPHeaderField: "Content-Type")
     request.httpBody = Data("{}".utf8)
 
-    let (data, response) = try await URLSession.shared.data(for: request)
+    let (data, response) = try await apiSession.data(for: request)
     guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
       familyServiceLogger.error("acceptInvite failed: status=\((response as? HTTPURLResponse)?.statusCode ?? -1)")
-      throw Self.acceptInviteFailure(data: data, statusCode: (response as? HTTPURLResponse)?.statusCode ?? -1)
+      throw Self.serverFailure(from: data)
     }
     do {
       let decoded = try JSONDecoder().decode(AcceptInviteResponse.self, from: data)
@@ -251,7 +242,7 @@ extension FamilyServiceImpl {
     request.setValue("application/json", forHTTPHeaderField: "Content-Type")
     request.httpBody = Data("{}".utf8)
 
-    let (_, response) = try await URLSession.shared.data(for: request)
+    let (_, response) = try await apiSession.data(for: request)
     guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
       familyServiceLogger.error("declineInvite failed: status=\((response as? HTTPURLResponse)?.statusCode ?? -1)")
       throw FamilyError.serverError("Failed to decline invite")
