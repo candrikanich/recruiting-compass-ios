@@ -127,7 +127,8 @@ struct TheRecruitingCompassApp: App {
             onSuccess: { showBiometricLock = false },
             onFailure: {
               showBiometricLock = false
-              // The user is already back at sign-in; a failed server-side sign-out has nothing to tell them.
+              // logout() logs a failed server sign-out and still clears local state, and never throws in practice;
+              // `try?` only discards the throwing signature, so there is nothing to show the user.
               Task { try? await authManager.logout() }
             }
           )

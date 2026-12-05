@@ -14,10 +14,18 @@ enum GuardianServiceError: LocalizedError {
     }
   }
 
-  /// The server's own text when it sent some, otherwise the sentence naming the caller's action.
+  /// The server's own sentence when it sent one (reason phrases are already filtered out), so a designed 429
+  /// such as resend's `RATE_LIMITED` shows as written. A 429 with no usable text gets the shared rate-limit
+  /// sentence; anything else gets the sentence naming the caller's action.
   func message(fallback: String) -> String {
-    if case .server(_, let message?) = self { return message }
-    return fallback
+    switch self {
+    case .server(_, let message?):
+      return message
+    case .server(429, _):
+      return AuthError.tooManyAttempts(retryAfter: nil).errorDescription ?? fallback
+    default:
+      return fallback
+    }
   }
 }
 
@@ -40,13 +48,6 @@ private struct SignupMinorBody: Encodable {
 
 private struct ResendBody: Encodable {
   let guardianEmail: String?
-}
-
-/// Parses a Nitro/H3 error response body (`{ "statusMessage": "..." }`) so a
-/// rejected request can surface its real reason instead of a generic string.
-private struct ServerErrorBody: Decodable {
-  let statusMessage: String?
-  let message: String?
 }
 
 protocol GuardianManaging: Sendable {
@@ -149,8 +150,7 @@ struct GuardianServiceImpl: GuardianManaging {
       throw GuardianServiceError.server(-1, message: nil)
     }
     guard (200...299).contains(http.statusCode) else {
-      let message = try? JSONDecoder().decode(ServerErrorBody.self, from: data)
-      throw GuardianServiceError.server(http.statusCode, message: message?.statusMessage ?? message?.message)
+      throw GuardianServiceError.server(http.statusCode, message: ServerErrorMessage.text(in: data))
     }
     return data
   }

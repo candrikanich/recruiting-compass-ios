@@ -306,6 +306,28 @@ final class EmailVerificationViewModelTests: XCTestCase {
     XCTAssertEqual(sut.errorMessage, "Connection failed")
   }
 
+  func testPollingFailureWithoutSafeText_namesCheckingVerification() async {
+    for error in [AuthError.serverError("Failed to refresh"), AuthError.unknown(URLError(.badServerResponse))] {
+      mockAuthManager.setMockUser(unverifiedUser)
+      mockAuthManager.shouldThrowRefreshError = true
+      mockAuthManager.mockErrorToThrow = error
+      sut = EmailVerificationViewModel(
+        authManager: mockAuthManager,
+        initialPollingInterval: 0.02,
+        maxPollingInterval: 0.04,
+        maxConsecutiveErrors: 0
+      )
+
+      sut.startPolling()
+      try? await Task.sleep(nanoseconds: 300_000_000)
+      sut.stopPolling()
+
+      XCTAssertEqual(
+        sut.errorMessage, "Couldn't check your verification status. Check your connection and try again."
+      )
+    }
+  }
+
   func testDismissErrorClearsMessage() {
     mockAuthManager.setMockUser(unverifiedUser)
     sut = EmailVerificationViewModel(authManager: mockAuthManager)
