@@ -114,27 +114,39 @@ final class MinorSignupServerErrorCopyTests: XCTestCase {
     }
   }
 
+  private func resendMessage(status: Int, body: String) async -> String? {
+    let auth = MockAuthManager()
+    auth.setMockSession(Session(
+      accessToken: "t", tokenType: "bearer", expiresIn: 3600,
+      expiresAt: Int(Date().timeIntervalSince1970) + 3600, refreshToken: "r",
+      user: User(
+        id: "u1", email: "owen@example.com", emailConfirmedAt: nil, fullName: "Owen Smith",
+        createdAt: "2026-01-01T00:00:00Z", updatedAt: "2026-01-01T00:00:00Z", role: .player, dateOfBirth: nil
+      )
+    ))
+    let viewModel = GuardianStatusViewModel(guardianService: service(status: status, body: body), authManager: auth)
+    await viewModel.resend()
+    return viewModel.resendMessage
+  }
+
   func test_guardianResend_reasonPhraseAndRateLimit_neverShowRawText() async {
     let cases: [(status: Int, body: String)] = [
-      (429, Body.rateLimitMiddleware), (500, Body.serverErrorNoMessage), (413, Body.payloadTooLarge)
+      (429, Body.rateLimitMiddleware), (429, Body.throwIfRateLimited), (429, Body.notJSON),
+      (500, Body.serverErrorNoMessage), (413, Body.payloadTooLarge)
     ]
     for (status, body) in cases {
       let expected = status == 429 ? Self.rateLimited : Self.resendFailed
-      let auth = MockAuthManager()
-      auth.setMockSession(Session(
-        accessToken: "t", tokenType: "bearer", expiresIn: 3600,
-        expiresAt: Int(Date().timeIntervalSince1970) + 3600, refreshToken: "r",
-        user: User(
-          id: "u1", email: "owen@example.com", emailConfirmedAt: nil, fullName: "Owen Smith",
-          createdAt: "2026-01-01T00:00:00Z", updatedAt: "2026-01-01T00:00:00Z", role: .player, dateOfBirth: nil
-        )
-      ))
-      let viewModel = GuardianStatusViewModel(guardianService: service(status: status, body: body), authManager: auth)
-
-      await viewModel.resend()
-
-      XCTAssertEqual(viewModel.resendMessage, expected)
+      let message = await resendMessage(status: status, body: body)
+      XCTAssertEqual(message, expected, "\(status) \(body)")
     }
+  }
+
+  /// web server/api/guardian/resend.post.ts `RATE_LIMITED`: a 429 carrying a designed sentence, which h3's
+  /// `createError` copies into `message` too. A real sentence beats the shared rate-limit fallback.
+  func test_guardianResend_designedRateLimitSentence_showsTheServerSentence() async {
+    let sentence = "Too many attempts. Please try again later."
+    let message = await resendMessage(status: 429, body: Body.designed(429, sentence))
+    XCTAssertEqual(message, sentence)
   }
 
   func test_guardianClaimLoad_reasonPhrase_neverShowsRawText() async {

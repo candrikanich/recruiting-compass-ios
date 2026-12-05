@@ -14,14 +14,15 @@ enum GuardianServiceError: LocalizedError {
     }
   }
 
-  /// The server's own text when it sent some, the shared rate-limit sentence for a 429, otherwise the sentence
-  /// naming the caller's action.
+  /// The server's own sentence when it sent one (reason phrases are already filtered out), so a designed 429
+  /// such as resend's `RATE_LIMITED` shows as written. A 429 with no usable text gets the shared rate-limit
+  /// sentence; anything else gets the sentence naming the caller's action.
   func message(fallback: String) -> String {
     switch self {
-    case .server(429, _):
-      return AuthError.tooManyAttempts(retryAfter: nil).errorDescription ?? fallback
     case .server(_, let message?):
       return message
+    case .server(429, _):
+      return AuthError.tooManyAttempts(retryAfter: nil).errorDescription ?? fallback
     default:
       return fallback
     }
