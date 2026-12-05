@@ -137,6 +137,29 @@ final class FamilyServiceFailureCopyTests: XCTestCase {
     XCTAssertEqual(accept, "Invitation is no longer valid")
   }
 
+  /// `serverMessage(in:)` order: a real `message` beats a real `statusMessage` (h3 sets `message` from the
+  /// route's own text, `statusMessage` can be an older or shorter label).
+  func test_realMessageWinsOverRealStatusMessage() {
+    let body = Data(#"{"statusCode":409,"statusMessage":"Old text","message":"New text"}"#.utf8)
+    XCTAssertEqual(FamilyAPIClient.serverMessage(in: body), "New text")
+  }
+
+  /// The reason-phrase filter must see the trimmed text, or "  Bad Gateway\n" slips past it.
+  func test_paddedReasonPhraseIsStillSuppressed() async {
+    let body = Data(#"{"statusCode":502,"message":"  Bad Gateway\n"}"#.utf8)
+    let shown = await sendInviteMessage(status: 502, body: body)
+    XCTAssertEqual(shown, "Couldn't send the invite. \(Self.tryAgain)")
+    XCTAssertNil(FamilyAPIClient.serverMessage(in: body))
+  }
+
+  /// A whitespace-only `message` is blank, so a real `statusMessage` next to it must still be shown.
+  func test_blankMessageFallsThroughToRealStatusMessage() async {
+    let body = Data(#"{"statusCode":410,"message":"   ","statusMessage":"This invitation has expired"}"#.utf8)
+    let shown = await acceptMessage(status: 410, body: body)
+    XCTAssertEqual(shown, "This invitation has expired")
+    XCTAssertEqual(FamilyAPIClient.serverMessage(in: body), "This invitation has expired")
+  }
+
   func test_transportFailure_neverShowsRawSystemText() async {
     StubURLProtocol.handler = { _ in throw URLError(.notConnectedToInternet) }
     let config = URLSessionConfiguration.ephemeral
