@@ -136,7 +136,7 @@ struct FamilyAPIClient: Sendable {
 
   /// Every failure keeps the server's own text; the machine-readable `data.code` only picks the case.
   static func error(forFailure data: Data) -> FamilyError {
-    let message = serverMessage(in: data)
+    let message = ServerErrorMessage.text(in: data)
     switch errorCode(in: data) {
     case "last_member_confirmation_required": return .lastMemberConfirmationRequired(message ?? genericFailureMessage)
     case "family_busy_retry": return .busyRetry(message ?? genericFailureMessage)
@@ -150,25 +150,6 @@ struct FamilyAPIClient: Sendable {
       let data: Payload?
     }
     return (try? JSONDecoder().decode(ErrorBody.self, from: data))?.data?.code
-  }
-
-  /// Nitro fills `statusMessage` with the HTTP reason phrase when a route sets none; that is not text to show.
-  private static let genericReasonPhrases: Set<String> = [
-    "bad request", "unauthorized", "forbidden", "not found", "conflict", "gone", "too many requests",
-    "server error", "internal server error", "bad gateway", "service unavailable", "gateway timeout"
-  ]
-
-  /// h3 error bodies carry `message` (and `statusMessage`); anything else, or a bare HTTP reason phrase,
-  /// is not safe to show.
-  static func serverMessage(in data: Data) -> String? {
-    struct ErrorBody: Decodable {
-      let message: String?
-      let statusMessage: String?
-    }
-    guard let body = try? JSONDecoder().decode(ErrorBody.self, from: data) else { return nil }
-    return [body.message, body.statusMessage]
-      .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
-      .first { !$0.isEmpty && !genericReasonPhrases.contains($0.lowercased()) }
   }
 }
 
