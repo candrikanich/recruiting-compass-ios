@@ -1,3 +1,4 @@
+import StoreKit
 import XCTest
 @testable import TheRecruitingCompass
 
@@ -91,5 +92,28 @@ final class PayerClaimServiceTests: XCTestCase {
     await service.claimUnacknowledged(userId: "aaaaaaaa-0000-0000-0000-000000000001")
     await service.claimUnacknowledged(userId: "bbbbbbbb-0000-0000-0000-000000000002")
     XCTAssertEqual(sender.sent, ["111", "111"])
+  }
+}
+
+final class PayerClaimShippedBehaviorTests: XCTestCase {
+  func test_theShippedBackoffWaitsOneTwoFourSeconds() async {
+    let sender = FakeClaimSender()
+    sender.results = [.failure(.transient)]
+    let sleeps = SleepRecorder()
+    let service = PayerClaimService(
+      sender: sender,
+      storeKit: FakeStoreKitTransactions(latestByProduct: ["p": "1"]),
+      defaults: UserDefaults(suiteName: "PayerClaims-\(UUID())")!,
+      sleep: { sleeps.record($0) }
+    )
+    _ = await service.claimPurchase(productId: "p", userId: "u")
+    XCTAssertEqual(sleeps.waits, [.seconds(1), .seconds(2), .seconds(4)])
+  }
+
+  func test_onlyAVerifiedStoreKitResultIsEverClaimed() {
+    let unverified = VerificationResult<Int>.unverified(7, .invalidSignature)
+    XCTAssertNil(LiveStoreKitTransactions.verifiedPayload(unverified))
+    XCTAssertEqual(LiveStoreKitTransactions.verifiedPayload(VerificationResult<Int>.verified(7)), 7)
+    XCTAssertNil(LiveStoreKitTransactions.verifiedPayload(Optional<VerificationResult<Int>>.none))
   }
 }

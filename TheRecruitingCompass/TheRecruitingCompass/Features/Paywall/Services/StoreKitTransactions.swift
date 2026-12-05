@@ -12,15 +12,21 @@ protocol StoreKitTransactionSource: Sendable {
 }
 
 struct LiveStoreKitTransactions: StoreKitTransactionSource {
+  /// The payload only when StoreKit verified its signature. Generic so a test can feed it `.unverified`, which
+  /// StoreKit's own test session never produces.
+  static func verifiedPayload<Payload>(_ result: VerificationResult<Payload>?) -> Payload? {
+    guard case .verified(let payload)? = result else { return nil }
+    return payload
+  }
+
   func originalTransactionId(forProductId productId: String) async -> String? {
-    guard case .verified(let transaction)? = await Transaction.latest(for: productId) else { return nil }
-    return String(transaction.originalID)
+    Self.verifiedPayload(await Transaction.latest(for: productId)).map { String($0.originalID) }
   }
 
   func currentEntitlementOriginalIds() async -> [String] {
     var ids: [String] = []
     for await result in Transaction.currentEntitlements {
-      if case .verified(let transaction) = result { ids.append(String(transaction.originalID)) }
+      if let transaction = Self.verifiedPayload(result) { ids.append(String(transaction.originalID)) }
     }
     return ids
   }
