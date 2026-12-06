@@ -154,11 +154,20 @@ final class PaywallSourceGuardTests: XCTestCase {
     XCTAssertEqual(users, ["BillingSession.swift"], "only BillingSession may build the closure gate")
   }
 
-  /// The live StoreKit adapter, exactly. Pinned whole because a `VerificationResult` payload can be read in many
-  /// shapes (`switch`, `if case .unverified`, `payloadValue`, an overload of the helper) and a ban list misses the
-  /// next one. `verifiedPayload`'s own test cannot see a read that skips it, and an unverified transaction id would
-  /// vouch for a purchase StoreKit never signed (web#1936). Changing the adapter means changing this text on purpose.
+  /// The live StoreKit adapter file, exactly, from its first import. Pinned whole because a `VerificationResult`
+  /// payload can be read in many shapes (`switch`, `if case .unverified`, `payloadValue`, a non-generic overload of
+  /// the helper in an extension, which Swift prefers) and a ban list misses the next one. `verifiedPayload`'s own test
+  /// cannot see a read that skips it, and an unverified transaction id would vouch for a purchase StoreKit never
+  /// signed (web#1936). Changing the file means changing this text on purpose.
   private static let pinnedLiveStoreKitAdapter = """
+    import Foundation
+    import StoreKit
+
+    protocol StoreKitTransactionSource: Sendable {
+      func originalTransactionId(forProductId productId: String) async -> String?
+      func currentEntitlementOriginalIds() async -> [String]
+    }
+
     struct LiveStoreKitTransactions: StoreKitTransactionSource {
       static func verifiedPayload<Payload>(_ result: VerificationResult<Payload>?) -> Payload? {
         guard case .verified(let payload)? = result else { return nil }
@@ -182,24 +191,28 @@ final class PaywallSourceGuardTests: XCTestCase {
   func test_liveStoreKitAdapterIsExactlyTheVerifiedFilteredReads() {
     let url = Self.sourceRoot.appendingPathComponent("Features/Paywall/Services/StoreKitTransactions.swift")
     let code = Self.codeTokens((try? String(contentsOf: url, encoding: .utf8)) ?? "")
-    guard let start = code.range(of: "structLiveStoreKitTransactions") else {
-      return XCTFail("LiveStoreKitTransactions was not found in StoreKitTransactions.swift")
-    }
+    XCTAssertFalse(code.isEmpty, "StoreKitTransactions.swift was not found")
     XCTAssertEqual(
-      String(code[start.lowerBound...]), Self.codeTokens(Self.pinnedLiveStoreKitAdapter),
-      "every StoreKit read must be the pinned verifiedPayload call; anything added beside it can read unverified"
+      code, Self.codeTokens(Self.pinnedLiveStoreKitAdapter),
+      "every StoreKit read must be the pinned verifiedPayload call; anything added in this file can read unverified"
     )
   }
 
-  /// A second reader elsewhere, or an overload of `verifiedPayload` in an extension, would bypass the pinned file.
+  /// A second reader elsewhere bypasses the pinned file, whichever StoreKit sequence it reads (`unfinished`, `all`,
+  /// `updates`, `currentEntitlement(for:)`), so the shapes are banned, not the API names. `Transaction.` needs a word
+  /// boundary so RevenueCat's `StoreTransaction` or StoreKit 1's `SKPaymentTransaction` stay legal. Outside the
+  /// adapter no file names StoreKit's `Transaction` today: `RevenueCatPurchases.swift` imports StoreKit but reads none.
   func test_onlyTheLiveAdapterTouchesStoreKitVerificationResults() {
-    let markers = ["VerificationResult", "verifiedPayload", "payloadValue", "Transaction.latest", "currentEntitlements"]
+    let shapes = [
+      "\\.unverified", "\\.verified\\(", "VerificationResult", "(?i:payloadValue)", "verifiedPayload",
+      "StoreKit\\.Transaction", "\\bTransaction\\."
+    ]
     guard let walker = FileManager.default.enumerator(at: Self.sourceRoot, includingPropertiesForKeys: nil) else {
       return XCTFail("production sources were not found")
     }
     let readers = walker.compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" }.compactMap { url in
       let code = Self.codeTokens((try? String(contentsOf: url, encoding: .utf8)) ?? "")
-      return markers.contains { code.contains($0) } ? url.lastPathComponent : nil
+      return shapes.contains { code.range(of: $0, options: .regularExpression) != nil } ? url.lastPathComponent : nil
     }
     XCTAssertEqual(readers, ["StoreKitTransactions.swift"], "only the pinned adapter may read StoreKit results")
   }
