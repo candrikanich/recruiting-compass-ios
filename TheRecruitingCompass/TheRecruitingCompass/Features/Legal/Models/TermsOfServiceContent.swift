@@ -23,10 +23,9 @@ enum TermsOfServiceContent {
         "offer the Service. A family account that is deleted and created again after January 31, 2027 is not a Founding Family.",
     "(b) Who can subscribe. Only a parent or guardian who is 18 or older can buy a subscription. Athletes cannot buy one.",
     "(c) Plans and prices. A subscription is priced by the number of players it covers, and each added player costs less " +
-        "than the first. As a guide, one player costs $99/year or $12.99/month, and each added player adds $49/year or " +
-        "$6.49/month, rounded to the nearest App Store price. The top plan covers 4 or more players. If one of your players " +
-        "is already covered as a Founding Family, you pay only the added-player price for the others. The plan, price, and " +
-        "billing period are shown before you confirm, and that is the price you pay.",
+        "than the first. The top plan covers 4 or more players. If one of your players is already covered as a Founding " +
+        "Family, you pay only the added-player price for the others. The plan, price, and billing period are shown before " +
+        "you confirm, and that is the price you pay.",
     "(d) Automatic renewal. A subscription renews automatically at the end of each billing period, at the price then in " +
         "effect, until you cancel it.",
     "(e) Billing and cancellation. Subscriptions are purchased through the Apple App Store and are billed and managed by " +
