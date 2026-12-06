@@ -25,11 +25,19 @@ final class TermsOfServiceContentTests: XCTestCase {
     XCTAssertTrue(subscriptionText.contains("Refunds for App Store purchases are governed by Apple's policies."))
   }
 
-  func testBillsPerPlayersFamilyWithoutAmounts() {
+  /// Mirrors web termsCopy.spec.ts "terms of service plans and prices (D4, D5)" (web#2042).
+  func testPricesByPlayerCountMatchingTheTiers() {
     XCTAssertTrue(subscriptionText.contains(
-      "billed per player's family, and each sibling's family has its own subscription"))
-    XCTAssertTrue(subscriptionText.contains("renews automatically at the end of each billing period until cancelled"))
-    XCTAssertTrue(subscriptionText.contains("Prices are shown before you subscribe."))
+      "A subscription is priced by the number of players it covers, and each added player costs less than the first."))
+    XCTAssertTrue(subscriptionText.contains("The top plan covers 4 or more players."))
+    XCTAssertTrue(subscriptionText.contains(
+      "If one of your players is already covered as a Founding Family, you pay only the added-player price for the others."))
+    XCTAssertTrue(subscriptionText.contains("Only a parent or guardian who is 18 or older can buy a subscription."))
+    XCTAssertTrue(subscriptionText.contains(
+      "To avoid being charged for the next period, cancel at least 24 hours before the current period ends."))
+    XCTAssertTrue(subscriptionText.contains(
+      "A trial needs no payment details and does not turn into a paid subscription by itself."))
+    XCTAssertFalse(subscriptionText.contains("each sibling's family"))
     let denied = [
       "billed per family", "every member", "whole family",
       "sibling player", "first player", "additional sibling"
@@ -47,6 +55,10 @@ final class TermsOfServiceContentTests: XCTestCase {
 
   func testFitSignalsHeading() {
     XCTAssertEqual(TermsOfServiceContent.fitSignalsHeading, "16. Fit Signals Disclaimer")
+  }
+
+  func testFitSignalsDropAttorneyReviewPlaceholder() {
+    XCTAssertNil(fitSignalsText.range(of: "subject to attorney review", options: .caseInsensitive))
   }
 
   func testFitSignalsNeverMentionFitScore() {

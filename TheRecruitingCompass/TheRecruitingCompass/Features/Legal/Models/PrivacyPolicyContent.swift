@@ -59,8 +59,8 @@ enum PrivacyPolicyContent {
     .bullets([
       "Registration Information: Name, email address, password (stored as a hashed value — never in plaintext), " +
         "date of birth (used to verify age eligibility), and role (parent or player)",
-      "Profile Information: Profile photo, graduation year, sport, position, GPA, standardized test scores, " +
-        "athletic stats, and recruiting preferences",
+      "Profile Information: Profile photo, graduation year, high school, sport, position, height and weight, GPA, " +
+        "standardized test scores, athletic stats, and recruiting preferences",
       "Recruiting Activity: Schools and college programs you track, coach contact information you enter, " +
         "and interaction notes and communication logs you create",
       "Forwarded Emails: Emails you or a family member forward to your family's Recruiting Compass address, " +
@@ -71,6 +71,25 @@ enum PrivacyPolicyContent {
         "receive your purchase history, subscription status, and purchase receipt, linked to your account. " +
         "Only parents and guardians can buy a subscription. Athletes do not create a RevenueCat customer record.",
       "Preference Data: Location preferences, school type preferences, and other customization settings"
+    ]),
+    .subheading("Public Athlete Profile"),
+    .body(
+      "A player can publish a public profile page to share with college coaches. A player aged 13 to 17 can publish " +
+        "it only after a parent or guardian has confirmed the account. The page shows the information the player " +
+        "chooses, such as name, photo, bio, high school, graduation year, sport and position, height and weight, GPA " +
+        "and test scores, athletic stats, awards, social media handles, video links, and schools of interest. It never " +
+        "shows the player's email address or phone number. Anyone with the link can see the page. We ask search " +
+        "engines not to index it. The player can unpublish it at any time."
+    ),
+    .subheading("Information From Coaches and Other Visitors"),
+    .bullets([
+      "Profile Views: When someone opens a public profile, we record the time and their browser's user agent. If a " +
+        "player shares a personal link with a specific coach, we also count how many times that link is opened and " +
+        "show the player that count.",
+      "Contact Form: A coach or other visitor can contact a player through the public profile. We collect the name, " +
+        "email address, title, school or program, and message they enter, along with their IP address and user agent " +
+        "to prevent spam. We share the message with the player and the player's family unit. The form is protected by " +
+        "Cloudflare Turnstile, which receives the visitor's IP address and browser information to check for bots."
     ]),
     .subheading("Sensitive Information"),
     .body(
@@ -83,7 +102,8 @@ enum PrivacyPolicyContent {
     ),
     .subheading("Data We Do Not Collect"),
     .bullets([
-      "Health, medical, or injury information",
+      "Medical records. We do not ask for health or medical information. If you choose to write about an injury " +
+        "in a note or in a message to a coach, we store it as part of that note or message.",
       "Payment card or bank details. We never see or store your payment card number. Apple handles billing " +
         "for purchases made in the iOS app.",
       "Social Security numbers or government-issued identification numbers"
@@ -171,6 +191,8 @@ enum PrivacyPolicyContent {
         "this data on our behalf to validate purchases and prevent fraud, to unlock your subscription, and to " +
         "give us subscription analytics. It does not use it to track you or for advertising. Apple is the " +
         "billing party for purchases in the iOS app and handles payment under its own privacy policy.",
+      "Public Athlete Profile: If a player publishes a public profile, the information described in Section 2 " +
+        "under \"Public Athlete Profile\" is visible to anyone with the link",
       "Family Unit Members: If you are part of a family unit, limited profile information is visible to " +
         "other members of that unit",
       "Legal Requirements: When required by law, court order, or government request",
@@ -280,7 +302,8 @@ enum PrivacyPolicyContent {
     ),
     .body(
       "We use the following third-party providers to operate and improve the Service: Sentry (error " +
-        "monitoring), PostHog (product analytics), RevenueCat (subscription management), and Vercel " +
+        "monitoring), PostHog (product analytics), RevenueCat (subscription management), Cloudflare " +
+        "Turnstile (spam protection on the public profile contact form), and Vercel " +
         "Analytics and Speed Insights (performance measurement). These providers process usage, purchase, " +
         "and device data on our behalf. Sentry, PostHog, and Vercel are not permitted to use it for their " +
         "own purposes. RevenueCat uses purchase data only for the purposes described in Section 5 and does " +

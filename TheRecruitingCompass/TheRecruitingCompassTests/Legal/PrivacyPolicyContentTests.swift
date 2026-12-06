@@ -43,10 +43,10 @@ final class PrivacyPolicyContentTests: XCTestCase {
     XCTAssertEqual(PrivacyPolicyContent.sections.map(\.heading), expectedHeadings)
   }
 
-  func testLastUpdatedIsDecember1_2026() {
+  func testLastUpdatedIsDecember6_2026() {
     let parts = Calendar(identifier: .gregorian).dateComponents(
       [.year, .month, .day], from: LegalRevision.lastUpdated)
-    XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 12, 1])
+    XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 12, 6])
   }
 
   func testDisclosesForwardedEmailsAndResendInboundRetention() throws {
@@ -60,10 +60,23 @@ final class PrivacyPolicyContentTests: XCTestCase {
         "deleted sooner."))
   }
 
-  func testTermsRevisionIsDecember1_2026() {
+  func testTermsRevisionIsDecember6_2026() {
     let parts = Calendar(identifier: .gregorian).dateComponents(
       [.year, .month, .day], from: LegalRevision.termsLastUpdated)
-    XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 12, 1])
+    XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 12, 6])
+  }
+
+  /// Mirrors web privacyCopy.spec.ts "privacy policy copy: public profile and visitors" (web#2042).
+  func testDisclosesPublicProfileAndVisitorData() throws {
+    let collected = try text(of: "2. Information We Collect")
+    XCTAssertTrue(collected.contains("Public Athlete Profile"))
+    XCTAssertTrue(collected.contains("Information From Coaches and Other Visitors"))
+    XCTAssertTrue(collected.contains(
+      "A player aged 13 to 17 can publish it only after a parent or guardian has confirmed the account."))
+    XCTAssertTrue(collected.contains("It never shows the player's email address or phone number."))
+    XCTAssertTrue(collected.contains("along with their IP address and user agent to prevent spam."))
+    XCTAssertTrue(collected.contains("height and weight"))
+    XCTAssertFalse(allText.contains("Health, medical, or injury information"))
   }
 
   /// The app shows fit signals (personal fit, academic comparison), never a numeric Fit Score.
