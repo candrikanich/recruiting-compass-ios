@@ -154,6 +154,22 @@ final class PaywallSourceGuardTests: XCTestCase {
     XCTAssertEqual(users, ["BillingSession.swift"], "only BillingSession may build the closure gate")
   }
 
+  /// Both live StoreKit reads must pass through `verifiedPayload`. `verifiedPayload`'s own test cannot see a read
+  /// that skips it, and an unverified transaction id would vouch for a purchase StoreKit never signed (web#1936).
+  func test_liveStoreKitReadsGoThroughTheVerifiedFilter() {
+    let code = Self.source("Paywall/Services/StoreKitTransactions.swift").filter { !$0.isWhitespace }
+    XCTAssertFalse(code.isEmpty, "StoreKitTransactions.swift was not found")
+    XCTAssertFalse(code.contains("unsafePayloadValue"), "an unverified payload must never be read")
+    XCTAssertTrue(
+      code.contains("Self.verifiedPayload(awaitTransaction.latest(for:"),
+      "the newest-transaction read must go through verifiedPayload"
+    )
+    XCTAssertTrue(
+      code.contains("Self.verifiedPayload(result)"),
+      "each current entitlement must go through verifiedPayload"
+    )
+  }
+
   /// The text between the first `open` and its matching `close` in `text`, or nil when they do not balance.
   private static func firstBracedBlock(
     in text: Substring, open: Character = "{", close: Character = "}"
