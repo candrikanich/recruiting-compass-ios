@@ -1,3 +1,6 @@
+- Share an offer or commitment as an image: open the school and tap Share. The card shows your class year.
+- When signing in, creating an account or resetting a password fails, you now see a plain message instead of technical error text.
+- Family invite and setup errors now show a plain message instead of an error code.
 - The Privacy Policy now explains how subscription purchases work and which companies handle your payments.
 - Fixed the stat cards on your timeline not lining up when the status shows in words.
 - Timeline stat card titles stay whole at larger text sizes instead of breaking mid-word.
