@@ -154,6 +154,98 @@ final class PaywallSourceGuardTests: XCTestCase {
     XCTAssertEqual(users, ["BillingSession.swift"], "only BillingSession may build the closure gate")
   }
 
+  /// The live StoreKit adapter file, exactly, from its first import. Pinned whole because a `VerificationResult`
+  /// payload can be read in many shapes (`switch`, `if case .unverified`, `payloadValue`, a non-generic overload of
+  /// the helper in an extension, which Swift prefers) and a ban list misses the next one. `verifiedPayload`'s own test
+  /// cannot see a read that skips it, and an unverified transaction id would vouch for a purchase StoreKit never
+  /// signed (web#1936). Changing the file means changing this text on purpose.
+  private static let pinnedLiveStoreKitAdapter = """
+    import Foundation
+    import StoreKit
+
+    protocol StoreKitTransactionSource: Sendable {
+      func originalTransactionId(forProductId productId: String) async -> String?
+      func currentEntitlementOriginalIds() async -> [String]
+    }
+
+    struct LiveStoreKitTransactions: StoreKitTransactionSource {
+      static func verifiedPayload<Payload>(_ result: VerificationResult<Payload>?) -> Payload? {
+        guard case .verified(let payload)? = result else { return nil }
+        return payload
+      }
+
+      func originalTransactionId(forProductId productId: String) async -> String? {
+        Self.verifiedPayload(await Transaction.latest(for: productId)).map { String($0.originalID) }
+      }
+
+      func currentEntitlementOriginalIds() async -> [String] {
+        var ids: [String] = []
+        for await result in Transaction.currentEntitlements {
+          if let transaction = Self.verifiedPayload(result) { ids.append(String(transaction.originalID)) }
+        }
+        return ids
+      }
+    }
+    """
+
+  func test_liveStoreKitAdapterIsExactlyTheVerifiedFilteredReads() {
+    let url = Self.sourceRoot.appendingPathComponent("Features/Paywall/Services/StoreKitTransactions.swift")
+    let code = Self.codeTokens((try? String(contentsOf: url, encoding: .utf8)) ?? "")
+    XCTAssertFalse(code.isEmpty, "StoreKitTransactions.swift was not found")
+    XCTAssertEqual(
+      code, Self.codeTokens(Self.pinnedLiveStoreKitAdapter),
+      "every StoreKit read must be the pinned verifiedPayload call; anything added in this file can read unverified"
+    )
+  }
+
+  /// A second reader elsewhere bypasses the pinned file, whichever StoreKit sequence it reads (`unfinished`, `all`,
+  /// `updates`, `currentEntitlement(for:)`), so the shapes are banned, not the API names. `Transaction.` needs a word
+  /// boundary so RevenueCat's `StoreTransaction` or StoreKit 1's `SKPaymentTransaction` stay legal. Outside the
+  /// adapter no file names StoreKit's `Transaction` today: `RevenueCatPurchases.swift` imports StoreKit but reads none.
+  func test_onlyTheLiveAdapterTouchesStoreKitVerificationResults() {
+    let shapes = [
+      "\\.unverified", "\\.verified\\(", "VerificationResult", "(?i:payloadValue)", "verifiedPayload",
+      "StoreKit\\.Transaction", "\\bTransaction\\."
+    ]
+    guard let walker = FileManager.default.enumerator(at: Self.sourceRoot, includingPropertiesForKeys: nil) else {
+      return XCTFail("production sources were not found")
+    }
+    let readers = walker.compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" }.compactMap { url in
+      let code = Self.codeTokens((try? String(contentsOf: url, encoding: .utf8)) ?? "")
+      return shapes.contains { code.range(of: $0, options: .regularExpression) != nil } ? url.lastPathComponent : nil
+    }
+    XCTAssertEqual(readers, ["StoreKitTransactions.swift"], "only the pinned adapter may read StoreKit results")
+  }
+
+  /// Code with comments removed, string literals emptied to `""` and whitespace removed, so neither prose nor a
+  /// quoted copy of the required call can fake or hide a match.
+  private static func codeTokens(_ source: String) -> String {
+    var code = ""
+    var rest = Substring(source)
+    while let char = rest.first {
+      if rest.hasPrefix("//") {
+        rest = rest.drop { $0 != "\n" }
+      } else if rest.hasPrefix("/*") {
+        rest = rest.range(of: "*/").map { rest[$0.upperBound...] } ?? ""
+      } else if rest.hasPrefix("\"\"\"") {
+        let body = rest.dropFirst(3)
+        rest = body.range(of: "\"\"\"").map { body[$0.upperBound...] } ?? ""
+        code += "\"\""
+      } else if char == "\"" {
+        rest = rest.dropFirst()
+        while let next = rest.first, next != "\"", next != "\n" {
+          rest = rest.dropFirst(next == "\\" ? 2 : 1)
+        }
+        rest = rest.dropFirst()
+        code += "\"\""
+      } else {
+        code.append(char)
+        rest = rest.dropFirst()
+      }
+    }
+    return code.filter { !$0.isWhitespace }
+  }
+
   /// The text between the first `open` and its matching `close` in `text`, or nil when they do not balance.
   private static func firstBracedBlock(
     in text: Substring, open: Character = "{", close: Character = "}"
