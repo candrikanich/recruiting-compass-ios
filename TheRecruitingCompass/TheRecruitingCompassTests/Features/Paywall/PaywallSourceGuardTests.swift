@@ -154,20 +154,83 @@ final class PaywallSourceGuardTests: XCTestCase {
     XCTAssertEqual(users, ["BillingSession.swift"], "only BillingSession may build the closure gate")
   }
 
-  /// Both live StoreKit reads must pass through `verifiedPayload`. `verifiedPayload`'s own test cannot see a read
-  /// that skips it, and an unverified transaction id would vouch for a purchase StoreKit never signed (web#1936).
-  func test_liveStoreKitReadsGoThroughTheVerifiedFilter() {
-    let code = Self.source("Paywall/Services/StoreKitTransactions.swift").filter { !$0.isWhitespace }
-    XCTAssertFalse(code.isEmpty, "StoreKitTransactions.swift was not found")
-    XCTAssertFalse(code.contains("unsafePayloadValue"), "an unverified payload must never be read")
-    XCTAssertTrue(
-      code.contains("Self.verifiedPayload(awaitTransaction.latest(for:"),
-      "the newest-transaction read must go through verifiedPayload"
+  /// The live StoreKit adapter, exactly. Pinned whole because a `VerificationResult` payload can be read in many
+  /// shapes (`switch`, `if case .unverified`, `payloadValue`, an overload of the helper) and a ban list misses the
+  /// next one. `verifiedPayload`'s own test cannot see a read that skips it, and an unverified transaction id would
+  /// vouch for a purchase StoreKit never signed (web#1936). Changing the adapter means changing this text on purpose.
+  private static let pinnedLiveStoreKitAdapter = """
+    struct LiveStoreKitTransactions: StoreKitTransactionSource {
+      static func verifiedPayload<Payload>(_ result: VerificationResult<Payload>?) -> Payload? {
+        guard case .verified(let payload)? = result else { return nil }
+        return payload
+      }
+
+      func originalTransactionId(forProductId productId: String) async -> String? {
+        Self.verifiedPayload(await Transaction.latest(for: productId)).map { String($0.originalID) }
+      }
+
+      func currentEntitlementOriginalIds() async -> [String] {
+        var ids: [String] = []
+        for await result in Transaction.currentEntitlements {
+          if let transaction = Self.verifiedPayload(result) { ids.append(String(transaction.originalID)) }
+        }
+        return ids
+      }
+    }
+    """
+
+  func test_liveStoreKitAdapterIsExactlyTheVerifiedFilteredReads() {
+    let url = Self.sourceRoot.appendingPathComponent("Features/Paywall/Services/StoreKitTransactions.swift")
+    let code = Self.codeTokens((try? String(contentsOf: url, encoding: .utf8)) ?? "")
+    guard let start = code.range(of: "structLiveStoreKitTransactions") else {
+      return XCTFail("LiveStoreKitTransactions was not found in StoreKitTransactions.swift")
+    }
+    XCTAssertEqual(
+      String(code[start.lowerBound...]), Self.codeTokens(Self.pinnedLiveStoreKitAdapter),
+      "every StoreKit read must be the pinned verifiedPayload call; anything added beside it can read unverified"
     )
-    XCTAssertTrue(
-      code.contains("Self.verifiedPayload(result)"),
-      "each current entitlement must go through verifiedPayload"
-    )
+  }
+
+  /// A second reader elsewhere, or an overload of `verifiedPayload` in an extension, would bypass the pinned file.
+  func test_onlyTheLiveAdapterTouchesStoreKitVerificationResults() {
+    let markers = ["VerificationResult", "verifiedPayload", "payloadValue", "Transaction.latest", "currentEntitlements"]
+    guard let walker = FileManager.default.enumerator(at: Self.sourceRoot, includingPropertiesForKeys: nil) else {
+      return XCTFail("production sources were not found")
+    }
+    let readers = walker.compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" }.compactMap { url in
+      let code = Self.codeTokens((try? String(contentsOf: url, encoding: .utf8)) ?? "")
+      return markers.contains { code.contains($0) } ? url.lastPathComponent : nil
+    }
+    XCTAssertEqual(readers, ["StoreKitTransactions.swift"], "only the pinned adapter may read StoreKit results")
+  }
+
+  /// Code with comments removed, string literals emptied to `""` and whitespace removed, so neither prose nor a
+  /// quoted copy of the required call can fake or hide a match.
+  private static func codeTokens(_ source: String) -> String {
+    var code = ""
+    var rest = Substring(source)
+    while let char = rest.first {
+      if rest.hasPrefix("//") {
+        rest = rest.drop { $0 != "\n" }
+      } else if rest.hasPrefix("/*") {
+        rest = rest.range(of: "*/").map { rest[$0.upperBound...] } ?? ""
+      } else if rest.hasPrefix("\"\"\"") {
+        let body = rest.dropFirst(3)
+        rest = body.range(of: "\"\"\"").map { body[$0.upperBound...] } ?? ""
+        code += "\"\""
+      } else if char == "\"" {
+        rest = rest.dropFirst()
+        while let next = rest.first, next != "\"", next != "\n" {
+          rest = rest.dropFirst(next == "\\" ? 2 : 1)
+        }
+        rest = rest.dropFirst()
+        code += "\"\""
+      } else {
+        code.append(char)
+        rest = rest.dropFirst()
+      }
+    }
+    return code.filter { !$0.isWhitespace }
   }
 
   /// The text between the first `open` and its matching `close` in `text`, or nil when they do not balance.
