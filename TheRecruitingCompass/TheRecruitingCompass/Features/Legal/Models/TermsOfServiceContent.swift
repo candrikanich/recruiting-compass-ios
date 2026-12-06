@@ -12,26 +12,34 @@ enum TermsOfServiceContent {
         "data and publicly available school information. They do not assess athletic ability or roster opportunity.",
     "Fit signals are not an official assessment, guarantee of admission, scholarship offer, or endorsement by any " +
         "institution or athletic program. They are a general gauge only and should be used as one of many tools " +
-        "in the recruiting process — not as the sole basis for any decision.",
-    "Note: The relationship between fit signals and NCAA recruiting rules is subject to attorney review."
+        "in the recruiting process — not as the sole basis for any decision."
   ]
 
   static let subscriptionsHeading = "22. Subscriptions and Payments"
 
   static let subscriptionClauses = [
-    "(a) Free access. The Service is currently offered at no charge. Families who create an account before we begin charging " +
-        "(\"Founding Families\") keep full access at no charge for as long as their family account remains active.",
-    "(b) Paid plans. We may introduce paid subscription plans. Where offered, a subscription is billed per player's " +
-        "family, and each sibling's family has its own subscription. A subscription renews automatically at the end of each " +
-        "billing period until cancelled. Prices are shown before you subscribe.",
-    "(c) Billing and cancellation. Subscriptions are purchased through the Apple App Store and are billed and managed by " +
+    "(a) Founding Families. A family account created on or before January 31, 2027 (Eastern Time) is a \"Founding " +
+        "Family.\" A Founding Family keeps full access at no charge for as long as the family account stays active and we " +
+        "offer the Service. A family account that is deleted and created again after January 31, 2027 is not a Founding Family.",
+    "(b) Who can subscribe. Only a parent or guardian who is 18 or older can buy a subscription. Athletes cannot buy one.",
+    "(c) Plans and prices. A subscription is priced by the number of players it covers, and each added player costs less " +
+        "than the first. As a guide, one player costs $99/year or $12.99/month, and each added player adds $49/year or " +
+        "$6.49/month, rounded to the nearest App Store price. The top plan covers 4 or more players. If one of your players " +
+        "is already covered as a Founding Family, you pay only the added-player price for the others. The plan, price, and " +
+        "billing period are shown before you confirm, and that is the price you pay.",
+    "(d) Automatic renewal. A subscription renews automatically at the end of each billing period, at the price then in " +
+        "effect, until you cancel it.",
+    "(e) Billing and cancellation. Subscriptions are purchased through the Apple App Store and are billed and managed by " +
         "Apple; cancel through your Apple ID subscription settings. Cancellation takes effect at the end of the current " +
-        "billing period.",
-    "(d) Refunds. Refunds for App Store purchases are governed by Apple's policies.",
-    "(e) Free trials and read-only access. We may offer a free trial. When a trial or subscription ends, your family account " +
-        "becomes read-only: you can view and export your data but cannot add or change it, and your public athlete profile is not " +
-        "available until a subscription is active.",
-    "(f) Price changes. We will give existing subscribers at least 30 days' notice before a price change takes effect.",
-    "(g) Your data. We do not delete your data when a subscription lapses. Section 14 continues to apply."
+        "billing period. Payment is charged to your Apple ID when you confirm the purchase. To avoid being charged for the " +
+        "next period, cancel at least 24 hours before the current period ends.",
+    "(f) Refunds. Refunds for App Store purchases are governed by Apple's policies.",
+    "(g) Free trials and read-only access. A family account created after January 31, 2027 starts with a free trial of at " +
+        "least 30 days. A trial needs no payment details and does not turn into a paid subscription by itself. When a trial " +
+        "or subscription ends, your family account becomes read-only: you can view and export your data but cannot add or " +
+        "change it, and your public athlete profile is not available until a subscription is active.",
+    "(h) Price changes. We will give existing subscribers at least 30 days' notice before a price change takes effect. " +
+        "Apple may also ask you to agree to a price increase before it applies to your subscription.",
+    "(i) Your data. We do not delete your data when a subscription lapses. Section 14 continues to apply."
   ]
 }

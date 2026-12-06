@@ -36,3 +36,7 @@ FEATURES
 
 PRIVACY FIRST
 No ads. No tracking. No data sold. Your recruiting data stays yours.
+
+TERMS AND PRIVACY
+Terms of Use: https://myrecruitingcompass.com/legal/terms
+Privacy Policy: https://myrecruitingcompass.com/legal/privacy
