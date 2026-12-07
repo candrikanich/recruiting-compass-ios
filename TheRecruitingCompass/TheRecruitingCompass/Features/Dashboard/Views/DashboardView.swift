@@ -13,6 +13,8 @@ struct DashboardView: View {
   @Environment(FamilyManager.self) private var familyManager
   @Environment(AuthManager.self) private var authManager
   @Environment(FeatureFlagStore.self) private var featureFlags: FeatureFlagStore?
+  @Environment(EntitlementStore.self) private var entitlementStore: EntitlementStore?
+  @State private var dismissedFoundingFamilyIds: Set<String> = []
   @Environment(\.openMoreSection) private var openMoreSection
   @Environment(\.horizontalSizeClass) private var sizeClass
 
@@ -24,6 +26,13 @@ struct DashboardView: View {
       membership: familyManager.membership,
       athleteCount: familyManager.athletes.count
     )
+  }
+
+  private var showsFoundingBanner: Bool {
+    guard let familyUnitId = familyManager.familyUnitId else { return false }
+    let isDismissed = dismissedFoundingFamilyIds.contains(familyUnitId)
+      || FoundingBannerDismissals().isDismissed(familyUnitId: familyUnitId)
+    return FoundingBanner.isVisible(subscription: entitlementStore?.subscription, isDismissed: isDismissed)
   }
 
   init(viewModel: DashboardViewModel? = nil, emailVerificationBannerViewModel: EmailVerificationBannerViewModel? = nil) {
@@ -57,6 +66,13 @@ struct DashboardView: View {
 
         if familyManager.currentMember?.isAthlete == true {
           GuardianPendingBanner(viewModel: guardianStatusViewModel)
+        }
+
+        if showsFoundingBanner, let familyUnitId = familyManager.familyUnitId {
+          FoundingBanner {
+            FoundingBannerDismissals().dismiss(familyUnitId: familyUnitId)
+            dismissedFoundingFamilyIds.insert(familyUnitId)
+          }
         }
 
         EmailVerificationBanner(

@@ -68,6 +68,18 @@ final class FaqEntryTests: XCTestCase {
     )
   }
 
+  // Web faqEntries.ts `cost` (web#1642) minus its prices, which the App Review 3.1.1 guard above keeps out of the app.
+  func test_costEntryDescribesPerPlayerPricingAndFoundingClose() {
+    let cost = FaqEntries.all.first { $0.id == "cost" }
+    XCTAssertEqual(
+      cost?.answer,
+      "It's free right now. Every family that signs up during our founding period keeps full access free for "
+        + "life — no card, no catch. Sibling families added to a founding family by January 31, 2027 are free for "
+        + "life too. After the founding window closes, new families get a 30-day free trial, then pricing is per "
+        + "player: each player's family has its own plan, and each sibling's family costs less."
+    )
+  }
+
   // Chris's 2026-10-23 decision: "Family Code" is a proper noun in all user-facing copy.
   func test_noFaqEntryUsesLowercaseFamilyCode() {
     for entry in FaqEntries.all {

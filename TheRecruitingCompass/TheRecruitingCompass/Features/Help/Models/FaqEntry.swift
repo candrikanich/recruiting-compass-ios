@@ -21,8 +21,10 @@ enum FaqEntries {
       category: "general",
       question: "How much does The Recruiting Compass cost?",
       answer: """
-        It's free. Every family that signs up during our founding period keeps full access free for life — \
-        no card, no catch.
+        It's free right now. Every family that signs up during our founding period keeps full access free for \
+        life — no card, no catch. Sibling families added to a founding family by January 31, 2027 are free for \
+        life too. After the founding window closes, new families get a 30-day free trial, then pricing is per \
+        player: each player's family has its own plan, and each sibling's family costs less.
         """
     ),
     FaqEntry(
