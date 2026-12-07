@@ -43,7 +43,7 @@ final class SupabaseManager: SupabaseManaging, @unchecked Sendable {
 
   // MARK: - Database Models
 
-  private nonisolated struct DatabaseUser: Codable {
+  nonisolated struct DatabaseUser: Codable {
     let id: String
     let email: String
     let emailConfirmedAt: String?
@@ -53,6 +53,8 @@ final class SupabaseManager: SupabaseManaging, @unchecked Sendable {
     let updatedAt: String
     let dateOfBirth: String?
     let profilePhotoUrl: String?
+    /// Absent on backends that predate web#1838's column.
+    let analyticsOptOut: Bool?
 
     enum CodingKeys: String, CodingKey {
       case id
@@ -67,6 +69,7 @@ final class SupabaseManager: SupabaseManaging, @unchecked Sendable {
       case updatedAt = "updated_at"
       case dateOfBirth = "date_of_birth"
       case profilePhotoUrl = "profile_photo_url"
+      case analyticsOptOut = "analytics_opt_out"
     }
   }
 
@@ -481,7 +484,8 @@ final class SupabaseManager: SupabaseManaging, @unchecked Sendable {
       updatedAt: dbUser.updatedAt,
       role: UserRole(rawValue: dbUser.role),
       dateOfBirth: dbUser.dateOfBirth,
-      profilePhotoUrl: dbUser.profilePhotoUrl
+      profilePhotoUrl: dbUser.profilePhotoUrl,
+      analyticsOptOut: dbUser.analyticsOptOut
     )
   }
 

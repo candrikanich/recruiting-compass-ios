@@ -24,6 +24,10 @@ struct User: Codable, Identifiable, Sendable {
   let profilePhotoUrl: String?
   /// New User Experience progress JSON; `nil` if the user has never started the NUX checklist.
   let nuxProgress: NuxProgress?
+  /// `users.analytics_opt_out` (web#1838). `nil` when the backend predates the column; treated as sharing.
+  let analyticsOptOut: Bool?
+
+  var sharesAnalytics: Bool { analyticsOptOut != true }
 
   enum CodingKeys: String, CodingKey {
     case id
@@ -36,6 +40,7 @@ struct User: Codable, Identifiable, Sendable {
     case dateOfBirth = "date_of_birth"
     case profilePhotoUrl = "profile_photo_url"
     case nuxProgress = "nux_progress"
+    case analyticsOptOut = "analytics_opt_out"
   }
 
   init(
@@ -48,7 +53,8 @@ struct User: Codable, Identifiable, Sendable {
     role: UserRole?,
     dateOfBirth: String? = nil,
     profilePhotoUrl: String? = nil,
-    nuxProgress: NuxProgress? = nil
+    nuxProgress: NuxProgress? = nil,
+    analyticsOptOut: Bool? = nil
   ) {
     self.id = id
     self.email = email
@@ -60,5 +66,14 @@ struct User: Codable, Identifiable, Sendable {
     self.dateOfBirth = dateOfBirth
     self.profilePhotoUrl = profilePhotoUrl
     self.nuxProgress = nuxProgress
+    self.analyticsOptOut = analyticsOptOut
+  }
+
+  func withAnalyticsOptOut(_ optOut: Bool) -> User {
+    User(
+      id: id, email: email, emailConfirmedAt: emailConfirmedAt, fullName: fullName, createdAt: createdAt,
+      updatedAt: updatedAt, role: role, dateOfBirth: dateOfBirth, profilePhotoUrl: profilePhotoUrl,
+      nuxProgress: nuxProgress, analyticsOptOut: optOut
+    )
   }
 }

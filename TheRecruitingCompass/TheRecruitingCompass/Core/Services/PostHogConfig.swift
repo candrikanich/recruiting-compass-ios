@@ -52,6 +52,7 @@ enum Analytics {
   /// Identify the authenticated user by opaque ID only (Chris, 2026-10-30): no email or other direct
   /// identifier is ever sent, so this takes none.
   static func identify(userId: String, role: String? = nil) {
+    guard !isOptedOut else { return }
     var properties: [String: Any] = ["platform": "ios"]
     if let role { properties["role"] = role }
     transport.identify(userId: userId, properties: properties)
@@ -62,6 +63,27 @@ enum Analytics {
     transport.unsetPersonProperties(["email"])
   }
 
+  /// Applies the account's "Share usage analytics" setting, then identifies unless the account opted out.
+  /// A missing `analytics_opt_out` (older backend) shares, per the 2026-11-22 decision on web#1838.
+  static func identify(user: User) {
+    applyConsent(optOut: user.analyticsOptOut)
+    identify(userId: user.id, role: user.role?.rawValue)
+  }
+
+  /// Opting out stops capture and drops the identity; Sentry error reporting is unaffected.
+  static func applyConsent(optOut: Bool?) {
+    isOptedOut = optOut == true
+    if isOptedOut {
+      transport.optOut()
+      transport.reset()
+    } else {
+      transport.optIn()
+    }
+  }
+
+  /// Mirrors the SDK's persisted opt-out so our own wrapper never hands it an event either.
+  nonisolated(unsafe) private(set) static var isOptedOut = false
+
   /// Reset identity on sign-out so the next user gets a clean anonymous ID.
   static func reset() {
     transport.reset()
@@ -70,11 +92,13 @@ enum Analytics {
   /// Record a screen view. Names are shared across iPhone tabs and iPad sidebar destinations
   /// (`AppTab.screenName`, `AppDestination.rawValue`) so one breakdown covers both layouts.
   static func screen(_ name: String) {
+    guard !isOptedOut else { return }
     transport.screen(name, properties: ["platform": "ios"])
   }
 
   /// Capture a named event with optional properties (platform always included).
   static func capture(_ event: String, properties: [String: Any] = [:]) {
+    guard !isOptedOut else { return }
     var props = properties
     props["platform"] = "ios"
     transport.capture(event, properties: props)
@@ -84,6 +108,8 @@ enum Analytics {
 protocol AnalyticsTransport: Sendable {
   func identify(userId: String, properties: [String: Any])
   func reset()
+  func optOut()
+  func optIn()
   func unsetPersonProperties(_ keys: [String])
   /// Installs from before ios#487 persisted `email` as a person property; the SDK merges and never
   /// removes, so it must be cleared explicitly.
@@ -102,6 +128,16 @@ struct PostHogTransport: AnalyticsTransport {
   func reset() {
     guard !Analytics.apiKey.isEmpty else { return }
     PostHogSDK.shared.reset()
+  }
+
+  func optOut() {
+    guard !Analytics.apiKey.isEmpty else { return }
+    PostHogSDK.shared.optOut()
+  }
+
+  func optIn() {
+    guard !Analytics.apiKey.isEmpty else { return }
+    PostHogSDK.shared.optIn()
   }
 
   func unsetPersonProperties(_ keys: [String]) {

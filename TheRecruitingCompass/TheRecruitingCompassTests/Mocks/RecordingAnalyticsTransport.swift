@@ -13,6 +13,8 @@ final class RecordingTransport: AnalyticsTransport, @unchecked Sendable {
   private var recordedOrder: [String] = []
   private var recordedResetCount = 0
   private var recordedClearCount = 0
+  private var recordedOptOutCount = 0
+  private var recordedOptInCount = 0
   private var recordedScreens: [Event] = []
 
   private func locked<T>(_ body: () -> T) -> T {
@@ -27,6 +29,8 @@ final class RecordingTransport: AnalyticsTransport, @unchecked Sendable {
   var order: [String] { locked { recordedOrder } }
   var resetCount: Int { locked { recordedResetCount } }
   var clearPersistedCount: Int { locked { recordedClearCount } }
+  var optOutCount: Int { locked { recordedOptOutCount } }
+  var optInCount: Int { locked { recordedOptInCount } }
   var screens: [Event] { locked { recordedScreens } }
 
   func identify(userId: String, properties: [String: Any]) {
@@ -40,6 +44,20 @@ final class RecordingTransport: AnalyticsTransport, @unchecked Sendable {
     locked {
       recordedOrder.append("reset")
       recordedResetCount += 1
+    }
+  }
+
+  func optOut() {
+    locked {
+      recordedOrder.append("optOut")
+      recordedOptOutCount += 1
+    }
+  }
+
+  func optIn() {
+    // Deliberately absent from `order`: it fires on every identify and would drown the sequencing asserts.
+    locked {
+      recordedOptInCount += 1
     }
   }
 

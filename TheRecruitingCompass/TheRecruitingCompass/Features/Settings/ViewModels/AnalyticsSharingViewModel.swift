@@ -1,0 +1,53 @@
+import Foundation
+import Observation
+import OSLog
+
+private let logger = Logger(
+  subsystem: "com.chrisandrikanich.TheRecruitingCompass",
+  category: "AnalyticsSharingViewModel"
+)
+
+/// Drives the "Share usage analytics" toggle. The setting lives on the account, so it is read from the
+/// signed-in `User` (decoded from the users row) and written back through the same row.
+@Observable
+@MainActor
+final class AnalyticsSharingViewModel {
+
+  nonisolated deinit {}
+
+  private(set) var isSharing: Bool
+  private(set) var isSaving = false
+  var errorMessage: String?
+
+  private let authManager: any AuthManaging
+  private let service: any AnalyticsConsentManaging
+
+  init(authManager: any AuthManaging, service: any AnalyticsConsentManaging = AnalyticsConsentService()) {
+    self.authManager = authManager
+    self.service = service
+    self.isSharing = authManager.user?.sharesAnalytics ?? true
+  }
+
+  /// Local analytics only change after the server accepted the write, so the toggle never claims a
+  /// choice the account doesn't hold; a failed save puts the switch back.
+  func setSharing(_ newValue: Bool) async {
+    guard let user = authManager.user, newValue != isSharing, !isSaving else { return }
+    let previous = isSharing
+    isSharing = newValue
+    isSaving = true
+    errorMessage = nil
+    defer { isSaving = false }
+
+    do {
+      try await service.setOptOut(!newValue, userId: user.id)
+      authManager.updateUser(user.withAnalyticsOptOut(!newValue))
+      Analytics.applyConsent(optOut: !newValue)
+    } catch {
+      logger.error("Analytics setting update failed: \(error.localizedDescription)")
+      isSharing = previous
+      errorMessage = String(
+        localized: "Couldn't update your analytics setting. Check your connection and try again."
+      )
+    }
+  }
+}
