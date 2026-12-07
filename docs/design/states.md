@@ -2,6 +2,11 @@
 
 Canonical reference for how each domain state maps to `BadgeColor`.
 
+**Badges mark the exception, not the default.** Don't badge a state that is normal and always true (an "Active" pill on
+a signed-in profile, "Synced" on a screen that always is). Badge what needs attention or differs from the rest: overdue,
+pending, expired, needs a reply. Don't animate or pulse a badge unless something is actually in progress. Same rule as
+web `docs/design/states.md`.
+
 ---
 
 ## Fit Score — Tier
