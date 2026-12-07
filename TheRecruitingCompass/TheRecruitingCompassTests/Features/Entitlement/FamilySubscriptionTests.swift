@@ -29,7 +29,7 @@ final class FamilySubscriptionTests: XCTestCase {
   func test_trialDaysLeft() {
     XCTAssertNil(sub(.founding).trialDaysLeft(now: now))
     XCTAssertEqual(sub(.trialing, trialEndsAt: now.addingTimeInterval(7 * 86_400)).trialDaysLeft(now: now), 7)
-    XCTAssertEqual(sub(.trialing, trialEndsAt: now.addingTimeInterval(-86_400)).trialDaysLeft(now: now), 0)
+    XCTAssertNil(sub(.trialing, trialEndsAt: now.addingTimeInterval(-86_400)).trialDaysLeft(now: now))
   }
 
   func test_planLabel_trialCountdownHidden() {
@@ -65,5 +65,51 @@ final class FamilySubscriptionTests: XCTestCase {
     XCTAssertEqual(decoded.status, .unknown)
     XCTAssertEqual(decoded.source, "apple")
     XCTAssertNotNil(decoded.currentPeriodEnd)
+  }
+
+  // MARK: trial countdown (ios#542), mirrors web domain/billing/trialLifecycle.ts
+
+  private func trial(endingIn seconds: TimeInterval) -> FamilySubscription {
+    sub(.trialing, trialEndsAt: now.addingTimeInterval(seconds))
+  }
+
+  func test_trialDaysLeft_nilWithoutEndDate() {
+    XCTAssertNil(sub(.trialing, trialEndsAt: nil).trialDaysLeft(now: now))
+  }
+
+  func test_trialDaysLeft_usesEasternCalendarDays() {
+    // now = Sep 3 08:00 Eastern. Ending Sep 4 00:30 Eastern is "tomorrow" even though only 16.5h away.
+    XCTAssertEqual(trial(endingIn: 16.5 * 3_600).trialDaysLeft(now: now), 1)
+    // Ending later today is day 0 ("ends today").
+    XCTAssertEqual(trial(endingIn: 3_600).trialDaysLeft(now: now), 0)
+  }
+
+  func test_trialBannerDays_thresholdIsSevenDays() {
+    XCTAssertEqual(trial(endingIn: 7 * 86_400).trialBannerDays(now: now, countdownVisible: true), 7)
+    XCTAssertNil(trial(endingIn: 8 * 86_400).trialBannerDays(now: now, countdownVisible: true))
+    XCTAssertEqual(trial(endingIn: 3_600).trialBannerDays(now: now, countdownVisible: true), 0)
+  }
+
+  func test_trialBannerDays_hiddenForEndedHeldOrNonTrialing() {
+    XCTAssertNil(trial(endingIn: -3_600).trialBannerDays(now: now, countdownVisible: true))
+    XCTAssertNil(trial(endingIn: 3 * 86_400).trialBannerDays(now: now, countdownVisible: false))
+    XCTAssertNil(sub(.trialing, trialEndsAt: nil).trialBannerDays(now: now, countdownVisible: true))
+    for status in [SubscriptionStatus.founding, .comp, .active, .readOnly, .unknown] {
+      let other = sub(status, trialEndsAt: now.addingTimeInterval(3 * 86_400))
+      XCTAssertNil(other.trialBannerDays(now: now, countdownVisible: true), "\(status)")
+    }
+  }
+
+  func test_trialBannerMessage_matchesWebWording() {
+    XCTAssertEqual(TrialCopy.bannerMessage(daysLeft: 0), "Your free trial ends today.")
+    XCTAssertEqual(TrialCopy.bannerMessage(daysLeft: 1), "Your free trial ends tomorrow.")
+    XCTAssertEqual(TrialCopy.bannerMessage(daysLeft: 5), "Your free trial ends in 5 days.")
+  }
+
+  func test_planLabel_trialWording() {
+    XCTAssertEqual(trial(endingIn: 3_600).planLabel(role: .parent, now: now), "Free trial — ends today")
+    XCTAssertEqual(trial(endingIn: 86_400).planLabel(role: .parent, now: now), "Free trial — 1 day left")
+    XCTAssertEqual(trial(endingIn: -3_600).planLabel(role: .parent, now: now), "Free trial ended")
+    XCTAssertEqual(sub(.trialing, trialEndsAt: nil).planLabel(role: .parent, now: now), "Free trial ended")
   }
 }

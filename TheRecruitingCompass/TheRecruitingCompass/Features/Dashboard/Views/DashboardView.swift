@@ -59,6 +59,8 @@ struct DashboardView: View {
           GuardianPendingBanner(viewModel: guardianStatusViewModel)
         }
 
+        TrialBanner()
+
         EmailVerificationBanner(
           viewModel: emailVerificationBannerViewModel,
           guardian: EmailVerificationBannerVisibility.guardian(for: familyManager.currentMember, lookup: guardianStatusViewModel)
