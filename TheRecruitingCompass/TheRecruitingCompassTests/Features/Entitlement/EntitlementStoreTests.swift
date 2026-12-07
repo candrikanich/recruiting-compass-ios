@@ -55,6 +55,7 @@ final class EntitlementStoreTests: XCTestCase {
     mock.countdownVisible = true
     await store.load(familyUnitId: "fam-1")
     XCTAssertEqual(store.planLabel(for: .parent), "Free trial — 14 days left")
+    XCTAssertNil(store.trialBannerDays)
   }
 
   func test_trialCountdownVisibleFalse_hidesDayCountButKeepsWriteAccess() async {

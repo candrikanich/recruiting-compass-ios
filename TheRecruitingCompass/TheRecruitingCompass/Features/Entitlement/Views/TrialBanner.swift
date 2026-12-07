@@ -17,6 +17,8 @@ struct TrialBannerContent: View {
   var body: some View {
     Text(TrialCopy.bannerMessage(daysLeft: daysLeft))
       .font(.brand(.subheadline))
+      .multilineTextAlignment(.center)
+      .padding(.vertical, 8)
       .frame(maxWidth: .infinity, minHeight: 44)
       .padding(.horizontal)
       .foregroundStyle(Color(light: Color.Brand.gold700, dark: Color.Brand.gold100))
