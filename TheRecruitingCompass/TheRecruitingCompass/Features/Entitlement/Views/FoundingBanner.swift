@@ -9,6 +9,19 @@ struct FoundingBanner: View {
     subscription?.status == .founding && !isDismissed
   }
 
+  /// `sessionDismissed` covers dismissals made since the last read; `dismissals` covers earlier launches.
+  /// Both are checked against the plan's own family, so another family's dismissal never hides this banner.
+  static func isVisible(
+    subscription: FamilySubscription?,
+    dismissals: FoundingBannerDismissals,
+    sessionDismissed: Set<String>
+  ) -> Bool {
+    guard let subscription else { return false }
+    let id = subscription.familyUnitId
+    let isDismissed = sessionDismissed.contains(id) || dismissals.isDismissed(familyUnitId: id)
+    return isVisible(subscription: subscription, isDismissed: isDismissed)
+  }
+
   let onDismiss: () -> Void
 
   var body: some View {
@@ -31,7 +44,8 @@ struct FoundingBanner: View {
       .buttonStyle(.plain)
       .accessibilityLabel(String(localized: "Dismiss founding family banner"))
     }
-    .padding(.leading)
+    .padding(.vertical, 4)
+    .padding(.horizontal)
     .background(Color.Surface.brandTint)
     .overlay(alignment: .bottom) {
       Rectangle().fill(Color.Surface.brandTintBorder).frame(height: 1)

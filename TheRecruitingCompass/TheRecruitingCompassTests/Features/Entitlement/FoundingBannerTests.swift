@@ -42,4 +42,40 @@ final class FoundingBannerTests: XCTestCase {
     XCTAssertTrue(FoundingBannerDismissals(defaults: defaults).isDismissed(familyUnitId: "fam-1"))
     XCTAssertFalse(store.isDismissed(familyUnitId: "fam-2"))
   }
+
+  private func isolatedDismissals() throws -> (FoundingBannerDismissals, cleanup: () -> Void) {
+    let suite = "FoundingBannerTests-\(UUID().uuidString)"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    return (FoundingBannerDismissals(defaults: defaults), { defaults.removePersistentDomain(forName: suite) })
+  }
+
+  func testSessionDismissalOfThisFamilyHidesBanner() throws {
+    let (dismissals, cleanup) = try isolatedDismissals()
+    defer { cleanup() }
+    XCTAssertFalse(FoundingBanner.isVisible(
+      subscription: subscription(.founding), dismissals: dismissals, sessionDismissed: ["fam-1"]))
+  }
+
+  func testSessionDismissalOfAnotherFamilyDoesNotHideBanner() throws {
+    let (dismissals, cleanup) = try isolatedDismissals()
+    defer { cleanup() }
+    XCTAssertTrue(FoundingBanner.isVisible(
+      subscription: subscription(.founding), dismissals: dismissals, sessionDismissed: ["fam-2"]))
+  }
+
+  func testPersistedDismissalHidesBannerAfterRelaunch() throws {
+    let (dismissals, cleanup) = try isolatedDismissals()
+    defer { cleanup() }
+    dismissals.dismiss(familyUnitId: "fam-1")
+    XCTAssertFalse(FoundingBanner.isVisible(
+      subscription: subscription(.founding), dismissals: dismissals, sessionDismissed: []))
+    XCTAssertTrue(FoundingBanner.isVisible(
+      subscription: subscription(.founding, family: "fam-2"), dismissals: dismissals, sessionDismissed: []))
+  }
+
+  func testNilSubscriptionNeverShowsBanner() throws {
+    let (dismissals, cleanup) = try isolatedDismissals()
+    defer { cleanup() }
+    XCTAssertFalse(FoundingBanner.isVisible(subscription: nil, dismissals: dismissals, sessionDismissed: []))
+  }
 }

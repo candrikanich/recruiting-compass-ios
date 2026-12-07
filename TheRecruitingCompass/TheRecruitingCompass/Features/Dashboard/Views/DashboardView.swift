@@ -29,10 +29,11 @@ struct DashboardView: View {
   }
 
   private var showsFoundingBanner: Bool {
-    guard let familyUnitId = familyManager.familyUnitId else { return false }
-    let isDismissed = dismissedFoundingFamilyIds.contains(familyUnitId)
-      || FoundingBannerDismissals().isDismissed(familyUnitId: familyUnitId)
-    return FoundingBanner.isVisible(subscription: entitlementStore?.subscription, isDismissed: isDismissed)
+    FoundingBanner.isVisible(
+      subscription: entitlementStore?.subscription,
+      dismissals: FoundingBannerDismissals(),
+      sessionDismissed: dismissedFoundingFamilyIds
+    )
   }
 
   init(viewModel: DashboardViewModel? = nil, emailVerificationBannerViewModel: EmailVerificationBannerViewModel? = nil) {
