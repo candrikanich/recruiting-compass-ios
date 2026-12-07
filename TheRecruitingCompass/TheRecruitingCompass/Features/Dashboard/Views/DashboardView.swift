@@ -13,6 +13,8 @@ struct DashboardView: View {
   @Environment(FamilyManager.self) private var familyManager
   @Environment(AuthManager.self) private var authManager
   @Environment(FeatureFlagStore.self) private var featureFlags: FeatureFlagStore?
+  @Environment(EntitlementStore.self) private var entitlementStore: EntitlementStore?
+  @State private var dismissedFoundingFamilyIds: Set<String> = []
   @Environment(\.openMoreSection) private var openMoreSection
   @Environment(\.horizontalSizeClass) private var sizeClass
 
@@ -23,6 +25,14 @@ struct DashboardView: View {
       isParent: familyManager.currentMember?.isParent == true,
       membership: familyManager.membership,
       athleteCount: familyManager.athletes.count
+    )
+  }
+
+  private var showsFoundingBanner: Bool {
+    FoundingBanner.isVisible(
+      subscription: entitlementStore?.subscription,
+      dismissals: FoundingBannerDismissals(),
+      sessionDismissed: dismissedFoundingFamilyIds
     )
   }
 
@@ -60,6 +70,13 @@ struct DashboardView: View {
         }
 
         TrialBanner()
+
+        if showsFoundingBanner, let familyUnitId = familyManager.familyUnitId {
+          FoundingBanner {
+            FoundingBannerDismissals().dismiss(familyUnitId: familyUnitId)
+            dismissedFoundingFamilyIds.insert(familyUnitId)
+          }
+        }
 
         EmailVerificationBanner(
           viewModel: emailVerificationBannerViewModel,
