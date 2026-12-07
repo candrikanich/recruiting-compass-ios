@@ -21,6 +21,7 @@ final class GuardianStatusViewModel {
   private(set) var hasLoaded = false
   var isResending = false
   var resendMessage: String?
+  private(set) var resendMessageIsError = false
 
   private let guardianService: any GuardianManaging
   private let authManager: any AuthManaging
@@ -69,13 +70,15 @@ final class GuardianStatusViewModel {
   private static let resendFailed = "Couldn't resend the confirmation email. Check your connection and try again."
 
   func resend() async {
-    guard let token = authManager.session?.accessToken else { return }
+    guard !isResending, let token = authManager.session?.accessToken else { return }
     isResending = true
     defer { isResending = false }
     do {
       try await guardianService.resend(accessToken: token, guardianEmail: nil)
       resendMessage = "Confirmation email resent."
+      resendMessageIsError = false
     } catch {
+      resendMessageIsError = true
       resendMessage = (error as? GuardianServiceError)?.message(fallback: Self.resendFailed)
         ?? Self.resendFailed
     }
@@ -94,16 +97,18 @@ final class GuardianStatusViewModel {
   /// validates the address and rate-limits; its message is shown as sent.
   func sendToEnteredEmail() async {
     let email = emailInput.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !email.isEmpty, let token = authManager.session?.accessToken else { return }
+    guard !isResending, !email.isEmpty, let token = authManager.session?.accessToken else { return }
     let wasUninvited = needsGuardianInvite
     isResending = true
     defer { isResending = false }
     do {
       try await guardianService.resend(accessToken: token, guardianEmail: email)
       resendMessage = wasUninvited ? "Invite sent." : "Sent to the new address."
+      resendMessageIsError = false
       cancelChangingEmail()
       await refresh()
     } catch {
+      resendMessageIsError = true
       resendMessage = (error as? GuardianServiceError)?.message(fallback: Self.sendFailed) ?? Self.sendFailed
     }
   }

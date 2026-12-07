@@ -36,7 +36,7 @@ struct GuardianPendingBanner: View {
       if let resendMessage = viewModel.resendMessage {
         Text(resendMessage)
           .font(.brand(.caption, weight: .medium))
-          .foregroundStyle(Color.accentPrimary)
+          .foregroundStyle(viewModel.resendMessageIsError ? Color.errorRed : Color.accentPrimary)
       }
 
       if viewModel.needsGuardianInvite || viewModel.isChangingEmail {

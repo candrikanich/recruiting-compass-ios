@@ -218,4 +218,54 @@ final class GuardianStatusViewModelTests: XCTestCase {
     XCTAssertFalse(sut.isChangingEmail)
     XCTAssertEqual(sut.emailInput, "")
   }
+
+  func testConcurrentSendsReachServiceOnce() async {
+    mockGuardianService.resendDelay = .milliseconds(200)
+    sut.emailInput = "parent@example.com"
+
+    async let first: Void = sut.sendToEnteredEmail()
+    async let second: Void = sut.sendToEnteredEmail()
+    _ = await (first, second)
+
+    XCTAssertEqual(mockGuardianService.resendCallCount, 1)
+  }
+
+  func testConcurrentPlainResendsReachServiceOnce() async {
+    mockGuardianService.resendDelay = .milliseconds(200)
+
+    async let first: Void = sut.resend()
+    async let second: Void = sut.resend()
+    _ = await (first, second)
+
+    XCTAssertEqual(mockGuardianService.resendCallCount, 1)
+  }
+
+  func testCannotSendWhileASendIsInFlight() async {
+    sut.emailInput = "parent@example.com"
+    XCTAssertTrue(sut.canSendEnteredEmail)
+    var canSendMidFlight: Bool?
+    mockGuardianService.onResend = { [sut] in canSendMidFlight = sut?.canSendEnteredEmail }
+
+    await sut.sendToEnteredEmail()
+
+    XCTAssertEqual(canSendMidFlight, false)
+  }
+
+  func testErrorMessageIsFlaggedAndSuccessIsNot() async {
+    mockGuardianService.shouldThrowResendError = true
+    sut.emailInput = "parent@example.com"
+    await sut.sendToEnteredEmail()
+    XCTAssertTrue(sut.resendMessageIsError)
+
+    mockGuardianService.shouldThrowResendError = false
+    await sut.sendToEnteredEmail()
+    XCTAssertFalse(sut.resendMessageIsError)
+
+    mockGuardianService.shouldThrowResendError = true
+    await sut.resend()
+    XCTAssertTrue(sut.resendMessageIsError)
+    mockGuardianService.shouldThrowResendError = false
+    await sut.resend()
+    XCTAssertFalse(sut.resendMessageIsError)
+  }
 }

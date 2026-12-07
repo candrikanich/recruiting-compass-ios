@@ -48,6 +48,8 @@ final class MockGuardianService: GuardianManaging, @unchecked Sendable {
   }
 
   var onFetchStatus: (() -> Void)?
+  var onResend: (() -> Void)?
+  var resendDelay: Duration?
 
   func fetchStatus(accessToken: String) async throws -> GuardianStatus {
     onFetchStatus?()
@@ -59,6 +61,8 @@ final class MockGuardianService: GuardianManaging, @unchecked Sendable {
   func resend(accessToken: String, guardianEmail: String?) async throws {
     resendCallCount += 1
     capturedResendEmails.append(guardianEmail)
+    onResend?()
+    if let resendDelay { try await Task.sleep(for: resendDelay) }
     if shouldThrowResendError { throw mockErrorToThrow }
   }
 
