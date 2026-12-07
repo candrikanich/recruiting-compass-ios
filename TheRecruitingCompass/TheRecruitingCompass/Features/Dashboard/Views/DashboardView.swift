@@ -69,6 +69,8 @@ struct DashboardView: View {
           GuardianPendingBanner(viewModel: guardianStatusViewModel)
         }
 
+        TrialBanner()
+
         if showsFoundingBanner, let familyUnitId = familyManager.familyUnitId {
           FoundingBanner {
             FoundingBannerDismissals().dismiss(familyUnitId: familyUnitId)
