@@ -69,6 +69,15 @@ struct User: Codable, Identifiable, Sendable {
     self.analyticsOptOut = analyticsOptOut
   }
 
+  /// Every other field carries over, so a profile edit can't drop server-owned fields like `analyticsOptOut`.
+  func withProfile(fullName: String?, dateOfBirth: String?, profilePhotoUrl: String?) -> User {
+    User(
+      id: id, email: email, emailConfirmedAt: emailConfirmedAt, fullName: fullName, createdAt: createdAt,
+      updatedAt: updatedAt, role: role, dateOfBirth: dateOfBirth, profilePhotoUrl: profilePhotoUrl,
+      nuxProgress: nuxProgress, analyticsOptOut: analyticsOptOut
+    )
+  }
+
   func withAnalyticsOptOut(_ optOut: Bool) -> User {
     User(
       id: id, email: email, emailConfirmedAt: emailConfirmedAt, fullName: fullName, createdAt: createdAt,

@@ -100,8 +100,11 @@ final class UserAnalyticsOptOutDecodingTests: XCTestCase {
     """
     let old = try JSONDecoder().decode(SupabaseManager.DatabaseUser.self, from: Data("{\(base)}".utf8))
     XCTAssertNil(old.analyticsOptOut)
+    XCTAssertNil(old.toUser().analyticsOptOut)
     let new = try JSONDecoder().decode(
       SupabaseManager.DatabaseUser.self, from: Data("{\(base),\"analytics_opt_out\":true}".utf8))
     XCTAssertEqual(new.analyticsOptOut, true)
+    XCTAssertEqual(new.toUser().analyticsOptOut, true, "the mapper must carry the server setting onto User")
+    XCTAssertFalse(new.toUser().sharesAnalytics)
   }
 }

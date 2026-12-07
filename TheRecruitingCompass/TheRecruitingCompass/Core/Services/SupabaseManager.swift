@@ -56,6 +56,14 @@ final class SupabaseManager: SupabaseManaging, @unchecked Sendable {
     /// Absent on backends that predate web#1838's column.
     let analyticsOptOut: Bool?
 
+    func toUser() -> User {
+      User(
+        id: id, email: email, emailConfirmedAt: emailConfirmedAt, fullName: fullName, createdAt: createdAt,
+        updatedAt: updatedAt, role: UserRole(rawValue: role), dateOfBirth: dateOfBirth,
+        profilePhotoUrl: profilePhotoUrl, analyticsOptOut: analyticsOptOut
+      )
+    }
+
     enum CodingKeys: String, CodingKey {
       case id
       case email
@@ -475,18 +483,7 @@ final class SupabaseManager: SupabaseManaging, @unchecked Sendable {
       .execute()
       .value
 
-    return User(
-      id: dbUser.id,
-      email: dbUser.email,
-      emailConfirmedAt: dbUser.emailConfirmedAt,
-      fullName: dbUser.fullName,
-      createdAt: dbUser.createdAt,
-      updatedAt: dbUser.updatedAt,
-      role: UserRole(rawValue: dbUser.role),
-      dateOfBirth: dbUser.dateOfBirth,
-      profilePhotoUrl: dbUser.profilePhotoUrl,
-      analyticsOptOut: dbUser.analyticsOptOut
-    )
+    return dbUser.toUser()
   }
 
   func fetchUserProfileWithRetry(

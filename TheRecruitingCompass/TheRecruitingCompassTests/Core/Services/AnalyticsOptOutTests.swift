@@ -34,7 +34,7 @@ final class AnalyticsOptOutTests: XCTestCase {
     XCTAssertEqual(transport.resetCount, 1)
     XCTAssertTrue(transport.identifies.isEmpty)
     XCTAssertTrue(transport.unsets.isEmpty)
-    XCTAssertEqual(transport.order, ["optOut", "reset"])
+    XCTAssertEqual(transport.order, ["reset", "optOut"])
   }
 
   func testCapture_afterOptOut_sendsNothing() {
@@ -98,5 +98,79 @@ final class AnalyticsOptOutTests: XCTestCase {
 
     XCTAssertTrue(transport.identifies.isEmpty)
     XCTAssertEqual(transport.optOutCount, 1)
+  }
+
+  // MARK: - Every sign-in path honours the account setting
+
+  private func makeSession(optOut: Bool?) -> Session {
+    Session(
+      accessToken: "token", tokenType: "bearer", expiresIn: 3600,
+      expiresAt: Int(Date().timeIntervalSince1970) + 3600, refreshToken: "refresh",
+      user: makeUser(optOut: optOut)
+    )
+  }
+
+  private func assertOptedOutAndSilent(file: StaticString = #filePath, line: UInt = #line) {
+    Analytics.capture("school_added")
+    XCTAssertTrue(transport.identifies.isEmpty, "opted-out account was identified", file: file, line: line)
+    XCTAssertTrue(transport.events.isEmpty, "opted-out account captured an event", file: file, line: line)
+    XCTAssertGreaterThanOrEqual(transport.optOutCount, 1, file: file, line: line)
+  }
+
+  func testRestoreSession_accountOptedOutOnWeb_isHonouredEvenWhenCacheSaysSharing() async throws {
+    try? KeychainHelper.shared.delete(forKey: "savedSession")
+    defer { try? KeychainHelper.shared.delete(forKey: "savedSession") }
+    let supabase = MockSupabaseManager()
+    supabase.currentSessionResult = makeSession(optOut: true)
+    let auth = AuthManager(supabaseManager: supabase, accountProvisioning: MockAccountProvisioning())
+    await Task.yield()
+    try KeychainHelper.shared.save(makeSession(optOut: false), forKey: "savedSession")
+
+    await auth.restoreSession()
+
+    assertOptedOutAndSilent()
+  }
+
+  func testRestoreSession_offlineFallback_reappliesCachedOptOut() async throws {
+    try? KeychainHelper.shared.delete(forKey: "savedSession")
+    defer { try? KeychainHelper.shared.delete(forKey: "savedSession") }
+    let supabase = MockSupabaseManager()
+    supabase.currentSessionError = URLError(.notConnectedToInternet)
+    let auth = AuthManager(supabaseManager: supabase, accountProvisioning: MockAccountProvisioning())
+    await Task.yield()
+    try KeychainHelper.shared.save(makeSession(optOut: true), forKey: "savedSession")
+
+    await auth.restoreSession()
+
+    XCTAssertTrue(auth.isAuthenticated)
+    assertOptedOutAndSilent()
+  }
+
+  func testEstablishSession_optedOutAccount_neverIdentifies() async throws {
+    try? KeychainHelper.shared.delete(forKey: "savedSession")
+    defer { try? KeychainHelper.shared.delete(forKey: "savedSession") }
+    let supabase = MockSupabaseManager()
+    supabase.signInWithTokenHashResult = .success((user: makeUser(optOut: true), session: makeSession(optOut: true)))
+    let auth = AuthManager(supabaseManager: supabase, accountProvisioning: MockAccountProvisioning())
+
+    try await auth.establishSession(fromTokenHash: "hash")
+
+    assertOptedOutAndSilent()
+  }
+
+  func testSignup_optedOutAccount_neverIdentifies() async throws {
+    try? KeychainHelper.shared.delete(forKey: "savedSession")
+    defer { try? KeychainHelper.shared.delete(forKey: "savedSession") }
+    let supabase = MockSupabaseManager()
+    supabase.signUpResult = .success((user: makeUser(optOut: true), session: makeSession(optOut: true)))
+    let auth = AuthManager(supabaseManager: supabase, accountProvisioning: MockAccountProvisioning())
+
+    try await auth.signup(
+      email: "pat@example.com", password: "password123", fullName: "Pat Doe",
+      role: .player, familyCode: nil, captchaToken: "t"
+    )
+
+    XCTAssertTrue(transport.identifies.isEmpty)
+    XCTAssertGreaterThanOrEqual(transport.optOutCount, 1)
   }
 }

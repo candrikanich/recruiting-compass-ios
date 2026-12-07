@@ -51,7 +51,7 @@ enum Analytics {
 
   /// Identify the authenticated user by opaque ID only (Chris, 2026-10-30): no email or other direct
   /// identifier is ever sent, so this takes none.
-  static func identify(userId: String, role: String? = nil) {
+  private static func identify(userId: String, role: String? = nil) {
     guard !isOptedOut else { return }
     var properties: [String: Any] = ["platform": "ios"]
     if let role { properties["role"] = role }
@@ -74,8 +74,10 @@ enum Analytics {
   static func applyConsent(optOut: Bool?) {
     isOptedOut = optOut == true
     if isOptedOut {
-      transport.optOut()
+      // reset() first: the SDK's reset() deletes the persisted opt-out flag, so opting out before it
+      // would leave the next launch opted in (posthog-ios PostHogStorage.reset).
       transport.reset()
+      transport.optOut()
     } else {
       transport.optIn()
     }

@@ -262,8 +262,9 @@ struct SettingsView: View {
             Text("Privacy")
           } footer: {
             Text(
-              "Helps us improve the app. Turn it off and we stop collecting usage analytics for your account, "
-                + "on every device."
+              "Share which features you use, plus your role and graduation year, so we can improve "
+                + "The Recruiting Compass. It's never used for advertising. We still receive error reports "
+                + "either way, so we can fix problems."
             )
           }
         }

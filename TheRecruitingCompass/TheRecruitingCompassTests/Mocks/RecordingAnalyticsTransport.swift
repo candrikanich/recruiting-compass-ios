@@ -61,6 +61,13 @@ final class RecordingTransport: AnalyticsTransport, @unchecked Sendable {
     }
   }
 
+  func clearRecordedCalls() {
+    locked {
+      recordedOrder = []
+      recordedOptInCount = 0
+    }
+  }
+
   func recordOrder(_ label: String) { locked { recordedOrder.append(label) } }
   func unsetPersonProperties(_ keys: [String]) { locked { recordedUnsets.append(keys) } }
 
@@ -95,10 +102,13 @@ final class AnalyticsHarness {
 
   init() {
     Analytics.transport = transport
+    Analytics.applyConsent(optOut: nil)
+    transport.clearRecordedCalls()
     Analytics.defaults = UserDefaults(suiteName: suite) ?? .standard
   }
 
   func restore() {
+    Analytics.applyConsent(optOut: nil)
     Analytics.transport = originalTransport
     Analytics.defaults.removePersistentDomain(forName: suite)
     Analytics.defaults = originalDefaults

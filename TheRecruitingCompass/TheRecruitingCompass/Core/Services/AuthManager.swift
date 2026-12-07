@@ -401,6 +401,8 @@ final class AuthManager: AuthManaging {
         self.session = fallback
         self.user = fallback.user
         self.isAuthenticated = true
+        // Offline launch: the SDK may have lost its persisted opt-out, so re-apply the cached account's choice.
+        Analytics.applyConsent(optOut: fallback.user.analyticsOptOut)
       } else {
         logger.error("Session refresh failed, clearing state: \(error.localizedDescription)")
         clearSession()

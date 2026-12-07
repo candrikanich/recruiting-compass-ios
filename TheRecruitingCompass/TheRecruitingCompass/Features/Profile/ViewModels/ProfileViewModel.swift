@@ -141,17 +141,7 @@ final class ProfileViewModel {
         do {
             let url = try await photoService.upload(image: image, userId: userId)
             updateCachedUser { user in
-                User(
-                    id: user.id,
-                    email: user.email,
-                    emailConfirmedAt: user.emailConfirmedAt,
-                    fullName: user.fullName,
-                    createdAt: user.createdAt,
-                    updatedAt: user.updatedAt,
-                    role: user.role,
-                    dateOfBirth: user.dateOfBirth,
-                    profilePhotoUrl: url
-                )
+                user.withProfile(fullName: user.fullName, dateOfBirth: user.dateOfBirth, profilePhotoUrl: url)
             }
         } catch {
             logger.error("Photo upload failed: \(error.localizedDescription)")
@@ -168,17 +158,7 @@ final class ProfileViewModel {
         do {
             try await photoService.delete(userId: user.id, currentPhotoURL: url)
             updateCachedUser { user in
-                User(
-                    id: user.id,
-                    email: user.email,
-                    emailConfirmedAt: user.emailConfirmedAt,
-                    fullName: user.fullName,
-                    createdAt: user.createdAt,
-                    updatedAt: user.updatedAt,
-                    role: user.role,
-                    dateOfBirth: user.dateOfBirth,
-                    profilePhotoUrl: nil
-                )
+                user.withProfile(fullName: user.fullName, dateOfBirth: user.dateOfBirth, profilePhotoUrl: nil)
             }
         } catch {
             logger.error("Photo remove failed: \(error.localizedDescription)")
@@ -208,14 +188,8 @@ final class ProfileViewModel {
                 dateOfBirth: dobVal.isEmpty ? nil : dobVal
             )
             updateCachedUser { user in
-                User(
-                    id: user.id,
-                    email: user.email,
-                    emailConfirmedAt: user.emailConfirmedAt,
+                user.withProfile(
                     fullName: trimmedName,
-                    createdAt: user.createdAt,
-                    updatedAt: user.updatedAt,
-                    role: user.role,
                     dateOfBirth: dobVal.isEmpty ? nil : dobVal,
                     profilePhotoUrl: user.profilePhotoUrl
                 )
