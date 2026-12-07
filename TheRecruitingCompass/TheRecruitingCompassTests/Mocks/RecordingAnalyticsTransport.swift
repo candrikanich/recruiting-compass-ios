@@ -102,13 +102,13 @@ final class AnalyticsHarness {
 
   init() {
     Analytics.transport = transport
-    Analytics.applyConsent(optOut: nil)
+    Analytics.applyConsent(optOut: false)
     transport.clearRecordedCalls()
     Analytics.defaults = UserDefaults(suiteName: suite) ?? .standard
   }
 
   func restore() {
-    Analytics.applyConsent(optOut: nil)
+    Analytics.applyConsent(optOut: false)
     Analytics.transport = originalTransport
     Analytics.defaults.removePersistentDomain(forName: suite)
     Analytics.defaults = originalDefaults

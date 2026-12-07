@@ -368,7 +368,8 @@ final class AuthManager: AuthManaging {
 
     switch result {
     case .success(let newSession):
-      if let newSession {
+      if let fetched = newSession {
+        let newSession = fetched.keepingAnalyticsSetting(from: savedSession)
         let updatedUser = newSession.user
         // Flush BEFORE publishing isAuthenticated — see login()'s equivalent comment.
         // Covers a restored/refreshed session for a player who signed up, never had

@@ -76,10 +76,10 @@ final class UserAnalyticsOptOutDecodingTests: XCTestCase {
     return try JSONDecoder().decode(User.self, from: Data(json.utf8))
   }
 
-  func testMissingColumn_decodesAsNilAndSharesAnalytics() throws {
+  func testMissingColumn_decodesAsNilAndDoesNotShareAnalytics() throws {
     let user = try decode(extra: "")
     XCTAssertNil(user.analyticsOptOut)
-    XCTAssertTrue(user.sharesAnalytics)
+    XCTAssertFalse(user.sharesAnalytics, "unknown setting must not read as consent")
   }
 
   func testTrue_optsOut() throws {

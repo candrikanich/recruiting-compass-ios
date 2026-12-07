@@ -15,6 +15,15 @@ final class AnalyticsSharingViewModel {
 
   nonisolated deinit {}
 
+  /// Footer under the toggle; lives here so a test can pin the wording.
+  static let footer = String(
+    localized: """
+    Share which features you use, plus your role and graduation year, so we can improve \
+    The Recruiting Compass. It's never used for advertising. We still receive error reports \
+    either way, so we can fix problems.
+    """
+  )
+
   private(set) var isSharing: Bool
   private(set) var isSaving = false
   var errorMessage: String?

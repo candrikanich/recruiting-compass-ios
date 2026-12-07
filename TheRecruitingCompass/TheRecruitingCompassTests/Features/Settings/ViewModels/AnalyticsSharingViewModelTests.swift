@@ -26,7 +26,8 @@ final class AnalyticsSharingViewModelTests: XCTestCase {
     auth = MockAuthManager()
     auth.user = User(
       id: "user-1", email: "pat@example.com", emailConfirmedAt: nil,
-      createdAt: "2026-01-01T00:00:00Z", updatedAt: "2026-01-01T00:00:00Z", role: .player
+      createdAt: "2026-01-01T00:00:00Z", updatedAt: "2026-01-01T00:00:00Z", role: .player,
+      analyticsOptOut: false
     )
   }
 
@@ -44,6 +45,28 @@ final class AnalyticsSharingViewModelTests: XCTestCase {
 
   func testDefault_isSharing() {
     XCTAssertTrue(makeSUT().isSharing)
+  }
+
+  func testUnknownSetting_showsSwitchOff_matchingWhatAnalyticsActuallyDoes() {
+    auth.user = auth.user.map { User(
+      id: $0.id, email: $0.email, emailConfirmedAt: nil, createdAt: $0.createdAt, updatedAt: $0.updatedAt,
+      role: $0.role, analyticsOptOut: nil
+    ) }
+    XCTAssertFalse(makeSUT().isSharing)
+  }
+
+  func testTurningOn_fromUnknownSetting_writesFalseAndOptsIn() async {
+    auth.user = auth.user.map { User(
+      id: $0.id, email: $0.email, emailConfirmedAt: nil, createdAt: $0.createdAt, updatedAt: $0.updatedAt,
+      role: $0.role, analyticsOptOut: nil
+    ) }
+    let sut = makeSUT()
+
+    await sut.setSharing(true)
+
+    XCTAssertEqual(service.writes.first?.optOut, false)
+    XCTAssertEqual(auth.user?.analyticsOptOut, false)
+    XCTAssertEqual(harness.transport.optInCount, 1)
   }
 
   func testReflectsOptedOutAccount() {
@@ -84,7 +107,7 @@ final class AnalyticsSharingViewModelTests: XCTestCase {
     await sut.setSharing(false)
 
     XCTAssertTrue(sut.isSharing)
-    XCTAssertNil(auth.user?.analyticsOptOut)
+    XCTAssertEqual(auth.user?.analyticsOptOut, false)
     XCTAssertEqual(harness.transport.optOutCount, 0)
     XCTAssertEqual(
       sut.errorMessage,
@@ -100,5 +123,20 @@ final class AnalyticsSharingViewModelTests: XCTestCase {
 
     XCTAssertTrue(service.writes.isEmpty)
     XCTAssertEqual(harness.transport.optOutCount, 0)
+  }
+
+  // MARK: - Settings footer copy (voice guide; mirrors web's ProfileAnalyticsToggle)
+
+  func testFooter_carriesTheNewCopy() {
+    let footer = AnalyticsSharingViewModel.footer
+    XCTAssertTrue(footer.contains("never used for advertising"))
+    XCTAssertTrue(footer.contains("We still receive error reports either way"))
+    XCTAssertTrue(footer.contains("role and graduation year"))
+  }
+
+  func testFooter_dropsTheRetiredCopy() {
+    let footer = AnalyticsSharingViewModel.footer
+    XCTAssertFalse(footer.contains("on every device"))
+    XCTAssertFalse(footer.contains("Helps us improve the app"))
   }
 }

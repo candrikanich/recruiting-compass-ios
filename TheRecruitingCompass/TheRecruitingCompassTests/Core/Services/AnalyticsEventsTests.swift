@@ -29,7 +29,8 @@ final class AnalyticsEventsTests: XCTestCase {
   private func userMock(id: String = "user-1", role: UserRole? = .parent) -> User {
     User(
       id: id, email: "pat@example.com", emailConfirmedAt: nil,
-      createdAt: "2026-01-01T00:00:00Z", updatedAt: "2026-01-01T00:00:00Z", role: role
+      createdAt: "2026-01-01T00:00:00Z", updatedAt: "2026-01-01T00:00:00Z", role: role,
+      analyticsOptOut: false
     )
   }
 
@@ -471,7 +472,8 @@ final class AnalyticsEventsTests: XCTestCase {
   private func user(_ id: String, role: UserRole?) -> User {
     User(
       id: id, email: "x@example.com", emailConfirmedAt: nil,
-      createdAt: "2026-01-01T00:00:00Z", updatedAt: "2026-01-01T00:00:00Z", role: role
+      createdAt: "2026-01-01T00:00:00Z", updatedAt: "2026-01-01T00:00:00Z", role: role,
+      analyticsOptOut: false
     )
   }
 

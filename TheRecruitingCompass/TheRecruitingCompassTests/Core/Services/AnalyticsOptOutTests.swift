@@ -56,11 +56,10 @@ final class AnalyticsOptOutTests: XCTestCase {
     XCTAssertEqual(transport.identifies.first?.properties["role"] as? String, "player")
   }
 
-  func testIdentify_missingColumn_defaultsToSharing() {
+  func testIdentify_unknownSetting_failsClosed() {
     Analytics.identify(user: makeUser(optOut: nil))
 
-    XCTAssertEqual(transport.optOutCount, 0)
-    XCTAssertEqual(transport.identifies.count, 1)
+    assertFailedClosed()
   }
 
   func testOptingBackIn_resumesCapture() {
@@ -172,5 +171,149 @@ final class AnalyticsOptOutTests: XCTestCase {
 
     XCTAssertTrue(transport.identifies.isEmpty)
     XCTAssertGreaterThanOrEqual(transport.optOutCount, 1)
+  }
+
+  // MARK: - Fail closed: nil means the profile fetch failed, never "the user agreed"
+
+  private func assertFailedClosed(file: StaticString = #filePath, line: UInt = #line) {
+    Analytics.capture("school_added")
+    Analytics.screen("Dashboard")
+    XCTAssertTrue(transport.identifies.isEmpty, "unknown setting was identified", file: file, line: line)
+    XCTAssertTrue(transport.unsets.isEmpty, file: file, line: line)
+    XCTAssertTrue(transport.events.isEmpty, "unknown setting captured an event", file: file, line: line)
+    XCTAssertTrue(transport.screens.isEmpty, "unknown setting captured a screen", file: file, line: line)
+    XCTAssertEqual(transport.optInCount, 0, "unknown setting lifted the SDK opt-out", file: file, line: line)
+    XCTAssertGreaterThanOrEqual(transport.optOutCount, 1, file: file, line: line)
+  }
+
+  private func cachedSession() throws -> Session {
+    try KeychainHelper.shared.load(Session.self, forKey: "savedSession")
+  }
+
+  func testLogin_profileFetchFellBack_failsClosed() async throws {
+    try? KeychainHelper.shared.delete(forKey: "savedSession")
+    defer { try? KeychainHelper.shared.delete(forKey: "savedSession") }
+    let supabase = MockSupabaseManager()
+    supabase.signInResult = .success((user: makeUser(optOut: nil), session: makeSession(optOut: nil)))
+    let auth = AuthManager(supabaseManager: supabase, accountProvisioning: MockAccountProvisioning())
+
+    try await auth.login(email: "pat@example.com", password: "password123", captchaToken: "t")
+
+    assertFailedClosed()
+  }
+
+  func testSignup_profileFetchFellBack_failsClosed() async throws {
+    try? KeychainHelper.shared.delete(forKey: "savedSession")
+    defer { try? KeychainHelper.shared.delete(forKey: "savedSession") }
+    let supabase = MockSupabaseManager()
+    supabase.signUpResult = .success((user: makeUser(optOut: nil), session: makeSession(optOut: nil)))
+    let auth = AuthManager(supabaseManager: supabase, accountProvisioning: MockAccountProvisioning())
+
+    try await auth.signup(
+      email: "pat@example.com", password: "password123", fullName: "Pat Doe",
+      role: .player, familyCode: nil, captchaToken: "t"
+    )
+
+    assertFailedClosed()
+  }
+
+  /// `signInWithTokenHash` builds its metadata-only stub (`?? User(...)`) with no setting, which is what
+  /// `establishSession` receives here.
+  func testEstablishSession_tokenHashStubWithoutSetting_failsClosed() async throws {
+    try? KeychainHelper.shared.delete(forKey: "savedSession")
+    defer { try? KeychainHelper.shared.delete(forKey: "savedSession") }
+    let supabase = MockSupabaseManager()
+    supabase.signInWithTokenHashResult = .success((user: makeUser(optOut: nil), session: makeSession(optOut: nil)))
+    let auth = AuthManager(supabaseManager: supabase, accountProvisioning: MockAccountProvisioning())
+
+    try await auth.establishSession(fromTokenHash: "hash")
+
+    assertFailedClosed()
+  }
+
+  func testRestoreSession_fetchFellBackWithNoCachedSetting_failsClosed() async throws {
+    try? KeychainHelper.shared.delete(forKey: "savedSession")
+    defer { try? KeychainHelper.shared.delete(forKey: "savedSession") }
+    let supabase = MockSupabaseManager()
+    supabase.currentSessionResult = makeSession(optOut: nil)
+    let auth = AuthManager(supabaseManager: supabase, accountProvisioning: MockAccountProvisioning())
+    await Task.yield()
+    try KeychainHelper.shared.save(makeSession(optOut: nil), forKey: "savedSession")
+
+    await auth.restoreSession()
+
+    XCTAssertTrue(auth.isAuthenticated)
+    assertFailedClosed()
+  }
+
+  func testRestoreSession_offlineWithCachedSettingUnknown_failsClosed() async throws {
+    try? KeychainHelper.shared.delete(forKey: "savedSession")
+    defer { try? KeychainHelper.shared.delete(forKey: "savedSession") }
+    let supabase = MockSupabaseManager()
+    supabase.currentSessionError = URLError(.notConnectedToInternet)
+    let auth = AuthManager(supabaseManager: supabase, accountProvisioning: MockAccountProvisioning())
+    await Task.yield()
+    try KeychainHelper.shared.save(makeSession(optOut: nil), forKey: "savedSession")
+
+    await auth.restoreSession()
+
+    XCTAssertTrue(auth.isAuthenticated)
+    assertFailedClosed()
+  }
+
+  func testRestoreSession_fetchFellBack_keepsCachedOptOutInMemoryAndKeychain() async throws {
+    try? KeychainHelper.shared.delete(forKey: "savedSession")
+    defer { try? KeychainHelper.shared.delete(forKey: "savedSession") }
+    let supabase = MockSupabaseManager()
+    supabase.currentSessionResult = makeSession(optOut: nil)
+    let auth = AuthManager(supabaseManager: supabase, accountProvisioning: MockAccountProvisioning())
+    await Task.yield()
+    try KeychainHelper.shared.save(makeSession(optOut: true), forKey: "savedSession")
+
+    await auth.restoreSession()
+
+    XCTAssertEqual(auth.user?.analyticsOptOut, true, "cached opt-out was overwritten by the fallback user")
+    XCTAssertEqual(try cachedSession().user.analyticsOptOut, true, "Keychain opt-out was overwritten")
+    assertFailedClosed()
+  }
+
+  func testRestoreSession_fetchFellBack_keepsCachedSharingChoice() async throws {
+    try? KeychainHelper.shared.delete(forKey: "savedSession")
+    defer { try? KeychainHelper.shared.delete(forKey: "savedSession") }
+    let supabase = MockSupabaseManager()
+    supabase.currentSessionResult = makeSession(optOut: nil)
+    let auth = AuthManager(supabaseManager: supabase, accountProvisioning: MockAccountProvisioning())
+    await Task.yield()
+    try KeychainHelper.shared.save(makeSession(optOut: false), forKey: "savedSession")
+
+    await auth.restoreSession()
+
+    XCTAssertEqual(auth.user?.analyticsOptOut, false)
+    XCTAssertEqual(try cachedSession().user.analyticsOptOut, false)
+    XCTAssertEqual(transport.identifies.count, 1)
+    XCTAssertEqual(transport.optOutCount, 0)
+  }
+
+  func testRestoreSession_cachedSettingBelongsToAnotherAccount_isNotBorrowed() async throws {
+    try? KeychainHelper.shared.delete(forKey: "savedSession")
+    defer { try? KeychainHelper.shared.delete(forKey: "savedSession") }
+    let supabase = MockSupabaseManager()
+    supabase.currentSessionResult = makeSession(optOut: nil)
+    let auth = AuthManager(supabaseManager: supabase, accountProvisioning: MockAccountProvisioning())
+    await Task.yield()
+    let other = User(
+      id: "someone-else", email: "o@example.com", emailConfirmedAt: nil,
+      createdAt: "2026-01-01T00:00:00Z", updatedAt: "2026-01-01T00:00:00Z", role: .player, analyticsOptOut: false
+    )
+    let cachedForOther = Session(
+      accessToken: "t", tokenType: "bearer", expiresIn: 3600,
+      expiresAt: Int(Date().timeIntervalSince1970) + 3600, refreshToken: "r", user: other
+    )
+    try KeychainHelper.shared.save(cachedForOther, forKey: "savedSession")
+
+    await auth.restoreSession()
+
+    XCTAssertNil(auth.user?.analyticsOptOut)
+    assertFailedClosed()
   }
 }

@@ -64,7 +64,10 @@ enum Analytics {
   }
 
   /// Applies the account's "Share usage analytics" setting, then identifies unless the account opted out.
-  /// A missing `analytics_opt_out` (older backend) shares, per the 2026-11-22 decision on web#1838.
+  /// Fails closed: only an explicit `false` shares. `nil` means the users row could not be read (the metadata
+  /// fallbacks carry no setting), so analytics stay off until a later sign-in or restore reads the real value.
+  /// The column is NOT NULL DEFAULT false (web#1838), so a backend without it also stays opted out; iOS ships
+  /// only after that migration is live.
   static func identify(user: User) {
     applyConsent(optOut: user.analyticsOptOut)
     identify(userId: user.id, role: user.role?.rawValue)
@@ -72,7 +75,7 @@ enum Analytics {
 
   /// Opting out stops capture and drops the identity; Sentry error reporting is unaffected.
   static func applyConsent(optOut: Bool?) {
-    isOptedOut = optOut == true
+    isOptedOut = optOut != false
     if isOptedOut {
       // reset() first: the SDK's reset() deletes the persisted opt-out flag, so opting out before it
       // would leave the next launch opted in (posthog-ios PostHogStorage.reset).

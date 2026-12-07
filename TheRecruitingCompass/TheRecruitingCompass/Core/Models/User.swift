@@ -24,10 +24,10 @@ struct User: Codable, Identifiable, Sendable {
   let profilePhotoUrl: String?
   /// New User Experience progress JSON; `nil` if the user has never started the NUX checklist.
   let nuxProgress: NuxProgress?
-  /// `users.analytics_opt_out` (web#1838). `nil` when the backend predates the column; treated as sharing.
+  /// `users.analytics_opt_out` (web#1838). `nil` means unknown (profile fetch fell back to metadata); never sharing.
   let analyticsOptOut: Bool?
 
-  var sharesAnalytics: Bool { analyticsOptOut != true }
+  var sharesAnalytics: Bool { analyticsOptOut == false }
 
   enum CodingKeys: String, CodingKey {
     case id
@@ -78,7 +78,7 @@ struct User: Codable, Identifiable, Sendable {
     )
   }
 
-  func withAnalyticsOptOut(_ optOut: Bool) -> User {
+  func withAnalyticsOptOut(_ optOut: Bool?) -> User {
     User(
       id: id, email: email, emailConfirmedAt: emailConfirmedAt, fullName: fullName, createdAt: createdAt,
       updatedAt: updatedAt, role: role, dateOfBirth: dateOfBirth, profilePhotoUrl: profilePhotoUrl,
