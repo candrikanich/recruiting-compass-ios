@@ -39,6 +39,16 @@ enum WhatsNewCatalog {
           detail: "Parents can sign up first, add a school and see next steps before their athlete joins."
         )
       ]
+    ),
+    WhatsNewRelease(
+      version: AppVersion(major: 1, minor: 0, patch: 8),
+      highlights: [
+        WhatsNewHighlight(
+          systemImage: "square.and.arrow.up",
+          title: "Share Your Offers",
+          detail: "Share an offer or commitment as an image: open the school and tap Share."
+        )
+      ]
     )
   ]
 }
