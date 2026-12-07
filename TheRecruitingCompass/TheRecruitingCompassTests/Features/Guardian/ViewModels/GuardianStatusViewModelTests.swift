@@ -113,4 +113,109 @@ final class GuardianStatusViewModelTests: XCTestCase {
 
     XCTAssertEqual(sut.resendMessage, "This confirmation request has expired. Please contact support.")
   }
+
+  // MARK: - Invite / change email (ios#307)
+
+  private func status(_ value: String, locked: Bool = true) -> GuardianStatus {
+    GuardianStatus(locked: locked, guardianEmailMasked: nil, expiresAt: nil, status: value)
+  }
+
+  func testNoneExpiredRevokedStatusesNeedAGuardianInvite() async {
+    for value in ["none", "expired", "revoked"] {
+      mockGuardianService.mockStatus = status(value)
+      await sut.refresh()
+      XCTAssertTrue(sut.needsGuardianInvite, "\(value) should show the invite form")
+    }
+  }
+
+  func testPendingAndClaimedStatusesDoNotNeedAnInvite() async {
+    for value in ["pending", "claimed"] {
+      mockGuardianService.mockStatus = status(value)
+      await sut.refresh()
+      XCTAssertFalse(sut.needsGuardianInvite, "\(value) is not an invite state")
+    }
+  }
+
+  func testNoStatusDoesNotNeedAnInvite() {
+    XCTAssertFalse(sut.needsGuardianInvite)
+  }
+
+  func testSendInviteResendsWithTypedEmailTrimmed() async {
+    mockGuardianService.mockStatus = status("none")
+    await sut.refresh()
+    sut.emailInput = "  parent@example.com \n"
+
+    await sut.sendToEnteredEmail()
+
+    XCTAssertEqual(mockGuardianService.capturedResendEmails, ["parent@example.com"])
+    XCTAssertEqual(sut.resendMessage, "Invite sent.")
+  }
+
+  func testSendToChangedEmailSaysSentToNewAddress() async {
+    mockGuardianService.mockStatus = status("pending")
+    await sut.refresh()
+    sut.beginChangingEmail()
+    sut.emailInput = "new@example.com"
+
+    await sut.sendToEnteredEmail()
+
+    XCTAssertEqual(mockGuardianService.capturedResendEmails, ["new@example.com"])
+    XCTAssertEqual(sut.resendMessage, "Sent to the new address.")
+  }
+
+  func testSendWithBlankEmailDoesNotCallService() async {
+    sut.emailInput = "   "
+    XCTAssertFalse(sut.canSendEnteredEmail)
+    await sut.sendToEnteredEmail()
+    XCTAssertEqual(mockGuardianService.resendCallCount, 0)
+  }
+
+  func testSuccessfulSendRefreshesStatusAndClearsForm() async {
+    mockGuardianService.mockStatus = status("none")
+    await sut.refresh()
+    mockGuardianService.mockStatus = status("pending")
+    sut.beginChangingEmail()
+    sut.emailInput = "parent@example.com"
+
+    await sut.sendToEnteredEmail()
+
+    XCTAssertEqual(sut.status?.status, "pending")
+    XCTAssertEqual(sut.emailInput, "")
+    XCTAssertFalse(sut.isChangingEmail)
+  }
+
+  func testFailedSendShowsServerMessageAndKeepsTypedEmail() async {
+    mockGuardianService.shouldThrowResendError = true
+    mockGuardianService.mockErrorToThrow = GuardianServiceError.server(
+      400, message: "Enter a valid email address.")
+    sut.emailInput = "nope"
+
+    await sut.sendToEnteredEmail()
+
+    XCTAssertEqual(sut.resendMessage, "Enter a valid email address.")
+    XCTAssertEqual(sut.emailInput, "nope")
+  }
+
+  func testRateLimitedSendShowsRateLimitCopy() async {
+    mockGuardianService.shouldThrowResendError = true
+    mockGuardianService.mockErrorToThrow = GuardianServiceError.server(429, message: nil)
+    sut.emailInput = "parent@example.com"
+
+    await sut.sendToEnteredEmail()
+
+    XCTAssertEqual(sut.resendMessage, AuthError.tooManyAttempts(retryAfter: nil).errorDescription)
+  }
+
+  func testPlainResendStillSendsNoEmail() async {
+    await sut.resend()
+    XCTAssertEqual(mockGuardianService.capturedResendEmails, [nil])
+  }
+
+  func testCancelChangingEmailClearsForm() {
+    sut.beginChangingEmail()
+    sut.emailInput = "x@example.com"
+    sut.cancelChangingEmail()
+    XCTAssertFalse(sut.isChangingEmail)
+    XCTAssertEqual(sut.emailInput, "")
+  }
 }

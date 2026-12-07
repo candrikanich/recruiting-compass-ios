@@ -21,18 +21,17 @@ struct GuardianPendingBanner: View {
   private var content: some View {
     VStack(alignment: .leading, spacing: 8) {
       HStack(spacing: 8) {
-        Image(systemName: "clock.badge.exclamationmark")
+        Image(systemName: viewModel.needsGuardianInvite ? "person.2" : "clock.badge.exclamationmark")
           .foregroundStyle(.orange)
           .accessibilityHidden(true)
-        Text("Waiting on your guardian")
+        Text(viewModel.needsGuardianInvite ? "Invite a parent or guardian" : "Waiting on your guardian")
           .font(.brand(.subheadline, weight: .semibold))
+          .accessibilityAddTraits(.isHeader)
       }
 
-      if let masked = viewModel.status?.guardianEmailMasked {
-        Text("We emailed \(masked) to confirm your account. Sending messages to coaches and publishing your profile stay locked until they do.")
-          .font(.brand(.caption))
-          .foregroundStyle(.secondary)
-      }
+      Text(explanation)
+        .font(.brand(.caption))
+        .foregroundStyle(.secondary)
 
       if let resendMessage = viewModel.resendMessage {
         Text(resendMessage)
@@ -40,17 +39,11 @@ struct GuardianPendingBanner: View {
           .foregroundStyle(Color.accentPrimary)
       }
 
-      Button(action: { Task { await viewModel.resend() } }) {
-        if viewModel.isResending {
-          ProgressView().controlSize(.small)
-        } else {
-          Text("Resend confirmation email")
-            .font(.brand(.caption, weight: .semibold))
-        }
+      if viewModel.needsGuardianInvite || viewModel.isChangingEmail {
+        emailForm
+      } else {
+        pendingActions
       }
-      .frame(minWidth: 44, minHeight: 44)
-      .contentShape(Rectangle())
-      .disabled(viewModel.isResending)
     }
     .padding(12)
     .frame(maxWidth: .infinity, alignment: .leading)
@@ -58,5 +51,74 @@ struct GuardianPendingBanner: View {
     .clipShape(RoundedRectangle(cornerRadius: 12))
     .padding(.horizontal)
     .padding(.top, 8)
+  }
+
+  private var explanation: String {
+    if viewModel.needsGuardianInvite {
+      return "Messaging coaches and sharing your profile unlock once they confirm."
+    }
+    if let masked = viewModel.status?.guardianEmailMasked {
+      return "We emailed \(masked) to confirm your account. Sending messages to coaches and publishing your "
+        + "profile stay locked until they do."
+    }
+    return "We emailed your guardian a confirmation link. Sending messages to coaches and publishing your "
+      + "profile stay locked until they confirm."
+  }
+
+  @ViewBuilder
+  private var pendingActions: some View {
+    HStack(spacing: 16) {
+      Button {
+        Task { await viewModel.resend() }
+      } label: {
+        if viewModel.isResending {
+          ProgressView().controlSize(.small)
+        } else {
+          Text("Resend email").font(.brand(.caption, weight: .semibold))
+        }
+      }
+      .frame(minWidth: 44, minHeight: 44)
+      .contentShape(Rectangle())
+      .disabled(viewModel.isResending)
+
+      Button("Change email") { viewModel.beginChangingEmail() }
+        .font(.brand(.caption, weight: .semibold))
+        .frame(minWidth: 44, minHeight: 44)
+        .contentShape(Rectangle())
+    }
+  }
+
+  @ViewBuilder
+  private var emailForm: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      TextField("Parent or guardian email", text: $viewModel.emailInput)
+        .textContentType(.emailAddress)
+        .keyboardType(.emailAddress)
+        .textInputAutocapitalization(.never)
+        .autocorrectionDisabled()
+        .textFieldStyle(.roundedBorder)
+        .frame(minHeight: 44)
+      HStack(spacing: 16) {
+        Button {
+          Task { await viewModel.sendToEnteredEmail() }
+        } label: {
+          if viewModel.isResending {
+            ProgressView().controlSize(.small)
+          } else {
+            Text(viewModel.needsGuardianInvite ? "Send invite" : "Send").font(.brand(.caption, weight: .semibold))
+          }
+        }
+        .frame(minWidth: 44, minHeight: 44)
+        .contentShape(Rectangle())
+        .disabled(!viewModel.canSendEnteredEmail)
+
+        if viewModel.isChangingEmail {
+          Button("Cancel") { viewModel.cancelChangingEmail() }
+            .font(.brand(.caption))
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Rectangle())
+        }
+      }
+    }
   }
 }

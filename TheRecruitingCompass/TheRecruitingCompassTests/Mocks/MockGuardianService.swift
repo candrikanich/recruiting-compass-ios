@@ -16,7 +16,8 @@ final class MockGuardianService: GuardianManaging, @unchecked Sendable {
 
   var mockErrorToThrow: Error = GuardianServiceError.server(500, message: "Mock error")
 
-  var mockSignupMinorResult = SignupMinorResult(ok: true, guardianEmail: "guardian@example.com", guardianEmailSent: true, tokenHash: "mock-token-hash")
+  var mockSignupMinorResult = SignupMinorResult(
+    ok: true, guardianEmail: "guardian@example.com", guardianEmailSent: true, tokenHash: "mock-token-hash")
   var mockStatus = GuardianStatus(locked: false, guardianEmailMasked: nil, expiresAt: nil, status: nil)
   var mockClaimDetails = GuardianClaimDetails(
     guardianEmail: "guardian@example.com", playerName: "Test Player",
@@ -27,6 +28,7 @@ final class MockGuardianService: GuardianManaging, @unchecked Sendable {
   private(set) var capturedSignupMinorGuardianEmail: String?
   private(set) var capturedResolveClaimToken: String?
   private(set) var capturedAcceptClaimToken: String?
+  private(set) var capturedResendEmails: [String?] = []
 
   private(set) var capturedSignupMinorGraduationYear: Int?
   private(set) var capturedSignupMinorPrimarySport: String?
@@ -56,6 +58,7 @@ final class MockGuardianService: GuardianManaging, @unchecked Sendable {
 
   func resend(accessToken: String, guardianEmail: String?) async throws {
     resendCallCount += 1
+    capturedResendEmails.append(guardianEmail)
     if shouldThrowResendError { throw mockErrorToThrow }
   }
 

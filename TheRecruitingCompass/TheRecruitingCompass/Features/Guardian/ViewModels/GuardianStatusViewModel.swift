@@ -25,7 +25,20 @@ final class GuardianStatusViewModel {
   private let guardianService: any GuardianManaging
   private let authManager: any AuthManaging
 
+  var emailInput = ""
+  var isChangingEmail = false
+
   var isPending: Bool { status?.locked == true }
+
+  /// No live claim to resend (never invited, expired or revoked): the player must name a guardian. Mirrors web's
+  /// `hasNoGuardianYet`.
+  var needsGuardianInvite: Bool {
+    ["none", "expired", "revoked"].contains(status?.status)
+  }
+
+  var canSendEnteredEmail: Bool {
+    !isResending && !emailInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+  }
 
   init(
     guardianService: (any GuardianManaging)? = nil,
@@ -65,6 +78,33 @@ final class GuardianStatusViewModel {
     } catch {
       resendMessage = (error as? GuardianServiceError)?.message(fallback: Self.resendFailed)
         ?? Self.resendFailed
+    }
+  }
+
+  private static let sendFailed = "Couldn't send that email. Check the address and try again."
+
+  func beginChangingEmail() { isChangingEmail = true }
+
+  func cancelChangingEmail() {
+    isChangingEmail = false
+    emailInput = ""
+  }
+
+  /// Invites a guardian (status none/expired/revoked) or swaps the address on a pending claim. The server
+  /// validates the address and rate-limits; its message is shown as sent.
+  func sendToEnteredEmail() async {
+    let email = emailInput.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !email.isEmpty, let token = authManager.session?.accessToken else { return }
+    let wasUninvited = needsGuardianInvite
+    isResending = true
+    defer { isResending = false }
+    do {
+      try await guardianService.resend(accessToken: token, guardianEmail: email)
+      resendMessage = wasUninvited ? "Invite sent." : "Sent to the new address."
+      cancelChangingEmail()
+      await refresh()
+    } catch {
+      resendMessage = (error as? GuardianServiceError)?.message(fallback: Self.sendFailed) ?? Self.sendFailed
     }
   }
 }
