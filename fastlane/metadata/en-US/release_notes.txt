@@ -1,7 +1,4 @@
-- Share an offer or commitment as an image: open the school and tap Share. The card shows your class year.
-- When signing in, creating an account or resetting a password fails, you now see a plain message instead of technical error text.
-- Family invite and setup errors now show a plain message instead of an error code.
-- The Privacy Policy now explains how subscription purchases work and which companies handle your payments.
-- Fixed the stat cards on your timeline not lining up when the status shows in words.
-- Timeline stat card titles stay whole at larger text sizes instead of breaking mid-word.
-- Fixed getting-started progress sometimes looking saved when the save had failed.
+- Founding families now see a Dashboard banner confirming they're free for life. You can dismiss it.
+- The FAQ now explains per-player pricing and that founding sign-up closes January 31, 2027.
+- Players 13–17 can invite a parent or guardian from the Dashboard, or change the email if the invite went to the wrong address.
+- If a guardian invite can't be sent, the message now shows in red so it isn't mistaken for success.
