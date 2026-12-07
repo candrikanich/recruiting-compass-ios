@@ -78,7 +78,8 @@ enum Analytics {
     isOptedOut = optOut != false
     if isOptedOut {
       // reset() first: the SDK's reset() deletes the persisted opt-out flag, so opting out before it
-      // would leave the next launch opted in (posthog-ios PostHogStorage.reset).
+      // would leave the next launch opted in (posthog-ios PostHogStorage.reset). An SDK that is already
+      // opted out keeps its flag: PostHogTransport.reset() skips it.
       transport.reset()
       transport.optOut()
     } else {
@@ -89,7 +90,8 @@ enum Analytics {
   /// Mirrors the SDK's persisted opt-out so our own wrapper never hands it an event either.
   nonisolated(unsafe) private(set) static var isOptedOut = false
 
-  /// Reset identity on sign-out so the next user gets a clean anonymous ID.
+  /// Reset identity on sign-out so the next user gets a clean anonymous ID. An opted-out SDK has no identity
+  /// to drop and keeps its persisted opt-out (see `PostHogTransport.reset()`).
   static func reset() {
     transport.reset()
   }
@@ -123,45 +125,59 @@ protocol AnalyticsTransport: Sendable {
   func screen(_ name: String, properties: [String: Any])
 }
 
-/// No-ops when the PostHog key is missing (debug without PostHog).
-struct PostHogTransport: AnalyticsTransport {
-  func identify(userId: String, properties: [String: Any]) {
-    guard !Analytics.apiKey.isEmpty else { return }
-    PostHogSDK.shared.identify(userId, userProperties: properties)
+/// No-ops when the PostHog key is missing (debug without PostHog). `sdk` is a seam so tests can relaunch
+/// real SDK instances on a loopback host.
+struct PostHogTransport: AnalyticsTransport, @unchecked Sendable {
+  private let sdk: PostHogSDK
+  private let isConfigured: Bool
+
+  init(sdk: PostHogSDK = .shared, isConfigured: Bool = !Analytics.apiKey.isEmpty) {
+    self.sdk = sdk
+    self.isConfigured = isConfigured
   }
 
+  func identify(userId: String, properties: [String: Any]) {
+    guard isConfigured else { return }
+    sdk.identify(userId, userProperties: properties)
+  }
+
+  /// Skipped while the SDK is opted out: its reset() deletes the persisted opt-out, and its optOut() returns
+  /// early when already opted out in memory, so nothing would write the flag back and the next launch would
+  /// start opted in. optIn() then optOut() would re-persist it, but optIn() installs the lifecycle integration
+  /// (capturing a pending Application Installed/Updated) and refreshes the push token. Nothing is lost: the
+  /// identity was dropped when the SDK opted out, and the SDK refuses identify() while opted out.
   func reset() {
-    guard !Analytics.apiKey.isEmpty else { return }
-    PostHogSDK.shared.reset()
+    guard isConfigured, !sdk.isOptOut() else { return }
+    sdk.reset()
   }
 
   func optOut() {
-    guard !Analytics.apiKey.isEmpty else { return }
-    PostHogSDK.shared.optOut()
+    guard isConfigured else { return }
+    sdk.optOut()
   }
 
   func optIn() {
-    guard !Analytics.apiKey.isEmpty else { return }
-    PostHogSDK.shared.optIn()
+    guard isConfigured else { return }
+    sdk.optIn()
   }
 
   func unsetPersonProperties(_ keys: [String]) {
-    guard !Analytics.apiKey.isEmpty else { return }
-    PostHogSDK.shared.capture("$set", properties: ["$unset": keys])
+    guard isConfigured else { return }
+    sdk.capture("$set", properties: ["$unset": keys])
   }
 
   func clearPersistedPersonProperties() {
-    guard !Analytics.apiKey.isEmpty else { return }
-    PostHogSDK.shared.resetPersonPropertiesForFlags(reloadFeatureFlags: false)
+    guard isConfigured else { return }
+    sdk.resetPersonPropertiesForFlags(reloadFeatureFlags: false)
   }
 
   func capture(_ event: String, properties: [String: Any]) {
-    guard !Analytics.apiKey.isEmpty else { return }
-    PostHogSDK.shared.capture(event, properties: properties)
+    guard isConfigured else { return }
+    sdk.capture(event, properties: properties)
   }
 
   func screen(_ name: String, properties: [String: Any]) {
-    guard !Analytics.apiKey.isEmpty else { return }
-    PostHogSDK.shared.screen(name, properties: properties)
+    guard isConfigured else { return }
+    sdk.screen(name, properties: properties)
   }
 }
