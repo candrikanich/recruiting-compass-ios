@@ -6,15 +6,31 @@ struct TrialBanner: View {
 
   var body: some View {
     if let days = entitlementStore.trialBannerDays {
-      Text(TrialCopy.bannerMessage(daysLeft: days))
-        .font(.brand(.subheadline))
-        .frame(maxWidth: .infinity, minHeight: 44)
-        .padding(.horizontal)
-        .foregroundStyle(Color(light: Color.Brand.gold700, dark: Color.Brand.gold100))
-        .background(Color(light: Color.Brand.gold100, dark: Color.Brand.gold900))
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(TrialCopy.bannerMessage(daysLeft: days))
-        .accessibilityIdentifier("trial-banner")
+      TrialBannerContent(daysLeft: days)
     }
+  }
+}
+
+struct TrialBannerContent: View {
+  let daysLeft: Int
+
+  var body: some View {
+    Text(TrialCopy.bannerMessage(daysLeft: daysLeft))
+      .font(.brand(.subheadline))
+      .frame(maxWidth: .infinity, minHeight: 44)
+      .padding(.horizontal)
+      .foregroundStyle(Color(light: Color.Brand.gold700, dark: Color.Brand.gold100))
+      .background(Color(light: Color.Brand.gold100, dark: Color.Brand.gold900))
+      .accessibilityElement(children: .combine)
+      .accessibilityLabel(TrialCopy.bannerMessage(daysLeft: daysLeft))
+      .accessibilityIdentifier("trial-banner")
+  }
+}
+
+#Preview("Trial banner, demo data") {
+  VStack(spacing: 12) {
+    TrialBannerContent(daysLeft: 5)
+    TrialBannerContent(daysLeft: 1)
+    TrialBannerContent(daysLeft: 0)
   }
 }
