@@ -73,11 +73,19 @@ final class FaqEntryTests: XCTestCase {
     let cost = FaqEntries.all.first { $0.id == "cost" }
     XCTAssertEqual(
       cost?.answer,
-      "It's free right now. Every family that signs up during our founding period keeps full access free for "
+      "It's free right now. Every family that signs up by January 31, 2027 keeps full access free for "
         + "life — no card, no catch. Sibling families added to a founding family by January 31, 2027 are free for "
         + "life too. After the founding window closes, new families get a 30-day free trial, then pricing is per "
         + "player: each player's family has its own plan, and each sibling's family costs less."
     )
+  }
+
+  // web#2053 / PR #2066: the founding promise is dated; the undated wording must not return.
+  func test_costEntryDatesFoundingPromiseAndDropsUndatedWording() {
+    let answer = FaqEntries.all.first { $0.id == "cost" }?.answer ?? ""
+    XCTAssertTrue(answer.contains("Every family that signs up by January 31, 2027 keeps full access free for life"))
+    XCTAssertFalse(answer.contains("during our founding period"))
+    XCTAssertFalse(answer.contains("TRC"))
   }
 
   // Chris's 2026-10-23 decision: "Family Code" is a proper noun in all user-facing copy.
