@@ -8,10 +8,11 @@ enum LegalRevision {
   /// December 6, 2026 — current Privacy Policy revision (public profile, visitor data, height and weight; web#2042).
   static let lastUpdated: Date = makeDate(year: 2026, month: 12, day: 6)
 
-  /// December 6, 2026 — Terms revision that matched §22 to the subscription tiers (web#2042). Dec 1 renamed §16 to
+  /// December 8, 2026 — Terms §22 mirrors the web website-checkout wording (web#2068, web#2072, web#2089). Dec 6
+  /// matched §22 to the subscription tiers (web#2042). Dec 1 renamed §16 to
   /// the Fit Signals Disclaimer (web#1950); Oct 19 removed website-billing language (restore with web billing, web#617).
   /// Mirrors web `CURRENT_TERMS_VERSION` (utils/legal.ts) and pages/legal/terms.vue "Last Updated". Bump in lockstep.
-  static let termsLastUpdated: Date = makeDate(year: 2026, month: 12, day: 6)
+  static let termsLastUpdated: Date = makeDate(year: 2026, month: 12, day: 8)
 
   private static func makeDate(year: Int, month: Int, day: Int) -> Date {
     var components = DateComponents()
