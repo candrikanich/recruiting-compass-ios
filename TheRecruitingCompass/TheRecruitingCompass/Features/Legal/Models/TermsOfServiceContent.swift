@@ -1,7 +1,7 @@
 import Foundation
 
 /// Terms of Service sections 16 and 22, ported from the web `pages/legal/terms.vue`. `TermsOfServiceContentTests`
-/// guards against the Fit Score and website-billing wording returning.
+/// guards against the Fit Score wording returning and pins the website-billing wording to the approved sentences.
 enum TermsOfServiceContent {
   static let fitSignalsHeading = "16. Fit Signals Disclaimer"
 
