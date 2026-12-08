@@ -19,3 +19,28 @@ final class PlanViewCopyTests: XCTestCase {
     }
   }
 }
+
+final class PlanViewTrialLineTests: XCTestCase {
+  private let message = "Your free trial ends Sunday, September 6."
+
+  func testParentSeesDateAndWebsSecondSentence() {
+    XCTAssertEqual(
+      PlanView.trialEndsText(message: message, role: .parent, hasError: false),
+      "Your free trial ends Sunday, September 6. After that, you can still see everything you've added, "
+        + "but editing pauses until you choose a plan."
+    )
+  }
+
+  func testHiddenForAthleteAndMissingRole() {
+    XCTAssertNil(PlanView.trialEndsText(message: message, role: .player, hasError: false))
+    XCTAssertNil(PlanView.trialEndsText(message: message, role: nil, hasError: false))
+  }
+
+  func testHiddenWhenPlanFailedToLoad() {
+    XCTAssertNil(PlanView.trialEndsText(message: message, role: .parent, hasError: true))
+  }
+
+  func testHiddenWithoutMessage() {
+    XCTAssertNil(PlanView.trialEndsText(message: nil, role: .parent, hasError: false))
+  }
+}

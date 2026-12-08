@@ -9,13 +9,22 @@ struct TrialBanner: View {
     if let days = entitlementStore.trialBannerDays {
       TrialBannerContent(daysLeft: days, onSeePlan: { isShowingPlan = true })
         .sheet(isPresented: $isShowingPlan) {
-          NavigationStack {
-            PlanView()
-              .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                  Button("Done") { isShowingPlan = false }
-                }
-              }
+          PlanSheet(onDone: { isShowingPlan = false })
+        }
+    }
+  }
+}
+
+/// The Plan screen in its own navigation stack, for presenting from the banner.
+struct PlanSheet: View {
+  let onDone: () -> Void
+
+  var body: some View {
+    NavigationStack {
+      PlanView()
+        .toolbar {
+          ToolbarItem(placement: .confirmationAction) {
+            Button("Done", action: onDone)
           }
         }
     }

@@ -30,6 +30,8 @@ enum TrialCopy {
     }
   }
 
+  static let afterTrialCopy =
+    "After that, you can still see everything you've added, but editing pauses until you choose a plan."
   static let seePlanLink = String(localized: "See your plan")
 
   /// "today", "tomorrow, Friday, September 4" or "Tuesday, September 8": Eastern, like the web Plan page.
