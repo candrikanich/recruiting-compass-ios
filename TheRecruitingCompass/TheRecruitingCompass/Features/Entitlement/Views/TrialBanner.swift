@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Slim notice for the last 7 days of a trial. Renders nothing otherwise, so callers can place it unconditionally.
+/// Slim notice for the last 7 days of a trial. Otherwise it keeps an empty, zero-height slot (the Plan sheet hangs
+/// off it), which still takes one spacing gap in a spaced stack: place it in a `VStack(spacing: 0)`.
 struct TrialBanner: View {
   @Environment(EntitlementStore.self) private var entitlementStore
 

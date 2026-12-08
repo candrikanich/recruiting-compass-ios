@@ -27,31 +27,32 @@ final class EntitlementStoreTests: XCTestCase {
     XCTAssertTrue(store.hasLoaded)
   }
 
-  /// Ends at noon Eastern `daysLeft` calendar days from today, so the count is exact at any wall-clock time.
-  private func trialing(daysLeft: Int) -> FamilySubscription {
-    var calendar = Calendar(identifier: .gregorian)
-    calendar.timeZone = TrialCopy.timeZone
-    let day = calendar.date(byAdding: .day, value: daysLeft, to: calendar.startOfDay(for: .now))!
-    let noon = calendar.date(byAdding: .hour, value: 12, to: day)!
-    return FamilySubscription(
-      familyUnitId: "fam-1", status: .trialing, source: "trial", trialEndsAt: noon, currentPeriodEnd: nil
-    )
-  }
-
   func test_trialBannerDays_followsCountdownSignal() async {
-    let (store, mock) = makeStore(trialing(daysLeft: 3))
+    let (store, mock) = makeStore(.trialing(daysLeft: 3))
     mock.countdownVisible = true
     await store.load(familyUnitId: "fam-1")
     XCTAssertEqual(store.trialBannerDays, 3)
 
-    let (held, heldMock) = makeStore(trialing(daysLeft: 3))
+    let (held, heldMock) = makeStore(.trialing(daysLeft: 3))
     heldMock.countdownVisible = false
     await held.load(familyUnitId: "fam-1")
     XCTAssertNil(held.trialBannerDays)
   }
 
+  func test_trialEndsMessage_followsCountdownSignal() async {
+    let (store, mock) = makeStore(.trialing(daysLeft: 3))
+    mock.countdownVisible = true
+    await store.load(familyUnitId: "fam-1")
+    XCTAssertNotNil(store.trialEndsMessage)
+
+    let (held, heldMock) = makeStore(.trialing(daysLeft: 3))
+    heldMock.countdownVisible = false
+    await held.load(familyUnitId: "fam-1")
+    XCTAssertNil(held.trialEndsMessage)
+  }
+
   func test_trialCountdownVisibleTrue_showsDaysLeft() async {
-    let (store, mock) = makeStore(trialing(daysLeft: 14))
+    let (store, mock) = makeStore(.trialing(daysLeft: 14))
     mock.countdownVisible = true
     await store.load(familyUnitId: "fam-1")
     XCTAssertEqual(store.planLabel(for: .parent), "Free trial — 14 days left")
@@ -59,7 +60,7 @@ final class EntitlementStoreTests: XCTestCase {
   }
 
   func test_trialCountdownVisibleFalse_hidesDayCountButKeepsWriteAccess() async {
-    let (store, mock) = makeStore(trialing(daysLeft: 14))
+    let (store, mock) = makeStore(.trialing(daysLeft: 14))
     mock.countdownVisible = false
     await store.load(familyUnitId: "fam-1")
     XCTAssertEqual(store.planLabel(for: .parent), "Free trial")
@@ -68,7 +69,7 @@ final class EntitlementStoreTests: XCTestCase {
 
   func test_trialCountdownSignalError_fallsBackToCountdown() async {
     struct Missing: Error {}
-    let (store, mock) = makeStore(trialing(daysLeft: 14))
+    let (store, mock) = makeStore(.trialing(daysLeft: 14))
     mock.countdownVisible = false
     mock.countdownError = Missing()
     await store.load(familyUnitId: "fam-1")
@@ -77,7 +78,7 @@ final class EntitlementStoreTests: XCTestCase {
   }
 
   func test_resetRestoresCountdownDefault() async {
-    let (store, mock) = makeStore(trialing(daysLeft: 14))
+    let (store, mock) = makeStore(.trialing(daysLeft: 14))
     mock.countdownVisible = false
     await store.load(familyUnitId: "fam-1")
     store.reset()
@@ -216,5 +217,18 @@ final class EntitlementStoreTests: XCTestCase {
     XCTAssertNil(store.errorMessage)
     XCTAssertFalse(store.hasLoaded)
     XCTAssertFalse(store.isLoading)
+  }
+}
+
+extension FamilySubscription {
+  /// Ends at noon Eastern `daysLeft` calendar days from today, so the count is exact at any wall-clock time.
+  static func trialing(daysLeft: Int) -> FamilySubscription {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = TrialCopy.timeZone
+    let day = calendar.date(byAdding: .day, value: daysLeft, to: calendar.startOfDay(for: .now))!
+    let noon = calendar.date(byAdding: .hour, value: 12, to: day)!
+    return FamilySubscription(
+      familyUnitId: "fam-1", status: .trialing, source: "trial", trialEndsAt: noon, currentPeriodEnd: nil
+    )
   }
 }

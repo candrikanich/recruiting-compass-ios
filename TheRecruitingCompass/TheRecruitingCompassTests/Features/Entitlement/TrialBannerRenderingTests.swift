@@ -40,6 +40,7 @@ final class TrialBannerRenderingTests: XCTestCase {
     let plan = PlanPresentation()
     let presenter = TrialBannerPresenter(daysLeft: 5, plan: plan)
     let content = try XCTUnwrap(Self.find(TrialBannerContent.self, in: presenter.body))
+    XCTAssertEqual(content.daysLeft, 5)
     XCTAssertFalse(plan.isShowing)
     content.onSeePlan()
     XCTAssertTrue(plan.isShowing)
@@ -48,6 +49,42 @@ final class TrialBannerRenderingTests: XCTestCase {
   func test_noBanner_whenNoTrialDays() {
     let presenter = TrialBannerPresenter(daysLeft: nil)
     XCTAssertNil(Self.find(TrialBannerContent.self, in: presenter.body))
+  }
+
+  // MARK: - TrialBanner reads the store
+
+  private func storeLoaded(with subscription: FamilySubscription, countdownVisible: Bool) async -> EntitlementStore {
+    let mock = MockEntitlementService()
+    mock.subscription = subscription
+    mock.countdownVisible = countdownVisible
+    let store = EntitlementStore(service: mock)
+    await store.load(familyUnitId: subscription.familyUnitId)
+    return store
+  }
+
+  /// An empty view renders no image, so a hidden banner measures 0.
+  private func bannerHeight(_ store: EntitlementStore) -> CGFloat {
+    let renderer = ImageRenderer(content: TrialBanner().environment(store).frame(width: 390))
+    renderer.scale = 1
+    return renderer.uiImage?.size.height ?? 0
+  }
+
+  func test_trialBanner_showsForTrialInItsLastWeek() async {
+    let store = await storeLoaded(with: .trialing(daysLeft: 3), countdownVisible: true)
+    XCTAssertGreaterThan(bannerHeight(store), 40)
+  }
+
+  func test_trialBanner_hiddenWhileCountdownHeld() async {
+    let store = await storeLoaded(with: .trialing(daysLeft: 3), countdownVisible: false)
+    XCTAssertEqual(bannerHeight(store), 0)
+  }
+
+  func test_trialBanner_neverShownToFoundingFamily() async {
+    let founding = FamilySubscription(
+      familyUnitId: "fam-1", status: .founding, source: "founding", trialEndsAt: nil, currentPeriodEnd: nil
+    )
+    let store = await storeLoaded(with: founding, countdownVisible: true)
+    XCTAssertEqual(bannerHeight(store), 0)
   }
 
   private static func find<T>(_ type: T.Type, in value: Any) -> T? {
