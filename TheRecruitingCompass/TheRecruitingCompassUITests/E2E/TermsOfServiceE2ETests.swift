@@ -42,4 +42,25 @@ final class TermsOfServiceE2ETests: XCTestCase {
 
     XCTAssertTrue(screen.firstNameField.waitForExistence(timeout: 3), "Should return to signup form after dismissing Terms")
   }
+
+  /// ios#770: the screen shows Terms revision 2026-12-08 and §22's website-checkout paragraph as its own text.
+  @MainActor
+  func testTermsScreenShowsDecember8RevisionAndWebsiteCheckoutParagraph() throws {
+    screen.navigateToSignup()
+    screen.selectRole(.parent)
+    XCTAssertTrue(screen.firstNameField.waitForExistence(timeout: 5), "Signup form should be visible")
+    app.scrollViews.firstMatch.swipeUp()
+    screen.termsOfServiceLink.waitAndTap()
+
+    let lastUpdated = app.staticTexts.matching(
+      NSPredicate(format: "label == %@", "Last Updated: December 8, 2026")
+    ).firstMatch
+    XCTAssertTrue(lastUpdated.waitForExistence(timeout: 5), "Terms should show Last Updated: December 8, 2026")
+
+    let websiteParagraph = "If you subscribe on our website, the purchase is processed by our payment processor, "
+      + "Stripe, and you are charged when you confirm the purchase. You can cancel a website subscription at any "
+      + "time from the Plan page of your account."
+    let website = app.staticTexts.matching(NSPredicate(format: "label == %@", websiteParagraph)).firstMatch
+    XCTAssertTrue(website.waitForExistence(timeout: 5), "Terms §22 should show the website paragraph on its own")
+  }
 }
