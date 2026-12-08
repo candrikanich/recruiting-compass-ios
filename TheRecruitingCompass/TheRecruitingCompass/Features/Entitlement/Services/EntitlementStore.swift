@@ -68,6 +68,11 @@ final class EntitlementStore {
   /// has run for the active family (e.g. on session restore / family switch), or this will
   /// incorrectly read as read-only.
   var canWrite: Bool { subscription?.canWrite() ?? false }
+  /// "Your free trial ends {date}." for the Plan screen, or nil outside a visible, running trial.
+  var trialEndsMessage: String? {
+    subscription?.trialEndsMessage(countdownVisible: trialCountdownVisible)
+  }
+
   /// Days to show in the slim trial banner, or nil to keep it hidden.
   var trialBannerDays: Int? {
     subscription?.trialBannerDays(countdownVisible: trialCountdownVisible)

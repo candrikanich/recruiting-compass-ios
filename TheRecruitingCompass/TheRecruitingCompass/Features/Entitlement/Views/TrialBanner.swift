@@ -3,29 +3,46 @@ import SwiftUI
 /// Slim notice for the last 7 days of a trial. Renders nothing otherwise, so callers can place it unconditionally.
 struct TrialBanner: View {
   @Environment(EntitlementStore.self) private var entitlementStore
+  @State private var isShowingPlan = false
 
   var body: some View {
     if let days = entitlementStore.trialBannerDays {
-      TrialBannerContent(daysLeft: days)
+      TrialBannerContent(daysLeft: days, onSeePlan: { isShowingPlan = true })
+        .sheet(isPresented: $isShowingPlan) {
+          NavigationStack {
+            PlanView()
+              .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                  Button("Done") { isShowingPlan = false }
+                }
+              }
+          }
+        }
     }
   }
 }
 
 struct TrialBannerContent: View {
   let daysLeft: Int
+  var onSeePlan: () -> Void = {}
 
   var body: some View {
-    Text(TrialCopy.bannerMessage(daysLeft: daysLeft))
-      .font(.brand(.subheadline))
-      .multilineTextAlignment(.center)
-      .padding(.vertical, 8)
-      .frame(maxWidth: .infinity, minHeight: 44)
-      .padding(.horizontal)
-      .foregroundStyle(Color(light: Color.Brand.gold700, dark: Color.Brand.gold100))
-      .background(Color(light: Color.Brand.gold100, dark: Color.Brand.gold900))
-      .accessibilityElement(children: .combine)
-      .accessibilityLabel(TrialCopy.bannerMessage(daysLeft: daysLeft))
-      .accessibilityIdentifier("trial-banner")
+    VStack(spacing: 2) {
+      Text(TrialCopy.bannerMessage(daysLeft: daysLeft))
+        .font(.brand(.subheadline))
+        .multilineTextAlignment(.center)
+      Button(TrialCopy.seePlanLink, action: onSeePlan)
+        .font(.brand(.subheadline).weight(.semibold))
+        .underline()
+        .frame(minHeight: 44)
+        .accessibilityIdentifier("trial-banner-see-plan")
+    }
+    .padding(.vertical, 4)
+    .frame(maxWidth: .infinity)
+    .padding(.horizontal)
+    .foregroundStyle(Color(light: Color.Brand.gold700, dark: Color.Brand.gold100))
+    .background(Color(light: Color.Brand.gold100, dark: Color.Brand.gold900))
+    .accessibilityIdentifier("trial-banner")
   }
 }
 

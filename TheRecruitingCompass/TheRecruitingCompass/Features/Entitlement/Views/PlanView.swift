@@ -28,6 +28,11 @@ struct PlanView: View {
             Text(entitlementStore.planLabel(for: authManager.user?.role))
               .font(.brand(.headline))
           }
+          if let trialEnds = entitlementStore.trialEndsMessage {
+            Text(trialEnds)
+              .font(.brand(.subheadline))
+              .foregroundStyle(.secondary)
+          }
           if let message = entitlementStore.errorMessage {
             Text(message)
               .font(.brand(.caption))
