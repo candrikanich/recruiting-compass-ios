@@ -26,3 +26,15 @@ struct Session: Codable, Sendable {
     case user
   }
 }
+
+extension Session {
+  /// A profile fetch that fell back to metadata carries no `analyticsOptOut`. Same account only: borrow
+  /// what the cached session last knew, so the Keychain copy and the Settings switch keep an opt-out.
+  func keepingAnalyticsSetting(from cached: Session?) -> Session {
+    guard user.analyticsOptOut == nil, let cached, cached.user.id == user.id else { return self }
+    return Session(
+      accessToken: accessToken, tokenType: tokenType, expiresIn: expiresIn, expiresAt: expiresAt,
+      refreshToken: refreshToken, user: user.withAnalyticsOptOut(cached.user.analyticsOptOut)
+    )
+  }
+}

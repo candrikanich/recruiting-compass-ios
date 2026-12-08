@@ -51,7 +51,8 @@ enum Analytics {
 
   /// Identify the authenticated user by opaque ID only (Chris, 2026-10-30): no email or other direct
   /// identifier is ever sent, so this takes none.
-  static func identify(userId: String, role: String? = nil) {
+  private static func identify(userId: String, role: String? = nil) {
+    guard !isOptedOut else { return }
     var properties: [String: Any] = ["platform": "ios"]
     if let role { properties["role"] = role }
     transport.identify(userId: userId, properties: properties)
@@ -62,7 +63,35 @@ enum Analytics {
     transport.unsetPersonProperties(["email"])
   }
 
-  /// Reset identity on sign-out so the next user gets a clean anonymous ID.
+  /// Applies the account's "Share usage analytics" setting, then identifies unless the account opted out.
+  /// Fails closed: only an explicit `false` shares. `nil` means the users row could not be read (the metadata
+  /// fallbacks carry no setting), so analytics stay off until a later sign-in or restore reads the real value.
+  /// The column is NOT NULL DEFAULT false (web#1838), so a backend without it also stays opted out; iOS ships
+  /// only after that migration is live.
+  static func identify(user: User) {
+    applyConsent(optOut: user.analyticsOptOut)
+    identify(userId: user.id, role: user.role?.rawValue)
+  }
+
+  /// Opting out stops capture and drops the identity; Sentry error reporting is unaffected.
+  static func applyConsent(optOut: Bool?) {
+    isOptedOut = optOut != false
+    if isOptedOut {
+      // reset() first: the SDK's reset() deletes the persisted opt-out flag, so opting out before it
+      // would leave the next launch opted in (posthog-ios PostHogStorage.reset). An SDK that is already
+      // opted out keeps its flag: PostHogTransport.reset() skips it.
+      transport.reset()
+      transport.optOut()
+    } else {
+      transport.optIn()
+    }
+  }
+
+  /// Mirrors the SDK's persisted opt-out so our own wrapper never hands it an event either.
+  nonisolated(unsafe) private(set) static var isOptedOut = false
+
+  /// Reset identity on sign-out so the next user gets a clean anonymous ID. An opted-out SDK has no identity
+  /// to drop and keeps its persisted opt-out (see `PostHogTransport.reset()`).
   static func reset() {
     transport.reset()
   }
@@ -70,11 +99,13 @@ enum Analytics {
   /// Record a screen view. Names are shared across iPhone tabs and iPad sidebar destinations
   /// (`AppTab.screenName`, `AppDestination.rawValue`) so one breakdown covers both layouts.
   static func screen(_ name: String) {
+    guard !isOptedOut else { return }
     transport.screen(name, properties: ["platform": "ios"])
   }
 
   /// Capture a named event with optional properties (platform always included).
   static func capture(_ event: String, properties: [String: Any] = [:]) {
+    guard !isOptedOut else { return }
     var props = properties
     props["platform"] = "ios"
     transport.capture(event, properties: props)
@@ -84,6 +115,8 @@ enum Analytics {
 protocol AnalyticsTransport: Sendable {
   func identify(userId: String, properties: [String: Any])
   func reset()
+  func optOut()
+  func optIn()
   func unsetPersonProperties(_ keys: [String])
   /// Installs from before ios#487 persisted `email` as a person property; the SDK merges and never
   /// removes, so it must be cleared explicitly.
@@ -92,35 +125,59 @@ protocol AnalyticsTransport: Sendable {
   func screen(_ name: String, properties: [String: Any])
 }
 
-/// No-ops when the PostHog key is missing (debug without PostHog).
-struct PostHogTransport: AnalyticsTransport {
-  func identify(userId: String, properties: [String: Any]) {
-    guard !Analytics.apiKey.isEmpty else { return }
-    PostHogSDK.shared.identify(userId, userProperties: properties)
+/// No-ops when the PostHog key is missing (debug without PostHog). `sdk` is a seam so tests can relaunch
+/// real SDK instances on a loopback host.
+struct PostHogTransport: AnalyticsTransport, @unchecked Sendable {
+  private let sdk: PostHogSDK
+  private let isConfigured: Bool
+
+  init(sdk: PostHogSDK = .shared, isConfigured: Bool = !Analytics.apiKey.isEmpty) {
+    self.sdk = sdk
+    self.isConfigured = isConfigured
   }
 
+  func identify(userId: String, properties: [String: Any]) {
+    guard isConfigured else { return }
+    sdk.identify(userId, userProperties: properties)
+  }
+
+  /// Skipped while the SDK is opted out: its reset() deletes the persisted opt-out, and its optOut() returns
+  /// early when already opted out in memory, so nothing would write the flag back and the next launch would
+  /// start opted in. optIn() then optOut() would re-persist it, but optIn() installs the lifecycle integration
+  /// (capturing a pending Application Installed/Updated) and refreshes the push token. Nothing is lost: the
+  /// identity was dropped when the SDK opted out, and the SDK refuses identify() while opted out.
   func reset() {
-    guard !Analytics.apiKey.isEmpty else { return }
-    PostHogSDK.shared.reset()
+    guard isConfigured, !sdk.isOptOut() else { return }
+    sdk.reset()
+  }
+
+  func optOut() {
+    guard isConfigured else { return }
+    sdk.optOut()
+  }
+
+  func optIn() {
+    guard isConfigured else { return }
+    sdk.optIn()
   }
 
   func unsetPersonProperties(_ keys: [String]) {
-    guard !Analytics.apiKey.isEmpty else { return }
-    PostHogSDK.shared.capture("$set", properties: ["$unset": keys])
+    guard isConfigured else { return }
+    sdk.capture("$set", properties: ["$unset": keys])
   }
 
   func clearPersistedPersonProperties() {
-    guard !Analytics.apiKey.isEmpty else { return }
-    PostHogSDK.shared.resetPersonPropertiesForFlags(reloadFeatureFlags: false)
+    guard isConfigured else { return }
+    sdk.resetPersonPropertiesForFlags(reloadFeatureFlags: false)
   }
 
   func capture(_ event: String, properties: [String: Any]) {
-    guard !Analytics.apiKey.isEmpty else { return }
-    PostHogSDK.shared.capture(event, properties: properties)
+    guard isConfigured else { return }
+    sdk.capture(event, properties: properties)
   }
 
   func screen(_ name: String, properties: [String: Any]) {
-    guard !Analytics.apiKey.isEmpty else { return }
-    PostHogSDK.shared.screen(name, properties: properties)
+    guard isConfigured else { return }
+    sdk.screen(name, properties: properties)
   }
 }

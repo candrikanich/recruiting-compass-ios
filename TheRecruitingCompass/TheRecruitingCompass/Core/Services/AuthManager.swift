@@ -84,7 +84,7 @@ final class AuthManager: AuthManaging {
 
       // Save session to Keychain
       try keychain.save(session, forKey: sessionKey)
-      Analytics.identify(userId: user.id, role: user.role?.rawValue)
+      Analytics.identify(user: user)
       logger.info("Login successful for user: \(user.id, privacy: .private)")
     } catch {
       self.isAuthenticated = false
@@ -112,7 +112,7 @@ final class AuthManager: AuthManaging {
       self.session = session
       self.isAuthenticated = true
 
-      Analytics.identify(userId: user.id, role: user.role?.rawValue)
+      Analytics.identify(user: user)
       logger.info("Session established for user: \(user.id, privacy: .private)")
     } catch {
       // The Supabase client may already hold a live session from verifyOTP
@@ -170,7 +170,7 @@ final class AuthManager: AuthManaging {
         marketingEmailOptIn: marketingEmailOptIn
       )
       // Identify first so signup_completed lands on the user, not the anonymous ID.
-      Analytics.identify(userId: user.id, role: user.role?.rawValue)
+      Analytics.identify(user: user)
       identifiedDuringSignup = true
       OnboardingAnalytics.signupCompleted(role: role)
       if session == nil {
@@ -368,7 +368,8 @@ final class AuthManager: AuthManaging {
 
     switch result {
     case .success(let newSession):
-      if let newSession {
+      if let fetched = newSession {
+        let newSession = fetched.keepingAnalyticsSetting(from: savedSession)
         let updatedUser = newSession.user
         // Flush BEFORE publishing isAuthenticated — see login()'s equivalent comment.
         // Covers a restored/refreshed session for a player who signed up, never had
@@ -379,7 +380,7 @@ final class AuthManager: AuthManaging {
         self.user = updatedUser
         self.isAuthenticated = true
         try? keychain.save(newSession, forKey: sessionKey)
-        Analytics.identify(userId: updatedUser.id, role: updatedUser.role?.rawValue)
+        Analytics.identify(user: updatedUser)
         logger.info("Session refreshed and saved for user: \(updatedUser.id, privacy: .private)")
       } else {
         logger.warning("No session returned after refresh, clearing state")
@@ -401,6 +402,8 @@ final class AuthManager: AuthManaging {
         self.session = fallback
         self.user = fallback.user
         self.isAuthenticated = true
+        // Offline launch: the SDK may have lost its persisted opt-out, so re-apply the cached account's choice.
+        Analytics.applyConsent(optOut: fallback.user.analyticsOptOut)
       } else {
         logger.error("Session refresh failed, clearing state: \(error.localizedDescription)")
         clearSession()

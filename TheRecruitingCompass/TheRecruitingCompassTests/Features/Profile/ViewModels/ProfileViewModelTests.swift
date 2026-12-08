@@ -44,6 +44,42 @@ final class ProfileViewModelTests: XCTestCase {
     mockBiometricService = nil
   }
 
+  // MARK: - analytics_opt_out survives profile edits (ios#653)
+
+  private func makeOptedOutUser() -> User {
+    userMock(profilePhotoUrl: "https://example.com/p.jpg").withAnalyticsOptOut(true)
+  }
+
+  func testSavePersonalInfo_keepsAnalyticsOptOut() async {
+    authManager.user = makeOptedOutUser()
+    viewModel.fullName = "New Name"
+    viewModel.dateOfBirth = "2007-01-01"
+
+    await viewModel.savePersonalInfo()
+
+    XCTAssertEqual(authManager.user?.fullName, "New Name")
+    XCTAssertEqual(authManager.user?.analyticsOptOut, true)
+  }
+
+  func testUploadPhoto_keepsAnalyticsOptOut() async {
+    authManager.user = makeOptedOutUser()
+    mockPhotoService.stubbedUploadURL = "https://example.com/new.jpg"
+
+    await viewModel.uploadPhoto(UIImage())
+
+    XCTAssertEqual(authManager.user?.profilePhotoUrl, "https://example.com/new.jpg")
+    XCTAssertEqual(authManager.user?.analyticsOptOut, true)
+  }
+
+  func testRemovePhoto_keepsAnalyticsOptOut() async {
+    authManager.user = makeOptedOutUser()
+
+    await viewModel.removePhoto()
+
+    XCTAssertNil(authManager.user?.profilePhotoUrl)
+    XCTAssertEqual(authManager.user?.analyticsOptOut, true)
+  }
+
   // MARK: - loadInitialState
 
   func testLoadInitialState_populatesFromUser() {

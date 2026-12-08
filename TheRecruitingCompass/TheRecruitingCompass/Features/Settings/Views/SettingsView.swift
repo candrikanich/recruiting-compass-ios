@@ -24,6 +24,7 @@ struct SettingsView: View {
   @State private var showCodeCopied = false
   @State private var copiedFamilyUnitId: String?
   @State private var viewModel: SettingsViewModel
+  @State private var analyticsViewModel: AnalyticsSharingViewModel?
 
   private let preferenceService: PreferenceManaging
 
@@ -243,6 +244,27 @@ struct SettingsView: View {
           Text("User Settings")
         }
 
+        // Privacy Section
+        if let analyticsViewModel {
+          Section {
+            Toggle("Share usage analytics", isOn: Binding(
+              get: { analyticsViewModel.isSharing },
+              set: { newValue in Task { await analyticsViewModel.setSharing(newValue) } }
+            ))
+            .disabled(analyticsViewModel.isSaving)
+            .accessibilityIdentifier("shareUsageAnalyticsToggle")
+            if let message = analyticsViewModel.errorMessage {
+              Label(message, systemImage: "exclamationmark.triangle.fill")
+                .font(.brand(.subheadline))
+                .foregroundStyle(Color.errorRed)
+            }
+          } header: {
+            Text("Privacy")
+          } footer: {
+            Text(AnalyticsSharingViewModel.footer)
+          }
+        }
+
         // Legal Section
         Section {
           Button {
@@ -336,6 +358,7 @@ struct SettingsView: View {
         }
       }
       .task {
+        if analyticsViewModel == nil { analyticsViewModel = AnalyticsSharingViewModel(authManager: authManager) }
         await familyManager.loadFamilyData()
         await viewModel.loadCompletionStatus(targetUserId: familyManager.selectedAthlete?.userId)
         await entitlementStore.load(familyUnitId: familyManager.familyUnitId)

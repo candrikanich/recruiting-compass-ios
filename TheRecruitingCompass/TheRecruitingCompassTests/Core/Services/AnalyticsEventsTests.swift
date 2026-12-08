@@ -26,17 +26,18 @@ final class AnalyticsEventsTests: XCTestCase {
     return (AuthManager(supabaseManager: supabase, biometricService: MockBiometricService()), supabase)
   }
 
-  private func userMock() -> User {
+  private func userMock(id: String = "user-1", role: UserRole? = .parent) -> User {
     User(
-      id: "user-1", email: "pat@example.com", emailConfirmedAt: nil,
-      createdAt: "2026-01-01T00:00:00Z", updatedAt: "2026-01-01T00:00:00Z", role: .parent
+      id: id, email: "pat@example.com", emailConfirmedAt: nil,
+      createdAt: "2026-01-01T00:00:00Z", updatedAt: "2026-01-01T00:00:00Z", role: role,
+      analyticsOptOut: false
     )
   }
 
   // MARK: - identify carries an opaque ID only
 
   func testIdentify_sendsNoEmailOrDirectIdentifier() {
-    Analytics.identify(userId: "user-1", role: "parent")
+    Analytics.identify(user: userMock())
 
     let sent = transport.identifies.first
     XCTAssertEqual(sent?.userId, "user-1")
@@ -120,7 +121,7 @@ final class AnalyticsEventsTests: XCTestCase {
   }
 
   func testIdentify_unsetsStoredEmailOnExistingProfiles() {
-    Analytics.identify(userId: "user-1")
+    Analytics.identify(user: userMock(id: "user-1", role: nil))
 
     XCTAssertEqual(transport.unsets, [["email"]])
   }
@@ -441,9 +442,9 @@ final class AnalyticsEventsTests: XCTestCase {
   }
 
   func testIdentify_unsetsEmailOncePerUserNotOnEveryLaunch() {
-    Analytics.identify(userId: "user-1")
-    Analytics.identify(userId: "user-1")
-    Analytics.identify(userId: "user-2")
+    Analytics.identify(user: userMock(id: "user-1", role: nil))
+    Analytics.identify(user: userMock(id: "user-1", role: nil))
+    Analytics.identify(user: userMock(id: "user-2", role: nil))
 
     XCTAssertEqual(transport.unsets.count, 2, "once for each of the two users")
   }
@@ -471,7 +472,8 @@ final class AnalyticsEventsTests: XCTestCase {
   private func user(_ id: String, role: UserRole?) -> User {
     User(
       id: id, email: "x@example.com", emailConfirmedAt: nil,
-      createdAt: "2026-01-01T00:00:00Z", updatedAt: "2026-01-01T00:00:00Z", role: role
+      createdAt: "2026-01-01T00:00:00Z", updatedAt: "2026-01-01T00:00:00Z", role: role,
+      analyticsOptOut: false
     )
   }
 
