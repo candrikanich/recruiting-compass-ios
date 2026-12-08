@@ -51,6 +51,50 @@ final class EntitlementStoreTests: XCTestCase {
     XCTAssertNil(held.trialEndsMessage)
   }
 
+  // MARK: - Plan screen trial line (parents only, hidden beside a load error, gated like the banner)
+
+  private func loadedStore(_ sub: FamilySubscription, countdownVisible: Bool = true) async -> EntitlementStore {
+    let (store, mock) = makeStore(sub)
+    mock.countdownVisible = countdownVisible
+    await store.load(familyUnitId: "fam-1")
+    return store
+  }
+
+  func test_planTrialLine_parentSeesDateAndWebsSecondSentence() async throws {
+    let store = await loadedStore(.trialing(daysLeft: 14))
+    let message = try XCTUnwrap(store.trialEndsMessage)
+    XCTAssertEqual(
+      store.planTrialLine(for: .parent),
+      "\(message) After that, you can still see everything you've added, but editing pauses until you choose a plan."
+    )
+  }
+
+  func test_planTrialLine_hiddenForAthleteAndMissingRole() async {
+    let store = await loadedStore(.trialing(daysLeft: 14))
+    XCTAssertNil(store.planTrialLine(for: .player))
+    XCTAssertNil(store.planTrialLine(for: nil))
+  }
+
+  func test_planTrialLine_hiddenWhileCountdownHeld() async {
+    let store = await loadedStore(.trialing(daysLeft: 14), countdownVisible: false)
+    XCTAssertNil(store.planTrialLine(for: .parent))
+  }
+
+  func test_planTrialLine_neverShownToFoundingFamily() async {
+    let store = await loadedStore(founding)
+    XCTAssertNil(store.planTrialLine(for: .parent))
+  }
+
+  func test_planTrialLine_hiddenAfterAFailedReload() async {
+    let (store, mock) = makeStore(.trialing(daysLeft: 14))
+    await store.load(familyUnitId: "fam-1")
+    XCTAssertNotNil(store.planTrialLine(for: .parent))
+    mock.error = URLError(.notConnectedToInternet)
+    await store.load(familyUnitId: "fam-1")
+    XCTAssertNotNil(store.errorMessage)
+    XCTAssertNil(store.planTrialLine(for: .parent))
+  }
+
   func test_trialCountdownVisibleTrue_showsDaysLeft() async {
     let (store, mock) = makeStore(.trialing(daysLeft: 14))
     mock.countdownVisible = true

@@ -73,6 +73,13 @@ final class EntitlementStore {
     subscription?.trialEndsMessage(countdownVisible: trialCountdownVisible)
   }
 
+  /// The Plan screen's trial line, or nil to hide it. Like web's Plan page: parents only (only a parent can buy),
+  /// never beside a plan-load error, and only while `trialEndsMessage` shows, so it follows the countdown hold.
+  func planTrialLine(for role: UserRole?) -> String? {
+    guard role == .parent, errorMessage == nil, let trialEndsMessage else { return nil }
+    return "\(trialEndsMessage) \(TrialCopy.afterTrialCopy)"
+  }
+
   /// Days to show in the slim trial banner, or nil to keep it hidden.
   var trialBannerDays: Int? {
     subscription?.trialBannerDays(countdownVisible: trialCountdownVisible)

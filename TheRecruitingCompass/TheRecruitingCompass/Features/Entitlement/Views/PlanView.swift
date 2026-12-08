@@ -28,11 +28,7 @@ struct PlanView: View {
             Text(entitlementStore.planLabel(for: authManager.user?.role))
               .font(.brand(.headline))
           }
-          if let trialEnds = Self.trialEndsText(
-            message: entitlementStore.trialEndsMessage,
-            role: authManager.user?.role,
-            hasError: entitlementStore.errorMessage != nil
-          ) {
+          if let trialEnds = entitlementStore.planTrialLine(for: authManager.user?.role) {
             Text(trialEnds)
               .font(.brand(.subheadline))
               .foregroundStyle(.secondary)
@@ -92,12 +88,6 @@ struct PlanView: View {
       subscription: entitlementStore.subscription, flags: flags, role: authManager.user?.role,
       isConfigured: billing?.purchases.hasAPIKey ?? false, holdsSubscription: holdsSubscription
     )
-  }
-
-  /// Web's rule: parents only, and hidden while the plan failed to load.
-  static func trialEndsText(message: String?, role: UserRole?, hasError: Bool) -> String? {
-    guard role == .parent, !hasError, let message else { return nil }
-    return "\(message) \(TrialCopy.afterTrialCopy)"
   }
 
   static func title(for action: PlanAction) -> String {
