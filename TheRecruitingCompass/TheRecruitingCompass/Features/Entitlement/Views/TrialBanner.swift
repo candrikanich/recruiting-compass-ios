@@ -3,14 +3,38 @@ import SwiftUI
 /// Slim notice for the last 7 days of a trial. Renders nothing otherwise, so callers can place it unconditionally.
 struct TrialBanner: View {
   @Environment(EntitlementStore.self) private var entitlementStore
-  @State private var isShowingPlan = false
 
   var body: some View {
-    if let days = entitlementStore.trialBannerDays {
-      TrialBannerContent(daysLeft: days, onSeePlan: { isShowingPlan = true })
-        .sheet(isPresented: $isShowingPlan) {
-          PlanSheet(onDone: { isShowingPlan = false })
-        }
+    TrialBannerPresenter(daysLeft: entitlementStore.trialBannerDays)
+  }
+}
+
+@MainActor @Observable
+final class PlanPresentation {
+  var isShowing = false
+
+  func seePlan() {
+    isShowing = true
+  }
+
+  nonisolated deinit {}
+}
+
+/// Owns the Plan sheet. The sheet hangs off a container that always exists, so it survives the banner disappearing
+/// while it is open (a purchase from inside it flips the family out of `trialing`).
+struct TrialBannerPresenter: View {
+  let daysLeft: Int?
+  @State var plan = PlanPresentation()
+
+  var body: some View {
+    @Bindable var plan = plan
+    VStack(spacing: 0) {
+      if let daysLeft {
+        TrialBannerContent(daysLeft: daysLeft, onSeePlan: plan.seePlan)
+      }
+    }
+    .sheet(isPresented: $plan.isShowing) {
+      PlanSheet(onDone: { plan.isShowing = false })
     }
   }
 }
