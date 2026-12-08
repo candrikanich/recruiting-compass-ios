@@ -30,6 +30,23 @@ enum TrialCopy {
     }
   }
 
+  static let afterTrialCopy =
+    "After that, you can still see everything you've added, but editing pauses until you choose a plan."
+  static let seePlanLink = String(localized: "See your plan")
+
+  /// "today", "tomorrow, Friday, September 4" or "Tuesday, September 8": Eastern, like the web Plan page.
+  static func endsOnPhrase(endsAt: Date, daysLeft days: Int) -> String {
+    let date = endsAt.formatted(
+      Date.FormatStyle(timeZone: timeZone).weekday(.wide).month(.wide).day()
+        .locale(Locale(identifier: "en_US"))
+    )
+    switch days {
+    case ...0: return String(localized: "today")
+    case 1: return String(localized: "tomorrow, \(date)")
+    default: return date
+    }
+  }
+
   static func bannerMessage(daysLeft days: Int) -> String {
     switch days {
     case ...0: String(localized: "Your free trial ends today.")
@@ -75,6 +92,13 @@ struct FamilySubscription: Codable, Sendable, Equatable {
     let start = calendar.startOfDay(for: now)
     let end = calendar.startOfDay(for: trialEndsAt)
     return calendar.dateComponents([.day], from: start, to: end).day
+  }
+
+  /// "Your free trial ends {date}." for the Plan screen, gated exactly like the banner's day count: nil unless
+  /// trialing with a known, future end date and trials not held. Never carries a price (App Review 3.1.1).
+  func trialEndsMessage(now: Date = .now, countdownVisible: Bool) -> String? {
+    guard countdownVisible, let trialEndsAt, let days = trialDaysLeft(now: now) else { return nil }
+    return String(localized: "Your free trial ends \(TrialCopy.endsOnPhrase(endsAt: trialEndsAt, daysLeft: days)).")
   }
 
   /// Days for the slim banner, or nil to keep it hidden: outside the last 7 days, trials held, or not trialing.
