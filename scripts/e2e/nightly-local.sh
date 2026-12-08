@@ -14,7 +14,8 @@
 # --update  fast-forwards this checkout to origin/main and the web checkout to
 #           origin/develop first (hard reset: only for the dedicated clones).
 # --report  opens/updates the "Nightly iOS E2E (local) is failing" issue on
-#           failure and closes it on the next pass.
+#           failure and closes it on the next pass. Failed tests are re-run
+#           once first, so the report says flake, regression or inconclusive.
 # --prune-worktrees  removes this clone's merged, idle worktrees before the
 #           disk check (passed by --update: only for the dedicated clones).
 #
@@ -521,6 +522,37 @@ summarize() {
   [ "$PASSED" -gt 0 ]
 }
 
+# A red night was either a flake (#550: the next night passed at the same SHA)
+# or a regression, and telling them apart meant waiting a day. Re-running only
+# the failed tests once, on the same build and a freshly erased simulator,
+# answers it before the issue is filed. Only for tests that ran and failed:
+# stalls and login-blocked runs are environment failures with nothing to re-run.
+VERDICT=""
+RECHECK=""
+recheck_failures() {
+  local ids id rc=0 bundle
+  ids="$(python3 -I "$IOS_DIR/scripts/e2e/xcresult-failures.py" "$RESULTS/tests.json" --ids 2>/dev/null)" || return 0
+  [ -n "$ids" ] || return 0
+  ONLY_TESTING=()
+  while IFS= read -r id; do
+    ONLY_TESTING+=("-only-testing:$id")
+  done <<<"$ids"
+  log "Re-running ${#ONLY_TESTING[@]} failed test(s) once at the same commit"
+  reset_sim
+  run_attempt recheck || rc=$?
+  bundle="$RESULTS/attempt-recheck.xcresult"
+  if [ -f "$bundle/Info.plist" ] &&
+    xcrun xcresulttool get test-results tests --path "$bundle" > "$RESULTS/recheck-tests.json"; then
+    RECHECK="$(python3 -I "$IOS_DIR/scripts/e2e/xcresult-failures.py" "$RESULTS/tests.json" \
+      --recheck "$RESULTS/recheck-tests.json" || true)"
+    VERDICT="$(head -1 <<<"$RECHECK")"
+  else
+    VERDICT="inconclusive: the re-run produced no result bundle (xcodebuild exit $rc)"
+    RECHECK="$VERDICT"
+  fi
+  log "Re-run verdict: $VERDICT"
+}
+
 # Without the failing test and its cause, a red nightly means opening the
 # result bundle by hand; put both in the issue and the notification instead.
 report_body() {
@@ -530,6 +562,9 @@ report_body() {
     printf '### Failed tests\n\n%s\n\n' "$FAILURES"
   else
     printf '### Last log lines\n\n```\n%s\n```\n\n' "$(grep -vE '^\s*$' "$LOG" | tail -25)"
+  fi
+  if [ -n "$RECHECK" ]; then
+    printf '### Re-run of the failed tests\n\n%s\n\n' "$RECHECK"
   fi
   last_pass="$(cat "$LAST_PASS_FILE" 2>/dev/null || true)"
   if [ -n "$last_pass" ] && git -C "$IOS_DIR" cat-file -e "$last_pass" 2>/dev/null; then
@@ -656,7 +691,10 @@ summarize_ok=0
 summarize || summarize_ok=$?
 log "Result: $SUMMARY (xcodebuild exit $tests_rc)"
 if [ "$tests_rc" -ne 0 ] || [ "$summarize_ok" -ne 0 ]; then
-  fail "$SUMMARY"
+  if [ "${FAILED:-0}" -gt 0 ]; then
+    recheck_failures || log "Re-run of the failed tests errored; reporting without a verdict"
+  fi
+  fail "$SUMMARY${VERDICT:+ — $VERDICT}"
 fi
 report pass "$SUMMARY"
 log "PASSED: $SUMMARY"
