@@ -44,6 +44,8 @@ Copy into the release PR description.
   - `WhatsNewCatalog` entry **if** the release has a feature users should go try (skip for fixes-only releases).
 - [ ] Privacy: if an SDK or analytics event changed, `PrivacyInfo.xcprivacy` **and** the App Privacy
       label in App Store Connect both updated.
+- [ ] Security: if an SDK, entitlement or build setting changed, run `scripts/security/mobsf-scan.sh` and compare
+      against the triage in `docs/SECURITY_CHECKLIST.md` ("MobSF static scan"). Only new findings need a look.
 - [ ] Screenshots: re-shot only if the UI in them changed (`planning/app-store/`, `fastlane push_screenshots`).
 - [ ] Backend: every server change this build depends on is **already deployed to prod** (see
       "Backend compatibility").
