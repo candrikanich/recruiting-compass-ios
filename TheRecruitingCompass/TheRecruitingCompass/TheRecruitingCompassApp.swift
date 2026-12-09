@@ -246,6 +246,7 @@ struct TheRecruitingCompassApp: App {
   /// App-lifetime state that belongs to one user. Mirrors web's `resetAppState()`.
   private func resetUserScopedState() {
     familyManager.reset()
+    RecentSearchesStore.shared.clearAll()
     nuxProgressManager.reset()
     onboardingManager.reset()
     entitlementStore.reset()
