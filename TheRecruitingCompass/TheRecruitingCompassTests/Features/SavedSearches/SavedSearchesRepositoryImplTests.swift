@@ -184,8 +184,10 @@ final class SavedSearchesRepositoryImplTests: XCTestCase {
 
     let updated = try await makeRepository(scope: active).recordUse(id: "s-1")
 
+    XCTAssertEqual(captured.requests.count, 1, "the bump must be one atomic RPC, not a read-modify-write")
     let request = try XCTUnwrap(captured.requests.first)
     XCTAssertEqual(request.httpMethod, "POST")
+    XCTAssertNotEqual(request.httpMethod, "PATCH")
     XCTAssertEqual(request.url?.path, "/rest/v1/rpc/record_saved_search_use")
     XCTAssertEqual(try body(request)["p_id"] as? String, "s-1")
     XCTAssertEqual(updated.id, "s-1")

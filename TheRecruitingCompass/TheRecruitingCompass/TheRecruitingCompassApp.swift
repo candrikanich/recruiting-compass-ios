@@ -243,14 +243,14 @@ struct TheRecruitingCompassApp: App {
     )
   }
 
-  /// App-lifetime state that belongs to one user. Mirrors web's `resetAppState()`.
+  /// App-lifetime state that belongs to one user.
   private func resetUserScopedState() {
-    familyManager.reset()
-    RecentSearchesStore.shared.clearAll()
-    nuxProgressManager.reset()
-    onboardingManager.reset()
-    entitlementStore.reset()
-    Task { await InMemoryCache.shared.removeAll() }
+    UserScopedStateReset.run(
+      familyManager: familyManager,
+      nuxProgressManager: nuxProgressManager,
+      onboardingManager: onboardingManager,
+      entitlementStore: entitlementStore
+    )
   }
 
   private func handleDeepLink(_ url: URL) {
