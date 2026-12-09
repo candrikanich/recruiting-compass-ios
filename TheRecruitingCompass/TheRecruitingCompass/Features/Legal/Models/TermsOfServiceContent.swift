@@ -1,7 +1,7 @@
 import Foundation
 
 /// Terms of Service sections 16 and 22, ported from the web `pages/legal/terms.vue`. `TermsOfServiceContentTests`
-/// guards against the Fit Score and website-billing wording returning.
+/// guards against the Fit Score wording returning and keeps §22 Apple-only with no prices (App Review 3.1.1).
 enum TermsOfServiceContent {
   static let fitSignalsHeading = "16. Fit Signals Disclaimer"
 
@@ -28,17 +28,20 @@ enum TermsOfServiceContent {
         "you confirm, and that is the price you pay.",
     "(d) Automatic renewal. A subscription renews automatically at the end of each billing period, at the price then in " +
         "effect, until you cancel it.",
-    "(e) Billing and cancellation. Subscriptions are purchased through the Apple App Store and are billed and managed by " +
-        "Apple; cancel through your Apple ID subscription settings. Cancellation takes effect at the end of the current " +
-        "billing period. Payment is charged to your Apple ID when you confirm the purchase. To avoid being charged for the " +
-        "next period, cancel at least 24 hours before the current period ends.",
-    "(f) Refunds. Refunds for App Store purchases are governed by Apple's policies.",
+    "(e) Billing and cancellation. Subscriptions bought in the Apple App Store are billed and managed " +
+        "by Apple. Payment is charged to your Apple ID when you confirm the purchase, and you cancel " +
+        "through your Apple ID subscription settings. For an App Store subscription, cancellation takes " +
+        "effect at the end of the current billing period. To avoid being charged for the next period, " +
+        "cancel at least 24 hours before the current period ends.",
+    "(f) Refunds. Refunds for App Store purchases are governed by Apple's policies, and you request them from Apple. " +
+        "We do not give prorated refunds for a partial billing period unless the law requires one. Cancelling stops your " +
+        "next renewal; it does not refund a period you have already paid for.",
     "(g) Free trials and read-only access. A family account created after January 31, 2027 starts with a free trial of at " +
         "least 30 days. A trial needs no payment details and does not turn into a paid subscription by itself. When a trial " +
         "or subscription ends, your family account becomes read-only: you can view and export your data but cannot add or " +
         "change it, and your public athlete profile is not available until a subscription is active.",
     "(h) Price changes. We will give existing subscribers at least 30 days' notice before a price change takes effect. " +
-        "Apple may also ask you to agree to a price increase before it applies to your subscription.",
+        "Apple may also ask you to agree to a price increase before it applies to an App Store subscription.",
     "(i) Your data. We do not delete your data when a subscription lapses. Section 14 continues to apply."
   ]
 }
