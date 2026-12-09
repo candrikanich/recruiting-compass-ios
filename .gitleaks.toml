@@ -1,0 +1,42 @@
+title = "recruiting-compass-ios gitleaks"
+
+# Public repo: anything committed ships to everyone. Default rules plus the
+# places this app's real config lives. Known historical findings are
+# suppressed per fingerprint in .gitleaksignore; never allowlist a whole path
+# that could one day hold a real value.
+[extend]
+useDefault = true
+
+# The "Generate config" build phase rewrites this file from Release.xcconfig on
+# every build. The committed stub holds placeholders only; any other value means
+# a build's real config was swept into a commit. (check-generated-config.sh pins
+# the current stub byte for byte; this catches it in history and on any branch.)
+[[rules]]
+id = "trc-generated-supabase-config"
+description = "Real value in SupabaseConfig.generated.swift"
+path = '''SupabaseConfig\.generated\.swift$'''
+regex = '''static let (?:urlString|anonKey|apiBaseURL) = "([^"]+)"'''
+secretGroup = 1
+keywords = ["static let"]
+  [[rules.allowlists]]
+  regexTarget = "secret"
+  regexes = ['''^(?:placeholder-key|https://placeholder\.supabase\.co)$''']
+
+# Release.xcconfig is gitignored, but a renamed or copied xcconfig is not.
+[[rules]]
+id = "trc-xcconfig-credential"
+description = "Credential-named setting with a value in a committed .xcconfig"
+path = '''\.xcconfig$'''
+regex = '''(?m)^[ \t]*[A-Z0-9_]*(?:KEY|SECRET|TOKEN|PASSWORD|DSN)[ \t]*=[ \t]*(\S{8,})'''
+secretGroup = 1
+  [[rules.allowlists]]
+  regexTarget = "secret"
+  regexes = ['''(?i)placeholder''', '''^\$\(''']
+
+# New-style Supabase secret keys (the service_role replacement). The default
+# jwt rule covers legacy JWT keys.
+[[rules]]
+id = "supabase-secret-key"
+description = "Supabase secret API key"
+regex = '''\bsb_secret_[A-Za-z0-9_-]{20,}'''
+keywords = ["sb_secret_"]
