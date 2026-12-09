@@ -1,4 +1,6 @@
-- Founding families now see a Dashboard banner confirming they're free for life. You can dismiss it.
-- The FAQ now explains per-player pricing and that founding sign-up closes January 31, 2027.
-- Players 13–17 can invite a parent or guardian from the Dashboard, or change the email if the invite went to the wrong address.
-- If a guardian invite can't be sent, the message now shows in red so it isn't mistaken for success.
+• During your free trial, a banner on the Dashboard now counts down your last 7 days. Tap See your plan to review it, and your trial end date now shows on the Plan screen.
+• Founding families now see a Dashboard banner confirming they're free for life. You can dismiss it.
+• The FAQ now explains per-player pricing and that founding sign-up closes January 31, 2027.
+• New Share usage analytics switch in Settings under Privacy. You choose whether to share anonymous usage info to help us improve the app.
+• Players 13–17 can invite a parent or guardian from the Dashboard, or change the email if the invite went to the wrong address.
+• If a guardian invite can't be sent, the message now shows in red so it isn't mistaken for success.
