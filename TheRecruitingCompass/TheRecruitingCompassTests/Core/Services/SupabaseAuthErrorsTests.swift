@@ -67,3 +67,94 @@ final class SupabaseAuthErrorsTests: XCTestCase {
     XCTAssertNil(SupabaseAuthErrors.signInError(for: error))
   }
 }
+
+/// #778: leaked-password protection makes `auth.update` fail with `weak_password`; the reset screen showed a
+/// generic error. Copy must match web `utils/weakPassword.ts` word for word.
+final class SupabaseAuthErrorsUpdatePasswordTests: XCTestCase {
+
+  private let rawSupabaseText = "Password is known to be weak and easy to guess, please choose a different one."
+
+  private func apiError(code: Auth.ErrorCode) -> Auth.AuthError {
+    .api(
+      message: "raw supabase text",
+      errorCode: code,
+      underlyingData: Data(),
+      underlyingResponse: HTTPURLResponse(
+        url: URL(string: "https://example.supabase.co/auth/v1/user")!,
+        statusCode: 400, httpVersion: nil, headerFields: nil
+      )!
+    )
+  }
+
+  func test_updatePasswordError_pwned_showsBreachCopy() {
+    let error = Auth.AuthError.weakPassword(message: rawSupabaseText, reasons: ["pwned"])
+
+    let mapped = SupabaseAuthErrors.updatePasswordError(for: error)
+
+    XCTAssertEqual(
+      mapped.errorDescription,
+      "This password has shown up in a data breach. Choose a different one."
+    )
+  }
+
+  func test_updatePasswordError_pwnedAmongOtherReasons_showsBreachCopy() {
+    let error = Auth.AuthError.weakPassword(message: rawSupabaseText, reasons: ["length", "pwned"])
+
+    XCTAssertEqual(
+      SupabaseAuthErrors.updatePasswordError(for: error).errorDescription,
+      "This password has shown up in a data breach. Choose a different one."
+    )
+  }
+
+  func test_updatePasswordError_weakWithoutPwned_showsTooEasyCopy() {
+    let error = Auth.AuthError.weakPassword(message: rawSupabaseText, reasons: ["length", "characters"])
+
+    XCTAssertEqual(
+      SupabaseAuthErrors.updatePasswordError(for: error).errorDescription,
+      "This password is too easy to guess. Choose a different one."
+    )
+  }
+
+  func test_updatePasswordError_weakWithNoReasons_showsTooEasyCopy() {
+    let error = Auth.AuthError.weakPassword(message: rawSupabaseText, reasons: [])
+
+    XCTAssertEqual(
+      SupabaseAuthErrors.updatePasswordError(for: error).errorDescription,
+      "This password is too easy to guess. Choose a different one."
+    )
+  }
+
+  func test_updatePasswordError_weakPasswordApiCode_showsTooEasyCopy() {
+    let mapped = SupabaseAuthErrors.updatePasswordError(for: apiError(code: .weakPassword))
+
+    XCTAssertEqual(mapped.errorDescription, "This password is too easy to guess. Choose a different one.")
+  }
+
+  func test_updatePasswordError_neverShowsRawSupabaseText() {
+    let error = Auth.AuthError.weakPassword(message: rawSupabaseText, reasons: ["pwned"])
+
+    let shown = SupabaseAuthErrors.updatePasswordError(for: error).errorDescription ?? ""
+
+    XCTAssertFalse(shown.contains("known to be weak"))
+  }
+
+  func test_updatePasswordError_invalidToken_unchanged() {
+    let mapped = SupabaseAuthErrors.updatePasswordError(for: apiError(code: .badJWT))
+
+    XCTAssertEqual(mapped.errorDescription, TheRecruitingCompass.AuthError.invalidResetToken.errorDescription)
+  }
+
+  func test_updatePasswordError_expiredToken_unchanged() {
+    let mapped = SupabaseAuthErrors.updatePasswordError(for: apiError(code: .otpExpired))
+
+    XCTAssertEqual(mapped.errorDescription, TheRecruitingCompass.AuthError.expiredResetToken.errorDescription)
+  }
+
+  func test_updatePasswordError_otherError_staysGenericServerError() {
+    let mapped = SupabaseAuthErrors.updatePasswordError(for: apiError(code: .overRequestRateLimit))
+
+    guard case .serverError("Failed to update password") = mapped else {
+      return XCTFail("expected generic serverError, got \(mapped)")
+    }
+  }
+}

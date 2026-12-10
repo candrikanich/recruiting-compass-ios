@@ -26,6 +26,10 @@ enum AuthError: LocalizedError {
   case emailAlreadyRegistered
   /// The password does not meet the minimum strength requirements.
   case passwordTooWeak
+  /// The chosen password appears in a known data breach (Supabase leaked-password protection).
+  case passwordBreached
+  /// Supabase rejected the chosen password as too easy to guess.
+  case passwordTooEasyToGuess
   /// The confirmation password field does not match the primary password field.
   case passwordsDoNotMatch
   /// The family invite code is malformed or does not match any active family unit.
@@ -78,6 +82,10 @@ enum AuthError: LocalizedError {
       return "An account with this email already exists"
     case .passwordTooWeak:
       return "Password does not meet strength requirements"
+    case .passwordBreached:
+      return "This password has shown up in a data breach. Choose a different one."
+    case .passwordTooEasyToGuess:
+      return "This password is too easy to guess. Choose a different one."
     case .passwordsDoNotMatch:
       return "Passwords do not match"
     case .invalidFamilyCode:
@@ -132,6 +140,8 @@ enum AuthError: LocalizedError {
       return "Resend the verification email if you don't see it in your inbox."
     case .emailAlreadyRegistered:
       return "Try logging in with this email or use a different email to sign up."
+    case .passwordBreached, .passwordTooEasyToGuess:
+      return "Pick a password you haven't used anywhere else."
     case .passwordTooWeak:
       return "Use a stronger password with uppercase, lowercase, numbers, and 8+ characters."
     case .passwordsDoNotMatch:

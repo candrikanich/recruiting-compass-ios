@@ -462,13 +462,7 @@ final class SupabaseManager: SupabaseManaging, @unchecked Sendable {
     do {
       try await client.auth.update(user: UserAttributes(password: newPassword))
     } catch {
-      if SupabaseAuthErrors.isInvalidToken(error) {
-        throw AuthError.invalidResetToken
-      }
-      if SupabaseAuthErrors.isExpiredToken(error) {
-        throw AuthError.expiredResetToken
-      }
-      throw AuthError.serverError("Failed to update password")
+      throw SupabaseAuthErrors.updatePasswordError(for: error)
     }
   }
 
