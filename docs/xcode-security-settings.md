@@ -12,22 +12,7 @@ which Xcode Cloud writes in `ci_post_clone.sh`. Committed settings therefore go 
 
 ## Enabled settings
 
-- `ENABLE_ENHANCED_SECURITY` (project level, Debug and Release). It cascades to:
-  - `ENABLE_POINTER_AUTHENTICATION` — device builds now contain an `arm64e` slice next to `arm64`.
-    Simulator builds drop `arm64e` automatically. Every dependency links as `arm64e`; `Sentry.framework`
-    ships an `arm64e` slice.
-  - `ENABLE_SECURITY_COMPILER_WARNINGS`, `GCC_WARN_SHADOW`, `CLANG_WARN_EMPTY_BODY`, typed-allocator
-    support, C++ stdlib hardening — these affect C-family code only, so for this app they cover SPM
-    dependencies compiled from source.
-
-  Known linker warning: PostHog's objects aren't built with Objective-C `class_ro_t` pointer signing, so
-  the linker disables that one sub-feature for the whole app (11 `ld: warning: ... class_ro_t pointer
-  signing` lines in a device build). Harmless; it goes away if PostHog adopts it.
-
-  **Before shipping:** verified with a Release device build (`generic/platform=iOS`, unsigned) and the
-  unit tests on the simulator. The `arm64e` slice has **not** been run on a device yet: the first
-  TestFlight build carrying this change must be smoke-tested on a physical iPhone (launch, sign-in,
-  photo upload, a forced Sentry test crash) before it goes to review.
+None beyond Xcode's defaults.
 
 ## Disabled settings
 
@@ -35,10 +20,23 @@ None.
 
 ## Deferred
 
+- `ENABLE_ENHANCED_SECURITY` (project level). Enabled in #779 on 2026-12-09, reverted the same day.
+  It cascades to `ENABLE_POINTER_AUTHENTICATION`, which adds an `arm64e` slice to device builds. A
+  local unsigned Release device build (`generic/platform=iOS`) and the unit tests passed. Xcode Cloud's
+  Archive action failed on every run after the merge (runs 278–280), however: the SPM modules
+  (Supabase, Auth, PostgREST, Helpers, PostHog, RevenueCat) were emitted only as
+  `arm64-apple-ios.swiftmodule` ("built for incompatible target"), so the `arm64e` app compile could
+  not resolve them. Nothing reached TestFlight while it was on.
+  Earlier notes, still true: PostHog's objects lack Objective-C `class_ro_t` pointer signing (11
+  harmless `ld` warnings); `Sentry.framework` ships an `arm64e` slice.
+  Next step: reproduce with `xcodebuild archive` on the Xcode version the Xcode Cloud workflow uses,
+  find why the package modules skip `arm64e`, and re-enable only after an Xcode Cloud archive on a
+  branch workflow succeeds. Then smoke-test that TestFlight build on a physical iPhone (launch,
+  sign-in, photo upload, a forced Sentry test crash) before it goes to review.
 - `com.apple.security.hardened-process` entitlement family (`enhanced-security-version-string` "2",
-  `hardened-heap`, `dyld-ro`): without these the runtime protections stay off, so only the compile-time
-  half of Enhanced Security is active. Deferred because the effect on Xcode Cloud signing and
-  provisioning can't be checked from a local unsigned build, and the runtime effect needs a device.
+  `hardened-heap`, `dyld-ro`): without these the runtime protections stay off. Depends on the build
+  setting above. Deferred because the effect on Xcode Cloud signing and provisioning can't be checked
+  from a local unsigned build, and the runtime effect needs a device.
   Next step: add the capability in Xcode (Signing & Capabilities > Enhanced Security), archive through
   Xcode Cloud, and smoke-test the TestFlight build on a device.
 - `com.apple.security.hardened-process.platform-restrictions-string` "2": turns insecure Mach-message
