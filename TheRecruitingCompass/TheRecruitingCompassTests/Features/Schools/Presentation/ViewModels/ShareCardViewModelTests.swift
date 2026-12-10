@@ -4,18 +4,20 @@ import XCTest
 
 @MainActor
 final class ShareCardViewModelTests: XCTestCase {
-  private var transport: RecordingTransport!
-  private var previousTransport: (any AnalyticsTransport)!
+  nonisolated deinit {}
+  // The harness also resets the process-wide opt-out: an earlier test that identifies a user with no
+  // analytics_opt_out leaves Analytics opted out (fails closed), which silently drops these events.
+  private var harness: AnalyticsHarness!
+  private var transport: RecordingTransport { harness.transport }
 
   override func setUp() {
     super.setUp()
-    previousTransport = Analytics.transport
-    transport = RecordingTransport()
-    Analytics.transport = transport
+    harness = AnalyticsHarness()
   }
 
   override func tearDown() {
-    Analytics.transport = previousTransport
+    harness.restore()
+    harness = nil
     super.tearDown()
   }
 
