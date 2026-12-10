@@ -29,6 +29,26 @@ enum SupabaseAuthErrors {
     return error.localizedDescription.lowercased().contains("invalid login credentials") ? .invalidCredentials : nil
   }
 
+  /// The app error a failed `auth.update(user:)` password change should surface. Token failures keep their
+  /// own copy; `weak_password` never leaks Supabase's prose, only the breach vs too-easy distinction.
+  static func updatePasswordError(for error: Error) -> AuthError {
+    if isWeakPassword(error) {
+      return weakPasswordReasons(of: error).contains("pwned") ? .passwordBreached : .passwordTooEasyToGuess
+    }
+    if isInvalidToken(error) { return .invalidResetToken }
+    if isExpiredToken(error) { return .expiredResetToken }
+    return .serverError("Failed to update password")
+  }
+
+  private static func isWeakPassword(_ error: Error) -> Bool {
+    errorCode(of: error) == .weakPassword
+  }
+
+  private static func weakPasswordReasons(of error: Error) -> [String] {
+    guard case .weakPassword(_, let reasons)? = error as? Auth.AuthError else { return [] }
+    return reasons
+  }
+
   static func isUserNotFound(_ error: Error) -> Bool {
     if let code = errorCode(of: error) {
       return code == .userNotFound
