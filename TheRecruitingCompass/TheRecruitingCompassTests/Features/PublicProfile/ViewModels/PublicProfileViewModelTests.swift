@@ -412,6 +412,72 @@ final class PublicProfileViewModelTests: XCTestCase {
         XCTAssertEqual(vm.cardData?.metrics?.first?.value, ".410")
     }
 
+    // MARK: - Athletic details and social links (web#2114)
+
+    private func makeCardVM(showAthletic: Bool) async -> PublicProfileViewModel {
+        let mock = MockPublicProfileManaging()
+        var profile = makeProfile()
+        profile.showAthletic = showAthletic
+        mock.stubProfile = profile
+        let authManager = MockAuthManager()
+        authManager.setMockUser(User(
+            id: "u1", email: "jordan@example.com", emailConfirmedAt: nil,
+            fullName: "Jordan Smith", createdAt: "", updatedAt: "", role: nil, dateOfBirth: nil
+        ))
+        let preferenceService = MockPreferenceService()
+        preferenceService.stubbedPlayerDetails = PlayerDetails(
+            primarySport: "Baseball", primaryPosition: "SS", twitterHandle: "jordan_ss", instagramHandle: "jordan.ss"
+        )
+        let vm = PublicProfileViewModel(
+            service: mock, authManager: authManager, familyUnitId: "family-1",
+            preferenceService: preferenceService, schoolsService: MockSchoolsService(),
+            videoLinksService: MockVideoLinksService(), photoService: MockProfilePhotoService(),
+            performanceService: MockPerformanceService()
+        )
+        await vm.load()
+        return vm
+    }
+
+    func testLoadPopulatesShowAthleticFromProfile() async {
+        let hidden = await makeCardVM(showAthletic: false)
+        XCTAssertFalse(hidden.showAthletic)
+        let shown = await makeCardVM(showAthletic: true)
+        XCTAssertTrue(shown.showAthletic)
+    }
+
+    func testAssembleCardHidesSocialAndCredentialsWhenAthleticOff() async {
+        let vm = await makeCardVM(showAthletic: false)
+        await vm.assembleCard()
+        XCTAssertNil(vm.cardData?.social)
+        XCTAssertNil(vm.cardData?.credentials)
+    }
+
+    func testAssembleCardShowsSocialAndCredentialsWhenAthleticOn() async {
+        let vm = await makeCardVM(showAthletic: true)
+        await vm.assembleCard()
+        XCTAssertEqual(vm.cardData?.social?.twitterHandle, "jordan_ss")
+        XCTAssertEqual(vm.cardData?.credentials?.primaryPosition, "SS")
+    }
+
+    func testAthleticToggleIsLiveInPreviewWithoutSaving() async {
+        let vm = await makeCardVM(showAthletic: true)
+        vm.showAthletic = false
+        await vm.assembleCard()
+        XCTAssertNil(vm.cardData?.social)
+    }
+
+    func testSaveSendsShowAthletic() async throws {
+        let mock = MockPublicProfileManaging()
+        mock.stubProfile = makeProfile()
+        let vm = PublicProfileViewModel(service: mock, authManager: MockAuthManager())
+        await vm.load()
+        vm.showAthletic = false
+        await vm.save()
+        let data = try JSONEncoder().encode(try XCTUnwrap(mock.updatedPayloads.last))
+        let object = try XCTUnwrap(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        XCTAssertEqual(object["show_athletic"] as? Bool, false)
+    }
+
     func testToggleSectionVisibilityFlipsSingleKey() async {
         let mock = MockPublicProfileManaging()
         mock.stubProfile = makeProfile()

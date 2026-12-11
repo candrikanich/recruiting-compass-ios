@@ -191,6 +191,10 @@ enum PrivacyPolicyContent {
         "this data on our behalf to validate purchases and prevent fraud, to unlock your subscription, and to " +
         "give us subscription analytics. It does not use it to track you or for advertising. Apple is the " +
         "billing party for purchases in the iOS app and handles payment under its own privacy policy.",
+      "Address Suggestions: When you type an address into a form, we send the text you typed to Nominatim, a " +
+        "geocoding service run by the OpenStreetMap Foundation (nominatim.openstreetmap.org), to suggest " +
+        "matching addresses. We send only the text you type, not your name or account details. Suggestions may " +
+        "be cached for up to 24 hours under a hashed key, not under the address itself.",
       "Public Athlete Profile: If a player publishes a public profile, the information described in Section 2 " +
         "under \"Public Athlete Profile\" is visible to anyone with the link",
       "Family Unit Members: If you are part of a family unit, limited profile information is visible to " +

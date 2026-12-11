@@ -59,7 +59,7 @@ final class TermsOfServiceTests: XCTestCase {
   func testPrivacyRevisionIsNotBumpedWithTerms() {
     let parts = Calendar(identifier: .gregorian).dateComponents(
       [.year, .month, .day], from: LegalRevision.lastUpdated)
-    XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 12, 6])
+    XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 12, 10])
   }
 
   /// `TermsOfServiceView` renders "Last Updated: \(viewModel.lastUpdated)".

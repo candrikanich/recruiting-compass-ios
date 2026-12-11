@@ -43,10 +43,20 @@ final class PrivacyPolicyContentTests: XCTestCase {
     XCTAssertEqual(PrivacyPolicyContent.sections.map(\.heading), expectedHeadings)
   }
 
-  func testLastUpdatedIsDecember6_2026() {
+  func testLastUpdatedIsDecember10_2026() {
     let parts = Calendar(identifier: .gregorian).dateComponents(
       [.year, .month, .day], from: LegalRevision.lastUpdated)
-    XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 12, 6])
+    XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 12, 10])
+  }
+
+  /// Mirrors web's "Address Suggestions" item in Section 5 (web#2115).
+  func testDisclosesNominatimAddressSuggestions() throws {
+    let sharing = try text(of: "5. Sharing Your Information")
+    XCTAssertTrue(sharing.contains(
+      "Address Suggestions: When you type an address into a form, we send the text you typed to Nominatim, a " +
+        "geocoding service run by the OpenStreetMap Foundation (nominatim.openstreetmap.org), to suggest matching " +
+        "addresses. We send only the text you type, not your name or account details. Suggestions may be cached " +
+        "for up to 24 hours under a hashed key, not under the address itself."))
   }
 
   func testDisclosesForwardedEmailsAndResendInboundRetention() throws {
