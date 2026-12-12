@@ -13,13 +13,17 @@ struct AddCoachView: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.horizontalSizeClass) private var sizeClass
   @Binding var navigationPath: NavigationPath
+  /// Where the form was opened from decides what follows a save; without this, the new coach's
+  /// detail takes the form's place in the stack.
+  private let onSaved: ((Coach) -> Void)?
 
   init(
     coachesService: CoachesManaging,
     familyUnitId: String?,
     userId: String,
     navigationPath: Binding<NavigationPath>,
-    preselectedSchoolId: String? = nil
+    preselectedSchoolId: String? = nil,
+    onSaved: ((Coach) -> Void)? = nil
   ) {
     _viewModel = State(initialValue: AddCoachViewModel(
       coachesService: coachesService,
@@ -28,6 +32,7 @@ struct AddCoachView: View {
       preselectedSchoolId: preselectedSchoolId
     ))
     _navigationPath = navigationPath
+    self.onSaved = onSaved
   }
 
   // MARK: - Computed Properties
@@ -57,6 +62,8 @@ struct AddCoachView: View {
         } label: {
           Label("Back", systemImage: "chevron.left")
         }
+          // A save finishing after Back would replace or pop whatever screen is on top by then.
+          .disabled(viewModel.isSubmitting)
           .accessibilityLabel(String(localized: "Back to coaches list"))
         }
       }
@@ -164,26 +171,22 @@ struct AddCoachView: View {
     Button {
       Task {
         if let newCoach = await viewModel.submitCoach() {
-          // Navigate to coach detail
-          navigationPath.append(CoachDestination.detail(newCoach.id))
+          finishSaving(newCoach)
         }
       }
     } label: {
-      HStack {
-        Spacer()
-
+      HStack(spacing: 8) {
         if viewModel.isSubmitting {
           ProgressView()
             .progressViewStyle(.circular)
+            .tint(.white)
         }
-
         Text(viewModel.submitButtonTitle)
           .fontWeight(.semibold)
-
-        Spacer()
       }
-      .frame(minHeight: 44)
+      .frame(maxWidth: .infinity, minHeight: 44)
     }
+    .buttonStyle(.borderedProminent)
     .disabled(viewModel.isSubmitDisabled)
     .accessibilityLabel(viewModel.submitButtonTitle)
     .accessibilityHint(
@@ -203,6 +206,14 @@ struct AddCoachView: View {
     .frame(minHeight: 44)
     .accessibilityLabel(String(localized: "Cancel adding coach"))
     .accessibilityHint("Return to coaches list without saving")
+  }
+
+  private func finishSaving(_ coach: Coach) {
+    if let onSaved {
+      onSaved(coach)
+    } else {
+      navigationPath.replaceAddForm(with: CoachDestination.detail(coach.id))
+    }
   }
 
   // MARK: - Accessibility Announcements

@@ -238,14 +238,19 @@ struct SchoolDetailView: View {
     .sheet(item: $shareCardViewModel) { shareViewModel in
       ShareCardSheet(viewModel: shareViewModel)
     }
-    .sheet(isPresented: $showAddCoach) {
+    // Like the web school page's inline add-coach form: saving closes the sheet and the new
+    // coach appears in this school's coaches panel.
+    .sheet(isPresented: $showAddCoach, onDismiss: {
+      Task { await viewModel.loadCoaches() }
+    }) {
       NavigationStack {
         AddCoachView(
           coachesService: CoachesServiceImpl(supabaseManager: .shared),
           familyUnitId: familyManager.resolvedFamilyUnitId,
           userId: viewModel.currentUserId ?? "",
           navigationPath: .constant(NavigationPath()),
-          preselectedSchoolId: schoolId
+          preselectedSchoolId: schoolId,
+          onSaved: { _ in showAddCoach = false }
         )
       }
     }

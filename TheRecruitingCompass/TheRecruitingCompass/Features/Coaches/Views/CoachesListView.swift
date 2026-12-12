@@ -138,11 +138,16 @@ struct CoachesListView: View {
         navigationPath: $navigationPath
       )
     case .addSchool:
+      // Opened from Add Coach's "no schools" state: return to Add Coach, which reloads its schools
+      // on appear, so the user can finish adding the coach.
       AddSchoolView(
         schoolsService: SchoolsServiceImpl(supabaseManager: .shared),
         familyUnitId: familyManager.resolvedFamilyUnitId,
         userId: authManager.user?.id ?? "",
-        navigationPath: $navigationPath
+        navigationPath: $navigationPath,
+        onSaved: { _ in
+          if !navigationPath.isEmpty { navigationPath.removeLast() }
+        }
       )
     case .filteredBySchool(let schoolId):
       CoachesListView(prefilterSchoolId: .constant(schoolId))
