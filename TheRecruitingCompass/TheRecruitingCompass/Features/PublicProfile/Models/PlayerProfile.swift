@@ -90,8 +90,9 @@ struct PlayerProfile: Codable, Equatable, Sendable {
     var sectionConfig: [ProfileSection]
     // Legacy visibility columns — still accepted/returned by the API and kept
     // authoritative for `metrics`/`film`/`academics` server-side
-    // (`reconcileVisibility`); `showAthletic`/`showSchools` are dead weight
-    // kept only so decode never fails on an older row shape.
+    // (`reconcileVisibility`); `showSchools` is dead weight kept only so decode
+    // never fails on an older row shape. `showAthletic` is live: the server hides
+    // social handles, jersey number and athletic details unless it is true (web#2114).
     var showMetrics: Bool
     var showAcademics: Bool
     var showAthletic: Bool
@@ -182,7 +183,9 @@ struct PlayerProfile: Codable, Equatable, Sendable {
         committedSchoolId = try c.decodeIfPresent(String.self, forKey: .committedSchoolId)
         showMetrics = try c.decodeIfPresent(Bool.self, forKey: .showMetrics) ?? false
         showAcademics = try c.decodeIfPresent(Bool.self, forKey: .showAcademics) ?? false
-        showAthletic = try c.decodeIfPresent(Bool.self, forKey: .showAthletic) ?? false
+        // The API always sends it; when absent, mirror the `player_profiles.show_athletic` column default
+        // (true for adults) rather than hiding what the owner chose to show.
+        showAthletic = try c.decodeIfPresent(Bool.self, forKey: .showAthletic) ?? true
         showFilm = try c.decodeIfPresent(Bool.self, forKey: .showFilm) ?? false
         showSchools = try c.decodeIfPresent(Bool.self, forKey: .showSchools) ?? false
         let rawSections = try c.decodeIfPresent([ProfileSection].self, forKey: .sectionConfig) ?? []
@@ -257,6 +260,7 @@ struct UpdateProfilePayload: Encodable, Equatable {
     var commitmentStatus: CommitmentStatus?
     var committedSchoolId: String??
     var sectionConfig: [ProfileSection]?
+    var showAthletic: Bool?
     /// Parent delegate writes: the athlete whose row to update. nil = the caller's own row (player accounts).
     var athleteId: String?
 
@@ -266,7 +270,7 @@ struct UpdateProfilePayload: Encodable, Equatable {
         bannerUrl: String?? = nil, lookingFor: String?? = nil,
         valuesTags: [String]? = nil, awards: [ProfileAward]? = nil,
         commitmentStatus: CommitmentStatus? = nil, committedSchoolId: String?? = nil,
-        sectionConfig: [ProfileSection]? = nil, athleteId: String? = nil
+        sectionConfig: [ProfileSection]? = nil, showAthletic: Bool? = nil, athleteId: String? = nil
     ) {
         self.bio = bio
         self.isPublished = isPublished
@@ -279,6 +283,7 @@ struct UpdateProfilePayload: Encodable, Equatable {
         self.commitmentStatus = commitmentStatus
         self.committedSchoolId = committedSchoolId
         self.sectionConfig = sectionConfig
+        self.showAthletic = showAthletic
         self.athleteId = athleteId
     }
 
@@ -294,6 +299,7 @@ struct UpdateProfilePayload: Encodable, Equatable {
         case commitmentStatus = "commitment_status"
         case committedSchoolId = "committed_school_id"
         case sectionConfig = "section_config"
+        case showAthletic = "show_athletic"
         case athleteId
     }
 
@@ -311,6 +317,7 @@ struct UpdateProfilePayload: Encodable, Equatable {
         try container.encodeIfPresent(commitmentStatus?.serverValue, forKey: .commitmentStatus)
         if let committedSchoolId { try container.encode(committedSchoolId, forKey: .committedSchoolId) }
         try container.encodeIfPresent(sectionConfig, forKey: .sectionConfig)
+        try container.encodeIfPresent(showAthletic, forKey: .showAthletic)
         try container.encodeIfPresent(athleteId, forKey: .athleteId)
     }
 }

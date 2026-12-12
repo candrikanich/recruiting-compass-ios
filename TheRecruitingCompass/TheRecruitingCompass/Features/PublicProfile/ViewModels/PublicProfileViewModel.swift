@@ -34,6 +34,9 @@ final class PublicProfileViewModel {
     /// Ordered section rows for the Section Configuration editor. Order in
     /// this array IS the display/save order (parity with web `section_config`).
     var sections: [ProfileSection] = DefaultSectionOrder.keys.map { ProfileSection(key: $0, visible: true) }
+    /// Web's "Athletic details and social links" toggle: gates social handles, jersey number and
+    /// athletic details on the public page. Defaults to the adult column default until a profile loads.
+    var showAthletic: Bool = true
     var availableSchools: [School] = []
     var isLoading = false
     var slugError: String?
@@ -234,6 +237,7 @@ final class PublicProfileViewModel {
             commitmentStatus: commitmentStatus,
             committedSchoolId: committedSchoolPayload,
             sectionConfig: sections,
+            showAthletic: showAthletic,
             athleteId: athleteId
         )
     }
@@ -379,14 +383,14 @@ final class PublicProfileViewModel {
             headerColor: headerColor,
             bio: bio.isEmpty ? nil : bio,
             academics: isSectionVisible(.academics) ? academicsSection(from: details) : nil,
-            credentials: credentialsRow(from: details),
+            credentials: showAthletic ? credentialsRow(from: details) : nil,
             metrics: isSectionVisible(.metrics) ? Self.buildMetrics(from: metricRows) : nil,
             film: isSectionVisible(.film) ? Self.buildFilm(from: videos) : nil,
             lookingFor: isSectionVisible(.values) ? (lookingFor.isEmpty ? nil : lookingFor) : nil,
             valuesTags: isSectionVisible(.values) ? valuesTags : [],
             teamHistory: isSectionVisible(.teamHistory) ? Self.buildTeamHistory(from: details) : nil,
             awards: isSectionVisible(.awards) ? awards.map { PublicProfileData.AwardEntry(title: $0.title, year: $0.year) } : nil,
-            social: socialSection(from: details),
+            social: showAthletic ? socialSection(from: details) : nil,
             commitmentStatus: commitmentStatus,
             committedSchoolName: committedSchoolId.flatMap { id in availableSchools.first { $0.id == id }?.name },
             updatedAt: profile.flatMap { PublicProfileViewModel.parseDate($0.updatedAt) },
@@ -529,6 +533,7 @@ final class PublicProfileViewModel {
         commitmentStatus = profile.commitmentStatus
         committedSchoolId = profile.committedSchoolId
         sections = profile.sectionConfig
+        showAthletic = profile.showAthletic
     }
 
     @discardableResult

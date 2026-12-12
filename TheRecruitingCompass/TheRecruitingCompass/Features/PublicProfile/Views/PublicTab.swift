@@ -344,8 +344,40 @@ struct PublicTab: View {
                 ForEach(Array(vm.sections.enumerated()), id: \.element.key) { index, section in
                     sectionConfigRow(section, index: index)
                 }
+                athleticVisibilityRow
             }
         }
+    }
+
+    @ViewBuilder
+    private var athleticVisibilityRow: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(String(localized: "Athletic details and social links"))
+                    .font(.brand(.footnote, weight: .medium))
+                Text(String(
+                    localized: "Position, height, weight, jersey number, recruiting profiles and social handles."
+                ))
+                    .font(.brand(.caption))
+                    .foregroundStyle(Color.Text.muted)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            Button {
+                vm.showAthletic.toggle()
+                commit()
+            } label: {
+                Image(systemName: vm.showAthletic ? "eye" : "eye.slash")
+                    .frame(minWidth: 44, minHeight: 44)
+            }
+            .accessibilityIdentifier("athletic-visibility")
+            .accessibilityLabel(vm.showAthletic
+                ? String(localized: "Hide athletic details and social links")
+                : String(localized: "Show athletic details and social links"))
+        }
+        .padding(10)
+        .background(Color.Surface.muted.opacity(0.5))
+        .clipShape(RoundedRectangle(cornerRadius: 8))
     }
 
     @ViewBuilder
