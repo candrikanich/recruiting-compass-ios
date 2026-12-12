@@ -17,6 +17,12 @@ final class CreateEventViewModel {
 
   var formData = CreateEventData()
   var schools: [SchoolSummary] = []
+
+  /// The chosen school's name, for the School picker's VoiceOver value.
+  var selectedSchoolName: String? {
+    schools.first { $0.id == formData.schoolId }?.name
+  }
+
   var isLoading = false
   var isSaving = false
   var isSavingSchool = false

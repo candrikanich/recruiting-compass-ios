@@ -106,6 +106,7 @@ struct CreateEventView: View {
         }
       }
       .accessibilityLabel(String(localized: "Event type, required field"))
+      .accessibilityValue(viewModel.formData.type?.displayName ?? noSelection)
       .accessibilityIdentifier("event-type-picker")
       .overlay(alignment: .bottom) {
         validationMessage(for: "type")
@@ -127,6 +128,7 @@ struct CreateEventView: View {
         }
       }
       .accessibilityLabel(String(localized: "Event source, optional"))
+      .accessibilityValue(viewModel.formData.eventSource?.displayName ?? noSelection)
 
       HStack {
         Text("$")
@@ -151,6 +153,10 @@ struct CreateEventView: View {
 
   // MARK: - School Picker
 
+  /// The pickers' custom VoiceOver labels replace the label SwiftUI derives from the selection,
+  /// so each one states its current choice as the accessibility value.
+  private var noSelection: String { String(localized: "None selected") }
+
   @ViewBuilder
   private var schoolPicker: some View {
     Picker("School", selection: Binding(
@@ -166,6 +172,7 @@ struct CreateEventView: View {
       Text("+ Add new school").tag("add_new")
     }
     .accessibilityLabel(String(localized: "School, optional"))
+    .accessibilityValue(viewModel.selectedSchoolName ?? noSelection)
     .accessibilityIdentifier("school-picker")
   }
 

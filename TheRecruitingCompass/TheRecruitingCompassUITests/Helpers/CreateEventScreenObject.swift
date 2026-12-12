@@ -25,8 +25,9 @@ final class CreateEventScreenObject {
 
   // MARK: - Event Info Section
 
+  // Menu-style pickers in a Form are exposed as buttons that open a menu, not as picker wheels.
   var eventTypePicker: XCUIElement {
-    app.otherElements["event-type-picker"]
+    app.buttons["event-type-picker"]
   }
 
   var eventNameField: XCUIElement {
@@ -34,7 +35,7 @@ final class CreateEventScreenObject {
   }
 
   var schoolPicker: XCUIElement {
-    app.otherElements["school-picker"]
+    app.buttons["school-picker"]
   }
 
   // MARK: - Date & Time Section
@@ -160,14 +161,15 @@ final class CreateEventScreenObject {
   // MARK: - Helper Methods - Form Input
 
   func selectEventType(_ type: String) {
-    eventTypePicker.tap()
-    if app.pickerWheels.firstMatch.waitForExistence(timeout: 2) {
-      app.pickerWheels.firstMatch.adjust(toPickerWheelValue: type)
-      if app.toolbars.buttons["Done"].exists {
-        app.toolbars.buttons["Done"].tap()
-      } else {
-        app.tap()
-      }
+    selectMenuOption(type, in: eventTypePicker)
+  }
+
+  /// Opens a menu-style picker and taps one of its options.
+  func selectMenuOption(_ option: String, in picker: XCUIElement) {
+    picker.tap()
+    let item = app.buttons[option].firstMatch
+    if item.waitForExistence(timeout: 3) {
+      item.tap()
     }
   }
 
@@ -177,15 +179,7 @@ final class CreateEventScreenObject {
   }
 
   func selectSchoolOption(_ option: String) {
-    schoolPicker.tap()
-    if app.pickerWheels.firstMatch.waitForExistence(timeout: 2) {
-      app.pickerWheels.firstMatch.adjust(toPickerWheelValue: option)
-      if app.toolbars.buttons["Done"].exists {
-        app.toolbars.buttons["Done"].tap()
-      } else {
-        app.tap()
-      }
-    }
+    selectMenuOption(option, in: schoolPicker)
   }
 
   func fillAddress(_ address: String) {
