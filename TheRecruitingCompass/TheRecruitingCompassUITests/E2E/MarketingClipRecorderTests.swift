@@ -38,6 +38,12 @@ final class MarketingClipRecorderTests: XCTestCase {
       ("clip-v1-tour", {}, recordTour),
       ("clip-coaches", {}, recordCoaches),
       ("clip-v3-calendar", scrollDashboardNearCalendar, recordCalendar),
+      // Feature clips: one action each, for social posts. They create data, so reseed before re-recording.
+      ("clip-add-school", {}, recordAddSchool),
+      ("clip-add-coach", {}, recordAddCoach),
+      ("clip-email-coach", {}, recordEmailCoach),
+      ("clip-add-event", {}, recordAddEvent),
+      ("clip-public-profile", {}, recordPublicProfile),
       // Last: confirming a draft consumes it, so reseed before re-recording this one.
       ("clip-v2-forwarded-email", {}, recordForwardedEmail),
     ]
@@ -129,6 +135,216 @@ final class MarketingClipRecorderTests: XCTestCase {
     pause(2.5)
   }
 
+  // MARK: - Feature clips
+
+  /// Schools → + → search the college database → pick a result (auto-fills the form) → save.
+  private func recordAddSchool() {
+    tapTab("Schools")
+    pause(1)
+    tapRequired(app.navigationBars.buttons["Add new school"], "Add new school")
+    XCTAssertTrue(app.navigationBars["Add School"].waitForExistence(timeout: 10), "Add School did not open")
+    pause(1)
+    let search = app.textFields["College search"]
+    tapRequired(search, "College search")
+    typeSlowly("Duke", into: search)
+    let result = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Duke University'")).firstMatch
+    tapRequired(result, "Duke result", timeout: 15)
+    pause(2.5) // let the scorecard auto-fill land on camera
+    swipe(.up, times: 2)
+    pause(1)
+    tapRequired(app.buttons["Add School"], "Add School submit")
+    expectClosed("Add School", "School was not saved")
+    pause(2.5)
+  }
+
+  /// Coaches → + → school → role → name + email → save → the new coach's detail.
+  private func recordAddCoach() {
+    tapTab("Coaches")
+    pause(1)
+    tapRequired(app.navigationBars.buttons["Add new coach"], "Add new coach")
+    XCTAssertTrue(app.navigationBars["Add Coach"].waitForExistence(timeout: 10), "Add Coach did not open")
+    pause(1)
+    choose("Vanderbilt", in: "School")
+    pause(0.8)
+    choose("Head Coach", in: "Role")
+    fill("e.g., John", with: "Morgan")
+    fill("e.g., Smith", with: "Ellis")
+    fill("john.smith@university.edu", with: "mellis@example.edu")
+    dismissKeyboard()
+    pause(1)
+    let save = app.buttons["Add Coach"]
+    for _ in 0..<6 where !(save.exists && save.isHittable) {
+      swipe(.up, times: 1)
+    }
+    tapRequired(save, "Add Coach submit")
+    expectClosed("Add Coach", "Coach was not saved")
+    pause(2.5)
+  }
+
+  /// Coach detail → email → template → fill in → preview of what the coach receives.
+  private func recordEmailCoach() {
+    tapTab("Coaches")
+    pause(1)
+    openRow(containing: "Hale")
+    pause(1.5)
+    let emailRow = app.buttons.matching(NSPredicate(format: "label CONTAINS '@'")).firstMatch
+    tapRequired(emailRow, "coach email row")
+    tapRequired(app.buttons["quickCommChannelEmail"], "Email channel", timeout: 10)
+    pause(1.5)
+    let template = app.buttons.matching(NSPredicate(format: "label == %@", "First contact")).firstMatch
+    tapRequired(template, "First contact template")
+    pause(1.2)
+    tapRequired(app.buttons["quickCommTemplateNext"], "Next")
+    pause(2)
+    swipe(.up, times: 1)
+    pause(1)
+    tapRequired(app.buttons["quickCommPreviewLink"], "Preview & Send")
+    // Missing profile fields interrupt with "Complete Your Info" before the preview; skip past it.
+    let complete = app.buttons["quickCommCompleteInfoContinue"]
+    if complete.waitForExistence(timeout: 3) { pause(1); complete.tap() }
+    XCTAssertTrue(app.navigationBars["Preview"].waitForExistence(timeout: 10), "Email preview did not open")
+    pause(2)
+    swipe(.up, times: 1)
+    pause(2.5)
+  }
+
+  /// More → Events → + → type → name → save → the events calendar.
+  private func recordAddEvent() {
+    openMoreRow("Events")
+    pause(1)
+    tapRequired(app.navigationBars.buttons["Add new event"], "Add new event")
+    XCTAssertTrue(app.navigationBars["Add New Event"].waitForExistence(timeout: 10), "Add New Event did not open")
+    pause(1)
+    choose("Unofficial Visit", in: "event-type-picker")
+    pause(0.6)
+    let name = app.textFields["event-name-field"]
+    tapRequired(name, "event name")
+    typeSlowly("Junior Day visit", into: name)
+    dismissKeyboard()
+    pause(1)
+    let save = app.buttons["create-event-button"]
+    for _ in 0..<8 where !(save.exists && save.isHittable) {
+      swipe(.up, times: 1)
+    }
+    tapRequired(save, "Create event")
+    expectClosed("Add New Event", "Event was not saved")
+    pause(2.5)
+  }
+
+  /// More → Public profile → add a value and an award (autosaved) → the coach-facing preview.
+  private func recordPublicProfile() {
+    openMoreRow("Public profile")
+    pause(2)
+    let valueField = app.textFields["Add a value (e.g. Academics, Faith)"]
+    // One swipe moves most of a screen here, so stop as soon as the field is usable or it overshoots into the preview.
+    let usable = { valueField.exists && valueField.isHittable && valueField.frame.midY < self.app.frame.height * 0.8 }
+    for _ in 0..<8 where !usable() {
+      swipe(.up, times: 1)
+    }
+    pause(0.8)
+    tapRequired(valueField, "values field")
+    typeSlowly("Leadership", into: valueField)
+    tapNear(valueField, buttonLabel: "Add")
+    pause(1.2)
+    // Year first: its number pad has no return key, so finish on the title field's keyboard, which does.
+    let award = app.textFields["Award title"]
+    let year = app.textFields["Year"]
+    scrollUntilVisible(year, maxSwipes: 3)
+    tapRequired(year, "award year")
+    typeSlowly("2026", into: year)
+    tapRequired(award, "award title")
+    typeSlowly("All-Conference First Team", into: award)
+    tapNear(award, buttonLabel: "Add")
+    dismissKeyboard()
+    pause(1.5)
+    scrollUntilVisible(app.staticTexts["What coaches see"], maxSwipes: 12)
+    pause(1)
+    swipe(.up, times: 1)
+    pause(2.5)
+  }
+
+  // MARK: - Form helpers
+
+  private func tapRequired(_ element: XCUIElement, _ what: String, timeout: TimeInterval = 5) {
+    if !element.waitForExistence(timeout: timeout) { dumpScreen("missing-\(what)") }
+    XCTAssertTrue(element.exists, "\(what) not found")
+    element.tap()
+  }
+
+  /// A form that stays open after its submit tap usually shows why (validation, duplicate alert): keep the screen.
+  private func expectClosed(_ navigationTitle: String, _ message: String) {
+    let closed = app.navigationBars[navigationTitle].waitForNonExistence(timeout: 15)
+    if !closed { dumpScreen("still-open-\(navigationTitle)") }
+    XCTAssertTrue(closed, message)
+  }
+
+  /// One key at a time so the viewer can read along; `typeText` with a whole string is a blur on video.
+  private func typeSlowly(_ text: String, into element: XCUIElement) {
+    for character in text {
+      element.typeText(String(character))
+      pause(0.06)
+    }
+    pause(0.6)
+  }
+
+  /// Form inputs carry no accessibility label, so match the placeholder.
+  private func fill(_ placeholder: String, with text: String) {
+    let field = app.textFields.matching(NSPredicate(format: "placeholderValue == %@", placeholder)).firstMatch
+    scrollUntilVisible(field, maxSwipes: 4)
+    tapRequired(field, placeholder)
+    typeSlowly(text, into: field)
+  }
+
+  /// SwiftUI menu pickers render as one button whose label joins value, title and "required" with commas
+  /// ("Select School, School, required"). Match a whole comma-separated part, or the "Schools" tab matches too.
+  private func choose(_ option: String, in picker: String) {
+    let byLabel = NSPredicate(format: "label BEGINSWITH %@ OR label CONTAINS %@ OR label ENDSWITH %@",
+                              "\(picker),", ", \(picker),", ", \(picker)")
+    // A labeled row wraps an inner "Select <field>" button whose wrapper frame can span later sections (Tags),
+    // so tapping the wrapper lands on the wrong control. Prefer the inner button.
+    let inner = app.buttons["Select \(picker)"]
+    let button = app.buttons.matching(byLabel).firstMatch
+    let control = inner.waitForExistence(timeout: 2)
+      ? inner
+      : button.exists ? button : app.descendants(matching: .any).matching(identifier: picker).firstMatch
+    scrollUntilVisible(control, maxSwipes: 4)
+    tapRequired(control, "picker \(picker)")
+    pause(0.8)
+    let item = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", option)).firstMatch
+    if item.waitForExistence(timeout: 3) {
+      item.tap()
+    } else if app.pickerWheels.firstMatch.exists {
+      app.pickerWheels.firstMatch.adjust(toPickerWheelValue: option)
+      app.toolbars.buttons["Done"].tap()
+    } else {
+      dumpScreen("picker-\(picker)")
+      XCTFail("Option \(option) not found in \(picker)")
+    }
+  }
+
+  /// The values and awards rows each pair a text field with an "Add" button; take the one on the field's row.
+  private func tapNear(_ field: XCUIElement, buttonLabel: String) {
+    let buttons = app.buttons.matching(identifier: buttonLabel).allElementsBoundByIndex
+    let sameRow = buttons.min { abs($0.frame.midY - field.frame.midY) < abs($1.frame.midY - field.frame.midY) }
+    guard let sameRow else {
+      dumpScreen("add-\(buttonLabel)")
+      return XCTFail("No \(buttonLabel) button near field")
+    }
+    sameRow.tap()
+  }
+
+  private func dismissKeyboard() {
+    guard app.keyboards.firstMatch.exists else { return }
+    let done = app.toolbars.buttons["Done"]
+    if done.exists {
+      done.tap()
+    } else {
+      // Number pads have no return key: end on a text field instead.
+      tapRequired(app.keyboards.buttons["return"], "keyboard return key")
+    }
+    pause(0.5)
+  }
+
   // MARK: - Recording markers
 
   private func record(_ name: String, _ flow: () -> Void) {
@@ -196,12 +412,31 @@ final class MarketingClipRecorderTests: XCTestCase {
     sleep(2)
   }
 
+  /// Quick Communication opens as a sheet with its own navigation stack, so two back buttons exist at once.
+  /// Pop the sheet's stack (it comes first in the tree), then close it with Done.
+  private func dismissSheet() {
+    let backs = app.navigationBars.buttons.matching(identifier: "BackButton")
+    guard backs.count > 1 else { return }
+    for _ in 0..<4 where backs.count > 1 {
+      backs.firstMatch.tap()
+      sleep(1)
+    }
+    let done = app.buttons["Done"].firstMatch
+    if done.exists { done.tap() } else { app.swipeDown(velocity: .fast) }
+    sleep(1)
+  }
+
   private func popToRoot() {
+    dismissSheet()
     // Some pushed screens hide the tab bar, others keep it collapsed; both have the system back button.
+    // Add forms use a custom "Back to …" button, and saving pushes the new item's detail on top of the form.
+    let customBack = app.navigationBars.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Back to"))
     for _ in 0..<4 {
       let back = app.navigationBars.buttons["BackButton"]
       if back.exists {
         back.tap()
+      } else if customBack.firstMatch.exists {
+        customBack.firstMatch.tap()
       } else if !app.tabBars.firstMatch.exists {
         app.navigationBars.buttons.firstMatch.tap()
       } else {
@@ -243,7 +478,9 @@ final class MarketingClipRecorderTests: XCTestCase {
     XCTAssertTrue(onMore, "More tab not reached")
     pause(1)
     let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", rowTitle)).firstMatch
-    XCTAssertTrue(row.waitForExistence(timeout: 5), "More row \(rowTitle) not found")
+    // The More list is lazy: rows in the lower sections don't exist until scrolled to.
+    if !row.waitForExistence(timeout: 3) { scrollUntilVisible(row, maxSwipes: 6) }
+    XCTAssertTrue(row.exists, "More row \(rowTitle) not found")
     if !row.isHittable { swipe(.up, times: 1) }
     row.tap()
     XCTAssertTrue(app.navigationBars["More"].waitForNonExistence(timeout: 10),

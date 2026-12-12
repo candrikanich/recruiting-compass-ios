@@ -4,7 +4,7 @@
 # Usage: scripts/record-marketing-clips.sh <simulator-udid> <output-dir> [clip,clip,...]
 # Raw recordings land in <output-dir>/raw; <output-dir>/<clip>.mp4 has frozen stretches (XCUITest waiting on
 # element queries) shortened to 0.9s by scripts/tighten-clip.swift.
-# Requires local Supabase (seeded) and the local web API on :3003 — see the marketing README.
+# Requires local Supabase (seeded) and the local web API on :3003 — see docs/MARKETING_CLIPS.md.
 set -euo pipefail
 SIM=${1:?simulator udid}
 OUT=${2:?output dir}
