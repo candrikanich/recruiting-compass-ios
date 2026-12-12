@@ -141,7 +141,7 @@ struct ForgotPasswordView: View {
   @ViewBuilder
   private var successContent: some View {
     VStack(spacing: 24) {
-      ResetSuccessIcon()
+      ResetStatusIcon(outcome: .success)
 
       VStack(spacing: 8) {
         Text("Check Your Email")

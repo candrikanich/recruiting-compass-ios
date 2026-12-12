@@ -30,6 +30,17 @@ final class ResetFlowBannerTests: XCTestCase {
     XCTAssertFalse(texts.contains { $0.localizedCaseInsensitiveContains("verif") }, "Got \(texts)")
   }
 
+  func testResetPasswordErrorStepDoesNotAnnounceVerificationError() {
+    let viewModel = ResetPasswordViewModel(authManager: MockAuthManager())
+    viewModel.state = .error(message: "Link expired")
+
+    let texts = renderedTexts(of: ResetPasswordView(viewModel: viewModel))
+
+    XCTAssertTrue(texts.contains { $0.contains("Invalid Link") }, "Error step should be on screen, got \(texts)")
+    XCTAssertTrue(texts.contains { $0.contains("Link expired") }, "Banner keeps the message, got \(texts)")
+    XCTAssertFalse(texts.contains { $0.localizedCaseInsensitiveContains("verification error") }, "Got \(texts)")
+  }
+
   // MARK: - Helpers
 
   /// SwiftUI only builds its accessibility tree when an assistive client is attached, which a bare unit-test
