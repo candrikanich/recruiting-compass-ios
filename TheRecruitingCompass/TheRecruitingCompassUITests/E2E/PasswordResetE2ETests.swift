@@ -108,6 +108,22 @@ final class PasswordResetE2ETests: XCTestCase {
     XCTAssertTrue(resendButton.isEnabled, "Resend should be available once the link has been sent")
   }
 
+  func testSentStepShowsSpamHintAndNoVerificationBanner() throws {
+    try navigateToForgotPassword()
+
+    XCTAssertTrue(forgotPasswordEmailField.waitForExistence(timeout: 10))
+    forgotPasswordEmailField.tap()
+    forgotPasswordEmailField.typeText("test@example.com")
+    sendResetLinkButton.tap()
+
+    XCTAssertTrue(checkEmailHeading.waitForExistence(timeout: 20), "Success screen should appear on the local stack")
+    XCTAssertTrue(app.staticTexts["Didn't get it? Check your spam folder."].exists)
+    let verificationClaim = NSPredicate(format: "label CONTAINS[c] 'verif'")
+    XCTAssertFalse(app.staticTexts.containing(verificationClaim).firstMatch.exists,
+                   "A password reset says nothing about email verification")
+    XCTAssertFalse(app.otherElements.containing(verificationClaim).firstMatch.exists)
+  }
+
   // MARK: - Reset Password Flow
 
   func testResetPasswordWithValidPassword() {

@@ -11,6 +11,10 @@ struct ForgotPasswordView: View {
     _viewModel = State(initialValue: ForgotPasswordViewModel(authManager: manager))
   }
 
+  init(viewModel: ForgotPasswordViewModel) {
+    _viewModel = State(initialValue: viewModel)
+  }
+
   var body: some View {
     ZStack {
       Color.Brand.forest600
@@ -137,7 +141,7 @@ struct ForgotPasswordView: View {
   @ViewBuilder
   private var successContent: some View {
     VStack(spacing: 24) {
-      VerificationStatusIcon(state: .verified)
+      ResetSuccessIcon()
 
       VStack(spacing: 8) {
         Text("Check Your Email")
@@ -162,7 +166,10 @@ struct ForgotPasswordView: View {
         .transition(.opacity)
       }
 
-      InfoBanner(state: .pending, email: viewModel.submittedEmail)
+      Text("Didn't get it? Check your spam folder.")
+        .font(.brand(.footnote))
+        .foregroundStyle(Color.secondaryText)
+        .multilineTextAlignment(.center)
 
       Button(action: {
         Task {

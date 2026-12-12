@@ -14,6 +14,10 @@ struct ResetPasswordView: View {
     _viewModel = State(initialValue: ResetPasswordViewModel(authManager: manager))
   }
 
+  init(viewModel: ResetPasswordViewModel) {
+    _viewModel = State(initialValue: viewModel)
+  }
+
   var body: some View {
     ZStack {
       Color.Brand.forest600
@@ -191,7 +195,7 @@ struct ResetPasswordView: View {
   @ViewBuilder
   private var successContent: some View {
     VStack(spacing: 24) {
-      VerificationStatusIcon(state: .verified)
+      ResetSuccessIcon()
 
       VStack(spacing: 8) {
         Text("Password Reset!")
@@ -203,8 +207,6 @@ struct ResetPasswordView: View {
           .foregroundStyle(Color.secondaryText)
           .multilineTextAlignment(.center)
       }
-
-      InfoBanner(state: .verified)
 
       Text("Redirecting to login in \(viewModel.successCountdown)s...")
         .font(.brand(.caption))
