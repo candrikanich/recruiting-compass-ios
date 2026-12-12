@@ -101,10 +101,12 @@ struct InteractionAddSchoolSheet: View {
           }
         }
 
-        Button("Proceed Anyway") {
-          Task {
-            if let newSchool = await viewModel.proceedDespiteDuplicate() {
-              onSchoolCreated(newSchool)
+        if viewModel.duplicateResult?.allowsCreatingAnyway == true {
+          Button("Proceed Anyway") {
+            Task {
+              if let newSchool = await viewModel.proceedDespiteDuplicate() {
+                onSchoolCreated(newSchool)
+              }
             }
           }
         }
@@ -125,6 +127,10 @@ struct InteractionAddSchoolSheet: View {
 
     if let location = duplicate.location {
       message += String(localized: "Location: \(location)")
+    }
+
+    if matchType == .name {
+      message += String(localized: "\n\nThis school is already on your list, so it can't be added again.")
     }
 
     return message

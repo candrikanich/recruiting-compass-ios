@@ -109,10 +109,19 @@ struct AddSchoolView: View {
         viewModel.cancelDuplicate()
       }
 
-      Button("Proceed Anyway") {
-        Task {
-          if let newSchool = await viewModel.proceedDespiteDuplicate() {
-            finishSaving(newSchool)
+      if let existing = viewModel.duplicateResult?.duplicate {
+        Button("View Existing School") {
+          viewModel.resetDuplicateState()
+          finishSaving(existing)
+        }
+      }
+
+      if viewModel.duplicateResult?.allowsCreatingAnyway == true {
+        Button("Proceed Anyway") {
+          Task {
+            if let newSchool = await viewModel.proceedDespiteDuplicate() {
+              finishSaving(newSchool)
+            }
           }
         }
       }
@@ -144,6 +153,10 @@ struct AddSchoolView: View {
 
     if let location = duplicate.location {
       message += String(localized: "Location: \(location)")
+    }
+
+    if matchType == .name {
+      message += String(localized: "\n\nThis school is already on your list, so it can't be added again.")
     }
 
     return message
