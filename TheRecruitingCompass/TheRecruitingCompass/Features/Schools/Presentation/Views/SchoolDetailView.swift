@@ -238,17 +238,24 @@ struct SchoolDetailView: View {
     .sheet(item: $shareCardViewModel) { shareViewModel in
       ShareCardSheet(viewModel: shareViewModel)
     }
-    .sheet(isPresented: $showAddCoach) {
-      NavigationStack {
-        AddCoachView(
-          coachesService: CoachesServiceImpl(supabaseManager: .shared),
-          familyUnitId: familyManager.resolvedFamilyUnitId,
-          userId: viewModel.currentUserId ?? "",
-          navigationPath: .constant(NavigationPath()),
-          preselectedSchoolId: schoolId
-        )
+    // Like the web school page's inline add-coach form: saving closes the sheet and the new
+    // coach appears in this school's coaches panel.
+    .sheet(
+      isPresented: $showAddCoach,
+      onDismiss: { Task { await viewModel.loadCoaches() } },
+      content: {
+        NavigationStack {
+          AddCoachView(
+            coachesService: CoachesServiceImpl(supabaseManager: .shared),
+            familyUnitId: familyManager.resolvedFamilyUnitId,
+            userId: viewModel.currentUserId ?? "",
+            navigationPath: .constant(NavigationPath()),
+            preselectedSchoolId: schoolId,
+            onSaved: { _ in showAddCoach = false }
+          )
+        }
       }
-    }
+    )
   }
 
   // MARK: - Sections (shared between the iPad two-column layout and the

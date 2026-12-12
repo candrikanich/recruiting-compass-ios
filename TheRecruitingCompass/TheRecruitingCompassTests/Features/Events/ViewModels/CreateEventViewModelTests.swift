@@ -303,6 +303,31 @@ final class CreateEventViewModelTests: XCTestCase {
     XCTAssertNil(sut.formData.schoolId)
   }
 
+  // MARK: - Selected School Name (VoiceOver value for the School picker)
+
+  func testSelectedSchoolName_isTheChosenSchoolsName() {
+    sut.schools = [
+      SchoolSummary(id: "s1", name: "Duke University", location: nil),
+      SchoolSummary(id: "s2", name: "Wake Forest University", location: nil)
+    ]
+
+    sut.handleSchoolSelection("s2")
+
+    XCTAssertEqual(sut.selectedSchoolName, "Wake Forest University")
+  }
+
+  func testSelectedSchoolName_isNilWithoutASelection() {
+    sut.schools = [SchoolSummary(id: "s1", name: "Duke University", location: nil)]
+
+    XCTAssertNil(sut.selectedSchoolName)
+  }
+
+  func testSelectedSchoolName_isNilWhenSelectedIdIsNotLoaded() {
+    sut.formData.schoolId = "missing"
+
+    XCTAssertNil(sut.selectedSchoolName)
+  }
+
   func testHandleOtherSchool_withName_closesModal() {
     sut.showOtherSchoolModal = true
     sut.otherSchoolName = "Some Unlisted School"

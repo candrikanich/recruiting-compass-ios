@@ -73,6 +73,11 @@ extension AddSchoolViewModel {
   func proceedDespiteDuplicate() async -> School? {
     duplicateLogger.debug("User chose to proceed despite duplicate")
 
+    if let duplicateResult, !duplicateResult.allowsCreatingAnyway {
+      duplicateLogger.error("Refusing to create a school whose name is already on the list")
+      return nil
+    }
+
     guard let request = buildCurrentRequest() else {
       duplicateLogger.error("Failed to build request")
       return nil

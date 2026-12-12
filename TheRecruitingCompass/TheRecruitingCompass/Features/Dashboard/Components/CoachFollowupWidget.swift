@@ -112,7 +112,7 @@ struct CoachFollowupWidget: View {
       CoachesListView()
     }
     .sheet(isPresented: $isShowingAddSchool, onDismiss: { onCoachContacted?() }) {
-      CoachFollowupAddSchoolSheet(familyUnitId: familyUnitId, userId: userId)
+      NewSchoolSheet(familyUnitId: familyUnitId, userId: userId)
     }
     .sheet(isPresented: $isShowingAddCoach, onDismiss: { onCoachContacted?() }) {
       CoachFollowupAddCoachSheet(familyUnitId: familyUnitId, userId: userId)
@@ -155,47 +155,35 @@ struct CoachFollowupWidget: View {
   }
 }
 
-/// Presents the Add School flow for the follow-up widget's empty-state CTA, mirroring
-/// `ActionItemAddSchoolSheet` (`ActionItemSheets.swift`).
-private struct CoachFollowupAddSchoolSheet: View {
-  let familyUnitId: String?
-  let userId: String
-
-  @State private var navigationPath = NavigationPath()
-
-  var body: some View {
-    NavigationStack(path: $navigationPath) {
-      AddSchoolView(
-        schoolsService: SchoolsServiceImpl(supabaseManager: .shared),
-        familyUnitId: familyUnitId,
-        userId: userId,
-        navigationPath: $navigationPath
-      )
-      .navigationDestination(for: SchoolDestination.self) { destination in
-        if case .detail(let schoolId) = destination {
-          SchoolDetailView(schoolId: schoolId)
-        }
-      }
-    }
-  }
-}
-
-/// Presents the Add Coach flow for the follow-up widget's empty-state CTA, mirroring
-/// `CoachesListView`'s `.add` navigation destination.
+/// Presents the Add Coach flow for the follow-up widget's empty-state CTA. Saving shows the new
+/// coach's detail in place of the form (web opens /coaches/:id); closing the sheet returns to the
+/// dashboard.
 private struct CoachFollowupAddCoachSheet: View {
   let familyUnitId: String?
   let userId: String
 
   @State private var navigationPath = NavigationPath()
+  @State private var savedCoachId: String?
+  @Environment(\.dismiss) private var dismiss
 
   var body: some View {
     NavigationStack(path: $navigationPath) {
-      AddCoachView(
-        coachesService: CoachesServiceImpl(supabaseManager: .shared),
-        familyUnitId: familyUnitId,
-        userId: userId,
-        navigationPath: $navigationPath
-      )
+      if let savedCoachId {
+        CoachDetailView(coachId: savedCoachId)
+          .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+              Button("Done") { dismiss() }
+            }
+          }
+      } else {
+        AddCoachView(
+          coachesService: CoachesServiceImpl(supabaseManager: .shared),
+          familyUnitId: familyUnitId,
+          userId: userId,
+          navigationPath: $navigationPath,
+          onSaved: { savedCoachId = $0.id }
+        )
+      }
     }
   }
 }

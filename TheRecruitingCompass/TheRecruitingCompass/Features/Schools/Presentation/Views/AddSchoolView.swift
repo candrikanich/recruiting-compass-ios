@@ -13,12 +13,16 @@ struct AddSchoolView: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.horizontalSizeClass) private var sizeClass
   @Binding var navigationPath: NavigationPath
+  /// Where the form was opened from decides what follows a save; without this, the new school's
+  /// detail takes the form's place in the stack.
+  private let onSaved: ((School) -> Void)?
 
   init(
     schoolsService: SchoolsManaging,
     familyUnitId: String?,
     userId: String,
-    navigationPath: Binding<NavigationPath>
+    navigationPath: Binding<NavigationPath>,
+    onSaved: ((School) -> Void)? = nil
   ) {
     _viewModel = State(initialValue: SchoolsFactory.makeAddViewModel(
       schoolsService: schoolsService,
@@ -26,6 +30,7 @@ struct AddSchoolView: View {
       userId: userId
     ))
     _navigationPath = navigationPath
+    self.onSaved = onSaved
   }
 
   // MARK: - Computed Properties
@@ -63,10 +68,7 @@ struct AddSchoolView: View {
         onSubmit: {
           Task {
             if let newSchool = await viewModel.submitSchool() {
-              // Replace the Add School entry so back arrow returns to the list
-              var path = NavigationPath()
-              path.append(SchoolDestination.detail(newSchool.id))
-              navigationPath = path
+              finishSaving(newSchool)
             }
           }
         },
@@ -87,6 +89,8 @@ struct AddSchoolView: View {
         } label: {
           Label("Back", systemImage: "chevron.left")
         }
+        // A save finishing after Back would replace or pop whatever screen is on top by then.
+        .disabled(viewModel.isSubmitting)
         .accessibilityLabel(String(localized: "Back to schools list"))
       }
     }
@@ -105,10 +109,19 @@ struct AddSchoolView: View {
         viewModel.cancelDuplicate()
       }
 
-      Button("Proceed Anyway") {
-        Task {
-          if let newSchool = await viewModel.proceedDespiteDuplicate() {
-            navigationPath.append(SchoolDestination.detail(newSchool.id))
+      if let existing = viewModel.duplicateResult?.duplicate {
+        Button("View Existing School") {
+          viewModel.resetDuplicateState()
+          finishSaving(existing)
+        }
+      }
+
+      if viewModel.duplicateResult?.allowsCreatingAnyway == true {
+        Button("Proceed Anyway") {
+          Task {
+            if let newSchool = await viewModel.proceedDespiteDuplicate() {
+              finishSaving(newSchool)
+            }
           }
         }
       }
@@ -124,6 +137,14 @@ struct AddSchoolView: View {
 
   // MARK: - Helper Methods
 
+  private func finishSaving(_ school: School) {
+    if let onSaved {
+      onSaved(school)
+    } else {
+      navigationPath.replaceAddForm(with: SchoolDestination.detail(school.id))
+    }
+  }
+
   /// Builds an accessible message for the duplicate school dialog
   private func buildDuplicateMessage(duplicate: School, matchType: DuplicateMatchType) -> String {
     var message = String(localized: "A school already exists that matches your entry:\n\n")
@@ -132,6 +153,10 @@ struct AddSchoolView: View {
 
     if let location = duplicate.location {
       message += String(localized: "Location: \(location)")
+    }
+
+    if matchType == .name {
+      message += String(localized: "\n\nThis school is already on your list, so it can't be added again.")
     }
 
     return message

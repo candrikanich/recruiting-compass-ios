@@ -120,7 +120,7 @@ struct DashboardView: View {
           Task { await refreshTriggers.addSchoolSheetDismissed() }
         },
         content: {
-          DashboardAddSchoolSheet(
+          NewSchoolSheet(
             familyUnitId: FamilyUnitID.normalized(familyManager.currentMember?.familyUnitId),
             userId: authManager.user?.id ?? ""
           )
@@ -524,31 +524,6 @@ private struct DashboardLogoutButton: View {
     .padding(.horizontal)
     .accessibilityLabel(isLoggingOut ? String(localized: "Logging out") : String(localized: "Log out"))
     .accessibilityHint("Ends your session and returns to the login screen")
-  }
-}
-
-// MARK: - Add School Sheet
-
-private struct DashboardAddSchoolSheet: View {
-  let familyUnitId: String?
-  let userId: String
-
-  @State private var navigationPath = NavigationPath()
-
-  var body: some View {
-    NavigationStack(path: $navigationPath) {
-      AddSchoolView(
-        schoolsService: SchoolsServiceImpl(supabaseManager: .shared),
-        familyUnitId: familyUnitId,
-        userId: userId,
-        navigationPath: $navigationPath
-      )
-      .navigationDestination(for: SchoolDestination.self) { destination in
-        if case .detail(let schoolId) = destination {
-          SchoolDetailView(schoolId: schoolId)
-        }
-      }
-    }
   }
 }
 

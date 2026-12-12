@@ -66,7 +66,7 @@ struct ActionItemCard: View {
     .sheet(item: $activeSheet, onDismiss: onActionCompleted) { sheet in
       switch sheet {
       case .addSchool:
-        ActionItemAddSchoolSheet(familyUnitId: familyUnitId, userId: userId)
+        NewSchoolSheet(familyUnitId: familyUnitId, userId: userId)
       case .addInteraction:
         ActionItemAddInteractionSheet(familyUnitId: familyUnitId, userId: userId)
       case .videoLinks:
