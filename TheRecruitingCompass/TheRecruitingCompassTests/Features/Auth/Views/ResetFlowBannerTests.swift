@@ -41,6 +41,37 @@ final class ResetFlowBannerTests: XCTestCase {
     XCTAssertFalse(texts.contains { $0.localizedCaseInsensitiveContains("verification error") }, "Got \(texts)")
   }
 
+  func testResetPasswordErrorMessageIsReadExactlyOnce() {
+    let viewModel = ResetPasswordViewModel(authManager: MockAuthManager())
+    viewModel.state = .error(message: "Link expired")
+
+    let labels = distinctAccessibilityLabels(of: ResetPasswordView(viewModel: viewModel))
+
+    XCTAssertEqual(labels.filter { $0.contains("Link expired") }.count, 1,
+                   "Only the ErrorBanner should voice the message, got \(labels)")
+  }
+
+  func testResetPasswordScreensExposeNoStatusIconElement() {
+    let failing = ResetPasswordViewModel(authManager: MockAuthManager())
+    failing.state = .error(message: "Link expired")
+    let succeeding = ResetPasswordViewModel(authManager: MockAuthManager())
+    succeeding.state = .success
+
+    for view in [AnyView(ResetPasswordView(viewModel: failing)), AnyView(ResetPasswordView(viewModel: succeeding))] {
+      let labels = distinctAccessibilityLabels(of: view)
+      let iconLabels = labels.filter { ["Close", "Selected"].contains($0) }
+      XCTAssertEqual(iconLabels, [], "Status icon leaked to VoiceOver, got \(labels)")
+    }
+  }
+
+  func testResetStatusIconIsHiddenFromVoiceOver() {
+    for outcome in [ResetStatusIcon.Outcome.success, .failure] {
+      let labels = distinctAccessibilityLabels(of: ResetStatusIcon(outcome: outcome), inNavigationStack: false)
+
+      XCTAssertEqual(labels, [], "\(outcome) icon must contribute no accessibility element, got \(labels)")
+    }
+  }
+
   // MARK: - Helpers
 
   private func renderedTexts(of view: some View) -> [String] {
@@ -68,5 +99,35 @@ final class ResetFlowBannerTests: XCTestCase {
     }
     object.accessibilityElements?.forEach { collect($0, into: &texts) }
     (object as? UIView)?.subviews.forEach { collect($0, into: &texts) }
+  }
+
+  /// One pass over the accessibility tree, each element visited once, so counts reflect what VoiceOver would read
+  /// rather than how many ways the traversal can reach the same node.
+  private func distinctAccessibilityLabels(of view: some View, inNavigationStack: Bool = true) -> [String] {
+    _ = Self.accessibilityEnabled
+    let host = UIHostingController(rootView: inNavigationStack ? AnyView(NavigationStack { view }) : AnyView(view))
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+    window.rootViewController = host
+    window.makeKeyAndVisible()
+    host.view.layoutIfNeeded()
+    RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+    var seen = Set<ObjectIdentifier>()
+    var labels: [String] = []
+    visit(host.view, seen: &seen, labels: &labels)
+    window.isHidden = true
+    return labels
+  }
+
+  private func visit(_ node: Any, seen: inout Set<ObjectIdentifier>, labels: inout [String]) {
+    guard let object = node as? NSObject, seen.insert(ObjectIdentifier(object)).inserted else { return }
+    if let label = object.accessibilityLabel, !label.isEmpty { labels.append(label) }
+    let count = object.accessibilityElementCount()
+    if count != NSNotFound, count > 0 {
+      for index in 0..<count {
+        if let child = object.accessibilityElement(at: index) { visit(child, seen: &seen, labels: &labels) }
+      }
+    }
+    object.accessibilityElements?.forEach { visit($0, seen: &seen, labels: &labels) }
+    (object as? UIView)?.subviews.forEach { visit($0, seen: &seen, labels: &labels) }
   }
 }
