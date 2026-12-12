@@ -43,18 +43,8 @@ final class ResetFlowBannerTests: XCTestCase {
 
   // MARK: - Helpers
 
-  /// SwiftUI only builds its accessibility tree when an assistive client is attached, which a bare unit-test
-  /// process never has; switching on the same automation flag XCUITest uses makes the rendered text readable.
-  private static let accessibilityEnabled: Void = {
-    typealias SetEnabled = @convention(c) (Bool) -> Void
-    if let handle = dlopen("/usr/lib/libAccessibility.dylib", RTLD_NOW),
-       let symbol = dlsym(handle, "_AXSSetAutomationEnabled") {
-      unsafeBitCast(symbol, to: SetEnabled.self)(true)
-    }
-  }()
-
   private func renderedTexts(of view: some View) -> [String] {
-    _ = Self.accessibilityEnabled
+    AccessibilityAutomation.require()
     let host = UIHostingController(rootView: NavigationStack { view })
     let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
     window.rootViewController = host
