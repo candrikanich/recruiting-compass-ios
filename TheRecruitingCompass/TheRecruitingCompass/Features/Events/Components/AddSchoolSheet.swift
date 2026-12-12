@@ -17,8 +17,10 @@ struct AddSchoolSheet: View {
         Section {
           TextField("School Name", text: $schoolName)
             .accessibilityLabel(String(localized: "School name, required"))
+            .accessibilityIdentifier("new-school-name-field")
           TextField("Location (optional)", text: $schoolLocation)
             .accessibilityLabel(String(localized: "School location, optional"))
+            .accessibilityIdentifier("new-school-location-field")
         } header: {
           Text("School Details")
         }

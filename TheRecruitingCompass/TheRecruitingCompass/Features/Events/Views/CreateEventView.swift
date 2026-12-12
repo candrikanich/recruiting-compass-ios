@@ -34,6 +34,7 @@ struct CreateEventView: View {
         eventDetailsSection
         performanceSection
       }
+      .accessibilityIdentifier("create-event-form")
 
       bottomBar
     }
@@ -281,13 +282,16 @@ struct CreateEventView: View {
     Section {
       TextField("Street Address", text: $viewModel.formData.address)
         .accessibilityLabel(String(localized: "Street address"))
+        .accessibilityIdentifier("event-address-field")
 
       TextField("City", text: $viewModel.formData.city)
         .accessibilityLabel(String(localized: "City"))
+        .accessibilityIdentifier("event-city-field")
 
       TextField("State (e.g., GA)", text: $viewModel.formData.state)
         .textInputAutocapitalization(.characters)
         .accessibilityLabel(String(localized: "State abbreviation"))
+        .accessibilityIdentifier("event-state-field")
         .onChange(of: viewModel.formData.state) {
           if viewModel.formData.state.count > 2 {
             viewModel.formData.state = String(viewModel.formData.state.prefix(2))
