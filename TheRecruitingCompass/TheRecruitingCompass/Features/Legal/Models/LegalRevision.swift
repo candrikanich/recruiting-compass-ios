@@ -5,9 +5,10 @@ import Foundation
 /// (utils/legal.ts) and the "Last Updated" date shown on the web legal pages. Bump all
 /// three in lockstep whenever the legal documents materially change.
 enum LegalRevision {
-  /// December 10, 2026 — current Privacy Policy revision (Address Suggestions / Nominatim; web#2115). Dec 6 added
-  /// the public profile, visitor data, height and weight (web#2042).
-  static let lastUpdated: Date = makeDate(year: 2026, month: 12, day: 10)
+  /// December 11, 2026 — current Privacy Policy revision (analytics wording, minors defaults, analytics opt-out,
+  /// Stripe named; ios#785). Dec 10 added Address Suggestions / Nominatim (web#2115). Dec 6 added the public
+  /// profile, visitor data, height and weight (web#2042).
+  static let lastUpdated: Date = makeDate(year: 2026, month: 12, day: 11)
 
   /// December 8, 2026 — Terms §22 mirrors the web website-checkout wording (web#2068, web#2072, web#2089). Dec 6
   /// matched §22 to the subscription tiers (web#2042). Dec 1 renamed §16 to

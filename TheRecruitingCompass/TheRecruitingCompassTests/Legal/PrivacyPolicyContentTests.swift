@@ -43,10 +43,10 @@ final class PrivacyPolicyContentTests: XCTestCase {
     XCTAssertEqual(PrivacyPolicyContent.sections.map(\.heading), expectedHeadings)
   }
 
-  func testLastUpdatedIsDecember10_2026() {
+  func testLastUpdatedIsDecember11_2026() {
     let parts = Calendar(identifier: .gregorian).dateComponents(
       [.year, .month, .day], from: LegalRevision.lastUpdated)
-    XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 12, 10])
+    XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 12, 11])
   }
 
   /// Mirrors web's "Address Suggestions" item in Section 5 (web#2115).
@@ -196,5 +196,44 @@ final class PrivacyPolicyContentTests: XCTestCase {
 
   func testRemovedLegacyMarketingWordingIsGone() {
     XCTAssertFalse(allText.contains("promotional information about paid features"))
+  }
+
+  // MARK: - Web parity (ios#785)
+
+  func testUsesOperateAndImproveWording() throws {
+    XCTAssertTrue(try text(of: "2. Information We Collect")
+      .contains("We use this information solely to operate and improve the Service"))
+  }
+
+  func testMinorsParagraphMatchesWebAndHidesAthleticDetailsByDefault() throws {
+    let rights = try text(of: "8. Your Privacy Rights")
+    XCTAssertTrue(rights.contains("For any user we know to be under 18, we do not sell their personal data"))
+    XCTAssertTrue(rights.contains("reasonably necessary to provide and improve the Service."))
+    XCTAssertTrue(rights.contains(
+      "For players under 18, athletic details and social links on the public profile are hidden by default, " +
+        "and the player or family can turn them on."))
+  }
+
+  func testAnalyticsOptOutPointsToSettingsPrivacy() throws {
+    let cookies = try text(of: "9. Cookies and Tracking Technologies")
+    XCTAssertTrue(cookies.contains(
+      "You can turn off product analytics at any time with the Share usage analytics switch under " +
+        "Settings → Privacy."))
+    XCTAssertTrue(cookies.contains("Error monitoring stays on."))
+    XCTAssertTrue(try text(of: "8. Your Privacy Rights").contains("Settings → Privacy → Share usage analytics"))
+    XCTAssertFalse(allText.contains("My Profile"))
+  }
+
+  /// App Store 3.1.1: Stripe is named neutrally, with none of the web policy's website-purchase wording.
+  func testNamesStripeWithoutWebPurchaseWording() throws {
+    XCTAssertTrue(try text(of: "5. Sharing Your Information")
+      .contains("We also use Stripe to process payment and subscription data."))
+    for phrase in ["on our website", "subscribe on", "Stripe handles that payment", "Stripe receives"] {
+      XCTAssertFalse(allText.contains(phrase), phrase)
+    }
+  }
+
+  func testNeverSaysTRC() {
+    XCTAssertNil(allText.range(of: "\\bTRC\\b", options: .regularExpression))
   }
 }

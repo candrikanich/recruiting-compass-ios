@@ -95,8 +95,9 @@ enum PrivacyPolicyContent {
     .body(
       "Some of the profile information we collect — such as a minor's date of birth, academic records " +
         "(GPA, standardized test scores), and graduation year — may be considered sensitive under certain " +
-        "state privacy laws. We use this information solely to operate the Service (for example, to enforce " +
-        "age eligibility and show academic fit signals) and we never sell it or use it for targeted advertising. " +
+        "state privacy laws. We use this information solely to operate and improve the Service (for example, to " +
+        "enforce age eligibility and show academic fit signals) and we never sell it or use it for targeted " +
+        "advertising. " +
         "We are not a school or educational agency, and the academic information you enter is not a FERPA " +
         "\"education record\"; it is data you voluntarily provide and control."
     ),
@@ -177,6 +178,9 @@ enum PrivacyPolicyContent {
     )
   ])
 
+  // Deliberately differs from the web policy: web's paragraphs about subscribing on the website are omitted, and
+  // Stripe is named without saying where or how a purchase happens. Naming a web purchase path inside the app
+  // would read as steering users away from In-App Purchase (App Store guideline 3.1.1).
   private static let sharing = Section(heading: "5. Sharing Your Information", blocks: [
     .body(
       "We do not sell, trade, or rent your personal information to third parties. We may share information " +
@@ -190,7 +194,8 @@ enum PrivacyPolicyContent {
         "device identifier, and your IP address, device model and operating system version. RevenueCat uses " +
         "this data on our behalf to validate purchases and prevent fraud, to unlock your subscription, and to " +
         "give us subscription analytics. It does not use it to track you or for advertising. Apple is the " +
-        "billing party for purchases in the iOS app and handles payment under its own privacy policy.",
+        "billing party for purchases in the iOS app and handles payment under its own privacy policy. We also " +
+        "use Stripe to process payment and subscription data. Stripe handles it under its own privacy policy.",
       "Address Suggestions: When you type an address into a form, we send the text you typed to Nominatim, a " +
         "geocoding service run by the OpenStreetMap Foundation (nominatim.openstreetmap.org), to suggest " +
         "matching addresses. We send only the text you type, not your name or account details. Suggestions may " +
@@ -280,9 +285,13 @@ enum PrivacyPolicyContent {
     ),
     .subheading("Minors"),
     .body(
-      "For any user we know to be a minor (under 18), we do not sell their personal data, share it for " +
-        "cross-context behavioral advertising, or use it for targeted advertising or profiling. We limit our " +
-        "collection and use of a minor's data to what is reasonably necessary to provide the Service."
+      "For any user we know to be under 18, we do not sell their personal data, share it for cross-context " +
+        "behavioral advertising, use it for targeted advertising, or use it for profiling in furtherance of " +
+        "decisions that produce legal or similarly significant effects. We limit our collection and use of a " +
+        "minor's data to what is reasonably necessary to provide and improve the Service. For players under 18, " +
+        "athletic details and social links on the public profile are hidden by default, and the player or " +
+        "family can turn them on. We use product analytics to understand how features are used. It is never " +
+        "used for advertising, and you can turn it off in Settings → Privacy → Share usage analytics."
     ),
     .subheading("Global Privacy Control (GPC)"),
     .body(
@@ -312,6 +321,11 @@ enum PrivacyPolicyContent {
         "and device data on our behalf. Sentry, PostHog, and Vercel are not permitted to use it for their " +
         "own purposes. RevenueCat uses purchase data only for the purposes described in Section 5 and does " +
         "not use it to track you or for advertising."
+    ),
+    .body(
+      "You can turn off product analytics at any time with the Share usage analytics switch under " +
+        "Settings → Privacy. When it is off, we stop PostHog analytics for your account. Error monitoring " +
+        "stays on."
     )
   ])
 
