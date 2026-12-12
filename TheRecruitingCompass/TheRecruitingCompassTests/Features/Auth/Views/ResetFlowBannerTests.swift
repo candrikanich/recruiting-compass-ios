@@ -104,7 +104,7 @@ final class ResetFlowBannerTests: XCTestCase {
   /// One pass over the accessibility tree, each element visited once, so counts reflect what VoiceOver would read
   /// rather than how many ways the traversal can reach the same node.
   private func distinctAccessibilityLabels(of view: some View, inNavigationStack: Bool = true) -> [String] {
-    _ = Self.accessibilityEnabled
+    AccessibilityAutomation.require()
     let host = UIHostingController(rootView: inNavigationStack ? AnyView(NavigationStack { view }) : AnyView(view))
     let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
     window.rootViewController = host
