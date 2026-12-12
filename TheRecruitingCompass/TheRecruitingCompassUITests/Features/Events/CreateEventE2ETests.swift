@@ -97,7 +97,6 @@ final class CreateEventE2ETests: XCTestCase {
     add(app.takeScreenshot(name: "10-validation-complete"))
   }
 
-
   // MARK: - Date Auto-Population Tests
   //
   // These cover the screen's wiring. Picking a calendar day isn't tested here: XCUITest reports
