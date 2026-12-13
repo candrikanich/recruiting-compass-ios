@@ -195,7 +195,7 @@ struct ResetPasswordView: View {
   @ViewBuilder
   private var successContent: some View {
     VStack(spacing: 24) {
-      ResetSuccessIcon()
+      ResetStatusIcon(outcome: .success)
 
       VStack(spacing: 8) {
         Text("Password Reset!")
@@ -234,7 +234,7 @@ struct ResetPasswordView: View {
 
   private func errorContent(message: String) -> some View {
     VStack(spacing: 24) {
-      VerificationStatusIcon(state: .error(message: message))
+      ResetStatusIcon(outcome: .failure)
 
       VStack(spacing: 8) {
         Text("Invalid Link")
