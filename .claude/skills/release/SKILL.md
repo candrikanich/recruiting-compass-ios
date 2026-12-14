@@ -37,8 +37,23 @@ Lead your reply with the stage in plain words ("1.0 is submitted — bump main n
 | `nothing-to-release` | Say so. | Keep building. |
 | `draft-notes` | Invoke the **whats-new** skill, then open a PR with its output. | Edit/approve the wording, merge. |
 | `waiting-for-build` / `build-failed` | Report the build; for failures, fetch the logs if asked (App Store Connect → Xcode Cloud, or the ASC API). | Wait / decide on a fix. |
-| `ready-to-prepare` | Remind him to smoke-test that exact build from TestFlight first. | `! fastlane prepare_release` |
-| `ready-to-submit` | Give the exact command with the build number from the Next line. | `! fastlane submit_release build:N` |
+| `ready-to-prepare` | **Sync main first** (below). Remind him to smoke-test that exact build from TestFlight. | `! fastlane prepare_release` |
+| `ready-to-submit` | **Sync main first** (below). Give the exact command with the build number from the Next line. | `! fastlane submit_release build:N` |
+
+**Sync main before handing over a fastlane command.** Both lanes read the version and release notes from
+Chris's local checkout, and `prepare_release` refuses to run unless `HEAD` equals `origin/main` (so it never uploads
+notes from an old checkout). The notes PR usually merged minutes ago, so his checkout is almost always behind. In the
+checkout he runs fastlane from (`git rev-parse --show-toplevel` from his terminal's directory, normally the main
+`recruiting-compass-ios` checkout, not a worktree), run:
+
+```bash
+git switch main && git pull --ff-only && git log -1 --oneline
+```
+
+Tell him the commit it landed on (it should be the notes or bump merge the status report expects). Uncommitted local
+files that the pull doesn't touch (e.g. `SupabaseConfig.generated.swift`) are fine and stay as they are. If `switch` or
+`pull --ff-only` refuses (local commits on main, or a dirty file the pull would overwrite), stop and show him the
+error. Don't stash, reset or discard anything to force it through.
 
 When the Next line ends with **"Also: X.Y.Z rollout: …"**, the previous version is still rolling out while main has
 moved on — mention it every time until it completes; that's the version users are actually getting. If it reports a
