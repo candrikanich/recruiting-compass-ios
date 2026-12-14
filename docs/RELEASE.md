@@ -49,6 +49,8 @@ Copy into the release PR description.
 - [ ] Screenshots: re-shot only if the UI in them changed (`planning/app-store/`, `fastlane push_screenshots`).
 - [ ] Backend: every server change this build depends on is **already deployed to prod** (see
       "Backend compatibility").
+- [ ] Sync the checkout you run fastlane from: `git switch main && git pull --ff-only`. Both lanes read the
+      version and notes locally, and `prepare_release` refuses unless `HEAD` matches `origin/main`.
 - [ ] `fastlane prepare_release` → creates the App Store version, uploads notes, enables phased release.
 - [ ] `fastlane submit_release build:<N>` → attaches the Xcode Cloud build and submits.
 - [ ] Immediately after `submit_release`: `fastlane bump_version type:patch` on a branch → PR → merge, so `main`
