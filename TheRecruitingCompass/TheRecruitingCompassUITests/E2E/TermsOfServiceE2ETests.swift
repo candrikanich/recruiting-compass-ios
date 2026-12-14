@@ -43,9 +43,9 @@ final class TermsOfServiceE2ETests: XCTestCase {
     XCTAssertTrue(screen.firstNameField.waitForExistence(timeout: 3), "Should return to signup form after dismissing Terms")
   }
 
-  /// ios#770: the screen shows Terms revision 2026-12-08 and the Apple-only §22(f), and never mentions Stripe.
+  /// ios#770: the screen shows Terms revision 2026-12-14 and the Apple-only §22(f), and never mentions Stripe.
   @MainActor
-  func testTermsScreenShowsDecember8RevisionAndAppleOnlyRefunds() throws {
+  func testTermsScreenShowsDecember14RevisionAndAppleOnlyRefunds() throws {
     screen.navigateToSignup()
     screen.selectRole(.parent)
     XCTAssertTrue(screen.firstNameField.waitForExistence(timeout: 5), "Signup form should be visible")
@@ -53,9 +53,9 @@ final class TermsOfServiceE2ETests: XCTestCase {
     screen.termsOfServiceLink.waitAndTap()
 
     let lastUpdated = app.staticTexts.matching(
-      NSPredicate(format: "label == %@", "Last Updated: December 8, 2026")
+      NSPredicate(format: "label == %@", "Last Updated: December 14, 2026")
     ).firstMatch
-    XCTAssertTrue(lastUpdated.waitForExistence(timeout: 5), "Terms should show Last Updated: December 8, 2026")
+    XCTAssertTrue(lastUpdated.waitForExistence(timeout: 5), "Terms should show Last Updated: December 14, 2026")
 
     let refunds = "(f) Refunds. Refunds for App Store purchases are governed by Apple's policies, and you request "
       + "them from Apple. We do not give prorated refunds for a partial billing period unless the law requires "

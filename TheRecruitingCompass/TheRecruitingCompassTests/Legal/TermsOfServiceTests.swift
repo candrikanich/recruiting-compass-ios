@@ -40,20 +40,20 @@ final class TermsOfServiceTests: XCTestCase {
     XCTAssertFalse(formatted.isEmpty)
   }
 
-  // MARK: - Revision 2026-12-08 (mirrors web CURRENT_TERMS_VERSION; ios#770)
+  // MARK: - Revision 2026-12-14 (mirrors web CURRENT_TERMS_VERSION; ios#770)
 
-  private static var december8_2026: Date {
+  private static var december14_2026: Date {
     var components = DateComponents()
     components.year = 2026
     components.month = 12
-    components.day = 8
+    components.day = 14
     return Calendar(identifier: .gregorian).date(from: components) ?? .distantPast
   }
 
-  func testTermsLastUpdatedIsWebTermsVersion2026_12_08() {
+  func testTermsLastUpdatedIsWebTermsVersion2026_12_14() {
     let parts = Calendar(identifier: .gregorian).dateComponents(
       [.year, .month, .day], from: LegalRevision.termsLastUpdated)
-    XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 12, 8])
+    XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 12, 14])
   }
 
   func testPrivacyRevisionIsNotBumpedWithTerms() {
@@ -64,14 +64,14 @@ final class TermsOfServiceTests: XCTestCase {
 
   /// `TermsOfServiceView` renders "Last Updated: \(viewModel.lastUpdated)".
   @MainActor
-  func testTermsScreenLastUpdatedSaysDecember8_2026() {
+  func testTermsScreenLastUpdatedSaysDecember14_2026() {
     let rendered = TermsOfServiceViewModel().lastUpdated
-    XCTAssertEqual(rendered, DateFormatter.legalDocument.string(from: Self.december8_2026))
+    XCTAssertEqual(rendered, DateFormatter.legalDocument.string(from: Self.december14_2026))
 
     let english = DateFormatter()
     english.locale = Locale(identifier: "en_US_POSIX")
     english.dateStyle = .long
-    XCTAssertEqual(english.string(from: TermsOfService.bundled.lastUpdated), "December 8, 2026")
+    XCTAssertEqual(english.string(from: TermsOfService.bundled.lastUpdated), "December 14, 2026")
   }
 
   // MARK: - TermsOfServiceView Tests
