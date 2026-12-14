@@ -1,6 +1,6 @@
-• During your free trial, a banner on the Dashboard now counts down your last 7 days. Tap See your plan to review it, and your trial end date now shows on the Plan screen.
-• Founding families now see a Dashboard banner confirming they're free for life. You can dismiss it.
-• The FAQ now explains per-player pricing and that founding sign-up closes January 31, 2027.
-• New Share usage analytics switch in Settings under Privacy. You choose whether to share usage info to help us improve the app.
-• Players 13–17 can invite a parent or guardian from the Dashboard, or change the email if the invite went to the wrong address.
-• If a guardian invite can't be sent, the message now shows in red so it isn't mistaken for success.
+• You now choose whether athletic details and social links show on your public profile, with a new switch on the Public profile screen. For players under 18 it starts off, and the player or family can turn it on.
+• When you reset your password, you now see a clear message if the new one is too easy to guess or has shown up in a data breach.
+• After you add a coach or school, Back now returns to your list instead of an empty form.
+• Adding a school that's already on your list now offers View Existing School.
+• Shared document links now expire after 30 days. Share again to get a fresh link.
+• Updated Privacy Policy.
