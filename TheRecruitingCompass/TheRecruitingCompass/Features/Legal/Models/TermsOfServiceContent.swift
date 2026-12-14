@@ -23,7 +23,7 @@ enum TermsOfServiceContent {
         "offer the Service. A family account that is deleted and created again after January 31, 2027 is not a Founding Family.",
     "(b) Who can subscribe. Only a parent or guardian who is 18 or older can buy a subscription. Athletes cannot buy one.",
     "(c) Plans and prices. A subscription is priced by the number of players it covers, and each added player costs less " +
-        "than the first. The top plan covers 4 or more players. If one of your players is already covered as a Founding " +
+        "than the first. Plans cover one or two players. If one of your players is already covered as a Founding " +
         "Family, you pay only the added-player price for the others. The plan, price, and billing period are shown before " +
         "you confirm, and that is the price you pay.",
     "(d) Automatic renewal. A subscription renews automatically at the end of each billing period, at the price then in " +

@@ -1,16 +1,17 @@
 import XCTest
 @testable import TheRecruitingCompass
 
-/// Mirrors web `tests/unit/pages/legal/termsCopy.spec.ts` at Terms revision 2026-12-08 (web#2068, web#2072), with the
-/// App Review 3.1.1 deviation decided in ios#770: §22 is Apple-only, so it omits web's price sentence, its website
-/// paragraph, and the website halves of (f) and (h). The in-app Terms never quote a price or point to a purchase
-/// outside in-app purchase.
+/// Mirrors web `tests/unit/pages/legal/termsCopy.spec.ts` at Terms revision 2026-12-14 (web#2068, web#2072, web#2209),
+/// with the App Review 3.1.1 deviation decided in ios#770: §22 is Apple-only, so it omits web's price sentence, its
+/// website paragraph, and the website halves of (f) and (h). The in-app Terms never quote a price or point to a
+/// purchase outside in-app purchase. For the same reason §22(c) omits web's "email support to work out a plan for
+/// three or more players" sentence (web#2209).
 final class TermsOfServiceContentTests: XCTestCase {
   private var subscriptionText: String {
     ([TermsOfServiceContent.subscriptionsHeading] + TermsOfServiceContent.subscriptionClauses).joined(separator: " ")
   }
 
-  // MARK: - Section 22, web Terms 2026-12-08 minus the website and price wording (ios#770)
+  // MARK: - Section 22, web Terms 2026-12-14 minus the website and price wording (ios#770)
 
   private static let expectedSection22A =
     "(a) Founding Families. A family account created on or before January 31, 2027 (Eastern Time) is a \"Founding " +
@@ -24,7 +25,7 @@ final class TermsOfServiceContentTests: XCTestCase {
 
   private static let expectedSection22C =
     "(c) Plans and prices. A subscription is priced by the number of players it covers, and each added player costs " +
-    "less than the first. The top plan covers 4 or more players. If one of your players is already covered as a " +
+    "less than the first. Plans cover one or two players. If one of your players is already covered as a " +
     "Founding Family, you pay only the added-player price for the others. The plan, price, and billing period are " +
     "shown before you confirm, and that is the price you pay."
 
@@ -156,7 +157,11 @@ final class TermsOfServiceContentTests: XCTestCase {
   func testPricesByPlayerCountMatchingTheTiers() {
     XCTAssertTrue(subscriptionText.contains(
       "A subscription is priced by the number of players it covers, and each added player costs less than the first."))
-    XCTAssertTrue(subscriptionText.contains("The top plan covers 4 or more players."))
+    XCTAssertTrue(subscriptionText.contains("Plans cover one or two players."))
+    XCTAssertFalse(subscriptionText.contains("4 or more players"))
+    // 3.1.1: web#2209 tells three-plus-player families to email support; the in-app Terms must not.
+    XCTAssertFalse(subscriptionText.localizedCaseInsensitiveContains("support@"))
+    XCTAssertFalse(subscriptionText.localizedCaseInsensitiveContains("three or more players"))
     XCTAssertTrue(subscriptionText.contains(
       "If one of your players is already covered as a Founding Family, you pay only the added-player price for the others."))
     XCTAssertTrue(subscriptionText.contains("Only a parent or guardian who is 18 or older can buy a subscription."))
