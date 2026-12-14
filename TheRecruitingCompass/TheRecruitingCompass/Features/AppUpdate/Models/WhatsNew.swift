@@ -49,6 +49,16 @@ enum WhatsNewCatalog {
           detail: "Share an offer or commitment as an image: open the school and tap Share."
         )
       ]
+    ),
+    WhatsNewRelease(
+      version: AppVersion(major: 1, minor: 0, patch: 10),
+      highlights: [
+        WhatsNewHighlight(
+          systemImage: "eye",
+          title: "Choose What's Public",
+          detail: "Show or hide athletic details and social links on your Public profile screen."
+        )
+      ]
     )
   ]
 }
