@@ -79,7 +79,7 @@ enum PrivacyPolicyContent {
         "chooses, such as name, photo, bio, high school, graduation year, sport and position, height and weight, GPA " +
         "and test scores, athletic stats, awards, social media handles, video links, and schools of interest. It never " +
         "shows the player's email address or phone number. Anyone with the link can see the page. We ask search " +
-        "engines not to index it. The player can unpublish it at any time."
+        "engines not to index it. A parent or the player can unpublish it."
     ),
     .subheading("Information From Coaches and Other Visitors"),
     .bullets([
@@ -148,6 +148,29 @@ enum PrivacyPolicyContent {
         "Service, such as email verification, security notices, deadline alerts, and the weekly digest. " +
         "Deadline alerts and the weekly digest have their own switches under Settings → Notifications."
     ),
+    .subheading("Other Emails We Send"),
+    .body(
+      "These emails are not marketing. The weekly digest, the onboarding reminder, and trial notices have an " +
+        "unsubscribe link. Follow-up reminders and event alerts do not."
+    ),
+    .bullets([
+      "Deadline alerts: Sent to players, on by default. Turn them off with the switch under Settings → " +
+        "Notifications.",
+      "Weekly digest: Sent to players, on by default. Turn it off with the switch under " +
+        "Settings → Notifications.",
+      "Follow-up reminders and event alerts: Sent to players, on by default. They have no unsubscribe link. " +
+        "Turning off their switch under Settings → Notifications stops both the app notification and the email.",
+      "Onboarding reminder: One email, 3 to 7 days after signup, to a player or parent who has finished less " +
+        "than half of the getting-started checklist. It has no switch in Settings.",
+      "Trial notices: Sent when a family's free trial starts, as it nears its end, and when it ends. They go to " +
+        "one parent in the family, or to the first member added if the family has no parent. They have no " +
+        "switch in Settings."
+    ]),
+    .body(
+      "Players include those under 18, so these emails can reach minors. Using an unsubscribe link stops the " +
+        "emails that carry one. We still send emails about your account, such as email verification and " +
+        "security notices."
+    ),
     .body(
       "When you opt in or out, we record your choice, when you made it, and where you made it (for example, " +
         "at signup, in Settings, or through an unsubscribe link)."
@@ -194,8 +217,10 @@ enum PrivacyPolicyContent {
         "device identifier, and your IP address, device model and operating system version. RevenueCat uses " +
         "this data on our behalf to validate purchases and prevent fraud, to unlock your subscription, and to " +
         "give us subscription analytics. It does not use it to track you or for advertising. Apple is the " +
-        "billing party for purchases in the iOS app and handles payment under its own privacy policy. We also " +
-        "use Stripe to process payment and subscription data. Stripe handles it under its own privacy policy.",
+        "billing party for purchases in the iOS app and handles payment under its own privacy policy. " +
+        "RevenueCat manages your subscription status. It receives purchase and subscription information, " +
+        "never your card number. We also use Stripe to process payment and subscription data. Stripe handles it " +
+        "under its own privacy policy.",
       "Address Suggestions: When you type an address into a form, we send the text you typed to Nominatim, a " +
         "geocoding service run by the OpenStreetMap Foundation (nominatim.openstreetmap.org), to suggest " +
         "matching addresses. We send only the text you type, not your name or account details. Suggestions may " +
@@ -234,8 +259,9 @@ enum PrivacyPolicyContent {
       "Active accounts: Data is retained for as long as your account is active",
       "Pending invitations: Invitation email addresses are retained until the invitation is accepted, " +
         "declined, or expires (invitations expire after 30 days)",
-      "Deleted accounts: Following an account deletion request, your personal data is purged within 30 days. " +
-        "You may cancel a deletion request within that 30-day window. When the account is deleted, we also " +
+      "Deleted accounts: Following an account deletion request, your personal data is deleted within 30 days of " +
+        "your request. You may cancel a deletion request within that 30-day window. Information you added for a " +
+        "family that still has other members stays with that family. When the account is deleted, we also " +
         "have PostHog delete your analytics profile, Resend remove you from our email list, and RevenueCat " +
         "delete your customer record, and the account is not deleted until they have.",
       "Forwarded emails: We keep the full original email for up to two weeks so we can process it, then " +
@@ -320,7 +346,8 @@ enum PrivacyPolicyContent {
         "Analytics and Speed Insights (performance measurement). These providers process usage, purchase, " +
         "and device data on our behalf. Sentry, PostHog, and Vercel are not permitted to use it for their " +
         "own purposes. RevenueCat uses purchase data only for the purposes described in Section 5 and does " +
-        "not use it to track you or for advertising."
+        "not use it to track you or for advertising. Apple (billing for iOS purchases) handles payment under " +
+        "its own privacy policy, as described in Section 5."
     ),
     .body(
       "You can turn off product analytics at any time with the Share usage analytics switch under " +
