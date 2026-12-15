@@ -223,10 +223,9 @@ final class PrivacyPolicyContentTests: XCTestCase {
     XCTAssertFalse(allText.contains("My Profile"))
   }
 
-  /// App Store 3.1.1: Stripe is named neutrally, with none of the web policy's website-purchase wording.
-  func testNamesStripeWithoutWebPurchaseWording() throws {
-    XCTAssertTrue(try text(of: "5. Sharing Your Information")
-      .contains("We also use Stripe to process payment and subscription data."))
+  /// ios#811: the iOS policy never names Stripe (App Review 3.1.1); Apple and RevenueCat are the only payment parties.
+  func testNeverNamesStripe() throws {
+    XCTAssertFalse(allText.localizedCaseInsensitiveContains("stripe"))
     for phrase in ["on our website", "subscribe on", "Stripe handles that payment", "Stripe receives"] {
       XCTAssertFalse(allText.contains(phrase), phrase)
     }
@@ -282,8 +281,7 @@ final class PrivacyPolicyContentTests: XCTestCase {
       "Apple (billing for iOS purchases) handles payment under its own privacy policy, as described in Section 5."))
   }
 
-  /// 3.1.1: web's website-purchase sentences are not ported. (iOS keeps its older neutral "We also use Stripe to
-  /// process payment and subscription data." service-provider line; see `testNamesStripeWithoutWebPurchaseWording`.)
+  /// 3.1.1: web's website-purchase sentences are not ported.
   func testNoWebsitePurchaseWording() {
     for phrase in [
       "Link, Stripe's secure checkout", "Stripe Managed Payments", "merchant of record", "website purchase",

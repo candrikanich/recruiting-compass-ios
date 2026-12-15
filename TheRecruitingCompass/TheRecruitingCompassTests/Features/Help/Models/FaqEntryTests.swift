@@ -26,7 +26,10 @@ final class FaqEntryTests: XCTestCase {
   // Same rule, scoped to the billing surfaces: the Plan screen's founding text and footer, and Terms section 22.
   // Other Terms sections (e.g. the liability cap) legitimately quote other amounts.
   func test_planScreenAndTermsBillingQuoteOnlyTheApprovedPlanPrices() {
-    let texts = [PlanView.footerCopy, PlanView.foundingCopy, TermsOfServiceContent.subscriptionsHeading]
+    let texts = [
+      PlanView.footerCopy(for: .parent), PlanView.footerCopy(for: .player), PlanView.foundingCopy,
+      TermsOfServiceContent.subscriptionsHeading
+    ]
       + TermsOfServiceContent.subscriptionClauses
     for text in texts {
       let unapproved = Set(dollarAmounts(in: text)).subtracting(Self.approvedPrices)

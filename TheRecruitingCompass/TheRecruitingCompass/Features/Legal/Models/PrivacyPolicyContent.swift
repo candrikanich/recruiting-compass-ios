@@ -201,9 +201,9 @@ enum PrivacyPolicyContent {
     )
   ])
 
-  // Deliberately differs from the web policy: web's paragraphs about subscribing on the website are omitted, and
-  // Stripe is named without saying where or how a purchase happens. Naming a web purchase path inside the app
-  // would read as steering users away from In-App Purchase (App Store guideline 3.1.1).
+  // Deliberately differs from the web policy: web's paragraphs about subscribing on the website, and every mention
+  // of Stripe and Link, are omitted. Naming a web purchase path inside the app would read as steering users away
+  // from In-App Purchase (App Store guideline 3.1.1). `PrivacyPolicyContentTests` asserts Stripe is absent.
   private static let sharing = Section(heading: "5. Sharing Your Information", blocks: [
     .body(
       "We do not sell, trade, or rent your personal information to third parties. We may share information " +
@@ -219,8 +219,7 @@ enum PrivacyPolicyContent {
         "give us subscription analytics. It does not use it to track you or for advertising. Apple is the " +
         "billing party for purchases in the iOS app and handles payment under its own privacy policy. " +
         "RevenueCat manages your subscription status. It receives purchase and subscription information, " +
-        "never your card number. We also use Stripe to process payment and subscription data. Stripe handles it " +
-        "under its own privacy policy.",
+        "never your card number.",
       "Address Suggestions: When you type an address into a form, we send the text you typed to Nominatim, a " +
         "geocoding service run by the OpenStreetMap Foundation (nominatim.openstreetmap.org), to suggest " +
         "matching addresses. We send only the text you type, not your name or account details. Suggestions may " +
