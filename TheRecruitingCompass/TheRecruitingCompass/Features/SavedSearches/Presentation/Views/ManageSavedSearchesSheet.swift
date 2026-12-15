@@ -41,7 +41,7 @@ struct ManageSavedSearchesSheet: View {
     case .loaded:
       List {
         if let error = viewModel.actionError {
-          Text(error).foregroundStyle(.red)
+          Text(error).foregroundStyle(Color.errorRed)
         }
         ForEach(viewModel.searches) { search in
           row(search)
@@ -70,7 +70,7 @@ struct ManageSavedSearchesSheet: View {
         Task { await viewModel.toggleFavorite(search) }
       } label: {
         Image(systemName: search.isFavorite ? "star.fill" : "star")
-          .foregroundStyle(search.isFavorite ? Color.yellow : Color.secondary)
+          .foregroundStyle(search.isFavorite ? Color.accentColor : Color.secondary)
           .frame(minWidth: 44, minHeight: 44)
           .contentShape(Rectangle())
       }

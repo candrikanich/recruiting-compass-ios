@@ -23,7 +23,7 @@ struct SaveSearchSheet: View {
         if let error = viewModel.saveError {
           Section {
             Text(error)
-              .foregroundStyle(.red)
+              .foregroundStyle(Color.errorRed)
               .accessibilityIdentifier("saveSearchError")
           }
         }
