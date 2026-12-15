@@ -38,6 +38,8 @@ struct TermsOfServiceView: View {
             .multilineTextAlignment(.center)
         }
 
+        LegalBodyText(text: TermsOfServiceContent.privacyPreamble)
+
         section1AgreementToTerms
         section2UseLicense
         section3Disclaimer

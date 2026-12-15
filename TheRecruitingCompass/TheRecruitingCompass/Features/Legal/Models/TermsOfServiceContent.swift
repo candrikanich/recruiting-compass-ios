@@ -11,12 +11,15 @@ import Foundation
 enum TermsOfServiceContent {
   private static let supportEmail = "support@therecruitingcompass.com"
 
-  // MARK: - Sections 1, 3, 4, 7
+  // MARK: - Preamble and sections 1, 3, 4, 7
+
+  static let privacyPreamble =
+    "Please also review our Privacy Policy, which is incorporated by reference into these Terms."
 
   static let agreementClauses = [
-    "By accessing or using The Recruiting Compass website, iOS app, and related services (the \"Service\"), you " +
-      "agree to be bound by these Terms and Conditions. If you do not agree to these terms, please do not use our " +
-      "Service.",
+    "By accessing and using The Recruiting Compass website, iOS app, and related services (the \"Service\"), " +
+      "you agree to be bound by these Terms and Conditions. If you do not agree to abide by the above, please do " +
+      "not use this service.",
     "If you are under 18 years of age, you may use the Service only with the involvement, supervision, and " +
       "consent of a parent or legal guardian who agrees to these Terms on your behalf and accepts responsibility " +
       "for your use of the Service. By creating or approving an account for a minor, the parent or guardian " +
@@ -64,15 +67,9 @@ enum TermsOfServiceContent {
     "Any dispute, claim, or controversy arising out of or relating to these Terms or the Service that is not " +
       "resolved informally shall be resolved by binding arbitration administered by the American Arbitration " +
       "Association (AAA) under its Consumer Arbitration Rules, rather than in court.",
-    "Class Action Waiver: You waive your right to participate in any class action lawsuit or class-wide " +
-      "arbitration. All claims must be brought in your individual capacity, not as a plaintiff or class member " +
-      "in any purported class or representative proceeding.",
-    "Severability of this waiver. If the class-action waiver above is found unenforceable as to a particular " +
-      "claim, then that claim (and only that claim) will be severed from arbitration and brought in a court of " +
-      "competent jurisdiction; the remainder of this arbitration agreement will continue to apply.",
     "Delegation. The arbitrator has the exclusive authority to resolve any dispute about the interpretation, " +
       "applicability, enforceability, or formation of this arbitration agreement, including whether a claim is " +
-      "subject to arbitration — except that a court decides the enforceability of the class-action waiver above.",
+      "subject to arbitration — except that a court decides the enforceability of the class-action waiver below.",
     "Arbitration fees. For claims subject to the AAA Consumer Arbitration Rules, The Recruiting Compass will pay " +
       "the AAA filing, administrative, and arbitrator fees to the extent those Rules require, and otherwise as " +
       "required by applicable law.",
@@ -83,6 +80,12 @@ enum TermsOfServiceContent {
     "Jury-trial waiver & venue. You and The Recruiting Compass each waive the right to a trial by jury. Any " +
       "in-person arbitration hearing, and any action permitted to proceed in court, will take place in Cuyahoga " +
       "County, Ohio, unless applicable law or the AAA Rules require otherwise.",
+    "Class Action Waiver: You waive your right to participate in any class action lawsuit or class-wide " +
+      "arbitration. All claims must be brought in your individual capacity, not as a plaintiff or class member " +
+      "in any purported class or representative proceeding.",
+    "Severability of this waiver. If the class-action waiver above is found unenforceable as to a particular " +
+      "claim, then that claim (and only that claim) will be severed from arbitration and brought in a court of " +
+      "competent jurisdiction; the remainder of this arbitration agreement will continue to apply.",
     "This arbitration provision does not apply to claims that qualify for small claims court. This arbitration " +
       "provision is governed by the Federal Arbitration Act.",
     "Your right to opt out: You may opt out of this arbitration agreement and class-action waiver by sending " +
@@ -254,6 +257,7 @@ enum TermsOfServiceContent {
   /// Every string in this file, for drift guards that scan the whole in-app Terms.
   static var allText: String {
     let groups: [[String]] = [
+      [privacyPreamble],
       agreementClauses, disclaimerClauses, limitationsClauses, modificationsClauses, arbitrationClauses,
       terminationClauses, userContentClauses, emailClauses, indemnificationClauses, fitSignalsClauses,
       subscriptionClauses, [paymentPartiesIntro], paymentParties, [iosHeading, iosIntro], iosTerms,

@@ -165,6 +165,38 @@ final class TermsOfServiceContentTests: XCTestCase {
     XCTAssertFalse(TermsOfServiceContent.agreementClauses[0].contains("The Recruiting Compass service (\"Service\")"))
   }
 
+  func testPrivacyPreambleMatchesWeb() {
+    XCTAssertEqual(
+      TermsOfServiceContent.privacyPreamble,
+      "Please also review our Privacy Policy, which is incorporated by reference into these Terms.")
+  }
+
+  func testSection1FirstParagraphMatchesWebExactly() {
+    XCTAssertEqual(
+      TermsOfServiceContent.agreementClauses[0],
+      "By accessing and using The Recruiting Compass website, iOS app, and related services (the \"Service\"), " +
+        "you agree to be bound by these Terms and Conditions. If you do not agree to abide by the above, please " +
+        "do not use this service.")
+    XCTAssertFalse(TermsOfServiceContent.agreementClauses[0].contains("accessing or using"))
+    XCTAssertFalse(TermsOfServiceContent.agreementClauses[0].contains("do not use our Service"))
+  }
+
+  /// Web's paragraph order: Delegation comes before the class-action waiver, so its "waiver below" is correct.
+  func testSection12ParagraphOrderMatchesWeb() {
+    let prefixes = [
+      "Informal resolution first.", "Any dispute, claim", "Delegation.", "Arbitration fees.", "Mass filings.",
+      "Jury-trial waiver", "Class Action Waiver:", "Severability of this waiver.", "This arbitration provision",
+      "Your right to opt out:", "Minors:", "Court for intellectual property."
+    ]
+    let clauses = TermsOfServiceContent.arbitrationClauses
+    XCTAssertEqual(clauses.count, prefixes.count)
+    for (clause, prefix) in zip(clauses, prefixes) {
+      XCTAssertTrue(clause.hasPrefix(prefix), "expected \(prefix) but found \(clause.prefix(30))")
+    }
+    XCTAssertTrue(clauses[2].hasSuffix("the enforceability of the class-action waiver below."))
+    XCTAssertFalse(clauses.contains { $0.contains("waiver above.") && $0.hasPrefix("Delegation") })
+  }
+
   func testSomeStatesLinesInSections3And4() {
     XCTAssertTrue(TermsOfServiceContent.disclaimerClauses.contains(
       "Some states do not allow limits on implied warranties, so some of these limits may not apply to you."))
