@@ -64,6 +64,10 @@ final class TermsOfServiceE2ETests: XCTestCase {
     let refundsText = app.staticTexts.matching(NSPredicate(format: "label == %@", refunds)).firstMatch
     XCTAssertTrue(refundsText.waitForExistence(timeout: 5), "Terms §22(f) should show the Apple-only refunds text")
 
+    let preamble = "Please also review our Privacy Policy, which is incorporated by reference into these Terms."
+    XCTAssertTrue(
+      app.staticTexts[preamble].waitForExistence(timeout: 5), "Terms should open with the Privacy Policy preamble")
+
     let priceSentences = "One player costs $99/year or $12.99/month. Two players cost $147.99/year or $19.49/month."
     let prices = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", priceSentences)).firstMatch
     XCTAssertTrue(prices.waitForExistence(timeout: 5), "Terms §22(c) should state the two plan prices")
