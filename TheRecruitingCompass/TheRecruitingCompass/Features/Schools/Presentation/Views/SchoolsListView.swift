@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SchoolsListView: View {
   @State private var viewModel = SchoolsFactory.makeListViewModel()
+  @State private var savedSearches = SavedSearchesFactory.makeViewModel(for: .schools)
   @Environment(FamilyManager.self) private var familyManager
   @Environment(AuthManager.self) private var authManager
   @State private var navigationPath = NavigationPath()
@@ -38,8 +39,13 @@ struct SchoolsListView: View {
       text: $viewModel.filters.searchText,
       prompt: "Search schools..."
     )
+    .recentSearchSuggestions(savedSearches, text: $viewModel.filters.searchText)
     .refreshable { await viewModel.loadSchools() }
     .task { await viewModel.loadSchools() }
+    .task { await savedSearches.load() }
+    .onChange(of: familyManager.familySwitchCount) {
+      Task { await savedSearches.familyDidChange() }
+    }
     .confirmationDialog(
       "Delete School",
       isPresented: $viewModel.showDeleteConfirmation,
@@ -126,6 +132,16 @@ struct SchoolsListView: View {
             .padding(.bottom, 8)
         }
 
+        SavedSearchesMenu(
+          viewModel: savedSearches,
+          canSaveCurrentSearch: viewModel.filters.canSaveSearch,
+          currentQuery: viewModel.filters.searchText,
+          currentFilters: viewModel.filters.savedSearchFilters,
+          onApply: applySavedSearch
+        )
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .padding(.horizontal)
+
         SchoolFilterBar(
           filters: $viewModel.filters,
           availableStates: viewModel.availableStates,
@@ -168,6 +184,11 @@ struct SchoolsListView: View {
         }
       }
     }
+  }
+
+  private func applySavedSearch(_ search: SavedSearch) {
+    viewModel.filters = viewModel.filters.restoring(search)
+    Task { await savedSearches.recordUse(search) }
   }
 
   // MARK: - School Cards

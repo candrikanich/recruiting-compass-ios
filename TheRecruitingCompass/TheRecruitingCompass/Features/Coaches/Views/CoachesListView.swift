@@ -4,6 +4,7 @@ struct CoachesListView: View {
   private let prefilterSchoolId: Binding<String?>?
 
   @State private var viewModel = CoachesListViewModel()
+  @State private var savedSearches = SavedSearchesFactory.makeViewModel(for: .coaches)
   @State private var quickCommunicationContext: QuickCommunicationContext?
   @Environment(FamilyManager.self) private var familyManager
   @Environment(AuthManager.self) private var authManager
@@ -33,7 +34,12 @@ struct CoachesListView: View {
         text: $viewModel.filters.searchText,
         prompt: "Search coaches..."
       )
+      .recentSearchSuggestions(savedSearches, text: $viewModel.filters.searchText)
       .refreshable { await viewModel.loadCoaches() }
+      .task { await savedSearches.load() }
+      .onChange(of: familyManager.familySwitchCount) {
+        Task { await savedSearches.familyDidChange() }
+      }
       .task {
         await viewModel.loadCoaches()
         consumePrefilterSchool()
@@ -87,6 +93,11 @@ struct CoachesListView: View {
       navigationPath = newPath
       externalNavigationPath = NavigationPath()
     }
+  }
+
+  private func applySavedSearch(_ search: SavedSearch) {
+    viewModel.filters = viewModel.filters.restoring(search)
+    Task { await savedSearches.recordUse(search) }
   }
 
   // MARK: - Content View
@@ -164,6 +175,16 @@ struct CoachesListView: View {
           CoachAnalyticsCards(analytics: viewModel.analytics)
             .padding(.bottom, 8)
         }
+
+        SavedSearchesMenu(
+          viewModel: savedSearches,
+          canSaveCurrentSearch: viewModel.filters.canSaveSearch,
+          currentQuery: viewModel.filters.searchText,
+          currentFilters: viewModel.filters.savedSearchFilters,
+          onApply: applySavedSearch
+        )
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .padding(.horizontal)
 
         filterSection
 

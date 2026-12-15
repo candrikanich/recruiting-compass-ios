@@ -22,4 +22,9 @@ enum SavedSearchesFactory {
       scope: { await MainActor.run { scope(for: familyManager) } }
     )
   }
+
+  @MainActor
+  static func makeViewModel(for list: RecentSearchList) -> SavedSearchesViewModel {
+    SavedSearchesViewModel(list: list, repository: makeRepository())
+  }
 }
