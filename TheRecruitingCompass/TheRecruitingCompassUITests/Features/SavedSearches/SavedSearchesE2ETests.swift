@@ -84,6 +84,7 @@ final class SavedSearchesE2ETests: XCTestCase {
     XCTAssertEqual(searchField.value as? String, "Duke", "Applying restores the search text")
     XCTAssertEqual(division.value as? String, "D1", "Applying restores the division filter")
     XCTAssertTrue(app.staticTexts["Wake Forest University"].waitForNonExistence(timeout: 5), "Applying restores the filtering")
+    XCTAssertTrue(app.staticTexts["Duke University"].waitForExistence(timeout: 5), "The applied search still lists its match")
   }
 
   @MainActor

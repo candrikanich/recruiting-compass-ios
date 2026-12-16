@@ -48,9 +48,22 @@ final class SavedSearchFilterMappingTests: XCTestCase {
   func testRestoringACrossEntitySearchWithNoSchoolsGroupOnlySetsTheText() {
     var current = SchoolFilters()
     current.division = .d1
+    current.state = "OH"
     let restored = current.restoring(saved(query: "mia", type: .all))
     XCTAssertEqual(restored.searchText, "mia")
     XCTAssertNil(restored.division)
+    XCTAssertNil(restored.state, "no state saved means no state filter, never an empty one that hides every school")
+  }
+
+  func testRestoringASearchWithADivisionButNoStateLeavesTheStateUnset() {
+    var current = SchoolFilters()
+    current.state = "OH"
+    let search = saved(query: "duke", filters: SavedSearchFilters(schools: .init(division: "D1", state: nil)))
+
+    let restored = current.restoring(search)
+
+    XCTAssertEqual(restored.division, .d1)
+    XCTAssertNil(restored.state, "an unset state must not filter the list down to schools with a blank state")
   }
 
   func testSchoolsSaveEligibility() {
