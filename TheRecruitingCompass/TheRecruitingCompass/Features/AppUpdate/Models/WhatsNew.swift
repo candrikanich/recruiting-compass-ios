@@ -59,6 +59,16 @@ enum WhatsNewCatalog {
           detail: "Show or hide athletic details and social links on your Public profile screen."
         )
       ]
+    ),
+    WhatsNewRelease(
+      version: AppVersion(major: 1, minor: 0, patch: 11),
+      highlights: [
+        WhatsNewHighlight(
+          systemImage: "magnifyingglass",
+          title: "Saved Searches",
+          detail: "Save a search on Schools or Coaches and bring it back from the new Saved menu."
+        )
+      ]
     )
   ]
 }
