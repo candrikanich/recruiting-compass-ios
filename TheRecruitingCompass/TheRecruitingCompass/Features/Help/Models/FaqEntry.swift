@@ -24,7 +24,8 @@ enum FaqEntries {
         It's free right now. Every family that signs up by January 31, 2027 keeps full access free for \
         life — no card, no catch. Sibling families added to a founding family by January 31, 2027 are free for \
         life too. After the founding window closes, new families get a 30-day free trial, then pricing is per \
-        player: each player's family has its own plan, and each sibling's family costs less.
+        player: $99/year or $12.99/month for one player, and $147.99/year or $19.49/month for two players. \
+        These are US prices. For three or more players, email support@therecruitingcompass.com.
         """
     ),
     FaqEntry(

@@ -2,33 +2,38 @@ import XCTest
 @testable import TheRecruitingCompass
 
 final class FaqEntryTests: XCTestCase {
-  // App Review 3.1.1: 1.0 has no in-app purchase, so the app must not quote prices for plans it can't sell.
-  // Apple's 2026-10-16 rejection asked to "ensure paid plans are available to purchase" — a price in the FAQ
-  // invites exactly that reading.
-  func test_noFaqEntryQuotesAPrice() {
-    let pricePattern = try! NSRegularExpression(pattern: #"\$\s?\d|/\s?(year|yr|month|mo)\b"#, options: .caseInsensitive)
+  // Chris approved listing the US plan prices in the app on 2026-12-15 (ios#811); App Review 3.1.1 still bars
+  // any other amount and any website purchase wording. Every dollar amount on a billing surface must be one of
+  // the four approved plan prices.
+  private static let approvedPrices: Set<String> = ["$99", "$12.99", "$147.99", "$19.49"]
+
+  private func dollarAmounts(in text: String) -> [String] {
+    let pattern = try! NSRegularExpression(pattern: #"\$\s?\d+(\.\d+)?"#)
+    return pattern.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap { match in
+      Range(match.range, in: text).map { String(text[$0]) }
+    }
+  }
+
+  func test_noFaqEntryQuotesAnythingButTheApprovedPlanPrices() {
     for entry in FaqEntries.all {
       for text in [entry.question, entry.answer] {
-        let range = NSRange(text.startIndex..., in: text)
-        XCTAssertNil(
-          pricePattern.firstMatch(in: text, range: range),
-          "FAQ '\(entry.id)' quotes a price: \(text)"
-        )
+        let unapproved = Set(dollarAmounts(in: text)).subtracting(Self.approvedPrices)
+        XCTAssertTrue(unapproved.isEmpty, "FAQ '\(entry.id)' quotes \(unapproved): \(text)")
       }
     }
   }
 
-  // Same 3.1.1 rule, scoped to the billing surfaces: the Plan screen's founding text and footer, and Terms
-  // section 22. Other Terms sections (e.g. the liability cap) legitimately quote amounts.
-  func test_planScreenAndTermsBillingQuoteNoPrice() {
-    let pricePattern = try! NSRegularExpression(
-      pattern: #"\$\s?\d|\d+(\.\d+)?\s?(USD|dollars?)|/\s?(year|yr|month|mo)\b|per\s+(year|month)"#,
-      options: .caseInsensitive)
-    let texts = [PlanView.footerCopy, PlanView.foundingCopy, TermsOfServiceContent.subscriptionsHeading]
+  // Same rule, scoped to the billing surfaces: the Plan screen's founding text and footer, and Terms section 22.
+  // Other Terms sections (e.g. the liability cap) legitimately quote other amounts.
+  func test_planScreenAndTermsBillingQuoteOnlyTheApprovedPlanPrices() {
+    let texts = [
+      PlanView.footerCopy(for: .parent), PlanView.footerCopy(for: .player), PlanView.foundingCopy,
+      TermsOfServiceContent.subscriptionsHeading
+    ]
       + TermsOfServiceContent.subscriptionClauses
     for text in texts {
-      let range = NSRange(text.startIndex..., in: text)
-      XCTAssertNil(pricePattern.firstMatch(in: text, range: range), "quotes a price: \(text)")
+      let unapproved = Set(dollarAmounts(in: text)).subtracting(Self.approvedPrices)
+      XCTAssertTrue(unapproved.isEmpty, "quotes \(unapproved): \(text)")
     }
   }
 
@@ -68,7 +73,7 @@ final class FaqEntryTests: XCTestCase {
     )
   }
 
-  // Web faqEntries.ts `cost` (web#1642) minus its prices, which the App Review 3.1.1 guard above keeps out of the app.
+  // Web faqEntries.ts `cost` (web#2213) byte for byte. Prices are allowed under App Review 3.1.1 (Chris, 2026-12-15).
   func test_costEntryDescribesPerPlayerPricingAndFoundingClose() {
     let cost = FaqEntries.all.first { $0.id == "cost" }
     XCTAssertEqual(
@@ -76,8 +81,18 @@ final class FaqEntryTests: XCTestCase {
       "It's free right now. Every family that signs up by January 31, 2027 keeps full access free for "
         + "life — no card, no catch. Sibling families added to a founding family by January 31, 2027 are free for "
         + "life too. After the founding window closes, new families get a 30-day free trial, then pricing is per "
-        + "player: each player's family has its own plan, and each sibling's family costs less."
+        + "player: $99/year or $12.99/month for one player, and $147.99/year or $19.49/month for two players. "
+        + "These are US prices. For three or more players, email support@therecruitingcompass.com."
     )
+  }
+
+  func test_costEntryDropsRetiredSiblingPricingAndNeverMentionsTheWebsite() {
+    let answer = FaqEntries.all.first { $0.id == "cost" }?.answer ?? ""
+    XCTAssertFalse(answer.contains("each sibling's family costs less"))
+    XCTAssertFalse(answer.contains("each player's family has its own plan"))
+    for phrase in ["website", "stripe", "link.com", "checkout"] {
+      XCTAssertFalse(answer.localizedCaseInsensitiveContains(phrase), phrase)
+    }
   }
 
   // web#2053 / PR #2066: the founding promise is dated; the undated wording must not return.

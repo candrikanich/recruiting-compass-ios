@@ -5,7 +5,11 @@ struct PlanView: View {
     You joined during our founding period. Your family keeps full access at no \
     charge for as long as this account is active. Thank you for being early.
     """
-  static let footerCopy = "Your plan covers one player's family. Each sibling gets their own family."
+  static func footerCopy(for role: UserRole?) -> String {
+    let coverage = "Your plan covers one or two players."
+    guard role == .parent else { return coverage }
+    return coverage + " For three or more players, email support@therecruitingcompass.com."
+  }
 
   @Environment(EntitlementStore.self) private var entitlementStore
   @Environment(FamilyManager.self) private var familyManager
@@ -50,7 +54,7 @@ struct PlanView: View {
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
       } footer: {
-        Text(Self.footerCopy)
+        Text(Self.footerCopy(for: authManager.user?.role))
       }
 
       if PaywallAccess.showsAskAParentNote(subscription: entitlementStore.subscription, role: authManager.user?.role) {

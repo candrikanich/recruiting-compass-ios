@@ -43,10 +43,10 @@ final class PrivacyPolicyContentTests: XCTestCase {
     XCTAssertEqual(PrivacyPolicyContent.sections.map(\.heading), expectedHeadings)
   }
 
-  func testLastUpdatedIsDecember11_2026() {
+  func testLastUpdatedIsDecember15_2026() {
     let parts = Calendar(identifier: .gregorian).dateComponents(
       [.year, .month, .day], from: LegalRevision.lastUpdated)
-    XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 12, 11])
+    XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 12, 15])
   }
 
   /// Mirrors web's "Address Suggestions" item in Section 5 (web#2115).
@@ -70,11 +70,10 @@ final class PrivacyPolicyContentTests: XCTestCase {
         "deleted sooner."))
   }
 
-  /// Terms moved to 2026-12-14 (web#2209) without a Privacy Policy change.
-  func testTermsRevisionIsDecember14_2026() {
+  func testTermsRevisionIsDecember15_2026() {
     let parts = Calendar(identifier: .gregorian).dateComponents(
       [.year, .month, .day], from: LegalRevision.termsLastUpdated)
-    XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 12, 14])
+    XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 12, 15])
   }
 
   /// Mirrors web privacyCopy.spec.ts "privacy policy copy: public profile and visitors" (web#2042).
@@ -224,13 +223,74 @@ final class PrivacyPolicyContentTests: XCTestCase {
     XCTAssertFalse(allText.contains("My Profile"))
   }
 
-  /// App Store 3.1.1: Stripe is named neutrally, with none of the web policy's website-purchase wording.
-  func testNamesStripeWithoutWebPurchaseWording() throws {
-    XCTAssertTrue(try text(of: "5. Sharing Your Information")
-      .contains("We also use Stripe to process payment and subscription data."))
+  /// ios#811: the iOS policy never names Stripe (App Review 3.1.1); Apple and RevenueCat are the only payment parties.
+  func testNeverNamesStripe() throws {
+    XCTAssertFalse(allText.localizedCaseInsensitiveContains("stripe"))
     for phrase in ["on our website", "subscribe on", "Stripe handles that payment", "Stripe receives"] {
       XCTAssertFalse(allText.contains(phrase), phrase)
     }
+  }
+
+  // MARK: - Round-2 wording (web#2211, #2213; ios#811)
+
+  func testPublicProfileCanBeUnpublishedByParentOrPlayer() throws {
+    let collected = try text(of: "2. Information We Collect")
+    XCTAssertTrue(collected.contains("We ask search engines not to index it. A parent or the player can unpublish it."))
+    XCTAssertFalse(collected.contains("The player can unpublish it at any time."))
+  }
+
+  func testDeletedAccountsSentenceMatchesWeb() throws {
+    let retention = try text(of: "7. Data Retention")
+    XCTAssertTrue(retention.contains(
+      "Deleted accounts: Following an account deletion request, your personal data is deleted within 30 days of " +
+        "your request. You may cancel a deletion request within that 30-day window. Information you added for a " +
+        "family that still has other members stays with that family. When the account is deleted,"))
+    XCTAssertFalse(retention.contains("purged within 30 days"))
+  }
+
+  func testOtherEmailsWeSendSectionListsReminderSwitches() throws {
+    let uses = try section("3. How We Use Your Information")
+    XCTAssertTrue(uses.blocks.contains(.subheading("Other Emails We Send")))
+    let text = try text(of: "3. How We Use Your Information")
+    for fragment in [
+      "These emails are not marketing. The weekly digest, the onboarding reminder, and trial notices have an " +
+        "unsubscribe link. Follow-up reminders and event alerts do not.",
+      "Deadline alerts: Sent to players, on by default. Turn them off with the switch under Settings → Notifications.",
+      "Weekly digest: Sent to players, on by default. Turn it off with the switch under Settings → Notifications.",
+      "Follow-up reminders and event alerts: Sent to players, on by default. They have no unsubscribe link. " +
+        "Turning off their switch under Settings → Notifications stops both the app notification and the email.",
+      "Onboarding reminder: One email, 3 to 7 days after signup, to a player or parent who has finished less than " +
+        "half of the getting-started checklist. It has no switch in Settings.",
+      "Trial notices: Sent when a family's free trial starts, as it nears its end, and when it ends. They go to " +
+        "one parent in the family, or to the first member added if the family has no parent. They have no switch " +
+        "in Settings.",
+      "Players include those under 18, so these emails can reach minors. Using an unsubscribe link stops the " +
+        "emails that carry one. We still send emails about your account, such as email verification and " +
+        "security notices."
+    ] {
+      XCTAssertTrue(text.contains(fragment), fragment)
+    }
+  }
+
+  func testRevenueCatSubscriptionStatusEntryIsAppleOnly() throws {
+    let sharing = try text(of: "5. Sharing Your Information")
+    XCTAssertTrue(sharing.contains(
+      "RevenueCat manages your subscription status. It receives purchase and subscription information, never " +
+        "your card number."))
+    XCTAssertTrue(try text(of: "9. Cookies and Tracking Technologies").contains(
+      "Apple (billing for iOS purchases) handles payment under its own privacy policy, as described in Section 5."))
+  }
+
+  /// 3.1.1: web's website-purchase sentences are not ported.
+  func testNoWebsitePurchaseWording() {
+    for phrase in [
+      "Link, Stripe's secure checkout", "Stripe Managed Payments", "merchant of record", "website purchase",
+      "website subscription", "for a website", "Stripe or", "from Link", "through Link", "Stripe and Link",
+      "Stripe, including Link", "If you subscribe on our website", "in the iOS app or on our website"
+    ] {
+      XCTAssertFalse(allText.contains(phrase), phrase)
+    }
+    XCTAssertNil(allText.range(of: #"\bLink\b"#, options: .regularExpression), "Privacy must not name Link")
   }
 
   func testNeverSaysTRC() {
