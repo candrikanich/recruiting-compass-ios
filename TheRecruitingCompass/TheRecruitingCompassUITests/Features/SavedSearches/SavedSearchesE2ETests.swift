@@ -39,14 +39,29 @@ final class SavedSearchesE2ETests: XCTestCase {
 
   // MARK: - Tests
 
+  /// Taps the menu and waits for an item only an open menu has; a tap that lands mid-layout is retried once.
+  private func openSavedMenu(waitingFor item: String) {
+    let menu = app.buttons["savedSearchesMenu"]
+    XCTAssertTrue(menu.waitForExistence(timeout: 5))
+    menu.tap()
+    if !app.buttons[item].waitForExistence(timeout: 3) {
+      menu.tap()
+    }
+    XCTAssertTrue(app.buttons[item].waitForExistence(timeout: 5), "The Saved menu should open")
+  }
+
   @MainActor
-  func testSaveASearchThenApplyItRestoresTheTextAndTheFilteredList() throws {
+  func testSaveASearchThenApplyItRestoresTheTextTheFiltersAndTheFilteredList() {
     signInAndOpenSchools()
     let savedName = "Duke only \(Int(Date().timeIntervalSince1970))"
+    let division = app.buttons["Division filter"]
 
-    typeSearch("Duke")
+    division.tap()
+    app.buttons["D1"].tap()
+    XCTAssertEqual(division.value as? String, "D1")
+    typeSearch("Duke", submit: true)
     XCTAssertFalse(app.staticTexts["Wake Forest University"].exists, "Search should filter the list")
-    app.buttons["savedSearchesMenu"].tap()
+    openSavedMenu(waitingFor: "Save this search")
     app.buttons["Save this search"].tap()
     let name = app.textFields["saveSearchName"]
     XCTAssertTrue(name.waitForExistence(timeout: 5))
@@ -56,14 +71,18 @@ final class SavedSearchesE2ETests: XCTestCase {
     XCTAssertTrue(name.waitForNonExistence(timeout: 10), "The save sheet should close after saving")
 
     clearSearch()
+    app.buttons["Cancel"].tap()
+    division.tap()
+    app.buttons["All Divisions"].tap()
+    XCTAssertEqual(division.value as? String, "All")
     XCTAssertTrue(app.staticTexts["Wake Forest University"].waitForExistence(timeout: 5), "Clearing shows every school again")
 
-    app.buttons["savedSearchesMenu"].tap()
+    openSavedMenu(waitingFor: "Manage saved searches")
     XCTAssertTrue(app.buttons[savedName].waitForExistence(timeout: 5), "The saved search is in the menu")
     app.buttons[savedName].tap()
 
     XCTAssertEqual(searchField.value as? String, "Duke", "Applying restores the search text")
-    XCTAssertTrue(app.staticTexts["Duke University"].exists)
+    XCTAssertEqual(division.value as? String, "D1", "Applying restores the division filter")
     XCTAssertTrue(app.staticTexts["Wake Forest University"].waitForNonExistence(timeout: 5), "Applying restores the filtering")
   }
 

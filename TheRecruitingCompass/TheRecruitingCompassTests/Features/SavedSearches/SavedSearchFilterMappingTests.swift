@@ -88,7 +88,7 @@ final class SavedSearchFilterMappingTests: XCTestCase {
     current.role = .head
     current.lastContactDays = 30
     current.schoolId = "school-1"
-    current.sortBy = .name
+    current.sortBy = .school
 
     let restored = current.restoring(saved(query: "smith", type: .coaches))
 
@@ -96,5 +96,6 @@ final class SavedSearchFilterMappingTests: XCTestCase {
     XCTAssertNil(restored.role)
     XCTAssertNil(restored.lastContactDays)
     XCTAssertNil(restored.schoolId)
+    XCTAssertEqual(restored.sortBy, .school, "sort order is a view preference, not part of a search")
   }
 }

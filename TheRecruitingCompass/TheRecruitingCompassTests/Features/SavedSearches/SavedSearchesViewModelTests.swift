@@ -62,6 +62,31 @@ private actor FakeSavedSearchesRepository: SavedSearchesRepository {
   }
 }
 
+/// `list()` waits until the test opens the gate, so a test can look at the view model mid-reload.
+private actor GatedSavedSearchesRepository: SavedSearchesRepository {
+  var rows: [SavedSearch] = []
+  private var isGateClosed = false
+  private var waiter: CheckedContinuation<Void, Never>?
+
+  func setRows(_ newRows: [SavedSearch]) { rows = newRows }
+  func closeGate() { isGateClosed = true }
+  func openGate() {
+    isGateClosed = false
+    waiter?.resume()
+    waiter = nil
+  }
+  var isWaiting: Bool { waiter != nil }
+
+  func list() async throws -> [SavedSearch] {
+    if isGateClosed { await withCheckedContinuation { waiter = $0 } }
+    return rows
+  }
+  func create(_ draft: SavedSearchDraft) async throws -> SavedSearch { throw SavedSearchesError.saveFailed }
+  func delete(id: String) async throws { throw SavedSearchesError.deleteFailed }
+  func setFavorite(id: String, isFavorite: Bool) async throws -> SavedSearch { throw SavedSearchesError.updateFailed }
+  func recordUse(id: String) async throws -> SavedSearch { throw SavedSearchesError.updateFailed }
+}
+
 @MainActor
 final class SavedSearchesViewModelTests: XCTestCase {
   nonisolated deinit {}
@@ -137,6 +162,30 @@ final class SavedSearchesViewModelTests: XCTestCase {
 
     await viewModel.familyDidChange()
 
+    XCTAssertEqual(viewModel.searches.map(\.id), ["family-b-row"])
+  }
+
+  func testFamilySwitchHidesTheOldFamilysRowsWhileTheReloadIsInFlight() async {
+    let repository = GatedSavedSearchesRepository()
+    await repository.setRows([row("family-a-row")])
+    let viewModel = SavedSearchesViewModel(
+      list: .schools, repository: repository, recents: RecentSearchesStore(defaults: defaults)
+    )
+    await viewModel.load()
+    XCTAssertEqual(viewModel.searches.map(\.id), ["family-a-row"])
+    await repository.setRows([row("family-b-row")])
+    await repository.closeGate()
+
+    let reload = Task { await viewModel.familyDidChange() }
+    for _ in 0..<500 where !(await repository.isWaiting) { await Task.yield() }
+    let isWaiting = await repository.isWaiting
+    XCTAssertTrue(isWaiting, "the reload should be in flight")
+
+    XCTAssertEqual(viewModel.searches, [], "rows of the family just left must not stay tappable")
+    XCTAssertEqual(viewModel.phase, .loading)
+
+    await repository.openGate()
+    await reload.value
     XCTAssertEqual(viewModel.searches.map(\.id), ["family-b-row"])
   }
 
@@ -293,6 +342,22 @@ final class SavedSearchesViewModelTests: XCTestCase {
     viewModel.clearRecents()
     XCTAssertEqual(viewModel.recents, [])
     XCTAssertEqual(RecentSearchesStore(defaults: defaults).recents(for: .schools), [])
+  }
+
+  func testCoachesViewModelReadsRecordsAndClearsOnlyCoachesRecents() {
+    let store = RecentSearchesStore(defaults: defaults)
+    store.record("school text", for: .schools)
+    let viewModel = makeViewModel(.coaches, repository: FakeSavedSearchesRepository())
+    XCTAssertEqual(viewModel.recents, [], "a Schools recent must not show on Coaches")
+
+    viewModel.recordRecent("smith")
+    XCTAssertEqual(viewModel.recents, ["smith"])
+    XCTAssertEqual(store.recents(for: .coaches), ["smith"])
+    XCTAssertEqual(store.recents(for: .schools), ["school text"])
+
+    viewModel.clearRecents()
+    XCTAssertEqual(store.recents(for: .coaches), [])
+    XCTAssertEqual(store.recents(for: .schools), ["school text"], "clearing Coaches must leave Schools alone")
   }
 
   func testRecordRecentIgnoresBlankText() {
