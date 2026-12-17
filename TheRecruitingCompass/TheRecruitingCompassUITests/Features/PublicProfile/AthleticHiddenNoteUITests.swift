@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 /// The "athletic details hidden" note on the public profile editor (web#2172 parity).
@@ -79,11 +80,63 @@ final class AthleticHiddenNoteUITests: XCTestCase {
   }
 
   @MainActor
-  func testFailedDismissShowsTheErrorInDarkMode() {
+  func testFailedDismissShowsTheErrorInDarkMode() throws {
     let app = launch(dismissFails: true, dark: true)
     XCTAssertTrue(app.staticTexts["athletic-hidden-notice-text"].waitForExistence(timeout: 15))
     app.buttons["Dismiss note"].tap()
-    XCTAssertTrue(app.staticTexts["Couldn't dismiss this. Try again."].waitForExistence(timeout: 5))
+    let error = app.staticTexts["athletic-hidden-notice-error"]
+    XCTAssertTrue(error.waitForExistence(timeout: 5))
+    XCTAssertEqual(error.label, "Couldn't dismiss this. Try again.")
     attachScreenshot(app, named: "athletic-note-error-dark")
+
+    // Measures the rendered text, not the colour constant: the card is the element's most common pixel, and the
+    // glyph is the pixel that contrasts most with it (antialiased edges only ever blend toward the card).
+    let pixels = SRGBPixel.all(in: error.screenshot().image)
+    let counts = Dictionary(pixels.map { ($0, 1) }, uniquingKeysWith: +)
+    let card = try XCTUnwrap(counts.max { $0.value < $1.value }?.key)
+    let glyph = try XCTUnwrap(pixels.max { $0.contrast(with: card) < $1.contrast(with: card) })
+    XCTAssertLessThan(card.luminance, 0.05, "Expected the dark card behind the error, got \(card)")
+    XCTAssertTrue(glyph.red > glyph.green && glyph.red > glyph.blue, "Expected red error text, got \(glyph)")
+    XCTAssertGreaterThanOrEqual(glyph.contrast(with: card), 4.5,
+                                "Rendered error text \(glyph) on card \(card) must meet WCAG AA (4.5:1) in dark mode")
   }
+}
+
+/// One opaque pixel of an XCUITest screenshot, redrawn into sRGB so WCAG luminance applies.
+private struct SRGBPixel: Hashable, CustomStringConvertible {
+  let red: UInt8
+  let green: UInt8
+  let blue: UInt8
+
+  static func all(in image: UIImage) -> [SRGBPixel] {
+    guard let cgImage = image.cgImage, let space = CGColorSpace(name: CGColorSpace.sRGB) else { return [] }
+    let width = cgImage.width
+    let height = cgImage.height
+    var bytes = [UInt8](repeating: 0, count: width * height * 4)
+    bytes.withUnsafeMutableBytes { buffer in
+      let context = CGContext(
+        data: buffer.baseAddress, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+        space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+      )
+      context?.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
+    }
+    return stride(from: 0, to: bytes.count, by: 4).map {
+      SRGBPixel(red: bytes[$0], green: bytes[$0 + 1], blue: bytes[$0 + 2])
+    }
+  }
+
+  var luminance: Double {
+    func linear(_ channel: UInt8) -> Double {
+      let value = Double(channel) / 255
+      return value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
+    }
+    return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue)
+  }
+
+  func contrast(with other: SRGBPixel) -> Double {
+    let (lighter, darker) = (max(luminance, other.luminance), min(luminance, other.luminance))
+    return (lighter + 0.05) / (darker + 0.05)
+  }
+
+  var description: String { String(format: "#%02x%02x%02x", red, green, blue) }
 }

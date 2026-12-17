@@ -14,6 +14,8 @@ enum AppEntryPoint {
       SkeletonGalleryApp.main()
       return
     }
+    #endif
+    #if DEBUG
     if LaunchEnvironment.showsAthleticNoteGallery(arguments: ProcessInfo.processInfo.arguments) {
       AthleticHiddenNoteGalleryApp.main()
       return
