@@ -77,7 +77,7 @@ struct ParentOnboardingBanner: View {
           Button {
             onInviteTapped()
           } label: {
-            Text("Invite Athlete")
+            Text("Invite athlete")
               .font(.brand(.caption, weight: .semibold))
               .foregroundStyle(.white)
               .padding(.horizontal, 12)
@@ -96,7 +96,7 @@ struct ParentOnboardingBanner: View {
         }
       } else {
         NavigationLink(value: DashboardDestination.familyManagement) {
-          Text("Invite Athlete")
+          Text("Invite athlete")
             .font(.brand(.caption, weight: .semibold))
             .foregroundStyle(.white)
             .padding(.horizontal, 12)

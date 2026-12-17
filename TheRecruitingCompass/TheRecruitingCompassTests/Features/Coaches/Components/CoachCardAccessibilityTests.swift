@@ -39,7 +39,7 @@ final class CoachCardAccessibilityTests: XCTestCase {
   func testCoachRole_mapsFromPosition() {
     let headCoach = makeCoach(position: "head")
     XCTAssertEqual(headCoach.role, .head)
-    XCTAssertEqual(headCoach.role.displayName, "Head Coach")
+    XCTAssertEqual(headCoach.role.displayName, "Head coach")
 
     let assistantCoach = makeCoach(position: "assistant")
     XCTAssertEqual(assistantCoach.role, .assistant)

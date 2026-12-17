@@ -337,7 +337,7 @@ final class OffersListViewModelTests: XCTestCase {
   func testFilteredOffers_UpdatesWhenSchoolsAssignedAfterSearchFilterSet() {
     viewModel.allOffers = [makeTestOffer(id: "1", schoolId: "s1")]
     viewModel.filters.schoolSearch = "UCLA"
-    // No schools loaded yet — schoolName(for:) falls back to "Unknown School".
+    // No schools loaded yet — schoolName(for:) falls back to "Unknown school".
     XCTAssertEqual(viewModel.filteredOffers.count, 0)
 
     viewModel.schools = [makeSchool(id: "s1", name: "UCLA")]
@@ -586,7 +586,7 @@ final class OffersListViewModelTests: XCTestCase {
   }
 
   func testSchoolName_ReturnsUnknownWhenNotFound() {
-    XCTAssertEqual(viewModel.schoolName(for: "missing-id"), "Unknown School")
+    XCTAssertEqual(viewModel.schoolName(for: "missing-id"), "Unknown school")
   }
 
   // MARK: - Helpers

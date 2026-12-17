@@ -27,7 +27,7 @@ struct ForgotPasswordView: View {
               Image(systemName: "arrow.left")
                 .font(.brand(.footnote, weight: .semibold))
                 .accessibilityHidden(true)
-              Text("Back to Login")
+              Text("Back to login")
                 .font(.brand(.footnote, weight: .semibold))
             }
             .foregroundStyle(Color.darkSlate)
@@ -75,7 +75,7 @@ struct ForgotPasswordView: View {
         .accessibilityHidden(true)
 
       VStack(spacing: 8) {
-        Text("Forgot Password?")
+        Text("Forgot password?")
           .font(.brand(.title3, weight: .semibold))
           .foregroundStyle(Color.darkSlate)
 
@@ -112,7 +112,7 @@ struct ForgotPasswordView: View {
         }
       }) {
         HStack {
-          Text(viewModel.isLoading ? String(localized: "Sending...") : String(localized: "Send Reset Link"))
+          Text(viewModel.isLoading ? String(localized: "Sending...") : String(localized: "Send reset link"))
             .font(.brand(.callout, weight: .semibold))
 
           if viewModel.isLoading {
@@ -144,7 +144,7 @@ struct ForgotPasswordView: View {
       ResetStatusIcon(outcome: .success)
 
       VStack(spacing: 8) {
-        Text("Check Your Email")
+        Text("Check your email")
           .font(.brand(.title3, weight: .semibold))
           .foregroundStyle(Color.darkSlate)
           .accessibilityIdentifier("ForgotPasswordCheckEmailHeading")
@@ -198,7 +198,7 @@ struct ForgotPasswordView: View {
       .accessibilityLabel(resendButtonAccessibilityLabel)
 
       Button(action: { viewModel.resetForm() }) {
-        Text("Use Different Email")
+        Text("Use different email")
           .font(.brand(.footnote, weight: .semibold))
           .foregroundStyle(Color.accentPrimary)
           .frame(minHeight: 44)
@@ -212,7 +212,7 @@ struct ForgotPasswordView: View {
           Image(systemName: "arrow.left")
             .font(.brand(.caption, weight: .semibold))
             .accessibilityHidden(true)
-          Text("Back to Login")
+          Text("Back to login")
             .font(.brand(.footnote, weight: .semibold))
         }
         .foregroundStyle(Color.tertiaryText)
@@ -226,9 +226,9 @@ struct ForgotPasswordView: View {
 
   private var resendButtonText: String {
     if !viewModel.canResendEmail {
-      return String(localized: "Send Another (\(viewModel.resendCooldownSeconds)s)")
+      return String(localized: "Send another (\(viewModel.resendCooldownSeconds)s)")
     }
-    return String(localized: "Send Another")
+    return String(localized: "Send another")
   }
 
   private var resendButtonAccessibilityLabel: String {

@@ -86,17 +86,17 @@ struct SportGateView: View {
         Spacer()
 
         VStack(spacing: 12) {
-          Text("Pick Your Sport")
+          Text("Pick your sport")
             .font(.brand(.title, weight: .bold))
             .multilineTextAlignment(.center)
           Text("Choose your primary sport so we can tailor your recruiting experience.")
             .font(.brand(.body))
             .foregroundStyle(.secondary)
-            .multilineTextAlignment(.center)
+            .multilineTextAlignment(.leading)
         }
 
         VStack(alignment: .leading, spacing: 8) {
-          Text("Primary Sport *")
+          Text("Primary sport *")
             .font(.brand(.subheadline, weight: .medium))
           Picker("Sport", selection: $viewModel.selectedSport) {
             Text("Select your sport").tag("")
@@ -113,7 +113,7 @@ struct SportGateView: View {
           if let error = viewModel.errorMessage {
             Text(error)
               .font(.brand(.caption))
-              .foregroundStyle(.red)
+              .foregroundStyle(Color.errorRed)
           }
         }
 
@@ -132,7 +132,7 @@ struct SportGateView: View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: 48)
-        .background(viewModel.canSave ? Color.accentColor : Color.gray)
+        .background(viewModel.canSave ? Color.accentColor : Color.Brand.slate500)
         .foregroundStyle(.white)
         .clipShape(RoundedRectangle(cornerRadius: 8))
         .disabled(!viewModel.canSave)

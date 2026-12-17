@@ -82,9 +82,9 @@ struct EmptyStateView: View {
 #Preview("With Action") {
   EmptyStateView(
     icon: "calendar",
-    title: "No Events Yet",
+    title: "No events yet",
     message: "Create your first event to track camps, showcases, visits, and games.",
-    actionTitle: "Add Your First Event",
+    actionTitle: "Add your first event",
     actionHint: "Opens the form to create an event"
   ) {}
 }
@@ -92,7 +92,7 @@ struct EmptyStateView: View {
 #Preview("No Action") {
   EmptyStateView(
     icon: "person.2.slash",
-    title: "No Coaches Yet",
+    title: "No coaches yet",
     message: "Add coaches from your tracked schools to get started"
   )
 }

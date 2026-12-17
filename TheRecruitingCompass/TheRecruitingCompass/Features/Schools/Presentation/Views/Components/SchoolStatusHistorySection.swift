@@ -5,7 +5,7 @@ struct SchoolStatusHistorySection: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      Text("Status History")
+      Text("Status history")
         .font(.brand(.headline))
         .accessibilityAddTraits(.isHeader)
 

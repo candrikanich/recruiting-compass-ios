@@ -66,8 +66,8 @@ struct EventRowView: View {
   private var statusBadge: some View {
     let label = event.attended
       ? String(localized: "Attended")
-      : event.registered ? String(localized: "Registered") : String(localized: "Not Registered")
-    let color: Color = event.attended ? .green : event.registered ? Color.accentPrimary : .gray
+      : event.registered ? String(localized: "Registered") : String(localized: "Not registered")
+    let color: Color = event.attended ? Color.successGreen : event.registered ? Color.accentPrimary : Color.Category.slate
     Text(label)
       .font(.brand(.caption))
       .fontWeight(.semibold)
@@ -85,7 +85,7 @@ struct EventRowView: View {
     case .officialVisit: return Color.accentPrimary
     case .unofficialVisit: return Color.Category.clay
     case .game: return .orange
-    case nil: return .gray
+    case nil: return Color.Category.slate
     }
   }
 

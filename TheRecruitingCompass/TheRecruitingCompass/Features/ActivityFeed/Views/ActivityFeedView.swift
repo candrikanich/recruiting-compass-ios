@@ -76,15 +76,15 @@ struct ActivityFeedView: View {
   @ViewBuilder
   private var filterSection: some View {
     VStack(spacing: 12) {
-      Picker("Activity Type", selection: $viewModel.selectedType) {
-        Text("All Activities").tag(nil as ActivityEventType?)
+      Picker("Activity type", selection: $viewModel.selectedType) {
+        Text("All activities").tag(nil as ActivityEventType?)
         ForEach(ActivityEventType.allCases, id: \.self) { type in
           Text(type.label).tag(type as ActivityEventType?)
         }
       }
       .pickerStyle(.menu)
 
-      Picker("Date Range", selection: $viewModel.selectedDateRange) {
+      Picker("Date range", selection: $viewModel.selectedDateRange) {
         ForEach(ActivityDateRange.allCases, id: \.self) { range in
           Text(range.label).tag(range)
         }
@@ -183,7 +183,7 @@ struct ActivityFeedView: View {
         .font(.brand(.subheadline))
         .foregroundStyle(.secondary)
 
-      Button("Clear Filters") {
+      Button("Clear filters") {
         viewModel.clearFilters()
       }
       .buttonStyle(.bordered)
@@ -206,7 +206,7 @@ struct ActivityFeedView: View {
         .foregroundStyle(.secondary)
         .multilineTextAlignment(.center)
 
-      Button("Try Again") {
+      Button("Try again") {
         Task { await viewModel.refresh() }
       }
       .buttonStyle(.borderedProminent)

@@ -40,7 +40,7 @@ final class DeadlineUrgencyTests: XCTestCase {
   }
 
   func testLabel_Critical() {
-    XCTAssertEqual(DeadlineUrgency.critical.label, "Deadline Soon")
+    XCTAssertEqual(DeadlineUrgency.critical.label, "Deadline soon")
   }
 
   func testLabel_Urgent() {

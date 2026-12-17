@@ -9,7 +9,7 @@ struct ConferenceBadge: View {
       .fontWeight(.medium)
       .padding(.horizontal, 10)
       .padding(.vertical, 5)
-      .background(Color.gray.opacity(0.1))
+      .background(Color.Surface.muted)
       .foregroundStyle(.secondary)
       .clipShape(Capsule())
       .accessibilityLabel(String(localized: "Conference: \(conference)"))

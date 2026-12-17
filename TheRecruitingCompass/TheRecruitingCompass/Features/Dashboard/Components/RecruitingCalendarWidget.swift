@@ -167,7 +167,7 @@ struct RecruitingCalendarWidget: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       if showHeader {
-        Text("Recruiting Calendar")
+        Text("Recruiting calendar")
           .font(.brand(.headline))
           .accessibilityAddTraits(.isHeader)
 
@@ -256,11 +256,11 @@ struct RecruitingCalendarWidget: View {
 
   private func periodLabel(for type: PeriodType) -> String {
     switch type {
-    case .recruitingShutdown: return String(localized: "Recruiting Shutdown")
-    case .dead: return String(localized: "Dead Period")
-    case .evaluation: return String(localized: "Evaluation Period")
-    case .quiet: return String(localized: "Quiet Period")
-    case .contact: return String(localized: "Contact Period")
+    case .recruitingShutdown: return String(localized: "Recruiting shutdown")
+    case .dead: return String(localized: "Dead period")
+    case .evaluation: return String(localized: "Evaluation period")
+    case .quiet: return String(localized: "Quiet period")
+    case .contact: return String(localized: "Contact period")
     }
   }
 }

@@ -17,9 +17,9 @@ struct AcademicsSocialTab: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
-                cardSection(String(localized: "High School")) {
+                cardSection(String(localized: "High school")) {
                     VStack(spacing: 0) {
-                        textRow(String(localized: "High School"), keyPath: \.highSchool, fieldID: "highSchool")
+                        textRow(String(localized: "High school"), keyPath: \.highSchool, fieldID: "highSchool")
                         divider
                         textRow(String(localized: "City"), keyPath: \.schoolCity, fieldID: "schoolCity")
                         divider
@@ -31,15 +31,15 @@ struct AcademicsSocialTab: View {
                     VStack(spacing: 0) {
                         numericRow(String(localized: "GPA"), keyPath: \.gpa, fieldID: "gpa")
                         divider
-                        intRow(String(localized: "SAT Score"), keyPath: \.satScore, fieldID: "satScore")
+                        intRow(String(localized: "SAT score"), keyPath: \.satScore, fieldID: "satScore")
                         divider
-                        intRow(String(localized: "ACT Score"), keyPath: \.actScore, fieldID: "actScore")
+                        intRow(String(localized: "ACT score"), keyPath: \.actScore, fieldID: "actScore")
                         divider
-                        textRow(String(localized: "Intended Major"), keyPath: \.intendedMajor, fieldID: "intendedMajor")
+                        textRow(String(localized: "Intended major"), keyPath: \.intendedMajor, fieldID: "intendedMajor")
                     }
                 }
 
-                cardSection(String(localized: "Core Courses")) {
+                cardSection(String(localized: "Core courses")) {
                     CoreCoursesEditor(
                         courses: Binding(
                             get: { viewModel.details.coreCourses ?? [] },
@@ -142,7 +142,6 @@ struct AcademicsSocialTab: View {
             Text(title)
                 .font(.brand(.footnote))
                 .foregroundStyle(.secondary)
-                .textCase(.uppercase)
                 .padding(.horizontal, 4)
                 .padding(.bottom, 6)
             content()

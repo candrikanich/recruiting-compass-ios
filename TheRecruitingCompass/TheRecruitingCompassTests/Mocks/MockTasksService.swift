@@ -12,6 +12,9 @@ final class MockTasksService: TasksManaging, @unchecked Sendable {
   /// Awaited inside `fetchAllTasksWithStatus` so tests can hold a load in flight.
   var fetchAllTasksGate: (@Sendable () async -> Void)?
 
+  /// Awaited inside `updateTaskStatus` so tests can observe state while a save is in flight.
+  var updateTaskStatusGate: (@Sendable () async -> Void)?
+
   var fetchTasksCallCount = 0
   var fetchAllTasksCallCount = 0
   var updateTaskStatusCallCount = 0
@@ -47,6 +50,7 @@ final class MockTasksService: TasksManaging, @unchecked Sendable {
     lastUpdateTaskId = taskId
     lastUpdateStatus = status
     lastUpdateUserId = userId
+    await updateTaskStatusGate?()
     if shouldThrowUpdateError {
       throw NSError(domain: "MockError", code: 2, userInfo: [NSLocalizedDescriptionKey: "Update failed"])
     }

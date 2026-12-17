@@ -119,6 +119,10 @@ struct RecruitingTimelineView: View {
         .padding(.vertical, 16)
       }
       .refreshable { await viewModel.refresh() }
+      .sensoryFeedback(.success, trigger: viewModel.completionCount)
+      .onChange(of: viewModel.completionCount) {
+        AccessibilityNotification.Announcement(String(localized: "Task completed")).post()
+      }
       .task {
         await viewModel.load()
         nuxProgressManager.completeItem(.checkTimeline)
@@ -136,7 +140,7 @@ struct RecruitingTimelineView: View {
           }
         }
       }
-      .alert("Complete Prerequisites First", isPresented: showLockedTaskAlert) {
+      .alert("Complete prerequisites first", isPresented: showLockedTaskAlert) {
       } message: {
         if let task = lockedTaskAlertTask {
           Text("Complete these tasks first: \(task.prerequisiteTasks.map(\.title).joined(separator: ", "))")
@@ -224,7 +228,7 @@ private struct TimelineMainContent: View {
         .padding(.horizontal)
     } else if allTasksEmpty {
       ContentUnavailableView(
-        "No Timeline Tasks",
+        "No timeline tasks",
         systemImage: "calendar",
         description: Text("Tasks for your recruiting phases will appear here.")
       )
@@ -239,11 +243,7 @@ private struct TimelineMainContent: View {
       .padding(.horizontal)
 
       if showSuccessMessage {
-        Text("Great job!")
-          .font(.brand(.subheadline, weight: .medium))
-          .foregroundStyle(Color.successGreen)
-          .padding(.vertical, 6)
-          .accessibilityLabel(String(localized: "Great job"))
+        SuccessRevealMessage(text: String(localized: "Great job!"), spokenText: String(localized: "Great job"))
       }
 
       ForEach(phaseOrder, id: \.0) { grade, phase in

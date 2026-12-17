@@ -25,7 +25,7 @@ final class QuickCommunicationViewModelTests: XCTestCase {
   // MARK: - Initial State
 
   func testRecipientLine_combinesNameAndRole() {
-    XCTAssertEqual(viewModel.recipientLine, "Jane Smith – Assistant Coach")
+    XCTAssertEqual(viewModel.recipientLine, "Jane Smith – Assistant coach")
   }
 
   // MARK: - loadTemplates

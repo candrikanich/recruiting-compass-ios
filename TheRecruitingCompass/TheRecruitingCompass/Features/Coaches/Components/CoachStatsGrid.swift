@@ -24,7 +24,7 @@ struct CoachStatsGrid: View {
   @ViewBuilder private var daysSinceCard: some View {
     let overdue = insights.isOverdue
     card(
-      label: "Days Since",
+      label: "Days since",
       value: insights.daysSinceContact.map { "\($0)" } ?? "—",
       valueColor: overdue ? Color.Brand.red600 : .primary,
       highlighted: overdue

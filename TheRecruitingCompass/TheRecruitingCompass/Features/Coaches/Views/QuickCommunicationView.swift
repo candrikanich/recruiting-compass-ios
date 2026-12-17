@@ -61,7 +61,7 @@ struct QuickCommunicationView: View {
         }
       )
       .toast(isShowing: $showInfoToast, message: $infoMessage, type: .info, duration: 3.0)
-      .navigationTitle("Quick Communication")
+      .navigationTitle("Quick communication")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
@@ -69,7 +69,7 @@ struct QuickCommunicationView: View {
         }
         ToolbarItem(placement: .primaryAction) {
           NavigationLink(value: QuickCommDestination.manageTemplates) {
-            Text("Manage Templates")
+            Text("Manage templates")
           }
         }
       }
@@ -121,7 +121,7 @@ struct QuickCommunicationView: View {
       }
       .padding()
     }
-    .navigationTitle(channel == .email ? "Email Template" : "Text Template")
+    .navigationTitle(channel == .email ? "Email template" : "Text template")
     .navigationBarTitleDisplayMode(.inline)
     .safeAreaInset(edge: .bottom) {
       NavigationLink(value: QuickCommStep.details(channel)) {
@@ -164,16 +164,19 @@ struct QuickCommunicationView: View {
       }
       .padding()
     }
-    .navigationTitle("Fill in the Details")
+    .navigationTitle("Fill in the details")
     .navigationBarTitleDisplayMode(.inline)
     .safeAreaInset(edge: .bottom) {
       Button {
         // Collect any unresolved template data in the unified step; skip straight to
         // preview when the template resolves fully.
+        if viewModel.hasMissingInfo {
+          viewModel.beginMissingInfoStep(isParent: familyManager.currentMember?.isParent == true)
+        }
         path.append(viewModel.hasMissingInfo
           ? QuickCommStep.completeInfo(channel) : QuickCommStep.preview(channel))
       } label: {
-        Text("Preview & Send")
+        Text("Preview & send")
           .font(.brand(.body, weight: .medium))
           .frame(maxWidth: .infinity)
           .padding(.vertical, 12)
@@ -200,11 +203,11 @@ struct QuickCommunicationView: View {
           .font(.brand(.caption))
           .foregroundStyle(.secondary)
 
-        ForEach(viewModel.missingInfoFields) { field in
+        ForEach(viewModel.missingInfoStepFields) { field in
           missingInfoRow(field, isParent: isParent)
         }
 
-        if isParent && viewModel.missingInfoFields.contains(where: { !$0.editableByParent }) {
+        if isParent && viewModel.missingInfoStepFields.contains(where: { !$0.editableByParent }) {
           Text("Ask the athlete to answer these.")
             .font(.brand(.caption2))
             .foregroundStyle(.tertiary)
@@ -212,7 +215,7 @@ struct QuickCommunicationView: View {
       }
       .padding()
     }
-    .navigationTitle("Complete Your Info")
+    .navigationTitle("Complete your info")
     .navigationBarTitleDisplayMode(.inline)
     .sheet(isPresented: $showMetricsSheet, onDismiss: {
       Task { await viewModel.loadResolverInputs() }  // pick up any metric just added
@@ -251,7 +254,8 @@ struct QuickCommunicationView: View {
         prompt: field.prompt,
         text: viewModel.missingInfoBinding(for: field),
         disabled: isParent && !field.editableByParent,
-        singleLine: !multiline)
+        singleLine: !multiline,
+        flag: viewModel.isUneditedStarter(field) ? field.flag : nil)
     case .boolean:
       QuickCommQuestionnaireField(
         title: field.title,
@@ -451,13 +455,13 @@ private struct QuickCommChannelScreen: View {
 
         if showEmail {
           NavigationLink(value: QuickCommStep.template(.email)) {
-            channelRow(title: String(localized: "Send Email"), systemImage: "envelope.fill")
+            channelRow(title: String(localized: "Send email"), systemImage: "envelope.fill")
           }
           .accessibilityIdentifier("quickCommChannelEmail")
         }
         if showText {
           NavigationLink(value: QuickCommStep.template(.text)) {
-            channelRow(title: String(localized: "Send Text"), systemImage: "message.fill")
+            channelRow(title: String(localized: "Send text"), systemImage: "message.fill")
           }
           .accessibilityIdentifier("quickCommChannelText")
         }
@@ -610,6 +614,8 @@ private struct QuickCommSpecificityField: View {
   @Binding var text: String
   let disabled: Bool
   var singleLine: Bool = false
+  /// Shown while the editor holds unedited starter text — generic copy coaches delete on sight.
+  var flag: String?
 
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
@@ -625,9 +631,15 @@ private struct QuickCommSpecificityField: View {
       }
       .textFieldStyle(.roundedBorder)
       .disabled(disabled)
+      if let flag {
+        Label(flag, systemImage: "exclamationmark.triangle.fill")
+          .font(.brand(.caption, weight: .medium))
+          .foregroundStyle(Color.warningOrange)
+          .accessibilityIdentifier("quickCommPersonalizeFlag")
+      }
     }
     .accessibilityElement(children: .combine)
-    .accessibilityLabel(title)
+    .accessibilityLabel(flag.map { "\(title). \($0)" } ?? title)
   }
 }
 
@@ -772,7 +784,7 @@ private struct QuickCommActionsSection: View {
       Group {
         if showEmail {
           Button(action: onSendEmail) {
-            Label("Send Email", systemImage: "envelope.fill")
+            Label("Send email", systemImage: "envelope.fill")
               .font(.brand(.body, weight: .medium))
               .frame(maxWidth: .infinity)
               .padding(.vertical, 12)
@@ -784,7 +796,7 @@ private struct QuickCommActionsSection: View {
 
         if showText {
           Button(action: onSendText) {
-            Label("Send Text", systemImage: "message.fill")
+            Label("Send text", systemImage: "message.fill")
               .font(.brand(.body, weight: .medium))
               .frame(maxWidth: .infinity)
               .padding(.vertical, 12)

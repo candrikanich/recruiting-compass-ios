@@ -11,7 +11,7 @@ enum StatusFilter: String, CaseIterable {
     case .all: return String(localized: "All")
     case .attended: return String(localized: "Attended")
     case .registered: return String(localized: "Registered")
-    case .notRegistered: return String(localized: "Not Registered")
+    case .notRegistered: return String(localized: "Not registered")
     }
   }
 }

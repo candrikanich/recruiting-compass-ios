@@ -80,7 +80,7 @@ struct SchoolDetailHeader: View {
                 Circle()
                   .fill(Color(hex: color))
                   .frame(width: 10, height: 10)
-                  .overlay(Circle().stroke(Color.gray.opacity(0.3), lineWidth: 0.5))
+                  .overlay(Circle().stroke(Color.Surface.borderStrong, lineWidth: 0.5))
               }
             }
             .accessibilityHidden(true)

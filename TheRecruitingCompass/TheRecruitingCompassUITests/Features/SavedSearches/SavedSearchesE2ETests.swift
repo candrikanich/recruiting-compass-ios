@@ -73,7 +73,7 @@ final class SavedSearchesE2ETests: XCTestCase {
     clearSearch()
     app.buttons["Cancel"].tap()
     division.tap()
-    app.buttons["All Divisions"].tap()
+    app.buttons["All divisions"].tap()
     XCTAssertEqual(division.value as? String, "All")
     XCTAssertTrue(app.staticTexts["Wake Forest University"].waitForExistence(timeout: 5), "Clearing shows every school again")
 

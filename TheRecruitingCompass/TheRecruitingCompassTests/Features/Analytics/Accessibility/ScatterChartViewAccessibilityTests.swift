@@ -31,14 +31,14 @@ final class ScatterChartViewAccessibilityTests: XCTestCase {
 
   func testScatterChart_hasLabelWithTitleAndDataSetInfo() {
     let dataSet = makeDataSet(pointCount: 5)
-    let view = ScatterChartView(dataSet: dataSet, title: "Performance Correlation")
+    let view = ScatterChartView(dataSet: dataSet, title: "Performance correlation")
     XCTAssertNotNil(view)
     XCTAssertEqual(dataSet.points.count, 5)
   }
 
   func testScatterChart_emptyState_hasDescriptiveLabel() {
     let emptyDataSet = ScatterDataSet(label: "Test", points: [], xAxisLabel: "X", yAxisLabel: "Y")
-    let view = ScatterChartView(dataSet: emptyDataSet, title: "Performance Correlation")
+    let view = ScatterChartView(dataSet: emptyDataSet, title: "Performance correlation")
     // Should announce "Performance Correlation scatter plot. No correlation data."
     XCTAssertNotNil(view)
     XCTAssertTrue(emptyDataSet.points.isEmpty)

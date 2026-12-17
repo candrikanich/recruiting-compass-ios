@@ -9,7 +9,7 @@ struct DocumentVersionHistoryCard: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      Text("Version History")
+      Text("Version history")
         .font(.brand(.headline))
       if versions.isEmpty {
         Text("No previous versions")
@@ -23,7 +23,7 @@ struct DocumentVersionHistoryCard: View {
         }
       }
       Button(action: onUploadTap) {
-        Label("Upload New Version", systemImage: "plus")
+        Label("Upload new version", systemImage: "plus")
           .font(.brand(.subheadline, weight: .medium))
           .frame(maxWidth: .infinity, minHeight: 44)
       }

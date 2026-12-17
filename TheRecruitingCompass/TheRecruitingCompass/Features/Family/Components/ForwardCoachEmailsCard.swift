@@ -45,7 +45,7 @@ struct ForwardCoachEmailsCard: View {
           .accessibilityLabel(String(localized: "Copy forwarding address to clipboard"))
         }
         .padding(FamilyConstants.Spacing.small)
-        .background(Color.gray.opacity(0.1))
+        .background(Color.Surface.muted)
         .clipShape(.rect(cornerRadius: 8))
       }
       .accessibilityElement(children: .combine)

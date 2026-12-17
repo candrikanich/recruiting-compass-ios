@@ -78,7 +78,7 @@ final class OfferFiltersTests: XCTestCase {
   // MARK: - OfferSortField Tests
 
   func testOfferSortField_DisplayNames() {
-    XCTAssertEqual(OfferSortField.offerDate.displayName, "Offer Date")
+    XCTAssertEqual(OfferSortField.offerDate.displayName, "Offer date")
     XCTAssertEqual(OfferSortField.deadline.displayName, "Deadline")
     XCTAssertEqual(OfferSortField.percentage.displayName, "Percentage")
     XCTAssertEqual(OfferSortField.amount.displayName, "Amount")

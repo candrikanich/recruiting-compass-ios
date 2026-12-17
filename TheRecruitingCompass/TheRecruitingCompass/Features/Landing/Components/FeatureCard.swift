@@ -19,7 +19,7 @@ struct FeatureCard: View {
 
       Text(description)
         .font(.brand(.subheadline))
-        .foregroundStyle(Color.white.opacity(0.85))
+        .foregroundStyle(Color.Brand.forest100)
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
     }

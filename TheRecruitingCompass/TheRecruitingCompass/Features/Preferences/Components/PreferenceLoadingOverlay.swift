@@ -21,7 +21,7 @@ struct PreferenceLoadingOverlay: View {
 
 #Preview {
   ZStack {
-    Color.gray.opacity(0.2)
+    Color.Brand.slate500.opacity(0.2)
     PreferenceLoadingOverlay(isLoading: true, message: "Loading preferences...")
   }
 }

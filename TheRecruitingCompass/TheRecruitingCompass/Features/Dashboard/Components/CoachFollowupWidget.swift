@@ -31,7 +31,7 @@ struct CoachFollowupWidget: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       HStack {
-        Text("Coaches Needing Follow-up")
+        Text("Coaches needing follow-up")
           .font(.brand(.headline))
           .accessibilityAddTraits(.isHeader)
         Spacer()
@@ -138,7 +138,7 @@ struct CoachFollowupWidget: View {
           isShowingAddCoach = true
         }
       } label: {
-        Text(schools.isEmpty ? "Follow a School" : "Add a Coach")
+        Text(schools.isEmpty ? "Follow a school" : "Add a coach")
           .font(.brand(.caption, weight: .semibold))
       }
       .buttonStyle(.borderedProminent)

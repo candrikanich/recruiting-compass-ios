@@ -38,7 +38,7 @@ final class InteractionCardAccessibilityTests: XCTestCase {
     XCTAssertTrue(label.contains("Follow-up on Camp Visit"), "Label should include subject")
     XCTAssertTrue(label.contains("Stanford University"), "Label should include school")
     XCTAssertTrue(label.contains("Coach Smith"), "Label should include coach")
-    XCTAssertTrue(label.contains("Very Positive"), "Label should include sentiment")
+    XCTAssertTrue(label.contains("Very positive"), "Label should include sentiment")
   }
 
   func testCard_HasComprehensiveAccessibilityLabel_MinimalContext() {
@@ -51,7 +51,7 @@ final class InteractionCardAccessibilityTests: XCTestCase {
     let label = makeCard(interaction: interaction, schoolName: nil, coachName: nil)
       .accessibilityLabel
 
-    XCTAssertTrue(label.contains("Phone Call"), "Label should include type")
+    XCTAssertTrue(label.contains("Phone call"), "Label should include type")
     XCTAssertTrue(label.contains("Inbound"), "Label should include direction")
   }
 

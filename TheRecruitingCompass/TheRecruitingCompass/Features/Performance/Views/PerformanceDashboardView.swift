@@ -23,7 +23,7 @@ struct PerformanceDashboardView: View {
         metricsContent
       }
     }
-    .navigationTitle("Performance Metrics")
+    .navigationTitle("Performance metrics")
     .toolbar {
       ToolbarItemGroup(placement: .primaryAction) {
         if !viewModel.metrics.isEmpty {
@@ -38,7 +38,7 @@ struct PerformanceDashboardView: View {
         Button {
           viewModel.showAddForm = true
         } label: {
-          Label("Log Metric", systemImage: "plus")
+          Label("Log metric", systemImage: "plus")
         }
         .accessibilityLabel(String(localized: "Log new metric"))
       }
@@ -48,15 +48,15 @@ struct PerformanceDashboardView: View {
         ScrollView {
           MetricFormView(
             formState: $viewModel.addFormState,
-            title: String(localized: "Log Performance Metric"),
-            submitLabel: String(localized: "Log Metric"),
+            title: String(localized: "Log performance metric"),
+            submitLabel: String(localized: "Log metric"),
             isSubmitting: viewModel.isSubmitting,
             sport: viewModel.playerSport,
             onSubmit: { Task { await viewModel.addMetric() } },
             onCancel: { viewModel.showAddForm = false }
           )
         }
-        .navigationTitle("Log Metric")
+        .navigationTitle("Log metric")
         .navigationBarTitleDisplayMode(.inline)
       }
       .presentationDetents([.large])
@@ -66,8 +66,8 @@ struct PerformanceDashboardView: View {
         ScrollView {
           MetricFormView(
             formState: $viewModel.editFormState,
-            title: String(localized: "Edit Performance Metric"),
-            submitLabel: String(localized: "Save Changes"),
+            title: String(localized: "Edit performance metric"),
+            submitLabel: String(localized: "Save changes"),
             isSubmitting: viewModel.isSubmitting,
             sport: viewModel.playerSport,
             onSubmit: { Task { await viewModel.updateMetric() } },
@@ -77,7 +77,7 @@ struct PerformanceDashboardView: View {
             }
           )
         }
-        .navigationTitle("Edit Metric")
+        .navigationTitle("Edit metric")
         .navigationBarTitleDisplayMode(.inline)
       }
       .presentationDetents([.large])
@@ -89,7 +89,7 @@ struct PerformanceDashboardView: View {
       )
       .presentationDetents([.medium])
     }
-    .alert("Delete Metric", isPresented: $viewModel.showDeleteConfirmation) {
+    .alert("Delete metric", isPresented: $viewModel.showDeleteConfirmation) {
       Button("Delete", role: .destructive) {
         Task { await viewModel.deleteMetric() }
       }
@@ -157,9 +157,9 @@ struct PerformanceDashboardView: View {
   private var emptyStateView: some View {
     EmptyStateView(
       icon: "chart.xyaxis.line",
-      title: String(localized: "No Metrics Logged"),
+      title: String(localized: "No metrics logged"),
       message: String(localized: "Start tracking your performance to build a historical record"),
-      actionTitle: String(localized: "Log Your First Metric"),
+      actionTitle: String(localized: "Log your first metric"),
       actionHint: String(localized: "Opens the form to log a performance metric")
     ) {
       viewModel.showAddForm = true
@@ -179,7 +179,7 @@ private struct PerformanceChartSection: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       HStack {
-        Text("Performance Trends")
+        Text("Performance trends")
           .font(.brand(.title3))
           .bold()
         Spacer()
@@ -209,7 +209,7 @@ private struct PerformanceTrendsSection: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      Text("Metric Trends")
+      Text("Metric trends")
         .font(.brand(.title3))
         .bold()
 
@@ -232,7 +232,7 @@ private struct PerformanceLatestMetricsSection: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      Text("Latest Metrics")
+      Text("Latest metrics")
         .font(.brand(.title3))
         .bold()
 
@@ -257,7 +257,7 @@ private struct PerformanceHistorySection: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      Text("Metric History")
+      Text("Metric history")
         .font(.brand(.title3))
         .bold()
 

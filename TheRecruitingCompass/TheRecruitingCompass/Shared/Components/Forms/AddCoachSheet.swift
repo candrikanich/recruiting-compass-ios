@@ -13,21 +13,30 @@ struct AddCoachSheet: View {
   var body: some View {
     NavigationStack {
       Form {
-        Section("Coach Information") {
-          TextField("First Name", text: $firstName)
-            .textContentType(.givenName)
-            .accessibilityLabel(String(localized: "First name field"))
+        Section("Coach information") {
+          LabeledContent("First name") {
+            TextField("First name", text: $firstName, prompt: Text(""))
+              .textContentType(.givenName)
+              .accessibilityLabel(String(localized: "First name field"))
+              .multilineTextAlignment(.trailing)
+          }
 
-          TextField("Last Name", text: $lastName)
-            .textContentType(.familyName)
-            .accessibilityLabel(String(localized: "Last name field"))
+          LabeledContent("Last name") {
+            TextField("Last name", text: $lastName, prompt: Text(""))
+              .textContentType(.familyName)
+              .accessibilityLabel(String(localized: "Last name field"))
+              .multilineTextAlignment(.trailing)
+          }
 
-          TextField("Email (Optional)", text: $email)
-            .keyboardType(.emailAddress)
-            .textContentType(.emailAddress)
-            .textInputAutocapitalization(.never)
-            .autocorrectionDisabled()
-            .accessibilityLabel(String(localized: "Email field, optional"))
+          LabeledContent("Email (optional)") {
+            TextField("Email (optional)", text: $email, prompt: Text(""))
+              .keyboardType(.emailAddress)
+              .textContentType(.emailAddress)
+              .textInputAutocapitalization(.never)
+              .autocorrectionDisabled()
+              .accessibilityLabel(String(localized: "Email field, optional"))
+              .multilineTextAlignment(.trailing)
+          }
 
           Picker("Role", selection: $role) {
             ForEach(CoachRole.allCases, id: \.self) { coachRole in
@@ -38,7 +47,7 @@ struct AddCoachSheet: View {
         }
 
         Section {
-          Button("Save Coach") {
+          Button("Save coach") {
             onSave()
           }
           .disabled(!isValid)
@@ -46,7 +55,7 @@ struct AddCoachSheet: View {
           .frame(maxWidth: .infinity)
         }
       }
-      .navigationTitle("Add New Coach")
+      .navigationTitle("Add new coach")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {

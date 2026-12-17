@@ -26,7 +26,7 @@ struct AthleticsTab: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                cardSection(String(localized: "Physical Profile")) {
+                cardSection(String(localized: "Physical profile")) {
                     physicalStatsCard
                 }
 
@@ -36,7 +36,7 @@ struct AthleticsTab: View {
                     }
                 }
 
-                cardSection(String(localized: "Positions You Play")) {
+                cardSection(String(localized: "Positions you play")) {
                     PositionChipsView(
                         sport: viewModel.details.primarySport,
                         selectedPositions: Binding(
@@ -52,16 +52,16 @@ struct AthleticsTab: View {
                 }
 
                 if let positions = viewModel.details.positions, !positions.isEmpty {
-                    cardSection(String(localized: "Position Priority")) {
+                    cardSection(String(localized: "Position priority")) {
                         positionPriorityCard(positions)
                     }
                 }
 
-                cardSection(String(localized: "Recruiting Database IDs")) {
+                cardSection(String(localized: "Recruiting database IDs")) {
                     externalIdsCard
                 }
 
-                cardSection(String(localized: "Video Links")) {
+                cardSection(String(localized: "Video links")) {
                     videoLinksRow
                 }
             }
@@ -199,7 +199,7 @@ struct AthleticsTab: View {
         } label: {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Video Links")
+                    Text("Video links")
                         .font(.brand(.body))
                         .foregroundStyle(.primary)
                     Text("Hudl, YouTube, or Vimeo highlight reels")
@@ -270,7 +270,7 @@ struct AthleticsTab: View {
     private func prepBaseballExtras(_ service: RecruitingServices.ServiceDef) -> some View {
         divider
         HStack {
-            Text("PBR State").font(.brand(.body))
+            Text("PBR state").font(.brand(.body))
             Spacer()
             TextField(String(localized: "State (e.g. OH)"), text: Binding(
                 get: { viewModel.details.prepBaseballState ?? "" },
@@ -470,7 +470,6 @@ struct AthleticsTab: View {
             Text(title)
                 .font(.brand(.footnote))
                 .foregroundStyle(.secondary)
-                .textCase(.uppercase)
                 .padding(.horizontal, 4)
                 .padding(.bottom, 6)
             content()

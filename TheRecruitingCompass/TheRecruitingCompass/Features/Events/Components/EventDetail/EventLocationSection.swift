@@ -24,7 +24,7 @@ struct EventLocationSection: View {
         Button {
           if let url = getDirectionsURL() { UIApplication.shared.open(url) }
         } label: {
-          Label("Get Directions", systemImage: "map")
+          Label("Get directions", systemImage: "map")
         }
         .accessibilityLabel(String(localized: "Get directions to \(event.location ?? "event location")"))
         .accessibilityHint("Opens Apple Maps")

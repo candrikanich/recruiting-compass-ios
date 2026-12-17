@@ -159,7 +159,7 @@ final class OfferDetailEditingE2ETests: XCTestCase {
     add(app.takeScreenshot(name: "offer-edit-07-form-fields-check"))
 
     // Offer Type picker should be accessible
-    let offerTypeLabel = app.staticTexts["Offer Type"]
+    let offerTypeLabel = app.staticTexts["Offer type"]
     screen.scrollToElement(offerTypeLabel)
     XCTAssertTrue(
       offerTypeLabel.exists,
@@ -175,7 +175,7 @@ final class OfferDetailEditingE2ETests: XCTestCase {
     )
 
     // Amount field should be accessible
-    let amountLabel = app.staticTexts["Scholarship Amount ($)"]
+    let amountLabel = app.staticTexts["Scholarship amount ($)"]
     screen.scrollToElement(amountLabel)
     XCTAssertTrue(
       amountLabel.exists,
@@ -183,7 +183,7 @@ final class OfferDetailEditingE2ETests: XCTestCase {
     )
 
     // Percentage field should be accessible
-    let percentageLabel = app.staticTexts["Scholarship Percentage (%)"]
+    let percentageLabel = app.staticTexts["Scholarship percentage (%)"]
     screen.scrollToElement(percentageLabel)
     XCTAssertTrue(
       percentageLabel.exists,

@@ -10,7 +10,7 @@ enum SchoolSize: String, Codable, CaseIterable, Sendable {
   var displayName: String {
     switch self {
     case .verySmall:
-      return String(localized: "Very Small")
+      return String(localized: "Very small")
     case .small:
       return String(localized: "Small")
     case .medium:
@@ -18,7 +18,7 @@ enum SchoolSize: String, Codable, CaseIterable, Sendable {
     case .large:
       return String(localized: "Large")
     case .veryLarge:
-      return String(localized: "Very Large")
+      return String(localized: "Very large")
     }
   }
 

@@ -481,8 +481,8 @@ final class ActivityFeedServiceTests: XCTestCase {
     let event = ActivityEventFactory.fromInteraction(interaction, schoolName: nil)
 
     // Then
-    XCTAssertTrue(event.title.contains("Unknown School"))
-    XCTAssertEqual(event.entityName, "Unknown School")
+    XCTAssertTrue(event.title.contains("Unknown school"))
+    XCTAssertEqual(event.entityName, "Unknown school")
   }
 
   func testFactoryCreatesEventFromInteraction_UsesContent() {
@@ -643,8 +643,8 @@ final class ActivityFeedServiceTests: XCTestCase {
     let event = ActivityEventFactory.fromStatusChange(statusChange, schoolName: nil)
 
     // Then
-    XCTAssertTrue(event.title.contains("Unknown School"))
-    XCTAssertEqual(event.entityName, "Unknown School")
+    XCTAssertTrue(event.title.contains("Unknown school"))
+    XCTAssertEqual(event.entityName, "Unknown school")
   }
 
   func testFactoryCreatesEventFromStatusChange_NilNotesUsesDefaultDescription() {
@@ -740,7 +740,7 @@ final class ActivityFeedServiceTests: XCTestCase {
         id: "doc-1",
         type: .documentUpload,
         timestamp: threeHoursAgo,
-        title: "Uploaded: Transcript",
+        title: "Uploaded: transcript",
         description: "New pdf uploaded",
         icon: "doc.fill",
         entityType: "document",
@@ -817,7 +817,7 @@ final class ActivityFeedServiceTests: XCTestCase {
 
   func testActivityEventType_Labels() {
     XCTAssertEqual(ActivityEventType.interaction.label, "Interactions")
-    XCTAssertEqual(ActivityEventType.schoolStatusChange.label, "School Status Changes")
+    XCTAssertEqual(ActivityEventType.schoolStatusChange.label, "School status changes")
     XCTAssertEqual(ActivityEventType.documentUpload.label, "Documents")
   }
 
@@ -834,10 +834,10 @@ final class ActivityFeedServiceTests: XCTestCase {
   // MARK: - ActivityDateRange Tests
 
   func testActivityDateRange_Labels() {
-    XCTAssertEqual(ActivityDateRange.all.label, "All Time")
-    XCTAssertEqual(ActivityDateRange.week.label, "Last 7 Days")
-    XCTAssertEqual(ActivityDateRange.month.label, "Last 30 Days")
-    XCTAssertEqual(ActivityDateRange.quarter.label, "Last 90 Days")
+    XCTAssertEqual(ActivityDateRange.all.label, "All time")
+    XCTAssertEqual(ActivityDateRange.week.label, "Last 7 days")
+    XCTAssertEqual(ActivityDateRange.month.label, "Last 30 days")
+    XCTAssertEqual(ActivityDateRange.quarter.label, "Last 90 days")
   }
 
   func testActivityDateRange_DaysAgo() {

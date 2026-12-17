@@ -48,13 +48,13 @@ struct MetricsSectionView: View {
         Button {
           onStartAdd()
         } label: {
-          Label("Add Metric", systemImage: "plus.circle")
+          Label("Add metric", systemImage: "plus.circle")
         }
         .accessibilityLabel(String(localized: "Add a new performance metric"))
       }
     } header: {
       HStack {
-        Text("Metrics Recorded at This Event")
+        Text("Metrics recorded at this event")
         Spacer()
         if !metrics.isEmpty, let onExport {
           Button {

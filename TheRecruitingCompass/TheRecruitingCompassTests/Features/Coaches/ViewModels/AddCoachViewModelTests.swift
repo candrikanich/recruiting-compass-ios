@@ -516,7 +516,7 @@ final class AddCoachViewModelTests: XCTestCase {
     viewModel.isSubmitting = false
 
     // Then
-    XCTAssertEqual(viewModel.submitButtonTitle, "Add Coach")
+    XCTAssertEqual(viewModel.submitButtonTitle, "Add coach")
   }
 
   func testSubmitButtonTitle_whenSubmitting_returnsAdding() {

@@ -35,7 +35,7 @@ struct AthleticHiddenNoteGalleryView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             AthleticHiddenNote(viewModel: viewModel)
-            Text("Section Configuration")
+            Text("Section configuration")
                 .font(.brand(.headline))
             Spacer()
         }

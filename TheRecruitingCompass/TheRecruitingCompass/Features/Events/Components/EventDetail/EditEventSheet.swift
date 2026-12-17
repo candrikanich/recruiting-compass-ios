@@ -16,7 +16,7 @@ struct EditEventSheet: View {
         statusSection
         performanceSection
       }
-      .navigationTitle("Edit Event")
+      .navigationTitle("Edit event")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
@@ -38,7 +38,7 @@ struct EditEventSheet: View {
   @ViewBuilder
   private var basicInfoSection: some View {
     Section {
-      TextField("Event Name", text: $editData.name)
+      TextField("Event name", text: $editData.name)
         .accessibilityLabel(String(localized: "Event name, required"))
 
       Picker("Type", selection: Binding(
@@ -51,29 +51,29 @@ struct EditEventSheet: View {
       }
       .accessibilityLabel(String(localized: "Event type"))
     } header: {
-      Text("Basic Info")
+      Text("Basic info")
     }
   }
 
   @ViewBuilder
   private var dateTimeSection: some View {
     Section {
-      TextField("Start Date (YYYY-MM-DD)", text: $editData.startDate)
+      TextField("Start date (YYYY-MM-DD)", text: $editData.startDate)
         .accessibilityLabel(String(localized: "Start date"))
-      TextField("End Date (YYYY-MM-DD)", text: $editData.endDate)
+      TextField("End date (YYYY-MM-DD)", text: $editData.endDate)
         .accessibilityLabel(String(localized: "End date"))
-      TimeToggleRow(title: "Start Time", time: $editData.startTime)
-      TimeToggleRow(title: "End Time", time: $editData.endTime)
-      TimeToggleRow(title: "Check-in Time", time: $editData.checkinTime)
+      TimeToggleRow(title: "Start time", time: $editData.startTime)
+      TimeToggleRow(title: "End time", time: $editData.endTime)
+      TimeToggleRow(title: "Check-in time", time: $editData.checkinTime)
     } header: {
-      Text("Date & Time")
+      Text("Date & time")
     }
   }
 
   @ViewBuilder
   private var locationSection: some View {
     Section {
-      TextField("Venue / Location Name", text: $editData.location)
+      TextField("Venue / location name", text: $editData.location)
         .accessibilityLabel(String(localized: "Venue name"))
       TextField("Address", text: $editData.address)
         .accessibilityLabel(String(localized: "Street address"))
@@ -130,7 +130,7 @@ struct EditEventSheet: View {
   @ViewBuilder
   private var performanceSection: some View {
     Section {
-      TextField("Performance Notes", text: $editData.performanceNotes, axis: .vertical)
+      TextField("Performance notes", text: $editData.performanceNotes, axis: .vertical)
         .lineLimit(3...6)
         .accessibilityLabel(String(localized: "Performance notes"))
     } header: {

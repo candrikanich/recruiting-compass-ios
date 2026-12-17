@@ -76,7 +76,7 @@ final class EventDetailE2ETests: XCTestCase {
     add(app.takeScreenshot(name: "03-type-badge-check"))
 
     // The combined accessibility label includes the type name
-    let typeNames = ["Showcase", "Camp", "Official Visit", "Unofficial Visit", "Game"]
+    let typeNames = ["Showcase", "Camp", "Official visit", "Unofficial visit", "Game"]
     let hasTypeBadge = typeNames.contains { name in
       screen.typeBadge(name).waitForExistence(timeout: 3)
     }
@@ -114,7 +114,7 @@ final class EventDetailE2ETests: XCTestCase {
 
     add(app.takeScreenshot(name: "07-status-badge-check"))
 
-    let statuses = ["Attended", "Registered", "Not Registered"]
+    let statuses = ["Attended", "Registered", "Not registered"]
     let hasStatus = statuses.contains { status in
       screen.statusBadge(status).waitForExistence(timeout: 3)
     }

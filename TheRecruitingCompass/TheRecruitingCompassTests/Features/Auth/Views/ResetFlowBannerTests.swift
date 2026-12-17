@@ -26,7 +26,7 @@ final class ResetFlowBannerTests: XCTestCase {
 
     let texts = renderedTexts(of: ResetPasswordView(viewModel: viewModel))
 
-    XCTAssertTrue(texts.contains { $0.contains("Password Reset!") }, "Success step should be on screen, got \(texts)")
+    XCTAssertTrue(texts.contains { $0.contains("Password reset!") }, "Success step should be on screen, got \(texts)")
     XCTAssertFalse(texts.contains { $0.localizedCaseInsensitiveContains("verif") }, "Got \(texts)")
   }
 
@@ -36,7 +36,7 @@ final class ResetFlowBannerTests: XCTestCase {
 
     let texts = renderedTexts(of: ResetPasswordView(viewModel: viewModel))
 
-    XCTAssertTrue(texts.contains { $0.contains("Invalid Link") }, "Error step should be on screen, got \(texts)")
+    XCTAssertTrue(texts.contains { $0.contains("Invalid link") }, "Error step should be on screen, got \(texts)")
     XCTAssertTrue(texts.contains { $0.contains("Link expired") }, "Banner keeps the message, got \(texts)")
     XCTAssertFalse(texts.contains { $0.localizedCaseInsensitiveContains("verification error") }, "Got \(texts)")
   }

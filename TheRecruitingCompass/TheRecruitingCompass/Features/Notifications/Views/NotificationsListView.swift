@@ -83,7 +83,7 @@ struct NotificationsListView: View {
       .task {
         await viewModel.fetchNotifications()
       }
-      .alert("Delete Notification", isPresented: $showDeleteAlert) {
+      .alert("Delete notification", isPresented: $showDeleteAlert) {
         Button("Cancel", role: .cancel) {
           pendingDeleteId = nil
         }
@@ -96,7 +96,7 @@ struct NotificationsListView: View {
       } message: {
         Text("Are you sure you want to delete this notification?")
       }
-      .alert("Clear Read Notifications", isPresented: $showClearReadAlert) {
+      .alert("Clear read notifications", isPresented: $showClearReadAlert) {
         Button("Cancel", role: .cancel) {}
         Button("Clear", role: .destructive) {
           Task { await viewModel.deleteAllRead() }

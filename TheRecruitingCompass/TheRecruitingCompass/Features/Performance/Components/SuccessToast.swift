@@ -10,9 +10,9 @@ struct SuccessToast: View {
       .foregroundStyle(.white)
       .padding(.horizontal, 16)
       .padding(.vertical, 10)
-      .background(Color.successGreen)
+      .background(Color.Brand.emerald700)
       .clipShape(Capsule())
-      .shadow(radius: 4)
+      .brandShadowLg()
       .padding(.bottom, 20)
       .accessibilityLabel(message)
   }

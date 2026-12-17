@@ -4,10 +4,10 @@ struct OffersListView: View {
   @State private var viewModel = OffersListViewModel()
 
   var body: some View {
-    Group {
-      if viewModel.isLoading && viewModel.allOffers.isEmpty {
-        SkeletonListView(label: String(localized: "Loading offers"))
-      } else if viewModel.allOffers.isEmpty {
+    SkeletonReveal(isLoading: viewModel.isLoading && viewModel.allOffers.isEmpty) {
+      SkeletonListView(label: String(localized: "Loading offers"))
+    } content: {
+      if viewModel.allOffers.isEmpty {
         OfferEmptyState(
           isFilteredEmpty: false,
           onClearFilters: nil,
@@ -34,7 +34,7 @@ struct OffersListView: View {
       Task { await viewModel.loadOffers() }
     }
     .confirmationDialog(
-      "Delete Offer",
+      "Delete offer",
       isPresented: $viewModel.showDeleteConfirmation,
       titleVisibility: .visible
     ) {

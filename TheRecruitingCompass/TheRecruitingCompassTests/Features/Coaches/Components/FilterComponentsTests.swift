@@ -95,7 +95,7 @@ final class FilterComponentsTests: XCTestCase {
   func testActiveFilterChips_showsSchoolChip() {
     var filters = CoachFilters()
     filters.schoolId = "school-123"
-    // A school-only prefilter (from "Manage Coaches") must register as active so
+    // A school-only prefilter (from "Manage coaches") must register as active so
     // a removable chip renders — otherwise the filter is stuck with no way to clear.
     XCTAssertTrue(filters.hasActiveFilters)
     XCTAssertEqual(filters.activeFilterCount, 1)
@@ -152,14 +152,14 @@ final class FilterComponentsTests: XCTestCase {
   func testCoachEmptyState_showsClearFiltersButton() {
     var clearCalled = false
     let view = CoachEmptyState(isFilteredEmpty: true, onClearFilters: { clearCalled = true })
-    // Should show "Clear Filters" button when isFilteredEmpty is true
+    // Should show "Clear filters" button when isFilteredEmpty is true
     XCTAssertNotNil(view)
     XCTAssertFalse(clearCalled) // Not called yet
   }
 
   func testCoachEmptyState_hidesClearFiltersButton() {
     let view = CoachEmptyState(isFilteredEmpty: false, onClearFilters: {})
-    // Should NOT show "Clear Filters" button when isFilteredEmpty is false
+    // Should NOT show "Clear filters" button when isFilteredEmpty is false
     XCTAssertNotNil(view)
   }
 

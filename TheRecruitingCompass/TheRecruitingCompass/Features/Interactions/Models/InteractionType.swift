@@ -34,17 +34,17 @@ enum InteractionType: String, Codable, CaseIterable, Sendable {
   var displayName: String {
     switch self {
     case .email: return String(localized: "Email")
-    case .phoneCall: return String(localized: "Phone Call")
+    case .phoneCall: return String(localized: "Phone call")
     case .text: return String(localized: "Text")
-    case .inPersonVisit: return String(localized: "In-Person Visit")
-    case .virtualMeeting: return String(localized: "Virtual Meeting")
+    case .inPersonVisit: return String(localized: "In-person visit")
+    case .virtualMeeting: return String(localized: "Virtual meeting")
     case .camp: return String(localized: "Camp")
     case .showcase: return String(localized: "Showcase")
     case .tweet: return String(localized: "Tweet")
-    case .directMessage: return String(localized: "Direct Message")
+    case .directMessage: return String(localized: "Direct message")
     case .game: return String(localized: "Game")
-    case .unofficialVisit: return String(localized: "Unofficial Visit")
-    case .officialVisit: return String(localized: "Official Visit")
+    case .unofficialVisit: return String(localized: "Unofficial visit")
+    case .officialVisit: return String(localized: "Official visit")
     case .other: return String(localized: "Other")
     case .unknown: return String(localized: "Unknown")
     }

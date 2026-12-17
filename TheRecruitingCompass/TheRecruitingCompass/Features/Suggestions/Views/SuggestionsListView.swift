@@ -17,7 +17,7 @@ struct SuggestionsListView: View {
       } else if viewModel.suggestions.isEmpty {
         if viewModel.suggestionsError == nil {
           ContentUnavailableView(
-            "No Action Items",
+            "No action items",
             systemImage: "checkmark.circle",
             description: Text("You're all caught up! Check back later for new suggestions.")
           )
@@ -38,7 +38,7 @@ struct SuggestionsListView: View {
       }
     }
     .listStyle(.plain)
-    .navigationTitle("Action Items")
+    .navigationTitle("Action items")
     .navigationBarTitleDisplayMode(.large)
     .refreshable {
       await viewModel.fetchSuggestions()

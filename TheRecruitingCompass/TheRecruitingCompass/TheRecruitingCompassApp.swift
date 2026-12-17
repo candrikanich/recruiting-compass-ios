@@ -101,12 +101,12 @@ struct TheRecruitingCompassApp: App {
           }
         }
       }
-      .alert("Update Available", isPresented: updatePromptBinding) {
+      .alert("Update available", isPresented: updatePromptBinding) {
         Button("Update") {
           appUpdateManager.dismissUpdatePrompt()
           UIApplication.shared.open(AppInfo.appStoreURL)
         }
-        Button("Not Now", role: .cancel) {
+        Button("Not now", role: .cancel) {
           appUpdateManager.dismissUpdatePrompt()
         }
       } message: {
@@ -177,7 +177,7 @@ struct TheRecruitingCompassApp: App {
           }
           authManager.pendingBiometricEnrollmentOffer = false
         }
-        Button("Not Now", role: .cancel) {
+        Button("Not now", role: .cancel) {
           authManager.pendingBiometricEnrollmentOffer = false
         }
       } message: {

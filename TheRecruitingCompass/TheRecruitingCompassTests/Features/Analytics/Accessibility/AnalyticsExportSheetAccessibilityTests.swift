@@ -59,7 +59,7 @@ final class AnalyticsExportSheetAccessibilityTests: XCTestCase {
   // MARK: - Navigation Tests
 
   func testExportSheet_hasNavigationTitle() {
-    // Navigation title is "Export Analytics"
+    // Navigation title is "Export analytics"
     let view = AnalyticsExportSheet { _ in }
     XCTAssertNotNil(view)
   }

@@ -33,27 +33,19 @@ struct FamilyManagementView: View {
           Text(error)
         }
       }
-      .confirmationDialog(
-        "Remove Family Member",
-        isPresented: $viewModel.showDeleteConfirmation,
-        titleVisibility: .visible
-      ) {
-        Button("Remove", role: .destructive) {
-          Task { await viewModel.removeMember() }
-        }
-        Button("Cancel", role: .cancel) {}
-      } message: {
-        if let member = viewModel.memberToRemove,
-           let name = member.user?.fullName ?? member.user?.email {
-          Text("Remove \(name) from family?")
-        }
+      .sheet(isPresented: $viewModel.showDeleteConfirmation) {
+        RemoveMemberSheet(
+          memberName: viewModel.memberToRemove.flatMap { $0.user?.fullName ?? $0.user?.email },
+          onRemove: { Task { await viewModel.removeMember() } },
+          onCancel: { viewModel.showDeleteConfirmation = false }
+        )
       }
       .confirmationDialog(
-        "Leave Family",
+        "Leave family",
         isPresented: $viewModel.showLeaveConfirmation,
         titleVisibility: .visible
       ) {
-        Button("Leave Family", role: .destructive) {
+        Button("Leave family", role: .destructive) {
           Task { await viewModel.leaveFamily() }
         }
         Button("Cancel", role: .cancel) { viewModel.cancelLeave() }
@@ -61,11 +53,11 @@ struct FamilyManagementView: View {
         Text("You'll lose access to this family's recruiting data.")
       }
       .confirmationDialog(
-        "Delete Family?",
+        "Delete family?",
         isPresented: $viewModel.showLastMemberConfirmation,
         titleVisibility: .visible
       ) {
-        Button("Leave and Delete Family", role: .destructive) {
+        Button("Leave and delete family", role: .destructive) {
           Task { await viewModel.leaveFamily(confirmDeleteFamily: true) }
         }
         Button("Cancel", role: .cancel) { viewModel.cancelLeave() }
@@ -108,7 +100,7 @@ struct FamilyManagementView: View {
         .font(.brand(.largeTitle))
         .foregroundStyle(.orange)
         .accessibilityHidden(true)
-      Text("Family Management Unavailable")
+      Text("Family management unavailable")
         .font(.brand(.headline))
       Text("This feature is only available for players and parents.")
         .font(.brand(.subheadline))

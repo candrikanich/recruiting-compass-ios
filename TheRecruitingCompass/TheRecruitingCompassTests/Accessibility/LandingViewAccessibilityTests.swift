@@ -29,7 +29,7 @@ final class LandingViewAccessibilityTests: XCTestCase {
   func testLandingView_FeatureCards_HaveFeatureLabelPrefix() {
     let card = FeatureCard(
       icon: "building.columns.fill",
-      title: "Track Schools & Coaches",
+      title: "Track schools & coaches",
       description: "A 5-stage pipeline for your college list."
     )
     XCTAssertNotNil(card)

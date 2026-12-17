@@ -52,7 +52,7 @@ struct NotesSection: View {
 #Preview("Shared Notes") {
   @Previewable @State var notes = "Great recruiter, very responsive to emails."
   NotesSection(
-    title: "Shared Notes",
+    title: "Shared notes",
     notes: $notes,
     onBlur: {}
   )

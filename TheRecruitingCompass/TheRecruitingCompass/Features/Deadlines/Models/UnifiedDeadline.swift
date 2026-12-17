@@ -30,8 +30,8 @@ struct UnifiedDeadline: Identifiable, Equatable, Sendable {
 
   var sourceBadge: String {
     switch source {
-    case .user:   return String(localized: "My Deadline")
-    case .system: return String(localized: "NCAA Calendar")
+    case .user:   return String(localized: "My deadline")
+    case .system: return String(localized: "NCAA calendar")
     }
   }
 
@@ -56,7 +56,7 @@ struct UnifiedDeadline: Identifiable, Equatable, Sendable {
   var color: Color {
     switch source {
     case .user:
-      return DeadlineCategory(rawValue: category)?.color ?? .gray
+      return DeadlineCategory(rawValue: category)?.color ?? Color.Category.slate
     case .system:
       return Color.Category.clay
     }
@@ -68,7 +68,7 @@ private extension MilestoneType {
     switch self {
     case .test:       return String(localized: "Test")
     case .deadline:    return String(localized: "Deadline")
-    case .ncaaPeriod:  return String(localized: "NCAA Period")
+    case .ncaaPeriod:  return String(localized: "NCAA period")
     case .application: return String(localized: "Application")
     case .signing:     return String(localized: "Signing")
     }

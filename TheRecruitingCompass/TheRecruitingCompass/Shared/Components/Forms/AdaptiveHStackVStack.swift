@@ -33,10 +33,10 @@ struct AdaptiveHStackVStack<Content: View>: View {
 #Preview("Two Fields") {
   Form {
     AdaptiveHStackVStack {
-      TextField("First Name", text: .constant(""))
+      TextField("First name", text: .constant(""))
         .textFieldStyle(.roundedBorder)
 
-      TextField("Last Name", text: .constant(""))
+      TextField("Last name", text: .constant(""))
         .textFieldStyle(.roundedBorder)
     }
   }

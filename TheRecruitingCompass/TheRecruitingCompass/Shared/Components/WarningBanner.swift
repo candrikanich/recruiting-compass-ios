@@ -41,12 +41,12 @@ struct WarningBanner: View {
 #Preview {
   VStack(spacing: 16) {
     WarningBanner(
-      title: "Large School List",
+      title: "Large school list",
       message: "You're tracking 45 schools. Consider using filters to focus on your top choices."
     )
 
     WarningBanner(
-      title: "Sync Issue",
+      title: "Sync issue",
       message: "Some data may be out of date.",
       color: .red
     )

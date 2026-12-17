@@ -536,7 +536,7 @@ final class AddSchoolViewModelTests: XCTestCase {
     viewModel.isSubmitting = false
 
     // Then
-    XCTAssertEqual(viewModel.submitButtonTitle, "Add School")
+    XCTAssertEqual(viewModel.submitButtonTitle, "Add school")
   }
 
   func testSubmitButtonTitle_whenSubmitting_returnsAdding() {
@@ -772,7 +772,7 @@ final class AddSchoolViewModelTests: XCTestCase {
   }
 }
 
-// MARK: - Duplicate "Proceed Anyway"
+// MARK: - Duplicate "Proceed anyway"
 
 /// The database has a unique index on (family_unit_id, lower(btrim(name))), the same rule the
 /// name match uses, so creating a name-matched school anyway can only fail.

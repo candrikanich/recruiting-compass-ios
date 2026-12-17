@@ -7,7 +7,7 @@ struct ConItem: View {
   var body: some View {
     HStack(spacing: 8) {
       Image(systemName: "xmark.circle.fill")
-        .foregroundStyle(.red)
+        .foregroundStyle(Color.errorRed)
         .font(.brand(.caption))
         .accessibilityHidden(true)
 
@@ -27,7 +27,7 @@ struct ConItem: View {
     }
     .padding(.horizontal, 12)
     .padding(.vertical, 8)
-    .background(Color.red.opacity(0.1))
+    .background(Color.errorRed.opacity(0.1))
     .clipShape(.rect(cornerRadius: 8))
   }
 }

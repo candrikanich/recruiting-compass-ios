@@ -24,6 +24,7 @@ struct OnboardingContainerView: View {
   @State private var loadFailed = false
   @State private var viewModel = OnboardingV2ViewModel()
   @Environment(AuthManager.self) private var authManager
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var onComplete: (() -> Void)?
 
@@ -101,7 +102,7 @@ struct OnboardingContainerView: View {
         .font(.brand(.subheadline))
         .foregroundStyle(.secondary)
         .multilineTextAlignment(.center)
-      Button("Try Again") {
+      Button("Try again") {
         Task { await resolveInitialStep() }
       }
       .buttonStyle(.borderedProminent)
@@ -165,7 +166,7 @@ struct OnboardingContainerView: View {
       OnboardingStepOneView(
         viewModel: viewModel,
         onContinue: {
-          withAnimation(.easeInOut(duration: 0.3)) {
+          Motion.withMotion(Motion.reveal, reduceMotion: reduceMotion) {
             currentStep = .schoolsToExplore
           }
         }

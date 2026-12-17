@@ -34,31 +34,31 @@ struct HistoryTab: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
-                cardSection(String(localized: "High School Career")) {
+                cardSection(String(localized: "High school career")) {
                     VStack(spacing: 0) {
                         gradeSection(
-                            String(localized: "9th Grade"), team: \.ninthGradeTeam, coach: \.ninthGradeCoach,
+                            String(localized: "9th grade"), team: \.ninthGradeTeam, coach: \.ninthGradeCoach,
                             fieldPrefix: "ninthGrade"
                         )
                         Divider()
                         gradeSection(
-                            String(localized: "10th Grade"), team: \.tenthGradeTeam, coach: \.tenthGradeCoach,
+                            String(localized: "10th grade"), team: \.tenthGradeTeam, coach: \.tenthGradeCoach,
                             fieldPrefix: "tenthGrade"
                         )
                         Divider()
                         gradeSection(
-                            String(localized: "11th Grade"), team: \.eleventhGradeTeam, coach: \.eleventhGradeCoach,
+                            String(localized: "11th grade"), team: \.eleventhGradeTeam, coach: \.eleventhGradeCoach,
                             fieldPrefix: "eleventhGrade"
                         )
                         Divider()
                         gradeSection(
-                            String(localized: "12th Grade"), team: \.twelfthGradeTeam, coach: \.twelfthGradeCoach,
+                            String(localized: "12th grade"), team: \.twelfthGradeTeam, coach: \.twelfthGradeCoach,
                             fieldPrefix: "twelfthGrade"
                         )
                     }
                 }
 
-                cardSection(String(localized: "Travel Teams")) {
+                cardSection(String(localized: "Travel teams")) {
                     travelTeamsCard
                 }
             }
@@ -99,7 +99,7 @@ struct HistoryTab: View {
             Button {
                 viewModel.addTravelTeam()
             } label: {
-                Label("Add Travel Team", systemImage: "plus.circle.fill")
+                Label("Add travel team", systemImage: "plus.circle.fill")
                     .font(.brand(.body))
             }
             .padding(.horizontal)
@@ -134,7 +134,7 @@ struct HistoryTab: View {
             Divider().padding(.leading)
             travelTextRow(String(localized: "Organization"), teamId: teamId, field: \.name, fieldID: fieldIDs[1])
             Divider().padding(.leading)
-            travelTextRow(String(localized: "Head Coach"), teamId: teamId, field: \.coach, fieldID: fieldIDs[2])
+            travelTextRow(String(localized: "Head coach"), teamId: teamId, field: \.coach, fieldID: fieldIDs[2])
         }
     }
 
@@ -150,10 +150,10 @@ struct HistoryTab: View {
 
     private func travelYearRow(teamId: TravelTeam.ID, fieldID: String) -> some View {
         HStack {
-            Text("Season Year").font(.brand(.body))
+            Text("Season year").font(.brand(.body))
             Spacer()
             TextField(
-                "Season Year",
+                "Season year",
                 value: Binding(
                     get: { team(withId: teamId)?.year },
                     set: {
@@ -249,7 +249,6 @@ struct HistoryTab: View {
             Text(title)
                 .font(.brand(.footnote))
                 .foregroundStyle(.secondary)
-                .textCase(.uppercase)
                 .padding(.horizontal, 4)
                 .padding(.bottom, 6)
             content()

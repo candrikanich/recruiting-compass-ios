@@ -125,14 +125,14 @@ struct PublicProfileCard: View {
             .foregroundStyle(.white)
             Spacer()
             HStack(spacing: 6) {
-                Circle().fill(Color.green).frame(width: 6, height: 6)
-                Text(String(localized: "Verified Coach Access"))
+                Circle().fill(Color.Brand.emerald500).frame(width: 6, height: 6)
+                Text(String(localized: "Verified coach access"))
                     .font(.brand(.caption2, weight: .medium))
             }
-            .foregroundStyle(Color.green.opacity(0.9))
+            .foregroundStyle(Color.successGreen.opacity(0.9))
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
-            .background(Color.green.opacity(0.15))
+            .background(Color.successGreen.opacity(0.15))
             .clipShape(Capsule())
         }
         .padding(.horizontal, 20)
@@ -169,13 +169,13 @@ struct PublicProfileCard: View {
                 if let physicals = physicalsLine {
                     Text(physicals)
                         .font(.brand(.subheadline))
-                        .foregroundStyle(.white.opacity(0.7))
+                        .foregroundStyle(Color.Brand.forest200)
                 }
 
                 if let bio = data.bio {
                     Text(bio)
                         .font(.brand(.callout))
-                        .foregroundStyle(.white.opacity(0.85))
+                        .foregroundStyle(Color.Brand.forest100)
                 }
 
                 if let social = data.social, !social.isEmpty {
@@ -254,7 +254,7 @@ struct PublicProfileCard: View {
                         Text(link.handle).font(.brand(.caption))
                     }
                 }
-                .foregroundStyle(.white.opacity(0.8))
+                .foregroundStyle(Color.Brand.forest100)
                 .accessibilityLabel(String(localized: "\(link.platform) \(link.handle)"))
             }
         }
@@ -266,14 +266,14 @@ struct PublicProfileCard: View {
     @ViewBuilder
     private var heroActions: some View {
         HStack(spacing: 12) {
-            Label(String(localized: "Contact Player"), systemImage: "envelope")
+            Label(String(localized: "Contact player"), systemImage: "envelope")
                 .font(.brand(.footnote, weight: .medium))
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
                 .overlay(Capsule().stroke(Color.white.opacity(0.3), lineWidth: 1))
                 .foregroundStyle(.white)
 
-            Label(String(localized: "Express Interest"), systemImage: "star.fill")
+            Label(String(localized: "Express interest"), systemImage: "star.fill")
                 .font(.brand(.footnote, weight: .medium))
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)

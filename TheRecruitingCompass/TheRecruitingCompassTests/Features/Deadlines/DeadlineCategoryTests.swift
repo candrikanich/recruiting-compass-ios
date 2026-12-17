@@ -17,7 +17,7 @@ final class DeadlineCategoryTests: XCTestCase {
   func test_displayNames() {
     XCTAssertEqual(DeadlineCategory.application.displayName, "Application")
     XCTAssertEqual(DeadlineCategory.decision.displayName, "Decision")
-    XCTAssertEqual(DeadlineCategory.financial_aid.displayName, "Financial Aid")
+    XCTAssertEqual(DeadlineCategory.financial_aid.displayName, "Financial aid")
     XCTAssertEqual(DeadlineCategory.visit.displayName, "Visit")
     XCTAssertEqual(DeadlineCategory.custom.displayName, "Custom")
   }

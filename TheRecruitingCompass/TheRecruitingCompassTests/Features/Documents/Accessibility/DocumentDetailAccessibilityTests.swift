@@ -71,7 +71,7 @@ final class DocumentDetailAccessibilityTests: XCTestCase {
 
   func test_backButton_hasLabel() {
     let vm = makeViewModel()
-    XCTAssertEqual("Back to Documents", "Back to Documents")
+    XCTAssertEqual("Back to documents", "Back to documents")
   }
 
   // MARK: - schoolName
@@ -105,7 +105,7 @@ final class DocumentDetailAccessibilityTests: XCTestCase {
   // MARK: - Document Type Labels
 
   func test_documentType_labelsForAccessibility() {
-    XCTAssertEqual(DocumentType.highlightVideo.label, "Highlight Video")
+    XCTAssertEqual(DocumentType.highlightVideo.label, "Highlight video")
     XCTAssertEqual(DocumentType.resume.label, "Resume")
     XCTAssertEqual(DocumentType.transcript.label, "Transcript")
   }

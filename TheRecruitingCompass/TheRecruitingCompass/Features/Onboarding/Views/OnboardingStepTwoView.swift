@@ -43,7 +43,7 @@ struct OnboardingStepTwoView: View {
       get: { viewModel.errorMessage != nil },
       set: { if !$0 { viewModel.clearError() } }
     )) {
-      Button("OK") { viewModel.clearError() }
+      Button("Got it") { viewModel.clearError() }
     } message: {
       Text(viewModel.errorMessage ?? "")
     }
@@ -184,14 +184,14 @@ struct OnboardingStepTwoView: View {
   @ViewBuilder private var schoolsAddedBanner: some View {
     HStack(spacing: 8) {
       Image(systemName: "checkmark.circle.fill")
-        .foregroundStyle(.green)
+        .foregroundStyle(Color.successGreen)
         .accessibilityHidden(true)
       Text(addedMessage)
         .font(.brand(.subheadline, weight: .medium))
     }
     .padding(12)
     .frame(maxWidth: .infinity, alignment: .leading)
-    .background(Color.green.opacity(0.1))
+    .background(Color.successGreen.opacity(0.1))
     .clipShape(RoundedRectangle(cornerRadius: 10))
     .padding(.horizontal, 24)
     .accessibilityElement(children: .combine)
@@ -309,7 +309,7 @@ private struct RecommendationCardView: View {
     .frame(minHeight: 200)
     .background(Color(uiColor: .secondarySystemGroupedBackground))
     .clipShape(RoundedRectangle(cornerRadius: 16))
-    .shadow(color: .black.opacity(0.06), radius: 8, y: 2)
+    .brandShadowSm(cornerRadius: 16)
   }
 }
 

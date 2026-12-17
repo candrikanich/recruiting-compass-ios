@@ -85,8 +85,8 @@ final class CoachesListViewAccessibilityTests: XCTestCase {
       schoolInitials: "SU"
     )
 
-    // Role badge should have "Role: Head Coach" label
-    XCTAssertEqual(coach.role.displayName, "Head Coach")
+    // Role badge should have "Role: head coach" label
+    XCTAssertEqual(coach.role.displayName, "Head coach")
   }
 
   func testCoachCardView_communicationButtonsHaveLabels() {

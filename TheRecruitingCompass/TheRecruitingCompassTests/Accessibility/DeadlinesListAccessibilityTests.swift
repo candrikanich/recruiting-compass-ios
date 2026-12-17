@@ -48,12 +48,12 @@ final class DeadlinesListAccessibilityTests: XCTestCase {
 
   func test_systemMilestone_showsSourceBadge() {
     let item = systemItem()
-    XCTAssertEqual(item.sourceBadge, "NCAA Calendar")
+    XCTAssertEqual(item.sourceBadge, "NCAA calendar")
   }
 
   func test_userDeadline_doesNotShowSystemSourceBadge() {
     let item = userItem()
-    XCTAssertNotEqual(item.sourceBadge, "NCAA Calendar")
+    XCTAssertNotEqual(item.sourceBadge, "NCAA calendar")
   }
 
   // MARK: - Empty state
@@ -61,9 +61,9 @@ final class DeadlinesListAccessibilityTests: XCTestCase {
   func test_emptyState_hasAccessibleActionHint() {
     let view = EmptyStateView(
       icon: "calendar.badge.exclamationmark",
-      title: "No Deadlines Yet",
+      title: "No deadlines yet",
       message: "Track application, visit, and recruiting deadlines.",
-      actionTitle: "Add Your First Deadline",
+      actionTitle: "Add your first deadline",
       actionHint: "Opens the form to create a deadline",
       action: {}
     )

@@ -24,7 +24,7 @@ struct NotificationPreferencesView: View {
     Form {
       // In-App Notifications Section
       Section {
-        Toggle("Coach Follow-Up Reminders", isOn: $viewModel.settings.enableFollowUpReminders)
+        Toggle("Coach follow-up reminders", isOn: $viewModel.settings.enableFollowUpReminders)
           .onChange(of: viewModel.settings.enableFollowUpReminders) { _, _ in
             viewModel.markAsChanged()
           }
@@ -43,37 +43,37 @@ struct NotificationPreferencesView: View {
           .accessibilityValue("\(viewModel.settings.followUpReminderDays) days")
         }
 
-        Toggle("Deadline Alerts", isOn: $viewModel.settings.enableDeadlineAlerts)
+        Toggle("Deadline alerts", isOn: $viewModel.settings.enableDeadlineAlerts)
           .onChange(of: viewModel.settings.enableDeadlineAlerts) { _, _ in
             viewModel.markAsChanged()
           }
           .accessibilityLabel(String(localized: "Enable deadline alerts"))
 
-        Toggle("Daily Digest", isOn: $viewModel.settings.enableDailyDigest)
+        Toggle("Daily digest", isOn: $viewModel.settings.enableDailyDigest)
           .onChange(of: viewModel.settings.enableDailyDigest) { _, _ in
             viewModel.markAsChanged()
           }
           .accessibilityLabel(String(localized: "Enable daily digest"))
 
-        Toggle("Inbound Contact Alerts", isOn: $viewModel.settings.enableInboundInteractionAlerts)
+        Toggle("Inbound contact alerts", isOn: $viewModel.settings.enableInboundInteractionAlerts)
           .onChange(of: viewModel.settings.enableInboundInteractionAlerts) { _, _ in
             viewModel.markAsChanged()
           }
           .accessibilityLabel(String(localized: "Enable inbound contact alerts"))
       } header: {
-        Text("In-App Notifications")
+        Text("In-app notifications")
       }
 
       // Email Notifications Section
       Section {
-        Toggle("Enable Email Notifications", isOn: $viewModel.settings.enableEmailNotifications)
+        Toggle("Enable email notifications", isOn: $viewModel.settings.enableEmailNotifications)
           .onChange(of: viewModel.settings.enableEmailNotifications) { _, _ in
             viewModel.markAsChanged()
           }
           .accessibilityLabel(String(localized: "Enable email notifications"))
 
         if viewModel.settings.enableEmailNotifications {
-          Toggle("High-Priority Only", isOn: $viewModel.settings.emailOnlyHighPriority)
+          Toggle("High-priority only", isOn: $viewModel.settings.emailOnlyHighPriority)
             .onChange(of: viewModel.settings.emailOnlyHighPriority) { _, _ in
               viewModel.markAsChanged()
             }
@@ -81,7 +81,7 @@ struct NotificationPreferencesView: View {
             .padding(.leading, 16)
         }
       } header: {
-        Text("Email Notifications")
+        Text("Email notifications")
       }
 
       if marketingViewModel.isEligible {
@@ -124,7 +124,7 @@ struct NotificationPreferencesView: View {
           }
         }
       } header: {
-        Text("Push Notifications")
+        Text("Push notifications")
       } footer: {
         if pushAuthStatus == .notDetermined {
           Text("Push notifications have not been enabled yet. You'll be prompted when you next use the app.")
@@ -137,12 +137,12 @@ struct NotificationPreferencesView: View {
 
       // Actions Section
       Section {
-        Button("Reset to Defaults") {
+        Button("Reset to defaults") {
           Task {
             await viewModel.resetToDefaults()
           }
         }
-        .foregroundStyle(.red)
+        .foregroundStyle(Color.errorRed)
         .accessibilityLabel(String(localized: "Reset notification preferences to defaults"))
         .disabled(viewModel.saveStatus == .saving)
       }
@@ -192,7 +192,7 @@ private struct MarketingEmailsSection: View {
           .font(.brand(.subheadline))
           .foregroundStyle(Color.errorRed)
       }
-      Toggle("Marketing Emails", isOn: Binding(
+      Toggle("Marketing emails", isOn: Binding(
         get: { viewModel.optIn },
         set: { newValue in Task { await viewModel.setOptIn(newValue) } }
       ))
@@ -200,7 +200,7 @@ private struct MarketingEmailsSection: View {
       .accessibilityLabel(String(localized: "Receive marketing emails"))
       .accessibilityIdentifier("marketingEmailsToggle")
     } header: {
-      Text("Marketing Emails")
+      Text("Marketing emails")
     } footer: {
       Text(
         "Recruiting tips, product updates and offers from The Recruiting Compass. You can unsubscribe anytime."

@@ -81,7 +81,7 @@ struct InteractionDetailView: View {
       }
     }
     .confirmationDialog(
-      "Delete Interaction",
+      "Delete interaction",
       isPresented: $viewModel.showDeleteConfirmation,
       titleVisibility: .visible
     ) {
@@ -264,7 +264,7 @@ struct InteractionDetailView: View {
 
         // Logged By - not tappable
         DetailGridItem(
-          title: "Logged By",
+          title: "Logged by",
           value: viewModel.loggedByDisplay,
           icon: "person.circle",
           isTappable: false

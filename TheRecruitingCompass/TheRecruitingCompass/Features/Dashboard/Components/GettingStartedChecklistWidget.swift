@@ -43,7 +43,7 @@ struct GettingStartedChecklistWidget: View {
     VStack(alignment: .leading, spacing: 12) {
       HStack {
         VStack(alignment: .leading, spacing: 4) {
-          Text("Getting Started")
+          Text("Getting started")
             .font(.brand(.headline))
             .accessibilityAddTraits(.isHeader)
 

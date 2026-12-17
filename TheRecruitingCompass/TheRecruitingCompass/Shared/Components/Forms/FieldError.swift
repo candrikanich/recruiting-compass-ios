@@ -16,12 +16,12 @@ struct FieldError: View {
       HStack(spacing: 6) {
         Image(systemName: "exclamationmark.circle.fill")
           .font(.brand(.caption))
-          .foregroundStyle(.red)
+          .foregroundStyle(Color.errorRed)
           .accessibilityHidden(true)
 
         Text(error)
           .font(.brand(.caption))
-          .foregroundStyle(.red)
+          .foregroundStyle(Color.errorRed)
           .fixedSize(horizontal: false, vertical: true)
       }
       .accessibilityElement(children: .combine)

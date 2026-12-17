@@ -24,14 +24,14 @@ final class TimelineTaskAccessibilityTests: XCTestCase {
   // MARK: - Phase header
 
   func test_phaseHeader_collapsed_reportsValueAndHint() {
-    let a11y = PhaseCardAccessibility(phaseLabel: "Junior Year", completed: 3, total: 8, isExpanded: false)
-    XCTAssertEqual(a11y.label, "Junior Year, 3 of 8 tasks complete")
+    let a11y = PhaseCardAccessibility(phaseLabel: "Junior year", completed: 3, total: 8, isExpanded: false)
+    XCTAssertEqual(a11y.label, "Junior year, 3 of 8 tasks complete")
     XCTAssertEqual(a11y.value, "Collapsed")
     XCTAssertTrue(a11y.hint.contains("show tasks"))
   }
 
   func test_phaseHeader_expanded_reportsValueAndHint() {
-    let a11y = PhaseCardAccessibility(phaseLabel: "Junior Year", completed: 3, total: 8, isExpanded: true)
+    let a11y = PhaseCardAccessibility(phaseLabel: "Junior year", completed: 3, total: 8, isExpanded: true)
     XCTAssertEqual(a11y.value, "Expanded")
     XCTAssertTrue(a11y.hint.contains("hide tasks"))
   }
@@ -42,7 +42,7 @@ final class TimelineTaskAccessibilityTests: XCTestCase {
     let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: .now)
     let task = makeTask(deadline: tomorrow, status: .inProgress, locked: true)
     let label = TimelineTaskAccessibility(task: task, phaseProgress: 100, isRecovery: true, isExpanded: false).label
-    for fact in ["Register with the NCAA Eligibility Center", "Locked", "Recovery", "Due This Week", "Required"] {
+    for fact in ["Register with the NCAA Eligibility Center", "Locked", "Recovery", "Due this week", "Required"] {
       XCTAssertTrue(label.contains(fact), "label missing '\(fact)': \(label)")
     }
     XCTAssertTrue(label.contains(task.effectiveStatus.displayName))

@@ -76,4 +76,16 @@ final class TemplateComputedScalarTests: XCTestCase {
   func test_todayDateLongUTC() {
     XCTAssertEqual(TemplateResolver.computed["todayDate"]?(ctx(now: iso("2026-08-14T00:00:00Z"))), "August 14, 2026")
   }
+
+  func test_statsLabel_personalRecordsForTimedSports() {
+    for sport in ["Track & Field", "Cross Country", "Swimming", "track and field"] {
+      XCTAssertEqual(TemplateResolver.computed["statsLabel"]?(ctx(prefs: ["primary_sport": sport])),
+                     "personal records", sport)
+    }
+  }
+
+  func test_statsLabel_statsOtherwiseAndWhenUnknown() {
+    XCTAssertEqual(TemplateResolver.computed["statsLabel"]?(ctx(prefs: ["primary_sport": "Baseball"])), "stats")
+    XCTAssertEqual(TemplateResolver.computed["statsLabel"]?(ctx()), "stats")
+  }
 }

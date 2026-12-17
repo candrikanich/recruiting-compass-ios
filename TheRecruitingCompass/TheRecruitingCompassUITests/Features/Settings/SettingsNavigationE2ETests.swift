@@ -19,11 +19,11 @@ final class SettingsNavigationE2ETests: XCTestCase {
     "Home location",
     "Player details",
     "School preferences",
-    "Dashboard Customization",
+    "Dashboard customization",
     "Notifications",
-    "Communication Templates",
-    "User Settings",
-    "About & Feedback"
+    "Communication templates",
+    "User settings",
+    "About & feedback"
   ]
 
   override func setUpWithError() throws {
@@ -75,23 +75,23 @@ final class SettingsNavigationE2ETests: XCTestCase {
     )
   }
 
-  /// Core of the bug report: the "User Settings" row → the "My Profile" screen must open.
+  /// Core of the bug report: the "User settings" row → the "My profile" screen must open.
   @MainActor
   func testSettings_myProfile_opensProfileScreen() throws {
     try loginAndOpenSettings()
     add(app.takeScreenshot(name: "01-settings-list"))
 
-    settingsRow("User Settings").tap()
+    settingsRow("User settings").tap()
 
     XCTAssertTrue(
-      app.navigationBars["My Profile"].waitForExistence(timeout: 10),
+      app.navigationBars["My profile"].waitForExistence(timeout: 10),
       "Tapping User Settings should push the My Profile screen"
     )
     add(app.takeScreenshot(name: "02-my-profile-open"))
   }
 
   /// Player profile completion — the flow the user could not reach.
-  /// The row is titled "Player details"; the pushed screen's nav bar is "Player Profile".
+  /// The row is titled "Player details"; the pushed screen's nav bar is "Player profile".
   @MainActor
   func testSettings_playerDetails_opensPlayerProfileScreen() throws {
     try loginAndOpenSettings()
@@ -99,7 +99,7 @@ final class SettingsNavigationE2ETests: XCTestCase {
     settingsRow("Player details").tap()
 
     XCTAssertTrue(
-      app.navigationBars["Player Profile"].waitForExistence(timeout: 10),
+      app.navigationBars["Player profile"].waitForExistence(timeout: 10),
       "Tapping Player details should push the player profile editor"
     )
     add(app.takeScreenshot(name: "player-profile-open"))

@@ -11,8 +11,8 @@ enum DashboardDestination: String, Identifiable {
   var title: String {
     switch self {
     case .offers: return "Offers"
-    case .accepted: return "Accepted Offers"
-    case .suggestions: return "Action Items"
+    case .accepted: return "Accepted offers"
+    case .suggestions: return "Action items"
     case .familyManagement: return "Family management"
     }
   }

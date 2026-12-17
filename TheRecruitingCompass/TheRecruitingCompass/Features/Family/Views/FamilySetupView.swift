@@ -56,7 +56,7 @@ struct FamilySetupView: View {
     if let message = viewModel.errorMessage {
       Text(message)
         .font(.brand(.footnote))
-        .foregroundStyle(.red)
+        .foregroundStyle(Color.errorRed)
         .accessibilityIdentifier("family-setup-error")
     }
 
@@ -140,7 +140,7 @@ struct FamilySetupView: View {
         .frame(minHeight: 44)
         .accessibilityIdentifier("family-setup-sign-out")
       if let signOutError {
-        Text(signOutError).font(.brand(.footnote)).foregroundStyle(.red)
+        Text(signOutError).font(.brand(.footnote)).foregroundStyle(Color.errorRed)
       }
     }
     .font(.brand(.body))
@@ -174,7 +174,7 @@ struct FamilyLoadFailedView: View {
       .frame(minHeight: 44)
       .accessibilityIdentifier("family-load-sign-out")
       if let signOutError {
-        Text(signOutError).font(.brand(.footnote)).foregroundStyle(.red)
+        Text(signOutError).font(.brand(.footnote)).foregroundStyle(Color.errorRed)
       }
     }
   }

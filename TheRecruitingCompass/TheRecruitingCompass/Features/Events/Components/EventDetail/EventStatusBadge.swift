@@ -11,12 +11,12 @@ struct EventStatusBadge: View {
   private var label: String {
     if attended { return String(localized: "Attended") }
     if registered { return String(localized: "Registered") }
-    return String(localized: "Not Registered")
+    return String(localized: "Not registered")
   }
 
   private var color: Color {
-    if attended { return .green }
+    if attended { return Color.successGreen }
     if registered { return Color.accentPrimary }
-    return .gray
+    return Color.Category.slate
   }
 }

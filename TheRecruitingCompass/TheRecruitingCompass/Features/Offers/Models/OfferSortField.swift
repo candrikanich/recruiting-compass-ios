@@ -8,7 +8,7 @@ enum OfferSortField: String, CaseIterable, Sendable {
 
   var displayName: String {
     switch self {
-    case .offerDate: return String(localized: "Offer Date")
+    case .offerDate: return String(localized: "Offer date")
     case .deadline: return String(localized: "Deadline")
     case .percentage: return String(localized: "Percentage")
     case .amount: return String(localized: "Amount")

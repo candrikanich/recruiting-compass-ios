@@ -12,7 +12,7 @@ struct EventAnalyticsCards: View {
       spacing: 12
     ) {
       AnalyticsCard(
-        title: "Total Events",
+        title: "Total events",
         value: analytics.totalCount,
         icon: "calendar.circle.fill",
         backgroundColor: Color.accentPrimary.opacity(0.1),
@@ -37,8 +37,8 @@ struct EventAnalyticsCards: View {
         title: "Registered",
         value: analytics.registeredCount,
         icon: "checkmark.circle.fill",
-        backgroundColor: Color.green.opacity(0.1),
-        iconColor: .green,
+        backgroundColor: Color.successGreen.opacity(0.1),
+        iconColor: Color.successGreen,
         accessibilityLabelOverride: analytics.registeredCount == 1
           ? "1 registered event"
           : "\(analytics.registeredCount) registered events"

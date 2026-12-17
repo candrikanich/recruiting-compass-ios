@@ -46,7 +46,7 @@ struct ActionItemCard: View {
             .foregroundStyle(Color.primary)
             .lineLimit(3)
 
-          Button(String(localized: "Learn More")) { showHelp = true }
+          Button(String(localized: "Learn more")) { showHelp = true }
             .font(.brand(.subheadline))
             .foregroundStyle(Color.accentPrimary)
             .accessibilityHint("Shows detailed guidance for this suggestion")
@@ -105,7 +105,7 @@ struct ActionItemCard: View {
       iconLabelButton(
         systemName: "xmark.circle.fill",
         title: String(localized: "Dismiss"),
-        tint: Color.gray,
+        tint: Color.iconGray,
         action: onDismiss
       )
       .accessibilityLabel(String(localized: "Dismiss suggestion"))

@@ -26,7 +26,7 @@ struct CoachEmptyState: View {
         icon: "magnifyingglass",
         title: String(localized: "No matching coaches"),
         message: String(localized: "Try adjusting your search or filters"),
-        actionTitle: onClearFilters != nil ? String(localized: "Clear Filters") : nil,
+        actionTitle: onClearFilters != nil ? String(localized: "Clear filters") : nil,
         actionHint: String(localized: "Removes all active filters and search text"),
         action: onClearFilters
       ),
@@ -39,7 +39,7 @@ struct CoachEmptyState: View {
         icon: "person.2.slash",
         title: String(localized: "No coaches yet"),
         message: String(localized: "Visit a school's page to add coaches from their staff."),
-        actionTitle: onAddCoach != nil ? String(localized: "Add Your First Coach") : nil,
+        actionTitle: onAddCoach != nil ? String(localized: "Add your first coach") : nil,
         actionHint: String(localized: "Opens the form to add a coach"),
         action: onAddCoach
       )

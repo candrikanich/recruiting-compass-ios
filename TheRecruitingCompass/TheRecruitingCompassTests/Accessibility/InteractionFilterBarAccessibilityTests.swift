@@ -66,7 +66,7 @@ final class InteractionFilterBarAccessibilityTests: XCTestCase {
     let bar = makeFilterBar(filters: filters)
     XCTAssertEqual(
       bar.sentimentFilterAccessibilityLabel,
-      "Filter by sentiment: Very Positive selected"
+      "Filter by sentiment: Very positive selected"
     )
   }
 

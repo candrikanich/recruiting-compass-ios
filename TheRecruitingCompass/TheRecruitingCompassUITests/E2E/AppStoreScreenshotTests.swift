@@ -76,7 +76,7 @@ final class AppStoreScreenshotTests: XCTestCase {
 
   /// Clears the system password prompt plus dismissible dashboard chrome that would clutter store shots.
   private func dismissNoise() {
-    let notNow = app.buttons["Not Now"]
+    let notNow = app.buttons["Not now"]
     if notNow.waitForExistence(timeout: 5) { notNow.tap() }
     let dismiss = app.buttons["Dismiss"]
     if dismiss.waitForExistence(timeout: 5) { dismiss.tap() }
@@ -108,7 +108,7 @@ final class AppStoreScreenshotTests: XCTestCase {
     sleep(3)
   }
 
-  /// Opens a More-menu row. Destination nav-bar titles differ from row titles ("Performance Metrics"),
+  /// Opens a More-menu row. Destination nav-bar titles differ from row titles ("Performance metrics"),
   /// so success means leaving the More screen, not matching a title.
   private func openMoreRow(_ rowTitle: String, navigator: MainTabNavigator) {
     XCTAssertTrue(navigator.goToMore(), "More tab not reached")

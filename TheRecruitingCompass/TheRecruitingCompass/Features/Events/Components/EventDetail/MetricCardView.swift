@@ -18,7 +18,7 @@ struct MetricCardView: View {
         Spacer()
         if metric.verified {
           Image(systemName: "checkmark.seal.fill")
-            .foregroundStyle(.green)
+            .foregroundStyle(Color.successGreen)
             .accessibilityLabel(String(localized: "Verified"))
         }
       }
@@ -27,6 +27,7 @@ struct MetricCardView: View {
         Text(metric.formattedValue)
           .font(.brand(.title2))
           .bold()
+          .monospacedDigit()
           .foregroundStyle(.primary)
       }
 

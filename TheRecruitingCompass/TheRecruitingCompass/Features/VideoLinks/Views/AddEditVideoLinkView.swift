@@ -29,12 +29,15 @@ struct AddEditVideoLinkView: View {
         }
         .accessibilityLabel(String(localized: "Platform picker"))
 
-        TextField("URL", text: $url)
-          .keyboardType(.URL)
-          .textInputAutocapitalization(.never)
-          .autocorrectionDisabled()
-          .accessibilityLabel(String(localized: "Video URL field"))
-          .accessibilityHint("Required. Paste the link to your film")
+        LabeledContent("URL") {
+          TextField("URL", text: $url, prompt: Text(""))
+            .keyboardType(.URL)
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+            .accessibilityLabel(String(localized: "Video URL field"))
+            .accessibilityHint("Required. Paste the link to your film")
+            .multilineTextAlignment(.trailing)
+        }
 
         if feedback.showsMessage {
           Text(verbatim: HTTPURL.invalidMessage)
@@ -42,12 +45,15 @@ struct AddEditVideoLinkView: View {
             .foregroundStyle(Color.errorRed)
         }
 
-        TextField("Title (optional)", text: $title)
-          .accessibilityLabel(String(localized: "Title field"))
-          .accessibilityHint("Optional. A short label for this link")
+        LabeledContent("Title (optional)") {
+          TextField("Title (optional)", text: $title, prompt: Text(""))
+            .accessibilityLabel(String(localized: "Title field"))
+            .accessibilityHint("Optional. A short label for this link")
+            .multilineTextAlignment(.trailing)
+        }
       }
     }
-    .navigationTitle(editingLink == nil ? String(localized: "Add Video Link") : String(localized: "Edit Video Link"))
+    .navigationTitle(editingLink == nil ? String(localized: "Add video link") : String(localized: "Edit video link"))
     .navigationBarTitleDisplayMode(.inline)
     .toolbar {
       ToolbarItem(placement: .topBarLeading) {

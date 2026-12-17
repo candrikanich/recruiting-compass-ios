@@ -16,6 +16,12 @@ enum AppEntryPoint {
     }
     #endif
     #if DEBUG
+    if LaunchEnvironment.showsMotionGallery(arguments: ProcessInfo.processInfo.arguments) {
+      MotionGalleryApp.main()
+      return
+    }
+    #endif
+    #if DEBUG
     if LaunchEnvironment.showsAthleticNoteGallery(arguments: ProcessInfo.processInfo.arguments) {
       AthleticHiddenNoteGalleryApp.main()
       return

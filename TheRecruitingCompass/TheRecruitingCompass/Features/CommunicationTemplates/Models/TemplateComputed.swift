@@ -32,9 +32,20 @@ enum TemplateComputed {
     return cal
   }
 
+  /// Timed/measured sports talk about PRs; everything else about stats. Matches the picker
+  /// names ("Track & Field", "Cross Country", "Swimming") and free-text variants; an unknown
+  /// sport reads "stats". Mirrors web `statsLabelForSport` (utils/templateResolver.ts).
+  static func statsLabel(forSport sport: String?) -> String {
+    guard let sport = s(sport) else { return "stats" }
+    let isPRSport = sport.range(of: #"track|cross[\s-]?country|swim"#,
+                                options: [.regularExpression, .caseInsensitive]) != nil
+    return isPRSport ? "personal records" : "stats"
+  }
+
   // MARK: - Scalars
 
   static let scalars: [String: @Sendable (ResolverContext) -> String?] = [
+    "statsLabel": { c in statsLabel(forSport: c.derived["sport"] ?? c.prefs["primary_sport"]) },
     "playerFirstName": { c in
       guard let full = s(c.tables["users"]?["full_name"]) else { return nil }
       return full.split(whereSeparator: { $0.isWhitespace }).first.map(String.init)

@@ -10,6 +10,7 @@ struct CoachesListView: View {
   @Environment(AuthManager.self) private var authManager
   @Environment(FeatureFlagStore.self) private var featureFlags: FeatureFlagStore?
   @State private var navigationPath = NavigationPath()
+  @Namespace private var rowZoomNamespace
   @Binding private var externalNavigationPath: NavigationPath
 
   init(prefilterSchoolId: Binding<String?>? = nil, navigationPath: Binding<NavigationPath>? = nil) {
@@ -109,24 +110,31 @@ struct CoachesListView: View {
         ErrorBanner(message: loadError) { viewModel.errorMessage = nil }
           .padding(.horizontal)
       }
-      if viewModel.isLoading && viewModel.allCoaches.isEmpty {
+      SkeletonReveal(isLoading: viewModel.isLoading && viewModel.allCoaches.isEmpty) {
         SkeletonListView(label: String(localized: "Loading coaches"))
-      } else if viewModel.allSchools.isEmpty {
-        CoachEmptyState(
-          isFilteredEmpty: false,
-          noSchools: true,
-          onClearFilters: nil
-        )
-      } else if viewModel.allCoaches.isEmpty {
-        CoachEmptyState(
-          isFilteredEmpty: false,
-          noSchools: false,
-          onClearFilters: nil,
-          onAddCoach: { navigationPath.append(CoachDestination.add) }
-        )
-      } else {
-        coachListContent
+      } content: {
+        coachesStateContent
       }
+    }
+  }
+
+  @ViewBuilder
+  private var coachesStateContent: some View {
+    if viewModel.allSchools.isEmpty {
+      CoachEmptyState(
+        isFilteredEmpty: false,
+        noSchools: true,
+        onClearFilters: nil
+      )
+    } else if viewModel.allCoaches.isEmpty {
+      CoachEmptyState(
+        isFilteredEmpty: false,
+        noSchools: false,
+        onClearFilters: nil,
+        onAddCoach: { navigationPath.append(CoachDestination.add) }
+      )
+    } else {
+      coachListContent
     }
   }
 
@@ -141,6 +149,7 @@ struct CoachesListView: View {
         allCoaches: viewModel.allCoaches,
         allSchools: viewModel.allSchools
       )
+      .navigationTransition(.zoom(sourceID: coachId, in: rowZoomNamespace))
     case .add:
       AddCoachView(
         coachesService: viewModel.coachesService,
@@ -245,7 +254,8 @@ struct CoachesListView: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 4)
       }
-      .buttonStyle(.plain)
+      .buttonStyle(.pressableCard)
+      .matchedTransitionSource(id: coach.id, in: rowZoomNamespace)
       .contextMenu {
         if featureFlags.isEnabled(.athleteMessages) {
           Button {
@@ -254,7 +264,7 @@ struct CoachesListView: View {
               schoolName: viewModel.schoolName(for: coach.schoolId)
             )
           } label: {
-            Label("Quick Communication", systemImage: "envelope.badge")
+            Label("Quick communication", systemImage: "envelope.badge")
           }
         }
       }

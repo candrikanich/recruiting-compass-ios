@@ -55,7 +55,7 @@ struct SchoolMapView: View {
               .font(.brand(.caption))
               .accessibilityHidden(true)
 
-            Text("Distance from Home: \(label)")
+            Text("Distance from home: \(label)")
               .font(.brand(.subheadline))
               .foregroundStyle(.secondary)
           }

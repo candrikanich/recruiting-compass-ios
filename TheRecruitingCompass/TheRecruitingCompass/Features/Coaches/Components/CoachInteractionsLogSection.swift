@@ -48,7 +48,7 @@ struct CoachInteractionsLogSection: View {
         }
       }
     }
-    .alert("Delete Interaction", isPresented: $viewModel.showDeleteInteractionConfirmation) {
+    .alert("Delete interaction", isPresented: $viewModel.showDeleteInteractionConfirmation) {
       Button("Delete", role: .destructive) {
         Task { await viewModel.deleteInteraction() }
       }
@@ -240,6 +240,7 @@ private struct ExpandableInteractionRow: View {
               .font(.brand(.caption))
               .foregroundStyle(Color.secondaryText)
             Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+              .symbolSwap(on: isExpanded, bounce: false)
               .font(.brand(.caption2))
               .foregroundStyle(Color.secondaryText)
               .accessibilityHidden(true)

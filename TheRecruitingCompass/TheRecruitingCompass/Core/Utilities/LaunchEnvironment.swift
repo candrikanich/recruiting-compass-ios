@@ -34,6 +34,16 @@ enum LaunchEnvironment {
     #endif
   }
 
+  /// Debug-only: `--motion-gallery` launches a backend-free screen with the paywall period picker, the
+  /// hold-to-confirm button, the progress button and the skeleton reveal. False in Release.
+  static func showsMotionGallery(arguments: [String]) -> Bool {
+    #if DEBUG
+    arguments.contains("--motion-gallery")
+    #else
+    false
+    #endif
+  }
+
   /// Debug-only: `--skeleton-gallery "Loading coaches"` launches a backend-free screen that shows
   /// `SkeletonListView` the way the list screens do while loading. Nil in Release, so the argument is inert there.
   static func skeletonGalleryLabel(arguments: [String]) -> String? {

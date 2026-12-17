@@ -284,8 +284,13 @@ final class SchoolDetailViewModel {
 
   // MARK: - Favorite Toggle
 
+  /// Ignores taps while a save is in flight so a stale rollback can't overwrite a newer tap.
+  @ObservationIgnored private var isSavingFavorite = false
+
   func toggleFavorite() async {
-    guard let school else { return }
+    guard let school, !isSavingFavorite else { return }
+    isSavingFavorite = true
+    defer { isSavingFavorite = false }
 
     let newValue = !school.isFavorite
 

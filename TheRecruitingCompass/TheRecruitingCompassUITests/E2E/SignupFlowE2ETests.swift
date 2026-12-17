@@ -123,7 +123,7 @@ final class SignupFlowE2ETests: XCTestCase {
   /// tapping "Create account": signup goes through the web API, which the E2E job may leave unset
   /// (no API_BASE_URL under --uitesting) or point at a real server, so a real submit is not a safe check here.
   /// The account is auto-confirmed and signed in on success, so there is no
-  /// "Verify Your Email" screen to wait for either.
+  /// "Verify your email" screen to wait for either.
   @MainActor
   func testCompletedParentFormEnablesCreateAccount() throws {
     let userData = TestUserData.uniqueParent()

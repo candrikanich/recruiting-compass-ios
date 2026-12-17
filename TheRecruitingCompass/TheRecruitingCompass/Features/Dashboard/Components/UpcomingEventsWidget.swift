@@ -33,7 +33,7 @@ struct UpcomingEventsWidget: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      Text("Upcoming Events")
+      Text("Upcoming events")
         .font(.brand(.headline))
         .accessibilityAddTraits(.isHeader)
 
@@ -50,7 +50,7 @@ struct UpcomingEventsWidget: View {
               ProgressView()
                 .accessibilityLabel(String(localized: "Loading your family"))
             } else {
-              Text("Add Event")
+              Text("Add event")
                 .font(.brand(.caption, weight: .semibold))
                 .foregroundStyle(Color.accentPrimary)
             }
@@ -74,6 +74,7 @@ struct UpcomingEventsWidget: View {
                 : String(localized: "Show \(sortedEvents.count - 3) more events"))
                 .font(.brand(.caption))
               Image(systemName: isShowingAll ? "chevron.up" : "chevron.down")
+                .symbolSwap(on: isShowingAll, bounce: false)
                 .font(.brand(.caption))
                 .accessibilityHidden(true)
             }
@@ -88,7 +89,7 @@ struct UpcomingEventsWidget: View {
         }
 
         Button(action: { isShowingAllEvents = true }) {
-          Text("View All Events")
+          Text("View all events")
             .font(.brand(.caption, weight: .semibold))
             .foregroundStyle(Color.accentPrimary)
         }

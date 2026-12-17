@@ -11,8 +11,8 @@ enum EventType: String, CaseIterable, Codable, Sendable {
     switch self {
     case .showcase: return String(localized: "Showcase")
     case .camp: return String(localized: "Camp")
-    case .officialVisit: return String(localized: "Official Visit")
-    case .unofficialVisit: return String(localized: "Unofficial Visit")
+    case .officialVisit: return String(localized: "Official visit")
+    case .unofficialVisit: return String(localized: "Unofficial visit")
     case .game: return String(localized: "Game")
     }
   }

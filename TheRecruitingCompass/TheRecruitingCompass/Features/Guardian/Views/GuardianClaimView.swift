@@ -22,7 +22,7 @@ struct GuardianClaimView: View {
               .padding(.top, 40)
           case .error(let message):
             Text(message)
-              .foregroundStyle(.red)
+              .foregroundStyle(Color.errorRed)
           case .confirmed:
             confirmedContent
           case .loaded(let details):
@@ -31,7 +31,7 @@ struct GuardianClaimView: View {
         }
         .padding(24)
       }
-      .navigationTitle("Confirm Account")
+      .navigationTitle("Confirm account")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
@@ -47,7 +47,7 @@ struct GuardianClaimView: View {
     VStack(alignment: .leading, spacing: 12) {
       Label("You're connected!", systemImage: "checkmark.circle.fill")
         .font(.brand(.title3, weight: .semibold))
-        .foregroundStyle(.green)
+        .foregroundStyle(Color.successGreen)
       Text("Your athlete's account is confirmed. They now have full access to coach messaging and profile publishing.")
         .foregroundStyle(.secondary)
       Button("Done") { dismiss() }
@@ -64,14 +64,14 @@ struct GuardianClaimView: View {
       if let errorMessage = viewModel.errorMessage {
         Text(errorMessage)
           .font(.brand(.caption))
-          .foregroundStyle(.red)
+          .foregroundStyle(Color.errorRed)
       }
 
       if viewModel.isAuthenticated && !viewModel.isAuthenticatedAsGuardian {
         Text("You're signed in with a different account than \(details.guardianEmail). Sign out to confirm with the right one.")
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
-        Button("Sign Out") { Task { await viewModel.signOutToSwitchAccount() } }
+        Button("Sign out", role: .destructive) { Task { await viewModel.signOutToSwitchAccount() } }
           .buttonStyle(.bordered)
       } else if viewModel.isAuthenticated {
         Button(action: { Task { await viewModel.confirm() } }) {
@@ -125,7 +125,7 @@ struct GuardianClaimView: View {
           if viewModel.isConfirming {
             ProgressView().tint(.white)
           } else {
-            Text("Sign In & Confirm")
+            Text("Sign in & confirm")
           }
         }
         .buttonStyle(.borderedProminent)

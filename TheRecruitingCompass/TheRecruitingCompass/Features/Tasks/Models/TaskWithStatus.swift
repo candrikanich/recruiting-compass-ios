@@ -46,6 +46,32 @@ struct TaskWithStatus: Identifiable, Sendable {
     athleteTask?.status ?? .notStarted
   }
 
+  /// Copy with the athlete's status swapped, for optimistic UI before the save lands.
+  func withStatus(_ status: TaskStatus, userId: String) -> TaskWithStatus {
+    TaskWithStatus(
+      id: id,
+      title: title,
+      description: description,
+      gradeLevel: gradeLevel,
+      category: category,
+      division: division,
+      required: required,
+      deadlineDate: deadlineDate,
+      whyItMatters: whyItMatters,
+      failureRisk: failureRisk,
+      dependencyTaskIds: dependencyTaskIds,
+      athleteTask: AthleteTaskStatus(
+        taskId: id,
+        userId: userId,
+        status: status,
+        completedAt: status == .completed ? Date() : nil,
+        isRecoveryTask: athleteTask?.isRecoveryTask ?? false
+      ),
+      prerequisiteTasks: prerequisiteTasks,
+      hasIncompletePrerequisites: hasIncompletePrerequisites
+    )
+  }
+
   init(
     id: String,
     title: String,

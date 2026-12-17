@@ -45,7 +45,7 @@ final class InteractionAnalyticsCardsAccessibilityTests: XCTestCase {
   // MARK: - This Week Card
 
   func testThisWeekCard_HasDescriptiveAccessibilityLabel() {
-    let card = makeCard(title: "This Week", value: 8)
+    let card = makeCard(title: "This week", value: 8)
     XCTAssertEqual(card.accessibilityLabel, "8 interactions this week")
   }
 

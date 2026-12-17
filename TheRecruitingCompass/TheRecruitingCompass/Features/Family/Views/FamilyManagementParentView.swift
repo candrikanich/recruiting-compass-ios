@@ -24,7 +24,7 @@ struct FamilyManagementParentView: View {
   @ViewBuilder
   private var joinFamilyCard: some View {
     VStack(spacing: FamilyConstants.Spacing.medium) {
-      Text("Join a Family")
+      Text("Join a family")
         .font(.brand(.headline))
         .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -51,12 +51,12 @@ struct FamilyManagementParentView: View {
               .progressViewStyle(.circular)
               .tint(.white)
           } else {
-            Text("Join Family")
+            Text("Join family")
           }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, FamilyConstants.Spacing.small)
-        .background(viewModel.isCodeInputValid && !viewModel.isLoading ? Color.accentFill : Color.gray)
+        .background(viewModel.isCodeInputValid && !viewModel.isLoading ? Color.accentFill : Color.Brand.slate500)
         .foregroundStyle(.white)
         .clipShape(.rect(cornerRadius: 8))
         .disabled(!viewModel.isCodeInputValid || viewModel.isLoading)
@@ -131,7 +131,7 @@ struct FamilyManagementParentView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(viewModel.isEmailInviteValid ? Color.accentColor : Color.gray)
+        .background(viewModel.isEmailInviteValid ? Color.accentColor : Color.Brand.slate500)
         .foregroundStyle(.white)
         .clipShape(.rect(cornerRadius: 8))
         .disabled(!viewModel.isEmailInviteValid || viewModel.isLoading)
@@ -152,7 +152,7 @@ struct FamilyManagementParentView: View {
     if !viewModel.pendingInvitations.isEmpty {
       VStack(spacing: FamilyConstants.Spacing.medium) {
         HStack {
-          Text("Pending Invitations")
+          Text("Pending invitations")
             .font(.brand(.headline))
           Spacer()
           Text("\(viewModel.pendingInvitations.count)")
@@ -181,9 +181,9 @@ struct FamilyManagementParentView: View {
               Task { await viewModel.revokeInvitation(invite) }
             }
             .font(.brand(.caption))
-            .foregroundStyle(.red)
+            .foregroundStyle(Color.errorRed)
             .buttonStyle(.bordered)
-            .tint(.red)
+            .tint(Color.errorRed)
             .accessibilityLabel(String(localized: "Revoke invite to \(invite.invitedEmail)"))
           }
           .padding(.vertical, 4)
@@ -192,7 +192,7 @@ struct FamilyManagementParentView: View {
       .padding(FamilyConstants.Spacing.medium)
       .background(Color(.systemBackground))
       .clipShape(.rect(cornerRadius: 12))
-      .shadow(color: .black.opacity(0.05), radius: 4, y: 2)
+      .brandShadowSm(cornerRadius: 12)
     }
   }
 
@@ -208,7 +208,7 @@ struct FamilyManagementParentView: View {
   private var myFamiliesSection: some View {
     VStack(spacing: FamilyConstants.Spacing.medium) {
       HStack {
-        Text("My Families")
+        Text("My families")
           .font(.brand(.headline))
         Spacer()
         Text("\(viewModel.parentFamilies.count)")

@@ -30,7 +30,7 @@ struct PlayerDetailsView: View {
             tabContent
         }
         .background(Color(.secondarySystemBackground))
-        .navigationTitle("Player Profile")
+        .navigationTitle("Player profile")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) {
@@ -45,7 +45,7 @@ struct PlayerDetailsView: View {
         }
         .preferenceErrorAlert(errorMessage: $viewModel.errorMessage)
         .sensoryFeedback(.success, trigger: viewModel.hapticSuccessTrigger)
-        .alert("Delete Profile Photo?", isPresented: $viewModel.showDeletePhotoConfirmation) {
+        .alert("Delete profile photo?", isPresented: $viewModel.showDeletePhotoConfirmation) {
             Button("Cancel", role: .cancel) { }
             Button("Delete", role: .destructive) {
                 Task { await viewModel.deleteProfilePhoto() }
