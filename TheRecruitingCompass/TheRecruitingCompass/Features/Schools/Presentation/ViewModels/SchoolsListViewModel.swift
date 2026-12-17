@@ -342,7 +342,15 @@ final class SchoolsListViewModel {
     }
   }
 
+  /// A tap while that school's save is in flight is ignored: overlapping
+  /// saves can land out of order and roll back over the newer tap.
+  @ObservationIgnored private var savingFavoriteIds: Set<String> = []
+
   func toggleFavorite(school: School) async {
+    guard !savingFavoriteIds.contains(school.id) else { return }
+    savingFavoriteIds.insert(school.id)
+    defer { savingFavoriteIds.remove(school.id) }
+
     let originalSchool = school
     let newFavoriteState = !school.isFavorite
 

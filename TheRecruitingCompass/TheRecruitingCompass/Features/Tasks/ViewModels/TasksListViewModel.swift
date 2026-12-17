@@ -36,6 +36,9 @@ final class TasksListViewModel {
   var showSuccessMessage = false
   /// Bumps on every optimistic completion; views key haptics and announcements off it.
   private(set) var completionCount = 0
+  /// A tap while that task's save is in flight is ignored: overlapping saves
+  /// would roll back to a stale optimistic snapshot if both failed.
+  @ObservationIgnored private var savingTaskIds: Set<String> = []
   var isViewingAsParent: Bool { familyManager.isParentViewingAthlete }
   /// Friendly explanation shown when a parent tries an action that stays with the athlete.
   var restrictionNotice: String?
@@ -210,6 +213,10 @@ final class TasksListViewModel {
     if task.isLocked {
       return
     }
+
+    guard !savingTaskIds.contains(taskId) else { return }
+    savingTaskIds.insert(taskId)
+    defer { savingTaskIds.remove(taskId) }
 
     replaceTask(task.withStatus(.completed, userId: userId))
     completionCount += 1

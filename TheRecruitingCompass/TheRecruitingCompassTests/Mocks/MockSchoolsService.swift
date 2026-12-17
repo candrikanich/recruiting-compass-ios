@@ -9,6 +9,8 @@ final class MockSchoolsService: SchoolsManaging, @unchecked Sendable {
   var deleteSchoolCallCount = 0
   var cascadeDeleteSchoolCallCount = 0
   var toggleFavoriteCallCount = 0
+  /// Awaited inside `toggleFavorite` so tests can hold a save in flight.
+  var toggleFavoriteGate: (@Sendable () async -> Void)?
   var updateStatusCallCount = 0
   var fetchStatusHistoryCallCount = 0
 
@@ -87,6 +89,7 @@ final class MockSchoolsService: SchoolsManaging, @unchecked Sendable {
 
   func toggleFavorite(id: String, isFavorite: Bool) async throws {
     toggleFavoriteCallCount += 1
+    await toggleFavoriteGate?()
     if shouldThrowError {
       throw errorToThrow
     }

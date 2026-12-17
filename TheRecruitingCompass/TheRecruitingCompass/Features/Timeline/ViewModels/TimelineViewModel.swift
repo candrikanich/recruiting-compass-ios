@@ -26,6 +26,9 @@ final class TimelineViewModel {
   var showSuccessMessage = false
   /// Bumps on every optimistic completion; views key haptics and announcements off it.
   private(set) var completionCount = 0
+  /// A tap while that task's save is in flight is ignored: overlapping saves
+  /// would roll back to a stale optimistic snapshot if both failed.
+  @ObservationIgnored private var savingTaskIds: Set<String> = []
 
   /// Top-priority "what matters now" task for the current phase, from the shared
   /// web endpoint. Drives the dashboard summary card's current-task.
@@ -381,6 +384,10 @@ final class TimelineViewModel {
     guard let athleteId = currentAthleteId else { return }
 
     guard let task = allTasks.first(where: { $0.id == taskId }), !task.isLocked else { return }
+
+    guard !savingTaskIds.contains(taskId) else { return }
+    savingTaskIds.insert(taskId)
+    defer { savingTaskIds.remove(taskId) }
 
     replaceTask(task.withStatus(.completed, userId: athleteId))
     completionCount += 1

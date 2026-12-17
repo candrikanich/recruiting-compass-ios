@@ -229,6 +229,25 @@ final class TasksListViewModelTests: XCTestCase {
     await save.value
   }
 
+  func testMarkComplete_secondTapWhileSavingIsIgnored() async {
+    mockService.stubbedTasks = [
+      TaskWithStatus(id: "t1", title: "Task", gradeLevel: 10, category: "c", required: true, hasIncompletePrerequisites: false)
+    ]
+    await viewModel.loadTasks()
+    let gate = AsyncGate()
+    mockService.updateTaskStatusGate = { await gate.wait() }
+
+    let save = Task { await viewModel.markComplete(taskId: "t1") }
+    let entered = await gate.untilEntered()
+    XCTAssertTrue(entered, "the save never started")
+    await viewModel.markComplete(taskId: "t1")
+
+    XCTAssertEqual(mockService.updateTaskStatusCallCount, 1)
+    XCTAssertEqual(viewModel.completionCount, 1)
+    gate.open()
+    await save.value
+  }
+
   func testMarkComplete_failureRollsBackAndSetsError() async {
     mockService.stubbedTasks = [
       TaskWithStatus(id: "t1", title: "Task", gradeLevel: 10, category: "c", required: true, hasIncompletePrerequisites: false)
