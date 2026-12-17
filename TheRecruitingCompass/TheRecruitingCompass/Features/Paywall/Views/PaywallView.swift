@@ -80,11 +80,15 @@ struct PaywallView: View {
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
 
-        Picker("Billing period", selection: Binding(get: { model.period }, set: { model.selectPeriod($0) })) {
-          Text("Yearly").tag(SubscriptionProduct.Period.annual)
-          Text("Monthly").tag(SubscriptionProduct.Period.monthly)
-        }
-        .pickerStyle(.segmented)
+        SlidingSegmentedControl(
+          label: String(localized: "Billing period"),
+          options: [
+            .init(value: SubscriptionProduct.Period.annual, title: String(localized: "Yearly")),
+            .init(value: SubscriptionProduct.Period.monthly, title: String(localized: "Monthly"))
+          ],
+          selection: Binding(get: { model.period }, set: { model.selectPeriod($0) })
+        )
+        .accessibilityIdentifier("paywall-billing-period")
 
         ForEach(model.tiers) { package in
           TierRow(
