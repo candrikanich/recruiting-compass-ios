@@ -31,7 +31,7 @@ struct TermsOfServiceView: View {
     ScrollView {
       VStack(alignment: .leading, spacing: 24) {
         if !viewModel.lastUpdated.isEmpty {
-          Text("Last Updated: \(viewModel.lastUpdated)")
+          Text("Last updated: \(viewModel.lastUpdated)")
             .font(.brand(.caption))
             .foregroundStyle(Color.secondaryText)
             .frame(maxWidth: .infinity)
@@ -74,7 +74,7 @@ struct TermsOfServiceView: View {
   @ViewBuilder
   private var section1AgreementToTerms: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "1. Agreement to Terms")
+      LegalSectionHeader(text: "1. Agreement to terms")
       ForEach(TermsOfServiceContent.agreementClauses, id: \.self) { LegalBodyText(text: $0) }
     }
   }
@@ -84,7 +84,7 @@ struct TermsOfServiceView: View {
   @ViewBuilder
   private var section2UseLicense: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "2. Use License")
+      LegalSectionHeader(text: "2. Use license")
       LegalBodyText(text: "Permission is granted to temporarily access the materials on The Recruiting Compass for personal, non-commercial use only. " +
         "This is the grant of a license, not a transfer of title, and under this license you may not:")
       LegalBulletList(items: [
@@ -112,7 +112,7 @@ struct TermsOfServiceView: View {
   @ViewBuilder
   private var section4Limitations: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "4. Limitations of Liability")
+      LegalSectionHeader(text: "4. Limitations of liability")
       ForEach(TermsOfServiceContent.limitationsClauses, id: \.self) { LegalBodyText(text: $0) }
     }
   }
@@ -122,7 +122,7 @@ struct TermsOfServiceView: View {
   @ViewBuilder
   private var section5AccuracyOfMaterials: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "5. Accuracy of Materials")
+      LegalSectionHeader(text: "5. Accuracy of materials")
       LegalBodyText(text:
         "The materials appearing on The Recruiting Compass could include technical, typographical, or photographic errors. " +
           "The Recruiting Compass does not warrant that any of the materials on its Service are accurate, complete, or current. " +
@@ -149,7 +149,7 @@ struct TermsOfServiceView: View {
   @ViewBuilder
   private var section7Modifications: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "7. Modifications to Terms")
+      LegalSectionHeader(text: "7. Modifications to terms")
       ForEach(TermsOfServiceContent.modificationsClauses, id: \.self) { LegalBodyText(text: $0) }
     }
   }
@@ -159,7 +159,7 @@ struct TermsOfServiceView: View {
   @ViewBuilder
   private var section8GoverningLaw: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "8. Governing Law")
+      LegalSectionHeader(text: "8. Governing law")
       LegalBodyText(text:
         "These Terms and Conditions are governed by and construed in accordance with the laws of the State of Ohio, United States, without regard to " +
           "conflict of law principles. You irrevocably submit to the exclusive jurisdiction of the state and federal courts located in Cuyahoga County, " +
@@ -173,7 +173,7 @@ struct TermsOfServiceView: View {
   @ViewBuilder
   private var section9UserAccounts: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "9. User Accounts")
+      LegalSectionHeader(text: "9. User accounts")
       LegalBodyText(text: "When you create an account with us, you must provide accurate and complete information. You agree to:")
       LegalBulletList(items: [
         "Provide accurate, current, and complete information during registration",
@@ -189,7 +189,7 @@ struct TermsOfServiceView: View {
   @ViewBuilder
   private var section10ProhibitedActivities: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "10. Prohibited Activities")
+      LegalSectionHeader(text: "10. Prohibited activities")
       LegalBodyText(text: "You agree not to engage in any of the following prohibited activities:")
       LegalBulletList(items: [
         "Violating any applicable laws or regulations",
@@ -210,7 +210,7 @@ struct TermsOfServiceView: View {
   @ViewBuilder
   private var section11AgeRestriction: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "11. Age Restriction & Minors")
+      LegalSectionHeader(text: "11. Age restriction & minors")
       LegalBodyText(text:
         "The Service is not directed to children under the age of 13. We do not knowingly collect personal information from anyone under 13. " +
           "If we discover that a child under 13 has provided personal information, we will delete it immediately."
@@ -233,7 +233,7 @@ struct TermsOfServiceView: View {
   @ViewBuilder
   private var section12Arbitration: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "12. Dispute Resolution & Arbitration")
+      LegalSectionHeader(text: "12. Dispute resolution & arbitration")
       ForEach(TermsOfServiceContent.arbitrationClauses, id: \.self) { LegalBodyText(text: $0) }
     }
   }
@@ -243,7 +243,7 @@ struct TermsOfServiceView: View {
   @ViewBuilder
   private var section13AccountTermination: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "13. Account Termination")
+      LegalSectionHeader(text: "13. Account termination")
       ForEach(TermsOfServiceContent.terminationClauses, id: \.self) { LegalBodyText(text: $0) }
     }
   }
@@ -253,7 +253,7 @@ struct TermsOfServiceView: View {
   @ViewBuilder
   private var section14UserContent: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "14. User Content & Data Ownership")
+      LegalSectionHeader(text: "14. User content & data ownership")
       ForEach(TermsOfServiceContent.userContentClauses, id: \.self) { LegalBodyText(text: $0) }
     }
   }
@@ -263,7 +263,7 @@ struct TermsOfServiceView: View {
   @ViewBuilder
   private var section15ThirdPartyData: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "15. Third-Party Data Disclaimer")
+      LegalSectionHeader(text: "15. Third-party data disclaimer")
       LegalBodyText(text:
         "School and program information displayed in the Service may be sourced from the U.S. Department of Education College Scorecard API and other " +
           "publicly available sources. This data is provided for reference purposes only and may not reflect current institutional policies, admissions " +
@@ -288,7 +288,7 @@ struct TermsOfServiceView: View {
   @ViewBuilder
   private var section17EmailCommunications: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "17. Email Communications")
+      LegalSectionHeader(text: "17. Email communications")
       ForEach(TermsOfServiceContent.emailClauses, id: \.self) { LegalBodyText(text: $0) }
     }
   }
@@ -308,7 +308,7 @@ struct TermsOfServiceView: View {
   @ViewBuilder
   private var section19Severability: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "19. Severability & Entire Agreement")
+      LegalSectionHeader(text: "19. Severability & entire agreement")
       LegalBodyText(text:
         "If any provision of these Terms is held to be invalid, illegal, or unenforceable, the remaining provisions shall continue in full force and " +
           "effect. These Terms, together with the Privacy Policy, constitute the entire agreement between you and The Recruiting Compass with respect to " +
@@ -322,7 +322,7 @@ struct TermsOfServiceView: View {
   @ViewBuilder
   private var section20DMCA: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "20. Copyright & DMCA Policy")
+      LegalSectionHeader(text: "20. Copyright & DMCA policy")
       LegalBodyText(text:
         "We respect the intellectual property rights of others and expect users to do the same. If you believe that content on the Service infringes " +
           "your copyright, you may submit a notice under the Digital Millennium Copyright Act (DMCA) to our designated agent at " +
@@ -343,7 +343,7 @@ struct TermsOfServiceView: View {
   @ViewBuilder
   private var section21GeneralProvisions: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "21. General Provisions")
+      LegalSectionHeader(text: "21. General provisions")
       LegalBulletList(items: [
         "Assignment: You may not assign or transfer these Terms without our prior written consent. We may assign these Terms in connection with a merger, acquisition, reorganization, or sale of assets.",
         "Force Majeure: We are not liable for any failure or delay in performance caused by events beyond our reasonable control, including acts of God, outages, or third-party service failures.",

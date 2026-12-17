@@ -48,7 +48,7 @@ struct LandingView: View {
         .bold()
         .foregroundStyle(Color.Brand.slate100)
 
-      Text("Your College Recruiting Command Center")
+      Text("Your college recruiting command center")
         .font(.brand(.title3, weight: .semibold))
         .foregroundStyle(Color.Brand.gold400)
         .multilineTextAlignment(.center)
@@ -77,7 +77,7 @@ struct LandingView: View {
       statDivider
       statItem("33+", label: String(localized: "Templates"))
       statDivider
-      statItem("22", label: String(localized: "NCAA Calendars"))
+      statItem("22", label: String(localized: "NCAA calendars"))
     }
     .padding(.vertical, 12)
     .padding(.horizontal, 16)
@@ -146,7 +146,7 @@ struct LandingView: View {
       Button(
         action: { showSignup = true },
         label: {
-          Text("Start Now")
+          Text("Start now")
             .font(.brand(.headline, weight: .semibold))
             .lineLimit(2)
             .frame(maxWidth: .infinity)
@@ -171,7 +171,7 @@ struct LandingView: View {
       Button(
         action: { showLogin = true },
         label: {
-          Text("Sign In")
+          Text("Sign in")
             .font(.brand(.headline, weight: .semibold))
             .lineLimit(2)
             .frame(maxWidth: .infinity)

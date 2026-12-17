@@ -86,7 +86,7 @@ struct SportGateView: View {
         Spacer()
 
         VStack(spacing: 12) {
-          Text("Pick Your Sport")
+          Text("Pick your sport")
             .font(.brand(.title, weight: .bold))
             .multilineTextAlignment(.center)
           Text("Choose your primary sport so we can tailor your recruiting experience.")
@@ -96,7 +96,7 @@ struct SportGateView: View {
         }
 
         VStack(alignment: .leading, spacing: 8) {
-          Text("Primary Sport *")
+          Text("Primary sport *")
             .font(.brand(.subheadline, weight: .medium))
           Picker("Sport", selection: $viewModel.selectedSport) {
             Text("Select your sport").tag("")

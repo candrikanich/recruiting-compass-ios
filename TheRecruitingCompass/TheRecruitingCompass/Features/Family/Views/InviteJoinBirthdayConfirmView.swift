@@ -13,7 +13,7 @@ struct InviteJoinBirthdayConfirmView: View {
             Image(systemName: "calendar")
               .foregroundStyle(Color.darkSlate)
               .accessibilityHidden(true)
-            Text("Confirm Your Birthday")
+            Text("Confirm your birthday")
               .font(.brand(.headline))
               .foregroundStyle(Color.darkSlate)
           }
@@ -27,7 +27,7 @@ struct InviteJoinBirthdayConfirmView: View {
           .foregroundStyle(Color.secondary)
 
           DatePicker(
-            "Date of Birth",
+            "Date of birth",
             selection: $viewModel.confirmedDateOfBirth,
             in: ...Date.now,
             displayedComponents: .date

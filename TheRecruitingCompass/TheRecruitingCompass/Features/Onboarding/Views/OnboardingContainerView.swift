@@ -101,7 +101,7 @@ struct OnboardingContainerView: View {
         .font(.brand(.subheadline))
         .foregroundStyle(.secondary)
         .multilineTextAlignment(.center)
-      Button("Try Again") {
+      Button("Try again") {
         Task { await resolveInitialStep() }
       }
       .buttonStyle(.borderedProminent)

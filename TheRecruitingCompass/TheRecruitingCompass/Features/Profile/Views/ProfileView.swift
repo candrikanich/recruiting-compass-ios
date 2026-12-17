@@ -31,7 +31,7 @@ struct ProfileView: View {
             }
             ProfileDataPrivacySection(viewModel: viewModel)
         }
-        .navigationTitle("My Profile")
+        .navigationTitle("My profile")
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(for: ProfileDestination.self) { destination in
             switch destination {
@@ -74,7 +74,7 @@ struct ProfileView: View {
                 selectedPhotoItem = nil
             }
         }
-        .alert("Remove Profile Photo", isPresented: $viewModel.showRemovePhotoConfirm) {
+        .alert("Remove profile photo", isPresented: $viewModel.showRemovePhotoConfirm) {
             Button("Remove", role: .destructive) {
                 Task { await viewModel.removePhoto() }
             }
@@ -106,7 +106,7 @@ private struct ProfilePhotoSection: View {
                             .frame(maxWidth: .infinity)
                     } else {
                         PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
-                            Text("Upload Photo")
+                            Text("Upload photo")
                                 .font(.brand(.subheadline, weight: .medium))
                         }
                         .buttonStyle(.bordered)
@@ -164,7 +164,7 @@ private struct ProfilePersonalInfoSection: View {
     var body: some View {
         Section {
             LabeledContent("Full name") {
-                TextField("Full Name", text: $viewModel.fullName)
+                TextField("Full name", text: $viewModel.fullName)
                     .accessibilityLabel(String(localized: "Full name"))
                     .multilineTextAlignment(.trailing)
             }
@@ -202,7 +202,7 @@ private struct ProfilePersonalInfoSection: View {
             .accessibilityLabel(viewModel.isSavingPersonalInfo ? String(localized: "Saving") : String(localized: "Save personal information"))
 
         } header: {
-            Text("Personal Information")
+            Text("Personal information")
         }
     }
 }
@@ -233,7 +233,7 @@ private struct ProfileEmailSection: View {
 
             if viewModel.isEmailFormExpanded {
                 LabeledContent("New email address") {
-                    TextField("New Email Address", text: $viewModel.newEmail)
+                    TextField("New email address", text: $viewModel.newEmail)
                         .keyboardType(.emailAddress)
                         .textContentType(.emailAddress)
                         .autocorrectionDisabled()
@@ -243,7 +243,7 @@ private struct ProfileEmailSection: View {
                 }
 
                 LabeledContent("Current password") {
-                    SecureField("Current Password", text: $viewModel.emailCurrentPassword)
+                    SecureField("Current password", text: $viewModel.emailCurrentPassword)
                         .textContentType(.password)
                         .accessibilityLabel(String(localized: "Current password to confirm email change"))
                         .multilineTextAlignment(.trailing)
@@ -264,7 +264,7 @@ private struct ProfileEmailSection: View {
                             if viewModel.isSavingEmail {
                                 ProgressView().scaleEffect(0.8).padding(.trailing, 4)
                             }
-                            Text("Update Email").fontWeight(.medium)
+                            Text("Update email").fontWeight(.medium)
                         }
                         .frame(maxWidth: .infinity)
                     }
@@ -282,14 +282,14 @@ private struct ProfileEmailSection: View {
                     .accessibilityLabel(String(localized: "Cancel email change"))
                 }
             } else {
-                Button("Change Email") {
+                Button("Change email") {
                     viewModel.isEmailFormExpanded = true
                 }
                 .buttonStyle(.bordered)
                 .accessibilityLabel(String(localized: "Change email address"))
             }
         } header: {
-            Text("Email Address")
+            Text("Email address")
         }
     }
 }
@@ -302,21 +302,21 @@ private struct ProfilePasswordSection: View {
     var body: some View {
         Section {
             LabeledContent("Current password") {
-                SecureField("Current Password", text: $viewModel.currentPassword)
+                SecureField("Current password", text: $viewModel.currentPassword)
                     .textContentType(.password)
                     .accessibilityLabel(String(localized: "Current password"))
                     .multilineTextAlignment(.trailing)
             }
 
             LabeledContent("New password (min 8 characters)") {
-                SecureField("New Password (min 8 characters)", text: $viewModel.newPassword)
+                SecureField("New password (min 8 characters)", text: $viewModel.newPassword)
                     .textContentType(.newPassword)
                     .accessibilityLabel(String(localized: "New password, minimum 8 characters"))
                     .multilineTextAlignment(.trailing)
             }
 
             LabeledContent("Confirm new password") {
-                SecureField("Confirm New Password", text: $viewModel.confirmPassword)
+                SecureField("Confirm new password", text: $viewModel.confirmPassword)
                     .textContentType(.newPassword)
                     .accessibilityLabel(String(localized: "Confirm new password"))
                     .multilineTextAlignment(.trailing)
@@ -343,7 +343,7 @@ private struct ProfilePasswordSection: View {
                     if viewModel.isSavingPassword {
                         ProgressView().scaleEffect(0.8).padding(.trailing, 4)
                     }
-                    Text("Update Password")
+                    Text("Update password")
                         .fontWeight(.medium)
                         .frame(maxWidth: .infinity)
                 }
@@ -373,7 +373,7 @@ private struct ProfileAthleteSection: View {
                         .accessibilityHidden(true)
 
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Athlete Profile")
+                        Text("Athlete profile")
                             .font(.brand(.body, weight: .medium))
                         Text("Manage your recruiting profile — positions, stats, academic scores, and social handles.")
                             .font(.brand(.caption))
@@ -385,7 +385,7 @@ private struct ProfileAthleteSection: View {
             }
             .accessibilityLabel(String(localized: "Athlete Profile: Manage your recruiting profile"))
         } header: {
-            Text("Athlete Profile")
+            Text("Athlete profile")
         }
     }
 }
@@ -417,7 +417,7 @@ private struct ProfileDataPrivacySection: View {
                     .accessibilityLabel(String(localized: "Error: \(error)"))
             }
         } header: {
-            Text("Data & Privacy")
+            Text("Data & privacy")
         }
     }
 }
@@ -435,7 +435,7 @@ private struct ProfileDeletionDefaultState: View {
             Button {
                 viewModel.beginDeletionRequest()
             } label: {
-                Text("Request Account Deletion")
+                Text("Request account deletion")
                     .fontWeight(.medium)
                     .foregroundStyle(Color.errorRed)
                     .frame(maxWidth: .infinity)
@@ -529,7 +529,7 @@ private struct ProfileDeletionPendingState: View {
                     if viewModel.isLoadingDeletion {
                         ProgressView().scaleEffect(0.8).padding(.trailing, 4)
                     }
-                    Text("Cancel Deletion Request")
+                    Text("Cancel deletion request")
                         .fontWeight(.medium)
                         .frame(maxWidth: .infinity)
                 }
@@ -558,7 +558,7 @@ private struct DateOfBirthField: View {
 
     var body: some View {
         DatePicker(
-            "Date of Birth",
+            "Date of birth",
             selection: date,
             in: ...Date.now,
             displayedComponents: .date

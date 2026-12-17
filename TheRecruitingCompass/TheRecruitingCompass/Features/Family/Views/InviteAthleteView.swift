@@ -42,7 +42,7 @@ struct InviteAthleteView: View {
             if viewModel.isLoading {
               ProgressView().tint(.white)
             } else {
-              Text("Send Invite")
+              Text("Send invite")
                 .font(.brand(.callout, weight: .semibold))
             }
           }
@@ -115,7 +115,7 @@ struct InviteAthleteView: View {
         }
         .padding(FamilyConstants.Spacing.medium)
       }
-      .navigationTitle("Invite Player")
+      .navigationTitle("Invite player")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {

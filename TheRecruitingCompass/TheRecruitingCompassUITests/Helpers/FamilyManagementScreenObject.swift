@@ -57,11 +57,11 @@ final class FamilyManagementScreenObject {
 
   // Family Members Section
   var familyMembersTitle: XCUIElement {
-    app.staticTexts["Family Members"]
+    app.staticTexts["Family members"]
   }
 
   var familyMembersCount: XCUIElement {
-    // Count appears next to "Family Members" title
+    // Count appears next to "Family members" title
     app.staticTexts.matching(NSPredicate(format: "label MATCHES '[0-9]+'")).element(boundBy: 0)
   }
 
@@ -93,7 +93,7 @@ final class FamilyManagementScreenObject {
 
   // Join Family Card
   var joinFamilyTitle: XCUIElement {
-    app.staticTexts["Join a Family"]
+    app.staticTexts["Join a family"]
   }
 
   var joinFamilyInstructions: XCUIElement {
@@ -114,11 +114,11 @@ final class FamilyManagementScreenObject {
 
   // My Families Section
   var myFamiliesTitle: XCUIElement {
-    app.staticTexts["My Families"]
+    app.staticTexts["My families"]
   }
 
   var myFamiliesCount: XCUIElement {
-    // Count appears next to "My Families" title
+    // Count appears next to "My families" title
     app.staticTexts.matching(NSPredicate(format: "label MATCHES '[0-9]+'")).element(boundBy: 1)
   }
 

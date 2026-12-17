@@ -544,7 +544,7 @@ actor SpyFaviconService: SchoolFaviconManaging {
   }
 }
 
-// MARK: - addSchool enrichment parity with Schools-page "Add School" flow
+// MARK: - addSchool enrichment parity with Schools-page "Add school" flow
 
 extension OnboardingV2Suites {
 @Suite("OnboardingV2ViewModel — addSchool enrichment")

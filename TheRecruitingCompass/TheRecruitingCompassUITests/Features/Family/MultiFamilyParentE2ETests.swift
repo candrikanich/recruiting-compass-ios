@@ -116,7 +116,7 @@ final class MultiFamilyParentE2ETests: XCTestCase {
       app.alerts.staticTexts["Failed to create school. Please try again."].exists,
       "The alert names the failed action"
     )
-    XCTAssertFalse(app.navigationBars["School Details"].exists, "A refused write opens no school")
+    XCTAssertFalse(app.navigationBars["School details"].exists, "A refused write opens no school")
     app.alerts.buttons.firstMatch.tap()
     addSchool.tapBackButton()
     XCTAssertTrue(app.navigationBars["Schools"].waitForExistence(timeout: 10))
@@ -137,7 +137,7 @@ final class MultiFamilyParentE2ETests: XCTestCase {
     XCTAssertTrue(leave.waitForExistence(timeout: 15))
     for _ in 0..<4 where !leave.isHittable { app.swipeUp() }
     leave.tap()
-    let confirm = app.buttons["Leave Family"].firstMatch
+    let confirm = app.buttons["Leave family"].firstMatch
     XCTAssertTrue(confirm.waitForExistence(timeout: 5))
     confirm.tap()
 

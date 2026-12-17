@@ -24,7 +24,7 @@ struct FamilyManagementParentView: View {
   @ViewBuilder
   private var joinFamilyCard: some View {
     VStack(spacing: FamilyConstants.Spacing.medium) {
-      Text("Join a Family")
+      Text("Join a family")
         .font(.brand(.headline))
         .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -51,7 +51,7 @@ struct FamilyManagementParentView: View {
               .progressViewStyle(.circular)
               .tint(.white)
           } else {
-            Text("Join Family")
+            Text("Join family")
           }
         }
         .frame(maxWidth: .infinity)
@@ -152,7 +152,7 @@ struct FamilyManagementParentView: View {
     if !viewModel.pendingInvitations.isEmpty {
       VStack(spacing: FamilyConstants.Spacing.medium) {
         HStack {
-          Text("Pending Invitations")
+          Text("Pending invitations")
             .font(.brand(.headline))
           Spacer()
           Text("\(viewModel.pendingInvitations.count)")
@@ -208,7 +208,7 @@ struct FamilyManagementParentView: View {
   private var myFamiliesSection: some View {
     VStack(spacing: FamilyConstants.Spacing.medium) {
       HStack {
-        Text("My Families")
+        Text("My families")
           .font(.brand(.headline))
         Spacer()
         Text("\(viewModel.parentFamilies.count)")

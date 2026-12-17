@@ -102,7 +102,7 @@ final class PrivacyPolicyContentTests: XCTestCase {
 
   func testMarketingEmailsSubsectionDescribesAdultOptIn() throws {
     let uses = try section("3. How We Use Your Information")
-    XCTAssertTrue(uses.blocks.contains(.subheading("Marketing Emails")))
+    XCTAssertTrue(uses.blocks.contains(.subheading("Marketing emails")))
     let body = try text(of: "3. How We Use Your Information")
     XCTAssertTrue(body.contains("Only adult account holders can opt in: parents, and players who are 18 or older."))
     XCTAssertTrue(body.contains("Settings → Notifications"))
@@ -220,7 +220,7 @@ final class PrivacyPolicyContentTests: XCTestCase {
         "Settings → Privacy."))
     XCTAssertTrue(cookies.contains("Error monitoring stays on."))
     XCTAssertTrue(try text(of: "8. Your Privacy Rights").contains("Settings → Privacy → Share usage analytics"))
-    XCTAssertFalse(allText.contains("My Profile"))
+    XCTAssertFalse(allText.contains("My profile"))
   }
 
   /// ios#811: the iOS policy never names Stripe (App Review 3.1.1); Apple and RevenueCat are the only payment parties.

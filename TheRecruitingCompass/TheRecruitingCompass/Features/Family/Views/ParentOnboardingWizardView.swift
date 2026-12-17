@@ -150,7 +150,7 @@ struct ParentOnboardingWizardView: View {
             .padding(.horizontal, 24)
             .padding(.vertical, 12)
         } else {
-          Text("Get Started")
+          Text("Get started")
             .font(.brand(.callout, weight: .semibold))
             .padding(.horizontal, 24)
             .padding(.vertical, 12)

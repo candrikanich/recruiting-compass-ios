@@ -43,7 +43,7 @@ struct OnboardingStepTwoView: View {
       get: { viewModel.errorMessage != nil },
       set: { if !$0 { viewModel.clearError() } }
     )) {
-      Button("OK") { viewModel.clearError() }
+      Button("Got it") { viewModel.clearError() }
     } message: {
       Text(viewModel.errorMessage ?? "")
     }

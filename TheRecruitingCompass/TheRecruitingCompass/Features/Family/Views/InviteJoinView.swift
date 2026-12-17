@@ -18,7 +18,7 @@ struct InviteJoinView: View {
           .padding(.horizontal, 24)
           .padding(.vertical, 24)
       }
-      .navigationTitle("Join Family")
+      .navigationTitle("Join family")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
@@ -114,7 +114,7 @@ private struct InviteJoinErrorView: View {
         .padding(.horizontal, 24)
 
       if error == .alreadyAccepted {
-        Button("Go to Dashboard") { dismiss() }
+        Button("Go to dashboard") { dismiss() }
           .buttonStyle(.borderedProminent)
           .padding(.top, 8)
       }
@@ -347,7 +347,7 @@ private struct InviteJoinSignupSection: View {
 
       VStack(spacing: 12) {
         LoginFormField(
-          label: String(localized: "First Name"),
+          label: String(localized: "First name"),
           placeholder: "John",
           icon: "person",
           text: $viewModel.signupFirstName,
@@ -362,7 +362,7 @@ private struct InviteJoinSignupSection: View {
         .onSubmit { focusedField = "lastName" }
 
         LoginFormField(
-          label: String(localized: "Last Name"),
+          label: String(localized: "Last name"),
           placeholder: "Smith",
           icon: "person",
           text: $viewModel.signupLastName,
@@ -415,7 +415,7 @@ private struct InviteJoinSignupSection: View {
         }
 
         LoginFormField(
-          label: String(localized: "Confirm Password"),
+          label: String(localized: "Confirm password"),
           placeholder: "Re-enter your password",
           icon: "lock.fill",
           text: $viewModel.signupConfirmPassword,
@@ -466,13 +466,13 @@ private struct InviteJoinDateOfBirthField: View {
         Image(systemName: "calendar")
           .foregroundStyle(Color.darkSlate)
           .accessibilityHidden(true)
-        Text("Date of Birth")
+        Text("Date of birth")
           .font(.brand(.subheadline, weight: .medium))
           .foregroundStyle(Color.darkSlate)
       }
 
       DatePicker(
-        "Date of Birth",
+        "Date of birth",
         selection: $viewModel.signupDateOfBirth,
         in: ...Date.now,
         displayedComponents: .date

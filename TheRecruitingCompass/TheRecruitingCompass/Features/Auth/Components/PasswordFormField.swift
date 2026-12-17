@@ -84,7 +84,7 @@ struct PasswordFormField: View {
   @Previewable @State var isVisible = false
 
   PasswordFormField(
-    label: String(localized: "New Password"),
+    label: String(localized: "New password"),
     placeholder: "Enter your new password",
     text: $text,
     error: $error,

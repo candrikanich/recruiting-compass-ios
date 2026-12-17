@@ -44,7 +44,7 @@ struct BiometricLockView: View {
           .accessibilityLabel(String(localized: "Sign in with Face ID"))
 
           Button(action: onFailure) {
-            Text("Use Password Instead")
+            Text("Use password instead")
               .font(.brand(.footnote))
               .foregroundStyle(Color.Brand.forest100)
               .frame(minHeight: 44)

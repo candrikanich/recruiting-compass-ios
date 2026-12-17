@@ -127,7 +127,7 @@ struct FamilyManagementPlayerView: View {
   @ViewBuilder
   private var inviteByEmailCard: some View {
     VStack(spacing: FamilyConstants.Spacing.medium) {
-      Text("Invite Parent by Email")
+      Text("Invite parent by email")
         .font(.brand(.headline))
         .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -181,7 +181,7 @@ struct FamilyManagementPlayerView: View {
     if !viewModel.pendingInvitations.isEmpty {
       VStack(spacing: FamilyConstants.Spacing.medium) {
         HStack {
-          Text("Pending Invitations")
+          Text("Pending invitations")
             .font(.brand(.headline))
           Spacer()
           Text("\(viewModel.pendingInvitations.count)")
@@ -237,7 +237,7 @@ struct FamilyManagementPlayerView: View {
   private var familyMembersSection: some View {
     VStack(spacing: FamilyConstants.Spacing.medium) {
       HStack {
-        Text("Family Members")
+        Text("Family members")
           .font(.brand(.headline))
         Spacer()
         Text("\(viewModel.familyMembers.count)")

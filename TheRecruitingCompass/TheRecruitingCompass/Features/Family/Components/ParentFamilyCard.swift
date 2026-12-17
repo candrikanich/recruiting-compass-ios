@@ -55,7 +55,7 @@ struct ParentFamilyCard: View {
     if family.leaveControl.isVisible {
       VStack(alignment: .leading, spacing: 4) {
         Button(role: .destructive, action: onLeave) {
-          Text("Leave Family")
+          Text("Leave family")
             .frame(maxWidth: .infinity, minHeight: 44)
         }
         .buttonStyle(.bordered)

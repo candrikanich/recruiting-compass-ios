@@ -103,7 +103,7 @@ extension XCUIApplication {
   ///   - email: Parent email
   ///   - password: Parent password
   func loginAsParent(email: String, password: String) {
-    // Tap "Sign In" button on landing
+    // Tap "Sign in" button on landing
     let signInButton = buttons["Sign in to your account"]
     if signInButton.waitForExistence(timeout: 5) {
       signInButton.tap()
@@ -195,7 +195,7 @@ extension XCUIApplication {
   /// on top of the app and swallows taps, so a following tab or toolbar tap silently
   /// misses (nightly run 37124806803). It is hosted in the app's own hierarchy.
   func dismissSavePasswordPrompt(timeout: TimeInterval = 3) {
-    let notNow = buttons["Not Now"]
+    let notNow = buttons["Not now"]
     if notNow.waitForExistence(timeout: timeout) {
       notNow.tap()
       _ = notNow.waitForNonExistence(timeout: 3)

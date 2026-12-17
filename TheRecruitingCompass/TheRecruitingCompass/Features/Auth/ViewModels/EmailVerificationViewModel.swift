@@ -55,11 +55,11 @@ final class EmailVerificationViewModel {
   var headlineText: String {
     switch verificationState {
     case .pending, .checking:
-      return String(localized: "Verify Your Email")
+      return String(localized: "Verify your email")
     case .verified:
       return String(localized: "Verified!")
     case .error:
-      return String(localized: "Verification Issue")
+      return String(localized: "Verification issue")
     }
   }
 
@@ -78,11 +78,11 @@ final class EmailVerificationViewModel {
 
   var actionButtonText: String {
     if isVerified {
-      return String(localized: "Continue to Dashboard")
+      return String(localized: "Continue to dashboard")
     } else if !canResendEmail {
-      return String(localized: "Resend Email (Cooldown)")
+      return String(localized: "Resend email (cooldown)")
     } else {
-      return String(localized: "Resend Verification Email")
+      return String(localized: "Resend verification email")
     }
   }
 

@@ -78,19 +78,19 @@ final class LandingViewTests: XCTestCase {
 
   func testLandingFeaturesFirstIsTrackSchoolsAndCoaches() {
     let first = FeatureCardData.landingFeatures[0]
-    XCTAssertEqual(first.title, "Track Schools & Coaches")
+    XCTAssertEqual(first.title, "Track schools & coaches")
     XCTAssertEqual(first.icon, "building.columns.fill")
   }
 
   func testLandingFeaturesSecondIsSmartOutreach() {
     let second = FeatureCardData.landingFeatures[1]
-    XCTAssertEqual(second.title, "Smart Outreach")
+    XCTAssertEqual(second.title, "Smart outreach")
     XCTAssertEqual(second.icon, "envelope.badge.fill")
   }
 
   func testLandingFeaturesThirdIsCalendarsAndTimeline() {
     let third = FeatureCardData.landingFeatures[2]
-    XCTAssertEqual(third.title, "Calendars & Timeline")
+    XCTAssertEqual(third.title, "Calendars & timeline")
     XCTAssertEqual(third.icon, "calendar.badge.clock")
   }
 

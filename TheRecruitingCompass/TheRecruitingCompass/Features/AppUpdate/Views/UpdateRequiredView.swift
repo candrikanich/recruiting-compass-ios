@@ -18,7 +18,7 @@ struct UpdateRequiredView: View {
           .accessibilityHidden(true)
 
         VStack(spacing: 12) {
-          Text("Update Required")
+          Text("Update required")
             .font(.brand(.title, weight: .bold))
             .foregroundStyle(.white)
             .accessibilityAddTraits(.isHeader)
@@ -35,7 +35,7 @@ struct UpdateRequiredView: View {
         Button {
           openURL(AppInfo.appStoreURL)
         } label: {
-          Text("Update Now")
+          Text("Update now")
             .font(.brand(.headline))
             .frame(maxWidth: .infinity, minHeight: 50)
         }

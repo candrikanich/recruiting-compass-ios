@@ -31,7 +31,7 @@ struct GuardianClaimView: View {
         }
         .padding(24)
       }
-      .navigationTitle("Confirm Account")
+      .navigationTitle("Confirm account")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
@@ -71,7 +71,7 @@ struct GuardianClaimView: View {
         Text("You're signed in with a different account than \(details.guardianEmail). Sign out to confirm with the right one.")
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
-        Button("Sign Out", role: .destructive) { Task { await viewModel.signOutToSwitchAccount() } }
+        Button("Sign out", role: .destructive) { Task { await viewModel.signOutToSwitchAccount() } }
           .buttonStyle(.bordered)
       } else if viewModel.isAuthenticated {
         Button(action: { Task { await viewModel.confirm() } }) {
@@ -125,7 +125,7 @@ struct GuardianClaimView: View {
           if viewModel.isConfirming {
             ProgressView().tint(.white)
           } else {
-            Text("Sign In & Confirm")
+            Text("Sign in & confirm")
           }
         }
         .buttonStyle(.borderedProminent)
