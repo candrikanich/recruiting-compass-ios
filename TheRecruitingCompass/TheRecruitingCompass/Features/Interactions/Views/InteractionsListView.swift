@@ -54,7 +54,7 @@ struct InteractionsListView: View {
       type: .success,
       duration: 3.0
     )
-    .onChange(of: externalNavigationPath) { _, newPath in
+    .onChange(of: externalNavigationPath, initial: true) { _, newPath in
       guard !newPath.isEmpty else { return }
       navigationPath = newPath
       externalNavigationPath = NavigationPath()
