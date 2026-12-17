@@ -105,7 +105,7 @@ struct ActionItemCard: View {
       iconLabelButton(
         systemName: "xmark.circle.fill",
         title: String(localized: "Dismiss"),
-        tint: Color.gray,
+        tint: Color.iconGray,
         action: onDismiss
       )
       .accessibilityLabel(String(localized: "Dismiss suggestion"))

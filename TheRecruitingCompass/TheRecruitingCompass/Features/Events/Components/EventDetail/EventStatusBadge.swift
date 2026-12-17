@@ -15,8 +15,8 @@ struct EventStatusBadge: View {
   }
 
   private var color: Color {
-    if attended { return .green }
+    if attended { return Color.successGreen }
     if registered { return Color.accentPrimary }
-    return .gray
+    return Color.Category.slate
   }
 }

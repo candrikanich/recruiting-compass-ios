@@ -9,7 +9,6 @@ struct EventDetailView: View {
     static let toastHorizontalPadding: CGFloat = 16
     static let toastVerticalPadding: CGFloat = 10
     static let toastBottomPadding: CGFloat = 20
-    static let toastShadowRadius: CGFloat = 4
     static let toastDismissDelay: Duration = .seconds(2)
     static let errorSpacing: CGFloat = 16
   }
@@ -238,8 +237,8 @@ struct EventDetailView: View {
       .font(.brand(.subheadline)).fontWeight(.medium).foregroundStyle(.white)
       .padding(.horizontal, Layout.toastHorizontalPadding)
       .padding(.vertical, Layout.toastVerticalPadding)
-      .background(.green, in: Capsule())
-      .shadow(radius: Layout.toastShadowRadius)
+      .background(Color.Brand.emerald700, in: Capsule())
+      .brandShadowLg()
       .padding(.bottom, Layout.toastBottomPadding)
       .accessibilityAddTraits(.updatesFrequently)
       .transition(.opacity)

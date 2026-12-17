@@ -151,6 +151,7 @@ struct TimelineStatPills: View {
 
       Text(text.value)
         .font(.brand(.title3, weight: .bold))
+        .monospacedDigit()
         .foregroundStyle(.primary)
         .contentTransition(.numericText())
 

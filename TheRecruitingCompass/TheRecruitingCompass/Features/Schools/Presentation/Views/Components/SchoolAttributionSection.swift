@@ -76,7 +76,7 @@ private struct AttributionRow: View {
 #Preview {
   VStack(spacing: 0) {
     Rectangle()
-      .fill(Color.gray.opacity(0.1))
+      .fill(Color.Surface.muted)
       .frame(height: 200)
 
     SchoolAttributionSection(

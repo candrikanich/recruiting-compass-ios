@@ -383,7 +383,7 @@ private struct SchoolFormNotesField: View {
         }
         .overlay(
           RoundedRectangle(cornerRadius: 6)
-            .stroke(Color.gray.opacity(0.3), lineWidth: 1)
+            .stroke(Color.Surface.borderStrong, lineWidth: 1)
         )
         .accessibilityLabel(String(localized: "Notes, optional"))
         .accessibilityHint("Enter any notes about this school")

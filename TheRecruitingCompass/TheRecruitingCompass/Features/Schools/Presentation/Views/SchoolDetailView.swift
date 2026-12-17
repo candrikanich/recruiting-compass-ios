@@ -59,7 +59,7 @@ struct SchoolDetailView: View {
             Task { await viewModel.toggleFavorite() }
           } label: {
             Image(systemName: (viewModel.school?.isFavorite ?? false) ? "star.fill" : "star")
-              .foregroundStyle((viewModel.school?.isFavorite ?? false) ? .yellow : .gray)
+              .foregroundStyle((viewModel.school?.isFavorite ?? false) ? .yellow : Color.iconGray)
           }
           .accessibilityLabel((viewModel.school?.isFavorite ?? false) ? String(localized: "Unfavorite") : String(localized: "Favorite"))
           .accessibilityIdentifier("favorite-button")

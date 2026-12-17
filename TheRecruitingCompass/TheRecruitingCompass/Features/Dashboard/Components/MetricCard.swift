@@ -9,6 +9,7 @@ struct MetricCard: View {
     VStack(alignment: .leading, spacing: 8) {
       Text(value)
         .font(.brand(.title, weight: .bold))
+        .monospacedDigit()
         .foregroundStyle(color)
         .lineLimit(1)
         .minimumScaleFactor(0.7)

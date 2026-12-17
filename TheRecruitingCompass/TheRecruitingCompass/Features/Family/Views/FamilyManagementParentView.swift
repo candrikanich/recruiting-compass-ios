@@ -56,7 +56,7 @@ struct FamilyManagementParentView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, FamilyConstants.Spacing.small)
-        .background(viewModel.isCodeInputValid && !viewModel.isLoading ? Color.accentFill : Color.gray)
+        .background(viewModel.isCodeInputValid && !viewModel.isLoading ? Color.accentFill : Color.Brand.slate500)
         .foregroundStyle(.white)
         .clipShape(.rect(cornerRadius: 8))
         .disabled(!viewModel.isCodeInputValid || viewModel.isLoading)
@@ -131,7 +131,7 @@ struct FamilyManagementParentView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(viewModel.isEmailInviteValid ? Color.accentColor : Color.gray)
+        .background(viewModel.isEmailInviteValid ? Color.accentColor : Color.Brand.slate500)
         .foregroundStyle(.white)
         .clipShape(.rect(cornerRadius: 8))
         .disabled(!viewModel.isEmailInviteValid || viewModel.isLoading)
@@ -192,7 +192,7 @@ struct FamilyManagementParentView: View {
       .padding(FamilyConstants.Spacing.medium)
       .background(Color(.systemBackground))
       .clipShape(.rect(cornerRadius: 12))
-      .shadow(color: .black.opacity(0.05), radius: 4, y: 2)
+      .brandShadowSm(cornerRadius: 12)
     }
   }
 

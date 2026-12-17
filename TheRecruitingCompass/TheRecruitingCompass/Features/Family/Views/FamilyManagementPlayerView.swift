@@ -57,7 +57,7 @@ struct FamilyManagementPlayerView: View {
             .tracking(2)
             .frame(maxWidth: .infinity)
             .padding(.vertical, FamilyConstants.Spacing.medium)
-            .background(Color.gray.opacity(0.1))
+            .background(Color.Surface.muted)
             .clipShape(.rect(cornerRadius: 12))
             .accessibilityLabel(String(localized: "\(FamilyUtilities.formatCodeForVoiceOver(code))"))
 
@@ -160,7 +160,7 @@ struct FamilyManagementPlayerView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(viewModel.isEmailInviteValid ? Color.accentColor : Color.gray)
+        .background(viewModel.isEmailInviteValid ? Color.accentColor : Color.Brand.slate500)
         .foregroundStyle(.white)
         .clipShape(.rect(cornerRadius: 8))
         .disabled(!viewModel.isEmailInviteValid || viewModel.isLoading)
@@ -221,7 +221,7 @@ struct FamilyManagementPlayerView: View {
       .padding(FamilyConstants.Spacing.medium)
       .background(Color(.systemBackground))
       .clipShape(.rect(cornerRadius: 12))
-      .shadow(color: .black.opacity(0.05), radius: 4, y: 2)
+      .brandShadowSm(cornerRadius: 12)
     }
   }
 

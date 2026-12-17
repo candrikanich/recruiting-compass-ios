@@ -100,7 +100,7 @@ struct AsyncButton: View {
     case .secondary:
       return .primary
     case .destructive:
-      return Color.errorRed
+      return Color(light: Color.Brand.red700, dark: Color.Brand.red400)
     }
   }
 
@@ -114,9 +114,9 @@ struct AsyncButton: View {
     case .primary:
       Color.accentFill
     case .secondary:
-      Color.Brand.slate100
+      Color.Surface.muted
     case .destructive:
-      Color.Brand.red100
+      Color.errorBackground
     }
   }
 

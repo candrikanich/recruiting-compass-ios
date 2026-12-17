@@ -37,7 +37,7 @@ struct PreferenceRow: View {
         onToggleDealbreaker()
       } label: {
         Image(systemName: preference.isDealbreaker ? "exclamationmark.triangle.fill" : "exclamationmark.triangle")
-          .foregroundStyle(preference.isDealbreaker ? .red : .gray)
+          .foregroundStyle(preference.isDealbreaker ? .red : Color.iconGray)
       }
       .buttonStyle(.plain)
       .accessibilityLabel(preference.isDealbreaker ? String(localized: "Remove dealbreaker") : String(localized: "Mark as dealbreaker"))

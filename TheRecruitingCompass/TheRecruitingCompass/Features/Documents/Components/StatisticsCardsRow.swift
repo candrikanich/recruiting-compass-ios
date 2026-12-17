@@ -50,6 +50,7 @@ private struct DocumentStatCard: View {
       Text(value)
         .font(.brand(.title2))
         .bold()
+        .monospacedDigit()
         .foregroundStyle(color)
     }
     .frame(minWidth: 140, minHeight: 80)

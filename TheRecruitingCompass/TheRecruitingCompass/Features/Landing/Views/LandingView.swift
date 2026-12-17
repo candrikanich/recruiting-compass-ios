@@ -40,7 +40,7 @@ struct LandingView: View {
         .resizable()
         .scaledToFit()
         .frame(width: logoSize, height: logoSize)
-        .shadow(radius: 10)
+        .brandShadowMd()
         .accessibilityHidden(true)
 
       Text("The Recruiting Compass")
@@ -157,7 +157,7 @@ struct LandingView: View {
             .background(Color.Brand.gold400)
             .foregroundStyle(Color.Brand.forest900)
             .clipShape(.rect(cornerRadius: 12))
-            .shadow(radius: 5)
+            .brandShadowSm(cornerRadius: 12)
         }
       )
       .accessibilityLabel(String(localized: "Start now — create a new account"))
@@ -181,7 +181,7 @@ struct LandingView: View {
             .background(Color.white)
             .foregroundStyle(Color.nearBlack)
             .clipShape(.rect(cornerRadius: 12))
-            .shadow(radius: 5)
+            .brandShadowSm(cornerRadius: 12)
             .colorScheme(.light)
         }
       )

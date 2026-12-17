@@ -7,7 +7,7 @@ struct FavoriteStarButton: View {
   var body: some View {
     Button(action: action) {
       Image(systemName: isFavorite ? "star.fill" : "star")
-        .foregroundStyle(isFavorite ? .yellow : .gray)
+        .foregroundStyle(isFavorite ? .yellow : Color.iconGray)
         .accessibilityHidden(true)
     }
     .frame(width: 44, height: 44)

@@ -51,8 +51,8 @@ enum DeadlineCategory: String, Codable, Sendable, CaseIterable, Identifiable {
     case .decision:      return .green
     case .financial_aid: return .orange
     case .visit:         return Color.Category.gold
-    case .custom:        return .gray
-    case .unknown:       return .gray
+    case .custom:        return Color.Category.slate
+    case .unknown:       return Color.Category.slate
     }
   }
 }

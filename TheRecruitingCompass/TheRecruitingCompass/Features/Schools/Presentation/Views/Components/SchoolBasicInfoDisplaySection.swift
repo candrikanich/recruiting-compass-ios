@@ -142,7 +142,7 @@ struct SchoolBasicInfoDisplaySection: View {
               Circle()
                 .fill(Color(hex: color))
                 .frame(width: 16, height: 16)
-                .overlay(Circle().stroke(Color.gray.opacity(0.3), lineWidth: 1))
+                .overlay(Circle().stroke(Color.Surface.borderStrong, lineWidth: 1))
             }
           }
         }

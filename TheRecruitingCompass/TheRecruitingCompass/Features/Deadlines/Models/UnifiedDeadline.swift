@@ -56,7 +56,7 @@ struct UnifiedDeadline: Identifiable, Equatable, Sendable {
   var color: Color {
     switch source {
     case .user:
-      return DeadlineCategory(rawValue: category)?.color ?? .gray
+      return DeadlineCategory(rawValue: category)?.color ?? Color.Category.slate
     case .system:
       return Color.Category.clay
     }

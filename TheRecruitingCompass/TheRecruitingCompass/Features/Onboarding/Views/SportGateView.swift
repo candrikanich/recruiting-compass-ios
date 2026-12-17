@@ -132,7 +132,7 @@ struct SportGateView: View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: 48)
-        .background(viewModel.canSave ? Color.accentColor : Color.gray)
+        .background(viewModel.canSave ? Color.accentColor : Color.Brand.slate500)
         .foregroundStyle(.white)
         .clipShape(RoundedRectangle(cornerRadius: 8))
         .disabled(!viewModel.canSave)

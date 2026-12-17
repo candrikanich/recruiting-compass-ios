@@ -412,7 +412,7 @@ final class AnalyticsDashboardViewModel {
         PieChartSegment(
           label: item.label,
           value: item.value,
-          color: AnalyticsChartColors.sentimentColors[item.label] ?? .gray
+          color: AnalyticsChartColors.sentimentColors[item.label] ?? Color.Brand.slate500
         )
       }
     } catch {

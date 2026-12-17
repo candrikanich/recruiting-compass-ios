@@ -38,7 +38,7 @@ struct SchoolBasicInfoSheet: View {
               Circle()
                 .fill(Color(hex: info.schoolColor1))
                 .frame(width: 20, height: 20)
-                .overlay(Circle().stroke(Color.gray.opacity(0.3), lineWidth: 1))
+                .overlay(Circle().stroke(Color.Surface.borderStrong, lineWidth: 1))
             }
           }
 
@@ -49,7 +49,7 @@ struct SchoolBasicInfoSheet: View {
               Circle()
                 .fill(Color(hex: info.schoolColor2))
                 .frame(width: 20, height: 20)
-                .overlay(Circle().stroke(Color.gray.opacity(0.3), lineWidth: 1))
+                .overlay(Circle().stroke(Color.Surface.borderStrong, lineWidth: 1))
             }
           }
 

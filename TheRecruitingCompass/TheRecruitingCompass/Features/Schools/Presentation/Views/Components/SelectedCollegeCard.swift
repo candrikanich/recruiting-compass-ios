@@ -64,7 +64,7 @@ struct SelectedCollegeCard: View {
       } label: {
         Image(systemName: "xmark.circle.fill")
           .font(.brand(.title3))
-          .foregroundStyle(.gray)
+          .foregroundStyle(Color.iconGray)
       }
       .buttonStyle(.plain)
       .accessibilityLabel(String(localized: "Clear selection"))

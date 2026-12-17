@@ -34,7 +34,7 @@ struct AppErrorView: View {
             .resizable()
             .scaledToFit()
             .frame(height: 120)
-            .shadow(radius: 8)
+            .brandShadowMd()
             .accessibilityHidden(true)
     }
 

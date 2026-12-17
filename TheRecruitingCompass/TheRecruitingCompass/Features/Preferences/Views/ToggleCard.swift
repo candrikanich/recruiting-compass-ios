@@ -16,7 +16,7 @@ struct ToggleCard: View {
       VStack(spacing: 8) {
         Image(systemName: icon)
           .font(.brand(.title2))
-          .foregroundStyle(isComingSoon ? Color.gray.opacity(0.4) : (isOn ? Color.accentPrimary : Color.gray))
+          .foregroundStyle(isComingSoon ? Color.iconGray.opacity(0.5) : (isOn ? Color.accentPrimary : Color.iconGray))
 
         Text(label)
           .font(.brand(.caption))
@@ -40,7 +40,7 @@ struct ToggleCard: View {
         } else {
           Image(systemName: "circle")
             .font(.brand(.caption))
-            .foregroundStyle(.gray)
+            .foregroundStyle(Color.iconGray)
         }
       }
       .frame(maxWidth: .infinity)

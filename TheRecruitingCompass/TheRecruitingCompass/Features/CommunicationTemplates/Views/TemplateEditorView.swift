@@ -148,7 +148,7 @@ struct TemplateEditorView: View {
           .foregroundStyle(.white)
           .frame(maxWidth: .infinity)
           .padding(.vertical, 14)
-          .background(viewModel.canSave ? Color.accentPrimary : Color.gray)
+          .background(viewModel.canSave ? Color.accentFill : Color.Brand.slate500)
           .clipShape(RoundedRectangle(cornerRadius: 12))
       }
       .disabled(!viewModel.canSave)

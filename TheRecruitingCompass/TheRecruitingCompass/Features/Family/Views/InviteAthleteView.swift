@@ -81,7 +81,7 @@ struct InviteAthleteView: View {
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, FamilyConstants.Spacing.medium)
-                .background(Color.gray.opacity(0.1))
+                .background(Color.Surface.muted)
                 .clipShape(.rect(cornerRadius: 12))
                 .accessibilityLabel(String(localized: "\(FamilyUtilities.formatCodeForVoiceOver(code))"))
               Button {

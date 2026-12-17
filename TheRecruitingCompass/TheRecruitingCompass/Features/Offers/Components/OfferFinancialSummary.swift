@@ -33,6 +33,7 @@ struct OfferFinancialSummary: View {
         Text(deadlineText)
           .font(.brand(.title2))
           .bold()
+          .monospacedDigit()
           .foregroundStyle(deadlineUrgency.color)
 
         if let urgencyLabel = deadlineUrgency.label {
@@ -88,6 +89,7 @@ struct OfferFinancialSummary: View {
       Text(value)
         .font(.brand(.title2))
         .bold()
+        .monospacedDigit()
         .foregroundStyle(color)
     }
     .frame(maxWidth: .infinity)

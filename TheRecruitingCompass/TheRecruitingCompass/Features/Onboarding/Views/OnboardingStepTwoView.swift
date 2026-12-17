@@ -309,7 +309,7 @@ private struct RecommendationCardView: View {
     .frame(minHeight: 200)
     .background(Color(uiColor: .secondarySystemGroupedBackground))
     .clipShape(RoundedRectangle(cornerRadius: 16))
-    .shadow(color: .black.opacity(0.06), radius: 8, y: 2)
+    .brandShadowSm(cornerRadius: 16)
   }
 }
 
