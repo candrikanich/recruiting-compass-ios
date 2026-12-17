@@ -10,6 +10,7 @@ import UIKit
 /// Share card (custom URL folded in), Appearance, Content, Section Configuration
 /// (reorder + eye toggle), Recruitment Status, then a live preview + QR code.
 struct PublicTab: View {
+    @Environment(EntitlementStore.self) private var entitlementStore: EntitlementStore?
     @State private var vm: PublicProfileViewModel
     @State private var exportedPDF: ExportedProfilePDF?
     @State private var isExporting = false
@@ -23,6 +24,11 @@ struct PublicTab: View {
 
     init(viewModel: PlayerDetailsViewModel) {
         self.init(targetUserId: viewModel.publicTargetUserId)
+    }
+
+    /// Hosts the editor over a view model the caller built, so tests can drive its state.
+    init(profileViewModel: PublicProfileViewModel) {
+        _vm = State(initialValue: profileViewModel)
     }
 
     /// Standalone entry point (Dashboard card, More menu) — reachable without a
@@ -54,10 +60,13 @@ struct PublicTab: View {
                     workspaceBar
                     AthleticHiddenNote(viewModel: vm)
                     shareCard
-                    appearanceCard
-                    contentCard
-                    sectionConfigCard
-                    recruitmentStatusCard
+                    Group {
+                        appearanceCard
+                        contentCard
+                        sectionConfigCard
+                        recruitmentStatusCard
+                    }
+                    .disabled(vm.isReadOnly)
 
                     if let saveError = vm.saveError {
                         Text(saveError)
@@ -71,6 +80,9 @@ struct PublicTab: View {
                 }
             }
             .padding()
+        }
+        .onChange(of: entitlementStore?.isReadOnly ?? false, initial: true) { _, readOnly in
+            vm.isReadOnly = readOnly
         }
         .task {
             await vm.load()
@@ -103,15 +115,24 @@ struct PublicTab: View {
                 statusPill
                 Toggle("", isOn: $vm.isPublished)
                     .labelsHidden()
-                    .onChange(of: vm.isPublished) { _, _ in commit() }
-                    .disabled(vm.isGuardianPending && !vm.isPublished)
+                    .onChange(of: vm.isPublished) { _, requested in
+                        Task {
+                            await vm.setPublished(requested)
+                            await vm.assembleCard()
+                        }
+                    }
+                    .disabled(vm.isUpdatingPublish || ((vm.isGuardianPending || vm.isReadOnly) && !vm.isPublished))
+                    .frame(minWidth: 44, minHeight: 44)
                     .accessibilityLabel(String(localized: "Publish public profile"))
+                    .accessibilityIdentifier("publicProfilePublishToggle")
             }
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.Surface.card)
         .clipShape(RoundedRectangle(cornerRadius: 12))
+
+        PublishStatusNotes(publishError: vm.publishError, isReadOnly: vm.isReadOnly)
 
         if vm.isGuardianPending && !vm.isPublished {
             Text("Publishing is locked until your guardian confirms your account.")
@@ -163,6 +184,7 @@ struct PublicTab: View {
             Text(String(localized: "Custom URL (optional)"))
                 .font(.brand(.subheadline))
             TextField(String(localized: "your-name"), text: $vm.vanitySlug)
+                .disabled(vm.isReadOnly)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .textFieldStyle(.roundedBorder)
@@ -579,10 +601,4 @@ struct PublicTab: View {
             await vm.assembleCard()
         }
     }
-}
-
-/// Wraps the exported PDF's temp-file URL so it can drive a `.sheet(item:)`.
-private struct ExportedProfilePDF: Identifiable {
-    let id = UUID()
-    let url: URL
 }

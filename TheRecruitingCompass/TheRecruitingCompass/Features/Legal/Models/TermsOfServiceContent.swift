@@ -212,7 +212,8 @@ enum TermsOfServiceContent {
     "(g) Free trials and read-only access. A family account created after January 31, 2027 starts with a free " +
       "trial of at least 30 days. A trial needs no payment details and does not turn into a paid subscription " +
       "by itself. When a trial or subscription ends, your family account becomes read-only: you can view and " +
-      "export your data but cannot add or change it.",
+      "export your data but cannot add or change it. Your public athlete profile is hidden while your " +
+      "subscription is inactive and returns when you renew. You can unpublish it at any time.",
     "(h) Price changes. We will give existing subscribers notice of a price change as required by law and, for " +
       "App Store subscriptions, by Apple's rules.",
     "(i) Your data. When a subscription lapses, your data stays. You can still view it, export it, or delete " +
