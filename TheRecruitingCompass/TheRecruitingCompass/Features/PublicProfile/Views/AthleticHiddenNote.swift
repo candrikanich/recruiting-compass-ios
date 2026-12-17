@@ -13,6 +13,9 @@ struct AthleticHiddenNote: View {
         """
     )
 
+    /// Brand.red600 alone is 3.6:1 on the dark card (fails AA at caption size); red400 clears 4.5:1 there.
+    static let errorTextColor = Color(light: Color.Brand.red600, dark: Color(hex: "f87171"))
+
     var body: some View {
         if viewModel.showAthleticNotice {
             VStack(alignment: .leading, spacing: 8) {
@@ -37,7 +40,7 @@ struct AthleticHiddenNote: View {
                 if let error = viewModel.athleticNoticeError {
                     Text(error)
                         .font(.brand(.caption))
-                        .foregroundStyle(Color.Brand.red600)
+                        .foregroundStyle(Self.errorTextColor)
                         .accessibilityIdentifier("athletic-hidden-notice-error")
                 }
             }

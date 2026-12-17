@@ -77,4 +77,13 @@ final class AthleticHiddenNoteUITests: XCTestCase {
     XCTAssertTrue(app.staticTexts["athletic-hidden-notice-text"].waitForExistence(timeout: 15))
     attachScreenshot(app, named: "athletic-note-dark")
   }
+
+  @MainActor
+  func testFailedDismissShowsTheErrorInDarkMode() {
+    let app = launch(dismissFails: true, dark: true)
+    XCTAssertTrue(app.staticTexts["athletic-hidden-notice-text"].waitForExistence(timeout: 15))
+    app.buttons["Dismiss note"].tap()
+    XCTAssertTrue(app.staticTexts["Couldn't dismiss this. Try again."].waitForExistence(timeout: 5))
+    attachScreenshot(app, named: "athletic-note-error-dark")
+  }
 }

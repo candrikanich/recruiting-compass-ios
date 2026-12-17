@@ -1,3 +1,5 @@
+import SwiftUI
+import UIKit
 import XCTest
 @testable import TheRecruitingCompass
 
@@ -164,5 +166,30 @@ final class AthleticHiddenNoticeTests: XCTestCase {
         await vm.load()
         await vm.dismissAthleticNotice()
         XCTAssertEqual(mock.updatedPayloads.last?.athleteId, "athlete1")
+    }
+
+    // MARK: error text contrast
+
+    func testErrorTextMeetsAAContrastOnTheCardInLightAndDark() {
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            let traits = UITraitCollection(userInterfaceStyle: style)
+            let ratio = Self.contrast(AthleticHiddenNote.errorTextColor, Color.Surface.card, traits)
+            XCTAssertGreaterThanOrEqual(ratio, 4.5, "Error caption on the card, style \(style.rawValue): \(ratio)")
+        }
+    }
+
+    private static func luminance(_ color: Color, _ traits: UITraitCollection) -> Double {
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        UIColor(color).resolvedColor(with: traits).getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        let linear = [red, green, blue].map { channel -> Double in
+            let value = Double(channel)
+            return value <= 0.03928 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+    }
+
+    private static func contrast(_ first: Color, _ second: Color, _ traits: UITraitCollection) -> Double {
+        let lumFirst = luminance(first, traits), lumSecond = luminance(second, traits)
+        return (max(lumFirst, lumSecond) + 0.05) / (min(lumFirst, lumSecond) + 0.05)
     }
 }
