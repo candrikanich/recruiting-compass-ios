@@ -8,6 +8,7 @@ struct DashboardView: View {
   @State private var parentOnboardingWizardViewModel = ParentOnboardingWizardViewModel()
   @State private var showAddSchool = false
   @State private var realtimeService: DashboardRealtimeService?
+  @State private var realtimeDebouncer = RefreshDebouncer()
   @State private var guardianStatusViewModel = GuardianStatusViewModel()
   @State private var emailVerificationBannerViewModel = EmailVerificationBannerViewModel()
   @Environment(FamilyManager.self) private var familyManager
@@ -91,11 +92,11 @@ struct DashboardView: View {
           }
         }
         .refreshable {
-          await viewModel.refresh()
-          await timelineViewModel.loadSummary()
-          if showsPendingAthleteCard {
-            await pendingAthleteViewModel.load(familyUnitId: familyManager.familyUnitId)
-          }
+          // Independent reads; run together so the spinner lasts as long as the slowest, not the sum.
+          async let dashboard: Void = viewModel.refresh()
+          async let timeline: Void = loadTimelineSummaryIfShown()
+          async let pending: Void = reloadPendingAthleteIfShown()
+          _ = await (dashboard, timeline, pending)
         }
       }
       .navigationTitle("Dashboard")
@@ -127,13 +128,16 @@ struct DashboardView: View {
         }
       )
       .task {
-        await viewModel.fetchDashboardData()
+        await viewModel.loadIfStale()
+      }
+      .task {
         await subscribeRealtime()
       }
       // Keyed on the athlete being viewed, not `selectedAthleteId`: for a player that selection goes from
       // nil to their own member row once the family loads, which is the same athlete and no reason to reload.
-      .task(id: timelineViewModel.currentAthleteId) {
-        await timelineViewModel.loadSummary()
+      // The summary card is replaced by the pending-athlete card, so it is only read when it will be shown.
+      .task(id: TimelineLoadKey(athleteId: timelineViewModel.currentAthleteId, isShown: !showsPendingAthleteCard)) {
+        await loadTimelineSummaryIfShown()
       }
       // A parent whose athlete has not joined sees the family's school and steps; the id changes on a family
       // switch, and `showsPendingAthleteCard` turns false the moment the athlete joins.
@@ -162,6 +166,21 @@ struct DashboardView: View {
       }
   }
 
+  private struct TimelineLoadKey: Hashable {
+    let athleteId: String?
+    let isShown: Bool
+  }
+
+  private func loadTimelineSummaryIfShown() async {
+    guard !showsPendingAthleteCard else { return }
+    await timelineViewModel.loadSummary()
+  }
+
+  private func reloadPendingAthleteIfShown() async {
+    guard showsPendingAthleteCard else { return }
+    await pendingAthleteViewModel.load(familyUnitId: familyManager.familyUnitId)
+  }
+
   private var refreshTriggers: DashboardRefreshTriggers {
     DashboardRefreshTriggers(dashboard: viewModel, timeline: timelineViewModel)
   }
@@ -171,8 +190,9 @@ struct DashboardView: View {
     let service = DashboardRealtimeService()
     realtimeService = service
     do {
-      try await service.subscribe(familyUnitId: familyUnitId) { [refreshTriggers] in
-        Task { await refreshTriggers.realtimeEventReceived() }
+      try await service.subscribe(familyUnitId: familyUnitId) { [viewModel, realtimeDebouncer, refreshTriggers] in
+        viewModel.noteRealtimeEvent()
+        realtimeDebouncer.schedule { await refreshTriggers.realtimeEventReceived() }
       }
     } catch {
       // Non-fatal — dashboard still works with pull-to-refresh
@@ -188,7 +208,7 @@ struct DashboardView: View {
 
       nuxWidgets
 
-      if !viewModel.isEmpty {
+      if viewModel.showsWidgets {
         dashboardAllWidgets()
       }
 
@@ -219,7 +239,7 @@ struct DashboardView: View {
 
         nuxWidgets
 
-        if !viewModel.isEmpty {
+        if viewModel.showsWidgets {
           dashboardAllWidgets(excludeWidthClasses: [.sidebar])
         }
 
@@ -239,7 +259,7 @@ struct DashboardView: View {
         )
         .id(familyManager.selectedAthleteId)
 
-        if !viewModel.isEmpty {
+        if viewModel.showsWidgets {
           dashboardAllWidgets(onlyWidthClasses: [.sidebar])
         }
       }
@@ -297,7 +317,7 @@ struct DashboardView: View {
 
       if viewModel.isLoading && viewModel.stats == nil {
         DashboardLoadingSection()
-      } else if viewModel.isEmpty {
+      } else if viewModel.isEmpty && !viewModel.statsLoadFailed {
         EmptyDashboardState(onAddSchool: { showAddSchool = true })
       } else if let stats = viewModel.stats {
         DashboardStatsCardsSection(

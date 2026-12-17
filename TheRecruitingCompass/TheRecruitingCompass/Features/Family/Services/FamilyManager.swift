@@ -44,6 +44,10 @@ final class FamilyManager {
   private let authManager: any AuthManaging
   private let inboundDraftsService: any InboundDraftsAPIManaging
   private let defaults: UserDefaults
+  private let now: @Sendable () -> Date
+  /// When the last family read finished for `lastLoadedUserId`; the foreground trigger skips a reload inside its window.
+  private var lastLoadedAt: Date?
+  private var lastLoadedUserId: String?
 
   var isParentViewingAthlete: Bool {
     guard let current = currentMember else { return false }
@@ -85,9 +89,11 @@ final class FamilyManager {
     familyService: (any FamilyManaging)? = nil,
     authManager: (any AuthManaging)? = nil,
     inboundDraftsService: (any InboundDraftsAPIManaging)? = nil,
-    defaults: UserDefaults = .standard
+    defaults: UserDefaults = .standard,
+    now: @escaping @Sendable () -> Date = { .now }
   ) {
     self.defaults = defaults
+    self.now = now
     self.inboundDraftsService = inboundDraftsService ?? InboundDraftsAPIService()
     self.familyService = familyService ?? FamilyServiceImpl(supabaseManager: .shared)
     self.authManager = authManager ?? AuthManager.shared
@@ -95,8 +101,14 @@ final class FamilyManager {
 
   /// `forceFresh` waits out a load already in flight and then reads again: a membership change (join, leave,
   /// remove) must not be answered by a read that started before the change committed.
-  func loadFamilyData(forceFresh: Bool = false) async {
+  /// `unlessFresherThan` lets a passive trigger (app foreground) skip the read when one finished inside that window;
+  /// `forceFresh` always wins over it.
+  func loadFamilyData(forceFresh: Bool = false, unlessFresherThan window: TimeInterval? = nil) async {
     guard let userId = authManager.user?.id else { return }
+    if !forceFresh, let window, let lastLoadedAt, lastLoadedUserId == userId,
+       now().timeIntervalSince(lastLoadedAt) < window {
+      return
+    }
     if forceFresh, let inFlight = inFlightLoad, inFlight.userId == userId, inFlight.session == session {
       await inFlight.task.value
       if inFlightLoad?.task == inFlight.task { inFlightLoad = nil }
@@ -145,7 +157,11 @@ final class FamilyManager {
         selectedAthleteId = nil
         membership = FamilyGate.status(afterReading: nil)
       }
-      await loadFamilyLabels(userId: userId, session: loadSession)
+      guard isCurrent(userId, loadSession) else { return }
+      lastLoadedAt = now()
+      lastLoadedUserId = userId
+      // Display-only and a separate web request: it must not hold the family gate open.
+      Task { await loadFamilyLabels(userId: userId, session: loadSession) }
     } catch {
       logger.error("Failed to load family data: \(error.localizedDescription)")
       if isCurrent(userId, loadSession) {
@@ -231,6 +247,8 @@ final class FamilyManager {
     selectedAthleteId = nil
     familyUnit = nil
     familyLabels = [:]
+    lastLoadedAt = nil
+    lastLoadedUserId = nil
     membership = .unknown
   }
 

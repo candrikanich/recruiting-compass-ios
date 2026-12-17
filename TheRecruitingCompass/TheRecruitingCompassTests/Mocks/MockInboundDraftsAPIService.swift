@@ -63,7 +63,11 @@ final class MockInboundDraftsAPIService: InboundDraftsAPIManaging, @unchecked Se
     return discardResponse
   }
 
+  /// Holds the family-label request in flight until opened.
+  var forwardingAddressGate: AsyncGate?
+
   func fetchForwardingAddress(accessToken: String?) async throws -> [InboundFamilyAddress] {
+    await forwardingAddressGate?.wait()
     if let errorToThrow { throw errorToThrow }
     return addressesToReturn
   }

@@ -23,6 +23,8 @@ final class MockDashboardService: DashboardManaging, @unchecked Sendable {
   var lastFetchStatsUserId: String?
   var lastFetchInteractionsSinceFamilyUnitId: String?
   var lastFetchLatestInteractionFamilyUnitId: String?
+  var lastFetchEventsStartingOnOrAfter: String?
+  var lastFetchEventsLimit: Int?
   var lastDismissedSuggestionId: String?
   var lastCompletedSuggestionId: String?
 
@@ -67,8 +69,12 @@ final class MockDashboardService: DashboardManaging, @unchecked Sendable {
 
   // MARK: - DashboardManaging
 
+  /// Awaited inside `fetchStats` so a test can hold the stats request in flight.
+  var fetchStatsGate: AsyncGate?
+
   func fetchStats(familyUnitId: String, userId: String) async throws -> DashboardStats {
     fetchStatsCallCount += 1
+    await fetchStatsGate?.wait()
     lastFetchStatsFamilyUnitId = familyUnitId
     lastFetchStatsUserId = userId
     if let fetchStatsError { throw fetchStatsError }
@@ -134,8 +140,10 @@ final class MockDashboardService: DashboardManaging, @unchecked Sendable {
     return stubbedOffers
   }
 
-  func fetchEvents(userId: String, limit: Int?) async throws -> [FullEvent] {
+  func fetchEvents(userId: String, startingOnOrAfter: String?, limit: Int?) async throws -> [FullEvent] {
     fetchEventsCallCount += 1
+    lastFetchEventsStartingOnOrAfter = startingOnOrAfter
+    lastFetchEventsLimit = limit
     if shouldThrowFetchEvents {
       throw NSError(domain: "MockDashboard", code: 3, userInfo: [NSLocalizedDescriptionKey: "Mock fetch events error"])
     }

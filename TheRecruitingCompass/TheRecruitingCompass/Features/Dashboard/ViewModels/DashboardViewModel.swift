@@ -70,6 +70,21 @@ final class DashboardViewModel {
   /// mutating `isLoading`/`errorMessage` out from under the newer fetch.
   private var fetchGeneration = 0
 
+  /// How long a completed load stays fresh for passive triggers (the view reappearing); explicit triggers —
+  /// pull-to-refresh, a mutation, an athlete switch — always reload.
+  static let freshnessWindow: TimeInterval = 60
+
+  /// The load in flight, so a passive trigger can join it and an explicit one can replace it.
+  private var loadTask: Task<Void, Never>?
+  /// Who and what the last completed load was for; a different athlete or family is never "fresh".
+  private var lastLoadedKey: String?
+  private var lastLoadedAt: Date?
+  private var lastFetchStartedAt: Date?
+  /// When the oldest realtime event not yet answered by a refresh arrived.
+  private var pendingRealtimeEventAt: Date?
+  /// Stats failed to load. Only the stat cards depend on them, so the widgets still render.
+  private(set) var statsLoadFailed = false
+
   func dismissError() {
     errorMessage = nil
   }
@@ -108,6 +123,9 @@ final class DashboardViewModel {
     guard let stats = stats else { return true }
     return stats.schoolCount == 0 && stats.coachCount == 0 && stats.interactionCount == 0
   }
+
+  /// Widgets render once the stats say the family has data, or when the stats failed and can't say otherwise.
+  var showsWidgets: Bool { statsLoadFailed || !isEmpty }
 
   // MARK: - At-a-Glance Computed Properties
 
@@ -202,13 +220,62 @@ final class DashboardViewModel {
     self.now = now
   }
 
+  /// Loads everything, replacing a load already in flight. Use after something changed the data; the view's
+  /// own appearance uses `loadIfStale()`.
   func fetchDashboardData() async {
+    loadTask?.cancel()
+    lastFetchStartedAt = now()
+    let task = Task { await performFetch() }
+    loadTask = task
+    await withTaskCancellationHandler { await task.value } onCancel: { task.cancel() }
+    if loadTask == task { loadTask = nil }
+  }
+
+  /// The view's `.task`: joins a load in flight and skips one entirely while the last load is fresh.
+  func loadIfStale() async {
+    if let loadTask {
+      await loadTask.value
+      return
+    }
+    if let lastLoadedAt, lastLoadedKey == currentLoadKey,
+       now().timeIntervalSince(lastLoadedAt) < Self.freshnessWindow {
+      return
+    }
+    await fetchDashboardData()
+  }
+
+  /// Pull-to-refresh: the one path that re-reads the family (a removal or role change made elsewhere) and
+  /// always reloads, whatever the freshness window says.
+  func refresh() async {
+    await familyManager.loadFamilyData()
+    await fetchDashboardData()
+  }
+
+  func noteRealtimeEvent() {
+    if pendingRealtimeEventAt == nil { pendingRealtimeEventAt = now() }
+  }
+
+  /// Answers the realtime events noted since the last refresh with one load. A load that started after the
+  /// first event already includes it, so that one (or the load still running) is joined instead of repeated.
+  func refreshAfterRealtimeEvents() async {
+    guard let since = pendingRealtimeEventAt else { return }
+    pendingRealtimeEventAt = nil
+    if let lastFetchStartedAt, lastFetchStartedAt >= since {
+      if let loadTask { await loadTask.value }
+      return
+    }
+    await fetchDashboardData()
+  }
+
+  private var currentLoadKey: String {
+    "\(targetUserId ?? "")|\(familyManager.familyUnitId ?? "")"
+  }
+
+  private func performFetch() async {
     guard let userId = authManager.user?.id else {
       errorMessage = "User not authenticated"
       return
     }
-
-    await familyManager.loadFamilyData()
 
     let targetUserId = familyManager.selectedAthlete?.userId ?? userId
 
@@ -234,9 +301,11 @@ final class DashboardViewModel {
 
     fetchGeneration += 1
     let myGeneration = fetchGeneration
+    let key = currentLoadKey
 
     isLoading = true
     errorMessage = nil
+    statsLoadFailed = false
 
     defer {
       // A superseded fetch's defer must not clear isLoading for a newer, still-running fetch.
@@ -245,31 +314,43 @@ final class DashboardViewModel {
       }
     }
 
-    do {
-      async let visibilityTask: Void = fetchWidgetVisibility()
-      async let statsTask = dashboardService.fetchStats(
-        familyUnitId: familyUnitId,
-        userId: targetUserId
-      )
-      _ = await visibilityTask
-      stats = try await statsTask
-      lastUpdated = Date.now
+    // Widgets only need the visibility preferences, not the stats, so both run at once and a stats failure
+    // leaves the widgets alone.
+    async let widgets: Void = loadWidgets(familyUnitId: familyUnitId)
+    let statsLoaded = await loadStats(familyUnitId: familyUnitId, userId: targetUserId, generation: myGeneration)
+    await widgets
 
-      loadQuickTasks()
-      await fetchVisibleWidgets(familyUnitId: familyUnitId)
+    if statsLoaded, !Task.isCancelled, fetchGeneration == myGeneration {
+      lastLoadedAt = now()
+      lastLoadedKey = key
+    }
+  }
+
+  private func loadWidgets(familyUnitId: String) async {
+    await fetchWidgetVisibility()
+    loadQuickTasks()
+    await fetchVisibleWidgets(familyUnitId: familyUnitId)
+  }
+
+  private func loadStats(familyUnitId: String, userId: String, generation: Int) async -> Bool {
+    do {
+      stats = try await dashboardService.fetchStats(familyUnitId: familyUnitId, userId: userId)
+      lastUpdated = Date.now
+      return true
     } catch let error where ViewModelHelpers.isCancellation(error) {
       // Superseded by a newer fetch (pull-to-refresh racing the view's .task), or the view's .task was
       // cancelled by a push / tab switch — either way this fetch doesn't own the result.
       logger.debug("fetchDashboardData cancelled, superseded by a newer fetch")
-      return
+      return false
     } catch {
       logger.error("Failed to load dashboard data: \(error.localizedDescription)")
 
-      guard fetchGeneration == myGeneration else {
+      guard fetchGeneration == generation else {
         // A newer fetch superseded this one; don't clobber its in-progress or completed state.
-        return
+        return false
       }
 
+      statsLoadFailed = true
       errorMessage = "Failed to load dashboard. Pull to refresh."
 
       #if DEBUG
@@ -284,6 +365,7 @@ final class DashboardViewModel {
       )
       lastUpdated = Date.now
       #endif
+      return false
     }
   }
 
@@ -487,7 +569,9 @@ final class DashboardViewModel {
   func fetchEvents() async {
     guard let userId = targetUserId else { return }
     do {
-      events = try await dashboardService.fetchEvents(userId: userId, limit: 10)
+      events = try await dashboardService.fetchEvents(
+        userId: userId, startingOnOrAfter: LocalDateString.today(now: now()), limit: 10
+      )
     } catch {
       logger.warning("Failed to load events: \(error.localizedDescription)")
     }
@@ -563,36 +647,52 @@ final class DashboardViewModel {
   func fetchPlayerProfile() async {
     guard let userId = targetUserId else { return }
     isProfileCompletenessSettled = false
-    var loadedAllCompletenessInputs = true
+    async let detailsRead = readPlayerDetails(userId: userId)
+    async let locationRead = readHomeLocation(userId: userId)
+    async let videoRead = readHasHighlightVideo(userId: userId)
+    let (details, location, hasVideo) = await (detailsRead, locationRead, videoRead)
+
+    if let details {
+      playerDetails = details.value
+      graduationYear = details.value?.graduationYear
+      athleteSport = details.value?.primarySport
+      athleteGender = details.value?.gender
+    }
+    hasHomeLocation = location ?? false
+    hasHighlightVideo = hasVideo ?? false
+    isProfileCompletenessSettled = details != nil && location != nil && hasVideo != nil
+  }
+
+  /// The three completeness reads are independent; each returns nil on failure (logged, tolerated).
+  private struct Loaded<Value: Sendable>: Sendable { let value: Value }
+
+  private func readPlayerDetails(userId: String) async -> Loaded<PlayerDetails?>? {
     do {
       let details: PlayerDetails? = try await preferenceService.fetchPreferences(category: .player, userId: userId)
-      playerDetails = details
-      graduationYear = details?.graduationYear
-      athleteSport = details?.primarySport
-      athleteGender = details?.gender
+      return Loaded(value: details)
     } catch {
       logger.debug("Could not load graduation year/sport/gender: \(error.localizedDescription)")
-      loadedAllCompletenessInputs = false
+      return nil
     }
+  }
 
+  private func readHomeLocation(userId: String) async -> Bool? {
     do {
       let location: HomeLocation? = try await preferenceService.fetchPreferences(category: .location, userId: userId)
-      hasHomeLocation = location?.isSet ?? false
+      return location?.isSet ?? false
     } catch {
       logger.debug("Could not load home location for completeness: \(error.localizedDescription)")
-      hasHomeLocation = false
-      loadedAllCompletenessInputs = false
+      return nil
     }
+  }
 
+  private func readHasHighlightVideo(userId: String) async -> Bool? {
     do {
-      let links = try await videoLinksService.fetchVideoLinks(userId: userId)
-      hasHighlightVideo = !links.isEmpty
+      return try await videoLinksService.hasVideoLink(userId: userId)
     } catch {
       logger.debug("Could not load video links for completeness: \(error.localizedDescription)")
-      hasHighlightVideo = false
-      loadedAllCompletenessInputs = false
+      return nil
     }
-    isProfileCompletenessSettled = loadedAllCompletenessInputs
   }
 
   func fetchRecommendations() async {
@@ -638,10 +738,6 @@ final class DashboardViewModel {
     } catch {
       logger.warning("Failed to dismiss recommendation: \(error.localizedDescription)")
     }
-  }
-
-  func refresh() async {
-    await fetchDashboardData()
   }
 
   func logout() async {

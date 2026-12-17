@@ -144,11 +144,12 @@ final class PublicProfileViewModel {
         }
     }
 
-    func load() async {
+    /// `includeSchools` is only needed by the editor's committed-school picker; the dashboard card never shows it.
+    func load(includeSchools: Bool = true) async {
         isLoading = true
         defer { isLoading = false }
         if profile == nil { loadError = nil; loadServerMessage = nil }
-        availableSchools = await fetchSchoolsData()
+        if includeSchools { availableSchools = await fetchSchoolsData() }
         guard !hasNoEditableProfile else { return }
         let athleteId = athleteId
         do {
