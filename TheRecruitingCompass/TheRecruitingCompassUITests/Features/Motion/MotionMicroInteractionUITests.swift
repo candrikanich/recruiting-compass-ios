@@ -67,6 +67,18 @@ final class MotionMicroInteractionUITests: XCTestCase {
   }
 
   @MainActor
+  func test_holdInsideListRow_shortPressDoesNotFallThroughToCancel() {
+    let app = launchGallery()
+    let hold = app.buttons["gallery-row-hold"]
+    XCTAssertTrue(hold.waitForExistence(timeout: 15))
+
+    hold.press(forDuration: 0.5)
+
+    XCTAssertTrue(app.buttons["gallery-row-cancel"].exists, "releasing the hold must not trigger the row's Cancel")
+    XCTAssertTrue(hold.exists)
+  }
+
+  @MainActor
   func test_uploadButton_collapsesToProgress_thenShowsSuccess() {
     let app = launchGallery()
     let upload = app.buttons["gallery-upload"]
