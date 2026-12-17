@@ -452,21 +452,21 @@ private struct ProfileDeletionConfirmState: View {
             .clipShape(.rect(cornerRadius: 8))
 
             HStack(spacing: 12) {
-                Button {
-                    Task { await viewModel.confirmDeletion() }
-                } label: {
-                    HStack {
-                        if viewModel.isLoadingDeletion {
-                            ProgressView().scaleEffect(0.8).tint(.white).padding(.trailing, 4)
+                Group {
+                    if viewModel.isLoadingDeletion {
+                        ProgressView().frame(maxWidth: .infinity, minHeight: 52)
+                    } else {
+                        HoldToConfirmButton(
+                            title: String(localized: "Hold to delete my account"),
+                            completedTitle: String(localized: "Requesting deletion…"),
+                            confirmationTitle: String(localized: "Delete your account?"),
+                            confirmationButtonTitle: String(localized: "Yes, delete my account")
+                        ) {
+                            Task { await viewModel.confirmDeletion() }
                         }
-                        Text("Yes, delete my account").fontWeight(.medium)
                     }
-                    .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(.errorRed)
-                .disabled(viewModel.isLoadingDeletion)
-                .accessibilityLabel(String(localized: "Confirm account deletion"))
+                .accessibilityIdentifier("confirm-account-deletion")
 
                 Button("Cancel") {
                     viewModel.cancelDeletionConfirm()
