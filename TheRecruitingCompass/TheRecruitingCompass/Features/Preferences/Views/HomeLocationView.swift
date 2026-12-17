@@ -31,7 +31,7 @@ struct HomeLocationView: View {
         .accessibilityHint("Fills in your address using your current GPS location")
 
         LabeledContent("Street address") {
-          TextField("Street address", text: $viewModel.address)
+          TextField("Street address", text: $viewModel.address, prompt: Text(""))
             .textContentType(.streetAddressLine1)
             .autocapitalization(.words)
             .submitLabel(.next)
@@ -62,7 +62,7 @@ struct HomeLocationView: View {
         }
 
         LabeledContent("ZIP code") {
-          TextField("ZIP code", text: $viewModel.zip)
+          TextField("ZIP code", text: $viewModel.zip, prompt: Text(""))
             .textContentType(.postalCode)
             .keyboardType(.numberPad)
             .focused($focusedField, equals: "zip")

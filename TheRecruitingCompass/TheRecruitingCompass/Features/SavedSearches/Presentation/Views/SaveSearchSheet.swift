@@ -16,7 +16,7 @@ struct SaveSearchSheet: View {
       Form {
         Section {
           LabeledContent("Name") {
-            TextField("Name", text: $name)
+            TextField("Name", text: $name, prompt: Text(""))
               .accessibilityIdentifier("saveSearchName")
               .multilineTextAlignment(.trailing)
           }

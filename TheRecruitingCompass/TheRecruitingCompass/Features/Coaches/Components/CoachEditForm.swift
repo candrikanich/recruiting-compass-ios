@@ -21,7 +21,7 @@ struct CoachEditForm: View {
       Form {
         Section("Basic information") {
           LabeledContent("First name") {
-            TextField("First name", text: $editedCoach.firstName)
+            TextField("First name", text: $editedCoach.firstName, prompt: Text(""))
               .textInputAutocapitalization(.words)
               .autocorrectionDisabled()
               .frame(minHeight: minFieldHeight)
@@ -37,7 +37,7 @@ struct CoachEditForm: View {
           }
 
           LabeledContent("Last name") {
-            TextField("Last name", text: $editedCoach.lastName)
+            TextField("Last name", text: $editedCoach.lastName, prompt: Text(""))
               .textInputAutocapitalization(.words)
               .autocorrectionDisabled()
               .frame(minHeight: minFieldHeight)
@@ -63,7 +63,7 @@ struct CoachEditForm: View {
 
         Section("Contact information") {
           LabeledContent("Email") {
-            TextField("Email", text: $editedCoach.email)
+            TextField("Email", text: $editedCoach.email, prompt: Text(""))
               .textInputAutocapitalization(.never)
               .keyboardType(.emailAddress)
               .autocorrectionDisabled()
@@ -80,7 +80,7 @@ struct CoachEditForm: View {
           }
 
           LabeledContent("Phone") {
-            TextField("Phone", text: $editedCoach.phone)
+            TextField("Phone", text: $editedCoach.phone, prompt: Text(""))
               .keyboardType(.phonePad)
               .frame(minHeight: minFieldHeight)
               .accessibilityLabel(String(localized: "Phone number"))
@@ -97,7 +97,7 @@ struct CoachEditForm: View {
 
         Section("Social media") {
           LabeledContent("Twitter handle") {
-            TextField("Twitter handle", text: $editedCoach.twitterHandle)
+            TextField("Twitter handle", text: $editedCoach.twitterHandle, prompt: Text(""))
               .textInputAutocapitalization(.never)
               .autocorrectionDisabled()
               .frame(minHeight: minFieldHeight)
@@ -113,7 +113,7 @@ struct CoachEditForm: View {
           }
 
           LabeledContent("Instagram handle") {
-            TextField("Instagram handle", text: $editedCoach.instagramHandle)
+            TextField("Instagram handle", text: $editedCoach.instagramHandle, prompt: Text(""))
               .textInputAutocapitalization(.never)
               .autocorrectionDisabled()
               .frame(minHeight: minFieldHeight)
@@ -131,7 +131,7 @@ struct CoachEditForm: View {
 
         Section("Details") {
           LabeledContent("Source") {
-            TextField("Source", text: $editedCoach.source)
+            TextField("Source", text: $editedCoach.source, prompt: Text(""))
               .frame(minHeight: minFieldHeight)
               .accessibilityLabel(String(localized: "Source"))
               .multilineTextAlignment(.trailing)

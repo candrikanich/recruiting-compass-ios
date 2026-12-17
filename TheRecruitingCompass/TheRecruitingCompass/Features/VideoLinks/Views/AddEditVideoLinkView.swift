@@ -30,7 +30,7 @@ struct AddEditVideoLinkView: View {
         .accessibilityLabel(String(localized: "Platform picker"))
 
         LabeledContent("URL") {
-          TextField("URL", text: $url)
+          TextField("URL", text: $url, prompt: Text(""))
             .keyboardType(.URL)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
@@ -46,7 +46,7 @@ struct AddEditVideoLinkView: View {
         }
 
         LabeledContent("Title (optional)") {
-          TextField("Title (optional)", text: $title)
+          TextField("Title (optional)", text: $title, prompt: Text(""))
             .accessibilityLabel(String(localized: "Title field"))
             .accessibilityHint("Optional. A short label for this link")
             .multilineTextAlignment(.trailing)

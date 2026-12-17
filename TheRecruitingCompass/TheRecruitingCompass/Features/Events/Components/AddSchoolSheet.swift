@@ -16,13 +16,13 @@ struct AddSchoolSheet: View {
       Form {
         Section {
           LabeledContent("School name") {
-            TextField("School name", text: $schoolName)
+            TextField("School name", text: $schoolName, prompt: Text(""))
               .accessibilityLabel(String(localized: "School name, required"))
               .accessibilityIdentifier("new-school-name-field")
               .multilineTextAlignment(.trailing)
           }
           LabeledContent("Location (optional)") {
-            TextField("Location (optional)", text: $schoolLocation)
+            TextField("Location (optional)", text: $schoolLocation, prompt: Text(""))
               .accessibilityLabel(String(localized: "School location, optional"))
               .accessibilityIdentifier("new-school-location-field")
               .multilineTextAlignment(.trailing)

@@ -164,7 +164,7 @@ private struct ProfilePersonalInfoSection: View {
     var body: some View {
         Section {
             LabeledContent("Full name") {
-                TextField("Full name", text: $viewModel.fullName)
+                TextField("Full name", text: $viewModel.fullName, prompt: Text(""))
                     .accessibilityLabel(String(localized: "Full name"))
                     .multilineTextAlignment(.trailing)
             }
@@ -233,7 +233,7 @@ private struct ProfileEmailSection: View {
 
             if viewModel.isEmailFormExpanded {
                 LabeledContent("New email address") {
-                    TextField("New email address", text: $viewModel.newEmail)
+                    TextField("New email address", text: $viewModel.newEmail, prompt: Text(""))
                         .keyboardType(.emailAddress)
                         .textContentType(.emailAddress)
                         .autocorrectionDisabled()
@@ -243,7 +243,7 @@ private struct ProfileEmailSection: View {
                 }
 
                 LabeledContent("Current password") {
-                    SecureField("Current password", text: $viewModel.emailCurrentPassword)
+                    SecureField("Current password", text: $viewModel.emailCurrentPassword, prompt: Text(""))
                         .textContentType(.password)
                         .accessibilityLabel(String(localized: "Current password to confirm email change"))
                         .multilineTextAlignment(.trailing)
@@ -302,21 +302,21 @@ private struct ProfilePasswordSection: View {
     var body: some View {
         Section {
             LabeledContent("Current password") {
-                SecureField("Current password", text: $viewModel.currentPassword)
+                SecureField("Current password", text: $viewModel.currentPassword, prompt: Text(""))
                     .textContentType(.password)
                     .accessibilityLabel(String(localized: "Current password"))
                     .multilineTextAlignment(.trailing)
             }
 
             LabeledContent("New password (min 8 characters)") {
-                SecureField("New password (min 8 characters)", text: $viewModel.newPassword)
+                SecureField("New password (min 8 characters)", text: $viewModel.newPassword, prompt: Text(""))
                     .textContentType(.newPassword)
                     .accessibilityLabel(String(localized: "New password, minimum 8 characters"))
                     .multilineTextAlignment(.trailing)
             }
 
             LabeledContent("Confirm new password") {
-                SecureField("Confirm new password", text: $viewModel.confirmPassword)
+                SecureField("Confirm new password", text: $viewModel.confirmPassword, prompt: Text(""))
                     .textContentType(.newPassword)
                     .accessibilityLabel(String(localized: "Confirm new password"))
                     .multilineTextAlignment(.trailing)

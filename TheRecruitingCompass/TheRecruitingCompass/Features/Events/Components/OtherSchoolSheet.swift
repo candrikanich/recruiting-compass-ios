@@ -10,7 +10,7 @@ struct OtherSchoolSheet: View {
       Form {
         Section {
           LabeledContent("School name") {
-            TextField("School name", text: $schoolName)
+            TextField("School name", text: $schoolName, prompt: Text(""))
               .accessibilityLabel(String(localized: "School name, not listed"))
               .multilineTextAlignment(.trailing)
           }
