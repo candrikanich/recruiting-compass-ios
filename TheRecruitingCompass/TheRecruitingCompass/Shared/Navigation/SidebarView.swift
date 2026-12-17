@@ -4,6 +4,7 @@ import SwiftUI
 /// with the signed-in user's profile pinned at the bottom.
 struct SidebarView: View {
   @Binding var selection: AppDestination?
+  var unreadCount = 0
   @Environment(AuthManager.self) private var authManager
   @Environment(FeatureFlagStore.self) private var featureFlags: FeatureFlagStore?
 
@@ -40,6 +41,7 @@ struct SidebarView: View {
 
   private func sidebarLabel(_ destination: AppDestination) -> some View {
     Label(destination.label, systemImage: destination.systemImage)
+      .badge(destination == .notifications ? unreadCount : 0)
       .tag(destination)
   }
 
