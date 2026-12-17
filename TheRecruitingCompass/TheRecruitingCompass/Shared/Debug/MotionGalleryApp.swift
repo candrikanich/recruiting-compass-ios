@@ -15,7 +15,6 @@ struct MotionGalleryView: View {
   @State private var uploadProgress: Double?
   @State private var isUploading = false
   @State private var isListLoading = true
-  @State private var showsRowConfirm = true
 
   var body: some View {
     ScrollView {
@@ -53,26 +52,6 @@ struct MotionGalleryView: View {
         )
         .accessibilityIdentifier("gallery-upload")
 
-        // Same shape as ProfileView's deletion step: hold button and Cancel side by side in a List row.
-        List {
-          if showsRowConfirm {
-            HStack(spacing: 12) {
-              HoldToConfirmButton(
-                title: String(localized: "Hold to delete"),
-                completedTitle: String(localized: "Deleted"),
-                confirmationTitle: String(localized: "Delete?"),
-                confirmationButtonTitle: String(localized: "Delete"),
-                onConfirm: {}
-              )
-              .accessibilityIdentifier("gallery-row-hold")
-              Button("Cancel") { showsRowConfirm = false }
-                .buttonStyle(.borderless)
-                .accessibilityIdentifier("gallery-row-cancel")
-            }
-          }
-        }
-        .frame(height: 110)
-
         Button("Reload list") { isListLoading = true; finishLoadingSoon() }
           .accessibilityIdentifier("gallery-reload")
         SkeletonReveal(isLoading: isListLoading) {
@@ -100,7 +79,7 @@ struct MotionGalleryView: View {
     uploadProgress = 0
     Task {
       for step in 1...10 {
-        try? await Task.sleep(for: .milliseconds(150))
+        try? await Task.sleep(for: .milliseconds(450))
         uploadProgress = Double(step) / 10
       }
       isUploading = false
