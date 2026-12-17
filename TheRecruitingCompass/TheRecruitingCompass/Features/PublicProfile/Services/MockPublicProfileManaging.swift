@@ -4,6 +4,8 @@ final class MockPublicProfileManaging: PublicProfileManaging, @unchecked Sendabl
     var stubProfile: PlayerProfile?
     var stubTrackingLink: ProfileTrackingLink?
     var errorToThrow: Error?
+    /// Thrown by `updateProfile` only, leaving profile fetches alone.
+    var updateError: Error?
     /// Thrown by the next profile fetch/update only, then cleared — models a 401 that a token refresh fixes.
     var errorToThrowOnce: Error?
     /// Runs inside `createTrackingLink`, i.e. while a send is mid-flight.
@@ -42,6 +44,7 @@ final class MockPublicProfileManaging: PublicProfileManaging, @unchecked Sendabl
         }
         attemptedPayloads.append(payload)
         if let errorToThrow { throw errorToThrow }
+        if let updateError { throw updateError }
         updatedPayloads.append(payload)
     }
 
