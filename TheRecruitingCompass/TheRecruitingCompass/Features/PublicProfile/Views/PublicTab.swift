@@ -26,6 +26,11 @@ struct PublicTab: View {
         self.init(targetUserId: viewModel.publicTargetUserId)
     }
 
+    /// Hosts the editor over a view model the caller built, so tests can drive its state.
+    init(profileViewModel: PublicProfileViewModel) {
+        _vm = State(initialValue: profileViewModel)
+    }
+
     /// Standalone entry point (Dashboard card, More menu) — reachable without a
     /// `PlayerDetailsViewModel`, scoped to `targetUserId` (nil = current user).
     init(targetUserId: String?) {
@@ -115,7 +120,7 @@ struct PublicTab: View {
                             await vm.assembleCard()
                         }
                     }
-                    .disabled((vm.isGuardianPending || vm.isReadOnly) && !vm.isPublished)
+                    .disabled(vm.isUpdatingPublish || ((vm.isGuardianPending || vm.isReadOnly) && !vm.isPublished))
                     .frame(minWidth: 44, minHeight: 44)
                     .accessibilityLabel(String(localized: "Publish public profile"))
                     .accessibilityIdentifier("publicProfilePublishToggle")

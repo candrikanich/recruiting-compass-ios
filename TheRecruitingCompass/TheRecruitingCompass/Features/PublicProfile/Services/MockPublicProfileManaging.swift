@@ -13,6 +13,8 @@ final class MockPublicProfileManaging: PublicProfileManaging, @unchecked Sendabl
     var fetchTrackingLinkError: Error?
     /// Runs at the start of `fetchProfile`, i.e. while a load is mid-flight.
     var onFetchProfile: (() async -> Void)?
+    /// Runs inside `updateProfile`, i.e. while a save is mid-flight.
+    var onUpdateProfile: (() async -> Void)?
     var onFetchTrackingLink: (() async -> Void)?
     private(set) var fetchedAthleteIds: [String?] = []
     private(set) var updatedPayloads: [UpdateProfilePayload] = []
@@ -35,6 +37,7 @@ final class MockPublicProfileManaging: PublicProfileManaging, @unchecked Sendabl
     }
 
     func updateProfile(_ payload: UpdateProfilePayload, accessToken: String?) async throws {
+        await onUpdateProfile?()
         if let once = errorToThrowOnce {
             errorToThrowOnce = nil
             attemptedPayloads.append(payload)

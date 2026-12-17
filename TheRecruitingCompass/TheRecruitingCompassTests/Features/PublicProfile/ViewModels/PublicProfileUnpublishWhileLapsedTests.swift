@@ -95,6 +95,41 @@ final class PublicProfileUnpublishWhileLapsedTests: XCTestCase {
         XCTAssertEqual(mock.attemptedPayloads.count, before, "the snap-back echo must not send a request")
     }
 
+    func testSnapBackAfterFailedUnpublishOnWritableFamilyDoesNotSendASecondSave() async {
+        let mock = MockPublicProfileManaging()
+        let vm = await loadedVM(mock, readOnly: false)
+        mock.errorToThrow = PublicProfileAPIError.server(500)
+        vm.isPublished = false
+        await vm.setPublished(false)
+        XCTAssertTrue(vm.isPublished)
+        let attempts = mock.attemptedPayloads.count
+        await vm.setPublished(true)
+        XCTAssertEqual(mock.attemptedPayloads.count, attempts, "the snap-back echo must not republish with a save")
+    }
+
+    func testPublishedChangeIsMarkedInFlightWhileTheRequestRuns() async {
+        let mock = MockPublicProfileManaging()
+        let vm = await loadedVM(mock, readOnly: false)
+        var duringRequest: [Bool] = []
+        mock.onUpdateProfile = { duringRequest.append(vm.isUpdatingPublish) }
+        XCTAssertFalse(vm.isUpdatingPublish)
+        vm.isPublished = false
+        await vm.setPublished(false)
+        XCTAssertEqual(duringRequest, [true], "the toggle must be disabled while the request runs")
+        XCTAssertFalse(vm.isUpdatingPublish, "and enabled again once it answers")
+    }
+
+    func testPublishInFlightIsAlsoMarkedAndCleared() async {
+        let mock = MockPublicProfileManaging()
+        let vm = await loadedVM(mock, published: false, readOnly: false)
+        var duringRequest: [Bool] = []
+        mock.onUpdateProfile = { duringRequest.append(vm.isUpdatingPublish) }
+        vm.isPublished = true
+        await vm.setPublished(true)
+        XCTAssertEqual(duringRequest, [true])
+        XCTAssertFalse(vm.isUpdatingPublish)
+    }
+
     func testLapsedPublishIsRefusedWithoutARequest() async {
         let mock = MockPublicProfileManaging()
         let vm = await loadedVM(mock, published: false, readOnly: true)

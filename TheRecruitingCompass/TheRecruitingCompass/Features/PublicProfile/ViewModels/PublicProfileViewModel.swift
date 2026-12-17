@@ -46,6 +46,8 @@ final class PublicProfileViewModel {
     var isReadOnly = false
     /// Why the last unpublish failed; shown beside the Published toggle.
     var publishError: String?
+    /// True while a Published change is in flight; the toggle is disabled so a second tap cannot race the first.
+    private(set) var isUpdatingPublish = false
     private(set) var cardData: PublicProfileData?
     /// Why the first load failed; nil until a load has failed and again once one succeeds.
     private(set) var loadError: String?
@@ -100,7 +102,8 @@ final class PublicProfileViewModel {
         localized: "Couldn't load your public profile. Please try again."
     )
 
-    var isConfigured: Bool { SupabaseConfig.apiBaseURL != nil }
+    /// Fixed at init so a view test can host the editor without a configured backend.
+    let isConfigured: Bool
 
     init(
         service: PublicProfileManaging,
@@ -112,8 +115,10 @@ final class PublicProfileViewModel {
         videoLinksService: VideoLinksManaging = VideoLinksServiceImpl(),
         photoService: ProfilePhotoManaging = ProfilePhotoServiceImpl(),
         performanceService: PerformanceManaging = PerformanceServiceImpl(supabaseManager: .shared),
-        guardianService: GuardianManaging = GuardianServiceImpl()
+        guardianService: GuardianManaging = GuardianServiceImpl(),
+        isConfigured: Bool = SupabaseConfig.apiBaseURL != nil
     ) {
+        self.isConfigured = isConfigured
         self.service = service
         self.authManager = authManager
         self.targetUserId = targetUserId
@@ -188,6 +193,8 @@ final class PublicProfileViewModel {
     func setPublished(_ requested: Bool) async {
         guard let persisted = profile?.isPublished, requested != persisted else { return }
         publishError = nil
+        isUpdatingPublish = true
+        defer { isUpdatingPublish = false }
         if requested {
             guard !isReadOnly else { return isPublished = persisted }
             await save()
