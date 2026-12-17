@@ -134,7 +134,12 @@ struct HomeLocationView: View {
           .font(.brand(.subheadline))
           .accessibilityElement(children: .combine)
           .accessibilityLabel(
-            String(localized: "Latitude \(latitude.formatted(.number.precision(.fractionLength(6)))), longitude \(longitude.formatted(.number.precision(.fractionLength(6))))")
+            String(
+              localized: """
+                Latitude \(latitude.formatted(.number.precision(.fractionLength(6)))), \
+                longitude \(longitude.formatted(.number.precision(.fractionLength(6))))
+                """
+            )
           )
         }
       } header: {
