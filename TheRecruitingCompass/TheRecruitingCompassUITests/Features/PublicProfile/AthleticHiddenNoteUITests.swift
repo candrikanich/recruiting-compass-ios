@@ -15,10 +15,11 @@ final class AthleticHiddenNoteUITests: XCTestCase {
     super.tearDown()
   }
 
-  private func launch(dismissFails: Bool = false, dark: Bool = false) -> XCUIApplication {
+  private func launch(dismissFails: Bool = false, slow: Bool = false, dark: Bool = false) -> XCUIApplication {
     let app = XCUIApplication()
     E2ETestEnvironment.configure(app)
     app.launchArguments.append("--athletic-note-gallery")
+    if slow { app.launchArguments.append("--athletic-note-dismiss-slow") }
     if dismissFails { app.launchArguments.append("--athletic-note-dismiss-fails") }
     XCUIDevice.shared.appearance = dark ? .dark : .light
     app.launch()
@@ -30,10 +31,6 @@ final class AthleticHiddenNoteUITests: XCTestCase {
     attachment.name = name
     attachment.lifetime = .keepAlways
     add(attachment)
-    // Passing runs drop xcresult attachments, so PR screenshots are also written where the host can read them.
-    let directory = URL(fileURLWithPath: "/tmp/trc-798-shots")
-    try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-    try? app.screenshot().pngRepresentation.write(to: directory.appendingPathComponent("\(name).png"))
   }
 
   @MainActor
@@ -50,6 +47,18 @@ final class AthleticHiddenNoteUITests: XCTestCase {
     XCTAssertGreaterThanOrEqual(dismiss.frame.width, 44)
     dismiss.tap()
     XCTAssertTrue(note.waitForNonExistence(timeout: 5), "A successful dismiss removes the note")
+  }
+
+  @MainActor
+  func testDismissButtonIsDisabledWhileTheRequestIsInFlight() {
+    let app = launch(slow: true)
+    let note = app.staticTexts["athletic-hidden-notice-text"]
+    XCTAssertTrue(note.waitForExistence(timeout: 15))
+    let dismiss = app.buttons["Dismiss note"]
+    dismiss.tap()
+    let disabled = NSPredicate(format: "isEnabled == false")
+    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: disabled, object: dismiss)], timeout: 3), .completed)
+    XCTAssertTrue(note.waitForNonExistence(timeout: 10))
   }
 
   @MainActor

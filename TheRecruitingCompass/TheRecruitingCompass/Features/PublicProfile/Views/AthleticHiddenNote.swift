@@ -37,7 +37,7 @@ struct AthleticHiddenNote: View {
                 if let error = viewModel.athleticNoticeError {
                     Text(error)
                         .font(.brand(.caption))
-                        .foregroundStyle(.red)
+                        .foregroundStyle(Color.Brand.red600)
                         .accessibilityIdentifier("athletic-hidden-notice-error")
                 }
             }
@@ -52,7 +52,7 @@ struct AthleticHiddenNote: View {
 }
 
 #if DEBUG
-/// Debug-only launch target (`--athletic-note-gallery`, optional `--athletic-note-dismiss-fails`): the real note
+/// Debug-only launch target (`--athletic-note-gallery`, optional `--athletic-note-dismiss-fails`, `--athletic-note-dismiss-slow`): the real note
 /// bound to a real `PublicProfileViewModel` over a stub service, so UI tests and screenshots exercise the
 /// same dismiss path without auth or a backend. Compiled out of Release.
 struct AthleticHiddenNoteGalleryApp: App {
@@ -76,6 +76,9 @@ struct AthleticHiddenNoteGalleryView: View {
         }()
         if ProcessInfo.processInfo.arguments.contains("--athletic-note-dismiss-fails") {
             service.updateError = PublicProfileAPIError.server(500)
+        }
+        if ProcessInfo.processInfo.arguments.contains("--athletic-note-dismiss-slow") {
+            service.onUpdateProfile = { try? await Task.sleep(for: .seconds(4)) }
         }
         _viewModel = State(initialValue: PublicProfileViewModel(service: service, authManager: AuthManager.shared))
     }

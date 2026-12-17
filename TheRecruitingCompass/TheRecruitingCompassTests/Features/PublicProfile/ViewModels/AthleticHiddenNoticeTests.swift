@@ -141,6 +141,20 @@ final class AthleticHiddenNoticeTests: XCTestCase {
         XCTAssertEqual(vm.athleticNoticeError, "Couldn't dismiss this. Try again.")
     }
 
+    func testSecondDismissWhileFirstIsInFlightSendsNothingAndReportsInFlight() async {
+        let (vm, mock) = await loadedVM(profile())
+        var inFlightDuringFirst = false
+        mock.onUpdateProfile = { [mock] in
+            guard mock.attemptedPayloads.count == 1 else { return }
+            inFlightDuringFirst = vm.isDismissingAthleticNotice
+            await vm.dismissAthleticNotice()
+        }
+        await vm.dismissAthleticNotice()
+        XCTAssertTrue(inFlightDuringFirst, "The button is disabled off this flag while a dismiss is in flight")
+        XCTAssertEqual(mock.attemptedPayloads.count, 1, "A second tap mid-flight must not send a second request")
+        XCTAssertFalse(vm.isDismissingAthleticNotice)
+    }
+
     func testDismissTargetsTheSelectedAthleteForAParent() async throws {
         let mock = MockPublicProfileManaging()
         mock.stubProfile = profile()
