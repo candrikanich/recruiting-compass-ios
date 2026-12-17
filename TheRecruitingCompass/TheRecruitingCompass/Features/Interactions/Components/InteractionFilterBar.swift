@@ -11,7 +11,7 @@ struct InteractionFilterBar: View {
       HStack(spacing: 12) {
         // Type filter
         Menu {
-          Button("All Types") {
+          Button("All types") {
             filters.type = nil
           }
 
@@ -41,7 +41,7 @@ struct InteractionFilterBar: View {
 
         // Direction filter
         Menu {
-          Button("All Directions") {
+          Button("All directions") {
             filters.direction = nil
           }
 
@@ -71,7 +71,7 @@ struct InteractionFilterBar: View {
 
         // Sentiment filter
         Menu {
-          Button("All Sentiments") {
+          Button("All sentiments") {
             filters.sentiment = nil
           }
 
@@ -101,7 +101,7 @@ struct InteractionFilterBar: View {
 
         // Time period filter
         Menu {
-          Button("All Time") {
+          Button("All time") {
             filters.timePeriod = nil
           }
 
@@ -121,7 +121,7 @@ struct InteractionFilterBar: View {
           }
         } label: {
           FilterMenuButton(
-            label: filters.timePeriod?.displayName ?? "Time Period",
+            label: filters.timePeriod?.displayName ?? "Time period",
             isActive: filters.timePeriod != nil,
             style: .rounded
           )
@@ -132,7 +132,7 @@ struct InteractionFilterBar: View {
         // Logged By filter (parents only)
         if showLoggedByFilter {
           Menu {
-            Button("All Family Members") {
+            Button("All family members") {
               filters.loggedBy = nil
             }
 
@@ -186,7 +186,7 @@ struct InteractionFilterBar: View {
 
   private var loggedByTitle: String {
     guard let loggedBy = filters.loggedBy else {
-      return "Logged By"
+      return "Logged by"
     }
 
     if loggedBy == currentUserId {
@@ -197,7 +197,7 @@ struct InteractionFilterBar: View {
       return "\(athlete.role.capitalized) (\(athlete.userId.prefix(8)))"
     }
 
-    return "Logged By"
+    return "Logged by"
   }
 
   var typeFilterAccessibilityHint: String {

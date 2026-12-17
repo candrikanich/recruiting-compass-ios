@@ -36,7 +36,7 @@ struct InteractionAnalyticsCards: View {
       )
 
       AnalyticsCard(
-        title: "This Week",
+        title: "This week",
         value: analytics.thisWeekCount,
         icon: "calendar.circle.fill",
         backgroundColor: Color.orange.opacity(0.1),

@@ -108,19 +108,19 @@ final class CoachCardViewTests: XCTestCase {
   func testCoachCard_displaysHeadCoachRole() {
     let coach = makeCoach(position: "head")
     XCTAssertEqual(coach.role, .head)
-    XCTAssertEqual(coach.role.displayName, "Head Coach")
+    XCTAssertEqual(coach.role.displayName, "Head coach")
   }
 
   func testCoachCard_displaysAssistantCoachRole() {
     let coach = makeCoach(position: "assistant")
     XCTAssertEqual(coach.role, .assistant)
-    XCTAssertEqual(coach.role.displayName, "Assistant Coach")
+    XCTAssertEqual(coach.role.displayName, "Assistant coach")
   }
 
   func testCoachCard_displaysRecruitingCoordinatorRole() {
     let coach = makeCoach(position: "recruiting")
     XCTAssertEqual(coach.role, .recruiting)
-    XCTAssertEqual(coach.role.displayName, "Recruiting Coordinator")
+    XCTAssertEqual(coach.role.displayName, "Recruiting coordinator")
   }
 
   func testCoachCard_defaultsToAssistantForUnknownRole() {
@@ -145,7 +145,7 @@ final class CoachCardViewTests: XCTestCase {
     let data = json.data(using: .utf8)!
     let coach = try JSONDecoder().decode(Coach.self, from: data)
     XCTAssertEqual(coach.role, .head)
-    XCTAssertEqual(coach.role.displayName, "Head Coach")
+    XCTAssertEqual(coach.role.displayName, "Head coach")
   }
 
   // MARK: - Contact Information Tests
@@ -225,7 +225,7 @@ final class CoachCardViewTests: XCTestCase {
 
   func testAccessibility_roleBadgeHasLabel() {
     let coach = makeCoach(position: "head")
-    XCTAssertEqual(coach.role.displayName, "Head Coach")
+    XCTAssertEqual(coach.role.displayName, "Head coach")
   }
 
   // MARK: - Dynamic Type Tests

@@ -562,7 +562,7 @@ final class CoachesListViewModelTests: XCTestCase {
   }
 
   func testSchoolName_unknownId_returnsDefault() {
-    XCTAssertEqual(sut.schoolName(for: "nonexistent"), "Unknown School")
+    XCTAssertEqual(sut.schoolName(for: "nonexistent"), "Unknown school")
   }
 
   // MARK: - Result Count Tests
@@ -752,7 +752,7 @@ final class CoachesListViewModelTests: XCTestCase {
     let csv = try? String(contentsOf: XCTUnwrap(url), encoding: .utf8)
 
     XCTAssertTrue(csv?.contains(",Unknown,") ?? false)
-    XCTAssertFalse(csv?.contains("Unknown School") ?? true)
+    XCTAssertFalse(csv?.contains("Unknown school") ?? true)
 
     if let url { sut.cleanupExport(url: url) }
   }

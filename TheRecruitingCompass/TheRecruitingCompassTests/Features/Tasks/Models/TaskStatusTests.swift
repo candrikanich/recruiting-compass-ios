@@ -18,11 +18,11 @@ final class TaskStatusTests: XCTestCase {
   }
 
   func testDisplayName_NotStarted() {
-    XCTAssertEqual(TaskStatus.notStarted.displayName, "Not Started")
+    XCTAssertEqual(TaskStatus.notStarted.displayName, "Not started")
   }
 
   func testDisplayName_InProgress() {
-    XCTAssertEqual(TaskStatus.inProgress.displayName, "In Progress")
+    XCTAssertEqual(TaskStatus.inProgress.displayName, "In progress")
   }
 
   func testDisplayName_Completed() {

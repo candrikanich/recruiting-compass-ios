@@ -61,13 +61,13 @@ final class AddSchoolAccessibilityE2ETests: XCTestCase {
 
     // Form fields
     let formFields = [
-      ("School Name", screen.nameTextField),
+      ("School name", screen.nameTextField),
       ("Location", screen.locationTextField),
       ("Division", screen.divisionPicker),
       ("Conference", screen.conferenceTextField),
       ("Website", screen.websiteTextField),
-      ("Twitter Handle", screen.twitterHandleTextField),
-      ("Instagram Handle", screen.instagramHandleTextField),
+      ("Twitter handle", screen.twitterHandleTextField),
+      ("Instagram handle", screen.instagramHandleTextField),
       ("Notes", screen.notesTextView),
       ("Status", screen.statusPicker)
     ]

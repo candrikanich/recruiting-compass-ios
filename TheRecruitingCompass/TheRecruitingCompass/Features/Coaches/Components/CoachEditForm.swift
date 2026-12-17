@@ -19,9 +19,9 @@ struct CoachEditForm: View {
   var body: some View {
     NavigationStack {
       Form {
-        Section("Basic Information") {
+        Section("Basic information") {
           LabeledContent("First name") {
-            TextField("First Name", text: $editedCoach.firstName)
+            TextField("First name", text: $editedCoach.firstName)
               .textInputAutocapitalization(.words)
               .autocorrectionDisabled()
               .frame(minHeight: minFieldHeight)
@@ -37,7 +37,7 @@ struct CoachEditForm: View {
           }
 
           LabeledContent("Last name") {
-            TextField("Last Name", text: $editedCoach.lastName)
+            TextField("Last name", text: $editedCoach.lastName)
               .textInputAutocapitalization(.words)
               .autocorrectionDisabled()
               .frame(minHeight: minFieldHeight)
@@ -53,15 +53,15 @@ struct CoachEditForm: View {
           }
 
           Picker("Role", selection: $editedCoach.position) {
-            Text("Head Coach").tag("head")
-            Text("Assistant Coach").tag("assistant")
-            Text("Recruiting Coordinator").tag("recruiting")
+            Text("Head coach").tag("head")
+            Text("Assistant coach").tag("assistant")
+            Text("Recruiting coordinator").tag("recruiting")
           }
           .frame(minHeight: minFieldHeight)
           .accessibilityLabel(String(localized: "Coach role"))
         }
 
-        Section("Contact Information") {
+        Section("Contact information") {
           LabeledContent("Email") {
             TextField("Email", text: $editedCoach.email)
               .textInputAutocapitalization(.never)
@@ -95,9 +95,9 @@ struct CoachEditForm: View {
           }
         }
 
-        Section("Social Media") {
+        Section("Social media") {
           LabeledContent("Twitter handle") {
-            TextField("Twitter Handle", text: $editedCoach.twitterHandle)
+            TextField("Twitter handle", text: $editedCoach.twitterHandle)
               .textInputAutocapitalization(.never)
               .autocorrectionDisabled()
               .frame(minHeight: minFieldHeight)
@@ -113,7 +113,7 @@ struct CoachEditForm: View {
           }
 
           LabeledContent("Instagram handle") {
-            TextField("Instagram Handle", text: $editedCoach.instagramHandle)
+            TextField("Instagram handle", text: $editedCoach.instagramHandle)
               .textInputAutocapitalization(.never)
               .autocorrectionDisabled()
               .frame(minHeight: minFieldHeight)
@@ -151,7 +151,7 @@ struct CoachEditForm: View {
 
         Section("Follow-up") {
           DatePicker(
-            "Next Contact",
+            "Next contact",
             selection: $nextContactDateTemp,
             displayedComponents: .date
           )
@@ -181,7 +181,7 @@ struct CoachEditForm: View {
           .accessibilityLabel(String(localized: "Follow-up threshold: \(editedCoach.followUpThresholdDays) days"))
         }
       }
-      .navigationTitle("Edit Coach")
+      .navigationTitle("Edit coach")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {

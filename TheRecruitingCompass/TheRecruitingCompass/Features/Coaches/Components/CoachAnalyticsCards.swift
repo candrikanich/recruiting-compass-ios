@@ -12,7 +12,7 @@ struct CoachAnalyticsCards: View {
       spacing: 12
     ) {
       AnalyticsCard(
-        title: "Total Coaches",
+        title: "Total coaches",
         value: analytics.totalCount,
         icon: "person.2.fill",
         backgroundColor: Color.accentPrimary.opacity(0.1),
@@ -23,7 +23,7 @@ struct CoachAnalyticsCards: View {
       )
 
       AnalyticsCard(
-        title: "Need Follow-up",
+        title: "Need follow-up",
         value: analytics.needFollowUpCount,
         icon: "clock.circle.fill",
         backgroundColor: Color.orange.opacity(0.1),

@@ -66,7 +66,7 @@ final class AddInteractionViewModel {
   }
 
   var pageTitle: String {
-    draftToConfirm != nil ? String(localized: "Review Coach Email") : String(localized: "Log Interaction")
+    draftToConfirm != nil ? String(localized: "Review coach email") : String(localized: "Log interaction")
   }
 
   /// Website to prefill the add-school sheet with, derived from the draft
@@ -81,7 +81,7 @@ final class AddInteractionViewModel {
   }
 
   var submitButtonTitle: String {
-    isSubmitting ? String(localized: "Logging...") : String(localized: "Log Interaction")
+    isSubmitting ? String(localized: "Logging...") : String(localized: "Log interaction")
   }
 
   // MARK: - Init
@@ -379,7 +379,7 @@ final class AddInteractionViewModel {
       // if formState.direction == .inbound { ... }
 
       if wasPreContact, let name = advancingSchool?.name {
-        contactedAdvanceMessage = String(localized: "\(name) moved to Contacted")
+        contactedAdvanceMessage = String(localized: "\(name) moved to contacted")
       }
 
       return true

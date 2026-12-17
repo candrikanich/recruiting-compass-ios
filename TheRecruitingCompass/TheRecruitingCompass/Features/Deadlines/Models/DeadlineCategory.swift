@@ -27,7 +27,7 @@ enum DeadlineCategory: String, Codable, Sendable, CaseIterable, Identifiable {
     switch self {
     case .application:   return String(localized: "Application")
     case .decision:      return String(localized: "Decision")
-    case .financial_aid: return String(localized: "Financial Aid")
+    case .financial_aid: return String(localized: "Financial aid")
     case .visit:         return String(localized: "Visit")
     case .custom:        return String(localized: "Custom")
     case .unknown:       return String(localized: "Unknown")

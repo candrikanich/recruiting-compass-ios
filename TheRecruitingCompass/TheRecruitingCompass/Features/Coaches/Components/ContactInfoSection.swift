@@ -10,7 +10,7 @@ struct ContactInfoSection: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      SectionHeader(title: "Contact Information")
+      SectionHeader(title: "Contact information")
 
       if let email = coach.email {
         ContactRow(

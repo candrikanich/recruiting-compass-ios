@@ -33,7 +33,7 @@ struct CoachDetailRail: View {
     )
     }
 
-    SectionCard(label: "Direct Channels") {
+    SectionCard(label: "Direct channels") {
     CoachDirectChannelsGrid(
       coach: coach,
       onEmail: onEmail,
@@ -49,9 +49,9 @@ struct CoachDetailRail: View {
   /// Low-priority record-keeping (notes/tags/meta) — trails after the
   /// activity history in compact layouts.
   @ViewBuilder var recordSection: some View {
-    SectionCard(label: "Internal Notes") {
+    SectionCard(label: "Internal notes") {
     NotesSection(
-      title: String(localized: "Shared Notes"),
+      title: String(localized: "Shared notes"),
       notes: $viewModel.editedSharedNotes,
       onBlur: { await viewModel.saveSharedNotes() }
     )
@@ -65,6 +65,6 @@ struct CoachDetailRail: View {
     )
     }
 
-    SectionCard(label: "Profile Meta") { CoachProfileMetaCard(coach: coach) }
+    SectionCard(label: "Profile meta") { CoachProfileMetaCard(coach: coach) }
   }
 }

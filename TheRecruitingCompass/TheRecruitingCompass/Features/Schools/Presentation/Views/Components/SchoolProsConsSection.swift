@@ -14,7 +14,7 @@ struct SchoolProsConsSection: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
-      Text("Pros & Cons")
+      Text("Pros & cons")
         .font(.brand(.headline))
         .accessibilityAddTraits(.isHeader)
 

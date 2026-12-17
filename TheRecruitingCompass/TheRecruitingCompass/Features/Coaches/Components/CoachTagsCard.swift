@@ -18,7 +18,7 @@ struct CoachTagsCard: View {
       }
       addButton
     }
-    .alert("Add Tag", isPresented: $isAddingTag) {
+    .alert("Add tag", isPresented: $isAddingTag) {
       TextField("Tag", text: $draftTag)
       Button("Add") {
         let trimmed = draftTag.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -50,7 +50,7 @@ struct CoachTagsCard: View {
     Button {
       isAddingTag = true
     } label: {
-      Label("Add Tag", systemImage: "plus")
+      Label("Add tag", systemImage: "plus")
         .font(.brand(.footnote, weight: .semibold))
         .foregroundStyle(Color.accentPrimary)
     }

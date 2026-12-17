@@ -14,11 +14,11 @@ struct InteractionsListView: View {
   var body: some View {
     NavigationStack(path: $navigationPath) {
       contentView
-        .navigationTitle(viewModel.isAthlete ? "My Interactions" : "Interactions")
+        .navigationTitle(viewModel.isAthlete ? "My interactions" : "Interactions")
         .searchable(text: $viewModel.filters.searchText, prompt: "Subject, content...")
         .refreshable { await viewModel.loadInteractions() }
         .task { await viewModel.loadInteractions() }
-        .confirmationDialog("Delete Interaction", isPresented: $viewModel.showDeleteConfirmation, titleVisibility: .visible) {
+        .confirmationDialog("Delete interaction", isPresented: $viewModel.showDeleteConfirmation, titleVisibility: .visible) {
           Button("Delete", role: .destructive) { Task { await viewModel.deleteInteraction() } }
           Button("Cancel", role: .cancel) {}
         } message: {
@@ -78,7 +78,7 @@ struct InteractionsListView: View {
           }
         )
       } else {
-        ContentUnavailableView("Sign In Required", systemImage: "person.crop.circle.badge.xmark")
+        ContentUnavailableView("Sign in required", systemImage: "person.crop.circle.badge.xmark")
       }
     case .detail(let interactionId):
       if let familyUnitId = familyManager.currentMember?.familyUnitId {
@@ -88,7 +88,7 @@ struct InteractionsListView: View {
           interactionsService: viewModel.interactionsService
         )
       } else {
-        ContentUnavailableView("Sign In Required", systemImage: "person.crop.circle.badge.xmark")
+        ContentUnavailableView("Sign in required", systemImage: "person.crop.circle.badge.xmark")
       }
     }
   }

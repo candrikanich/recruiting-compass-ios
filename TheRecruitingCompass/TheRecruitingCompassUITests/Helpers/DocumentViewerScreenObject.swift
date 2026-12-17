@@ -50,7 +50,7 @@ final class DocumentViewerScreenObject {
 
   /// Tap first document card (opens DocumentViewerView via fullScreenCover)
   func tapFirstDocumentCard() -> Bool {
-    let types = ["Highlight Video", "Transcript", "Resume", "Recommendation Letter", "Questionnaire", "Stats Sheet"]
+    let types = ["Highlight video", "Transcript", "Resume", "Recommendation letter", "Questionnaire", "Stats sheet"]
     for type in types {
       let card = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", type)).firstMatch
       if card.waitForExistence(timeout: 3) {

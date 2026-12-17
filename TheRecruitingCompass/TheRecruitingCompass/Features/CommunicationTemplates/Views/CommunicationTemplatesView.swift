@@ -8,11 +8,11 @@ struct CommunicationTemplatesView: View {
       tabBar
       content
     }
-    .navigationTitle("Communication Templates")
+    .navigationTitle("Communication templates")
     .navigationBarTitleDisplayMode(.large)
     .searchable(text: $viewModel.searchQuery, prompt: "Search templates...")
     .task { await viewModel.loadTemplates() }
-    .alert("Delete Template", isPresented: $viewModel.showDeleteConfirmation) {
+    .alert("Delete template", isPresented: $viewModel.showDeleteConfirmation) {
       Button("Cancel", role: .cancel) {}
       Button("Delete", role: .destructive) {
         Task { await viewModel.executeDelete() }
@@ -27,12 +27,12 @@ struct CommunicationTemplatesView: View {
   private var tabBar: some View {
     HStack(spacing: 0) {
       tabButton(
-        title: "My Templates (\(viewModel.templates.count))",
+        title: "My templates (\(viewModel.templates.count))",
         tab: .list,
         identifier: "communicationTemplates.myTemplatesTab"
       )
       tabButton(
-        title: "Create New",
+        title: "Create new",
         tab: .create,
         identifier: "communicationTemplates.createTab"
       )
@@ -147,9 +147,9 @@ struct CommunicationTemplatesView: View {
     } else {
       EmptyStateView(
         icon: "doc.text",
-        title: String(localized: "No Templates Yet"),
+        title: String(localized: "No templates yet"),
         message: String(localized: "Create your first template to get started."),
-        actionTitle: String(localized: "Create Your First Template"),
+        actionTitle: String(localized: "Create your first template"),
         actionHint: String(localized: "Opens the form to create a template")
       ) {
         viewModel.switchToCreateTab()

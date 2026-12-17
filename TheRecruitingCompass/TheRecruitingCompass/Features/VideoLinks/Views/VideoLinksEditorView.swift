@@ -29,7 +29,7 @@ struct VideoLinksEditorView: View {
         linksList
       }
     }
-    .navigationTitle("Video Links")
+    .navigationTitle("Video links")
     .navigationBarTitleDisplayMode(.inline)
     .toolbar {
       if showsAddButton {

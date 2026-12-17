@@ -11,8 +11,8 @@ struct SchoolBasicInfoSheet: View {
   var body: some View {
     NavigationStack {
       Form {
-        Section("Contact & Social") {
-          TextField("Campus Address", text: $info.address)
+        Section("Contact & social") {
+          TextField("Campus address", text: $info.address)
             .textContentType(.fullStreetAddress)
 
           TextField("Phone", text: $info.phone)
@@ -24,7 +24,7 @@ struct SchoolBasicInfoSheet: View {
             .keyboardType(.URL)
             .autocapitalization(.none)
 
-          TextField("Athletics Website", text: $info.athleticsUrl)
+          TextField("Athletics website", text: $info.athleticsUrl)
             .textContentType(.URL)
             .keyboardType(.URL)
             .autocapitalization(.none)
@@ -32,7 +32,7 @@ struct SchoolBasicInfoSheet: View {
           TextField("Mascot", text: $info.mascot)
 
           HStack {
-            TextField("Primary Color (hex)", text: $info.schoolColor1)
+            TextField("Primary color (hex)", text: $info.schoolColor1)
               .autocapitalization(.none)
             if !info.schoolColor1.isEmpty {
               Circle()
@@ -43,7 +43,7 @@ struct SchoolBasicInfoSheet: View {
           }
 
           HStack {
-            TextField("Secondary Color (hex)", text: $info.schoolColor2)
+            TextField("Secondary color (hex)", text: $info.schoolColor2)
               .autocapitalization(.none)
             if !info.schoolColor2.isEmpty {
               Circle()
@@ -53,14 +53,14 @@ struct SchoolBasicInfoSheet: View {
             }
           }
 
-          TextField("Twitter Handle", text: $info.twitterHandle)
+          TextField("Twitter handle", text: $info.twitterHandle)
             .autocapitalization(.none)
 
-          TextField("Instagram Handle", text: $info.instagramHandle)
+          TextField("Instagram handle", text: $info.instagramHandle)
             .autocapitalization(.none)
         }
       }
-      .navigationTitle("Edit Contact & Social")
+      .navigationTitle("Edit contact & social")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {

@@ -72,7 +72,7 @@ final class CoachDetailAccessibilityTests: XCTestCase {
   func testCoachDetailHeader_RoleBadgeConveysTextNotColorAlone() {
     // Header renders `.accessibilityLabel("Role: \(coach.role.displayName)")`.
     XCTAssertEqual(testCoach.role, .head)
-    XCTAssertEqual(testCoach.role.displayName, "Head Coach", "Role must be conveyed as text, not color alone")
+    XCTAssertEqual(testCoach.role.displayName, "Head coach", "Role must be conveyed as text, not color alone")
   }
 
   func testCoachDetailHeader_SchoolNameIsAvailable() {
@@ -163,8 +163,8 @@ final class CoachDetailAccessibilityTests: XCTestCase {
 
   func testNotesSection_TitleIsAvailable() {
     @State var notes = "Great recruiter, very responsive"
-    let notesSection = NotesSection(title: "Shared Notes", notes: $notes, onBlur: {})
-    XCTAssertEqual(notesSection.title, "Shared Notes", "Notes editor announces its section title")
+    let notesSection = NotesSection(title: "Shared notes", notes: $notes, onBlur: {})
+    XCTAssertEqual(notesSection.title, "Shared notes", "Notes editor announces its section title")
   }
 
   // MARK: - Dynamic Type Tests

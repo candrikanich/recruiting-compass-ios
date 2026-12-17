@@ -74,7 +74,7 @@ struct DeadlinesListView: View {
     .refreshable { await viewModel.loadDeadlines() }
     .alert("Error", isPresented: $viewModel.isShowingErrorAlert, presenting: viewModel.errorMessage) { _ in
       Button("Retry") { Task { await viewModel.loadDeadlines() } }
-      Button("OK", role: .cancel) { viewModel.errorMessage = nil }
+      Button("Got it", role: .cancel) { viewModel.errorMessage = nil }
     } message: { error in
       Text(error)
     }
@@ -103,7 +103,7 @@ struct DeadlinesListView: View {
         onCancel: { deadlineToEdit = nil }
       )
     }
-    .confirmationDialog("Remove Deadline?", isPresented: showDeleteConfirmation, titleVisibility: .visible) {
+    .confirmationDialog("Remove deadline?", isPresented: showDeleteConfirmation, titleVisibility: .visible) {
       if let deadlineToDelete {
         Button("Remove", role: .destructive) {
           Task { await viewModel.removeDeadline(deadlineToDelete) }
@@ -286,9 +286,9 @@ struct DeadlinesListView: View {
   private var emptyState: some View {
     EmptyStateView(
       icon: "calendar.badge.exclamationmark",
-      title: String(localized: "No Deadlines Yet"),
+      title: String(localized: "No deadlines yet"),
       message: String(localized: "Track application, visit, and recruiting deadlines."),
-      actionTitle: String(localized: "Add Your First Deadline"),
+      actionTitle: String(localized: "Add your first deadline"),
       actionHint: String(localized: "Opens the form to create a deadline")
     ) {
       viewModel.showAddSheet = true

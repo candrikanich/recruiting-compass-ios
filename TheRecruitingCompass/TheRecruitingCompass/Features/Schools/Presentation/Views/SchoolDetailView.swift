@@ -46,7 +46,7 @@ struct SchoolDetailView: View {
         }
       }
     }
-    .navigationTitle("School Details")
+    .navigationTitle("School details")
     .navigationBarTitleDisplayMode(.inline)
     .toolbar(.hidden, for: .tabBar)
     .toolbar {
@@ -85,7 +85,7 @@ struct SchoolDetailView: View {
       Text(message)
     }
     .confirmationDialog(
-      "Delete School?",
+      "Delete school?",
       isPresented: $viewModel.showDeleteConfirmation,
       titleVisibility: .visible
     ) {
@@ -204,7 +204,7 @@ struct SchoolDetailView: View {
             }
           )
         } else {
-          ContentUnavailableView("Sign In Required", systemImage: "person.crop.circle.badge.xmark")
+          ContentUnavailableView("Sign in required", systemImage: "person.crop.circle.badge.xmark")
         }
       }
     }
@@ -225,7 +225,7 @@ struct SchoolDetailView: View {
     .sheet(item: $quickCommunicationContext) { context in
       QuickCommunicationView(context: context)
     }
-    .confirmationDialog("Select Coach", isPresented: $showCoachPickerForQuickComm) {
+    .confirmationDialog("Select coach", isPresented: $showCoachPickerForQuickComm) {
       ForEach(viewModel.coaches) { coach in
         Button(coach.fullName) {
           quickCommunicationContext = QuickCommunicationContext(
@@ -465,7 +465,7 @@ struct SchoolDetailView: View {
     Button(role: .destructive) {
       viewModel.confirmDelete()
     } label: {
-      Label("Delete School", systemImage: "trash")
+      Label("Delete school", systemImage: "trash")
         .frame(maxWidth: .infinity)
         .padding()
         .background(Color.errorRed.opacity(0.1))

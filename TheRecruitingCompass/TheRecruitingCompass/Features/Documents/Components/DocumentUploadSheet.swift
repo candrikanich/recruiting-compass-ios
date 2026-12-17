@@ -14,11 +14,11 @@ struct DocumentUploadSheet: View {
     NavigationStack {
       Form {
         Section {
-          Picker("Document Type", selection: Binding(
+          Picker("Document type", selection: Binding(
             get: { viewModel.uploadType },
             set: { viewModel.uploadType = $0 }
           )) {
-            Text("Select Type").tag(nil as DocumentType?)
+            Text("Select type").tag(nil as DocumentType?)
             ForEach(DocumentType.uploadableCases, id: \.self) { type in
               Label(type.label, systemImage: type.systemImage).tag(type as DocumentType?)
             }
@@ -34,7 +34,7 @@ struct DocumentUploadSheet: View {
         Section {
           if viewModel.schoolScopeId == nil {
             Picker("School", selection: $viewModel.uploadSchoolId) {
-              Text("General / Not School-Specific").tag(nil as String?)
+              Text("General / not school-specific").tag(nil as String?)
               ForEach(viewModel.schools, id: \.id) { school in
                 Text(school.name).tag(school.id as String?)
               }
@@ -98,7 +98,7 @@ struct DocumentUploadSheet: View {
           Text("File")
         }
       }
-      .navigationTitle("Upload Document")
+      .navigationTitle("Upload document")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {

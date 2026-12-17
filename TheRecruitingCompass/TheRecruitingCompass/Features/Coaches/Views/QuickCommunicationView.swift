@@ -61,7 +61,7 @@ struct QuickCommunicationView: View {
         }
       )
       .toast(isShowing: $showInfoToast, message: $infoMessage, type: .info, duration: 3.0)
-      .navigationTitle("Quick Communication")
+      .navigationTitle("Quick communication")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
@@ -69,7 +69,7 @@ struct QuickCommunicationView: View {
         }
         ToolbarItem(placement: .primaryAction) {
           NavigationLink(value: QuickCommDestination.manageTemplates) {
-            Text("Manage Templates")
+            Text("Manage templates")
           }
         }
       }
@@ -121,7 +121,7 @@ struct QuickCommunicationView: View {
       }
       .padding()
     }
-    .navigationTitle(channel == .email ? "Email Template" : "Text Template")
+    .navigationTitle(channel == .email ? "Email template" : "Text template")
     .navigationBarTitleDisplayMode(.inline)
     .safeAreaInset(edge: .bottom) {
       NavigationLink(value: QuickCommStep.details(channel)) {
@@ -164,7 +164,7 @@ struct QuickCommunicationView: View {
       }
       .padding()
     }
-    .navigationTitle("Fill in the Details")
+    .navigationTitle("Fill in the details")
     .navigationBarTitleDisplayMode(.inline)
     .safeAreaInset(edge: .bottom) {
       Button {
@@ -173,7 +173,7 @@ struct QuickCommunicationView: View {
         path.append(viewModel.hasMissingInfo
           ? QuickCommStep.completeInfo(channel) : QuickCommStep.preview(channel))
       } label: {
-        Text("Preview & Send")
+        Text("Preview & send")
           .font(.brand(.body, weight: .medium))
           .frame(maxWidth: .infinity)
           .padding(.vertical, 12)
@@ -212,7 +212,7 @@ struct QuickCommunicationView: View {
       }
       .padding()
     }
-    .navigationTitle("Complete Your Info")
+    .navigationTitle("Complete your info")
     .navigationBarTitleDisplayMode(.inline)
     .sheet(isPresented: $showMetricsSheet, onDismiss: {
       Task { await viewModel.loadResolverInputs() }  // pick up any metric just added
@@ -451,13 +451,13 @@ private struct QuickCommChannelScreen: View {
 
         if showEmail {
           NavigationLink(value: QuickCommStep.template(.email)) {
-            channelRow(title: String(localized: "Send Email"), systemImage: "envelope.fill")
+            channelRow(title: String(localized: "Send email"), systemImage: "envelope.fill")
           }
           .accessibilityIdentifier("quickCommChannelEmail")
         }
         if showText {
           NavigationLink(value: QuickCommStep.template(.text)) {
-            channelRow(title: String(localized: "Send Text"), systemImage: "message.fill")
+            channelRow(title: String(localized: "Send text"), systemImage: "message.fill")
           }
           .accessibilityIdentifier("quickCommChannelText")
         }
@@ -772,7 +772,7 @@ private struct QuickCommActionsSection: View {
       Group {
         if showEmail {
           Button(action: onSendEmail) {
-            Label("Send Email", systemImage: "envelope.fill")
+            Label("Send email", systemImage: "envelope.fill")
               .font(.brand(.body, weight: .medium))
               .frame(maxWidth: .infinity)
               .padding(.vertical, 12)
@@ -784,7 +784,7 @@ private struct QuickCommActionsSection: View {
 
         if showText {
           Button(action: onSendText) {
-            Label("Send Text", systemImage: "message.fill")
+            Label("Send text", systemImage: "message.fill")
               .font(.brand(.body, weight: .medium))
               .frame(maxWidth: .infinity)
               .padding(.vertical, 12)

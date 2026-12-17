@@ -11,9 +11,9 @@ enum TaskDeadlineUrgency: String, Codable, CaseIterable, Sendable {
 
   var label: String? {
     switch self {
-    case .critical: return "Overdue / Due Soon"
-    case .urgent: return "Due This Week"
-    case .upcoming: return "Due In 2 Weeks"
+    case .critical: return "Overdue / due soon"
+    case .urgent: return "Due this week"
+    case .upcoming: return "Due in 2 weeks"
     case .future, .none: return nil
     }
   }

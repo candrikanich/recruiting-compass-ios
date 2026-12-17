@@ -26,7 +26,7 @@ struct InteractionEmptyState: View {
         icon: "magnifyingglass",
         title: String(localized: "No interactions match your filters"),
         message: String(localized: "Try adjusting your search or filters"),
-        actionTitle: onClearFilters != nil ? String(localized: "Clear Filters") : nil,
+        actionTitle: onClearFilters != nil ? String(localized: "Clear filters") : nil,
         actionHint: String(localized: "Removes all active filters and search text"),
         action: onClearFilters
       ),
@@ -39,7 +39,7 @@ struct InteractionEmptyState: View {
         icon: "bubble.left.and.bubble.right.fill",
         title: String(localized: "No interactions yet"),
         message: String(localized: "Start logging your recruiting communications with coaches."),
-        actionTitle: onAddInteraction != nil ? String(localized: "Log Your First Interaction") : nil,
+        actionTitle: onAddInteraction != nil ? String(localized: "Log your first interaction") : nil,
         actionHint: String(localized: "Opens the form to log an interaction"),
         action: onAddInteraction
       )

@@ -91,7 +91,7 @@ private struct SchoolFormNameField: View {
   let onNcaaLookup: ((String) -> Void)?
 
   var body: some View {
-    FormFieldWrapper(label: "School Name", isRequired: true, error: error) {
+    FormFieldWrapper(label: "School name", isRequired: true, error: error) {
       TextField("e.g., Harvard University", text: $formState.name)
         .textFieldStyle(.roundedBorder)
         .textContentType(.organizationName)
@@ -202,7 +202,7 @@ private struct SchoolFormDivisionPicker: View {
   var body: some View {
     FormFieldWrapper(label: "Division", error: error) {
       Picker("Division", selection: $formState.division) {
-        Text("Select Division")
+        Text("Select division")
           .tag(nil as Division?)
 
         ForEach(Division.allCases, id: \.self) { division in
@@ -308,7 +308,7 @@ private struct SchoolFormTwitterField: View {
   let onValidateField: (KeyPath<SchoolFormState, String>, String) -> Void
 
   var body: some View {
-    FormFieldWrapper(label: "Twitter Handle", error: error) {
+    FormFieldWrapper(label: "Twitter handle", error: error) {
       TextField("@handle", text: $formState.twitterHandle)
         .textFieldStyle(.roundedBorder)
         .autocapitalization(.none)
@@ -331,7 +331,7 @@ private struct SchoolFormInstagramField: View {
   let onValidateField: (KeyPath<SchoolFormState, String>, String) -> Void
 
   var body: some View {
-    FormFieldWrapper(label: "Instagram Handle", error: error) {
+    FormFieldWrapper(label: "Instagram handle", error: error) {
       TextField("@handle", text: $formState.instagramHandle)
         .textFieldStyle(.roundedBorder)
         .autocapitalization(.none)

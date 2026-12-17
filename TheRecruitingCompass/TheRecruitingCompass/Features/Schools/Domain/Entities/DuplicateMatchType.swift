@@ -8,8 +8,8 @@ enum DuplicateMatchType: String, CaseIterable, Sendable {
 
   var displayLabel: String {
     switch self {
-    case .name: return String(localized: "Name Match")
-    case .domain: return String(localized: "Website Domain")
+    case .name: return String(localized: "Name match")
+    case .domain: return String(localized: "Website domain")
     case .ncaaId: return String(localized: "NCAA ID")
     }
   }

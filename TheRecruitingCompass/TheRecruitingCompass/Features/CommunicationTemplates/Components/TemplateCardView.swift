@@ -55,7 +55,7 @@ struct TemplateCardView: View {
   }
 
   var cardAccessibilityLabel: String {
-    String(localized: "\(template.name), \(template.typeDisplayName) template, Created \(template.formattedDate)")
+    String(localized: "\(template.name), \(template.typeDisplayName) template, created \(template.formattedDate)")
   }
 
   var editAccessibilityLabel: String {

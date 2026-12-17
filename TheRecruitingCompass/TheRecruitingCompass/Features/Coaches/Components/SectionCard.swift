@@ -10,10 +10,8 @@ struct SectionCard<Content: View>: View {
     VStack(alignment: .leading, spacing: 12) {
       if let label {
         Text(label)
-          .font(.brand(.caption, weight: .bold))
-          .textCase(.uppercase)
+          .font(.brand(.footnote, weight: .semibold))
           .foregroundStyle(Color.secondaryText)
-          .tracking(0.5)
       }
       content()
     }
@@ -29,7 +27,7 @@ struct SectionCard<Content: View>: View {
 #Preview {
   ScrollView {
     VStack(spacing: 16) {
-      SectionCard(label: "Direct Channels") {
+      SectionCard(label: "Direct channels") {
         Text("content goes here")
       }
       SectionCard {

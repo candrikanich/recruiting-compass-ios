@@ -53,7 +53,7 @@ struct AddEditVideoLinkView: View {
         }
       }
     }
-    .navigationTitle(editingLink == nil ? String(localized: "Add Video Link") : String(localized: "Edit Video Link"))
+    .navigationTitle(editingLink == nil ? String(localized: "Add video link") : String(localized: "Edit video link"))
     .navigationBarTitleDisplayMode(.inline)
     .toolbar {
       ToolbarItem(placement: .topBarLeading) {

@@ -26,7 +26,7 @@ struct TasksListView: View {
     if viewModel.isViewingAsParent, let athlete = familyManager.selectedAthlete {
       return String(localized: "\(athlete.user?.fullName ?? "Athlete")'s Tasks")
     }
-    return String(localized: "My Tasks")
+    return String(localized: "My tasks")
   }
 
   var body: some View {
@@ -62,7 +62,7 @@ struct TasksListView: View {
         }
       }
     }
-    .alert("Complete Prerequisites First", isPresented: Binding(
+    .alert("Complete prerequisites first", isPresented: Binding(
       get: { lockedTaskAlertTask != nil },
       set: { if !$0 { lockedTaskAlertTask = nil } }
     )) {
@@ -159,7 +159,7 @@ struct TasksListView: View {
   @ViewBuilder
   private var emptyState: some View {
     ContentUnavailableView(
-      "No Tasks",
+      "No tasks",
       systemImage: "checkmark.circle",
       description: Text("No tasks available for this grade level")
     )

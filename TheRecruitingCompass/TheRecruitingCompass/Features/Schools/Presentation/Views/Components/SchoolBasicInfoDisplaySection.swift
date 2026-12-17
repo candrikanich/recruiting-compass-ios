@@ -53,7 +53,7 @@ struct SchoolBasicInfoDisplaySection: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       HStack {
-        Text("Contact & Social")
+        Text("Contact & social")
           .font(.brand(.headline))
           .accessibilityAddTraits(.isHeader)
 
@@ -66,7 +66,7 @@ struct SchoolBasicInfoDisplaySection: View {
       }
 
       if let address = school.academicInfo?.address, !address.isEmpty {
-        InfoRow(label: "Campus Address", value: address)
+        InfoRow(label: "Campus address", value: address)
       }
 
       if let phone = school.phone, !phone.isEmpty {
@@ -213,7 +213,7 @@ struct SchoolBasicInfoDisplaySection: View {
     Text("SchoolBasicInfoDisplaySection Preview")
       .font(.brand(.caption))
       .foregroundStyle(.secondary)
-    Text("Add mock School factory for preview")
+    Text("Add mock school factory for preview")
       .font(.brand(.caption))
       .foregroundStyle(.secondary)
   }

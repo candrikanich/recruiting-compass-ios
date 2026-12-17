@@ -167,7 +167,7 @@ struct AddInteractionView: View {
 
   @ViewBuilder
   private var coachSection: some View {
-    Section("Coach (Optional)") {
+    Section("Coach (optional)") {
       Picker("Coach", selection: $viewModel.formState.coachId) {
         Text("No coach selected").tag(nil as String?)
 
@@ -254,7 +254,7 @@ struct AddInteractionView: View {
 
   @ViewBuilder
   private var dateTimeSection: some View {
-    Section("Date & Time") {
+    Section("Date & time") {
       DatePicker(
         "Occurred at",
         selection: $viewModel.formState.occurredAt,
@@ -269,7 +269,7 @@ struct AddInteractionView: View {
 
   @ViewBuilder
   private var detailsSection: some View {
-    Section("Details (Optional)") {
+    Section("Details (optional)") {
       TextField("Subject", text: $viewModel.formState.subject, axis: .vertical)
         .lineLimit(2...4)
         .submitLabel(.next)
@@ -304,7 +304,7 @@ struct AddInteractionView: View {
 
   @ViewBuilder
   private var sentimentSection: some View {
-    Section("Sentiment (Optional)") {
+    Section("Sentiment (optional)") {
       Picker("How was this interaction?", selection: $viewModel.formState.sentiment) {
         Text("Not set").tag(nil as Sentiment?)
 
@@ -326,7 +326,7 @@ struct AddInteractionView: View {
   private var interestCalibrationSection: some View {
     Section {
       VStack(alignment: .leading, spacing: 16) {
-        Text("Coach Interest Level")
+        Text("Coach interest level")
           .font(.brand(.headline))
 
         Text("Answer these questions to gauge the coach's level of interest based on their response.")
@@ -358,7 +358,7 @@ struct AddInteractionView: View {
         }
       }
     } header: {
-      Text("Interest Calibration")
+      Text("Interest calibration")
     }
   }
 

@@ -9,7 +9,7 @@ struct AcademicFitCard: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       VStack(alignment: .leading, spacing: 2) {
-        Text("Academic Fit").font(.brand(.headline))
+        Text("Academic fit").font(.brand(.headline))
         Text("Test score comparison").font(.brand(.caption)).foregroundStyle(.secondary)
       }
 

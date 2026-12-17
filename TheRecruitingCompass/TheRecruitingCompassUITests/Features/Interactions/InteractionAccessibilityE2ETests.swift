@@ -435,13 +435,13 @@ final class InteractionAccessibilityE2ETests: XCTestCase {
       "School section header should exist for grouping"
     )
 
-    let detailsSection = app.staticTexts["Details (Optional)"]
+    let detailsSection = app.staticTexts["Details (optional)"]
     XCTAssertTrue(
       detailsSection.exists,
       "Details section header should exist for grouping"
     )
 
-    let sentimentSection = app.staticTexts["Sentiment (Optional)"]
+    let sentimentSection = app.staticTexts["Sentiment (optional)"]
     XCTAssertTrue(
       sentimentSection.exists,
       "Sentiment section header should exist for grouping"
