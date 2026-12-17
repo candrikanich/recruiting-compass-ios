@@ -15,6 +15,12 @@ enum AppEntryPoint {
       return
     }
     #endif
+    #if DEBUG
+    if LaunchEnvironment.showsAthleticNoteGallery(arguments: ProcessInfo.processInfo.arguments) {
+      AthleticHiddenNoteGalleryApp.main()
+      return
+    }
+    #endif
     if launchedAsUnitTestHost {
       UnitTestHostApp.main()
     } else {

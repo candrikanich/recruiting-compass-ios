@@ -24,6 +24,16 @@ enum LaunchEnvironment {
     #endif
   }
 
+  /// Debug-only: `--athletic-note-gallery` launches the public-profile "athletic details hidden" note on a stub
+  /// service (add `--athletic-note-dismiss-fails` to make the dismiss request fail). False in Release.
+  static func showsAthleticNoteGallery(arguments: [String]) -> Bool {
+    #if DEBUG
+    arguments.contains("--athletic-note-gallery")
+    #else
+    false
+    #endif
+  }
+
   /// Debug-only: `--skeleton-gallery "Loading coaches"` launches a backend-free screen that shows
   /// `SkeletonListView` the way the list screens do while loading. Nil in Release, so the argument is inert there.
   static func skeletonGalleryLabel(arguments: [String]) -> String? {

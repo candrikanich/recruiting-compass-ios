@@ -52,6 +52,7 @@ struct PublicTab: View {
                         .accessibilityLabel(String(localized: "Loading public profile"))
                 case .editor:
                     workspaceBar
+                    AthleticHiddenNote(viewModel: vm)
                     shareCard
                     appearanceCard
                     contentCard
