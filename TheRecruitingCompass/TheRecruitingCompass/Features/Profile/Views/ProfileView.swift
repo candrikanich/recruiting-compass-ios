@@ -163,8 +163,11 @@ private struct ProfilePersonalInfoSection: View {
 
     var body: some View {
         Section {
-            TextField("Full Name", text: $viewModel.fullName)
-                .accessibilityLabel(String(localized: "Full name"))
+            LabeledContent("Full name") {
+                TextField("Full Name", text: $viewModel.fullName)
+                    .accessibilityLabel(String(localized: "Full name"))
+                    .multilineTextAlignment(.trailing)
+            }
 
             if isAthlete {
                 DateOfBirthField(value: $viewModel.dateOfBirth)
@@ -229,16 +232,22 @@ private struct ProfileEmailSection: View {
             }
 
             if viewModel.isEmailFormExpanded {
-                TextField("New Email Address", text: $viewModel.newEmail)
-                    .keyboardType(.emailAddress)
-                    .textContentType(.emailAddress)
-                    .autocorrectionDisabled()
-                    .textInputAutocapitalization(.never)
-                    .accessibilityLabel(String(localized: "New email address"))
+                LabeledContent("New email address") {
+                    TextField("New Email Address", text: $viewModel.newEmail)
+                        .keyboardType(.emailAddress)
+                        .textContentType(.emailAddress)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
+                        .accessibilityLabel(String(localized: "New email address"))
+                        .multilineTextAlignment(.trailing)
+                }
 
-                SecureField("Current Password", text: $viewModel.emailCurrentPassword)
-                    .textContentType(.password)
-                    .accessibilityLabel(String(localized: "Current password to confirm email change"))
+                LabeledContent("Current password") {
+                    SecureField("Current Password", text: $viewModel.emailCurrentPassword)
+                        .textContentType(.password)
+                        .accessibilityLabel(String(localized: "Current password to confirm email change"))
+                        .multilineTextAlignment(.trailing)
+                }
 
                 if let msg = viewModel.emailMessage {
                     Text(msg.text)
@@ -292,17 +301,26 @@ private struct ProfilePasswordSection: View {
 
     var body: some View {
         Section {
-            SecureField("Current Password", text: $viewModel.currentPassword)
-                .textContentType(.password)
-                .accessibilityLabel(String(localized: "Current password"))
+            LabeledContent("Current password") {
+                SecureField("Current Password", text: $viewModel.currentPassword)
+                    .textContentType(.password)
+                    .accessibilityLabel(String(localized: "Current password"))
+                    .multilineTextAlignment(.trailing)
+            }
 
-            SecureField("New Password (min 8 characters)", text: $viewModel.newPassword)
-                .textContentType(.newPassword)
-                .accessibilityLabel(String(localized: "New password, minimum 8 characters"))
+            LabeledContent("New password (min 8 characters)") {
+                SecureField("New Password (min 8 characters)", text: $viewModel.newPassword)
+                    .textContentType(.newPassword)
+                    .accessibilityLabel(String(localized: "New password, minimum 8 characters"))
+                    .multilineTextAlignment(.trailing)
+            }
 
-            SecureField("Confirm New Password", text: $viewModel.confirmPassword)
-                .textContentType(.newPassword)
-                .accessibilityLabel(String(localized: "Confirm new password"))
+            LabeledContent("Confirm new password") {
+                SecureField("Confirm New Password", text: $viewModel.confirmPassword)
+                    .textContentType(.newPassword)
+                    .accessibilityLabel(String(localized: "Confirm new password"))
+                    .multilineTextAlignment(.trailing)
+            }
 
             if !viewModel.confirmPassword.isEmpty && !viewModel.passwordsMatch {
                 Text("Passwords do not match.")
@@ -350,7 +368,7 @@ private struct ProfileAthleteSection: View {
                         .font(.brand(.title3))
                         .foregroundStyle(.white)
                         .frame(width: 36, height: 36)
-                        .background(Color.green)
+                        .background(Color.Brand.emerald700)
                         .clipShape(.rect(cornerRadius: 8))
                         .accessibilityHidden(true)
 
@@ -573,7 +591,6 @@ private struct InitialsAvatar: View {
 }
 
 // MARK: - Preview
-
 #Preview {
     NavigationStack {
         ProfileView()

@@ -38,7 +38,7 @@ struct InviteJoinBirthdayConfirmView: View {
           if let error = viewModel.birthdayConfirmError {
             Text(error)
               .font(.brand(.caption))
-              .foregroundStyle(.red)
+              .foregroundStyle(Color.errorRed)
           }
         }
 

@@ -16,9 +16,9 @@ enum DuplicateMatchType: String, CaseIterable, Sendable {
 
   var badgeColor: Color {
     switch self {
-    case .name: return .red
-    case .domain: return .yellow
-    case .ncaaId: return .orange
+    case .name: return Color.errorRed
+    case .domain: return Color.amberGold
+    case .ncaaId: return Color.warningOrange
     }
   }
 

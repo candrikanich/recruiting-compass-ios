@@ -15,12 +15,18 @@ struct AddSchoolSheet: View {
     NavigationStack {
       Form {
         Section {
-          TextField("School Name", text: $schoolName)
-            .accessibilityLabel(String(localized: "School name, required"))
-            .accessibilityIdentifier("new-school-name-field")
-          TextField("Location (optional)", text: $schoolLocation)
-            .accessibilityLabel(String(localized: "School location, optional"))
-            .accessibilityIdentifier("new-school-location-field")
+          LabeledContent("School name") {
+            TextField("School Name", text: $schoolName)
+              .accessibilityLabel(String(localized: "School name, required"))
+              .accessibilityIdentifier("new-school-name-field")
+              .multilineTextAlignment(.trailing)
+          }
+          LabeledContent("Location (optional)") {
+            TextField("Location (optional)", text: $schoolLocation)
+              .accessibilityLabel(String(localized: "School location, optional"))
+              .accessibilityIdentifier("new-school-location-field")
+              .multilineTextAlignment(.trailing)
+          }
         } header: {
           Text("School Details")
         }

@@ -9,8 +9,11 @@ struct OtherSchoolSheet: View {
     NavigationStack {
       Form {
         Section {
-          TextField("School Name", text: $schoolName)
-            .accessibilityLabel(String(localized: "School name, not listed"))
+          LabeledContent("School name") {
+            TextField("School Name", text: $schoolName)
+              .accessibilityLabel(String(localized: "School name, not listed"))
+              .multilineTextAlignment(.trailing)
+          }
         } header: {
           Text("Enter the school name")
         }

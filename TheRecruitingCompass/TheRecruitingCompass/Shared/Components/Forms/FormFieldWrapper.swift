@@ -38,7 +38,7 @@ struct FormFieldWrapper<Content: View>: View {
         if isRequired {
           Text("*")
             .font(.brand(.subheadline))
-            .foregroundStyle(.red)
+            .foregroundStyle(Color.errorRed)
             .accessibilityHidden(true)
         }
 

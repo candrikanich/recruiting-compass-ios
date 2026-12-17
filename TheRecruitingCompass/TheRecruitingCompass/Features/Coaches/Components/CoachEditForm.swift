@@ -20,11 +20,14 @@ struct CoachEditForm: View {
     NavigationStack {
       Form {
         Section("Basic Information") {
-          TextField("First Name", text: $editedCoach.firstName)
-            .textInputAutocapitalization(.words)
-            .autocorrectionDisabled()
-            .frame(minHeight: minFieldHeight)
-            .accessibilityLabel(String(localized: "First Name"))
+          LabeledContent("First name") {
+            TextField("First Name", text: $editedCoach.firstName)
+              .textInputAutocapitalization(.words)
+              .autocorrectionDisabled()
+              .frame(minHeight: minFieldHeight)
+              .accessibilityLabel(String(localized: "First Name"))
+              .multilineTextAlignment(.trailing)
+          }
 
           if let error = validationErrors["firstName"] {
             Text(error)
@@ -33,11 +36,14 @@ struct CoachEditForm: View {
               .accessibilityLabel(String(localized: "First name error: \(error)"))
           }
 
-          TextField("Last Name", text: $editedCoach.lastName)
-            .textInputAutocapitalization(.words)
-            .autocorrectionDisabled()
-            .frame(minHeight: minFieldHeight)
-            .accessibilityLabel(String(localized: "Last Name"))
+          LabeledContent("Last name") {
+            TextField("Last Name", text: $editedCoach.lastName)
+              .textInputAutocapitalization(.words)
+              .autocorrectionDisabled()
+              .frame(minHeight: minFieldHeight)
+              .accessibilityLabel(String(localized: "Last Name"))
+              .multilineTextAlignment(.trailing)
+          }
 
           if let error = validationErrors["lastName"] {
             Text(error)
@@ -56,12 +62,15 @@ struct CoachEditForm: View {
         }
 
         Section("Contact Information") {
-          TextField("Email", text: $editedCoach.email)
-            .textInputAutocapitalization(.never)
-            .keyboardType(.emailAddress)
-            .autocorrectionDisabled()
-            .frame(minHeight: minFieldHeight)
-            .accessibilityLabel(String(localized: "Email address"))
+          LabeledContent("Email") {
+            TextField("Email", text: $editedCoach.email)
+              .textInputAutocapitalization(.never)
+              .keyboardType(.emailAddress)
+              .autocorrectionDisabled()
+              .frame(minHeight: minFieldHeight)
+              .accessibilityLabel(String(localized: "Email address"))
+              .multilineTextAlignment(.trailing)
+          }
 
           if let error = validationErrors["email"] {
             Text(error)
@@ -70,10 +79,13 @@ struct CoachEditForm: View {
               .accessibilityLabel(String(localized: "Email error: \(error)"))
           }
 
-          TextField("Phone", text: $editedCoach.phone)
-            .keyboardType(.phonePad)
-            .frame(minHeight: minFieldHeight)
-            .accessibilityLabel(String(localized: "Phone number"))
+          LabeledContent("Phone") {
+            TextField("Phone", text: $editedCoach.phone)
+              .keyboardType(.phonePad)
+              .frame(minHeight: minFieldHeight)
+              .accessibilityLabel(String(localized: "Phone number"))
+              .multilineTextAlignment(.trailing)
+          }
 
           if let error = validationErrors["phone"] {
             Text(error)
@@ -84,11 +96,14 @@ struct CoachEditForm: View {
         }
 
         Section("Social Media") {
-          TextField("Twitter Handle", text: $editedCoach.twitterHandle)
-            .textInputAutocapitalization(.never)
-            .autocorrectionDisabled()
-            .frame(minHeight: minFieldHeight)
-            .accessibilityLabel(String(localized: "Twitter handle"))
+          LabeledContent("Twitter handle") {
+            TextField("Twitter Handle", text: $editedCoach.twitterHandle)
+              .textInputAutocapitalization(.never)
+              .autocorrectionDisabled()
+              .frame(minHeight: minFieldHeight)
+              .accessibilityLabel(String(localized: "Twitter handle"))
+              .multilineTextAlignment(.trailing)
+          }
 
           if let error = validationErrors["twitterHandle"] {
             Text(error)
@@ -97,11 +112,14 @@ struct CoachEditForm: View {
               .accessibilityLabel(String(localized: "Twitter error: \(error)"))
           }
 
-          TextField("Instagram Handle", text: $editedCoach.instagramHandle)
-            .textInputAutocapitalization(.never)
-            .autocorrectionDisabled()
-            .frame(minHeight: minFieldHeight)
-            .accessibilityLabel(String(localized: "Instagram handle"))
+          LabeledContent("Instagram handle") {
+            TextField("Instagram Handle", text: $editedCoach.instagramHandle)
+              .textInputAutocapitalization(.never)
+              .autocorrectionDisabled()
+              .frame(minHeight: minFieldHeight)
+              .accessibilityLabel(String(localized: "Instagram handle"))
+              .multilineTextAlignment(.trailing)
+          }
 
           if let error = validationErrors["instagramHandle"] {
             Text(error)
@@ -112,9 +130,12 @@ struct CoachEditForm: View {
         }
 
         Section("Details") {
-          TextField("Source", text: $editedCoach.source)
-            .frame(minHeight: minFieldHeight)
-            .accessibilityLabel(String(localized: "Source"))
+          LabeledContent("Source") {
+            TextField("Source", text: $editedCoach.source)
+              .frame(minHeight: minFieldHeight)
+              .accessibilityLabel(String(localized: "Source"))
+              .multilineTextAlignment(.trailing)
+          }
 
           VStack(alignment: .leading, spacing: 8) {
             Text("Tags")

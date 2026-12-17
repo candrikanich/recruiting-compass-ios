@@ -89,7 +89,7 @@ struct SettingsView: View {
               icon: "person.3.fill",
               title: String(localized: "Family management"),
               description: String(localized: "Manage family members and share recruiting data"),
-              color: .red
+              color: Color.errorRed
             )
           }
         } header: {
@@ -113,7 +113,7 @@ struct SettingsView: View {
               icon: "person.fill",
               title: String(localized: "Player details"),
               description: String(localized: "Graduation year, positions, stats, and athletic profile"),
-              color: .green,
+              color: Color.successGreen,
               badgeStatus: viewModel.playerDetailsStatus
             )
           }

@@ -127,7 +127,7 @@ struct DashboardCustomizationView: View {
             await viewModel.resetToDefaults()
           }
         }
-        .foregroundStyle(.red)
+        .foregroundStyle(Color.errorRed)
         .accessibilityLabel(String(localized: "Reset dashboard settings to defaults"))
         .disabled(viewModel.saveStatus == .saving)
       }

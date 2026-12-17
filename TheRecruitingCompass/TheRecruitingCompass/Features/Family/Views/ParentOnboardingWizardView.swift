@@ -21,7 +21,7 @@ struct ParentOnboardingWizardView: View {
           if let error = viewModel.errorMessage {
             Text(error)
               .font(.brand(.caption))
-              .foregroundStyle(.red)
+              .foregroundStyle(Color.errorRed)
               .padding(.horizontal)
               .padding(.bottom, 8)
           }
@@ -90,7 +90,7 @@ struct ParentOnboardingWizardView: View {
           .font(.brand(.caption))
           .foregroundStyle(
             viewModel.hasConfirmedDateOfBirth && viewModel.isPlayerUnderAge
-              ? Color.red
+              ? Color.errorRed
               : Color.secondary
           )
 

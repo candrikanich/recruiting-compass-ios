@@ -158,7 +158,7 @@ struct AddInteractionView: View {
     } header: {
       HStack {
         Text("School")
-        Text("*").foregroundStyle(.red)
+        Text("*").foregroundStyle(Color.errorRed)
       }
     }
   }
@@ -215,7 +215,7 @@ struct AddInteractionView: View {
     } header: {
       HStack {
         Text("Type")
-        Text("*").foregroundStyle(.red)
+        Text("*").foregroundStyle(Color.errorRed)
       }
     }
   }
@@ -245,7 +245,7 @@ struct AddInteractionView: View {
     } header: {
       HStack {
         Text("Direction")
-        Text("*").foregroundStyle(.red)
+        Text("*").foregroundStyle(Color.errorRed)
       }
     }
   }

@@ -23,8 +23,8 @@ struct InteractionAnalyticsCards: View {
         title: "Outbound",
         value: analytics.outboundCount,
         icon: "arrow.up.circle.fill",
-        backgroundColor: Color.green.opacity(0.1),
-        iconColor: .green
+        backgroundColor: Color.successGreen.opacity(0.1),
+        iconColor: Color.successGreen
       )
 
       AnalyticsCard(

@@ -14,7 +14,7 @@ struct DocumentStatisticsCardsRow: View {
         DocumentStatCard(
           label: "Shared Documents",
           value: "\(statistics.shared)",
-          color: .green
+          color: Color.successGreen
         )
         DocumentStatCard(
           label: "Most Common Type",

@@ -36,7 +36,7 @@ struct ToggleCard: View {
         } else if isOn {
           Image(systemName: "checkmark.circle.fill")
             .font(.brand(.caption))
-            .foregroundStyle(.green)
+            .foregroundStyle(Color.successGreen)
         } else {
           Image(systemName: "circle")
             .font(.brand(.caption))

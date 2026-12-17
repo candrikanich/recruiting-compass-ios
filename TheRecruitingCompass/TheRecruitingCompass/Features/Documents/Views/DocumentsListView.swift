@@ -228,7 +228,7 @@ struct DocumentsListView: View {
       .foregroundStyle(.white)
     }
     .padding()
-    .background(Color.red)
+    .background(Color.Brand.red600)
     .clipShape(.rect(cornerRadius: 8))
     .padding()
   }

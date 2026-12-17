@@ -414,7 +414,7 @@ struct CreateEventView: View {
     if let message = viewModel.validationErrors[field] {
       Text(message)
         .font(.brand(.caption))
-        .foregroundStyle(.red)
+        .foregroundStyle(Color.errorRed)
         .accessibilityLabel(String(localized: "Error: \(message)"))
     }
   }

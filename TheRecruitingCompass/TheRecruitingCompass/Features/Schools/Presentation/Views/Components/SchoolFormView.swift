@@ -393,7 +393,7 @@ private struct SchoolFormNotesField: View {
           Spacer()
           Text("\(formState.notes.count) / \(SchoolFormState.notesCharacterLimit)")
             .font(.brand(.caption))
-            .foregroundStyle(formState.notes.count > SchoolFormState.notesCharacterLimit ? .red : .secondary)
+            .foregroundStyle(formState.notes.count > SchoolFormState.notesCharacterLimit ? Color.errorRed : .secondary)
             .accessibilityLabel(String(localized: "\(formState.notes.count) characters entered, limit \(SchoolFormState.notesCharacterLimit)"))
         }
       }

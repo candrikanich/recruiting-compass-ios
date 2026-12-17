@@ -24,7 +24,7 @@ struct SchoolProsConsSection: View {
           Text("Pros")
             .font(.brand(.subheadline))
             .fontWeight(.semibold)
-            .foregroundStyle(.green)
+            .foregroundStyle(Color.successGreen)
 
           ForEach(Array(pros.enumerated()), id: \.element) { index, pro in
             ProItem(text: pro) {
@@ -51,7 +51,7 @@ struct SchoolProsConsSection: View {
                   .accessibilityLabel(String(localized: "Adding pro"))
               } else {
                 Image(systemName: "plus.circle.fill")
-                  .foregroundStyle(.green)
+                  .foregroundStyle(Color.successGreen)
                   .font(.brand(.title2))
                   .accessibilityHidden(true)
               }
@@ -69,7 +69,7 @@ struct SchoolProsConsSection: View {
           Text("Cons")
             .font(.brand(.subheadline))
             .fontWeight(.semibold)
-            .foregroundStyle(.red)
+            .foregroundStyle(Color.errorRed)
 
           ForEach(Array(cons.enumerated()), id: \.element) { index, con in
             ConItem(text: con) {
@@ -96,7 +96,7 @@ struct SchoolProsConsSection: View {
                   .accessibilityLabel(String(localized: "Adding con"))
               } else {
                 Image(systemName: "plus.circle.fill")
-                  .foregroundStyle(.red)
+                  .foregroundStyle(Color.errorRed)
                   .font(.brand(.title2))
                   .accessibilityHidden(true)
               }

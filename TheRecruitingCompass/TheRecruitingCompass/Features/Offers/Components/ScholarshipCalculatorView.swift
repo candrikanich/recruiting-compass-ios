@@ -145,8 +145,8 @@ struct ScholarshipCalculatorView: View {
     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
       resultCard(label: String(localized: "Annual Scholarship"), value: annualScholarship, color: Color.accentPrimary)
       resultCard(label: String(localized: "Annual Net Cost"), value: annualNetCost, color: .orange)
-      resultCard(label: String(localized: "Total Scholarship (\(years)yr)"), value: totalScholarship, color: .green)
-      resultCard(label: String(localized: "Total Net Cost (\(years)yr)"), value: totalNetCost, color: .red)
+      resultCard(label: String(localized: "Total Scholarship (\(years)yr)"), value: totalScholarship, color: Color.successGreen)
+      resultCard(label: String(localized: "Total Net Cost (\(years)yr)"), value: totalNetCost, color: Color.errorRed)
     }
   }
 
@@ -172,7 +172,7 @@ struct ScholarshipCalculatorView: View {
 
           Text("-\(Self.formatCurrency(annualScholarship))")
             .font(.brand(.caption))
-            .foregroundStyle(.green)
+            .foregroundStyle(Color.successGreen)
 
           Text("-\(Self.formatCurrency(additionalAid))")
             .font(.brand(.caption))
@@ -181,7 +181,7 @@ struct ScholarshipCalculatorView: View {
           Text(Self.formatCurrency(annualNetCost))
             .font(.brand(.caption))
             .bold()
-            .foregroundStyle(.red)
+            .foregroundStyle(Color.errorRed)
             .frame(width: 70, alignment: .trailing)
         }
         .padding(.vertical, 2)
@@ -208,7 +208,7 @@ struct ScholarshipCalculatorView: View {
           .padding(.vertical, 8)
       }
       .buttonStyle(.borderedProminent)
-      .tint(.green)
+      .tint(Color.successGreen)
       .accessibilityHint("Applies calculator values to this offer")
 
       Button {

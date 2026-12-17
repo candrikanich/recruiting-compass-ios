@@ -28,8 +28,8 @@ struct UpdateRequiredView: View {
             "This version of The Recruiting Compass is no longer supported. Update to version \(requiredVersion.description) or later to keep using the app — your data is safe and will be waiting for you."
           )
           .font(.brand(.body))
-          .foregroundStyle(.white.opacity(0.9))
-          .multilineTextAlignment(.center)
+          .foregroundStyle(Color.Brand.forest100)
+          .multilineTextAlignment(.leading)
         }
 
         Button {
@@ -45,7 +45,7 @@ struct UpdateRequiredView: View {
 
         Text("You're on version \(AppInfo.displayVersion)")
           .font(.brand(.footnote))
-          .foregroundStyle(.white.opacity(0.7))
+          .foregroundStyle(Color.Brand.forest200)
       }
       .padding(32)
       .frame(maxWidth: 480)

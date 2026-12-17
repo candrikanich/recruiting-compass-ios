@@ -146,8 +146,8 @@ private struct VideoLinkRow: View {
 
   private var healthColor: Color {
     switch link.healthStatus {
-    case .healthy: return .green
-    case .broken: return .red
+    case .healthy: return Color.successGreen
+    case .broken: return Color.errorRed
     case .unknown: return .secondary
     }
   }

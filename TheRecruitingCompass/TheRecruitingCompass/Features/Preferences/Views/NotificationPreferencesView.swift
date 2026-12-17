@@ -142,7 +142,7 @@ struct NotificationPreferencesView: View {
             await viewModel.resetToDefaults()
           }
         }
-        .foregroundStyle(.red)
+        .foregroundStyle(Color.errorRed)
         .accessibilityLabel(String(localized: "Reset notification preferences to defaults"))
         .disabled(viewModel.saveStatus == .saving)
       }

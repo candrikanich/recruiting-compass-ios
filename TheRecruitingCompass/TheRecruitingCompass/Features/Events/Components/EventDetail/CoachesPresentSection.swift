@@ -54,7 +54,7 @@ struct CoachesPresentSection: View {
               Task { await onRemoveCoach(coach.id) }
             } label: {
               Image(systemName: "minus.circle.fill")
-                .foregroundStyle(.red)
+                .foregroundStyle(Color.errorRed)
             }
             .buttonStyle(.plain)
             .frame(minWidth: 44, minHeight: 44)

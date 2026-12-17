@@ -23,7 +23,7 @@ struct SchoolPicker: View {
 
         Text("*")
           .font(.brand(.subheadline))
-          .foregroundStyle(.red)
+          .foregroundStyle(Color.errorRed)
           .accessibilityHidden(true)
 
         Spacer()

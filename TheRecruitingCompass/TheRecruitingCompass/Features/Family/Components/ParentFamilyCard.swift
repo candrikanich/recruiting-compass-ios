@@ -24,8 +24,8 @@ struct ParentFamilyCard: View {
             .font(.brand(.caption))
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .background(Color.green.opacity(0.2))
-            .foregroundStyle(.green)
+            .background(Color.successGreen.opacity(0.2))
+            .foregroundStyle(Color.successGreen)
             .clipShape(.rect(cornerRadius: 4))
         }
       }

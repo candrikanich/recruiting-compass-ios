@@ -33,7 +33,7 @@ struct InviteAthleteView: View {
           if let error = viewModel.errorMessage {
             Text(error)
               .font(.brand(.caption))
-              .foregroundStyle(.red)
+              .foregroundStyle(Color.errorRed)
           }
 
           Button {

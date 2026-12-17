@@ -181,9 +181,9 @@ struct FamilyManagementParentView: View {
               Task { await viewModel.revokeInvitation(invite) }
             }
             .font(.brand(.caption))
-            .foregroundStyle(.red)
+            .foregroundStyle(Color.errorRed)
             .buttonStyle(.bordered)
-            .tint(.red)
+            .tint(Color.errorRed)
             .accessibilityLabel(String(localized: "Revoke invite to \(invite.invitedEmail)"))
           }
           .padding(.vertical, 4)

@@ -92,7 +92,7 @@ struct SportGateView: View {
           Text("Choose your primary sport so we can tailor your recruiting experience.")
             .font(.brand(.body))
             .foregroundStyle(.secondary)
-            .multilineTextAlignment(.center)
+            .multilineTextAlignment(.leading)
         }
 
         VStack(alignment: .leading, spacing: 8) {
@@ -113,7 +113,7 @@ struct SportGateView: View {
           if let error = viewModel.errorMessage {
             Text(error)
               .font(.brand(.caption))
-              .foregroundStyle(.red)
+              .foregroundStyle(Color.errorRed)
           }
         }
 

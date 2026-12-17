@@ -24,7 +24,7 @@ struct SessionExpiredSheet: View {
                 Text("For your security, we signed you out after a period of inactivity. Log back in to continue.")
                     .font(.brand(.body))
                     .foregroundStyle(Color.secondary)
-                    .multilineTextAlignment(.center)
+                    .multilineTextAlignment(.leading)
             }
 
             Button(action: onSignIn) {

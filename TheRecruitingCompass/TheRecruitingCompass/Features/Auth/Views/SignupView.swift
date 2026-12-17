@@ -350,7 +350,7 @@ private struct SignupDateOfBirthFieldView: View {
       if let error = viewModel.fieldErrors[.dateOfBirth] {
         Text(error)
           .font(.brand(.caption))
-          .foregroundStyle(.red)
+          .foregroundStyle(Color.errorRed)
       }
 
     }
@@ -389,7 +389,7 @@ private struct SignupPlayerDetailsFieldsView: View {
       if let error = viewModel.fieldErrors[.primarySport] {
         Text(error)
           .font(.brand(.caption))
-          .foregroundStyle(.red)
+          .foregroundStyle(Color.errorRed)
       }
     }
     .padding(.top, 8)
@@ -413,7 +413,7 @@ private struct SignupPlayerDetailsFieldsView: View {
       if let error = viewModel.fieldErrors[.graduationYear] {
         Text(error)
           .font(.brand(.caption))
-          .foregroundStyle(.red)
+          .foregroundStyle(Color.errorRed)
       }
     }
 

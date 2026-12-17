@@ -47,7 +47,7 @@ struct EmailVerificationBanner: View {
       if let resendMessage = viewModel.resendMessage {
         Text(resendMessage)
           .font(.brand(.caption, weight: .medium))
-          .foregroundStyle(viewModel.resendFailed ? .red : Color.accentPrimary)
+          .foregroundStyle(viewModel.resendFailed ? Color.errorRed : Color.accentPrimary)
       }
 
       Button(action: { Task { await viewModel.resend() } }) {

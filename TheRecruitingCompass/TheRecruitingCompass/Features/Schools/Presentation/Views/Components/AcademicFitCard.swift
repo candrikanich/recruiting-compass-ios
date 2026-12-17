@@ -34,7 +34,7 @@ struct AcademicFitCard: View {
         .disabled(isEnriching)
         .accessibilityLabel(String(localized: "Look up this school's academic profile"))
         if let enrichError {
-          Text(enrichError).font(.brand(.caption)).foregroundStyle(.red)
+          Text(enrichError).font(.brand(.caption)).foregroundStyle(Color.errorRed)
         }
       }
     }

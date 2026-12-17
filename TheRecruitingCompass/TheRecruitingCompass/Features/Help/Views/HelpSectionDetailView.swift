@@ -270,7 +270,9 @@ private struct HelpPhasesContent: View {
           label: "In progress", color: Color.accentPrimary,
           text: "The recommender has confirmed they'll write it."
         )
-        letterStatusRow(label: "Received", color: .green, text: "The letter has been submitted to the school or delivered to you.")
+        letterStatusRow(
+          label: "Received", color: Color.successGreen,
+          text: "The letter has been submitted to the school or delivered to you.")
       }
     }
   }

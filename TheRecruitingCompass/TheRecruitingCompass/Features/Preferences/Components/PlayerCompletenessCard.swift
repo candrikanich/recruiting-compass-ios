@@ -9,9 +9,9 @@ struct PlayerCompletenessCard: View {
 
     private var progressColor: Color {
         switch score {
-        case 0..<0.4: return .red
-        case 0.4..<0.75: return .yellow
-        default: return .green
+        case 0..<0.4: return Color.errorRed
+        case 0.4..<0.75: return Color.amberGold
+        default: return Color.successGreen
         }
     }
 

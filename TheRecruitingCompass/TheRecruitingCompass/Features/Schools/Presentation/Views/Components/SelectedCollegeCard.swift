@@ -18,7 +18,7 @@ struct SelectedCollegeCard: View {
       // Checkmark icon
       Image(systemName: "checkmark.circle.fill")
         .font(.brand(.title2))
-        .foregroundStyle(.green)
+        .foregroundStyle(Color.successGreen)
         .accessibilityHidden(true)
 
       // College info
@@ -46,12 +46,12 @@ struct SelectedCollegeCard: View {
           HStack(spacing: 4) {
             Image(systemName: "checkmark.circle.fill")
               .font(.brand(.caption))
-              .foregroundStyle(.green)
+              .foregroundStyle(Color.successGreen)
               .accessibilityHidden(true)
 
             Text("College data and map coordinates loaded")
               .font(.brand(.caption))
-              .foregroundStyle(.green)
+              .foregroundStyle(Color.successGreen)
           }
         }
       }
@@ -71,11 +71,11 @@ struct SelectedCollegeCard: View {
       .accessibilityHint("Remove selected college and clear auto-filled fields")
     }
     .padding()
-    .background(Color.green.opacity(0.1))
+    .background(Color.successGreen.opacity(0.1))
     .clipShape(.rect(cornerRadius: 8))
     .overlay(
       RoundedRectangle(cornerRadius: 8)
-        .stroke(Color.green, lineWidth: 1)
+        .stroke(Color.successGreen, lineWidth: 1)
     )
     .accessibilityElement(children: .contain)
     .accessibilityLabel(String(localized: "Selected college: \(college.name), \(college.location)"))

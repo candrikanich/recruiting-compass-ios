@@ -62,7 +62,7 @@ struct PublicTab: View {
                     if let saveError = vm.saveError {
                         Text(saveError)
                             .font(.brand(.caption))
-                            .foregroundStyle(.red)
+                            .foregroundStyle(Color.errorRed)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .accessibilityLabel(Text(saveError))
                     }
@@ -129,8 +129,8 @@ struct PublicTab: View {
         .font(.brand(.caption, weight: .medium))
         .padding(.horizontal, 10)
         .padding(.vertical, 4)
-        .background(vm.isPublished ? Color.green.opacity(0.15) : Color.Surface.muted)
-        .foregroundStyle(vm.isPublished ? .green : Color.Text.muted)
+        .background(vm.isPublished ? Color.successGreen.opacity(0.15) : Color.Surface.muted)
+        .foregroundStyle(vm.isPublished ? Color.successGreen : Color.Text.muted)
         .clipShape(Capsule())
     }
 
@@ -171,7 +171,7 @@ struct PublicTab: View {
             if let slugError = vm.slugError {
                 Text(slugError)
                     .font(.brand(.caption))
-                    .foregroundStyle(.red)
+                    .foregroundStyle(Color.errorRed)
             }
         }
     }

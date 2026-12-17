@@ -32,7 +32,7 @@ struct SaveStatusView: View {
         case .saved:
             HStack(spacing: 4) {
                 Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(.green)
+                    .foregroundStyle(Color.successGreen)
                     .accessibilityHidden(true)
                 Text("Saved")
                     .font(.brand(.caption))

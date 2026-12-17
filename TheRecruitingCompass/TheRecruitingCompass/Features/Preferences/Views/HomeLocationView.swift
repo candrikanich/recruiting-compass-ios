@@ -30,13 +30,16 @@ struct HomeLocationView: View {
         .accessibilityLabel(String(localized: "Use current location"))
         .accessibilityHint("Fills in your address using your current GPS location")
 
-        TextField("Street Address", text: $viewModel.address)
-          .textContentType(.streetAddressLine1)
-          .autocapitalization(.words)
-          .submitLabel(.next)
-          .focused($focusedField, equals: "address")
-          .onSubmit { focusedField = "city" }
-          .accessibilityLabel(String(localized: "Street address"))
+        LabeledContent("Street address") {
+          TextField("Street Address", text: $viewModel.address)
+            .textContentType(.streetAddressLine1)
+            .autocapitalization(.words)
+            .submitLabel(.next)
+            .focused($focusedField, equals: "address")
+            .onSubmit { focusedField = "city" }
+            .accessibilityLabel(String(localized: "Street address"))
+            .multilineTextAlignment(.trailing)
+        }
 
         HStack(spacing: 12) {
           TextField("City", text: $viewModel.city)
@@ -58,11 +61,14 @@ struct HomeLocationView: View {
             .accessibilityHint("Enter 2-letter state code")
         }
 
-        TextField("ZIP Code", text: $viewModel.zip)
-          .textContentType(.postalCode)
-          .keyboardType(.numberPad)
-          .focused($focusedField, equals: "zip")
-          .accessibilityLabel(String(localized: "ZIP code"))
+        LabeledContent("ZIP code") {
+          TextField("ZIP Code", text: $viewModel.zip)
+            .textContentType(.postalCode)
+            .keyboardType(.numberPad)
+            .focused($focusedField, equals: "zip")
+            .accessibilityLabel(String(localized: "ZIP code"))
+            .multilineTextAlignment(.trailing)
+        }
       } header: {
         Text("Address")
       } footer: {
@@ -93,7 +99,7 @@ struct HomeLocationView: View {
         if viewModel.hasCoordinates {
           HStack {
             Image(systemName: "checkmark.circle.fill")
-              .foregroundStyle(.green)
+              .foregroundStyle(Color.successGreen)
             VStack(alignment: .leading, spacing: 4) {
               Text("Coordinates Ready")
                 .font(.brand(.subheadline))

@@ -60,7 +60,7 @@ extension PublicProfileCard {
                 if metric.verified {
                     Image(systemName: "checkmark.seal.fill")
                         .font(.brand(.caption2))
-                        .foregroundStyle(.green)
+                        .foregroundStyle(Color.successGreen)
                         .accessibilityLabel(String(localized: "Verified"))
                 }
             }

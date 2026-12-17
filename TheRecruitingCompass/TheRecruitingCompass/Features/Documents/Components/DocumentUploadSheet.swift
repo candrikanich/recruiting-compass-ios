@@ -92,7 +92,7 @@ struct DocumentUploadSheet: View {
           if let uploadError = viewModel.uploadError {
             Text(uploadError)
               .font(.brand(.caption))
-              .foregroundStyle(.red)
+              .foregroundStyle(Color.errorRed)
           }
         } header: {
           Text("File")

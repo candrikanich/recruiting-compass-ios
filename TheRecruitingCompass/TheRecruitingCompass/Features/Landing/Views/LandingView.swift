@@ -58,7 +58,7 @@ struct LandingView: View {
         For 19 sports. No recruiting service required.
         """)
         .font(.brand(.subheadline))
-        .foregroundStyle(Color.white.opacity(0.9))
+        .foregroundStyle(Color.Brand.forest100)
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
 
@@ -101,7 +101,7 @@ struct LandingView: View {
         .foregroundStyle(.white)
       Text(label)
         .font(.brand(.caption2, weight: .medium))
-        .foregroundStyle(Color.white.opacity(0.75))
+        .foregroundStyle(Color.Brand.forest200)
     }
     .frame(maxWidth: .infinity)
   }
@@ -135,7 +135,7 @@ struct LandingView: View {
   private var tagline: some View {
     Text("Built for student athletes and their families.")
       .font(.brand(.footnote, weight: .medium))
-      .foregroundStyle(Color.white.opacity(0.7))
+      .foregroundStyle(Color.Brand.forest200)
   }
 
   // MARK: - CTA Buttons

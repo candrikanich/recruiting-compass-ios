@@ -164,7 +164,7 @@ private func iconForError(_ error: InviteError) -> String {
 
 private func colorForError(_ error: InviteError) -> Color {
   switch error {
-  case .alreadyAccepted: return .green
+  case .alreadyAccepted: return Color.successGreen
   default: return .orange
   }
 }
@@ -491,7 +491,7 @@ private func declineButton(loading: Bool, action: @escaping () -> Void) -> some 
   Button(role: .destructive, action: action) {
     Group {
       if loading {
-        ProgressView().tint(.red)
+        ProgressView().tint(Color.errorRed)
       } else {
         Text("Decline invitation")
       }
@@ -500,6 +500,6 @@ private func declineButton(loading: Bool, action: @escaping () -> Void) -> some 
     .frame(minHeight: 44)
   }
   .buttonStyle(.bordered)
-  .tint(.red)
+  .tint(Color.errorRed)
   .disabled(loading)
 }

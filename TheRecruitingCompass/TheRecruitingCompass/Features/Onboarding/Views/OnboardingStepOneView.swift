@@ -230,7 +230,7 @@ struct OnboardingStepOneView: View {
       if let error = viewModel.zipCodeError {
         Text(error)
           .font(.brand(.caption))
-          .foregroundStyle(.red)
+          .foregroundStyle(Color.errorRed)
       } else {
         Text("Helps us find nearby schools")
           .font(.brand(.caption))

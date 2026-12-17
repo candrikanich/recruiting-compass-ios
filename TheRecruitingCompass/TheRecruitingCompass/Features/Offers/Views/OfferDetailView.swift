@@ -169,7 +169,7 @@ struct OfferDetailView: View {
               .padding(.vertical, 8)
           }
           .buttonStyle(.bordered)
-          .tint(.red)
+          .tint(Color.errorRed)
           .accessibilityIdentifier("offer-delete-button")
           .accessibilityLabel(String(localized: "Delete offer"))
           .accessibilityHint("Permanently removes this offer")

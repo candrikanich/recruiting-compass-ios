@@ -468,8 +468,8 @@ struct SchoolDetailView: View {
       Label("Delete School", systemImage: "trash")
         .frame(maxWidth: .infinity)
         .padding()
-        .background(Color.red.opacity(0.1))
-        .foregroundStyle(.red)
+        .background(Color.errorRed.opacity(0.1))
+        .foregroundStyle(Color.errorRed)
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
     .accessibilityIdentifier("delete-school-button")

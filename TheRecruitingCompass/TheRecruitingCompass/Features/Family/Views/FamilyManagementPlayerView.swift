@@ -92,7 +92,7 @@ struct FamilyManagementPlayerView: View {
                 .frame(maxWidth: .infinity)
             }
             .buttonStyle(.bordered)
-            .tint(.red)
+            .tint(Color.errorRed)
             .accessibilityLabel(String(localized: "Regenerate Family Code"))
             .accessibilityHint("Creates a new code and invalidates the old one")
           }
@@ -210,9 +210,9 @@ struct FamilyManagementPlayerView: View {
               Task { await viewModel.revokeInvitation(invite) }
             }
             .font(.brand(.caption))
-            .foregroundStyle(.red)
+            .foregroundStyle(Color.errorRed)
             .buttonStyle(.bordered)
-            .tint(.red)
+            .tint(Color.errorRed)
             .accessibilityLabel(String(localized: "Revoke invite to \(invite.invitedEmail)"))
           }
           .padding(.vertical, 4)

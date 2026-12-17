@@ -14,20 +14,29 @@ struct AddCoachSheet: View {
     NavigationStack {
       Form {
         Section("Coach Information") {
-          TextField("First Name", text: $firstName)
-            .textContentType(.givenName)
-            .accessibilityLabel(String(localized: "First name field"))
+          LabeledContent("First name") {
+            TextField("First Name", text: $firstName)
+              .textContentType(.givenName)
+              .accessibilityLabel(String(localized: "First name field"))
+              .multilineTextAlignment(.trailing)
+          }
 
-          TextField("Last Name", text: $lastName)
-            .textContentType(.familyName)
-            .accessibilityLabel(String(localized: "Last name field"))
+          LabeledContent("Last name") {
+            TextField("Last Name", text: $lastName)
+              .textContentType(.familyName)
+              .accessibilityLabel(String(localized: "Last name field"))
+              .multilineTextAlignment(.trailing)
+          }
 
-          TextField("Email (Optional)", text: $email)
-            .keyboardType(.emailAddress)
-            .textContentType(.emailAddress)
-            .textInputAutocapitalization(.never)
-            .autocorrectionDisabled()
-            .accessibilityLabel(String(localized: "Email field, optional"))
+          LabeledContent("Email (optional)") {
+            TextField("Email (Optional)", text: $email)
+              .keyboardType(.emailAddress)
+              .textContentType(.emailAddress)
+              .textInputAutocapitalization(.never)
+              .autocorrectionDisabled()
+              .accessibilityLabel(String(localized: "Email field, optional"))
+              .multilineTextAlignment(.trailing)
+          }
 
           Picker("Role", selection: $role) {
             ForEach(CoachRole.allCases, id: \.self) { coachRole in
