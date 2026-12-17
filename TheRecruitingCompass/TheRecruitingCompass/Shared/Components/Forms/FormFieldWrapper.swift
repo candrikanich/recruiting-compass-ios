@@ -76,7 +76,7 @@ struct FormFieldWrapper<Content: View>: View {
 
 #Preview("Required Field") {
   Form {
-    FormFieldWrapper(label: "First Name", isRequired: true) {
+    FormFieldWrapper(label: "First name", isRequired: true) {
       TextField("e.g., John", text: .constant(""))
         .textFieldStyle(.roundedBorder)
     }

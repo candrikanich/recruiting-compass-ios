@@ -72,7 +72,7 @@ struct DetailGridItem: View {
     )
 
     DetailGridItem(
-      title: "Logged By",
+      title: "Logged by",
       value: "You",
       icon: "person.circle",
       isTappable: false

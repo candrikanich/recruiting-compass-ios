@@ -9,7 +9,7 @@ struct OtherCoachSheet: View {
   var body: some View {
     NavigationStack {
       Form {
-        Section("Coach Name") {
+        Section("Coach name") {
           LabeledContent("Coach name") {
             TextField("Enter coach name", text: $coachName)
               .textContentType(.name)
@@ -29,7 +29,7 @@ struct OtherCoachSheet: View {
           .frame(maxWidth: .infinity)
         }
       }
-      .navigationTitle("Other Coach")
+      .navigationTitle("Other coach")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {

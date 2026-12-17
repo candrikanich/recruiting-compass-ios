@@ -143,9 +143,9 @@ private struct PressScaleButtonStyle: ButtonStyle {
 
 #Preview("States") {
   VStack(spacing: 16) {
-    AsyncButton(title: "Sign In", loadingTitle: "Signing in...", action: {})
-    AsyncButton(title: "Sign In", loadingTitle: "Signing in...", isLoading: true, action: {})
-    AsyncButton(title: "Sign In", isDisabled: true, action: {})
+    AsyncButton(title: "Sign in", loadingTitle: "Signing in...", action: {})
+    AsyncButton(title: "Sign in", loadingTitle: "Signing in...", isLoading: true, action: {})
+    AsyncButton(title: "Sign in", isDisabled: true, action: {})
     AsyncButton(
       title: "Save draft",
       systemImage: "square.and.arrow.down",

@@ -14,9 +14,9 @@ struct SectionHeader: View {
 
 #Preview {
   VStack(alignment: .leading, spacing: 16) {
-    SectionHeader(title: "Contact Information")
+    SectionHeader(title: "Contact information")
     SectionHeader(title: "Statistics")
-    SectionHeader(title: "Recent Activity")
+    SectionHeader(title: "Recent activity")
   }
   .padding()
 }

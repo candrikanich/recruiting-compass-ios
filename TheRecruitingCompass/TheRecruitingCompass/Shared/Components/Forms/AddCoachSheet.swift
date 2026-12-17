@@ -13,23 +13,23 @@ struct AddCoachSheet: View {
   var body: some View {
     NavigationStack {
       Form {
-        Section("Coach Information") {
+        Section("Coach information") {
           LabeledContent("First name") {
-            TextField("First Name", text: $firstName)
+            TextField("First name", text: $firstName)
               .textContentType(.givenName)
               .accessibilityLabel(String(localized: "First name field"))
               .multilineTextAlignment(.trailing)
           }
 
           LabeledContent("Last name") {
-            TextField("Last Name", text: $lastName)
+            TextField("Last name", text: $lastName)
               .textContentType(.familyName)
               .accessibilityLabel(String(localized: "Last name field"))
               .multilineTextAlignment(.trailing)
           }
 
           LabeledContent("Email (optional)") {
-            TextField("Email (Optional)", text: $email)
+            TextField("Email (optional)", text: $email)
               .keyboardType(.emailAddress)
               .textContentType(.emailAddress)
               .textInputAutocapitalization(.never)
@@ -47,7 +47,7 @@ struct AddCoachSheet: View {
         }
 
         Section {
-          Button("Save Coach") {
+          Button("Save coach") {
             onSave()
           }
           .disabled(!isValid)
@@ -55,7 +55,7 @@ struct AddCoachSheet: View {
           .frame(maxWidth: .infinity)
         }
       }
-      .navigationTitle("Add New Coach")
+      .navigationTitle("Add new coach")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {

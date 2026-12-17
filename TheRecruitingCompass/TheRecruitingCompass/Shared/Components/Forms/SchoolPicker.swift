@@ -29,8 +29,8 @@ struct SchoolPicker: View {
         Spacer()
       }
 
-      Picker("Select School", selection: $selectedSchoolId) {
-        Text("Select School")
+      Picker("Select school", selection: $selectedSchoolId) {
+        Text("Select school")
           .tag(nil as String?)
 
         ForEach(schools) { school in

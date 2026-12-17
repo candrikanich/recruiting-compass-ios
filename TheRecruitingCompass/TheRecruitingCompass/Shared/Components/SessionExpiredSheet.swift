@@ -28,7 +28,7 @@ struct SessionExpiredSheet: View {
             }
 
             Button(action: onSignIn) {
-                Text("Sign In Again")
+                Text("Sign in again")
                     .font(.brand(.callout, weight: .semibold))
                     .frame(maxWidth: .infinity)
                     .frame(height: 48)
