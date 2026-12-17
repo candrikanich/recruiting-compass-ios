@@ -379,7 +379,7 @@ final class AddInteractionViewModel {
       // if formState.direction == .inbound { ... }
 
       if wasPreContact, let name = advancingSchool?.name {
-        contactedAdvanceMessage = String(localized: "\(name) moved to contacted")
+        contactedAdvanceMessage = String(localized: "\(name) moved to Contacted")
       }
 
       return true

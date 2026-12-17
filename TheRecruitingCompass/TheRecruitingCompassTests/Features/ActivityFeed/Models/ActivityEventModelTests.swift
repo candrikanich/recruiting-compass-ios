@@ -280,7 +280,7 @@ final class ActivityEventModelTests: XCTestCase {
   func testFactory_InteractionTitle_IncludesTypeAndSchool() {
     let interaction = makeInteraction(type: .phoneCall)
     let event = ActivityEventFactory.fromInteraction(interaction, schoolName: "Stanford")
-    XCTAssertEqual(event.title, "Phone Call with Stanford")
+    XCTAssertEqual(event.title, "Phone call with Stanford")
   }
 
   func testFactory_InteractionTitle_AllTypes() {

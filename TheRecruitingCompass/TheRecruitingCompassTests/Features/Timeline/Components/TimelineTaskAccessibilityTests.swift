@@ -25,7 +25,7 @@ final class TimelineTaskAccessibilityTests: XCTestCase {
 
   func test_phaseHeader_collapsed_reportsValueAndHint() {
     let a11y = PhaseCardAccessibility(phaseLabel: "Junior year", completed: 3, total: 8, isExpanded: false)
-    XCTAssertEqual(a11y.label, "Junior Year, 3 of 8 tasks complete")
+    XCTAssertEqual(a11y.label, "Junior year, 3 of 8 tasks complete")
     XCTAssertEqual(a11y.value, "Collapsed")
     XCTAssertTrue(a11y.hint.contains("show tasks"))
   }

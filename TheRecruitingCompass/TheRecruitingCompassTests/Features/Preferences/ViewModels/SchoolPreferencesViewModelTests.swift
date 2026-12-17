@@ -63,12 +63,12 @@ final class SchoolPreferencesViewModelTests: XCTestCase {
 
   func testApplyTemplate_D1PowerConference_CreatesCorrectPreferences() {
     // When
-    viewModel.requestTemplateApplication("D1 power conference")
+    viewModel.requestTemplateApplication("D1 Power Conference")
     viewModel.confirmTemplateApplication()
 
     // Then
     XCTAssertEqual(viewModel.preferences.preferences.count, 3)
-    XCTAssertEqual(viewModel.preferences.templateUsed, "D1 power conference")
+    XCTAssertEqual(viewModel.preferences.templateUsed, "D1 Power Conference")
     XCTAssertEqual(viewModel.saveStatus, .saving)
 
     // Verify first preference (Division: D1)
@@ -80,12 +80,12 @@ final class SchoolPreferencesViewModelTests: XCTestCase {
 
   func testApplyTemplate_AcademicExcellence_CreatesCorrectPreferences() {
     // When
-    viewModel.requestTemplateApplication("Academic excellence")
+    viewModel.requestTemplateApplication("Academic Excellence")
     viewModel.confirmTemplateApplication()
 
     // Then
     XCTAssertEqual(viewModel.preferences.preferences.count, 3)
-    XCTAssertEqual(viewModel.preferences.templateUsed, "Academic excellence")
+    XCTAssertEqual(viewModel.preferences.templateUsed, "Academic Excellence")
 
     // Verify academic rating preference
     let first = viewModel.preferences.preferences[0]
@@ -95,7 +95,7 @@ final class SchoolPreferencesViewModelTests: XCTestCase {
 
   func testApplyTemplate_CloseToHome_CreatesSinglePreference() {
     // When
-    viewModel.requestTemplateApplication("Close to home")
+    viewModel.requestTemplateApplication("Close to Home")
     viewModel.confirmTemplateApplication()
 
     // Then
@@ -117,11 +117,11 @@ final class SchoolPreferencesViewModelTests: XCTestCase {
     ]
 
     // When
-    viewModel.requestTemplateApplication("D1 power conference")
+    viewModel.requestTemplateApplication("D1 Power Conference")
 
     // Then
     XCTAssertTrue(viewModel.showingTemplateWarning)
-    XCTAssertEqual(viewModel.pendingTemplate, "D1 power conference")
+    XCTAssertEqual(viewModel.pendingTemplate, "D1 Power Conference")
     // Preferences should not change until confirmed
     XCTAssertEqual(viewModel.preferences.preferences.count, 1)
   }
@@ -138,7 +138,7 @@ final class SchoolPreferencesViewModelTests: XCTestCase {
         isDealbreaker: false
       )
     ]
-    viewModel.requestTemplateApplication("D1 power conference")
+    viewModel.requestTemplateApplication("D1 Power Conference")
     XCTAssertTrue(viewModel.showingTemplateWarning)
 
     // When
@@ -257,7 +257,7 @@ final class SchoolPreferencesViewModelTests: XCTestCase {
     XCTAssertFalse(viewModel.hasPreferences)
 
     // When - Apply template
-    viewModel.requestTemplateApplication("Best fit (balanced)")
+    viewModel.requestTemplateApplication("Best Fit (Balanced)")
     viewModel.confirmTemplateApplication()
     XCTAssertEqual(viewModel.preferences.preferences.count, 3)
     XCTAssertEqual(viewModel.saveStatus, .saving)

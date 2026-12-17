@@ -490,8 +490,8 @@ final class AnalyticsDashboardViewModelTests: XCTestCase {
     let csv = viewModel.generateCSVExport()
 
     XCTAssertTrue(csv.contains("Analytics Dashboard Export"))
-    XCTAssertTrue(csv.contains("Date Range: Last 30 Days"))
-    XCTAssertTrue(csv.contains("Summary statistics"))
+    XCTAssertTrue(csv.contains("Date Range: Last 30 days"))
+    XCTAssertTrue(csv.contains("Summary Statistics"))
     XCTAssertTrue(csv.contains("Total Schools,0"))
     XCTAssertTrue(csv.contains("Total Interactions,0"))
     XCTAssertTrue(csv.contains("Total Offers,0"))
@@ -506,13 +506,13 @@ final class AnalyticsDashboardViewModelTests: XCTestCase {
 
     XCTAssertTrue(csv.contains("Total Schools,24"))
     XCTAssertTrue(csv.contains("Total Interactions,87"))
-    XCTAssertTrue(csv.contains("Interaction types"))
+    XCTAssertTrue(csv.contains("Interaction Types"))
     XCTAssertTrue(csv.contains("Email,34"))
-    XCTAssertTrue(csv.contains("Sentiment breakdown"))
+    XCTAssertTrue(csv.contains("Sentiment Breakdown"))
     XCTAssertTrue(csv.contains("Positive,52"))
-    XCTAssertTrue(csv.contains("Recruiting pipeline"))
+    XCTAssertTrue(csv.contains("Recruiting Pipeline"))
     XCTAssertTrue(csv.contains("Initial Contact,250"))
-    XCTAssertTrue(csv.contains("School status distribution"))
+    XCTAssertTrue(csv.contains("School Status Distribution"))
     XCTAssertTrue(csv.contains("Active Recruiting,18"))
   }
 
@@ -521,7 +521,7 @@ final class AnalyticsDashboardViewModelTests: XCTestCase {
 
     let csv = viewModel.generateCSVExport()
 
-    XCTAssertTrue(csv.contains("Date Range: Last 7 Days"))
+    XCTAssertTrue(csv.contains("Date Range: Last 7 days"))
   }
 
   // MARK: - ExportFileURL Tests

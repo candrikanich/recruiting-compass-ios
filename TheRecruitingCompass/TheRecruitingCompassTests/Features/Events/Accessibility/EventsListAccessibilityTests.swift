@@ -54,17 +54,17 @@ final class EventsListAccessibilityTests: XCTestCase {
   }
 
   func testStatusFilter_notRegistered_rawValueIsHumanReadable() {
-    XCTAssertEqual(StatusFilter.notRegistered.rawValue, "Not registered")
+    XCTAssertEqual(StatusFilter.notRegistered.rawValue, "Not Registered")
   }
 
   // MARK: - Sort Option Display Names (used in picker accessibility)
 
   func testSortOption_dateDesc_rawValueIsHumanReadable() {
-    XCTAssertEqual(SortOption.dateDesc.rawValue, "Date (newest first)")
+    XCTAssertEqual(SortOption.dateDesc.rawValue, "Date (Newest First)")
   }
 
   func testSortOption_dateAsc_rawValueIsHumanReadable() {
-    XCTAssertEqual(SortOption.dateAsc.rawValue, "Date (oldest first)")
+    XCTAssertEqual(SortOption.dateAsc.rawValue, "Date (Oldest First)")
   }
 
   func testSortOption_name_rawValueIsHumanReadable() {

@@ -273,7 +273,7 @@ final class EventDetailAccessibilityTests: XCTestCase {
     if let phone = coach.phone, !phone.isEmpty { parts.append(phone) }
     let label = parts.joined(separator: ", ")
 
-    XCTAssertEqual(label, "John Smith, Head Coach, jsmith@stanford.edu, 555-123-4567")
+    XCTAssertEqual(label, "John Smith, Head coach, jsmith@stanford.edu, 555-123-4567")
   }
 
   func test_coachCard_accessibilityLabel_withoutContact() {
@@ -283,7 +283,7 @@ final class EventDetailAccessibilityTests: XCTestCase {
     if let phone = coach.phone, !phone.isEmpty { parts.append(phone) }
     let label = parts.joined(separator: ", ")
 
-    XCTAssertEqual(label, "John Smith, Head Coach")
+    XCTAssertEqual(label, "John Smith, Head coach")
   }
 
   func test_coachCard_accessibilityLabel_emailOnly() {
@@ -293,7 +293,7 @@ final class EventDetailAccessibilityTests: XCTestCase {
     if let phone = coach.phone, !phone.isEmpty { parts.append(phone) }
     let label = parts.joined(separator: ", ")
 
-    XCTAssertEqual(label, "John Smith, Head Coach, jsmith@stanford.edu")
+    XCTAssertEqual(label, "John Smith, Head coach, jsmith@stanford.edu")
   }
 
   // MARK: - Quick Log Interaction Modal
