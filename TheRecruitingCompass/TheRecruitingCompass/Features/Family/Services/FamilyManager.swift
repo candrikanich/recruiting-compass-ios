@@ -20,6 +20,8 @@ final class FamilyManager {
   /// Server-resolved family labels by family unit id (from `/api/family/inbound-address`); empty on API versions
   /// without `familyLabel`, in which case the athlete switcher shows no family text.
   var familyLabels: [String: String] = [:]
+  /// The label read the last family load started without waiting on; tests await it.
+  private(set) var familyLabelsLoad: Task<Void, Never>?
   /// Every family the user belongs to, most recently joined first. A parent can be in several (web#1243).
   private(set) var memberships: [FamilyMember] = []
   /// Bumped whenever the user switches family, so the root views can rebuild and drop the old family's state.
@@ -161,7 +163,7 @@ final class FamilyManager {
       lastLoadedAt = now()
       lastLoadedUserId = userId
       // Display-only and a separate web request: it must not hold the family gate open.
-      Task { await loadFamilyLabels(userId: userId, session: loadSession) }
+      familyLabelsLoad = Task { await loadFamilyLabels(userId: userId, session: loadSession) }
     } catch {
       logger.error("Failed to load family data: \(error.localizedDescription)")
       if isCurrent(userId, loadSession) {
