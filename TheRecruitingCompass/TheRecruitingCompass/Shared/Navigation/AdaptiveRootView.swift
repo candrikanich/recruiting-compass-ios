@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 /// Top-level navigation shell: one `TabView` in the `sidebarAdaptable` style. It shows a tab bar plus a
 /// More tab on compact widths and on iPhone, and a sidebar with every destination on iPad. Because it is one
@@ -56,7 +55,7 @@ struct AdaptiveRootContent: View {
   /// The system shows a sidebar only on iPad at regular width; iPhone (Duo inner display included) keeps the
   /// tab bar. Programmatic navigation to a non-tab destination must know which of the two holds it.
   private var showsSidebar: Bool {
-    sizeClass == .regular && UIDevice.current.userInterfaceIdiom == .pad
+    sizeClass == .regular && DeviceIdiom.isPad
   }
 
   var body: some View {
