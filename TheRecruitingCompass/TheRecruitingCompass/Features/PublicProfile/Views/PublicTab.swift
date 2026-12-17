@@ -10,6 +10,7 @@ import UIKit
 /// Share card (custom URL folded in), Appearance, Content, Section Configuration
 /// (reorder + eye toggle), Recruitment Status, then a live preview + QR code.
 struct PublicTab: View {
+    @Environment(EntitlementStore.self) private var entitlementStore: EntitlementStore?
     @State private var vm: PublicProfileViewModel
     @State private var exportedPDF: ExportedProfilePDF?
     @State private var isExporting = false
@@ -53,10 +54,13 @@ struct PublicTab: View {
                 case .editor:
                     workspaceBar
                     shareCard
-                    appearanceCard
-                    contentCard
-                    sectionConfigCard
-                    recruitmentStatusCard
+                    Group {
+                        appearanceCard
+                        contentCard
+                        sectionConfigCard
+                        recruitmentStatusCard
+                    }
+                    .disabled(vm.isReadOnly)
 
                     if let saveError = vm.saveError {
                         Text(saveError)
@@ -70,6 +74,9 @@ struct PublicTab: View {
                 }
             }
             .padding()
+        }
+        .onChange(of: entitlementStore?.isReadOnly ?? false, initial: true) { _, readOnly in
+            vm.isReadOnly = readOnly
         }
         .task {
             await vm.load()
@@ -102,15 +109,38 @@ struct PublicTab: View {
                 statusPill
                 Toggle("", isOn: $vm.isPublished)
                     .labelsHidden()
-                    .onChange(of: vm.isPublished) { _, _ in commit() }
-                    .disabled(vm.isGuardianPending && !vm.isPublished)
+                    .onChange(of: vm.isPublished) { _, requested in
+                        Task {
+                            await vm.setPublished(requested)
+                            await vm.assembleCard()
+                        }
+                    }
+                    .disabled((vm.isGuardianPending || vm.isReadOnly) && !vm.isPublished)
+                    .frame(minWidth: 44, minHeight: 44)
                     .accessibilityLabel(String(localized: "Publish public profile"))
+                    .accessibilityIdentifier("publicProfilePublishToggle")
             }
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.Surface.card)
         .clipShape(RoundedRectangle(cornerRadius: 12))
+
+        if let publishError = vm.publishError {
+            Text(publishError)
+                .font(.brand(.caption))
+                .foregroundStyle(.red)
+                .padding(.horizontal, 16)
+                .accessibilityIdentifier("publicProfilePublishError")
+        }
+
+        if vm.isReadOnly {
+            Text(PublicProfileViewModel.lapsedNotice)
+                .font(.brand(.caption))
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 16)
+                .accessibilityIdentifier("publicProfileLapsedNotice")
+        }
 
         if vm.isGuardianPending && !vm.isPublished {
             Text("Publishing is locked until your guardian confirms your account.")
@@ -162,6 +192,7 @@ struct PublicTab: View {
             Text(String(localized: "Custom URL (optional)"))
                 .font(.brand(.subheadline))
             TextField(String(localized: "your-name"), text: $vm.vanitySlug)
+                .disabled(vm.isReadOnly)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .textFieldStyle(.roundedBorder)

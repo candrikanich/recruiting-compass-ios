@@ -43,10 +43,10 @@ final class TermsOfServiceE2ETests: XCTestCase {
     XCTAssertTrue(screen.firstNameField.waitForExistence(timeout: 3), "Should return to signup form after dismissing Terms")
   }
 
-  /// ios#770 / ios#811: the screen shows Terms revision 2026-12-15, the Apple-only §22(f), the plan prices and
+  /// ios#770 / ios#811: the screen shows Terms revision 2026-12-16, the Apple-only §22(f), the plan prices and
   /// the iOS-app terms, and never mentions Stripe.
   @MainActor
-  func testTermsScreenShowsDecember15RevisionAppleOnlyRefundsAndPlanPrices() throws {
+  func testTermsScreenShowsDecember16RevisionAppleOnlyRefundsAndPlanPrices() throws {
     screen.navigateToSignup()
     screen.selectRole(.parent)
     XCTAssertTrue(screen.firstNameField.waitForExistence(timeout: 5), "Signup form should be visible")
@@ -54,9 +54,9 @@ final class TermsOfServiceE2ETests: XCTestCase {
     screen.termsOfServiceLink.waitAndTap()
 
     let lastUpdated = app.staticTexts.matching(
-      NSPredicate(format: "label == %@", "Last Updated: December 15, 2026")
+      NSPredicate(format: "label == %@", "Last Updated: December 16, 2026")
     ).firstMatch
-    XCTAssertTrue(lastUpdated.waitForExistence(timeout: 5), "Terms should show Last Updated: December 15, 2026")
+    XCTAssertTrue(lastUpdated.waitForExistence(timeout: 5), "Terms should show Last Updated: December 16, 2026")
 
     let refunds = "(f) Refunds. Refunds for App Store purchases are governed by Apple's policies, and you request "
       + "them from Apple. We do not give prorated refunds for a partial billing period unless the law requires "
@@ -75,6 +75,11 @@ final class TermsOfServiceE2ETests: XCTestCase {
     let iosTerms = app.staticTexts["23. Additional Terms for the iOS App"]
     XCTAssertTrue(iosTerms.waitForExistence(timeout: 5), "Terms should end with the iOS app terms and contact at §24")
     XCTAssertTrue(app.staticTexts["24. Contact Information"].waitForExistence(timeout: 5))
+
+    let unpublish = "Your public athlete profile is hidden while your subscription is inactive and returns when "
+      + "you renew. You can unpublish it at any time."
+    let readOnlyClause = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", unpublish)).firstMatch
+    XCTAssertTrue(readOnlyClause.waitForExistence(timeout: 5), "Terms §22(g) should say the profile is hidden while lapsed")
 
     let stripe = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'stripe'"))
     XCTAssertEqual(stripe.count, 0, "Terms should never mention Stripe")

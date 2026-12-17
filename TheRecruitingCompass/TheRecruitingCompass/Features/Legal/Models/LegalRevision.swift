@@ -11,14 +11,15 @@ enum LegalRevision {
   /// Suggestions / Nominatim (web#2115). Dec 6 added the public profile, visitor data, height and weight (web#2042).
   static let lastUpdated: Date = makeDate(year: 2026, month: 12, day: 15)
 
-  /// December 15, 2026 — Terms round 2 (web#2209, web#2211, web#2213, ios#811): the exact US plan prices in §22(c),
+  /// December 16, 2026 — §22(g) says the public athlete profile is hidden while the subscription is inactive and
+  /// can be unpublished at any time (web#2214, ios#821). Dec 15: Terms round 2 (web#2209, web#2211, web#2213, ios#811): the exact US plan prices in §22(c),
   /// "Additional Terms for the iOS App" as §23 and contact at §24. Web's website-purchase wording stays omitted
   /// (App Review 3.1.1). Dec 14: §22(c) said plans cover one or two players (web#2209). Dec 8: §22 mirrors the web
   /// website-checkout wording (web#2068, web#2072, web#2089). Dec 6 matched §22 to the subscription
   /// tiers (web#2042). Dec 1 renamed §16 to
   /// the Fit Signals Disclaimer (web#1950); Oct 19 removed website-billing language (restore with web billing, web#617).
   /// Mirrors web `CURRENT_TERMS_VERSION` (utils/legal.ts) and pages/legal/terms.vue "Last Updated". Bump in lockstep.
-  static let termsLastUpdated: Date = makeDate(year: 2026, month: 12, day: 15)
+  static let termsLastUpdated: Date = makeDate(year: 2026, month: 12, day: 16)
 
   private static func makeDate(year: Int, month: Int, day: Int) -> Date {
     var components = DateComponents()

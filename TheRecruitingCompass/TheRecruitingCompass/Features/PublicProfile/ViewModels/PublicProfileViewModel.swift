@@ -41,6 +41,11 @@ final class PublicProfileViewModel {
     var isLoading = false
     var slugError: String?
     var saveError: String?
+    /// True while the family's plan is read-only. Only unpublishing is allowed then (web#2214): `save()` and
+    /// publishing send nothing, so no other field can be written.
+    var isReadOnly = false
+    /// Why the last unpublish failed; shown beside the Published toggle.
+    var publishError: String?
     private(set) var cardData: PublicProfileData?
     /// Why the first load failed; nil until a load has failed and again once one succeeds.
     private(set) var loadError: String?
@@ -82,6 +87,11 @@ final class PublicProfileViewModel {
         case .loaded: return .editor
         }
     }
+
+    static let unpublishFailedMessage = String(localized: "Couldn't unpublish your profile. Try again.")
+    static let lapsedNotice = String(
+        localized: "Your plan is read-only, so your profile is hidden. You can still unpublish it."
+    )
 
     private static let notLoadedMessage = String(
         localized: "Your profile didn't load, so changes can't be saved. Reopen this screen to retry."
@@ -173,8 +183,35 @@ final class PublicProfileViewModel {
         loadError = message ?? Self.loadFailedMessage
     }
 
+    /// Applies the Published toggle. Unpublishing sends only `is_published: false` — the one write a read-only
+    /// family keeps — and the toggle shows the server's answer: a failure puts it back on Published.
+    func setPublished(_ requested: Bool) async {
+        guard let persisted = profile?.isPublished, requested != persisted else { return }
+        publishError = nil
+        if requested {
+            guard !isReadOnly else { return isPublished = persisted }
+            await save()
+            if saveError == nil, slugError == nil { profile?.isPublished = true }
+            return
+        }
+        let payload = UpdateProfilePayload(isPublished: false, athleteId: athleteId)
+        do {
+            do {
+                try await service.updateProfile(payload, accessToken: token)
+            } catch PublicProfileAPIError.unauthorized {
+                _ = try await authManager.refreshSession()
+                try await service.updateProfile(payload, accessToken: token)
+            }
+            profile?.isPublished = false
+        } catch {
+            isPublished = persisted
+            publishError = Self.unpublishFailedMessage
+        }
+    }
+
     func save() async {
         saveError = nil
+        guard !isReadOnly else { return }
         guard !hasNoEditableProfile else {
             saveError = String(localized: "Select an athlete to edit their public profile.")
             return
