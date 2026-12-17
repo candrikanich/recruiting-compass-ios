@@ -68,7 +68,7 @@ struct DashboardCustomizationView: View {
           )
           ToggleCard(
             icon: "at",
-            label: String(localized: "Social Media"),
+            label: String(localized: "Social media"),
             isOn: .constant(false),
             onChange: {},
             isComingSoon: true
@@ -76,9 +76,9 @@ struct DashboardCustomizationView: View {
         }
       } header: {
         HStack {
-          Text("Summary Statistics")
+          Text("Summary statistics")
           Spacer()
-          Button(viewModel.allStatsCardsEnabled ? "Deselect All" : "Select All") {
+          Button(viewModel.allStatsCardsEnabled ? "Deselect all" : "Select all") {
             viewModel.toggleAllStatsCards(!viewModel.allStatsCardsEnabled)
           }
           .font(.brand(.caption))
@@ -107,9 +107,9 @@ struct DashboardCustomizationView: View {
         .onMove(perform: viewModel.moveWidget)
       } header: {
         HStack {
-          Text("Dashboard Widgets")
+          Text("Dashboard widgets")
           Spacer()
-          Button(viewModel.allWidgetsEnabled ? "Deselect All" : "Select All") {
+          Button(viewModel.allWidgetsEnabled ? "Deselect all" : "Select all") {
             viewModel.toggleAllWidgets(!viewModel.allWidgetsEnabled)
           }
           .font(.brand(.caption))
@@ -122,12 +122,12 @@ struct DashboardCustomizationView: View {
 
       // Reset Section
       Section {
-        Button("Reset to Defaults") {
+        Button("Reset to defaults") {
           Task {
             await viewModel.resetToDefaults()
           }
         }
-        .foregroundStyle(.red)
+        .foregroundStyle(Color.errorRed)
         .accessibilityLabel(String(localized: "Reset dashboard settings to defaults"))
         .disabled(viewModel.saveStatus == .saving)
       }

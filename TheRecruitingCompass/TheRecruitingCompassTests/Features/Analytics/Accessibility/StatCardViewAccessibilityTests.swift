@@ -9,7 +9,7 @@ final class StatCardViewAccessibilityTests: XCTestCase {
   // MARK: - Test Helpers
 
   private func makeCard(
-    title: String = "Total Schools",
+    title: String = "Total schools",
     value: Int = 24,
     iconName: String = "building.2.fill",
     color: Color = .blue,
@@ -27,10 +27,10 @@ final class StatCardViewAccessibilityTests: XCTestCase {
   // MARK: - Accessibility Label Tests
 
   func testStatCard_hasAccessibilityLabelWithTitleAndValue() {
-    let card = makeCard(title: "Total Schools", value: 24)
+    let card = makeCard(title: "Total schools", value: 24)
     let view = StatCardView(card: card)
     XCTAssertNotNil(view)
-    XCTAssertEqual(card.title, "Total Schools")
+    XCTAssertEqual(card.title, "Total schools")
     XCTAssertEqual(card.value, 24)
   }
 

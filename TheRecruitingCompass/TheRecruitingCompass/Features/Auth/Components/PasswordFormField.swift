@@ -64,7 +64,7 @@ struct PasswordFormField: View {
       .background(Color(uiColor: .secondarySystemBackground))
       .overlay(
         RoundedRectangle(cornerRadius: 8)
-          .stroke(error != nil ? Color.red : Color(uiColor: .separator), lineWidth: 1)
+          .stroke(error != nil ? Color.errorRed : Color(uiColor: .separator), lineWidth: 1)
       )
       .clipShape(.rect(cornerRadius: 8))
 
@@ -85,7 +85,7 @@ struct PasswordFormField: View {
   @Previewable @State var isVisible = false
 
   PasswordFormField(
-    label: String(localized: "New Password"),
+    label: String(localized: "New password"),
     placeholder: "Enter your new password",
     text: $text,
     error: $error,

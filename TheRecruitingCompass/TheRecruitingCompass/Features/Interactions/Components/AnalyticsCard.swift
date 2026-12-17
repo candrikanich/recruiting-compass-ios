@@ -60,7 +60,7 @@ struct AnalyticsCard: View {
       return String(localized: "\(value) outbound \(interactionWord)")
     case "Inbound":
       return String(localized: "\(value) inbound \(interactionWord)")
-    case "This Week":
+    case "This week":
       return String(localized: "\(value) \(interactionWord) this week")
     default:
       return String(localized: "\(value) \(title.lowercased()) \(interactionWord)")

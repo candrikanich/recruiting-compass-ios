@@ -11,7 +11,7 @@ final class CommunicationTemplatesScreenObject {
   // MARK: - Navigation
 
   var navigationTitle: XCUIElement {
-    app.navigationBars["Communication Templates"]
+    app.navigationBars["Communication templates"]
   }
 
   var settingsTab: XCUIElement {
@@ -19,7 +19,7 @@ final class CommunicationTemplatesScreenObject {
   }
 
   var communicationTemplatesLink: XCUIElement {
-    app.staticTexts["Communication Templates"]
+    app.staticTexts["Communication templates"]
   }
 
   // MARK: - Tabs
@@ -101,7 +101,7 @@ final class CommunicationTemplatesScreenObject {
   // MARK: - Delete Confirmation
 
   var deleteConfirmationAlert: XCUIElement {
-    app.alerts["Delete Template"]
+    app.alerts["Delete template"]
   }
 
   var deleteConfirmButton: XCUIElement {

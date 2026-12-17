@@ -78,7 +78,7 @@ final class AnalyticsDashboardViewModel {
   var summaryCards: [SummaryCard] {
     [
       SummaryCard(
-        title: String(localized: "Total Schools"),
+        title: String(localized: "Total schools"),
         value: summary.totalSchools,
         iconName: "building.2.fill",
         color: AnalyticsChartColors.primary,
@@ -288,19 +288,19 @@ final class AnalyticsDashboardViewModel {
         }
 
         drawChartSection(
-          title: "Interaction Types",
+          title: "Interaction types",
           items: interactionTypesData.map { ($0.label, $0.value) }
         )
         drawChartSection(
-          title: "Sentiment Breakdown",
+          title: "Sentiment breakdown",
           items: sentimentData.map { ($0.label, $0.value) }
         )
         drawChartSection(
-          title: "Recruiting Pipeline",
+          title: "Recruiting pipeline",
           items: pipelineData.map { ($0.label, $0.value) }
         )
         drawChartSection(
-          title: "School Status Distribution",
+          title: "School status distribution",
           items: schoolStatusData.map { ($0.label, $0.value) }
         )
 
@@ -412,7 +412,7 @@ final class AnalyticsDashboardViewModel {
         PieChartSegment(
           label: item.label,
           value: item.value,
-          color: AnalyticsChartColors.sentimentColors[item.label] ?? .gray
+          color: AnalyticsChartColors.sentimentColors[item.label] ?? Color.Brand.slate500
         )
       }
     } catch {

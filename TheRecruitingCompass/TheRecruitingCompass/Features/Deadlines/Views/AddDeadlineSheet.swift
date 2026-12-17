@@ -82,7 +82,7 @@ struct AddDeadlineSheet: View {
           .accessibilityHint("Optional — link this deadline to a school")
         }
       }
-      .navigationTitle(existingDeadline == nil ? "Add Deadline" : "Edit Deadline")
+      .navigationTitle(existingDeadline == nil ? "Add deadline" : "Edit deadline")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {

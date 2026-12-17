@@ -34,7 +34,7 @@ struct OffersListView: View {
       Task { await viewModel.loadOffers() }
     }
     .confirmationDialog(
-      "Delete Offer",
+      "Delete offer",
       isPresented: $viewModel.showDeleteConfirmation,
       titleVisibility: .visible
     ) {

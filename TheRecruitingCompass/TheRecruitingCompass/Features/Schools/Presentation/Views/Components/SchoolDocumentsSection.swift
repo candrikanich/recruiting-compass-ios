@@ -50,11 +50,11 @@ struct SchoolDocumentsSection: View {
       DocumentViewerView(viewModel: DocumentViewerViewModel(document: document, collection: collection))
     }
     .confirmationDialog(
-      "Remove Document",
+      "Remove document",
       isPresented: showUnshareConfirmation,
       titleVisibility: .visible
     ) {
-      Button("Remove from School", role: .destructive) {
+      Button("Remove from school", role: .destructive) {
         if let doc = documentToUnshare {
           Task { await viewModel.unshareFromScope(id: doc.id) }
           documentToUnshare = nil
@@ -67,7 +67,7 @@ struct SchoolDocumentsSection: View {
       }
     }
     .alert("Error", isPresented: $viewModel.isShowingErrorAlert) {
-      Button("OK", role: .cancel) { viewModel.errorMessage = nil }
+      Button("Got it", role: .cancel) { viewModel.errorMessage = nil }
     } message: {
       Text(viewModel.errorMessage ?? "")
     }
@@ -113,7 +113,7 @@ struct SchoolDocumentsSection: View {
           Button(role: .destructive) {
             documentToUnshare = doc
           } label: {
-            Label("Remove from School", systemImage: "minus.circle")
+            Label("Remove from school", systemImage: "minus.circle")
           }
         }
       }
@@ -130,7 +130,7 @@ private struct DocumentsEmptyState: View {
         .foregroundStyle(.secondary)
         .accessibilityHidden(true)
 
-      Text("No Documents")
+      Text("No documents")
         .font(.brand(.headline))
         .foregroundStyle(.secondary)
 

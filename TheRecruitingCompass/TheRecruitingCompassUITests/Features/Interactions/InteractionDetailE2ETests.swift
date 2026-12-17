@@ -148,7 +148,7 @@ final class InteractionDetailE2ETests: XCTestCase {
 
       // Then: Should navigate to School Detail screen
       XCTAssertTrue(
-        app.navigationBars["School Details"].waitForExistence(timeout: 5),
+        app.navigationBars["School details"].waitForExistence(timeout: 5),
         "Should navigate to School Details"
       )
 
@@ -187,7 +187,7 @@ final class InteractionDetailE2ETests: XCTestCase {
 
       // Then: Should navigate to Coach Detail screen
       XCTAssertTrue(
-        app.navigationBars["Coach Details"].waitForExistence(timeout: 5),
+        app.navigationBars["Coach details"].waitForExistence(timeout: 5),
         "Should navigate to Coach Details"
       )
 

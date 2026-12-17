@@ -9,6 +9,7 @@ struct PreferenceErrorAlertModifier: ViewModifier {
         get: { errorMessage != nil },
         set: { if !$0 { errorMessage = nil } }
       )) {
+        Button("Got it") { errorMessage = nil }
       } message: {
         if let errorMessage {
           Text(errorMessage)
@@ -32,7 +33,7 @@ extension View {
       NavigationStack {
         VStack {
           Text("Content")
-          Button("Show Error") {
+          Button("Show error") {
             errorMessage = "Test error message"
           }
         }

@@ -124,7 +124,7 @@ final class ActivityEventModelTests: XCTestCase {
 
   func testActivityEventType_Labels() {
     XCTAssertEqual(ActivityEventType.interaction.label, "Interactions")
-    XCTAssertEqual(ActivityEventType.schoolStatusChange.label, "School Status Changes")
+    XCTAssertEqual(ActivityEventType.schoolStatusChange.label, "School status changes")
     XCTAssertEqual(ActivityEventType.documentUpload.label, "Documents")
   }
 
@@ -142,10 +142,10 @@ final class ActivityEventModelTests: XCTestCase {
   }
 
   func testActivityDateRange_Labels() {
-    XCTAssertEqual(ActivityDateRange.all.label, "All Time")
-    XCTAssertEqual(ActivityDateRange.week.label, "Last 7 Days")
-    XCTAssertEqual(ActivityDateRange.month.label, "Last 30 Days")
-    XCTAssertEqual(ActivityDateRange.quarter.label, "Last 90 Days")
+    XCTAssertEqual(ActivityDateRange.all.label, "All time")
+    XCTAssertEqual(ActivityDateRange.week.label, "Last 7 days")
+    XCTAssertEqual(ActivityDateRange.month.label, "Last 30 days")
+    XCTAssertEqual(ActivityDateRange.quarter.label, "Last 90 days")
   }
 
   func testActivityDateRange_DaysAgo() {
@@ -280,7 +280,7 @@ final class ActivityEventModelTests: XCTestCase {
   func testFactory_InteractionTitle_IncludesTypeAndSchool() {
     let interaction = makeInteraction(type: .phoneCall)
     let event = ActivityEventFactory.fromInteraction(interaction, schoolName: "Stanford")
-    XCTAssertEqual(event.title, "Phone Call with Stanford")
+    XCTAssertEqual(event.title, "Phone call with Stanford")
   }
 
   func testFactory_InteractionTitle_AllTypes() {

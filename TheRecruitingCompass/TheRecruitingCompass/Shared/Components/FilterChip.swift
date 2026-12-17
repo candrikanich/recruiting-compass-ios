@@ -115,11 +115,11 @@ extension ContentSizeCategory {
 }
 
 #Preview("Outlined Style") {
-  FilterChip(label: "Filter Name", style: .outlined) {}
+  FilterChip(label: "Filter name", style: .outlined) {}
   .padding()
 }
 
 #Preview("Filled Style") {
-  FilterChip(label: "Filter Name", style: .filled) {}
+  FilterChip(label: "Filter name", style: .filled) {}
   .padding()
 }

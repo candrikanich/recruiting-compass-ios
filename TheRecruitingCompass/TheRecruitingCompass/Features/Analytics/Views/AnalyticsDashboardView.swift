@@ -26,7 +26,7 @@ struct AnalyticsDashboardView: View {
         dashboardContent
       }
     }
-    .navigationTitle("Analytics Dashboard")
+    .navigationTitle("Analytics dashboard")
     .toolbar {
       ToolbarItem(placement: .primaryAction) {
         if viewModel.hasData {
@@ -51,7 +51,7 @@ struct AnalyticsDashboardView: View {
     .sheet(item: $exportFileURL) { wrapped in
       ActivityShareSheet(activityItems: [wrapped.url])
     }
-    .alert("Export Failed", isPresented: $viewModel.showExportError) {
+    .alert("Export failed", isPresented: $viewModel.showExportError) {
     } message: {
       Text(viewModel.exportError ?? String(localized: "Couldn't create the export file. Please try again."))
     }
@@ -102,7 +102,7 @@ struct AnalyticsDashboardView: View {
     if viewModel.hasInteractionData {
       PieChartView(
         segments: viewModel.interactionTypesData,
-        title: String(localized: "Interaction Types")
+        title: String(localized: "Interaction types")
       )
       .padding(.horizontal)
     }
@@ -110,7 +110,7 @@ struct AnalyticsDashboardView: View {
     if viewModel.hasSentimentData {
       PieChartView(
         segments: viewModel.sentimentData,
-        title: String(localized: "Sentiment Breakdown")
+        title: String(localized: "Sentiment breakdown")
       )
       .padding(.horizontal)
     }
@@ -118,7 +118,7 @@ struct AnalyticsDashboardView: View {
     if viewModel.hasPipelineData {
       FunnelChartView(
         stages: viewModel.pipelineData,
-        title: String(localized: "Recruiting Pipeline")
+        title: String(localized: "Recruiting pipeline")
       )
       .padding(.horizontal)
     }
@@ -126,7 +126,7 @@ struct AnalyticsDashboardView: View {
     if viewModel.hasSchoolData {
       PieChartView(
         segments: viewModel.schoolStatusData,
-        title: String(localized: "School Status Distribution")
+        title: String(localized: "School status distribution")
       )
       .padding(.horizontal)
     }
@@ -134,7 +134,7 @@ struct AnalyticsDashboardView: View {
     if let scatterData = viewModel.performanceData, viewModel.hasPerformanceData {
       ScatterChartView(
         dataSet: scatterData,
-        title: String(localized: "Performance Correlation")
+        title: String(localized: "Performance correlation")
       )
       .padding(.horizontal)
     }
@@ -146,28 +146,28 @@ struct AnalyticsDashboardView: View {
       if viewModel.hasInteractionData {
         PieChartView(
           segments: viewModel.interactionTypesData,
-          title: String(localized: "Interaction Types")
+          title: String(localized: "Interaction types")
         )
       }
 
       if viewModel.hasSentimentData {
         PieChartView(
           segments: viewModel.sentimentData,
-          title: String(localized: "Sentiment Breakdown")
+          title: String(localized: "Sentiment breakdown")
         )
       }
 
       if viewModel.hasSchoolData {
         PieChartView(
           segments: viewModel.schoolStatusData,
-          title: String(localized: "School Status Distribution")
+          title: String(localized: "School status distribution")
         )
       }
 
       if let scatterData = viewModel.performanceData, viewModel.hasPerformanceData {
         ScatterChartView(
           dataSet: scatterData,
-          title: String(localized: "Performance Correlation")
+          title: String(localized: "Performance correlation")
         )
       }
     }
@@ -176,7 +176,7 @@ struct AnalyticsDashboardView: View {
     if viewModel.hasPipelineData {
       FunnelChartView(
         stages: viewModel.pipelineData,
-        title: String(localized: "Recruiting Pipeline")
+        title: String(localized: "Recruiting pipeline")
       )
       .padding(.horizontal)
     }
@@ -221,7 +221,7 @@ struct AnalyticsDashboardView: View {
 
   private func errorView(_ message: String) -> some View {
     ContentUnavailableView {
-      Label("Unable to Load", systemImage: "exclamationmark.triangle")
+      Label("Unable to load", systemImage: "exclamationmark.triangle")
     } description: {
       Text(message)
     } actions: {
@@ -239,7 +239,7 @@ struct AnalyticsDashboardView: View {
   @ViewBuilder
   private var emptyStateView: some View {
     ContentUnavailableView {
-      Label("No Data to Analyze", systemImage: "chart.bar.xaxis")
+      Label("No data to analyze", systemImage: "chart.bar.xaxis")
     } description: {
       Text("Start adding schools and logging interactions to see analytics")
     }
@@ -253,7 +253,7 @@ struct AnalyticsDashboardView: View {
     NavigationStack {
       Form {
         DatePicker(
-          "Start Date",
+          "Start date",
           selection: $viewModel.customStartDate,
           in: ...Date.now,
           displayedComponents: .date
@@ -261,14 +261,14 @@ struct AnalyticsDashboardView: View {
         .accessibilityLabel(String(localized: "Start date for custom range"))
 
         DatePicker(
-          "End Date",
+          "End date",
           selection: $viewModel.customEndDate,
           in: ...Date.now,
           displayedComponents: .date
         )
         .accessibilityLabel(String(localized: "End date for custom range"))
       }
-      .navigationTitle("Custom Date Range")
+      .navigationTitle("Custom date range")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {

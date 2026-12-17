@@ -7,7 +7,7 @@ struct TaskDetailSection: View {
     VStack(alignment: .leading, spacing: 12) {
       if let why = task.whyItMatters, !why.isEmpty {
         VStack(alignment: .leading, spacing: 4) {
-          Text("Why It Matters")
+          Text("Why it matters")
             .font(.brand(.caption, weight: .semibold))
             .foregroundStyle(.secondary)
           Text(why)
@@ -17,7 +17,7 @@ struct TaskDetailSection: View {
 
       if let risk = task.failureRisk, !risk.isEmpty {
         VStack(alignment: .leading, spacing: 4) {
-          Text("What Can Go Wrong")
+          Text("What can go wrong")
             .font(.brand(.caption, weight: .semibold))
             .foregroundStyle(.secondary)
           Text(risk)
@@ -27,7 +27,7 @@ struct TaskDetailSection: View {
 
       if task.isLocked, !task.prerequisiteTasks.isEmpty {
         VStack(alignment: .leading, spacing: 6) {
-          Text("Complete These First")
+          Text("Complete these first")
             .font(.brand(.caption, weight: .semibold))
             .foregroundStyle(.primary)
           ForEach(task.prerequisiteTasks) { pre in

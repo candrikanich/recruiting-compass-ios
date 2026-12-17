@@ -15,8 +15,11 @@ struct SaveSearchSheet: View {
     NavigationStack {
       Form {
         Section {
-          TextField("Name", text: $name)
-            .accessibilityIdentifier("saveSearchName")
+          LabeledContent("Name") {
+            TextField("Name", text: $name, prompt: Text(""))
+              .accessibilityIdentifier("saveSearchName")
+              .multilineTextAlignment(.trailing)
+          }
           TextField("Description (optional)", text: $details, axis: .vertical)
             .accessibilityIdentifier("saveSearchDescription")
         }

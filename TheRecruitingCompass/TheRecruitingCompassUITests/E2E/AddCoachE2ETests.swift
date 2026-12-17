@@ -57,7 +57,7 @@ final class AddCoachE2ETests: XCTestCase {
 
     // Then: Add Coach screen should appear
     XCTAssertTrue(
-      app.navigationBars["Add Coach"].waitForExistence(timeout: 5),
+      app.navigationBars["Add coach"].waitForExistence(timeout: 5),
       "Add Coach navigation bar should be visible"
     )
 
@@ -79,7 +79,7 @@ final class AddCoachE2ETests: XCTestCase {
     // Given: No school selected
     // Then: Form fields should NOT be visible yet
     XCTAssertFalse(
-      app.textFields["First Name"].exists,
+      app.textFields["First name"].exists,
       "First Name field should NOT be visible before school selection"
     )
 
@@ -105,7 +105,7 @@ final class AddCoachE2ETests: XCTestCase {
     // Then: Form fields should now be visible
     XCTAssertTrue(
       app.pickers["Role"].waitForExistence(timeout: 3) ||
-      app.textFields["First Name"].exists,
+      app.textFields["First name"].exists,
       "Form fields should appear after school selection"
     )
   }
@@ -123,7 +123,7 @@ final class AddCoachE2ETests: XCTestCase {
 
     // When: Fill required fields
     try fillRequiredFields(
-      role: "Head Coach",
+      role: "Head coach",
       firstName: "John",
       lastName: "Smith"
     )
@@ -131,7 +131,7 @@ final class AddCoachE2ETests: XCTestCase {
     add(app.takeScreenshot(name: "08-required-fields-filled"))
 
     // Verify Add Coach button is enabled
-    let addCoachButton = app.buttons["Add Coach"]
+    let addCoachButton = app.buttons["Add coach"]
     XCTAssertTrue(addCoachButton.exists, "Add Coach button should exist")
 
     // When: Submit form
@@ -161,7 +161,7 @@ final class AddCoachE2ETests: XCTestCase {
 
     // Fill all fields (required + optional)
     try fillRequiredFields(
-      role: "Assistant Coach",
+      role: "Assistant coach",
       firstName: "Jane",
       lastName: "Doe"
     )
@@ -177,14 +177,14 @@ final class AddCoachE2ETests: XCTestCase {
       app.textFields["Phone"].typeText("5551234567")
     }
 
-    if app.textFields["Twitter Handle"].exists {
-      app.textFields["Twitter Handle"].tap()
-      app.textFields["Twitter Handle"].typeText("@janedoe")
+    if app.textFields["Twitter handle"].exists {
+      app.textFields["Twitter handle"].tap()
+      app.textFields["Twitter handle"].typeText("@janedoe")
     }
 
-    if app.textFields["Instagram Handle"].exists {
-      app.textFields["Instagram Handle"].tap()
-      app.textFields["Instagram Handle"].typeText("@coach.jane")
+    if app.textFields["Instagram handle"].exists {
+      app.textFields["Instagram handle"].tap()
+      app.textFields["Instagram handle"].typeText("@coach.jane")
     }
 
     // Scroll to find Notes field (might be below fold)
@@ -196,7 +196,7 @@ final class AddCoachE2ETests: XCTestCase {
     add(app.takeScreenshot(name: "12-all-fields-filled"))
 
     // Submit
-    app.buttons["Add Coach"].tap()
+    app.buttons["Add coach"].tap()
 
     add(app.takeScreenshot(name: "13-after-submit-all-fields"))
 
@@ -220,20 +220,20 @@ final class AddCoachE2ETests: XCTestCase {
     add(app.takeScreenshot(name: "14-validation-test-start"))
 
     // Fill name fields but leave role empty
-    if app.textFields["First Name"].exists {
-      app.textFields["First Name"].tap()
-      app.textFields["First Name"].typeText("John")
+    if app.textFields["First name"].exists {
+      app.textFields["First name"].tap()
+      app.textFields["First name"].typeText("John")
     }
 
-    if app.textFields["Last Name"].exists {
-      app.textFields["Last Name"].tap()
-      app.textFields["Last Name"].typeText("Smith")
+    if app.textFields["Last name"].exists {
+      app.textFields["Last name"].tap()
+      app.textFields["Last name"].typeText("Smith")
     }
 
     add(app.takeScreenshot(name: "15-missing-role"))
 
     // Try to submit
-    app.buttons["Add Coach"].tap()
+    app.buttons["Add coach"].tap()
 
     add(app.takeScreenshot(name: "16-validation-error-shown"))
 
@@ -243,7 +243,7 @@ final class AddCoachE2ETests: XCTestCase {
     ).firstMatch.exists
 
     XCTAssertTrue(
-      errorExists || app.buttons["Add Coach"].isEnabled == false,
+      errorExists || app.buttons["Add coach"].isEnabled == false,
       "Should show validation error or disable submit button when role is missing"
     )
   }
@@ -257,22 +257,22 @@ final class AddCoachE2ETests: XCTestCase {
     if app.pickers["Role"].exists {
       app.pickers["Role"].tap()
       if app.pickerWheels.firstMatch.waitForExistence(timeout: 2) {
-        app.pickerWheels.firstMatch.adjust(toPickerWheelValue: "Head Coach")
+        app.pickerWheels.firstMatch.adjust(toPickerWheelValue: "Head coach")
         if app.toolbars.buttons["Done"].exists {
           app.toolbars.buttons["Done"].tap()
         }
       }
     }
 
-    if app.textFields["Last Name"].exists {
-      app.textFields["Last Name"].tap()
-      app.textFields["Last Name"].typeText("Smith")
+    if app.textFields["Last name"].exists {
+      app.textFields["Last name"].tap()
+      app.textFields["Last name"].typeText("Smith")
     }
 
     add(app.takeScreenshot(name: "17-missing-first-name"))
 
     // Try to submit
-    app.buttons["Add Coach"].tap()
+    app.buttons["Add coach"].tap()
 
     add(app.takeScreenshot(name: "18-first-name-error"))
 
@@ -282,7 +282,7 @@ final class AddCoachE2ETests: XCTestCase {
     ).firstMatch.exists
 
     XCTAssertTrue(
-      errorExists || app.buttons["Add Coach"].isEnabled == false,
+      errorExists || app.buttons["Add coach"].isEnabled == false,
       "Should show validation error when first name is missing"
     )
   }
@@ -295,11 +295,11 @@ final class AddCoachE2ETests: XCTestCase {
     add(app.takeScreenshot(name: "19-fix-errors-start"))
 
     // Try to submit with empty fields
-    app.buttons["Add Coach"].tap()
+    app.buttons["Add coach"].tap()
 
     // Now fill required fields
     try fillRequiredFields(
-      role: "Head Coach",
+      role: "Head coach",
       firstName: "John",
       lastName: "Smith"
     )
@@ -307,7 +307,7 @@ final class AddCoachE2ETests: XCTestCase {
     add(app.takeScreenshot(name: "20-errors-fixed"))
 
     // Verify Add Coach button is now enabled
-    let addCoachButton = app.buttons["Add Coach"]
+    let addCoachButton = app.buttons["Add coach"]
     XCTAssertTrue(
       addCoachButton.isEnabled || addCoachButton.exists,
       "Add Coach button should be enabled after fixing validation errors"
@@ -335,7 +335,7 @@ final class AddCoachE2ETests: XCTestCase {
 
     // Given: User on Add Coach screen
     XCTAssertTrue(
-      app.navigationBars["Add Coach"].exists,
+      app.navigationBars["Add coach"].exists,
       "Should be on Add Coach screen"
     )
 
@@ -369,7 +369,7 @@ final class AddCoachE2ETests: XCTestCase {
 
     // Fill some fields
     try fillRequiredFields(
-      role: "Head Coach",
+      role: "Head coach",
       firstName: "John",
       lastName: "Smith"
     )
@@ -400,7 +400,7 @@ final class AddCoachE2ETests: XCTestCase {
       // If we can check the selected value is nil/empty, that would be ideal
       // For now, just verify we're back on the Add Coach screen
       XCTAssertTrue(
-        app.navigationBars["Add Coach"].exists,
+        app.navigationBars["Add coach"].exists,
         "Should open fresh Add Coach screen"
       )
     }
@@ -418,8 +418,8 @@ final class AddCoachE2ETests: XCTestCase {
 
     add(app.takeScreenshot(name: "27-check-empty-state"))
 
-    // Check if "No Schools Found" message appears
-    let emptyStateMessage = app.staticTexts["No Schools Found"]
+    // Check if "No schools found" message appears
+    let emptyStateMessage = app.staticTexts["No schools found"]
     let addSchoolButton = app.buttons["Add a school"]
 
     if emptyStateMessage.exists {
@@ -433,7 +433,7 @@ final class AddCoachE2ETests: XCTestCase {
 
       // Verify form is not visible
       XCTAssertFalse(
-        app.textFields["First Name"].exists,
+        app.textFields["First name"].exists,
         "Form should not be visible when no schools exist"
       )
     } else {
@@ -453,26 +453,26 @@ final class AddCoachE2ETests: XCTestCase {
 
     // Fill required fields
     try fillRequiredFields(
-      role: "Head Coach",
+      role: "Head coach",
       firstName: "Test",
       lastName: "Coach"
     )
 
     // Enter social handles WITH @ sign
-    if app.textFields["Twitter Handle"].exists {
-      app.textFields["Twitter Handle"].tap()
-      app.textFields["Twitter Handle"].typeText("@testcoach")
+    if app.textFields["Twitter handle"].exists {
+      app.textFields["Twitter handle"].tap()
+      app.textFields["Twitter handle"].typeText("@testcoach")
     }
 
-    if app.textFields["Instagram Handle"].exists {
-      app.textFields["Instagram Handle"].tap()
-      app.textFields["Instagram Handle"].typeText("@coach.test")
+    if app.textFields["Instagram handle"].exists {
+      app.textFields["Instagram handle"].tap()
+      app.textFields["Instagram handle"].typeText("@coach.test")
     }
 
     add(app.takeScreenshot(name: "30-handles-with-at-sign"))
 
     // Submit
-    app.buttons["Add Coach"].tap()
+    app.buttons["Add coach"].tap()
 
     add(app.takeScreenshot(name: "31-after-submit-handles"))
 
@@ -507,8 +507,8 @@ final class AddCoachE2ETests: XCTestCase {
     // Verify form field labels
     let requiredFields = [
       "Role",
-      "First Name",
-      "Last Name"
+      "First name",
+      "Last name"
     ]
 
     for field in requiredFields {
@@ -559,7 +559,7 @@ final class AddCoachE2ETests: XCTestCase {
     addButton.tap()
 
     // Verify Add Coach screen loaded
-    guard app.navigationBars["Add Coach"].waitForExistence(timeout: 5) else {
+    guard app.navigationBars["Add coach"].waitForExistence(timeout: 5) else {
       throw XCTSkip("Add Coach screen did not load")
     }
   }
@@ -571,6 +571,7 @@ final class AddCoachE2ETests: XCTestCase {
     guard schoolPicker.exists else {
       // Try alternative selectors
       let schoolButtons = app.buttons.matching(identifier: "School")
+      // swiftlint:disable:next empty_count
       guard schoolButtons.count > 0 else {
         throw XCTSkip("School picker not found")
       }
@@ -595,7 +596,7 @@ final class AddCoachE2ETests: XCTestCase {
     }
 
     // Wait for form to appear
-    _ = app.textFields["First Name"].waitForExistence(timeout: 3) ||
+    _ = app.textFields["First name"].waitForExistence(timeout: 3) ||
         app.pickers["Role"].waitForExistence(timeout: 3)
   }
 
@@ -618,14 +619,14 @@ final class AddCoachE2ETests: XCTestCase {
     }
 
     // First Name
-    let firstNameField = app.textFields["First Name"]
+    let firstNameField = app.textFields["First name"]
     if firstNameField.exists {
       firstNameField.tap()
       firstNameField.typeText(firstName)
     }
 
     // Last Name
-    let lastNameField = app.textFields["Last Name"]
+    let lastNameField = app.textFields["Last name"]
     if lastNameField.exists {
       lastNameField.tap()
       lastNameField.typeText(lastName)

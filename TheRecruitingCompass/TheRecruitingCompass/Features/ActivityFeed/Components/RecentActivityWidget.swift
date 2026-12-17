@@ -9,7 +9,7 @@ struct RecentActivityWidget: View {
     VStack(alignment: .leading, spacing: 12) {
       // Header
       HStack {
-        Text("Recent Activity")
+        Text("Recent activity")
           .font(.brand(.headline))
           .accessibilityAddTraits(.isHeader)
 
@@ -40,7 +40,7 @@ struct RecentActivityWidget: View {
             .font(.brand(.caption))
             .foregroundStyle(Color.secondaryText)
             .multilineTextAlignment(.center)
-          Button("Try Again") {
+          Button("Try again") {
             Task { await viewModel.refresh() }
           }
           .font(.brand(.caption))
@@ -75,7 +75,7 @@ struct RecentActivityWidget: View {
         // "View All" link
         NavigationLink(value: ActivityFeedDestination.fullPage) {
           HStack(spacing: 4) {
-            Text("View All Activity")
+            Text("View all activity")
               .font(.brand(.caption))
             Image(systemName: "chevron.right")
               .font(.brand(.caption))

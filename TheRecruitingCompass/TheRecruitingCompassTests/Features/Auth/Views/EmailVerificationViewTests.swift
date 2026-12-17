@@ -63,7 +63,7 @@ final class EmailVerificationViewTests: XCTestCase {
     mockAuthManager.setMockUser(unverifiedUser)
     let vm = EmailVerificationViewModel(authManager: mockAuthManager)
 
-    XCTAssertEqual(vm.headlineText, "Verify Your Email")
+    XCTAssertEqual(vm.headlineText, "Verify your email")
   }
 
   func testHeadlineTextForVerifiedState() {
@@ -88,7 +88,7 @@ final class EmailVerificationViewTests: XCTestCase {
     try? await Task.sleep(nanoseconds: 300_000_000)
     vm.stopPolling()
 
-    XCTAssertEqual(vm.headlineText, "Verification Issue")
+    XCTAssertEqual(vm.headlineText, "Verification issue")
   }
 
   // MARK: - Subtitle Text
@@ -113,14 +113,14 @@ final class EmailVerificationViewTests: XCTestCase {
     mockAuthManager.setMockUser(verifiedUser)
     let vm = EmailVerificationViewModel(authManager: mockAuthManager)
 
-    XCTAssertEqual(vm.actionButtonText, "Continue to Dashboard")
+    XCTAssertEqual(vm.actionButtonText, "Continue to dashboard")
   }
 
   func testActionButtonTextWhenCanResend() {
     mockAuthManager.setMockUser(unverifiedUser)
     let vm = EmailVerificationViewModel(authManager: mockAuthManager)
 
-    XCTAssertEqual(vm.actionButtonText, "Resend Verification Email")
+    XCTAssertEqual(vm.actionButtonText, "Resend verification email")
   }
 
   func testActionButtonTextDuringCooldown() async {
@@ -133,7 +133,7 @@ final class EmailVerificationViewTests: XCTestCase {
 
     await vm.resendVerificationEmail()
 
-    XCTAssertEqual(vm.actionButtonText, "Resend Email (Cooldown)")
+    XCTAssertEqual(vm.actionButtonText, "Resend email (cooldown)")
   }
 
   // MARK: - Button Disabled State

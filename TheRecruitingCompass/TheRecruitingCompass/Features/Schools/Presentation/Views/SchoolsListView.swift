@@ -48,7 +48,7 @@ struct SchoolsListView: View {
       Task { await savedSearches.familyDidChange() }
     }
     .confirmationDialog(
-      "Delete School",
+      "Delete school",
       isPresented: $viewModel.showDeleteConfirmation,
       titleVisibility: .visible
     ) {
@@ -165,7 +165,7 @@ struct SchoolsListView: View {
 
         if viewModel.showWarningBanner {
           WarningBanner(
-            title: "Large School List",
+            title: "Large school list",
             message: "You're tracking \(viewModel.allSchools.count) schools. Consider using filters to focus on your top choices."
           )
           .padding(.horizontal)

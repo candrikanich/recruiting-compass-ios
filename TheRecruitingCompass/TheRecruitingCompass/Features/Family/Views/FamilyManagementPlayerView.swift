@@ -57,7 +57,7 @@ struct FamilyManagementPlayerView: View {
             .tracking(2)
             .frame(maxWidth: .infinity)
             .padding(.vertical, FamilyConstants.Spacing.medium)
-            .background(Color.gray.opacity(0.1))
+            .background(Color.Surface.muted)
             .clipShape(.rect(cornerRadius: 12))
             .accessibilityLabel(String(localized: "\(FamilyUtilities.formatCodeForVoiceOver(code))"))
 
@@ -92,7 +92,7 @@ struct FamilyManagementPlayerView: View {
                 .frame(maxWidth: .infinity)
             }
             .buttonStyle(.bordered)
-            .tint(.red)
+            .tint(Color.errorRed)
             .accessibilityLabel(String(localized: "Regenerate Family Code"))
             .accessibilityHint("Creates a new code and invalidates the old one")
           }
@@ -127,7 +127,7 @@ struct FamilyManagementPlayerView: View {
   @ViewBuilder
   private var inviteByEmailCard: some View {
     VStack(spacing: FamilyConstants.Spacing.medium) {
-      Text("Invite Parent by Email")
+      Text("Invite parent by email")
         .font(.brand(.headline))
         .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -160,7 +160,7 @@ struct FamilyManagementPlayerView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(viewModel.isEmailInviteValid ? Color.accentColor : Color.gray)
+        .background(viewModel.isEmailInviteValid ? Color.accentColor : Color.Brand.slate500)
         .foregroundStyle(.white)
         .clipShape(.rect(cornerRadius: 8))
         .disabled(!viewModel.isEmailInviteValid || viewModel.isLoading)
@@ -181,7 +181,7 @@ struct FamilyManagementPlayerView: View {
     if !viewModel.pendingInvitations.isEmpty {
       VStack(spacing: FamilyConstants.Spacing.medium) {
         HStack {
-          Text("Pending Invitations")
+          Text("Pending invitations")
             .font(.brand(.headline))
           Spacer()
           Text("\(viewModel.pendingInvitations.count)")
@@ -210,9 +210,9 @@ struct FamilyManagementPlayerView: View {
               Task { await viewModel.revokeInvitation(invite) }
             }
             .font(.brand(.caption))
-            .foregroundStyle(.red)
+            .foregroundStyle(Color.errorRed)
             .buttonStyle(.bordered)
-            .tint(.red)
+            .tint(Color.errorRed)
             .accessibilityLabel(String(localized: "Revoke invite to \(invite.invitedEmail)"))
           }
           .padding(.vertical, 4)
@@ -221,7 +221,7 @@ struct FamilyManagementPlayerView: View {
       .padding(FamilyConstants.Spacing.medium)
       .background(Color(.systemBackground))
       .clipShape(.rect(cornerRadius: 12))
-      .shadow(color: .black.opacity(0.05), radius: 4, y: 2)
+      .brandShadowSm(cornerRadius: 12)
     }
   }
 
@@ -237,7 +237,7 @@ struct FamilyManagementPlayerView: View {
   private var familyMembersSection: some View {
     VStack(spacing: FamilyConstants.Spacing.medium) {
       HStack {
-        Text("Family Members")
+        Text("Family members")
           .font(.brand(.headline))
         Spacer()
         Text("\(viewModel.familyMembers.count)")

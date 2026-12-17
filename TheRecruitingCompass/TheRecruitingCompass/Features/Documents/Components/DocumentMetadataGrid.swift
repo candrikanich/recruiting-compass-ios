@@ -12,7 +12,7 @@ struct DocumentMetadataGrid: View {
       DocumentMetadataItem(label: "Version", value: "v\(document.version)")
       DocumentMetadataItem(label: "School", value: schoolName)
       DocumentMetadataItem(label: "Uploaded", value: document.displayDate)
-      DocumentMetadataItem(label: "File Type", value: document.fileType ?? "Unknown")
+      DocumentMetadataItem(label: "File type", value: document.fileType ?? "Unknown")
     }
     .padding()
     .background(Color(.secondarySystemGroupedBackground))

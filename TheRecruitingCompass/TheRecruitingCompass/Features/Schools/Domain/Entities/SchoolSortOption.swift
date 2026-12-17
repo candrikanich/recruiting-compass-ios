@@ -11,11 +11,11 @@ enum SchoolSortOption: String, CaseIterable, Sendable {
     case .nameAZ:
       return "Name (A-Z)"
     case .personalFit:
-      return String(localized: "Personal Fit")
+      return String(localized: "Personal fit")
     case .distance:
       return "Distance"
     case .lastContact:
-      return "Last Contact"
+      return "Last contact"
     }
   }
 }

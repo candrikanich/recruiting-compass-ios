@@ -34,7 +34,7 @@ final class AnalyticsAPIResponsesTests: XCTestCase {
   }
 
   func testChartDataItem_RoundTrip() throws {
-    let original = ChartDataItem(label: "Phone Call", value: 28)
+    let original = ChartDataItem(label: "Phone call", value: 28)
     let encoded = try JSONEncoder().encode(original)
     let decoded = try JSONDecoder().decode(ChartDataItem.self, from: encoded)
 
@@ -80,7 +80,7 @@ final class AnalyticsAPIResponsesTests: XCTestCase {
       "data": {
         "by_type": [
           { "label": "Email", "value": 34 },
-          { "label": "Phone Call", "value": 28 }
+          { "label": "Phone call", "value": 28 }
         ],
         "by_sentiment": [
           { "label": "Positive", "value": 52 },

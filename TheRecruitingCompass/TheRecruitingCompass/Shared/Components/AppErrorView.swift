@@ -34,7 +34,7 @@ struct AppErrorView: View {
             .resizable()
             .scaledToFit()
             .frame(height: 120)
-            .shadow(radius: 8)
+            .brandShadowMd()
             .accessibilityHidden(true)
     }
 
@@ -52,7 +52,7 @@ struct AppErrorView: View {
             Text(config.body)
                 .font(.brand(.body))
                 .foregroundStyle(Color.secondary)
-                .multilineTextAlignment(.center)
+                .multilineTextAlignment(.leading)
 
             if let code = config.statusCode {
                 Text("Error \(code)")
@@ -121,7 +121,7 @@ struct AppErrorView: View {
             destination: URL(string: "mailto:support@therecruitingcompass.com")!
         )
         .font(.brand(.footnote))
-        .foregroundStyle(.white.opacity(0.7))
+        .foregroundStyle(Color.Brand.forest200)
         .accessibilityLabel(String(localized: "Contact support"))
         .accessibilityHint("Opens email to support@therecruitingcompass.com")
     }

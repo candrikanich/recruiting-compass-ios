@@ -29,7 +29,7 @@ struct ProfileCompletenessCard: View {
         progressRing
 
         VStack(alignment: .leading, spacing: 4) {
-          Text("Complete Your Profile")
+          Text("Complete your profile")
             .font(.brand(.headline))
             .accessibilityAddTraits(.isHeader)
 
@@ -119,7 +119,7 @@ struct ProfileCompletenessCard: View {
         .accessibilityHidden(true)
 
       VStack(alignment: .leading, spacing: 4) {
-        Text("Profile \(Int(percentage * 100))% Complete")
+        Text("Profile \(Int(percentage * 100))% complete")
           .font(.brand(.subheadline, weight: .semibold))
 
         Text("Great progress!")

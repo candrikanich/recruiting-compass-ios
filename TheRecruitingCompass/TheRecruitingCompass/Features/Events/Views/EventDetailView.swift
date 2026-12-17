@@ -9,7 +9,6 @@ struct EventDetailView: View {
     static let toastHorizontalPadding: CGFloat = 16
     static let toastVerticalPadding: CGFloat = 10
     static let toastBottomPadding: CGFloat = 20
-    static let toastShadowRadius: CGFloat = 4
     static let toastDismissDelay: Duration = .seconds(2)
     static let errorSpacing: CGFloat = 16
   }
@@ -70,7 +69,7 @@ struct EventDetailView: View {
         onCancel: { viewModel.showQuickLogSheet = false }
       )
     }
-    .confirmationDialog("Delete Event", isPresented: $viewModel.showDeleteConfirmation, titleVisibility: .visible) {
+    .confirmationDialog("Delete event", isPresented: $viewModel.showDeleteConfirmation, titleVisibility: .visible) {
       Button("Delete", role: .destructive) { Task { await viewModel.deleteEvent() } }
       Button("Cancel", role: .cancel) {}
     } message: {
@@ -81,7 +80,7 @@ struct EventDetailView: View {
       set: { if !$0 { viewModel.errorMessage = nil } }
     ), presenting: viewModel.errorMessage) { _ in
       Button("Retry") { Task { await viewModel.loadAll() } }
-      Button("OK", role: .cancel) { viewModel.errorMessage = nil }
+      Button("Got it", role: .cancel) { viewModel.errorMessage = nil }
     } message: { error in
       Text(error)
     }
@@ -126,7 +125,7 @@ struct EventDetailView: View {
       Text("Event not found")
         .font(.brand(.headline))
         .foregroundStyle(.secondary)
-      Button("Return to Events") {
+      Button("Return to events") {
         dismiss()
       }
       .buttonStyle(.bordered)
@@ -153,10 +152,10 @@ struct EventDetailView: View {
             Label("Edit event", systemImage: "pencil")
           }
           Button(action: { viewModel.startQuickLog() }) {
-            Label("Log Interaction", systemImage: "bubble.left.and.text.bubble.right")
+            Label("Log interaction", systemImage: "bubble.left.and.text.bubble.right")
           }
           Button(action: { viewModel.startAddMetric() }) {
-            Label("Add Metric", systemImage: "chart.bar")
+            Label("Add metric", systemImage: "chart.bar")
           }
           Divider()
           Button(role: .destructive, action: { viewModel.confirmDelete() }) {
@@ -238,8 +237,8 @@ struct EventDetailView: View {
       .font(.brand(.subheadline)).fontWeight(.medium).foregroundStyle(.white)
       .padding(.horizontal, Layout.toastHorizontalPadding)
       .padding(.vertical, Layout.toastVerticalPadding)
-      .background(.green, in: Capsule())
-      .shadow(radius: Layout.toastShadowRadius)
+      .background(Color.Brand.emerald700, in: Capsule())
+      .brandShadowLg()
       .padding(.bottom, Layout.toastBottomPadding)
       .accessibilityAddTraits(.updatesFrequently)
       .transition(.opacity)

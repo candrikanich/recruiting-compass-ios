@@ -17,7 +17,7 @@ struct FavoriteStarButton: View {
       action()
     } label: {
       Image(systemName: isFavorite ? "star.fill" : "star")
-        .foregroundStyle(isFavorite ? .yellow : .gray)
+        .foregroundStyle(isFavorite ? .yellow : Color.iconGray)
         .symbolSwap(on: isFavorite)
         .accessibilityHidden(true)
     }

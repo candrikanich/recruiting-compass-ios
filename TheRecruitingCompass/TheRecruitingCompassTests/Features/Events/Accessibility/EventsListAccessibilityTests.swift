@@ -28,11 +28,11 @@ final class EventsListAccessibilityTests: XCTestCase {
   }
 
   func testEventType_officialVisit_hasCorrectDisplayName() {
-    XCTAssertEqual(EventType.officialVisit.displayName, "Official Visit")
+    XCTAssertEqual(EventType.officialVisit.displayName, "Official visit")
   }
 
   func testEventType_unofficialVisit_hasCorrectDisplayName() {
-    XCTAssertEqual(EventType.unofficialVisit.displayName, "Unofficial Visit")
+    XCTAssertEqual(EventType.unofficialVisit.displayName, "Unofficial visit")
   }
 
   func testEventType_game_hasCorrectDisplayName() {

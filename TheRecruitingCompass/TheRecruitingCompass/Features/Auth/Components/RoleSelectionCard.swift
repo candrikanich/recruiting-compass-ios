@@ -23,7 +23,7 @@ struct RoleSelectionCard: View {
 
             Text(role.description)
               .font(.brand(.caption))
-              .foregroundStyle(.white.opacity(0.85))
+              .foregroundStyle(Color(light: Color.Brand.forest100, dark: Color.white))
               .lineLimit(2)
           }
 
@@ -34,7 +34,7 @@ struct RoleSelectionCard: View {
             .foregroundStyle(
               isSelected
                 ? .white
-                : .white.opacity(0.5)
+                : Color.Brand.forest200
             )
             .accessibilityHidden(true)
         }

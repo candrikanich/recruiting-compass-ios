@@ -7,10 +7,11 @@ import SwiftUI
 private let brandShadowColor = Color(red: 41 / 255, green: 37 / 255, blue: 36 / 255)
 
 extension View {
-  /// Subtle card resting shadow — matches CSS `--shadow-card`.
+  /// Subtle card resting shadow: tight contact plus a faint ambient layer.
   func brandShadowSm(cornerRadius: CGFloat = 12) -> some View {
     self
       .shadow(color: brandShadowColor.opacity(0.08), radius: 3, x: 0, y: 1)
+      .shadow(color: brandShadowColor.opacity(0.04), radius: 12, x: 0, y: 4)
       .overlay(
         RoundedRectangle(cornerRadius: cornerRadius)
           .stroke(brandShadowColor.opacity(0.06), lineWidth: 1)
@@ -24,9 +25,10 @@ extension View {
       .shadow(color: brandShadowColor.opacity(0.06), radius: 2, x: 0, y: 1)
   }
 
-  /// Large depth shadow — matches CSS `--shadow-lg`.
+  /// Large depth shadow: tight contact plus a wide ambient layer.
   func brandShadowLg() -> some View {
     self
-      .shadow(color: brandShadowColor.opacity(0.12), radius: 20, x: 0, y: 8)
+      .shadow(color: brandShadowColor.opacity(0.14), radius: 2, x: 0, y: 1)
+      .shadow(color: brandShadowColor.opacity(0.10), radius: 24, x: 0, y: 12)
   }
 }

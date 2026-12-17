@@ -562,7 +562,7 @@ final class CoachesListViewModelTests: XCTestCase {
   }
 
   func testSchoolName_unknownId_returnsDefault() {
-    XCTAssertEqual(sut.schoolName(for: "nonexistent"), "Unknown School")
+    XCTAssertEqual(sut.schoolName(for: "nonexistent"), "Unknown school")
   }
 
   // MARK: - Result Count Tests
@@ -597,7 +597,7 @@ final class CoachesListViewModelTests: XCTestCase {
     XCTAssertTrue(csv?.hasPrefix(
       "First Name,Last Name,Role,School,Email,Phone,Twitter,Instagram,Last Contact Date,Notes\n"
     ) ?? false)
-    XCTAssertTrue(csv?.contains("John,Smith,Head Coach,State University,john@school.edu,555-1234") ?? false)
+    XCTAssertTrue(csv?.contains("John,Smith,Head coach,State University,john@school.edu,555-1234") ?? false)
 
     if let url { sut.cleanupExport(url: url) }
   }
@@ -690,7 +690,7 @@ final class CoachesListViewModelTests: XCTestCase {
     let url = try? XCTUnwrap(sut.exportFileURL)
     let csv = try? String(contentsOf: XCTUnwrap(url), encoding: .utf8)
 
-    XCTAssertTrue(csv?.contains("Jane,Doe,Assistant Coach,State University,,,,,,\n") ?? false)
+    XCTAssertTrue(csv?.contains("Jane,Doe,Assistant coach,State University,,,,,,\n") ?? false)
 
     if let url { sut.cleanupExport(url: url) }
   }
@@ -752,7 +752,7 @@ final class CoachesListViewModelTests: XCTestCase {
     let csv = try? String(contentsOf: XCTUnwrap(url), encoding: .utf8)
 
     XCTAssertTrue(csv?.contains(",Unknown,") ?? false)
-    XCTAssertFalse(csv?.contains("Unknown School") ?? true)
+    XCTAssertFalse(csv?.contains("Unknown school") ?? true)
 
     if let url { sut.cleanupExport(url: url) }
   }

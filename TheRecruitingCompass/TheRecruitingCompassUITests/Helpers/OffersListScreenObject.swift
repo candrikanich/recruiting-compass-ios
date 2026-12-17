@@ -90,7 +90,7 @@ final class OffersListScreenObject {
   // MARK: - Empty State
 
   var emptyStateTitle: XCUIElement {
-    app.staticTexts["No Offers Yet"]
+    app.staticTexts["No offers yet"]
   }
 
   var emptyStateSubtitle: XCUIElement {
@@ -161,10 +161,12 @@ final class OffersListScreenObject {
   }
 
   func hasSummaryCardsLoaded() -> Bool {
+    // swiftlint:disable:next empty_count
     allSummaryCards.count > 0
   }
 
   func hasOffersLoaded() -> Bool {
+    // swiftlint:disable:next empty_count
     allOfferCards.count > 0
   }
 
@@ -244,7 +246,7 @@ final class OffersListScreenObject {
   // MARK: - Comparison Sheet
 
   var comparisonSheetTitle: XCUIElement {
-    app.navigationBars["Compare Offers"]
+    app.navigationBars["Compare offers"]
   }
 
   func waitForComparisonSheet() -> Bool {

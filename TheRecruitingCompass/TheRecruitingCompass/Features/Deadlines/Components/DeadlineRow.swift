@@ -84,10 +84,11 @@ struct DeadlineRow: View {
 
       Text(daysUntilLabel)
         .font(.brand(.caption, weight: .semibold))
+        .monospacedDigit()
         .foregroundStyle(daysUntil.map { $0 < 0 ? Color.secondary : deadline.color } ?? .secondary)
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
-        .background((daysUntil.map { $0 < 0 ? Color.gray : deadline.color } ?? .gray).opacity(0.15))
+        .background((daysUntil.map { $0 < 0 ? Color.Category.slate : deadline.color } ?? Color.Category.slate).opacity(0.15))
         .clipShape(Capsule())
     }
     .padding(.vertical, 4)

@@ -8,17 +8,17 @@ enum DuplicateMatchType: String, CaseIterable, Sendable {
 
   var displayLabel: String {
     switch self {
-    case .name: return String(localized: "Name Match")
-    case .domain: return String(localized: "Website Domain")
+    case .name: return String(localized: "Name match")
+    case .domain: return String(localized: "Website domain")
     case .ncaaId: return String(localized: "NCAA ID")
     }
   }
 
   var badgeColor: Color {
     switch self {
-    case .name: return .red
-    case .domain: return .yellow
-    case .ncaaId: return .orange
+    case .name: return Color.errorRed
+    case .domain: return Color.amberGold
+    case .ncaaId: return Color.warningOrange
     }
   }
 

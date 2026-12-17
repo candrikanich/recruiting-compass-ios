@@ -40,7 +40,7 @@ struct PlanView: View {
           if let message = entitlementStore.errorMessage {
             Text(message)
               .font(.brand(.caption))
-              .foregroundStyle(.red)
+              .foregroundStyle(Color.errorRed)
             Button("Try again") {
               Task { await loadPlan() }
             }

@@ -23,7 +23,7 @@ final class PublicProfilePDFRendererTests: XCTestCase {
       film: [.init(title: "2026 Highlights", url: "https://hudl.com/x")],
       lookingFor: "A program that values academics and athletics equally.",
       valuesTags: ["Academics", "Faith"],
-      teamHistory: [.init(name: "Central HS Varsity", level: "12th Grade", coach: "Coach Lee", contact: nil, years: nil)],
+      teamHistory: [.init(name: "Central HS Varsity", level: "12th grade", coach: "Coach Lee", contact: nil, years: nil)],
       awards: [.init(title: "All-Conference", year: 2026)],
       social: .init(twitterHandle: "@jordan", instagramHandle: "@jordan",
                     tiktokHandle: nil, facebookUrl: nil),

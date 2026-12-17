@@ -10,7 +10,7 @@ struct EventPerformanceSection: View {
           .accessibilityLabel(String(localized: "Performance notes: \(notes)"))
       }
     } header: {
-      Text("Performance Notes")
+      Text("Performance notes")
     }
   }
 }

@@ -141,20 +141,20 @@ final class EventDetailAccessibilityTests: XCTestCase {
 
   func test_eventHeader_statusLabel_attended() {
     let event = makeEvent(attended: true)
-    let status: String = event.attended ? "Attended" : (event.registered ? "Registered" : "Not Registered")
+    let status: String = event.attended ? "Attended" : (event.registered ? "Registered" : "Not registered")
     XCTAssertEqual(status, "Attended")
   }
 
   func test_eventHeader_statusLabel_registered() {
     let event = makeEvent(registered: true, attended: false)
-    let status: String = event.attended ? "Attended" : (event.registered ? "Registered" : "Not Registered")
+    let status: String = event.attended ? "Attended" : (event.registered ? "Registered" : "Not registered")
     XCTAssertEqual(status, "Registered")
   }
 
   func test_eventHeader_statusLabel_notRegistered() {
     let event = makeEvent(registered: false, attended: false)
-    let status: String = event.attended ? "Attended" : (event.registered ? "Registered" : "Not Registered")
-    XCTAssertEqual(status, "Not Registered")
+    let status: String = event.attended ? "Attended" : (event.registered ? "Registered" : "Not registered")
+    XCTAssertEqual(status, "Not registered")
   }
 
   // MARK: - Mark Attended Button
@@ -273,7 +273,7 @@ final class EventDetailAccessibilityTests: XCTestCase {
     if let phone = coach.phone, !phone.isEmpty { parts.append(phone) }
     let label = parts.joined(separator: ", ")
 
-    XCTAssertEqual(label, "John Smith, Head Coach, jsmith@stanford.edu, 555-123-4567")
+    XCTAssertEqual(label, "John Smith, Head coach, jsmith@stanford.edu, 555-123-4567")
   }
 
   func test_coachCard_accessibilityLabel_withoutContact() {
@@ -283,7 +283,7 @@ final class EventDetailAccessibilityTests: XCTestCase {
     if let phone = coach.phone, !phone.isEmpty { parts.append(phone) }
     let label = parts.joined(separator: ", ")
 
-    XCTAssertEqual(label, "John Smith, Head Coach")
+    XCTAssertEqual(label, "John Smith, Head coach")
   }
 
   func test_coachCard_accessibilityLabel_emailOnly() {
@@ -293,7 +293,7 @@ final class EventDetailAccessibilityTests: XCTestCase {
     if let phone = coach.phone, !phone.isEmpty { parts.append(phone) }
     let label = parts.joined(separator: ", ")
 
-    XCTAssertEqual(label, "John Smith, Head Coach, jsmith@stanford.edu")
+    XCTAssertEqual(label, "John Smith, Head coach, jsmith@stanford.edu")
   }
 
   // MARK: - Quick Log Interaction Modal

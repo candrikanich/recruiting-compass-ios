@@ -15,12 +15,12 @@ struct CoachAnalyticsCard: View {
     HStack(alignment: .top, spacing: 16) {
       VStack(alignment: .leading, spacing: 14) {
         HStack {
-          Text("Outreach History & Analytics").font(.brand(.subheadline, weight: .bold))
+          Text("Outreach history & analytics").font(.brand(.subheadline, weight: .bold))
           Spacer()
-          Text("All Time").font(.brand(.caption)).foregroundStyle(Color.accentPrimary)
+          Text("All time").font(.brand(.caption)).foregroundStyle(Color.accentPrimary)
         }
 
-        metricRow(label: "Sent / Received", value: "\(insights.sent)/\(insights.received)") {
+        metricRow(label: "Sent / received", value: "\(insights.sent)/\(insights.received)") {
           GeometryReader { geo in
             ZStack(alignment: .leading) {
               Capsule().fill(Color.Brand.emerald500)
@@ -30,7 +30,7 @@ struct CoachAnalyticsCard: View {
           .frame(height: 6)
         }
 
-        metricRow(label: "Response Rate", value: "\(insights.responseRate)%") {
+        metricRow(label: "Response rate", value: "\(insights.responseRate)%") {
           GeometryReader { geo in
             ZStack(alignment: .leading) {
               Capsule().fill(Color(uiColor: .systemGray5))
@@ -73,7 +73,7 @@ struct CoachAnalyticsCard: View {
         Text("\(insights.responseRate)%").font(.brand(.caption, weight: .bold))
       }
       .frame(width: 56, height: 56)
-      Text(insights.responseRate >= 50 ? "Great Progress" : "Keep going")
+      Text(insights.responseRate >= 50 ? "Great progress" : "Keep going")
         .font(.brand(.caption2))
         .foregroundStyle(.secondary)
         .multilineTextAlignment(.center)

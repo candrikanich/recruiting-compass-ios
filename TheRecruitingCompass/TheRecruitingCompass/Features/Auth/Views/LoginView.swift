@@ -82,7 +82,7 @@ struct LoginView: View {
           Image(systemName: "arrow.left")
             .font(.brand(.footnote, weight: .semibold))
             .accessibilityHidden(true)
-          Text("Back to Welcome")
+          Text("Back to welcome")
             .font(.brand(.footnote, weight: .semibold))
         }
         .foregroundStyle(Color.darkSlate)
@@ -207,7 +207,7 @@ struct LoginView: View {
   @ViewBuilder
   private var signInButton: some View {
     AsyncButton(
-      title: String(localized: "Sign In"),
+      title: String(localized: "Sign in"),
       loadingTitle: String(localized: "Signing in..."),
       isLoading: viewModel.isLoading,
       isDisabled: !viewModel.isFormValid,

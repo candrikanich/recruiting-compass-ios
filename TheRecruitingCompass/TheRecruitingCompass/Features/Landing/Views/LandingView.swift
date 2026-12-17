@@ -40,7 +40,7 @@ struct LandingView: View {
         .resizable()
         .scaledToFit()
         .frame(width: logoSize, height: logoSize)
-        .shadow(radius: 10)
+        .brandShadowMd()
         .accessibilityHidden(true)
 
       Text("The Recruiting Compass")
@@ -48,7 +48,7 @@ struct LandingView: View {
         .bold()
         .foregroundStyle(Color.Brand.slate100)
 
-      Text("Your College Recruiting Command Center")
+      Text("Your college recruiting command center")
         .font(.brand(.title3, weight: .semibold))
         .foregroundStyle(Color.Brand.gold400)
         .multilineTextAlignment(.center)
@@ -58,7 +58,7 @@ struct LandingView: View {
         For 19 sports. No recruiting service required.
         """)
         .font(.brand(.subheadline))
-        .foregroundStyle(Color.white.opacity(0.9))
+        .foregroundStyle(Color.Brand.forest100)
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
 
@@ -77,7 +77,7 @@ struct LandingView: View {
       statDivider
       statItem("33+", label: String(localized: "Templates"))
       statDivider
-      statItem("22", label: String(localized: "NCAA Calendars"))
+      statItem("22", label: String(localized: "NCAA calendars"))
     }
     .padding(.vertical, 12)
     .padding(.horizontal, 16)
@@ -101,7 +101,7 @@ struct LandingView: View {
         .foregroundStyle(.white)
       Text(label)
         .font(.brand(.caption2, weight: .medium))
-        .foregroundStyle(Color.white.opacity(0.75))
+        .foregroundStyle(Color.Brand.forest200)
     }
     .frame(maxWidth: .infinity)
   }
@@ -135,7 +135,7 @@ struct LandingView: View {
   private var tagline: some View {
     Text("Built for student athletes and their families.")
       .font(.brand(.footnote, weight: .medium))
-      .foregroundStyle(Color.white.opacity(0.7))
+      .foregroundStyle(Color.Brand.forest200)
   }
 
   // MARK: - CTA Buttons
@@ -146,7 +146,7 @@ struct LandingView: View {
       Button(
         action: { showSignup = true },
         label: {
-          Text("Start Now")
+          Text("Start now")
             .font(.brand(.headline, weight: .semibold))
             .lineLimit(2)
             .frame(maxWidth: .infinity)
@@ -157,7 +157,7 @@ struct LandingView: View {
             .background(Color.Brand.gold400)
             .foregroundStyle(Color.Brand.forest900)
             .clipShape(.rect(cornerRadius: 12))
-            .shadow(radius: 5)
+            .brandShadowSm(cornerRadius: 12)
         }
       )
       .accessibilityLabel(String(localized: "Start now — create a new account"))
@@ -171,7 +171,7 @@ struct LandingView: View {
       Button(
         action: { showLogin = true },
         label: {
-          Text("Sign In")
+          Text("Sign in")
             .font(.brand(.headline, weight: .semibold))
             .lineLimit(2)
             .frame(maxWidth: .infinity)
@@ -181,7 +181,7 @@ struct LandingView: View {
             .background(Color.white)
             .foregroundStyle(Color.nearBlack)
             .clipShape(.rect(cornerRadius: 12))
-            .shadow(radius: 5)
+            .brandShadowSm(cornerRadius: 12)
             .colorScheme(.light)
         }
       )

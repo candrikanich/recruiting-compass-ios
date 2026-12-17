@@ -41,11 +41,11 @@ struct FamilyManagementView: View {
         )
       }
       .confirmationDialog(
-        "Leave Family",
+        "Leave family",
         isPresented: $viewModel.showLeaveConfirmation,
         titleVisibility: .visible
       ) {
-        Button("Leave Family", role: .destructive) {
+        Button("Leave family", role: .destructive) {
           Task { await viewModel.leaveFamily() }
         }
         Button("Cancel", role: .cancel) { viewModel.cancelLeave() }
@@ -53,11 +53,11 @@ struct FamilyManagementView: View {
         Text("You'll lose access to this family's recruiting data.")
       }
       .confirmationDialog(
-        "Delete Family?",
+        "Delete family?",
         isPresented: $viewModel.showLastMemberConfirmation,
         titleVisibility: .visible
       ) {
-        Button("Leave and Delete Family", role: .destructive) {
+        Button("Leave and delete family", role: .destructive) {
           Task { await viewModel.leaveFamily(confirmDeleteFamily: true) }
         }
         Button("Cancel", role: .cancel) { viewModel.cancelLeave() }
@@ -100,7 +100,7 @@ struct FamilyManagementView: View {
         .font(.brand(.largeTitle))
         .foregroundStyle(.orange)
         .accessibilityHidden(true)
-      Text("Family Management Unavailable")
+      Text("Family management unavailable")
         .font(.brand(.headline))
       Text("This feature is only available for players and parents.")
         .font(.brand(.subheadline))

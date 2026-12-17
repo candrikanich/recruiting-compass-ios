@@ -51,7 +51,7 @@ final class ActivityFeedViewAccessibilityTests: XCTestCase {
   // constructed or introspected from a unit test, because SwiftUI does not expose
   // its accessibility tree to UIHostingController in unit tests. These are verified
   // by the E2E/VoiceOver audit:
-  //   - Type/Date Range Pickers carry titles "Activity Type" / "Date Range".
+  //   - Type/Date Range Pickers carry titles "Activity type" / "Date range".
   //   - Pagination Previous/Next use Label() so VoiceOver reads the text.
   //   - Search magnifier, empty-state, and error icons are `.accessibilityHidden(true)`.
   //   - Search field, empty-state, and pagination controls carry accessibility

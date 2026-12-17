@@ -11,7 +11,7 @@ struct ProfileDataExportRow: View {
 
             if let url = viewModel.exportDownloadURL {
                 ShareLink(item: url) {
-                    Label(String(localized: "Share or Save Export"), systemImage: "square.and.arrow.up")
+                    Label(String(localized: "Share or save export"), systemImage: "square.and.arrow.up")
                         .fontWeight(.medium)
                         .frame(maxWidth: .infinity)
                 }
@@ -23,7 +23,7 @@ struct ProfileDataExportRow: View {
                 } label: {
                     HStack {
                         if viewModel.isExportingData { ProgressView() }
-                        Text(viewModel.isExportingData ? "Preparing Export…" : "Export My Data")
+                        Text(viewModel.isExportingData ? "Preparing export…" : "Export my data")
                             .fontWeight(.medium)
                     }
                     .frame(maxWidth: .infinity)

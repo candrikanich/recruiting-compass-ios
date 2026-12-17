@@ -27,7 +27,7 @@ struct CoachDirectChannelsGrid: View {
               id: \.self) { channel in
         channelPill(channel)
       }
-      pill(label: "Log Activity", system: "plus", fill: AnyShapeStyle(Color.Brand.slate700), action: onLog)
+      pill(label: "Log activity", system: "plus", fill: AnyShapeStyle(Color.Brand.slate700), action: onLog)
     }
   }
 

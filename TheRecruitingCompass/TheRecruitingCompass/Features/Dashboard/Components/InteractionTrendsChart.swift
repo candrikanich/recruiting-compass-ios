@@ -18,7 +18,7 @@ struct InteractionTrendsChart: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      Text("Interaction Trends (30 Days)")
+      Text("Interaction trends (30 days)")
         .font(.brand(.headline))
         .accessibilityAddTraits(.isHeader)
 

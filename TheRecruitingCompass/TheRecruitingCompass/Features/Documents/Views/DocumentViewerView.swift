@@ -36,7 +36,7 @@ private struct DocumentViewerIconButton: View {
     Button(action: action) {
       Image(systemName: systemName)
         .font(.brand(.title2))
-        .foregroundStyle(isEnabled ? .white : .gray)
+        .foregroundStyle(isEnabled ? Color.white : Color.Brand.slate400)
         .frame(minWidth: DocumentViewerLayout.toolbarButtonMinSize, minHeight: DocumentViewerLayout.toolbarButtonMinSize)
         .contentShape(Rectangle())
     }

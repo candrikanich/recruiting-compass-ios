@@ -144,7 +144,7 @@ final class TimelineViewModelTests: XCTestCase {
     mockAPIService.stubbedWhatMatters = [
       WhatMattersItem(
         taskId: "wm1",
-        title: "Take Official SAT or ACT",
+        title: "Take official SAT or ACT",
         whyItMatters: "Required for eligibility.",
         category: "academic",
         priority: 10,
@@ -163,7 +163,7 @@ final class TimelineViewModelTests: XCTestCase {
     await viewModel.load()
 
     XCTAssertEqual(viewModel.currentTask?.taskId, "wm1")
-    XCTAssertEqual(viewModel.currentTask?.title, "Take Official SAT or ACT")
+    XCTAssertEqual(viewModel.currentTask?.title, "Take official SAT or ACT")
     XCTAssertEqual(mockAPIService.whatMattersCallCount, 1)
   }
 

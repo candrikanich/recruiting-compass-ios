@@ -10,7 +10,7 @@ final class AddSchoolScreenObject {
   // MARK: - Navigation Elements
 
   var navigationTitle: XCUIElement {
-    app.navigationBars["Add School"]
+    app.navigationBars["Add school"]
   }
 
   var backButton: XCUIElement {
@@ -97,11 +97,11 @@ final class AddSchoolScreenObject {
   }
 
   var twitterHandleTextField: XCUIElement {
-    fieldInput("Twitter Handle")
+    fieldInput("Twitter handle")
   }
 
   var instagramHandleTextField: XCUIElement {
-    fieldInput("Instagram Handle")
+    fieldInput("Instagram handle")
   }
 
   var notesTextView: XCUIElement {
@@ -143,7 +143,7 @@ final class AddSchoolScreenObject {
   // MARK: - Action Button Elements
 
   var addSchoolButton: XCUIElement {
-    app.buttons["Add School"]
+    app.buttons["Add school"]
   }
 
   var addingButton: XCUIElement {
@@ -163,7 +163,7 @@ final class AddSchoolScreenObject {
   // MARK: - Duplicate Dialog Elements
 
   var duplicateDialog: XCUIElement {
-    app.alerts["Duplicate School Detected"]
+    app.alerts["Duplicate school detected"]
   }
 
   var duplicateDialogMessage: XCUIElement {
@@ -179,7 +179,7 @@ final class AddSchoolScreenObject {
   }
 
   var duplicateDialogProceedButton: XCUIElement {
-    app.alerts.buttons["Proceed Anyway"]
+    app.alerts.buttons["Proceed anyway"]
   }
 
   // MARK: - Loading & Error State Elements

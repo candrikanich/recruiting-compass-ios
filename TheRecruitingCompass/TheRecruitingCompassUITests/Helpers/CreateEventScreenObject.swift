@@ -10,7 +10,7 @@ final class CreateEventScreenObject {
   // MARK: - Navigation Elements
 
   var navigationTitle: XCUIElement {
-    app.navigationBars["Add New Event"]
+    app.navigationBars["Add new event"]
   }
 
   var cancelButton: XCUIElement {
@@ -116,7 +116,7 @@ final class CreateEventScreenObject {
   // MARK: - Discard Changes Dialog
 
   var discardChangesDialog: XCUIElement {
-    app.alerts["Discard Changes?"]
+    app.alerts["Discard changes?"]
   }
 
   var discardButton: XCUIElement {
@@ -124,7 +124,7 @@ final class CreateEventScreenObject {
   }
 
   var keepEditingButton: XCUIElement {
-    app.alerts.buttons["Keep Editing"]
+    app.alerts.buttons["Keep editing"]
   }
 
   // MARK: - Error Alert

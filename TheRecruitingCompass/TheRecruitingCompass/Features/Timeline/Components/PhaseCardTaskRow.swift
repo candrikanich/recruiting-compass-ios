@@ -56,11 +56,11 @@ struct PhaseCardTaskRow: View {
           }
 
           if let why = a11y.visibleWhyItMatters {
-            calloutBox(title: String(localized: "Why It Matters"), text: why, color: Color.accentPrimary)
+            calloutBox(title: String(localized: "Why it matters"), text: why, color: Color.accentPrimary)
           }
 
           if let risk = a11y.visibleFailureRisk {
-            calloutBox(title: String(localized: "Don't Miss This"), text: risk, color: Color.amberGold)
+            calloutBox(title: String(localized: "Don't miss this"), text: risk, color: Color.amberGold)
           }
         }
       }

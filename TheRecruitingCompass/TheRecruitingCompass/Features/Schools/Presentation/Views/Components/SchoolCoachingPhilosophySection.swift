@@ -18,7 +18,7 @@ struct SchoolCoachingPhilosophySection: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       HStack {
-        Label("Coaching Philosophy", systemImage: "quote.bubble")
+        Label("Coaching philosophy", systemImage: "quote.bubble")
           .font(.brand(.headline))
           .foregroundStyle(.primary)
 
@@ -38,31 +38,31 @@ struct SchoolCoachingPhilosophySection: View {
       } else {
         VStack(spacing: 0) {
           PhilosophyRow(
-            label: String(localized: "Coaching Philosophy"),
+            label: String(localized: "Coaching philosophy"),
             value: philosophy.coachingPhilosophy,
             isExpanded: isExpanded
           )
 
           PhilosophyRow(
-            label: String(localized: "Coaching Style"),
+            label: String(localized: "Coaching style"),
             value: philosophy.coachingStyle,
             isExpanded: isExpanded
           )
 
           PhilosophyRow(
-            label: String(localized: "Recruiting Approach"),
+            label: String(localized: "Recruiting approach"),
             value: philosophy.recruitingApproach,
             isExpanded: isExpanded
           )
 
           PhilosophyRow(
-            label: String(localized: "Communication Style"),
+            label: String(localized: "Communication style"),
             value: philosophy.communicationStyle,
             isExpanded: isExpanded
           )
 
           PhilosophyRow(
-            label: String(localized: "Success Metrics"),
+            label: String(localized: "Success metrics"),
             value: philosophy.successMetrics,
             isExpanded: isExpanded,
             isLast: true
@@ -74,7 +74,7 @@ struct SchoolCoachingPhilosophySection: View {
             }
           } label: {
             HStack {
-              Text(isExpanded ? String(localized: "Show Less") : String(localized: "Show More"))
+              Text(isExpanded ? String(localized: "Show less") : String(localized: "Show more"))
                 .font(.brand(.subheadline))
                 .foregroundStyle(Color.accentPrimary)
 
@@ -147,7 +147,7 @@ private struct PhilosophyEmptyState: View {
         .foregroundStyle(.secondary)
         .accessibilityHidden(true)
 
-      Text("No Philosophy Added")
+      Text("No philosophy added")
         .font(.brand(.headline))
         .foregroundStyle(.secondary)
 

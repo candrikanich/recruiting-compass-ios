@@ -6,9 +6,9 @@ struct EmptyDashboardState: View {
   var body: some View {
     EmptyStateView(
       icon: "location.fill",
-      title: String(localized: "Start Your Recruiting Journey"),
+      title: String(localized: "Start your recruiting journey"),
       message: String(localized: "Add your first school to begin tracking your recruiting journey"),
-      actionTitle: String(localized: "Add Your First School"),
+      actionTitle: String(localized: "Add your first school"),
       actionHint: String(localized: "Opens the form to add a school"),
       action: onAddSchool
     )

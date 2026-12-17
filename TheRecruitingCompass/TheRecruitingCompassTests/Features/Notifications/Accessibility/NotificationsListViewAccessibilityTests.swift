@@ -69,8 +69,8 @@ final class NotificationsListViewAccessibilityTests: XCTestCase {
   // MARK: - Confirmation Dialog Labels (Specification)
 
   func testDeleteConfirmation_LabelsMatchScreenObject() {
-    // ScreenObject expects: alerts["Delete Notification"] with buttons "Delete", "Cancel"
-    let expectedTitle = "Delete Notification"
+    // ScreenObject expects: alerts["Delete notification"] with buttons "Delete", "Cancel"
+    let expectedTitle = "Delete notification"
     let expectedButtons = ["Delete", "Cancel"]
 
     XCTAssertFalse(expectedTitle.isEmpty)
@@ -80,8 +80,8 @@ final class NotificationsListViewAccessibilityTests: XCTestCase {
   }
 
   func testClearReadConfirmation_LabelsMatchScreenObject() {
-    // ScreenObject expects: alerts["Clear Read Notifications"] with buttons "Clear", "Cancel"
-    let expectedTitle = "Clear Read Notifications"
+    // ScreenObject expects: alerts["Clear read notifications"] with buttons "Clear", "Cancel"
+    let expectedTitle = "Clear read notifications"
     let expectedButtons = ["Clear", "Cancel"]
 
     XCTAssertFalse(expectedTitle.isEmpty)

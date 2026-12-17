@@ -79,7 +79,7 @@ struct AddSchoolView: View {
     // Form/Section provide grouped-row styling that a plain ScrollView/VStack would lose.
     .frame(maxWidth: sizeClass == .regular ? 672 : .infinity)
     .frame(maxWidth: .infinity)
-    .navigationTitle("Add School")
+    .navigationTitle("Add school")
     .navigationBarTitleDisplayMode(.inline)
     .navigationBarBackButtonHidden(true)
     .toolbar {
@@ -101,7 +101,7 @@ struct AddSchoolView: View {
       }
     }
     .confirmationDialog(
-      "Duplicate School Detected",
+      "Duplicate school detected",
       isPresented: $viewModel.showDuplicateDialog,
       titleVisibility: .visible
     ) {
@@ -110,14 +110,14 @@ struct AddSchoolView: View {
       }
 
       if let existing = viewModel.duplicateResult?.duplicate {
-        Button("View Existing School") {
+        Button("View existing school") {
           viewModel.resetDuplicateState()
           finishSaving(existing)
         }
       }
 
       if viewModel.duplicateResult?.allowsCreatingAnyway == true {
-        Button("Proceed Anyway") {
+        Button("Proceed anyway") {
           Task {
             if let newSchool = await viewModel.proceedDespiteDuplicate() {
               finishSaving(newSchool)
@@ -233,7 +233,7 @@ private struct AddSchoolAutocompleteToggleSection: View {
         }
       }
     } header: {
-      Text("College Information")
+      Text("College information")
     } footer: {
       if formState.isAutocompleteEnabled {
         Text("Search by college name to auto-fill school information")

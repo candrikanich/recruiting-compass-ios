@@ -8,7 +8,7 @@ enum ActivityEventType: String, CaseIterable, Sendable, Codable {
   var label: String {
     switch self {
     case .interaction: return String(localized: "Interactions")
-    case .schoolStatusChange: return String(localized: "School Status Changes")
+    case .schoolStatusChange: return String(localized: "School status changes")
     case .documentUpload: return String(localized: "Documents")
     }
   }

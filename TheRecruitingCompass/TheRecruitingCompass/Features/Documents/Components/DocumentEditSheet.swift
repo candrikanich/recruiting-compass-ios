@@ -28,7 +28,7 @@ struct DocumentEditSheet: View {
             get: { viewModel.editSchoolId },
             set: { viewModel.editSchoolId = $0 }
           )) {
-            Text("General / Not School-Specific").tag(nil as String?)
+            Text("General / not school-specific").tag(nil as String?)
             ForEach(viewModel.schools, id: \.id) { school in
               Text(school.name).tag(school.id as String?)
             }
@@ -52,7 +52,7 @@ struct DocumentEditSheet: View {
           Text("Optional")
         }
       }
-      .navigationTitle("Edit Document")
+      .navigationTitle("Edit document")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {

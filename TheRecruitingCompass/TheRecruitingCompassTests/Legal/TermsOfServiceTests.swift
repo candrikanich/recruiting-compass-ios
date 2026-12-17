@@ -62,7 +62,7 @@ final class TermsOfServiceTests: XCTestCase {
     XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 12, 15])
   }
 
-  /// `TermsOfServiceView` renders "Last Updated: \(viewModel.lastUpdated)".
+  /// `TermsOfServiceView` renders "Last updated: \(viewModel.lastUpdated)".
   @MainActor
   func testTermsScreenLastUpdatedSaysDecember15_2026() {
     let rendered = TermsOfServiceViewModel().lastUpdated

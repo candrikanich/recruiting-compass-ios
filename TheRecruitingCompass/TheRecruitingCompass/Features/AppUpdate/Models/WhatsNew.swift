@@ -25,7 +25,7 @@ enum WhatsNewCatalog {
       highlights: [
         WhatsNewHighlight(
           systemImage: "person.2",
-          title: "Switch Families",
+          title: "Switch families",
           detail: "Parents in more than one family can now switch between them from the Dashboard."
         )
       ]
@@ -35,7 +35,7 @@ enum WhatsNewCatalog {
       highlights: [
         WhatsNewHighlight(
           systemImage: "person.badge.plus",
-          title: "Start Before Your Athlete",
+          title: "Start before your athlete",
           detail: "Parents can sign up first, add a school and see next steps before their athlete joins."
         )
       ]
@@ -45,7 +45,7 @@ enum WhatsNewCatalog {
       highlights: [
         WhatsNewHighlight(
           systemImage: "square.and.arrow.up",
-          title: "Share Your Offers",
+          title: "Share your offers",
           detail: "Share an offer or commitment as an image: open the school and tap Share."
         )
       ]
@@ -55,7 +55,7 @@ enum WhatsNewCatalog {
       highlights: [
         WhatsNewHighlight(
           systemImage: "eye",
-          title: "Choose What's Public",
+          title: "Choose what's public",
           detail: "Show or hide athletic details and social links on your Public profile screen."
         )
       ]
@@ -65,7 +65,7 @@ enum WhatsNewCatalog {
       highlights: [
         WhatsNewHighlight(
           systemImage: "magnifyingglass",
-          title: "Saved Searches",
+          title: "Saved searches",
           detail: "Save a search on Schools or Coaches and bring it back from the new Saved menu."
         )
       ]

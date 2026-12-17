@@ -41,7 +41,7 @@ struct SchoolRecommendationsWidget: View {
           .foregroundStyle(Color.amberGold)
           .accessibilityHidden(true)
 
-        Text("Recommended Schools")
+        Text("Recommended schools")
           .font(.brand(.headline))
           .accessibilityAddTraits(.isHeader)
       }

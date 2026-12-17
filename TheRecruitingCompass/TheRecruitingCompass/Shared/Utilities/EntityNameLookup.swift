@@ -14,12 +14,12 @@ enum EntityNameLookup {
   }
 
   static func schoolName(for schoolId: String?, in nameMap: [String: String]) -> String {
-    guard let schoolId else { return "Unknown School" }
-    return nameMap[schoolId] ?? "Unknown School"
+    guard let schoolId else { return "Unknown school" }
+    return nameMap[schoolId] ?? "Unknown school"
   }
 
   static func coachName(for coachId: String?, in nameMap: [String: String]) -> String {
-    guard let coachId else { return "Unknown Coach" }
-    return nameMap[coachId] ?? "Unknown Coach"
+    guard let coachId else { return "Unknown coach" }
+    return nameMap[coachId] ?? "Unknown coach"
   }
 }

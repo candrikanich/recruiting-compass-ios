@@ -23,7 +23,7 @@ final class AddSchoolDuplicateDetectionE2ETests: XCTestCase {
 
   // MARK: - Domain Match Tests
 
-  /// Test: Duplicate website domain detection shows dialog with "Website Domain" badge
+  /// Test: Duplicate website domain detection shows dialog with "Website domain" badge
   /// Covers spec duplicate detection - domain match (lines 727-735)
   @MainActor
   func testAddSchool_duplicateDomain_showsDialog() throws {
@@ -64,7 +64,7 @@ final class AddSchoolDuplicateDetectionE2ETests: XCTestCase {
     if dialogAppeared {
       add(app.takeScreenshot(name: "05-domain-dialog-shown"))
 
-      // Verify match type badge is "Website Domain" (yellow)
+      // Verify match type badge is "Website domain" (yellow)
       let matchTypeBadge = screen.duplicateMatchTypeBadge
 
       if matchTypeBadge.exists {
@@ -188,7 +188,7 @@ final class AddSchoolDuplicateDetectionE2ETests: XCTestCase {
   // MARK: - Duplicate Workflow Tests
 
   /// Test: User can proceed with duplicate creation after seeing warning
-  /// Covers "Proceed Anyway" flow in duplicate dialog
+  /// Covers "Proceed anyway" flow in duplicate dialog
   @MainActor
   func testAddSchool_duplicateDialog_proceedAnywayCreatesSchool() throws {
     // Given: User is logged in
@@ -228,7 +228,7 @@ final class AddSchoolDuplicateDetectionE2ETests: XCTestCase {
     if dialogAppeared {
       add(app.takeScreenshot(name: "26-proceed-dialog-appeared"))
 
-      // When: Tap "Proceed Anyway"
+      // When: Tap "Proceed anyway"
       screen.proceedWithDuplicate()
 
       add(app.takeScreenshot(name: "27-proceed-proceeded-anyway"))
@@ -238,7 +238,7 @@ final class AddSchoolDuplicateDetectionE2ETests: XCTestCase {
 
       add(app.takeScreenshot(name: "28-proceed-after-submit"))
 
-      let success = app.navigationBars["School Details"].waitForExistence(timeout: 10) ||
+      let success = app.navigationBars["School details"].waitForExistence(timeout: 10) ||
                     app.navigationBars["Schools"].waitForExistence(timeout: 10)
 
       XCTAssertTrue(
@@ -253,7 +253,7 @@ final class AddSchoolDuplicateDetectionE2ETests: XCTestCase {
 
       add(app.takeScreenshot(name: "30-proceed-no-duplicate"))
 
-      let success = app.navigationBars["School Details"].waitForExistence(timeout: 10) ||
+      let success = app.navigationBars["School details"].waitForExistence(timeout: 10) ||
                     app.navigationBars["Schools"].waitForExistence(timeout: 10)
 
       XCTAssertTrue(

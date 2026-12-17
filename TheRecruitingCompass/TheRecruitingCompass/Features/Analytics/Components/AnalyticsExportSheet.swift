@@ -39,7 +39,7 @@ struct AnalyticsExportSheet: View {
           .accessibilityHint("Downloads analytics data as a .\(format.fileExtension) file")
         }
       }
-      .navigationTitle("Export Analytics")
+      .navigationTitle("Export analytics")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {

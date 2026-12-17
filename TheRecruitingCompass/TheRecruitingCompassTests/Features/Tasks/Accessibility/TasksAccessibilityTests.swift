@@ -40,7 +40,7 @@ final class TasksAccessibilityTests: XCTestCase {
     let locked = task.isLocked ? "Locked" : "Unlocked"
     let req = task.required ? "Required" : "Optional"
     let label = "\(task.title), \(status), \(locked), \(req)"
-    XCTAssertEqual(label, "Request transcript, Not Started, Unlocked, Required")
+    XCTAssertEqual(label, "Request transcript, Not started, Unlocked, Required")
   }
 
   func testTaskCardCombinedLabel_LockedRequired() {

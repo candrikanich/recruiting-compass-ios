@@ -17,7 +17,7 @@ struct ResetStatusIcon: View {
   }
 
   private var tint: Color {
-    outcome == .success ? Color.successGreen : Color.red
+    outcome == .success ? Color.successGreen : Color.errorRed
   }
 
   var body: some View {

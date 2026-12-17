@@ -48,15 +48,15 @@ enum DashboardWidgetID: String, CaseIterable, Codable, Identifiable {
 
   var label: String {
     switch self {
-    case .actionItems: return String(localized: "Action Items")
-    case .coachFollowup: return String(localized: "Coaches Follow-up")
-    case .upcomingEvents: return String(localized: "Events Summary")
-    case .quickTasks: return String(localized: "Quick Tasks")
-    case .atAGlance: return String(localized: "At A Glance")
-    case .recruitingCalendar: return String(localized: "Recruiting Calendar")
+    case .actionItems: return String(localized: "Action items")
+    case .coachFollowup: return String(localized: "Coaches follow-up")
+    case .upcomingEvents: return String(localized: "Events summary")
+    case .quickTasks: return String(localized: "Quick tasks")
+    case .atAGlance: return String(localized: "At A glance")
+    case .recruitingCalendar: return String(localized: "Recruiting calendar")
     case .performance: return String(localized: "Performance")
-    case .interactionTrends: return String(localized: "Interaction Trend")
-    case .recentActivity: return String(localized: "Recent Activity")
+    case .interactionTrends: return String(localized: "Interaction trend")
+    case .recentActivity: return String(localized: "Recent activity")
     }
   }
 

@@ -82,21 +82,21 @@ final class InteractionModelTests: XCTestCase {
     let interaction = createInteraction(type: .phoneCall, subject: nil)
 
     // Then
-    XCTAssertEqual(interaction.displaySubject, "Phone Call")
+    XCTAssertEqual(interaction.displaySubject, "Phone call")
   }
 
   // MARK: - InteractionType Tests
 
   func testInteractionType_DisplayNames() {
     XCTAssertEqual(InteractionType.email.displayName, "Email")
-    XCTAssertEqual(InteractionType.phoneCall.displayName, "Phone Call")
+    XCTAssertEqual(InteractionType.phoneCall.displayName, "Phone call")
     XCTAssertEqual(InteractionType.text.displayName, "Text")
-    XCTAssertEqual(InteractionType.inPersonVisit.displayName, "In-Person Visit")
-    XCTAssertEqual(InteractionType.virtualMeeting.displayName, "Virtual Meeting")
+    XCTAssertEqual(InteractionType.inPersonVisit.displayName, "In-person visit")
+    XCTAssertEqual(InteractionType.virtualMeeting.displayName, "Virtual meeting")
     XCTAssertEqual(InteractionType.camp.displayName, "Camp")
     XCTAssertEqual(InteractionType.showcase.displayName, "Showcase")
     XCTAssertEqual(InteractionType.tweet.displayName, "Tweet")
-    XCTAssertEqual(InteractionType.directMessage.displayName, "Direct Message")
+    XCTAssertEqual(InteractionType.directMessage.displayName, "Direct message")
   }
 
   func testInteractionType_Icons() {
@@ -128,7 +128,7 @@ final class InteractionModelTests: XCTestCase {
   // MARK: - Sentiment Tests
 
   func testSentiment_DisplayNames() {
-    XCTAssertEqual(Sentiment.veryPositive.displayName, "Very Positive")
+    XCTAssertEqual(Sentiment.veryPositive.displayName, "Very positive")
     XCTAssertEqual(Sentiment.positive.displayName, "Positive")
     XCTAssertEqual(Sentiment.neutral.displayName, "Neutral")
     XCTAssertEqual(Sentiment.negative.displayName, "Negative")

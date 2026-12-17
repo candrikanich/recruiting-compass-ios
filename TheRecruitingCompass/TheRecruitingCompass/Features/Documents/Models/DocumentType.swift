@@ -27,13 +27,13 @@ enum DocumentType: String, Codable, CaseIterable, Sendable {
 
   var label: String {
     switch self {
-    case .highlightVideo: return String(localized: "Highlight Video")
+    case .highlightVideo: return String(localized: "Highlight video")
     case .transcript: return String(localized: "Transcript")
     case .resume: return String(localized: "Resume")
-    case .recLetter: return String(localized: "Recommendation Letter")
+    case .recLetter: return String(localized: "Recommendation letter")
     case .questionnaire: return String(localized: "Questionnaire")
-    case .statsSheet: return String(localized: "Stats Sheet")
-    case .coachAttachment: return String(localized: "Coach Attachment")
+    case .statsSheet: return String(localized: "Stats sheet")
+    case .coachAttachment: return String(localized: "Coach attachment")
     case .other: return String(localized: "Document")
     }
   }

@@ -112,7 +112,7 @@ final class CreateEventE2ETests: XCTestCase {
 
     XCTAssertFalse(screen.endDatePicker.exists, "End date starts off")
 
-    screen.turnOn("End Date")
+    screen.turnOn("End date")
 
     add(app.takeScreenshot(name: "17-auto-date-end-on"))
 
@@ -134,7 +134,7 @@ final class CreateEventE2ETests: XCTestCase {
 
     add(app.takeScreenshot(name: "19-auto-time-initial"))
 
-    screen.turnOn("Start Time")
+    screen.turnOn("Start time")
     let startTimePicker = screen.startTimePicker
     XCTAssertTrue(startTimePicker.waitForExistence(timeout: 3), "Start time picker should appear")
     XCTAssertFalse(screen.endTimePicker.exists, "End time starts off")

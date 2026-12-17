@@ -57,7 +57,7 @@ struct InteractionAddSchoolSheet: View {
           onNameChanged: { viewModel.handleNameChanged($0) }
         )
       }
-      .navigationTitle("Add School")
+      .navigationTitle("Add school")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
@@ -87,7 +87,7 @@ struct InteractionAddSchoolSheet: View {
         }
       }
       .confirmationDialog(
-        "Duplicate School Detected",
+        "Duplicate school detected",
         isPresented: $viewModel.showDuplicateDialog,
         titleVisibility: .visible
       ) {
@@ -95,14 +95,14 @@ struct InteractionAddSchoolSheet: View {
           viewModel.cancelDuplicate()
         }
 
-        Button("Use Existing School") {
+        Button("Use existing school") {
           if let existing = viewModel.duplicateResult?.duplicate {
             onSchoolCreated(existing)
           }
         }
 
         if viewModel.duplicateResult?.allowsCreatingAnyway == true {
-          Button("Proceed Anyway") {
+          Button("Proceed anyway") {
             Task {
               if let newSchool = await viewModel.proceedDespiteDuplicate() {
                 onSchoolCreated(newSchool)
@@ -201,7 +201,7 @@ private struct InteractionAddSchoolAutocompleteToggleSection: View {
         }
       }
     } header: {
-      Text("College Information")
+      Text("College information")
     } footer: {
       if formState.isAutocompleteEnabled {
         Text("Search by college name to auto-fill school information")
