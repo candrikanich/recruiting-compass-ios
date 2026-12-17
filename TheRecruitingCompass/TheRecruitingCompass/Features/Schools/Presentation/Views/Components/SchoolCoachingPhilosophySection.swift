@@ -79,6 +79,7 @@ struct SchoolCoachingPhilosophySection: View {
                 .foregroundStyle(Color.accentPrimary)
 
               Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+                .symbolSwap(on: isExpanded, bounce: false)
                 .font(.brand(.caption))
                 .foregroundStyle(Color.accentPrimary)
                 .accessibilityHidden(true)
