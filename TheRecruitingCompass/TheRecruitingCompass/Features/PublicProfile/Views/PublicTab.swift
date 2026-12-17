@@ -126,21 +126,7 @@ struct PublicTab: View {
         .background(Color.Surface.card)
         .clipShape(RoundedRectangle(cornerRadius: 12))
 
-        if let publishError = vm.publishError {
-            Text(publishError)
-                .font(.brand(.caption))
-                .foregroundStyle(.red)
-                .padding(.horizontal, 16)
-                .accessibilityIdentifier("publicProfilePublishError")
-        }
-
-        if vm.isReadOnly {
-            Text(PublicProfileViewModel.lapsedNotice)
-                .font(.brand(.caption))
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 16)
-                .accessibilityIdentifier("publicProfileLapsedNotice")
-        }
+        PublishStatusNotes(publishError: vm.publishError, isReadOnly: vm.isReadOnly)
 
         if vm.isGuardianPending && !vm.isPublished {
             Text("Publishing is locked until your guardian confirms your account.")
@@ -609,10 +595,4 @@ struct PublicTab: View {
             await vm.assembleCard()
         }
     }
-}
-
-/// Wraps the exported PDF's temp-file URL so it can drive a `.sheet(item:)`.
-private struct ExportedProfilePDF: Identifiable {
-    let id = UUID()
-    let url: URL
 }
