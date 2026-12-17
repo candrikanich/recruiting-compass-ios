@@ -447,6 +447,22 @@ final class SchoolDetailViewModelPhase1Tests: XCTestCase {
     XCTAssertNil(viewModel.errorMessage)
   }
 
+  func testToggleFavorite_secondTapWhileSavingIsIgnored() async {
+    viewModel.school = createMockSchool(isFavorite: false)
+    let gate = AsyncGate()
+    mockSchoolsService.toggleFavoriteGate = { await gate.wait() }
+
+    let save = Task { await viewModel.toggleFavorite() }
+    let entered = await gate.untilEntered()
+    XCTAssertTrue(entered, "the save never started")
+    await viewModel.toggleFavorite()
+
+    XCTAssertEqual(mockSchoolsService.toggleFavoriteCallCount, 1)
+    XCTAssertTrue(viewModel.school?.isFavorite ?? false)
+    gate.open()
+    await save.value
+  }
+
   func testToggleFavorite_RevertOnError() async {
     // Given
     let school = createMockSchool(isFavorite: false)

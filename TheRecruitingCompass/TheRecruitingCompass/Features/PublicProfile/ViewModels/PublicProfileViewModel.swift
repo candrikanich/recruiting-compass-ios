@@ -37,6 +37,11 @@ final class PublicProfileViewModel {
     /// Web's "Athletic details and social links" toggle: gates social handles, jersey number and
     /// athletic details on the public page. Defaults to the adult column default until a profile loads.
     var showAthletic: Bool = true
+    /// Set once a dismiss succeeds, so the note stays gone until the next load returns the server's own stamp.
+    private var athleticNoticeDismissed = false
+    private(set) var isDismissingAthleticNotice = false
+    /// Why the last dismiss failed; the note stays visible alongside it.
+    private(set) var athleticNoticeError: String?
     var availableSchools: [School] = []
     var isLoading = false
     var slugError: String?
@@ -311,6 +316,40 @@ final class PublicProfileViewModel {
             slugError = String(localized: "That custom URL is reserved.")
         }
     }
+
+    // MARK: - Athletic-details hidden note (web#2172)
+
+    /// Same conditions as web `showAthleticNotice`: the backfill hid the details, the family hasn't dismissed
+    /// the note, and the details are still hidden (turning them back on makes the note moot).
+    var showAthleticNotice: Bool {
+        guard let profile, !athleticNoticeDismissed else { return false }
+        return profile.athleticHiddenNoticeAt != nil
+            && profile.athleticHiddenNoticeDismissedAt == nil
+            && !showAthletic
+    }
+
+    /// Persists the dismissal server-side (so it holds across devices). The note only goes away once the
+    /// server accepted it; a failure keeps it visible with an error.
+    func dismissAthleticNotice() async {
+        guard !isDismissingAthleticNotice else { return }
+        isDismissingAthleticNotice = true
+        athleticNoticeError = nil
+        defer { isDismissingAthleticNotice = false }
+        let payload = UpdateProfilePayload(dismissAthleticNotice: true, athleteId: athleteId)
+        do {
+            try await service.updateProfile(payload, accessToken: token)
+            athleticNoticeDismissed = true
+        } catch PublicProfileAPIError.unauthorized {
+            let refreshed: Void? = await retryAfterRefresh {
+                try await self.service.updateProfile(payload, accessToken: self.token)
+            }
+            if refreshed != nil { athleticNoticeDismissed = true } else { athleticNoticeError = Self.dismissFailedMessage }
+        } catch {
+            athleticNoticeError = Self.dismissFailedMessage
+        }
+    }
+
+    private static let dismissFailedMessage = String(localized: "Couldn't dismiss this. Try again.")
 
     // MARK: - Debounced text saves
 

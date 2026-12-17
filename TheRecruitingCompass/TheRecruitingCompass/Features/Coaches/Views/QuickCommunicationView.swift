@@ -170,6 +170,9 @@ struct QuickCommunicationView: View {
       Button {
         // Collect any unresolved template data in the unified step; skip straight to
         // preview when the template resolves fully.
+        if viewModel.hasMissingInfo {
+          viewModel.beginMissingInfoStep(isParent: familyManager.currentMember?.isParent == true)
+        }
         path.append(viewModel.hasMissingInfo
           ? QuickCommStep.completeInfo(channel) : QuickCommStep.preview(channel))
       } label: {
@@ -200,11 +203,11 @@ struct QuickCommunicationView: View {
           .font(.brand(.caption))
           .foregroundStyle(.secondary)
 
-        ForEach(viewModel.missingInfoFields) { field in
+        ForEach(viewModel.missingInfoStepFields) { field in
           missingInfoRow(field, isParent: isParent)
         }
 
-        if isParent && viewModel.missingInfoFields.contains(where: { !$0.editableByParent }) {
+        if isParent && viewModel.missingInfoStepFields.contains(where: { !$0.editableByParent }) {
           Text("Ask the athlete to answer these.")
             .font(.brand(.caption2))
             .foregroundStyle(.tertiary)
@@ -251,7 +254,8 @@ struct QuickCommunicationView: View {
         prompt: field.prompt,
         text: viewModel.missingInfoBinding(for: field),
         disabled: isParent && !field.editableByParent,
-        singleLine: !multiline)
+        singleLine: !multiline,
+        flag: viewModel.isUneditedStarter(field) ? field.flag : nil)
     case .boolean:
       QuickCommQuestionnaireField(
         title: field.title,
@@ -610,6 +614,8 @@ private struct QuickCommSpecificityField: View {
   @Binding var text: String
   let disabled: Bool
   var singleLine: Bool = false
+  /// Shown while the editor holds unedited starter text — generic copy coaches delete on sight.
+  var flag: String?
 
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
@@ -625,9 +631,15 @@ private struct QuickCommSpecificityField: View {
       }
       .textFieldStyle(.roundedBorder)
       .disabled(disabled)
+      if let flag {
+        Label(flag, systemImage: "exclamationmark.triangle.fill")
+          .font(.brand(.caption, weight: .medium))
+          .foregroundStyle(Color.warningOrange)
+          .accessibilityIdentifier("quickCommPersonalizeFlag")
+      }
     }
     .accessibilityElement(children: .combine)
-    .accessibilityLabel(title)
+    .accessibilityLabel(flag.map { "\(title). \($0)" } ?? title)
   }
 }
 

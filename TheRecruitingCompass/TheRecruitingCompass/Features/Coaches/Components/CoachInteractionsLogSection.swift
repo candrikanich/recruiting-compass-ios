@@ -240,6 +240,7 @@ private struct ExpandableInteractionRow: View {
               .font(.brand(.caption))
               .foregroundStyle(Color.secondaryText)
             Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+              .symbolSwap(on: isExpanded, bounce: false)
               .font(.brand(.caption2))
               .foregroundStyle(Color.secondaryText)
               .accessibilityHidden(true)

@@ -146,4 +146,20 @@ final class TaskWithStatusTests: XCTestCase {
     XCTAssertTrue(task.hasIncompletePrerequisites)
     XCTAssertNotNil(task.deadlineDate)
   }
+
+  func testWithStatus_swapsStatusAndKeepsEverythingElse() {
+    let original = TaskWithStatus(
+      id: "1", title: "T", gradeLevel: 10, category: "c", required: true,
+      athleteTask: AthleteTaskStatus(taskId: "1", userId: "u", status: .notStarted, completedAt: nil, isRecoveryTask: true),
+      hasIncompletePrerequisites: false
+    )
+
+    let completed = original.withStatus(.completed, userId: "u")
+
+    XCTAssertEqual(completed.effectiveStatus, .completed)
+    XCTAssertNotNil(completed.athleteTask?.completedAt)
+    XCTAssertEqual(completed.athleteTask?.isRecoveryTask, true)
+    XCTAssertEqual(completed.title, "T")
+    XCTAssertEqual(original.effectiveStatus, .notStarted)
+  }
 }

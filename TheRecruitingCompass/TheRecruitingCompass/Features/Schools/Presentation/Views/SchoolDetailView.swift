@@ -11,6 +11,7 @@ struct SchoolDetailView: View {
   @Environment(\.filterCoachesBySchool) private var filterCoachesBySchool
   @State private var navigationDestination: NavigationDestination?
   @State private var showHomeLocationSheet = false
+  @State private var awaitingFavoriteChange = false
   @State private var showAdvanceToast = false
   @State private var advanceToastMessage: String?
   @State private var quickCommunicationContext: QuickCommunicationContext?
@@ -56,11 +57,15 @@ struct SchoolDetailView: View {
       if viewModel.school != nil {
         ToolbarItem(placement: .primaryAction) {
           Button {
+            awaitingFavoriteChange = true
             Task { await viewModel.toggleFavorite() }
           } label: {
             Image(systemName: (viewModel.school?.isFavorite ?? false) ? "star.fill" : "star")
               .foregroundStyle((viewModel.school?.isFavorite ?? false) ? .yellow : .gray)
+              .symbolSwap(on: viewModel.school?.isFavorite ?? false)
           }
+          .favoriteChangeFeedback(isFavorite: viewModel.school?.isFavorite ?? false, awaitingChange: $awaitingFavoriteChange)
+          .accessibilityAddTraits((viewModel.school?.isFavorite ?? false) ? .isSelected : [])
           .accessibilityLabel((viewModel.school?.isFavorite ?? false) ? String(localized: "Unfavorite") : String(localized: "Favorite"))
           .accessibilityIdentifier("favorite-button")
         }

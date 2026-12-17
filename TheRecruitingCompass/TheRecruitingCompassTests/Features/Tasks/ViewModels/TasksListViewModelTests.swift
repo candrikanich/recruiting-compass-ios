@@ -211,6 +211,66 @@ final class TasksListViewModelTests: XCTestCase {
     XCTAssertTrue(viewModel.showSuccessMessage)
   }
 
+  func testMarkComplete_flipsTaskBeforeServiceReturns() async {
+    mockService.stubbedTasks = [
+      TaskWithStatus(id: "t1", title: "Task", gradeLevel: 10, category: "c", required: true, hasIncompletePrerequisites: false)
+    ]
+    await viewModel.loadTasks()
+    let gate = AsyncGate()
+    mockService.updateTaskStatusGate = { await gate.wait() }
+
+    let save = Task { await viewModel.markComplete(taskId: "t1") }
+    let entered = await gate.untilEntered()
+    XCTAssertTrue(entered, "the save never started")
+
+    XCTAssertEqual(viewModel.tasks.first?.effectiveStatus, .completed)
+    XCTAssertEqual(viewModel.completionCount, 1)
+    gate.open()
+    await save.value
+  }
+
+  func testMarkComplete_secondTapWhileSavingIsIgnored() async {
+    mockService.stubbedTasks = [
+      TaskWithStatus(id: "t1", title: "Task", gradeLevel: 10, category: "c", required: true, hasIncompletePrerequisites: false)
+    ]
+    await viewModel.loadTasks()
+    let gate = AsyncGate()
+    mockService.updateTaskStatusGate = { await gate.wait() }
+
+    let save = Task { await viewModel.markComplete(taskId: "t1") }
+    let entered = await gate.untilEntered()
+    XCTAssertTrue(entered, "the save never started")
+    await viewModel.markComplete(taskId: "t1")
+
+    XCTAssertEqual(mockService.updateTaskStatusCallCount, 1)
+    XCTAssertEqual(viewModel.completionCount, 1)
+    gate.open()
+    await save.value
+  }
+
+  func testMarkComplete_failureRollsBackAndSetsError() async {
+    mockService.stubbedTasks = [
+      TaskWithStatus(id: "t1", title: "Task", gradeLevel: 10, category: "c", required: true, hasIncompletePrerequisites: false)
+    ]
+    await viewModel.loadTasks()
+    mockService.shouldThrowUpdateError = true
+
+    await viewModel.markComplete(taskId: "t1")
+
+    XCTAssertEqual(viewModel.tasks.first?.effectiveStatus, .notStarted)
+    XCTAssertEqual(viewModel.errorMessage, "Failed to update task. Please try again.")
+    XCTAssertFalse(viewModel.showSuccessMessage)
+  }
+
+  func testIsDimmed_onlySiblingsOfTheExpandedTaskAreDimmed() {
+    XCTAssertFalse(viewModel.isDimmed(taskId: "t1"))
+
+    viewModel.toggleExpanded(taskId: "t1")
+
+    XCTAssertFalse(viewModel.isDimmed(taskId: "t1"))
+    XCTAssertTrue(viewModel.isDimmed(taskId: "t2"))
+  }
+
   func testToggleExpanded() {
     viewModel.toggleExpanded(taskId: "t1")
     XCTAssertEqual(viewModel.expandedTaskId, "t1")

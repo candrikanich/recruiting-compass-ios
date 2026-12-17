@@ -27,6 +27,12 @@ struct AdaptiveRootContent: View {
   @State private var coachesPrefilterSchoolId: String?
   @State private var dashboardViewModel = DashboardViewModel()
   @State private var emailVerificationBannerViewModel = EmailVerificationBannerViewModel()
+  @State private var notificationsViewModel = NotificationsListViewModel()
+  @State private var schoolsPath = NavigationPath()
+  @State private var coachesPath = NavigationPath()
+  @State private var interactionsPath = NavigationPath()
+  // Type-erased: the Dashboard stack also pushes `DashboardDestination` values, which a `[MorePath]` path would drop.
+  @State private var detailPath = NavigationPath()
 
   var body: some View {
     if sizeClass == .regular {
@@ -39,7 +45,7 @@ struct AdaptiveRootContent: View {
   @ViewBuilder
   private var iPadLayout: some View {
     NavigationSplitView(columnVisibility: $columnVisibility) {
-      SidebarView(selection: $selectedDestination)
+      SidebarView(selection: sidebarSelection, unreadCount: notificationsViewModel.unreadCount)
     } detail: {
       detailView(for: selectedDestination ?? .dashboard)
     }
@@ -47,14 +53,19 @@ struct AdaptiveRootContent: View {
     .background {
       keyboardShortcuts
     }
-    .environment(\.switchTab, { selectedDestination = appDestination(for: $0) ?? selectedDestination })
+    .environment(\.switchTab, { tab in
+      if let destination = appDestination(for: tab) { select(destination) }
+    })
     .environment(\.filterCoachesBySchool, { schoolId in
       coachesPrefilterSchoolId = schoolId
-      selectedDestination = .coaches
+      select(.coaches)
     })
     .environment(\.openMoreSection, { section in
-      selectedDestination = AppDestination(rawValue: section.rawValue) ?? selectedDestination
+      if let destination = AppDestination(rawValue: section.rawValue) { select(destination) }
     })
+    .task {
+      await notificationsViewModel.fetchNotifications()
+    }
     .onChange(of: selectedDestination, initial: true) { _, destination in
       if let destination { Analytics.screen(destination.rawValue) }
     }
@@ -68,7 +79,29 @@ struct AdaptiveRootContent: View {
     .onChange(of: pendingPushDestination) { _, destination in
       guard let destination else { return }
       pendingPushDestination = nil
-      selectedDestination = appDestination(for: destination)
+      apply(SidebarRoute.route(for: destination))
+    }
+  }
+
+  /// A sidebar pick starts its section at the root; a stale pushed screen from another section must not carry over.
+  private var sidebarSelection: Binding<AppDestination?> {
+    Binding(get: { selectedDestination }, set: { if let destination = $0 { select(destination) } })
+  }
+
+  private func select(_ destination: AppDestination) {
+    selectedDestination = destination
+    detailPath = NavigationPath()
+  }
+
+  private func apply(_ route: SidebarRoute) {
+    selectedDestination = route.destination
+    detailPath = NavigationPath(route.morePath)
+    guard let id = route.recordId else { return }
+    switch route.destination {
+    case .schools: schoolsPath = NavigationPath([SchoolDestination.detail(id)])
+    case .coaches: coachesPath = NavigationPath([CoachDestination.detail(id)])
+    case .interactions: interactionsPath = NavigationPath([InteractionDestination.detail(id)])
+    default: break
     }
   }
 
@@ -78,11 +111,11 @@ struct AdaptiveRootContent: View {
   private var keyboardShortcuts: some View {
     let mainItems = AppDestination.allCases.filter { $0.section == .main }
     ForEach(Array(mainItems.enumerated()), id: \.element) { index, destination in
-      Button("") { selectedDestination = destination }
+      Button("") { select(destination) }
         .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: .command)
         .hidden()
     }
-    Button("") { selectedDestination = .settings }
+    Button("") { select(.settings) }
       .keyboardShortcut(",", modifiers: .command)
       .hidden()
   }
@@ -97,19 +130,6 @@ struct AdaptiveRootContent: View {
     }
   }
 
-  private func appDestination(for notification: NotificationDestination) -> AppDestination {
-    switch notification {
-    case .schoolDetail: return .schools
-    case .coachDetail: return .coaches
-    case .interactionDetail: return .interactions
-    case .offerDetail: return .offers
-    case .eventDetail: return .events
-    case .inboundDraftsList: return .inboundDrafts
-    case .familyManagement, .profileContacts: return .settings
-    case .notificationsList: return .dashboard
-    }
-  }
-
   // Schools/Coaches/Interactions each own an internal `NavigationStack(path:)` already —
   // wrapping them again here would double-nest (broken push behavior, double nav bar).
   // Every other destination has no stack of its own, so it needs one from us.
@@ -117,13 +137,13 @@ struct AdaptiveRootContent: View {
   private func detailView(for destination: AppDestination) -> some View {
     switch destination {
     case .schools:
-      SchoolsListView()
+      SchoolsListView(navigationPath: $schoolsPath)
     case .coaches:
-      CoachesListView(prefilterSchoolId: $coachesPrefilterSchoolId)
+      CoachesListView(prefilterSchoolId: $coachesPrefilterSchoolId, navigationPath: $coachesPath)
     case .interactions:
-      InteractionsListView()
+      InteractionsListView(navigationPath: $interactionsPath)
     default:
-      NavigationStack {
+      NavigationStack(path: $detailPath) {
         Group {
           switch destination {
           case .dashboard:
@@ -132,41 +152,20 @@ struct AdaptiveRootContent: View {
               .navigationDestination(for: DashboardDestination.self) { dashboardDestination in
                 dashboardDestinationView(for: dashboardDestination)
               }
-          case .timeline:
-            RecruitingTimelineView()
-          case .events:
-            EventsListView()
-          case .performance:
-            PerformanceDashboardView()
-          case .offers:
-            OffersListView()
-          case .analytics:
-            AnalyticsDashboardView()
-          case .documents:
-            DocumentsListView()
-          case .deadlines:
-            DeadlinesListView()
-          case .inboundDrafts:
-            InboundDraftsView()
-          case .settings:
-            SettingsView()
           case .schools, .coaches, .interactions:
             EmptyView() // unreachable — handled above
+          default:
+            if let section = destination.moreSection {
+              MoreSectionDestination(section: section, notificationsViewModel: notificationsViewModel)
+            }
           }
         }
         .navigationDestination(for: MorePath.self) { morePath in
-          switch morePath {
-          case .eventDetail(let eventId):
-            EventDetailView(eventId: eventId)
-          case .offerDetail(let offerId):
-            OfferDetailView(offerId: offerId)
-          case .familyManagement:
-            FamilyManagementView()
-          case .section, .helpSection:
-            EmptyView()
-          }
+          MorePathDestination(morePath: morePath, notificationsViewModel: notificationsViewModel)
         }
       }
+      // One stack per sidebar item, so switching items never shows another item's pushed screens.
+      .id(destination)
     }
   }
 
@@ -177,17 +176,17 @@ struct AdaptiveRootContent: View {
   private func dashboardDestinationView(for destination: DashboardDestination) -> some View {
     switch destination {
     case .coaches:
-      Color.clear.onAppear { selectedDestination = .coaches }
+      Color.clear.onAppear { select(.coaches) }
     case .schools:
-      Color.clear.onAppear { selectedDestination = .schools }
+      Color.clear.onAppear { select(.schools) }
     case .interactions:
-      Color.clear.onAppear { selectedDestination = .interactions }
+      Color.clear.onAppear { select(.interactions) }
     case .offers:
       OffersListView()
     case .accepted:
       OffersListView()
     case .aTier:
-      Color.clear.onAppear { selectedDestination = .schools }
+      Color.clear.onAppear { select(.schools) }
     case .suggestions:
       SuggestionsListView(viewModel: dashboardViewModel)
     case .familyManagement:

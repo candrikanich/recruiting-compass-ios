@@ -4,6 +4,8 @@ struct SchoolCardView: View {
   let school: School
   let onToggleFavorite: () -> Void
   var onDelete: () -> Void = {}
+  /// Row tap. The card body is the Button and star/trash are its siblings: SwiftUI drops taps on Buttons nested in a Button.
+  var onOpen: () -> Void = {}
   var overall: OverallPersonalFit? = nil
 
   @Environment(\.sizeCategory) private var sizeCategory
@@ -18,7 +20,23 @@ struct SchoolCardView: View {
     sizeCategory.isAccessibilityCategory ? .brand(.title2, weight: .bold) : .brand(.body, weight: .bold)
   }
 
+  private var actionButtonSpacing: CGFloat { 16 }
+  private var actionButtonSize: CGFloat { 44 }
+
   var body: some View {
+    ZStack(alignment: .topTrailing) {
+      Button(action: onOpen) { cardContent }
+        .buttonStyle(.pressableCard)
+
+      actionButtons
+        .padding(.top, 16 + max(0, (initialsSize - actionButtonSize) / 2))
+        .padding(.trailing, 16)
+    }
+    .accessibilityElement(children: .contain)
+  }
+
+  @ViewBuilder
+  private var cardContent: some View {
     VStack(alignment: .leading, spacing: 12) {
       headerSection
       badgesSection
@@ -34,7 +52,6 @@ struct SchoolCardView: View {
     .clipShape(.rect(cornerRadius: 12))
     .brandShadowSm()
     .hoverEffect(.highlight)
-    .accessibilityElement(children: .contain)
   }
 
   // MARK: - Header
@@ -59,8 +76,17 @@ struct SchoolCardView: View {
 
       Spacer()
 
-      FavoriteStarButton(isFavorite: school.isFavorite, action: onToggleFavorite)
+      // Keeps the title clear of the star and trash buttons overlaid in `actionButtons`.
+      Color.clear
+        .frame(width: actionButtonSize * 2 + actionButtonSpacing, height: actionButtonSize)
+        .accessibilityHidden(true)
+    }
+  }
 
+  @ViewBuilder
+  private var actionButtons: some View {
+    HStack(spacing: actionButtonSpacing) {
+      FavoriteStarButton(isFavorite: school.isFavorite, action: onToggleFavorite)
       deleteButton
     }
   }
