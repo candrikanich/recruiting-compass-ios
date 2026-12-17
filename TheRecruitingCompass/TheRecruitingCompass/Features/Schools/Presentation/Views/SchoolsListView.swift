@@ -6,6 +6,7 @@ struct SchoolsListView: View {
   @Environment(FamilyManager.self) private var familyManager
   @Environment(AuthManager.self) private var authManager
   @State private var navigationPath = NavigationPath()
+  @Namespace private var rowZoomNamespace
   @Binding private var externalNavigationPath: NavigationPath
 
   init(navigationPath: Binding<NavigationPath>? = nil) {
@@ -98,6 +99,7 @@ struct SchoolsListView: View {
         switch destination {
         case .detail(let schoolId):
           SchoolDetailView(schoolId: schoolId)
+            .navigationTransition(.zoom(sourceID: schoolId, in: rowZoomNamespace))
         case .add:
           AddSchoolView(
             schoolsService: viewModel.schoolsService,
@@ -211,6 +213,7 @@ struct SchoolsListView: View {
         .padding(.bottom, 12)
       }
       .buttonStyle(.pressableCard)
+      .matchedTransitionSource(id: school.id, in: rowZoomNamespace)
     }
   }
 }
