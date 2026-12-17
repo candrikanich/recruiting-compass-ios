@@ -8,18 +8,20 @@ final class AppDestinationTests: XCTestCase {
   }
 
   func testSectionGrouping() {
-    let mainItems = AppDestination.allCases.filter { $0.section == .main }
-    let moreItems = AppDestination.allCases.filter { $0.section == .more }
-    let bottomItems = AppDestination.allCases.filter { $0.section == .bottom }
-
-    XCTAssertEqual(mainItems.count, 6, "Main: dashboard, schools, coaches, interactions, timeline, events")
-    XCTAssertEqual(moreItems.count, 7, "More: performance, offers, analytics, documents, deadlines, activity, inboundDrafts")
-    XCTAssertEqual(bottomItems, [.notifications, .publicProfile, .settings, .helpCenter])
+    func items(_ section: AppDestination.SidebarSection) -> [AppDestination] {
+      AppDestination.allCases.filter { $0.section == section }
+    }
+    XCTAssertEqual(items(.main), [.dashboard, .schools, .coaches, .interactions], "Main = the compact tab bar")
+    XCTAssertEqual(
+      items(.recruiting),
+      [.timeline, .events, .deadlines, .documents, .offers, .performance, .analytics, .activity, .inboundDrafts])
+    XCTAssertEqual(items(.account), [.notifications, .publicProfile, .settings])
+    XCTAssertEqual(items(.support), [.helpCenter])
   }
 
-  func testMainSectionOrder() {
-    let mainItems = AppDestination.allCases.filter { $0.section == .main }
-    XCTAssertEqual(mainItems, [.dashboard, .schools, .coaches, .interactions, .timeline, .events])
+  /// HIG tab-bars: keep five or fewer tabs so compact and regular widths stay consistent.
+  func testCompactTabBarHasFiveOrFewerItemsIncludingMore() {
+    XCTAssertLessThanOrEqual(AppDestination.SidebarSection.main.destinationsIgnoringFlags.count + 1, 5)
   }
 
   func testEachCaseHasLabel() {
