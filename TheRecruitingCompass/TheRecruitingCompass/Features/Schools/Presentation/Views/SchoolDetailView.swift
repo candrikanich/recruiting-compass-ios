@@ -60,9 +60,7 @@ struct SchoolDetailView: View {
             awaitingFavoriteChange = true
             Task { await viewModel.toggleFavorite() }
           } label: {
-            Image(systemName: (viewModel.school?.isFavorite ?? false) ? "star.fill" : "star")
-              .foregroundStyle((viewModel.school?.isFavorite ?? false) ? .yellow : .gray)
-              .symbolSwap(on: viewModel.school?.isFavorite ?? false)
+            LiquidStarIcon(isFavorite: viewModel.school?.isFavorite ?? false)
           }
           .favoriteChangeFeedback(isFavorite: viewModel.school?.isFavorite ?? false, awaitingChange: $awaitingFavoriteChange)
           .accessibilityAddTraits((viewModel.school?.isFavorite ?? false) ? .isSelected : [])
