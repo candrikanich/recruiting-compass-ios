@@ -14,7 +14,7 @@ struct ParentPreviewBanner: View {
         .accessibilityHidden(true)
 
       VStack(alignment: .leading, spacing: 2) {
-        Text("Parent Preview Mode")
+        Text("Parent preview mode")
           .font(.brand(.subheadline, weight: .semibold))
           .foregroundStyle(Color.Surface.onBrandTint)
 

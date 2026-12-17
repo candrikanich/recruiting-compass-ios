@@ -20,6 +20,7 @@ struct StatCardView: View {
 
       Text("\(card.value)")
         .font(.brand(.title, weight: .bold))
+        .monospacedDigit()
         .foregroundStyle(Color.darkSlate)
 
       Text(card.title)

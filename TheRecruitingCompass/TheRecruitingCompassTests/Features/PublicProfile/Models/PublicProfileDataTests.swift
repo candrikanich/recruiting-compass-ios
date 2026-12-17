@@ -66,7 +66,7 @@ final class PublicProfileDataTests: XCTestCase {
 
     func testTeamHistoryEntryContactOnlyWhenPresent() {
         let noContact = PublicProfileData.TeamHistoryEntry(
-            name: "Central HS", level: "12th Grade", coach: "Coach Lee", contact: nil, years: nil
+            name: "Central HS", level: "12th grade", coach: "Coach Lee", contact: nil, years: nil
         )
         XCTAssertNil(noContact.contact)
 

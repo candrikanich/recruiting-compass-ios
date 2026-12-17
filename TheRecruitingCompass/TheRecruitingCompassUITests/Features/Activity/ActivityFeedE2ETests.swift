@@ -114,8 +114,8 @@ final class ActivityFeedE2ETests: XCTestCase {
 
     add(app.takeScreenshot(name: "07-filter-interactions-result"))
 
-    // When: Switch back to "All Activities"
-    screen.selectTypeFilter("All Activities")
+    // When: Switch back to "All activities"
+    screen.selectTypeFilter("All activities")
     sleep(1)
 
     let restoredCount = screen.allActivityElements().count
@@ -142,8 +142,8 @@ final class ActivityFeedE2ETests: XCTestCase {
 
     let initialCount = screen.allActivityElements().count
 
-    // When: Select "Last 7 Days" segment
-    screen.selectDateRangeSegment("Last 7 Days")
+    // When: Select "Last 7 days" segment
+    screen.selectDateRangeSegment("Last 7 days")
 
     add(app.takeScreenshot(name: "10-date-filter-7days-applied"))
     sleep(1)
@@ -156,8 +156,8 @@ final class ActivityFeedE2ETests: XCTestCase {
 
     add(app.takeScreenshot(name: "11-date-filter-7days-result"))
 
-    // When: Reset to "All Time"
-    screen.selectDateRangeSegment("All Time")
+    // When: Reset to "All time"
+    screen.selectDateRangeSegment("All time")
     sleep(1)
 
     let restoredCount = screen.allActivityElements().count
@@ -233,7 +233,7 @@ final class ActivityFeedE2ETests: XCTestCase {
     let afterTypeCount = screen.allActivityElements().count
 
     // When: Also apply date range filter
-    screen.selectDateRangeSegment("Last 30 Days")
+    screen.selectDateRangeSegment("Last 30 days")
     sleep(1)
 
     let afterDateCount = screen.allActivityElements().count
@@ -246,9 +246,9 @@ final class ActivityFeedE2ETests: XCTestCase {
     add(app.takeScreenshot(name: "18-combined-filters-applied"))
 
     // When: Reset all filters
-    screen.selectTypeFilter("All Activities")
+    screen.selectTypeFilter("All activities")
     sleep(1)
-    screen.selectDateRangeSegment("All Time")
+    screen.selectDateRangeSegment("All time")
     sleep(1)
 
     let restoredCount = screen.allActivityElements().count
@@ -391,7 +391,7 @@ final class ActivityFeedE2ETests: XCTestCase {
       scrollView.swipeDown()
       scrollView.swipeDown()
     }
-    screen.selectTypeFilter("All Activities")
+    screen.selectTypeFilter("All activities")
 
     add(app.takeScreenshot(name: "27-filter-reset-restored"))
   }

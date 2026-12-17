@@ -29,7 +29,7 @@ final class AboutDataSourcesE2ETests: XCTestCase {
     guard navigator.goToSettings() else {
       throw XCTSkip("Settings screen not reachable - navigation may not be wired")
     }
-    let aboutRow = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "About & Feedback")).firstMatch
+    let aboutRow = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "About & feedback")).firstMatch
     var attempts = 0
     while !aboutRow.isHittable && attempts < 6 {
       app.swipeUp()

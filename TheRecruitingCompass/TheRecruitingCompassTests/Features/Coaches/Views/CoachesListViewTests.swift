@@ -460,7 +460,7 @@ final class CoachesListViewTests: XCTestCase {
 
     await viewModel.loadCoaches()
 
-    XCTAssertEqual(viewModel.schoolName(for: "nonexistent"), "Unknown School")
+    XCTAssertEqual(viewModel.schoolName(for: "nonexistent"), "Unknown school")
   }
 
   // MARK: - Result Count Tests

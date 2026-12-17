@@ -65,8 +65,8 @@ struct FamilyMemberCard: View {
               .font(.brand(.caption))
               .padding(.horizontal, 8)
               .padding(.vertical, 4)
-              .background(Color.green.opacity(0.2))
-              .foregroundStyle(.green)
+              .background(Color.successGreen.opacity(0.2))
+              .foregroundStyle(Color.successGreen)
               .clipShape(.rect(cornerRadius: 4))
           }
 
@@ -90,7 +90,7 @@ struct FamilyMemberCard: View {
       if removeControl.isVisible {
         Button(action: onRemove) {
           Image(systemName: "trash")
-            .foregroundStyle(removeControl.isEnabled ? Color.red : Color.secondary)
+            .foregroundStyle(removeControl.isEnabled ? Color.errorRed : Color.secondary)
             .frame(minWidth: 44, minHeight: 44)
             .contentShape(Rectangle())
         }

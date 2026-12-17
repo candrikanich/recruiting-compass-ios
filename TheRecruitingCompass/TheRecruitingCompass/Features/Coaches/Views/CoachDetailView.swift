@@ -79,7 +79,7 @@ struct CoachDetailView: View {
         }
       }
     }
-    .navigationTitle("Coach Details")
+    .navigationTitle("Coach details")
     .navigationBarTitleDisplayMode(.inline)
     .toolbar(.hidden, for: .tabBar)
     .toolbar {
@@ -97,7 +97,7 @@ struct CoachDetailView: View {
                 )
               }
             } label: {
-              Label("Quick Communication", systemImage: "envelope.badge")
+              Label("Quick communication", systemImage: "envelope.badge")
             }
             .disabled(viewModel.isLoading || viewModel.coach == nil)
           }
@@ -148,7 +148,7 @@ struct CoachDetailView: View {
         profileComposerSheet(context)
       }
       .confirmationDialog(
-        "Send Profile",
+        "Send profile",
         isPresented: channelChoiceBinding,
         titleVisibility: .visible,
         presenting: pendingChannelChoice
@@ -164,27 +164,27 @@ struct CoachDetailView: View {
         Text("How would you like to send this profile?")
       }
       .alert(
-        "Profile Not Published",
+        "Profile not published",
         isPresented: $sendProfileVM.notPublishedPrompt
       ) {
-        Button("OK") { sendProfileVM.notPublishedPrompt = false }
+        Button("Got it") { sendProfileVM.notPublishedPrompt = false }
       } message: {
         Text("Publish your profile before sending it to a coach.")
       }
       .alert(
-        "Waiting on Your Guardian",
+        "Waiting on your guardian",
         isPresented: $sendProfileVM.guardianPendingPrompt
       ) {
-        Button("OK") { sendProfileVM.guardianPendingPrompt = false }
+        Button("Got it") { sendProfileVM.guardianPendingPrompt = false }
       } message: {
         Text("Sending your profile to coaches stays locked until your guardian confirms your account.")
       }
-      .alert("Send Profile", isPresented: sendProfileErrorBinding) {
-        Button("OK") { sendProfileVM.errorMessage = nil }
+      .alert("Send profile", isPresented: sendProfileErrorBinding) {
+        Button("Got it") { sendProfileVM.errorMessage = nil }
       } message: {
         Text(sendProfileVM.errorMessage ?? "")
       }
-      .confirmationDialog("Delete Coach", isPresented: $viewModel.showDeleteConfirmation, titleVisibility: .visible) {
+      .confirmationDialog("Delete coach", isPresented: $viewModel.showDeleteConfirmation, titleVisibility: .visible) {
         Button("Delete", role: .destructive) {
           Task {
             await viewModel.deleteCoach()
@@ -208,7 +208,7 @@ struct CoachDetailView: View {
         Button("Yes, I sent a DM") {
           Task { await viewModel.confirmSocialDM() }
         }
-        Button("No", role: .cancel) {
+        Button("Not yet", role: .cancel) {
           viewModel.dismissSocialDM()
         }
       }
@@ -283,7 +283,7 @@ struct CoachDetailView: View {
       VStack(alignment: .leading, spacing: 16) {
         insightsSection(coach: coach)
 
-        SectionCard(label: "Interactions History") {
+        SectionCard(label: "Interactions history") {
           CoachInteractionsLogSection(viewModel: viewModel)
         }
 
@@ -298,7 +298,7 @@ struct CoachDetailView: View {
       VStack(alignment: .leading, spacing: 16) {
         rail.identitySection
         insightsSection(coach: coach)
-        SectionCard(label: "Interactions History") {
+        SectionCard(label: "Interactions history") {
           CoachInteractionsLogSection(viewModel: viewModel)
         }
         sendProfileSection(coach: coach)
@@ -351,12 +351,12 @@ struct CoachDetailView: View {
   @ViewBuilder
   private func sendProfileSection(coach: Coach) -> some View {
     if Self.allowsSendProfile(isPublished: sendProfileVM.isPublished, flags: featureFlags) {
-      SectionCard(label: "Send Recruiting Profile") {
+      SectionCard(label: "Send recruiting profile") {
         VStack(alignment: .leading, spacing: 8) {
           Button {
             startSendProfile(coach: coach)
           } label: {
-            Label("Send Profile", systemImage: "square.and.arrow.up")
+            Label("Send profile", systemImage: "square.and.arrow.up")
               .font(.brand(.body))
           }
           .buttonStyle(.bordered)

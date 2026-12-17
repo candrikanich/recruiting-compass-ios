@@ -10,17 +10,17 @@ struct OfferEmptyState: View {
       isFilteredEmpty: isFilteredEmpty,
       filtered: .init(
         icon: "magnifyingglass",
-        title: String(localized: "No Matching Offers"),
+        title: String(localized: "No matching offers"),
         message: String(localized: "Try adjusting your search or filters"),
-        actionTitle: onClearFilters != nil ? String(localized: "Clear Filters") : nil,
+        actionTitle: onClearFilters != nil ? String(localized: "Clear filters") : nil,
         actionHint: String(localized: "Removes all active filters and search text"),
         action: onClearFilters
       ),
       empty: .init(
         icon: "doc.text.fill",
-        title: String(localized: "No Offers Yet"),
+        title: String(localized: "No offers yet"),
         message: String(localized: "Start logging your scholarship offers to track your recruiting journey"),
-        actionTitle: onAddOffer != nil ? String(localized: "Log Your First Offer") : nil,
+        actionTitle: onAddOffer != nil ? String(localized: "Log your first offer") : nil,
         actionHint: String(localized: "Opens the form to log an offer"),
         action: onAddOffer
       )

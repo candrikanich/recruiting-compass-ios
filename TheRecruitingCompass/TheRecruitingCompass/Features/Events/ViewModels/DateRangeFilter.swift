@@ -9,11 +9,11 @@ enum DateRangeFilter: String, CaseIterable {
 
   var displayName: String {
     switch self {
-    case .all: return String(localized: "All Dates")
+    case .all: return String(localized: "All dates")
     case .upcoming: return String(localized: "Upcoming")
     case .past: return String(localized: "Past")
-    case .thisMonth: return String(localized: "This Month")
-    case .nextMonth: return String(localized: "Next Month")
+    case .thisMonth: return String(localized: "This month")
+    case .nextMonth: return String(localized: "Next month")
     }
   }
 }

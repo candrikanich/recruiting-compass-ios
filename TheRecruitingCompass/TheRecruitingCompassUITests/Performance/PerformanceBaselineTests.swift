@@ -93,7 +93,7 @@ final class PerformanceBaselineTests: XCTestCase {
 
     app.buttons["Sign in to account"].tap()
     XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 30), "Never reached the dashboard")
-    let notNow = app.buttons["Not Now"]
+    let notNow = app.buttons["Not now"]
     if notNow.waitForExistence(timeout: 5) { notNow.tap() }
   }
 

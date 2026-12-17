@@ -10,9 +10,9 @@ enum TaskUrgencyFilter: String, Codable, CaseIterable {
   var displayName: String {
     switch self {
     case .all: return String(localized: "All")
-    case .critical: return String(localized: "Overdue / Due Soon")
-    case .urgent: return String(localized: "Due This Week")
-    case .upcoming: return String(localized: "Due In 2 Weeks")
+    case .critical: return String(localized: "Overdue / due soon")
+    case .urgent: return String(localized: "Due this week")
+    case .upcoming: return String(localized: "Due in 2 weeks")
     }
   }
 

@@ -11,7 +11,7 @@ struct ActionItemsWidget: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      Text("Action Items")
+      Text("Action items")
         .font(.brand(.headline))
         .accessibilityAddTraits(.isHeader)
 

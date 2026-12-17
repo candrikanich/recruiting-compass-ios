@@ -33,7 +33,7 @@ struct InviteAthleteView: View {
           if let error = viewModel.errorMessage {
             Text(error)
               .font(.brand(.caption))
-              .foregroundStyle(.red)
+              .foregroundStyle(Color.errorRed)
           }
 
           Button {
@@ -42,7 +42,7 @@ struct InviteAthleteView: View {
             if viewModel.isLoading {
               ProgressView().tint(.white)
             } else {
-              Text("Send Invite")
+              Text("Send invite")
                 .font(.brand(.callout, weight: .semibold))
             }
           }
@@ -81,7 +81,7 @@ struct InviteAthleteView: View {
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, FamilyConstants.Spacing.medium)
-                .background(Color.gray.opacity(0.1))
+                .background(Color.Surface.muted)
                 .clipShape(.rect(cornerRadius: 12))
                 .accessibilityLabel(String(localized: "\(FamilyUtilities.formatCodeForVoiceOver(code))"))
               Button {
@@ -115,7 +115,7 @@ struct InviteAthleteView: View {
         }
         .padding(FamilyConstants.Spacing.medium)
       }
-      .navigationTitle("Invite Player")
+      .navigationTitle("Invite player")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {

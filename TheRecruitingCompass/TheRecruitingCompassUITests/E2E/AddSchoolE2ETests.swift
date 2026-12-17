@@ -57,7 +57,7 @@ final class AddSchoolE2ETests: XCTestCase {
     screen.addSchoolButton.tap()
 
     XCTAssertTrue(
-      app.navigationBars["School Details"].waitForExistence(timeout: 20),
+      app.navigationBars["School details"].waitForExistence(timeout: 20),
       "Saving should open the new school's detail screen"
     )
     let nameOnDetail = app.descendants(matching: .any)

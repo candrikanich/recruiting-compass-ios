@@ -7,22 +7,22 @@ struct DocumentStatisticsCardsRow: View {
     ScrollView(.horizontal) {
       HStack(spacing: 12) {
         DocumentStatCard(
-          label: "Total Documents",
+          label: "Total documents",
           value: "\(statistics.total)",
           color: Color.accentPrimary
         )
         DocumentStatCard(
-          label: "Shared Documents",
+          label: "Shared documents",
           value: "\(statistics.shared)",
-          color: .green
+          color: Color.successGreen
         )
         DocumentStatCard(
-          label: "Most Common Type",
+          label: "Most common type",
           value: statistics.mostCommonType,
           color: Color.Category.gold
         )
         DocumentStatCard(
-          label: "Total Storage",
+          label: "Total storage",
           value: statistics.totalStorageMB > 0
             ? "\(statistics.totalStorageMB.formatted(.number.precision(.fractionLength(1)))) MB"
             : "Phase 5",
@@ -50,6 +50,7 @@ private struct DocumentStatCard: View {
       Text(value)
         .font(.brand(.title2))
         .bold()
+        .monospacedDigit()
         .foregroundStyle(color)
     }
     .frame(minWidth: 140, minHeight: 80)

@@ -26,7 +26,7 @@ struct InteractionTrendsChartDescriptor: AXChartDescriptorRepresentable {
     )
 
     return AXChartDescriptor(
-      title: String(localized: "Interaction Trends"),
+      title: String(localized: "Interaction trends"),
       summary: String(localized: "\(total) total interactions over \(trends.count) days"),
       xAxis: xAxis,
       yAxis: yAxis,

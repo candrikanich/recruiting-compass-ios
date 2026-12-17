@@ -115,7 +115,7 @@ private struct MoreMenuRow: View {
               .foregroundStyle(.white)
               .padding(.horizontal, 8)
               .padding(.vertical, 4)
-              .background(Color.red)
+              .background(Color.Brand.red600)
               .clipShape(Capsule())
           }
         }

@@ -20,7 +20,7 @@ final class SignupScreenObject {
   // MARK: - Role Selection Elements
 
   var selectYourRoleText: XCUIElement {
-    app.staticTexts["Select Your Role"]
+    app.staticTexts["Select your role"]
   }
 
   var parentRoleCard: XCUIElement {
@@ -46,11 +46,11 @@ final class SignupScreenObject {
   // input itself: tapping the container's center can land on the keyboard once the form
   // has scrolled (nightly run 37124806803, Email field), leaving nothing focused.
   var firstNameField: XCUIElement {
-    app.textFields["First Name"].firstMatch
+    app.textFields["First name"].firstMatch
   }
 
   var lastNameField: XCUIElement {
-    app.textFields["Last Name"].firstMatch
+    app.textFields["Last name"].firstMatch
   }
 
   var emailField: XCUIElement {
@@ -62,11 +62,11 @@ final class SignupScreenObject {
   }
 
   var confirmPasswordField: XCUIElement {
-    app.secureTextFields["Confirm Password"].firstMatch
+    app.secureTextFields["Confirm password"].firstMatch
   }
 
   var familyCodeField: XCUIElement {
-    app.otherElements["Family Code (Optional)"].firstMatch
+    app.otherElements["Family Code (optional)"].firstMatch
   }
 
   var termsCheckbox: XCUIElement {

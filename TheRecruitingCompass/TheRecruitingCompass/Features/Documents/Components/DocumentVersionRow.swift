@@ -69,7 +69,7 @@ struct DocumentVersionRow: View {
       "Unable to open this version",
       isPresented: Binding(get: { openFailureMessage != nil }, set: { if !$0 { openFailureMessage = nil } })
     ) {
-      Button("OK", role: .cancel) {}
+      Button("Got it", role: .cancel) {}
     } message: {
       Text(openFailureMessage ?? "")
     }

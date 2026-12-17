@@ -188,7 +188,7 @@ struct AsyncButton: View {
     case .secondary:
       return .primary
     case .destructive:
-      return Color.errorRed
+      return Color(light: Color.Brand.red700, dark: Color.Brand.red400)
     }
   }
 
@@ -202,9 +202,9 @@ struct AsyncButton: View {
     case .primary:
       Color.accentFill
     case .secondary:
-      Color.Brand.slate100
+      Color.Surface.muted
     case .destructive:
-      Color.Brand.red100
+      Color.errorBackground
     }
   }
 
@@ -270,9 +270,9 @@ private struct PressScaleButtonStyle: ButtonStyle {
 
 #Preview("States") {
   VStack(spacing: 16) {
-    AsyncButton(title: "Sign In", loadingTitle: "Signing in...", action: {})
-    AsyncButton(title: "Sign In", loadingTitle: "Signing in...", isLoading: true, action: {})
-    AsyncButton(title: "Sign In", isDisabled: true, action: {})
+    AsyncButton(title: "Sign in", loadingTitle: "Signing in...", action: {})
+    AsyncButton(title: "Sign in", loadingTitle: "Signing in...", isLoading: true, action: {})
+    AsyncButton(title: "Sign in", isDisabled: true, action: {})
     AsyncButton(
       title: "Save draft",
       systemImage: "square.and.arrow.down",

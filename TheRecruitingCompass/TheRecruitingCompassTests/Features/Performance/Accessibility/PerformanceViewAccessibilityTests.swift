@@ -127,7 +127,7 @@ final class PerformanceViewAccessibilityTests: XCTestCase {
     let pdfData = Data()
     let sheet = ExportFormatSheet(csvData: csvData, pdfData: pdfData)
 
-    // "Export Metrics" should have .isHeader trait
+    // "Export metrics" should have .isHeader trait
     XCTAssertNotNil(sheet)
   }
 

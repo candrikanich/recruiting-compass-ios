@@ -57,7 +57,7 @@ final class OfferDetailViewModel {
   // MARK: - Computed Properties
 
   var schoolName: String {
-    school?.name ?? String(localized: "Unknown School")
+    school?.name ?? String(localized: "Unknown school")
   }
 
   var formattedOfferDate: String {

@@ -264,7 +264,7 @@ struct CoachesListView: View {
               schoolName: viewModel.schoolName(for: coach.schoolId)
             )
           } label: {
-            Label("Quick Communication", systemImage: "envelope.badge")
+            Label("Quick communication", systemImage: "envelope.badge")
           }
         }
       }

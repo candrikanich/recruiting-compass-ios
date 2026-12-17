@@ -28,7 +28,7 @@ final class AddCoachAccessibilityTests: XCTestCase {
     )
 
     // When: Not submitting
-    XCTAssertEqual(viewModel.submitButtonTitle, "Add Coach", "Button title should be 'Add Coach' when not submitting")
+    XCTAssertEqual(viewModel.submitButtonTitle, "Add coach", "Button title should be 'Add Coach' when not submitting")
 
     // Note: isSubmitting is internal to async operation
     // Actual loading state is tested in integration tests

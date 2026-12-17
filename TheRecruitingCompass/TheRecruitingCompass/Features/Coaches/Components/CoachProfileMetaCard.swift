@@ -30,9 +30,9 @@ struct CoachProfileMetaCard: View {
 
   var body: some View {
     VStack(spacing: 8) {
-      row(label: "Coach Since", value: formatted(coach.createdAt))
+      row(label: "Coach since", value: formatted(coach.createdAt))
       row(label: "Source", value: coach.source ?? "—")
-      row(label: "Last Updated", value: formatted(coach.updatedAt))
+      row(label: "Last updated", value: formatted(coach.updatedAt))
     }
   }
 

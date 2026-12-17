@@ -482,10 +482,10 @@ final class PublicProfileViewModel {
         guard let details else { return [] }
         var out: [PublicProfileData.TeamHistoryEntry] = []
         let gradeFields: [(String?, String?, String)] = [
-            (details.twelfthGradeTeam, details.twelfthGradeCoach, String(localized: "12th Grade")),
-            (details.eleventhGradeTeam, details.eleventhGradeCoach, String(localized: "11th Grade")),
-            (details.tenthGradeTeam, details.tenthGradeCoach, String(localized: "10th Grade")),
-            (details.ninthGradeTeam, details.ninthGradeCoach, String(localized: "9th Grade"))
+            (details.twelfthGradeTeam, details.twelfthGradeCoach, String(localized: "12th grade")),
+            (details.eleventhGradeTeam, details.eleventhGradeCoach, String(localized: "11th grade")),
+            (details.tenthGradeTeam, details.tenthGradeCoach, String(localized: "10th grade")),
+            (details.ninthGradeTeam, details.ninthGradeCoach, String(localized: "9th grade"))
         ]
         for (name, coach, level) in gradeFields {
             let trimmed = name?.trimmingCharacters(in: .whitespaces) ?? ""

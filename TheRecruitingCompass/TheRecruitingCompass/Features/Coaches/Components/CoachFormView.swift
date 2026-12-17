@@ -76,7 +76,7 @@ struct CoachFormView: View {
   private var rolePicker: some View {
     FormFieldWrapper(label: "Role", isRequired: true, error: formErrors.role) {
       Picker("Role", selection: $formState.role) {
-        Text("Select Role")
+        Text("Select role")
           .tag(nil as CoachRole?)
 
         ForEach(CoachRole.allCases, id: \.self) { role in
@@ -106,7 +106,7 @@ struct CoachFormView: View {
 
   @ViewBuilder
   private var firstNameField: some View {
-    FormFieldWrapper(label: "First Name", isRequired: true, error: formErrors.firstName) {
+    FormFieldWrapper(label: "First name", isRequired: true, error: formErrors.firstName) {
       TextField("e.g., John", text: $formState.firstName)
         .textFieldStyle(.roundedBorder)
         .textContentType(.givenName)
@@ -123,7 +123,7 @@ struct CoachFormView: View {
 
   @ViewBuilder
   private var lastNameField: some View {
-    FormFieldWrapper(label: "Last Name", isRequired: true, error: formErrors.lastName) {
+    FormFieldWrapper(label: "Last name", isRequired: true, error: formErrors.lastName) {
       TextField("e.g., Smith", text: $formState.lastName)
         .textFieldStyle(.roundedBorder)
         .textContentType(.familyName)
@@ -189,7 +189,7 @@ struct CoachFormView: View {
 
   @ViewBuilder
   private var twitterField: some View {
-    FormFieldWrapper(label: "Twitter Handle", error: formErrors.twitterHandle) {
+    FormFieldWrapper(label: "Twitter handle", error: formErrors.twitterHandle) {
       TextField("@handle", text: $formState.twitterHandle)
         .textFieldStyle(.roundedBorder)
         .autocapitalization(.none)
@@ -205,7 +205,7 @@ struct CoachFormView: View {
 
   @ViewBuilder
   private var instagramField: some View {
-    FormFieldWrapper(label: "Instagram Handle", error: formErrors.instagramHandle) {
+    FormFieldWrapper(label: "Instagram handle", error: formErrors.instagramHandle) {
       TextField("@handle", text: $formState.instagramHandle)
         .textFieldStyle(.roundedBorder)
         .autocapitalization(.none)

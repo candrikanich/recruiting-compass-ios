@@ -23,14 +23,14 @@ struct SchoolPicker: View {
 
         Text("*")
           .font(.brand(.subheadline))
-          .foregroundStyle(.red)
+          .foregroundStyle(Color.errorRed)
           .accessibilityHidden(true)
 
         Spacer()
       }
 
-      Picker("Select School", selection: $selectedSchoolId) {
-        Text("Select School")
+      Picker("Select school", selection: $selectedSchoolId) {
+        Text("Select school")
           .tag(nil as String?)
 
         ForEach(schools) { school in

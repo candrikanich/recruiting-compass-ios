@@ -21,13 +21,13 @@ final class FunnelChartViewAccessibilityTests: XCTestCase {
 
   func testFunnelChart_hasLabelWithTitleAndStageCount() {
     let stages = makeStages()
-    let view = FunnelChartView(stages: stages, title: "Recruiting Pipeline")
+    let view = FunnelChartView(stages: stages, title: "Recruiting pipeline")
     XCTAssertNotNil(view)
     XCTAssertEqual(stages.count, 4)
   }
 
   func testFunnelChart_emptyState_hasDescriptiveLabel() {
-    let view = FunnelChartView(stages: [], title: "Recruiting Pipeline")
+    let view = FunnelChartView(stages: [], title: "Recruiting pipeline")
     // Should announce "Recruiting Pipeline funnel chart. No pipeline data."
     XCTAssertNotNil(view)
   }

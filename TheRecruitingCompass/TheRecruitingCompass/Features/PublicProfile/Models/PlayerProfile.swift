@@ -13,12 +13,12 @@ enum ProfileSectionKey: String, Codable, CaseIterable, Equatable, Hashable, Send
     /// with web `SECTION_META`.
     var label: String {
         switch self {
-        case .metrics: return String(localized: "Athletic Metrics")
-        case .film: return String(localized: "Featured Videos & Highlights")
-        case .academics: return String(localized: "Academic Profile")
-        case .values: return String(localized: "Target Program & Values")
-        case .teamHistory: return String(localized: "Team History & Coaching References")
-        case .awards: return String(localized: "Honors & Awards")
+        case .metrics: return String(localized: "Athletic metrics")
+        case .film: return String(localized: "Featured videos & highlights")
+        case .academics: return String(localized: "Academic profile")
+        case .values: return String(localized: "Target program & values")
+        case .teamHistory: return String(localized: "Team history & coaching references")
+        case .awards: return String(localized: "Honors & awards")
         }
     }
 }

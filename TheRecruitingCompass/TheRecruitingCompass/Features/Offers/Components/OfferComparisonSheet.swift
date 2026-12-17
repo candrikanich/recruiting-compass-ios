@@ -14,7 +14,7 @@ struct OfferComparisonSheet: View {
         }
         .padding(16)
       }
-      .navigationTitle("Compare Offers")
+      .navigationTitle("Compare offers")
       .navigationBarTitleDisplayMode(.inline)
     }
   }
@@ -33,7 +33,7 @@ struct OfferComparisonSheet: View {
       comparisonRow(String(localized: "Status"), value: offer.status.displayName)
       comparisonRow(String(localized: "Percentage"), value: offer.formattedPercentage ?? String(localized: "N/A"))
       comparisonRow(String(localized: "Amount"), value: offer.formattedAmount ?? String(localized: "N/A"))
-      comparisonRow(String(localized: "Offer Date"), value: DateFormatting.mediumDate(offer.displayOfferDate))
+      comparisonRow(String(localized: "Offer date"), value: DateFormatting.mediumDate(offer.displayOfferDate))
 
       if let deadline = offer.displayDeadlineDate {
         comparisonRow(String(localized: "Deadline"), value: DateFormatting.mediumDate(deadline))

@@ -10,8 +10,8 @@ enum TaskStatusFilter: String, Codable, CaseIterable {
   var displayName: String {
     switch self {
     case .all: return String(localized: "All")
-    case .notStarted: return String(localized: "Not Started")
-    case .inProgress: return String(localized: "In Progress")
+    case .notStarted: return String(localized: "Not started")
+    case .inProgress: return String(localized: "In progress")
     case .completed: return String(localized: "Completed")
     }
   }

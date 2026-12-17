@@ -86,7 +86,7 @@ final class InteractionDetailScreenObject {
   // MARK: - Delete Confirmation
 
   var deleteConfirmationDialog: XCUIElement {
-    app.sheets["Delete Interaction"]
+    app.sheets["Delete interaction"]
   }
 
   var confirmDeleteButton: XCUIElement {

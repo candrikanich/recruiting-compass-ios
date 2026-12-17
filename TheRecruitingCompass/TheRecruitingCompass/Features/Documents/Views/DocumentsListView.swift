@@ -61,7 +61,7 @@ struct DocumentsListView: View {
     }
     .alert("Error", isPresented: $viewModel.isShowingErrorAlert) {
       Button("Retry") { Task { await viewModel.loadDocuments() } }
-      Button("OK", role: .cancel) { viewModel.errorMessage = nil }
+      Button("Got it", role: .cancel) { viewModel.errorMessage = nil }
     } message: {
       Text(viewModel.errorMessage ?? "")
     }
@@ -71,7 +71,7 @@ struct DocumentsListView: View {
       let collection = DocumentCollection(documents: docs, currentIndex: idx)
       DocumentViewerView(viewModel: DocumentViewerViewModel(document: document, collection: collection))
     }
-    .confirmationDialog("Delete Document", isPresented: showDeleteConfirmation, titleVisibility: .visible) {
+    .confirmationDialog("Delete document", isPresented: showDeleteConfirmation, titleVisibility: .visible) {
       Button("Delete", role: .destructive) {
         if let doc = documentToDelete {
           Task { await viewModel.deleteDocument(id: doc.id) }
@@ -147,7 +147,7 @@ struct DocumentsListView: View {
       icon: "doc",
       title: String(localized: "No documents yet"),
       message: String(localized: "Upload videos, transcripts, and other documents to share with coaches"),
-      actionTitle: String(localized: "Upload Your First Document"),
+      actionTitle: String(localized: "Upload your first document"),
       actionHint: String(localized: "Opens the form to upload a document")
     ) {
       viewModel.presentUploadForm()
@@ -228,7 +228,7 @@ struct DocumentsListView: View {
       .foregroundStyle(.white)
     }
     .padding()
-    .background(Color.red)
+    .background(Color.Brand.red600)
     .clipShape(.rect(cornerRadius: 8))
     .padding()
   }

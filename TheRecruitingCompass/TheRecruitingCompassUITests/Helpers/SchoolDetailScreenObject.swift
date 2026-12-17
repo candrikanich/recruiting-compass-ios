@@ -10,7 +10,7 @@ final class SchoolDetailScreenObject {
   // MARK: - Navigation Elements
 
   var navigationTitle: XCUIElement {
-    app.navigationBars["School Details"]
+    app.navigationBars["School details"]
   }
 
   var backButton: XCUIElement {
@@ -136,7 +136,7 @@ final class SchoolDetailScreenObject {
   // MARK: - Alert Elements
 
   var deleteConfirmationAlert: XCUIElement {
-    app.alerts["Delete School?"]
+    app.alerts["Delete school?"]
   }
 
   var alertDeleteButton: XCUIElement {
@@ -148,7 +148,7 @@ final class SchoolDetailScreenObject {
   }
 
   var alertOKButton: XCUIElement {
-    app.alerts.buttons["OK"]
+    app.alerts.buttons["Got it"]
   }
 
   // MARK: - Loading & Error States

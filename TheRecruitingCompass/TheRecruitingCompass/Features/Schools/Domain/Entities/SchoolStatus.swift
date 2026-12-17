@@ -73,19 +73,19 @@ enum SchoolStatus: String, Codable, CaseIterable, Sendable {
     case .visiting:
       return String(localized: "Visiting")
     case .campInvite:
-      return String(localized: "Camp Invite")
+      return String(localized: "Camp invite")
     case .recruited:
       return String(localized: "Recruited")
     case .officialVisitInvited:
-      return String(localized: "Official Visit Invited")
+      return String(localized: "Official visit invited")
     case .officialVisitScheduled:
-      return String(localized: "Official Visit Scheduled")
+      return String(localized: "Official visit scheduled")
     case .offerReceived:
-      return String(localized: "Offer Received")
+      return String(localized: "Offer received")
     case .committed:
       return String(localized: "Committed")
     case .notPursuing:
-      return String(localized: "Not Pursuing")
+      return String(localized: "Not pursuing")
     case .unknown:
       return String(localized: "Unknown")
     }

@@ -140,7 +140,7 @@ struct RecruitingTimelineView: View {
           }
         }
       }
-      .alert("Complete Prerequisites First", isPresented: showLockedTaskAlert) {
+      .alert("Complete prerequisites first", isPresented: showLockedTaskAlert) {
       } message: {
         if let task = lockedTaskAlertTask {
           Text("Complete these tasks first: \(task.prerequisiteTasks.map(\.title).joined(separator: ", "))")
@@ -228,7 +228,7 @@ private struct TimelineMainContent: View {
         .padding(.horizontal)
     } else if allTasksEmpty {
       ContentUnavailableView(
-        "No Timeline Tasks",
+        "No timeline tasks",
         systemImage: "calendar",
         description: Text("Tasks for your recruiting phases will appear here.")
       )

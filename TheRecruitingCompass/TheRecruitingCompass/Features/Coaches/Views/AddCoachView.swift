@@ -52,7 +52,7 @@ struct AddCoachView: View {
     // Form/Section provide grouped-row styling that a plain ScrollView/VStack would lose.
     .frame(maxWidth: sizeClass == .regular ? 672 : .infinity)
     .frame(maxWidth: .infinity)
-    .navigationTitle("Add Coach")
+    .navigationTitle("Add coach")
       .navigationBarTitleDisplayMode(.inline)
       .navigationBarBackButtonHidden(true)
       .toolbar {
@@ -88,9 +88,9 @@ struct AddCoachView: View {
       } else if viewModel.schools.isEmpty {
         EmptyStateView(
           icon: "building.2.fill",
-          title: "No Schools Found",
+          title: "No schools found",
           message: "You need to add a school before adding a coach",
-          actionTitle: String(localized: "Add School")
+          actionTitle: String(localized: "Add school")
         ) {
           navigationPath.append(CoachDestination.addSchool)
         }

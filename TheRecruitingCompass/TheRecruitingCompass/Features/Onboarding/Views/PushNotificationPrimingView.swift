@@ -26,7 +26,7 @@ struct PushNotificationPrimingView: View {
         Text("Get notified about recruiting deadlines, coach activity, and task reminders.")
           .font(.brand(.body))
           .foregroundStyle(.secondary)
-          .multilineTextAlignment(.center)
+          .multilineTextAlignment(.leading)
       }
 
       Spacer()

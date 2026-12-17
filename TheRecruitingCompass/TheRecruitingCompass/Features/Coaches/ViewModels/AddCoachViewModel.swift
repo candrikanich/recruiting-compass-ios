@@ -58,7 +58,7 @@ final class AddCoachViewModel {
   }
 
   var submitButtonTitle: String {
-    isSubmitting ? String(localized: "Adding...") : String(localized: "Add Coach")
+    isSubmitting ? String(localized: "Adding...") : String(localized: "Add coach")
   }
 
   // MARK: - Init

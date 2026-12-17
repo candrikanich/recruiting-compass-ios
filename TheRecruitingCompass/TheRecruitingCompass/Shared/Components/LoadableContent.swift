@@ -64,7 +64,7 @@ extension LoadableContent where Failure == InlineErrorView {
 
 #Preview("Loading") {
   LoadableContent(isLoading: true, isEmpty: true, loadingMessage: "Loading schools...") {
-    EmptyStateView(icon: "building.columns", title: "No Schools Yet", message: "Add a school to start tracking.")
+    EmptyStateView(icon: "building.columns", title: "No schools yet", message: "Add a school to start tracking.")
   } content: {
     Text("List")
   }
@@ -74,9 +74,9 @@ extension LoadableContent where Failure == InlineErrorView {
   LoadableContent(isLoading: false, isEmpty: true) {
     EmptyStateView(
       icon: "building.columns",
-      title: "No Schools Yet",
+      title: "No schools yet",
       message: "Add a school to start tracking.",
-      actionTitle: "Add School",
+      actionTitle: "Add school",
       action: {}
     )
   } content: {
@@ -91,7 +91,7 @@ extension LoadableContent where Failure == InlineErrorView {
     errorMessage: "Unable to load schools.",
     onRetry: {}
   ) {
-    EmptyStateView(icon: "building.columns", title: "No Schools Yet", message: "Add a school to start tracking.")
+    EmptyStateView(icon: "building.columns", title: "No schools yet", message: "Add a school to start tracking.")
   } content: {
     Text("List")
   }
@@ -99,7 +99,7 @@ extension LoadableContent where Failure == InlineErrorView {
 
 #Preview("Populated") {
   LoadableContent(isLoading: false, isEmpty: false) {
-    EmptyStateView(icon: "building.columns", title: "No Schools Yet", message: "Add a school to start tracking.")
+    EmptyStateView(icon: "building.columns", title: "No schools yet", message: "Add a school to start tracking.")
   } content: {
     Text("Ohio State")
       .frame(maxWidth: .infinity, maxHeight: .infinity)

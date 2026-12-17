@@ -65,7 +65,7 @@ final class AnalyticsDashboardAccessibilityTests: XCTestCase {
     let vm = makeViewModel()
     let cards = vm.summaryCards
     XCTAssertEqual(cards.count, 4)
-    XCTAssertEqual(cards[0].title, "Total Schools")
+    XCTAssertEqual(cards[0].title, "Total schools")
     XCTAssertEqual(cards[1].title, "Interactions")
     XCTAssertEqual(cards[2].title, "Offers")
     XCTAssertEqual(cards[3].title, "Commitments")

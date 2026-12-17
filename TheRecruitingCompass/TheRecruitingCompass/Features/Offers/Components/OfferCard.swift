@@ -50,6 +50,7 @@ struct OfferCard: View {
             if let amount = offer.formattedAmount {
               Label(amount, systemImage: "dollarsign.circle")
                 .font(.brand(.subheadline))
+                .monospacedDigit()
                 .foregroundStyle(.primary)
             }
 

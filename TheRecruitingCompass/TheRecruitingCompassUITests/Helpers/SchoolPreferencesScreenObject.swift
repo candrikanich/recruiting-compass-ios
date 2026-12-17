@@ -33,15 +33,15 @@ final class SchoolPreferencesScreenObject {
   }
 
   var d1PowerConferenceTemplate: XCUIElement {
-    templateCard("D1 Power Conference")
+    templateCard("D1 power conference")
   }
 
   var academicExcellenceTemplate: XCUIElement {
-    templateCard("Academic Excellence")
+    templateCard("Academic excellence")
   }
 
   var closeToHomeTemplate: XCUIElement {
-    templateCard("Close to Home")
+    templateCard("Close to home")
   }
 
   var bestFitTemplate: XCUIElement {
@@ -51,7 +51,7 @@ final class SchoolPreferencesScreenObject {
   // MARK: - Template Warning Alert
 
   var templateWarningAlert: XCUIElement {
-    app.alerts["Replace Existing Preferences?"]
+    app.alerts["Replace existing preferences?"]
   }
 
   var replaceButton: XCUIElement {
@@ -79,7 +79,7 @@ final class SchoolPreferencesScreenObject {
   // MARK: - Add Preference
 
   var addCustomPreferenceButton: XCUIElement {
-    app.buttons["Add Custom Preference"]
+    app.buttons["Add custom preference"]
   }
 
   // MARK: - States

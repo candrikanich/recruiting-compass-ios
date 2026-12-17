@@ -57,8 +57,8 @@ final class OfferDetailCalculatorE2ETests: XCTestCase {
       "Scholarship Calculator section should be visible on offer detail"
     )
 
-    // The "Scholarship Calculator" header text should be visible
-    let calculatorTitle = app.staticTexts["Scholarship Calculator"]
+    // The "Scholarship calculator" header text should be visible
+    let calculatorTitle = app.staticTexts["Scholarship calculator"]
     XCTAssertTrue(
       calculatorTitle.exists,
       "Scholarship Calculator title should be visible"
@@ -101,7 +101,7 @@ final class OfferDetailCalculatorE2ETests: XCTestCase {
     )
 
     // Input fields should be visible - look for Total Annual Cost label
-    let annualCostLabel = app.staticTexts["Total Annual Cost ($)"]
+    let annualCostLabel = app.staticTexts["Total annual cost ($)"]
     screen.scrollToElement(annualCostLabel)
     XCTAssertTrue(
       annualCostLabel.exists,
@@ -109,14 +109,14 @@ final class OfferDetailCalculatorE2ETests: XCTestCase {
     )
 
     // Scholarship Amount input label
-    let scholarshipLabel = app.staticTexts["Scholarship Amount ($)"]
+    let scholarshipLabel = app.staticTexts["Scholarship amount ($)"]
     XCTAssertTrue(
       scholarshipLabel.exists,
       "Scholarship Amount input label should be visible"
     )
 
     // Scholarship Percentage input label
-    let percentageLabel = app.staticTexts["Scholarship Percentage (%)"]
+    let percentageLabel = app.staticTexts["Scholarship percentage (%)"]
     screen.scrollToElement(percentageLabel)
     XCTAssertTrue(
       percentageLabel.exists,
@@ -163,7 +163,7 @@ final class OfferDetailCalculatorE2ETests: XCTestCase {
     )
 
     // Input fields should be hidden
-    let annualCostLabel = app.staticTexts["Total Annual Cost ($)"]
+    let annualCostLabel = app.staticTexts["Total annual cost ($)"]
     XCTAssertFalse(
       annualCostLabel.exists,
       "Input fields should be hidden after collapsing"
@@ -184,7 +184,7 @@ final class OfferDetailCalculatorE2ETests: XCTestCase {
     add(app.takeScreenshot(name: "offer-calc-09-results-check"))
 
     // Scroll to results section - look for result labels
-    let annualScholarshipLabel = app.staticTexts["Annual Scholarship"]
+    let annualScholarshipLabel = app.staticTexts["Annual scholarship"]
     screen.scrollToElement(annualScholarshipLabel)
 
     XCTAssertTrue(
@@ -192,7 +192,7 @@ final class OfferDetailCalculatorE2ETests: XCTestCase {
       "Annual Scholarship result label should be visible"
     )
 
-    let annualNetCostLabel = app.staticTexts["Annual Net Cost"]
+    let annualNetCostLabel = app.staticTexts["Annual net cost"]
     XCTAssertTrue(
       annualNetCostLabel.exists,
       "Annual Net Cost result label should be visible"
@@ -211,7 +211,7 @@ final class OfferDetailCalculatorE2ETests: XCTestCase {
     sleep(1)
 
     // Scroll down to year breakdown
-    let yearBreakdownTitle = app.staticTexts["Year-by-Year Breakdown"]
+    let yearBreakdownTitle = app.staticTexts["Year-by-year breakdown"]
     screen.scrollToElement(yearBreakdownTitle)
 
     add(app.takeScreenshot(name: "offer-calc-11-breakdown-check"))
@@ -268,7 +268,7 @@ final class OfferDetailCalculatorE2ETests: XCTestCase {
     sleep(1)
 
     // The years selector label should exist
-    let yearsLabel = app.staticTexts["Years to Calculate"]
+    let yearsLabel = app.staticTexts["Years to calculate"]
     screen.scrollToElement(yearsLabel)
 
     add(app.takeScreenshot(name: "offer-calc-15-years-selector"))

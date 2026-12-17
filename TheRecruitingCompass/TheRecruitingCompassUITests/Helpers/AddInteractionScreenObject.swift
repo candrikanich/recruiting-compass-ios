@@ -12,7 +12,7 @@ final class AddInteractionScreenObject {
   // MARK: - Navigation Elements
 
   var navigationTitle: XCUIElement {
-    app.navigationBars["Log Interaction"]
+    app.navigationBars["Log interaction"]
   }
 
   var cancelButton: XCUIElement {
@@ -58,7 +58,7 @@ final class AddInteractionScreenObject {
   // MARK: - Interest Calibration
 
   var interestCalibrationSection: XCUIElement {
-    app.staticTexts["Interest Calibration"]
+    app.staticTexts["Interest calibration"]
   }
 
   func interestCalibrationToggle(forQuestion index: Int) -> XCUIElement {
@@ -73,17 +73,17 @@ final class AddInteractionScreenObject {
   // MARK: - Submit Button
 
   var submitButton: XCUIElement {
-    app.buttons["Log Interaction"]
+    app.buttons["Log interaction"]
   }
 
   // MARK: - Sheets
 
   var addCoachSheet: XCUIElement {
-    app.navigationBars["Add New Coach"]
+    app.navigationBars["Add new coach"]
   }
 
   var otherCoachSheet: XCUIElement {
-    app.navigationBars["Other Coach"]
+    app.navigationBars["Other coach"]
   }
 
   var firstNameField: XCUIElement {
@@ -99,7 +99,7 @@ final class AddInteractionScreenObject {
   }
 
   var saveCoachButton: XCUIElement {
-    app.buttons["Save Coach"]
+    app.buttons["Save coach"]
   }
 
   var coachNameField: XCUIElement {
@@ -166,7 +166,7 @@ final class AddInteractionScreenObject {
     return true
   }
 
-  /// Parents see "Interactions"; athletes see "My Interactions".
+  /// Parents see "Interactions"; athletes see "My interactions".
   var interactionsListNavigationBar: XCUIElement {
     app.navigationBars.matching(NSPredicate(format: "identifier ENDSWITH 'Interactions'")).firstMatch
   }

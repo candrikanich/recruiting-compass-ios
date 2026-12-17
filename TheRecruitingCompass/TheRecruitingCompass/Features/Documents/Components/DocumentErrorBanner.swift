@@ -15,7 +15,7 @@ struct DocumentErrorBanner: View {
         .foregroundStyle(.white)
     }
     .padding()
-    .background(Color.errorRed)
+    .background(Color.Brand.red600)
     .clipShape(.rect(cornerRadius: 8))
   }
 }

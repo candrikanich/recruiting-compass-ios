@@ -22,11 +22,11 @@ enum OfferType: String, Codable, CaseIterable, Sendable {
 
   var displayName: String {
     switch self {
-    case .fullRide: return String(localized: "Full Ride")
+    case .fullRide: return String(localized: "Full ride")
     case .partial: return String(localized: "Partial")
     case .scholarship: return String(localized: "Scholarship")
-    case .recruitedWalkOn: return String(localized: "Recruited Walk-On")
-    case .preferredWalkOn: return String(localized: "Preferred Walk-On")
+    case .recruitedWalkOn: return String(localized: "Recruited walk-on")
+    case .preferredWalkOn: return String(localized: "Preferred walk-on")
     case .unknown: return String(localized: "Unknown")
     }
   }

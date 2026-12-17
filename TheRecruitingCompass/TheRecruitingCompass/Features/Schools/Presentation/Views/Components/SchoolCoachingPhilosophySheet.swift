@@ -13,7 +13,7 @@ struct SchoolCoachingPhilosophySheet: View {
       Form {
         Section {
           PhilosophyField(
-            title: String(localized: "Coaching Philosophy"),
+            title: String(localized: "Coaching philosophy"),
             text: $philosophy.coachingPhilosophy,
             placeholder: "What's the overall coaching approach?"
           )
@@ -21,7 +21,7 @@ struct SchoolCoachingPhilosophySheet: View {
 
         Section {
           PhilosophyField(
-            title: String(localized: "Coaching Style"),
+            title: String(localized: "Coaching style"),
             text: $philosophy.coachingStyle,
             placeholder: "How does the coach interact with players?"
           )
@@ -29,7 +29,7 @@ struct SchoolCoachingPhilosophySheet: View {
 
         Section {
           PhilosophyField(
-            title: String(localized: "Recruiting Approach"),
+            title: String(localized: "Recruiting approach"),
             text: $philosophy.recruitingApproach,
             placeholder: "What type of players do they recruit?"
           )
@@ -37,7 +37,7 @@ struct SchoolCoachingPhilosophySheet: View {
 
         Section {
           PhilosophyField(
-            title: String(localized: "Communication Style"),
+            title: String(localized: "Communication style"),
             text: $philosophy.communicationStyle,
             placeholder: "How do they communicate with recruits and families?"
           )
@@ -45,13 +45,13 @@ struct SchoolCoachingPhilosophySheet: View {
 
         Section {
           PhilosophyField(
-            title: String(localized: "Success Metrics"),
+            title: String(localized: "Success metrics"),
             text: $philosophy.successMetrics,
             placeholder: "How do they measure success?"
           )
         }
       }
-      .navigationTitle("Coaching Philosophy")
+      .navigationTitle("Coaching philosophy")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {

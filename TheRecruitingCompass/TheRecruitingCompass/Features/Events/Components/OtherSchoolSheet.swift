@@ -9,13 +9,16 @@ struct OtherSchoolSheet: View {
     NavigationStack {
       Form {
         Section {
-          TextField("School Name", text: $schoolName)
-            .accessibilityLabel(String(localized: "School name, not listed"))
+          LabeledContent("School name") {
+            TextField("School name", text: $schoolName, prompt: Text(""))
+              .accessibilityLabel(String(localized: "School name, not listed"))
+              .multilineTextAlignment(.trailing)
+          }
         } header: {
           Text("Enter the school name")
         }
       }
-      .navigationTitle("School Not Listed")
+      .navigationTitle("School not listed")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {

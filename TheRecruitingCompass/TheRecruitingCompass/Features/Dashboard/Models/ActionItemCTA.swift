@@ -21,10 +21,10 @@ enum ActionItemCTA: Equatable {
 
   var label: String? {
     switch self {
-    case .addSchool: return String(localized: "Add School")
-    case .logInteraction: return String(localized: "Log Interaction")
-    case .addVideo: return String(localized: "Add Video")
-    case .updateVideo: return String(localized: "Update Video")
+    case .addSchool: return String(localized: "Add school")
+    case .logInteraction: return String(localized: "Log interaction")
+    case .addVideo: return String(localized: "Add video")
+    case .updateVideo: return String(localized: "Update video")
     case .none: return nil
     }
   }

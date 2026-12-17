@@ -40,7 +40,7 @@ struct SchoolCoachesPanel: View {
 
         if hasMoreCoaches {
           Button(action: onSeeAll) {
-            Text("See All (\(coaches.count))")
+            Text("See all (\(coaches.count))")
               .font(.brand(.subheadline))
               .foregroundStyle(Color.accentPrimary)
           }
@@ -100,7 +100,7 @@ private struct CoachesEmptyState: View {
         .foregroundStyle(.secondary)
         .accessibilityHidden(true)
 
-      Text("No Coaches Added")
+      Text("No coaches added")
         .font(.brand(.headline))
         .foregroundStyle(.secondary)
 
@@ -111,7 +111,7 @@ private struct CoachesEmptyState: View {
 
       if let onAddCoach {
         Button(action: onAddCoach) {
-          Label("Add Coach", systemImage: "plus")
+          Label("Add coach", systemImage: "plus")
             .font(.brand(.subheadline, weight: .semibold))
         }
         .buttonStyle(.borderedProminent)
