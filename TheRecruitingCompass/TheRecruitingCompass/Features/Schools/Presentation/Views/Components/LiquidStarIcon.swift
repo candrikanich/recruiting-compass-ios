@@ -20,6 +20,13 @@ enum LiquidStarMotion {
     nowFavorite && !reduceMotion
   }
 
+  /// The icon scales with Dynamic Type but must stay inside its fixed 44pt tap target.
+  static let maxIconSize: CGFloat = 36
+
+  static func iconSize(scaled: CGFloat) -> CGFloat {
+    min(scaled, maxIconSize)
+  }
+
   static let flourishDuration: Duration = .seconds(1.3)
   static let waveDuration: TimeInterval = 1.1
   /// Damped slosh in degrees, evenly spaced across `flourishDuration`.
@@ -31,7 +38,8 @@ struct LiquidStarIcon: View {
   let isFavorite: Bool
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
-  @ScaledMetric(relativeTo: .body) private var size: CGFloat = 24
+  @ScaledMetric(relativeTo: .body) private var scaledSize: CGFloat = 24
+  private var size: CGFloat { LiquidStarMotion.iconSize(scaled: scaledSize) }
   @State private var flourishCount = 0
   @State private var isWaving = false
 

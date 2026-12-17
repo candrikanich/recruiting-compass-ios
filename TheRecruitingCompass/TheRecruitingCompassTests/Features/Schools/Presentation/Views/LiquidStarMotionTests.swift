@@ -47,4 +47,10 @@ final class LiquidStarMotionTests: XCTestCase {
     XCTAssertGreaterThan(empty, 43)
     XCTAssertLessThan(full, 3)
   }
+
+  func testIconSize_ClampsInsideTapTarget() {
+    XCTAssertEqual(LiquidStarMotion.iconSize(scaled: 24), 24)
+    XCTAssertEqual(LiquidStarMotion.iconSize(scaled: 80), LiquidStarMotion.maxIconSize)
+    XCTAssertLessThanOrEqual(LiquidStarMotion.maxIconSize, 44)
+  }
 }

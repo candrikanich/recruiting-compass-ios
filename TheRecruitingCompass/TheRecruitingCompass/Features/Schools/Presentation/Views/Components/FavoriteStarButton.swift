@@ -18,7 +18,7 @@ struct FavoriteStarButton: View {
     } label: {
       LiquidStarIcon(isFavorite: isFavorite)
     }
-    .frame(minWidth: 44, minHeight: 44)
+    .frame(width: 44, height: 44)
     .contentShape(Rectangle())
     .favoriteChangeFeedback(isFavorite: isFavorite, awaitingChange: $awaitingChange)
     .accessibilityLabel(isFavorite ? String(localized: "Remove from favorites") : String(localized: "Add to favorites"))
