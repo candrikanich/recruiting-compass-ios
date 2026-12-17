@@ -55,7 +55,7 @@ enum PrivacyPolicyContent {
 
   private static let informationWeCollect = Section(heading: "2. Information We Collect", blocks: [
     .body("We may collect information about you in a variety of ways:"),
-    .subheading("Information you provide"),
+    .subheading("Information You Provide"),
     .bullets([
       "Registration Information: Name, email address, password (stored as a hashed value — never in plaintext), " +
         "date of birth (used to verify age eligibility), and role (parent or player)",
@@ -72,7 +72,7 @@ enum PrivacyPolicyContent {
         "Only parents and guardians can buy a subscription. Athletes do not create a RevenueCat customer record.",
       "Preference Data: Location preferences, school type preferences, and other customization settings"
     ]),
-    .subheading("Public athlete profile"),
+    .subheading("Public Athlete Profile"),
     .body(
       "A player can publish a public profile page to share with college coaches. A player aged 13 to 17 can publish " +
         "it only after a parent or guardian has confirmed the account. The page shows the information the player " +
@@ -81,7 +81,7 @@ enum PrivacyPolicyContent {
         "shows the player's email address or phone number. Anyone with the link can see the page. We ask search " +
         "engines not to index it. A parent or the player can unpublish it."
     ),
-    .subheading("Information from coaches and other visitors"),
+    .subheading("Information From Coaches and Other Visitors"),
     .bullets([
       "Profile Views: When someone opens a public profile, we record the time and their browser's user agent. If a " +
         "player shares a personal link with a specific coach, we also count how many times that link is opened and " +
@@ -91,7 +91,7 @@ enum PrivacyPolicyContent {
         "to prevent spam. We share the message with the player and the player's family unit. The form is protected by " +
         "Cloudflare Turnstile, which receives the visitor's IP address and browser information to check for bots."
     ]),
-    .subheading("Sensitive information"),
+    .subheading("Sensitive Information"),
     .body(
       "Some of the profile information we collect — such as a minor's date of birth, academic records " +
         "(GPA, standardized test scores), and graduation year — may be considered sensitive under certain " +
@@ -101,7 +101,7 @@ enum PrivacyPolicyContent {
         "We are not a school or educational agency, and the academic information you enter is not a FERPA " +
         "\"education record\"; it is data you voluntarily provide and control."
     ),
-    .subheading("Data we do not collect"),
+    .subheading("Data We Do Not Collect"),
     .bullets([
       "Medical records. We do not ask for health or medical information. If you choose to write about an injury " +
         "in a note or in a message to a coach, we store it as part of that note or message.",
@@ -109,7 +109,7 @@ enum PrivacyPolicyContent {
         "for purchases made in the iOS app.",
       "Social Security numbers or government-issued identification numbers"
     ]),
-    .subheading("Automatically collected information"),
+    .subheading("Automatically Collected Information"),
     .bullets([
       "Log Data: IP address, browser type, pages visited, and time and date stamps",
       "Device Information: Device type, operating system, and unique device identifiers",
@@ -134,7 +134,7 @@ enum PrivacyPolicyContent {
       "To comply with legal obligations",
       "To prevent fraud and enhance security"
     ]),
-    .subheading("Marketing emails"),
+    .subheading("Marketing Emails"),
     .body(
       "Marketing emails — recruiting tips, product updates, and offers from us — are optional. Only adult " +
         "account holders can opt in: parents, and players who are 18 or older. The opt-in checkbox at signup " +
@@ -148,7 +148,7 @@ enum PrivacyPolicyContent {
         "Service, such as email verification, security notices, deadline alerts, and the weekly digest. " +
         "Deadline alerts and the weekly digest have their own switches under Settings → Notifications."
     ),
-    .subheading("Other emails we send"),
+    .subheading("Other Emails We Send"),
     .body(
       "These emails are not marketing. The weekly digest, the onboarding reminder, and trial notices have an " +
         "unsubscribe link. Follow-up reminders and event alerts do not."
@@ -287,7 +287,7 @@ enum PrivacyPolicyContent {
       "Request a portable copy of your data",
       "Withdraw consent at any time"
     ]),
-    .subheading("California residents (CCPA)"),
+    .subheading("California Residents (CCPA)"),
     .body(
       "If you are a California resident, you have the following additional rights under the California " +
         "Consumer Privacy Act:"
@@ -299,7 +299,7 @@ enum PrivacyPolicyContent {
       "Right to Opt Out of Sale: We do not sell your personal information",
       "Right to Non-Discrimination: We will not discriminate against you for exercising your CCPA rights"
     ]),
-    .subheading("Residents of other states"),
+    .subheading("Residents of Other States"),
     .body(
       "If you reside in a state with a comprehensive consumer privacy law (for example, Virginia, Colorado, " +
         "Connecticut, Texas, Oregon, or Utah), you may have rights similar to those above — including the " +
@@ -318,7 +318,7 @@ enum PrivacyPolicyContent {
         "family can turn them on. We use product analytics to understand how features are used. It is never " +
         "used for advertising, and you can turn it off in Settings → Privacy → Share usage analytics."
     ),
-    .subheading("Global privacy control (GPC)"),
+    .subheading("Global Privacy Control (GPC)"),
     .body(
       "We honor the Global Privacy Control (GPC) browser signal. If your browser or extension sends a GPC " +
         "signal, we treat it as a valid request to opt out of any sale or sharing of your personal data and " +
