@@ -92,13 +92,13 @@ struct AdaptiveRootContent: View {
     .tabViewSidebarBottomBar {
       SidebarProfileButton { show(.settings) }
     }
-    .focusedSceneValue(\.selectAppDestination, { show($0) })
+    .focusedSceneValue(\.selectAppDestination, { switchTo($0) })
     .environment(\.switchTab, { tab in
       switch tab {
-      case .dashboard: show(.dashboard)
-      case .schools: show(.schools)
-      case .coaches: show(.coaches)
-      case .interactions: show(.interactions)
+      case .dashboard: switchTo(.dashboard)
+      case .schools: switchTo(.schools)
+      case .coaches: switchTo(.coaches)
+      case .interactions: switchTo(.interactions)
       case .more: selection = showsSidebar ? .destination(.dashboard) : .more
       }
     })
@@ -117,9 +117,6 @@ struct AdaptiveRootContent: View {
     .onChange(of: selection, initial: true) { _, tab in
       Analytics.screen(tab.screenName)
     }
-    .onChange(of: moreVisibleSection) { _, section in
-      if let section { Analytics.screen(section.rawValue) }
-    }
     .onChange(of: showsSidebar) { _, sidebar in
       selection = RootTab.adapted(selection, toSidebar: sidebar, moreSection: moreVisibleSection, morePath: &morePath)
     }
@@ -131,6 +128,15 @@ struct AdaptiveRootContent: View {
   }
 
   // MARK: - Navigation
+
+  /// Switching to a main tab keeps whatever that tab had open, as tapping it in the tab bar does.
+  private func switchTo(_ destination: AppDestination) {
+    if destination.section == .main {
+      selection = .destination(destination)
+    } else {
+      show(destination)
+    }
+  }
 
   /// Opens a destination at its root, wherever the current layout keeps it.
   private func show(_ destination: AppDestination) {

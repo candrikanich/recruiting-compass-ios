@@ -37,6 +37,7 @@ struct MoreMenuView: View {
           MorePathDestination(morePath: morePath, notificationsViewModel: notificationsViewModel)
             .onAppear {
               if case .section(let section) = morePath { visibleSection = section }
+              if let name = morePath.screenName { Analytics.screen(name) }
             }
         }
     }
