@@ -245,7 +245,7 @@ struct CoachesListView: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 4)
       }
-      .buttonStyle(.plain)
+      .buttonStyle(.pressableCard)
       .contextMenu {
         if featureFlags.isEnabled(.athleteMessages) {
           Button {

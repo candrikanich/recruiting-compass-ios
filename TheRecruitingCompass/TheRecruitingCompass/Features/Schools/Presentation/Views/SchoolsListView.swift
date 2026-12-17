@@ -210,7 +210,7 @@ struct SchoolsListView: View {
         .padding(.horizontal)
         .padding(.bottom, 12)
       }
-      .buttonStyle(.plain)
+      .buttonStyle(.pressableCard)
     }
   }
 }
