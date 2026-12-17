@@ -4,7 +4,7 @@ import XCTest
 final class AppDestinationTests: XCTestCase {
   func testAllCasesExist() {
     let allCases = AppDestination.allCases
-    XCTAssertEqual(allCases.count, 13)
+    XCTAssertEqual(allCases.count, 17)
   }
 
   func testSectionGrouping() {
@@ -13,8 +13,8 @@ final class AppDestinationTests: XCTestCase {
     let bottomItems = AppDestination.allCases.filter { $0.section == .bottom }
 
     XCTAssertEqual(mainItems.count, 6, "Main: dashboard, schools, coaches, interactions, timeline, events")
-    XCTAssertEqual(moreItems.count, 6, "More: performance, offers, analytics, documents, deadlines, inboundDrafts")
-    XCTAssertEqual(bottomItems.count, 1, "Bottom: settings")
+    XCTAssertEqual(moreItems.count, 7, "More: performance, offers, analytics, documents, deadlines, activity, inboundDrafts")
+    XCTAssertEqual(bottomItems, [.notifications, .publicProfile, .settings, .helpCenter])
   }
 
   func testMainSectionOrder() {
@@ -37,5 +37,19 @@ final class AppDestinationTests: XCTestCase {
   func testIdentifiable() {
     let ids = Set(AppDestination.allCases.map(\.id))
     XCTAssertEqual(ids.count, AppDestination.allCases.count, "IDs must be unique")
+  }
+
+  /// Parity with the iPhone More menu (#830): every More row must have a sidebar item, or iPad can't reach it.
+  func testEveryMoreMenuSectionHasASidebarItem() {
+    for section in MoreMenuSection.allCases {
+      XCTAssertNotNil(AppDestination(rawValue: section.rawValue), "\(section) has no iPad sidebar item")
+    }
+  }
+
+  func testMoreSectionMapsBackForNonTabDestinations() {
+    let tabs: Set<AppDestination> = [.dashboard, .schools, .coaches, .interactions]
+    for destination in AppDestination.allCases {
+      XCTAssertEqual(destination.moreSection == nil, tabs.contains(destination), "\(destination)")
+    }
   }
 }

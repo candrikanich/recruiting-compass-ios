@@ -5,6 +5,7 @@ struct SchoolCoachingPhilosophySection: View {
   let onEdit: () -> Void
 
   @State private var isExpanded = false
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   private var hasAnyPhilosophy: Bool {
     !philosophy.coachingPhilosophy.isEmpty ||
@@ -68,7 +69,7 @@ struct SchoolCoachingPhilosophySection: View {
           )
 
           Button {
-            withAnimation(.easeInOut(duration: 0.2)) {
+            Motion.withMotion(Motion.expand, reduceMotion: reduceMotion) {
               isExpanded.toggle()
             }
           } label: {
@@ -78,6 +79,7 @@ struct SchoolCoachingPhilosophySection: View {
                 .foregroundStyle(Color.accentPrimary)
 
               Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+                .symbolSwap(on: isExpanded, bounce: false)
                 .font(.brand(.caption))
                 .foregroundStyle(Color.accentPrimary)
                 .accessibilityHidden(true)

@@ -10,6 +10,7 @@ struct CoachesListView: View {
   @Environment(AuthManager.self) private var authManager
   @Environment(FeatureFlagStore.self) private var featureFlags: FeatureFlagStore?
   @State private var navigationPath = NavigationPath()
+  @Namespace private var rowZoomNamespace
   @Binding private var externalNavigationPath: NavigationPath
 
   init(prefilterSchoolId: Binding<String?>? = nil, navigationPath: Binding<NavigationPath>? = nil) {
@@ -88,7 +89,7 @@ struct CoachesListView: View {
         type: .success,
         duration: 3.0
       )
-    .onChange(of: externalNavigationPath) { _, newPath in
+    .onChange(of: externalNavigationPath, initial: true) { _, newPath in
       guard !newPath.isEmpty else { return }
       navigationPath = newPath
       externalNavigationPath = NavigationPath()
@@ -141,6 +142,7 @@ struct CoachesListView: View {
         allCoaches: viewModel.allCoaches,
         allSchools: viewModel.allSchools
       )
+      .navigationTransition(.zoom(sourceID: coachId, in: rowZoomNamespace))
     case .add:
       AddCoachView(
         coachesService: viewModel.coachesService,
@@ -245,7 +247,8 @@ struct CoachesListView: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 4)
       }
-      .buttonStyle(.plain)
+      .buttonStyle(.pressableCard)
+      .matchedTransitionSource(id: coach.id, in: rowZoomNamespace)
       .contextMenu {
         if featureFlags.isEnabled(.athleteMessages) {
           Button {

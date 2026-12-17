@@ -385,9 +385,14 @@ struct CoachDetailView: View {
         systemImage: sendProfileVM.linkCopied ? "checkmark" : "doc.on.doc"
       )
       .font(.brand(.caption))
+      .symbolSwap(on: sendProfileVM.linkCopied, bounce: false)
     }
     .buttonStyle(.borderless)
     .accessibilityLabel(String(localized: "Copy profile link"))
+    .onChange(of: sendProfileVM.linkCopied) { _, copied in
+      guard copied else { return }
+      AccessibilityNotification.Announcement(String(localized: "Copied")).post()
+    }
   }
 
   private var sendProfileErrorBinding: Binding<Bool> {

@@ -53,6 +53,7 @@ struct PhaseCard: View {
             }
 
             Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+              .symbolSwap(on: isExpanded, bounce: false)
               .font(.brand(.caption, weight: .semibold))
               .foregroundStyle(.tertiary)
           }

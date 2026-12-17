@@ -8,6 +8,7 @@ struct ProfileCompletenessCard: View {
   var completedAt: Date?
 
   @Environment(\.openMoreSection) private var openMoreSection
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
     if percentage < 0.80 {
@@ -92,7 +93,7 @@ struct ProfileCompletenessCard: View {
           style: StrokeStyle(lineWidth: 6, lineCap: .round)
         )
         .rotationEffect(.degrees(-90))
-        .animation(.easeInOut(duration: 0.5), value: percentage)
+        .animation(Motion.animation(Motion.reveal, reduceMotion: reduceMotion), value: percentage)
 
       Text("\(Int(percentage * 100))%")
         .font(.brand(.caption, weight: .bold))

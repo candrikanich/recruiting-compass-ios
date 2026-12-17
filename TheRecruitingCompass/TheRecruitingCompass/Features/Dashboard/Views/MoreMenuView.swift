@@ -13,8 +13,6 @@ struct MoreMenuView: View {
   @State private var path = NavigationPath()
   @Binding var externalPath: [MorePath]
   var notificationsViewModel: NotificationsListViewModel
-  @Environment(FamilyManager.self) private var familyManager
-  @Environment(AuthManager.self) private var authManager
   @Environment(FeatureFlagStore.self) private var featureFlags: FeatureFlagStore?
 
   init(notificationsViewModel: NotificationsListViewModel, path: Binding<[MorePath]>? = nil) {
@@ -28,7 +26,7 @@ struct MoreMenuView: View {
         .navigationTitle("More")
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(for: MorePath.self) { morePath in
-          destinationView(for: morePath)
+          MorePathDestination(morePath: morePath, notificationsViewModel: notificationsViewModel)
         }
     }
     .onChange(of: externalPath) { _, newPath in
@@ -62,60 +60,6 @@ struct MoreMenuView: View {
       ForEach(items) { (item: MoreMenuSection) in
         MoreMenuSectionRow(section: item, unreadCount: notificationsViewModel.unreadCount)
       }
-    }
-  }
-
-  @ViewBuilder
-  private func destinationView(for morePath: MorePath) -> some View {
-    switch morePath {
-    case .section(let menuSection):
-      sectionDestination(menuSection)
-    case .eventDetail(let eventId):
-      EventDetailView(eventId: eventId)
-    case .offerDetail(let offerId):
-      OfferDetailView(offerId: offerId)
-    case .familyManagement:
-      FamilyManagementView()
-    case .helpSection(let slug):
-      let helpSection = HelpSection(slug: slug) ?? .gettingStarted
-      HelpSectionDetailView(section: helpSection)
-    }
-  }
-
-  @ViewBuilder
-  private func sectionDestination(_ section: MoreMenuSection) -> some View {
-    switch section {
-    case .timeline:
-      RecruitingTimelineView()
-    case .events:
-      EventsListView()
-    case .deadlines:
-      DeadlinesListView()
-    case .documents:
-      DocumentsListView()
-    case .offers:
-      OffersListView()
-    case .performance:
-      PerformanceDashboardView()
-    case .analytics:
-      AnalyticsDashboardView()
-    case .activity:
-      ActivityFeedView()
-        .activityNavigation()
-    case .inboundDrafts:
-      InboundDraftsView()
-    case .helpCenter:
-      HelpCenterView()
-    case .publicProfile:
-      PublicTab(targetUserId: PublicProfileTarget.userId(
-        user: authManager.user, selectedAthleteUserId: familyManager.selectedAthlete?.userId))
-        .id(familyManager.selectedAthleteId)
-        .navigationTitle("Public profile")
-        .navigationBarTitleDisplayMode(.inline)
-    case .notifications:
-      NotificationsListView(viewModel: notificationsViewModel)
-    case .settings:
-      SettingsView()
     }
   }
 }

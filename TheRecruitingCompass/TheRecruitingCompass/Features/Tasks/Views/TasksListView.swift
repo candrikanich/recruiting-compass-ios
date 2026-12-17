@@ -3,6 +3,7 @@ import SwiftUI
 struct TasksListView: View {
   @State private var viewModel = TasksListViewModel()
   @Environment(FamilyManager.self) private var familyManager
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var lockedTaskAlertTask: TaskWithStatus?
   @State private var successMessageDismissWork: Task<Void, Never>?
   @State private var realtimeService: (any TasksRealtimeManaging)?
@@ -61,6 +62,10 @@ struct TasksListView: View {
           viewModel.clearSuccessMessage()
         }
       }
+    }
+    .sensoryFeedback(.success, trigger: viewModel.completionCount)
+    .onChange(of: viewModel.completionCount) {
+      AccessibilityNotification.Announcement(String(localized: "Task completed")).post()
     }
     .alert("Complete prerequisites first", isPresented: Binding(
       get: { lockedTaskAlertTask != nil },
@@ -127,11 +132,7 @@ struct TasksListView: View {
       .padding(.top, 4)
 
       if viewModel.showSuccessMessage {
-        Text("Great job!")
-          .font(.brand(.subheadline, weight: .medium))
-          .foregroundStyle(Color.successGreen)
-          .padding(.vertical, 6)
-          .accessibilityLabel(String(localized: "Great job"))
+        SuccessRevealMessage(text: String(localized: "Great job!"), spokenText: String(localized: "Great job"))
       }
 
       if viewModel.filteredTasks.isEmpty {
@@ -149,10 +150,14 @@ struct TasksListView: View {
       task: task,
       isExpanded: viewModel.expandedTaskId == task.id,
       isViewingAsParent: viewModel.isViewingAsParent,
-      onToggleExpand: { viewModel.toggleExpanded(taskId: task.id) },
+      onToggleExpand: {
+        Motion.withMotion(Motion.expand, reduceMotion: reduceMotion) { viewModel.toggleExpanded(taskId: task.id) }
+      },
       onCheckboxTap: { Task { await viewModel.markComplete(taskId: task.id) } },
       onLockedCheckboxTap: task.isLocked ? { lockedTaskAlertTask = task } : nil
     )
+    .opacity(viewModel.isDimmed(taskId: task.id) ? 0.55 : 1)
+    .animation(Motion.animation(Motion.expand, reduceMotion: reduceMotion), value: viewModel.expandedTaskId)
     .padding(.horizontal)
   }
 

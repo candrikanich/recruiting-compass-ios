@@ -2,10 +2,11 @@ import SwiftUI
 
 struct SaveStatusView: View {
     let status: SaveStatus
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         statusContent
-            .animation(.easeInOut(duration: 0.2), value: status)
+            .animation(Motion.animation(Motion.expand, reduceMotion: reduceMotion), value: status)
             .onChange(of: status) { _, newStatus in
                 guard let announcement = newStatus.announcement else { return }
                 // Low priority so an autosave never interrupts what VoiceOver is already reading.

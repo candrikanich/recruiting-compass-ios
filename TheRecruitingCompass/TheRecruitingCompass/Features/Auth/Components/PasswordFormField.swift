@@ -51,6 +51,7 @@ struct PasswordFormField: View {
 
         Button(action: { isPasswordVisible.toggle() }) {
           Image(systemName: isPasswordVisible ? "eye.slash" : "eye")
+            .symbolSwap(on: isPasswordVisible, bounce: false)
             .foregroundStyle(Color.secondary)
             .frame(width: iconWidth)
         }
