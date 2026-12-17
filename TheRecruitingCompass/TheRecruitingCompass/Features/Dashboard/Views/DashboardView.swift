@@ -515,7 +515,7 @@ private struct DashboardLogoutButton: View {
         .frame(maxWidth: .infinity)
         .frame(minHeight: 48)
         .foregroundStyle(.white)
-        .background(Color.errorRed)
+        .background(Color.Brand.red600)
         .clipShape(.rect(cornerRadius: 8))
       }
     )
