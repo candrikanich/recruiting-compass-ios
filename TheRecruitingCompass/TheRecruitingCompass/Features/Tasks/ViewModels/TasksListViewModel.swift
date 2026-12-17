@@ -34,6 +34,8 @@ final class TasksListViewModel {
   }
   var expandedTaskId: String?
   var showSuccessMessage = false
+  /// Bumps on every optimistic completion; views key haptics and announcements off it.
+  private(set) var completionCount = 0
   var isViewingAsParent: Bool { familyManager.isParentViewingAthlete }
   /// Friendly explanation shown when a parent tries an action that stays with the athlete.
   var restrictionNotice: String?
@@ -203,6 +205,9 @@ final class TasksListViewModel {
       return
     }
 
+    replaceTask(task.withStatus(.completed, userId: userId))
+    completionCount += 1
+
     do {
       _ = try await tasksService.updateTaskStatus(taskId: taskId, status: .completed, userId: userId)
       showSuccessMessage = true
@@ -210,8 +215,13 @@ final class TasksListViewModel {
       await refresh()
     } catch {
       logger.error("Failed to mark task complete: \(error.localizedDescription)")
+      replaceTask(task)
       errorMessage = "Failed to update task. Please try again."
     }
+  }
+
+  private func replaceTask(_ task: TaskWithStatus) {
+    tasks = tasks.map { $0.id == task.id ? task : $0 }
   }
 
   func clearSuccessMessage() {

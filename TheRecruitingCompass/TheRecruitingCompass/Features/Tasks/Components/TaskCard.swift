@@ -47,6 +47,7 @@ struct TaskCard: View {
           Image(systemName: task.effectiveStatus == .completed ? "checkmark.circle.fill" : "circle")
             .font(.system(size: checkboxIconSize))
             .foregroundStyle(task.effectiveStatus == .completed ? Color.successGreen : .secondary)
+            .symbolSwap(on: task.effectiveStatus)
             .frame(minWidth: 44, minHeight: 44)
             .contentShape(Rectangle())
         }

@@ -24,6 +24,7 @@ struct PhaseCardTaskRow: View {
         Image(systemName: task.statusIconName)
           .font(.brand(.title3))
           .foregroundStyle(task.statusColor)
+          .symbolSwap(on: task.effectiveStatus)
           .frame(minWidth: 44, minHeight: 44)
           .contentShape(Rectangle())
       }

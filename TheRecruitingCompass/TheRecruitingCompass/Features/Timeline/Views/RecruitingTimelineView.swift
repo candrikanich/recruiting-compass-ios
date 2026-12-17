@@ -119,6 +119,10 @@ struct RecruitingTimelineView: View {
         .padding(.vertical, 16)
       }
       .refreshable { await viewModel.refresh() }
+      .sensoryFeedback(.success, trigger: viewModel.completionCount)
+      .onChange(of: viewModel.completionCount) {
+        AccessibilityNotification.Announcement(String(localized: "Task completed")).post()
+      }
       .task {
         await viewModel.load()
         nuxProgressManager.completeItem(.checkTimeline)

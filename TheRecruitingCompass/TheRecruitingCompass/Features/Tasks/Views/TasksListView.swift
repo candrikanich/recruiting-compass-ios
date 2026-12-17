@@ -62,6 +62,10 @@ struct TasksListView: View {
         }
       }
     }
+    .sensoryFeedback(.success, trigger: viewModel.completionCount)
+    .onChange(of: viewModel.completionCount) {
+      AccessibilityNotification.Announcement(String(localized: "Task completed")).post()
+    }
     .alert("Complete Prerequisites First", isPresented: Binding(
       get: { lockedTaskAlertTask != nil },
       set: { if !$0 { lockedTaskAlertTask = nil } }
