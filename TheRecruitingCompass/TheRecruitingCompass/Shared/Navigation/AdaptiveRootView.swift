@@ -105,7 +105,7 @@ struct AdaptiveRootContent: View {
     case .offerDetail: return .offers
     case .eventDetail: return .events
     case .inboundDraftsList: return .inboundDrafts
-    case .familyManagement: return .settings
+    case .familyManagement, .profileContacts: return .settings
     case .notificationsList: return .dashboard
     }
   }

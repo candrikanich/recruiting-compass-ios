@@ -113,6 +113,9 @@ struct MainTabView: View {
     case .inboundDraftsList:
       morePath = [.section(.inboundDrafts)]
       selectedTab = .more
+    case .profileContacts:
+      morePath = [.section(.publicProfile)]
+      selectedTab = .more
     case .notificationsList:
       morePath = [.section(.notifications)]
       selectedTab = .more

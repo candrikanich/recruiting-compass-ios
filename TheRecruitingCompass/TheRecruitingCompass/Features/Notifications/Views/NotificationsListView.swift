@@ -2,6 +2,7 @@ import SwiftUI
 
 struct NotificationsListView: View {
   @State private var viewModel: NotificationsListViewModel
+  @Environment(AuthManager.self) private var authManager
   @Environment(FamilyManager.self) private var familyManager
   @Environment(FeatureFlagStore.self) private var featureFlags: FeatureFlagStore?
 
@@ -133,6 +134,12 @@ struct NotificationsListView: View {
 
     case .familyManagement:
       FamilyManagementView()
+
+    case .profileContacts:
+      PublicTab(targetUserId: PublicProfileTarget.userId(
+        user: authManager.user, selectedAthleteUserId: familyManager.selectedAthlete?.userId))
+        .navigationTitle("Public profile")
+        .navigationBarTitleDisplayMode(.inline)
 
     case .notificationsList:
       EmptyView()

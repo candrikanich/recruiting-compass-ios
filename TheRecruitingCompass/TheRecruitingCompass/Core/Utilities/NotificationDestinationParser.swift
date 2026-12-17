@@ -56,6 +56,8 @@ enum NotificationDestinationParser {
     ) -> NotificationDestination? {
         // No id needed — the drafts screen lists everything pending, not one draft.
         if entityType == "inbound_email_draft" { return .inboundDraftsList }
+        // Same: the row points at one lead, but iOS has no per-lead screen, only the profile area.
+        if entityType == "profile_contact" { return .profileContacts }
         guard let id = primaryId ?? fallbackId else { return nil }
         switch entityType {
         case "coach":       return .coachDetail(id: id)
@@ -72,6 +74,8 @@ enum NotificationDestinationParser {
         // Path-style /coaches/<id> is not a valid coach URL in this app.
         if url.contains("/inbox/inbound-drafts") {
             return .inboundDraftsList
+        } else if url.contains("/settings/player-details") {
+            return url.contains("tab=inbox") ? .profileContacts : nil
         } else if url.contains("/settings/family-management") {
             return .familyManagement
         } else if url.contains("/coaches") {
