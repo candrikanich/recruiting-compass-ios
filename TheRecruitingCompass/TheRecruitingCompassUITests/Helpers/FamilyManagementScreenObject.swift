@@ -81,12 +81,13 @@ final class FamilyManagementScreenObject {
     app.buttons["Remove \(name)"]
   }
 
+  /// The press-and-hold button in the remove-member sheet.
   var removeMemberConfirmButton: XCUIElement {
-    app.buttons["Remove"]
+    app.buttons["remove-member-hold"]
   }
 
   var removeMemberCancelButton: XCUIElement {
-    app.buttons["Cancel"]
+    app.buttons["remove-member-cancel"]
   }
 
   // MARK: - Parent View Elements
@@ -206,10 +207,10 @@ final class FamilyManagementScreenObject {
     }
   }
 
-  /// Confirms member removal in the dialog
+  /// Confirms member removal by holding the button
   func confirmRemoveMember() {
     if removeMemberConfirmButton.waitForExistence(timeout: 5) {
-      removeMemberConfirmButton.tap()
+      removeMemberConfirmButton.press(forDuration: 1.8)
     }
   }
 
