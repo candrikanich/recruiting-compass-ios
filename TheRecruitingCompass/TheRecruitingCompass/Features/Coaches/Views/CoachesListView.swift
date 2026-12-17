@@ -109,24 +109,31 @@ struct CoachesListView: View {
         ErrorBanner(message: loadError) { viewModel.errorMessage = nil }
           .padding(.horizontal)
       }
-      if viewModel.isLoading && viewModel.allCoaches.isEmpty {
+      SkeletonReveal(isLoading: viewModel.isLoading && viewModel.allCoaches.isEmpty) {
         SkeletonListView(label: String(localized: "Loading coaches"))
-      } else if viewModel.allSchools.isEmpty {
-        CoachEmptyState(
-          isFilteredEmpty: false,
-          noSchools: true,
-          onClearFilters: nil
-        )
-      } else if viewModel.allCoaches.isEmpty {
-        CoachEmptyState(
-          isFilteredEmpty: false,
-          noSchools: false,
-          onClearFilters: nil,
-          onAddCoach: { navigationPath.append(CoachDestination.add) }
-        )
-      } else {
-        coachListContent
+      } content: {
+        coachesStateContent
       }
+    }
+  }
+
+  @ViewBuilder
+  private var coachesStateContent: some View {
+    if viewModel.allSchools.isEmpty {
+      CoachEmptyState(
+        isFilteredEmpty: false,
+        noSchools: true,
+        onClearFilters: nil
+      )
+    } else if viewModel.allCoaches.isEmpty {
+      CoachEmptyState(
+        isFilteredEmpty: false,
+        noSchools: false,
+        onClearFilters: nil,
+        onAddCoach: { navigationPath.append(CoachDestination.add) }
+      )
+    } else {
+      coachListContent
     }
   }
 
