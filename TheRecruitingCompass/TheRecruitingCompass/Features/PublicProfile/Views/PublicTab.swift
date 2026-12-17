@@ -138,14 +138,14 @@ struct PublicTab: View {
 
     @ViewBuilder
     private var shareCard: some View {
-        boxedCard(title: String(localized: "Share Profile Link")) {
+        boxedCard(title: String(localized: "Share profile link")) {
             ShareLinkRow(url: vm.shareURL) {
                 UIPasteboard.general.string = vm.shareURL?.absoluteString
             }
             Button {
                 isShowingShareSheet = true
             } label: {
-                Label(String(localized: "Share Profile"), systemImage: "square.and.arrow.up")
+                Label(String(localized: "Share profile"), systemImage: "square.and.arrow.up")
                     .frame(maxWidth: .infinity)
                     .frame(minHeight: 44)
             }
@@ -180,8 +180,8 @@ struct PublicTab: View {
 
     @ViewBuilder
     private var appearanceCard: some View {
-        boxedCard(title: String(localized: "1. Appearance Settings")) {
-            Text(String(localized: "Hero Background Color Theme"))
+        boxedCard(title: String(localized: "1. Appearance settings")) {
+            Text(String(localized: "Hero background color theme"))
                 .font(.brand(.subheadline))
             HeaderColorPicker(selection: $vm.headerColor)
                 .onChange(of: vm.headerColor) { _, _ in commit() }
@@ -189,7 +189,7 @@ struct PublicTab: View {
             Divider()
 
             VStack(alignment: .leading, spacing: 4) {
-                Label(String(localized: "Upload Custom Banner"), systemImage: "photo")
+                Label(String(localized: "Upload custom banner"), systemImage: "photo")
                     .font(.brand(.footnote, weight: .medium))
                     .foregroundStyle(Color.Text.muted)
                 Text(String(localized: "Recommended: 1200×400 JPG or PNG"))
@@ -206,7 +206,7 @@ struct PublicTab: View {
 
     @ViewBuilder
     private var contentCard: some View {
-        boxedCard(title: String(localized: "2. Profile Content")) {
+        boxedCard(title: String(localized: "2. Profile content")) {
             bioField
             Divider()
             lookingForField
@@ -240,7 +240,7 @@ struct PublicTab: View {
     @ViewBuilder
     private var lookingForField: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(String(localized: "What I'm Looking For"))
+            Text(String(localized: "What I'm looking for"))
                 .font(.brand(.subheadline))
             TextEditor(text: $vm.lookingFor)
                 .frame(minHeight: 80)
@@ -340,7 +340,7 @@ struct PublicTab: View {
 
     @ViewBuilder
     private var sectionConfigCard: some View {
-        boxedCard(title: String(localized: "3. Section Configuration")) {
+        boxedCard(title: String(localized: "3. Section configuration")) {
             VStack(spacing: 8) {
                 ForEach(Array(vm.sections.enumerated()), id: \.element.key) { index, section in
                     sectionConfigRow(section, index: index)
@@ -426,8 +426,8 @@ struct PublicTab: View {
 
     @ViewBuilder
     private var recruitmentStatusCard: some View {
-        boxedCard(title: String(localized: "4. Recruitment Status")) {
-            Picker(String(localized: "Commitment Status"), selection: $vm.commitmentStatus) {
+        boxedCard(title: String(localized: "4. Recruitment status")) {
+            Picker(String(localized: "Commitment status"), selection: $vm.commitmentStatus) {
                 ForEach(CommitmentStatus.selectableCases, id: \.self) { status in
                     Text(status.label).tag(status)
                 }
@@ -440,7 +440,7 @@ struct PublicTab: View {
                 .foregroundStyle(Color.Text.muted)
 
             if vm.commitmentStatus == .committed {
-                Picker(String(localized: "Committed School"), selection: $vm.committedSchoolId) {
+                Picker(String(localized: "Committed school"), selection: $vm.committedSchoolId) {
                     Text(String(localized: "Select a school")).tag(String?.none)
                     ForEach(vm.availableSchools) { school in
                         Text(school.name).tag(Optional(school.id))

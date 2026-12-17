@@ -17,7 +17,7 @@ final class ActivityFeedScreenObject {
 
   // MARK: - Filter Controls
 
-  /// The Activity Type picker (menu style) - label is "Activity Type"
+  /// The Activity Type picker (menu style) - label is "Activity type"
   var typeFilterPicker: XCUIElement {
     app.buttons.matching(NSPredicate(
       format: "label CONTAINS 'Activity Type' OR label CONTAINS 'All Activities' OR label CONTAINS 'Interactions' OR label CONTAINS 'Documents'"
@@ -113,17 +113,17 @@ final class ActivityFeedScreenObject {
   }
 
   var clearFiltersButton: XCUIElement {
-    app.buttons["Clear Filters"]
+    app.buttons["Clear filters"]
   }
 
   var retryButton: XCUIElement {
-    app.buttons["Try Again"]
+    app.buttons["Try again"]
   }
 
   // MARK: - Dashboard Widget Elements
 
   var widgetTitle: XCUIElement {
-    app.staticTexts["Recent Activity"]
+    app.staticTexts["Recent activity"]
   }
 
   var widgetEmptyState: XCUIElement {

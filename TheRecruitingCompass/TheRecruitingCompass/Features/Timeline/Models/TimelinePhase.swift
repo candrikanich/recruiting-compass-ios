@@ -35,10 +35,10 @@ enum TimelinePhase: String, Codable, CaseIterable, Sendable {
 
   var displayLabel: String {
     switch self {
-    case .freshman: return String(localized: "Freshman Year")
-    case .sophomore: return String(localized: "Sophomore Year")
-    case .junior: return String(localized: "Junior Year")
-    case .senior: return String(localized: "Senior Year")
+    case .freshman: return String(localized: "Freshman year")
+    case .sophomore: return String(localized: "Sophomore year")
+    case .junior: return String(localized: "Junior year")
+    case .senior: return String(localized: "Senior year")
     case .committed: return String(localized: "Committed")
     case .unknown: return String(localized: "Unknown")
     }
@@ -58,11 +58,11 @@ enum TimelinePhase: String, Codable, CaseIterable, Sendable {
 
   var theme: String {
     switch self {
-    case .freshman: return String(localized: "Foundation & Awareness")
-    case .sophomore: return String(localized: "Exposure & Communication")
-    case .junior: return String(localized: "Evaluation & Relationship Building")
-    case .senior: return String(localized: "Commitment & Transition")
-    case .committed: return String(localized: "Post-Commitment")
+    case .freshman: return String(localized: "Foundation & awareness")
+    case .sophomore: return String(localized: "Exposure & communication")
+    case .junior: return String(localized: "Evaluation & relationship building")
+    case .senior: return String(localized: "Commitment & transition")
+    case .committed: return String(localized: "Post-commitment")
     case .unknown: return ""
     }
   }

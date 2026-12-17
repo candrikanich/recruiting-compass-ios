@@ -13,13 +13,13 @@ struct SuggestionHelpModal: View {
     NavigationStack {
       ScrollView {
         VStack(alignment: .leading, spacing: 20) {
-          section(title: String(localized: "Why It Matters")) {
+          section(title: String(localized: "Why it matters")) {
             Text(content.whyItMatters)
               .font(.brand(.body))
               .foregroundStyle(Color.primary)
           }
 
-          section(title: String(localized: "How to Complete")) {
+          section(title: String(localized: "How to complete")) {
             VStack(alignment: .leading, spacing: 8) {
               ForEach(Array(content.howToComplete.enumerated()), id: \.offset) { index, step in
                 HStack(alignment: .top, spacing: 8) {
@@ -35,7 +35,7 @@ struct SuggestionHelpModal: View {
             }
           }
 
-          section(title: String(localized: "What Coaches Expect")) {
+          section(title: String(localized: "What coaches expect")) {
             VStack(alignment: .leading, spacing: 8) {
               ForEach(content.coachesExpect, id: \.self) { item in
                 HStack(alignment: .top, spacing: 8) {

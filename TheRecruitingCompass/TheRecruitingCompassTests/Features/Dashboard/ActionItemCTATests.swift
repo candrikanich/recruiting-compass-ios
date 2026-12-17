@@ -5,25 +5,25 @@ final class ActionItemCTATests: XCTestCase {
   func test_addSchool_mapsToAddSchoolWithLabel() {
     let cta = ActionItemCTA(actionType: "add_school")
     XCTAssertEqual(cta, .addSchool)
-    XCTAssertEqual(cta.label, "Add School")
+    XCTAssertEqual(cta.label, "Add school")
   }
 
   func test_logInteraction_mapsToLogInteractionWithLabel() {
     let cta = ActionItemCTA(actionType: "log_interaction")
     XCTAssertEqual(cta, .logInteraction)
-    XCTAssertEqual(cta.label, "Log Interaction")
+    XCTAssertEqual(cta.label, "Log interaction")
   }
 
   func test_addVideoMapsToAddVideoWithLabel() {
     let cta = ActionItemCTA(actionType: "add_video")
     XCTAssertEqual(cta, .addVideo)
-    XCTAssertEqual(cta.label, String(localized: "Add Video"))
+    XCTAssertEqual(cta.label, String(localized: "Add video"))
   }
 
   func test_updateVideoMapsToUpdateVideoWithLabel() {
     let cta = ActionItemCTA(actionType: "update_video")
     XCTAssertEqual(cta, .updateVideo)
-    XCTAssertEqual(cta.label, String(localized: "Update Video"))
+    XCTAssertEqual(cta.label, String(localized: "Update video"))
   }
 
   func test_unknownAndNilMapToNoneWithNilLabel() {

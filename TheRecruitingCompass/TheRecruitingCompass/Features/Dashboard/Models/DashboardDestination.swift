@@ -18,9 +18,9 @@ enum DashboardDestination: String, Identifiable {
     case .schools: return "Schools"
     case .interactions: return "Interactions"
     case .offers: return "Offers"
-    case .accepted: return "Accepted Offers"
-    case .aTier: return "A-Tier Schools"
-    case .suggestions: return "Action Items"
+    case .accepted: return "Accepted offers"
+    case .aTier: return "A-Tier schools"
+    case .suggestions: return "Action items"
     case .familyManagement: return "Family management"
     }
   }

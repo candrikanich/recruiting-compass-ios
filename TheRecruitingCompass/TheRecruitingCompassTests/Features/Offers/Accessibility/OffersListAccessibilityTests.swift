@@ -255,7 +255,7 @@ final class OffersListAccessibilityTests: XCTestCase {
   }
 
   func testDeadlineUrgency_critical_hasTextLabel() {
-    XCTAssertEqual(DeadlineUrgency.critical.label, "Deadline Soon")
+    XCTAssertEqual(DeadlineUrgency.critical.label, "Deadline soon")
   }
 
   func testDeadlineUrgency_urgent_hasTextLabel() {
@@ -339,7 +339,7 @@ final class OffersListAccessibilityTests: XCTestCase {
       onCancel: {}
     )
     XCTAssertNotNil(form)
-    // Source: Text("Log New Offer").accessibilityAddTraits(.isHeader)
+    // Source: Text("Log new offer").accessibilityAddTraits(.isHeader)
   }
 
   func testAddOfferForm_allFieldsHaveLabels() {

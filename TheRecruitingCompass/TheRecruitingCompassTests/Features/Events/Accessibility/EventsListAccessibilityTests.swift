@@ -28,11 +28,11 @@ final class EventsListAccessibilityTests: XCTestCase {
   }
 
   func testEventType_officialVisit_hasCorrectDisplayName() {
-    XCTAssertEqual(EventType.officialVisit.displayName, "Official Visit")
+    XCTAssertEqual(EventType.officialVisit.displayName, "Official visit")
   }
 
   func testEventType_unofficialVisit_hasCorrectDisplayName() {
-    XCTAssertEqual(EventType.unofficialVisit.displayName, "Unofficial Visit")
+    XCTAssertEqual(EventType.unofficialVisit.displayName, "Unofficial visit")
   }
 
   func testEventType_game_hasCorrectDisplayName() {
@@ -54,17 +54,17 @@ final class EventsListAccessibilityTests: XCTestCase {
   }
 
   func testStatusFilter_notRegistered_rawValueIsHumanReadable() {
-    XCTAssertEqual(StatusFilter.notRegistered.rawValue, "Not Registered")
+    XCTAssertEqual(StatusFilter.notRegistered.rawValue, "Not registered")
   }
 
   // MARK: - Sort Option Display Names (used in picker accessibility)
 
   func testSortOption_dateDesc_rawValueIsHumanReadable() {
-    XCTAssertEqual(SortOption.dateDesc.rawValue, "Date (Newest First)")
+    XCTAssertEqual(SortOption.dateDesc.rawValue, "Date (newest first)")
   }
 
   func testSortOption_dateAsc_rawValueIsHumanReadable() {
-    XCTAssertEqual(SortOption.dateAsc.rawValue, "Date (Oldest First)")
+    XCTAssertEqual(SortOption.dateAsc.rawValue, "Date (oldest first)")
   }
 
   func testSortOption_name_rawValueIsHumanReadable() {

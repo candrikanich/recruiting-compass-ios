@@ -38,7 +38,7 @@ struct CreateEventView: View {
 
       bottomBar
     }
-    .navigationTitle("Add New Event")
+    .navigationTitle("Add new event")
     .navigationBarTitleDisplayMode(.inline)
     .writeGated(by: viewModel.writeGate)
     .navigationBarBackButtonHidden(true)
@@ -60,9 +60,9 @@ struct CreateEventView: View {
     } message: {
       Text(viewModel.errorMessage ?? "")
     }
-    .alert("Discard Changes?", isPresented: $showDiscardAlert) {
+    .alert("Discard changes?", isPresented: $showDiscardAlert) {
       Button("Discard", role: .destructive) { dismiss() }
-      Button("Keep Editing", role: .cancel) { }
+      Button("Keep editing", role: .cancel) { }
     } message: {
       Text("You have unsaved changes that will be lost.")
     }
@@ -100,7 +100,7 @@ struct CreateEventView: View {
   @ViewBuilder
   private var eventInfoSection: some View {
     Section {
-      Picker("Event Type *", selection: $viewModel.formData.type) {
+      Picker("Event type *", selection: $viewModel.formData.type) {
         Text("-- Select a type --").tag(EventType?.none)
         ForEach(EventType.allCases, id: \.self) { type in
           Text(type.displayName).tag(EventType?.some(type))
@@ -113,7 +113,7 @@ struct CreateEventView: View {
         validationMessage(for: "type")
       }
 
-      TextField("Event Name *", text: $viewModel.formData.name)
+      TextField("Event name *", text: $viewModel.formData.name)
         .accessibilityLabel(String(localized: "Event name, required field"))
         .accessibilityIdentifier("event-name-field")
         .overlay(alignment: .bottom) {
@@ -122,7 +122,7 @@ struct CreateEventView: View {
 
       schoolPicker
 
-      Picker("Event Source", selection: $viewModel.formData.eventSource) {
+      Picker("Event source", selection: $viewModel.formData.eventSource) {
         Text("-- Select source --").tag(EventSource?.none)
         ForEach(EventSource.allCases, id: \.self) { source in
           Text(source.displayName).tag(EventSource?.some(source))
@@ -148,7 +148,7 @@ struct CreateEventView: View {
           validationMessage(for: "url")
         }
     } header: {
-      Text("Event Info")
+      Text("Event info")
     }
   }
 
@@ -183,7 +183,7 @@ struct CreateEventView: View {
   private var dateTimeSection: some View {
     Section {
       DatePicker(
-        "Start Date *",
+        "Start date *",
         selection: Binding(
           get: { viewModel.formData.startDate ?? .now },
           set: { viewModel.handleStartDateChanged($0) }
@@ -196,7 +196,7 @@ struct CreateEventView: View {
         validationMessage(for: "startDate")
       }
 
-      Toggle("Start Time", isOn: Binding(
+      Toggle("Start time", isOn: Binding(
         get: { viewModel.formData.startTime != nil },
         set: { viewModel.formData.startTime = $0 ? .now : nil }
       ))
@@ -214,7 +214,7 @@ struct CreateEventView: View {
         .accessibilityIdentifier("start-time-picker")
       }
 
-      Toggle("End Date", isOn: Binding(
+      Toggle("End date", isOn: Binding(
         get: { viewModel.formData.endDate != nil },
         set: { viewModel.formData.endDate = $0 ? (viewModel.formData.startDate ?? .now) : nil }
       ))
@@ -235,7 +235,7 @@ struct CreateEventView: View {
         }
       }
 
-      Toggle("End Time", isOn: Binding(
+      Toggle("End time", isOn: Binding(
         get: { viewModel.formData.endTime != nil },
         set: { viewModel.formData.endTime = $0 ? .now : nil }
       ))
@@ -253,7 +253,7 @@ struct CreateEventView: View {
         .accessibilityIdentifier("end-time-picker")
       }
 
-      Toggle("Check-in Time", isOn: Binding(
+      Toggle("Check-in time", isOn: Binding(
         get: { viewModel.formData.checkinTime != nil },
         set: { viewModel.formData.checkinTime = $0 ? .now : nil }
       ))
@@ -271,7 +271,7 @@ struct CreateEventView: View {
         .accessibilityIdentifier("checkin-time-picker")
       }
     } header: {
-      Text("Date & Time")
+      Text("Date & time")
     }
   }
 
@@ -280,7 +280,7 @@ struct CreateEventView: View {
   @ViewBuilder
   private var locationSection: some View {
     Section {
-      TextField("Street Address", text: $viewModel.formData.address)
+      TextField("Street address", text: $viewModel.formData.address)
         .accessibilityLabel(String(localized: "Street address"))
         .accessibilityIdentifier("event-address-field")
 
@@ -304,7 +304,7 @@ struct CreateEventView: View {
             UIApplication.shared.open(url)
           }
         } label: {
-          Label("Get Directions", systemImage: "map")
+          Label("Get directions", systemImage: "map")
         }
         .accessibilityLabel(String(localized: "Get directions to event location"))
         .accessibilityHint("Opens Apple Maps with the event address")
@@ -320,7 +320,7 @@ struct CreateEventView: View {
   @ViewBuilder
   private var eventDetailsSection: some View {
     Section {
-      TextField("Event Description", text: $viewModel.formData.description, axis: .vertical)
+      TextField("Event description", text: $viewModel.formData.description, axis: .vertical)
         .lineLimit(3...6)
         .accessibilityLabel(String(localized: "Event description"))
 
@@ -330,7 +330,7 @@ struct CreateEventView: View {
       Toggle("Attended", isOn: $viewModel.formData.attended)
         .accessibilityLabel(String(localized: "Attended event"))
     } header: {
-      Text("Event Details")
+      Text("Event details")
     }
   }
 
@@ -339,7 +339,7 @@ struct CreateEventView: View {
   @ViewBuilder
   private var performanceSection: some View {
     Section {
-      TextField("Performance Notes", text: $viewModel.formData.performanceNotes, axis: .vertical)
+      TextField("Performance notes", text: $viewModel.formData.performanceNotes, axis: .vertical)
         .lineLimit(4...8)
         .accessibilityLabel(String(localized: "Performance notes"))
     } header: {
@@ -368,7 +368,7 @@ struct CreateEventView: View {
               Text("Creating...")
             }
           } else {
-            Text("Create Event")
+            Text("Create event")
           }
         }
         .frame(maxWidth: .infinity)

@@ -77,7 +77,7 @@ struct ScholarshipCalculatorView: View {
   @ViewBuilder
   private var headerRow: some View {
     HStack {
-      Text("Scholarship Calculator")
+      Text("Scholarship calculator")
         .font(.brand(.headline))
         .accessibilityAddTraits(.isHeader)
 
@@ -101,37 +101,37 @@ struct ScholarshipCalculatorView: View {
   private var inputSection: some View {
     VStack(spacing: 12) {
       calculatorField(
-        label: String(localized: "Total Annual Cost ($)"),
+        label: String(localized: "Total annual cost ($)"),
         hint: String(localized: "Tuition + room/board + fees"),
         value: $annualCost
       )
 
       calculatorField(
-        label: String(localized: "Scholarship Amount ($)"),
+        label: String(localized: "Scholarship amount ($)"),
         hint: String(localized: "Leave blank to use percentage"),
         value: $scholarshipAmount
       )
 
       calculatorField(
-        label: String(localized: "Scholarship Percentage (%)"),
+        label: String(localized: "Scholarship percentage (%)"),
         hint: String(localized: "Leave blank if using amount"),
         value: $scholarshipPercentage
       )
 
       calculatorField(
-        label: String(localized: "Additional Aid/Grants ($)"),
+        label: String(localized: "Additional aid/grants ($)"),
         hint: String(localized: "Non-scholarship aid"),
         value: $additionalAid
       )
 
       VStack(alignment: .leading, spacing: 4) {
-        Text("Years to Calculate")
+        Text("Years to calculate")
           .font(.brand(.caption))
           .foregroundStyle(.secondary)
 
         Picker("Years", selection: $years) {
           ForEach(1...5, id: \.self) { year in
-            Text("\(year) Year\(year == 1 ? "" : "s")").tag(year)
+            Text("\(year) year\(year == 1 ? "" : "s")").tag(year)
           }
         }
         .pickerStyle(.segmented)
@@ -143,17 +143,17 @@ struct ScholarshipCalculatorView: View {
   @ViewBuilder
   private var resultsSection: some View {
     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-      resultCard(label: String(localized: "Annual Scholarship"), value: annualScholarship, color: Color.accentPrimary)
-      resultCard(label: String(localized: "Annual Net Cost"), value: annualNetCost, color: .orange)
-      resultCard(label: String(localized: "Total Scholarship (\(years)yr)"), value: totalScholarship, color: Color.successGreen)
-      resultCard(label: String(localized: "Total Net Cost (\(years)yr)"), value: totalNetCost, color: Color.errorRed)
+      resultCard(label: String(localized: "Annual scholarship"), value: annualScholarship, color: Color.accentPrimary)
+      resultCard(label: String(localized: "Annual net cost"), value: annualNetCost, color: .orange)
+      resultCard(label: String(localized: "Total scholarship (\(years)yr)"), value: totalScholarship, color: Color.successGreen)
+      resultCard(label: String(localized: "Total net cost (\(years)yr)"), value: totalNetCost, color: Color.errorRed)
     }
   }
 
   @ViewBuilder
   private var yearBreakdown: some View {
     VStack(alignment: .leading, spacing: 8) {
-      Text("Year-by-Year Breakdown")
+      Text("Year-by-year breakdown")
         .font(.brand(.subheadline))
         .fontWeight(.semibold)
 
@@ -187,7 +187,7 @@ struct ScholarshipCalculatorView: View {
         .padding(.vertical, 2)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(
-          String(localized: "Year \(year): Cost \(Self.formatCurrency(annualCost)), Scholarship \(Self.formatCurrency(annualScholarship)), Your cost \(Self.formatCurrency(annualNetCost))")
+          String(localized: "Year \(year): cost \(Self.formatCurrency(annualCost)), scholarship \(Self.formatCurrency(annualScholarship)), your cost \(Self.formatCurrency(annualNetCost))")
         )
       }
     }
@@ -202,7 +202,7 @@ struct ScholarshipCalculatorView: View {
           : Int((annualScholarship / max(annualCost, 1)) * 100)
         onSaveToOffer?(annualScholarship, pct)
       } label: {
-        Text("Save to Offer")
+        Text("Save to offer")
           .fontWeight(.semibold)
           .frame(maxWidth: .infinity, minHeight: 44)
           .padding(.vertical, 8)

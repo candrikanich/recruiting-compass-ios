@@ -141,7 +141,7 @@ final class OfferDetailAccessibilityTests: XCTestCase {
     let urgency = offer.deadlineUrgency
     XCTAssertEqual(urgency, .critical)
     XCTAssertNotNil(urgency.label, "Critical urgency must have text label")
-    XCTAssertEqual(urgency.label, "Deadline Soon")
+    XCTAssertEqual(urgency.label, "Deadline soon")
   }
 
   func test_deadlineCard_textDescribesOverdue_whenPastDeadline() {
@@ -229,7 +229,7 @@ final class OfferDetailAccessibilityTests: XCTestCase {
       notes: nil
     )
     XCTAssertNotNil(grid)
-    // Source: Text("Offer Details").accessibilityAddTraits(.isHeader)
+    // Source: Text("Offer details").accessibilityAddTraits(.isHeader)
   }
 
   // MARK: - OfferEditForm Accessibility
@@ -292,7 +292,7 @@ final class OfferDetailAccessibilityTests: XCTestCase {
       initialPercentage: 50
     )
     XCTAssertNotNil(calculator)
-    // Source: Text("Scholarship Calculator").accessibilityAddTraits(.isHeader)
+    // Source: Text("Scholarship calculator").accessibilityAddTraits(.isHeader)
   }
 
   func test_calculateToggle_hasAccessibilityHint() {

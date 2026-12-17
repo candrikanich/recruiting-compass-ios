@@ -284,7 +284,7 @@ final class OfferDetailViewModelTests: XCTestCase {
   }
 
   func testSchoolName_WhenNoSchool() {
-    XCTAssertEqual(sut.schoolName, "Unknown School")
+    XCTAssertEqual(sut.schoolName, "Unknown school")
   }
 
   func testFormattedOfferDate_WhenNoOffer() {

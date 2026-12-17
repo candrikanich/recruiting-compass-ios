@@ -126,7 +126,7 @@ struct PublicProfileCard: View {
             Spacer()
             HStack(spacing: 6) {
                 Circle().fill(Color.Brand.emerald500).frame(width: 6, height: 6)
-                Text(String(localized: "Verified Coach Access"))
+                Text(String(localized: "Verified coach access"))
                     .font(.brand(.caption2, weight: .medium))
             }
             .foregroundStyle(Color.successGreen.opacity(0.9))
@@ -266,14 +266,14 @@ struct PublicProfileCard: View {
     @ViewBuilder
     private var heroActions: some View {
         HStack(spacing: 12) {
-            Label(String(localized: "Contact Player"), systemImage: "envelope")
+            Label(String(localized: "Contact player"), systemImage: "envelope")
                 .font(.brand(.footnote, weight: .medium))
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
                 .overlay(Capsule().stroke(Color.white.opacity(0.3), lineWidth: 1))
                 .foregroundStyle(.white)
 
-            Label(String(localized: "Express Interest"), systemImage: "star.fill")
+            Label(String(localized: "Express interest"), systemImage: "star.fill")
                 .font(.brand(.footnote, weight: .medium))
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)

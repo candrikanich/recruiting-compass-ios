@@ -8,8 +8,8 @@ enum SortOption: String, CaseIterable {
 
   var displayName: String {
     switch self {
-    case .dateDesc: return String(localized: "Date (Newest First)")
-    case .dateAsc: return String(localized: "Date (Oldest First)")
+    case .dateDesc: return String(localized: "Date (newest first)")
+    case .dateAsc: return String(localized: "Date (oldest first)")
     case .name: return String(localized: "Name")
     case .type: return String(localized: "Type")
     }

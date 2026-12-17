@@ -36,7 +36,7 @@ final class PerformanceDashboardScreenObject {
   }
 
   var retryButton: XCUIElement {
-    app.buttons["Try Again"]
+    app.buttons["Try again"]
   }
 
   // MARK: - Log Metric Button
@@ -322,6 +322,7 @@ final class PerformanceDashboardScreenObject {
   // MARK: - Verification Helpers
 
   func hasMetricsLoaded() -> Bool {
+    // swiftlint:disable:next empty_count
     allMetricCards.count > 0
   }
 

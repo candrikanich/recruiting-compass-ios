@@ -17,7 +17,7 @@ struct EventMetricForm: View {
 
   var body: some View {
     VStack(spacing: Layout.contentSpacing) {
-      Picker("Metric Type", selection: $data.metricType) {
+      Picker("Metric type", selection: $data.metricType) {
         ForEach(MetricRegistry.types(forSport: sport).map(MetricType.init(rawValue:))) { type in
           Text(type.displayName).tag(type)
         }
@@ -54,7 +54,7 @@ struct EventMetricForm: View {
           if isSaving {
             ProgressView()
           } else {
-            Text("Save Metric")
+            Text("Save metric")
           }
         }
         .buttonStyle(.borderedProminent)

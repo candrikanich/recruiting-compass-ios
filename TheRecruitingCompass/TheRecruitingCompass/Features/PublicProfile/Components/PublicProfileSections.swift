@@ -8,7 +8,7 @@ extension PublicProfileCard {
 
     @ViewBuilder
     var metricsSection: some View {
-        sectionContainer(title: String(localized: "Verified Athletic Metrics"), icon: "chart.bar") {
+        sectionContainer(title: String(localized: "Verified athletic metrics"), icon: "chart.bar") {
             if credentialsRowVisible {
                 FlowChips(chips: credentialsChips)
                     .padding(.bottom, 8)
@@ -108,7 +108,7 @@ extension PublicProfileCard {
 
     @ViewBuilder
     var filmSection: some View {
-        sectionContainer(title: String(localized: "Featured Highlights"), icon: "film") {
+        sectionContainer(title: String(localized: "Featured highlights"), icon: "film") {
             if let film = data.film, !film.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(Array(film.enumerated()), id: \.offset) { _, item in
@@ -150,11 +150,11 @@ extension PublicProfileCard {
 
     @ViewBuilder
     var academicsSection: some View {
-        sectionContainer(title: String(localized: "Academic Profile"), icon: "graduationcap") {
+        sectionContainer(title: String(localized: "Academic profile"), icon: "graduationcap") {
             if let academics = data.academics {
                 VStack(alignment: .leading, spacing: 6) {
                     if let highSchool = academics.highSchool {
-                        detailRow(label: String(localized: "High School"), value: highSchool)
+                        detailRow(label: String(localized: "High school"), value: highSchool)
                     }
                     if let gpa = academics.gpa {
                         detailRow(label: String(localized: "GPA"), value: Self.formatGPA(gpa))
@@ -166,10 +166,10 @@ extension PublicProfileCard {
                         detailRow(label: String(localized: "ACT"), value: "\(actScore)")
                     }
                     if let gradYear = academics.graduationYear {
-                        detailRow(label: String(localized: "Graduation Year"), value: "\(gradYear)")
+                        detailRow(label: String(localized: "Graduation year"), value: "\(gradYear)")
                     }
                     if let major = academics.intendedMajor, !major.isEmpty {
-                        detailRow(label: String(localized: "Desired Major"), value: major)
+                        detailRow(label: String(localized: "Desired major"), value: major)
                     }
                 }
                 if let ncaaId = data.credentials?.ncaaId {
@@ -184,7 +184,7 @@ extension PublicProfileCard {
                 }
                 if let coreCourses = academics.coreCourses, !coreCourses.isEmpty {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Core Courses")
+                        Text("Core courses")
                             .font(.brand(.caption))
                             .foregroundStyle(Color.Text.muted)
                         Text(coreCourses.joined(separator: ", "))
@@ -203,7 +203,7 @@ extension PublicProfileCard {
 
     @ViewBuilder
     var valuesSection: some View {
-        sectionContainer(title: String(localized: "Target Program & Values"), icon: "target") {
+        sectionContainer(title: String(localized: "Target program & values"), icon: "target") {
             if let lookingFor = data.lookingFor, !lookingFor.isEmpty {
                 Text(lookingFor)
                     .font(.brand(.footnote))
@@ -223,7 +223,7 @@ extension PublicProfileCard {
 
     @ViewBuilder
     var teamHistorySection: some View {
-        sectionContainer(title: String(localized: "Team History & Coaching References"), icon: "clock") {
+        sectionContainer(title: String(localized: "Team history & coaching references"), icon: "clock") {
             if let teamHistory = data.teamHistory, !teamHistory.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
                     ForEach(teamHistory) { entry in teamHistoryRow(entry) }
@@ -261,7 +261,7 @@ extension PublicProfileCard {
 
     @ViewBuilder
     var awardsSection: some View {
-        sectionContainer(title: String(localized: "Awards & Athletic Honors"), icon: "trophy") {
+        sectionContainer(title: String(localized: "Awards & athletic honors"), icon: "trophy") {
             if let awards = data.awards, !awards.isEmpty {
                 FlowChips(awardChips: awards)
             } else {

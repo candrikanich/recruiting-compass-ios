@@ -16,8 +16,8 @@ enum OfferAlertType: Identifiable {
   var title: String {
     switch self {
     case .error: return String(localized: "Error")
-    case .deleteConfirmation: return String(localized: "Delete Offer?")
-    case .deleteError: return String(localized: "Delete Failed")
+    case .deleteConfirmation: return String(localized: "Delete offer?")
+    case .deleteError: return String(localized: "Delete failed")
     }
   }
 }

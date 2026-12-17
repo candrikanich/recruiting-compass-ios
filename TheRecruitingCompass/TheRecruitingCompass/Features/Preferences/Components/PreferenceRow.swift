@@ -65,16 +65,16 @@ struct PreferenceRow: View {
 
   private var preferenceLabel: String {
     switch preference.type {
-    case "max_distance_miles": return String(localized: "Max Distance")
-    case "preferred_regions": return String(localized: "Preferred Regions")
-    case "preferred_states": return String(localized: "Preferred States")
-    case "min_academic_rating": return String(localized: "Min Academic Rating")
-    case "school_size": return String(localized: "School Size")
+    case "max_distance_miles": return String(localized: "Max distance")
+    case "preferred_regions": return String(localized: "Preferred regions")
+    case "preferred_states": return String(localized: "Preferred states")
+    case "min_academic_rating": return String(localized: "Min academic rating")
+    case "school_size": return String(localized: "School size")
     case "division": return String(localized: "Division")
-    case "conference_type": return String(localized: "Conference Type")
-    case "scholarship_required": return String(localized: "Scholarship Required")
-    case "must_have": return String(localized: "Must Have")
-    case "nice_to_have": return String(localized: "Nice to Have")
+    case "conference_type": return String(localized: "Conference type")
+    case "scholarship_required": return String(localized: "Scholarship required")
+    case "must_have": return String(localized: "Must have")
+    case "nice_to_have": return String(localized: "Nice to have")
     default: return preference.type
     }
   }

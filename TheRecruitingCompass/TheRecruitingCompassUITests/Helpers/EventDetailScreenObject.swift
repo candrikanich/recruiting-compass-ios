@@ -50,15 +50,15 @@ final class EventDetailScreenObject {
   }
 
   var editMenuAction: XCUIElement {
-    app.buttons["Edit Event"]
+    app.buttons["Edit event"]
   }
 
   var logInteractionMenuAction: XCUIElement {
-    app.buttons["Log Interaction"]
+    app.buttons["Log interaction"]
   }
 
   var addMetricMenuAction: XCUIElement {
-    app.buttons["Add Metric"]
+    app.buttons["Add metric"]
   }
 
   var markAttendedMenuAction: XCUIElement {
@@ -66,13 +66,13 @@ final class EventDetailScreenObject {
   }
 
   var deleteMenuAction: XCUIElement {
-    app.buttons["Delete Event"]
+    app.buttons["Delete event"]
   }
 
   // MARK: - Header Section (Event Info)
 
   var eventInfoHeader: XCUIElement {
-    app.staticTexts["Event Info"]
+    app.staticTexts["Event info"]
   }
 
   /// Type badge + status badge combined accessibility element
@@ -157,7 +157,7 @@ final class EventDetailScreenObject {
   // MARK: - Coaches Section
 
   var coachesHeader: XCUIElement {
-    app.staticTexts["Coaches Present"]
+    app.staticTexts["Coaches present"]
   }
 
   var allCoachCards: XCUIElementQuery {
@@ -185,7 +185,7 @@ final class EventDetailScreenObject {
   // MARK: - Metrics Section
 
   var metricsHeader: XCUIElement {
-    app.staticTexts["Performance Metrics"]
+    app.staticTexts["Performance metrics"]
   }
 
   var allMetricCards: XCUIElementQuery {
@@ -241,7 +241,7 @@ final class EventDetailScreenObject {
   // MARK: - Performance Notes Section
 
   var performanceNotesHeader: XCUIElement {
-    app.staticTexts["Performance Notes"]
+    app.staticTexts["Performance notes"]
   }
 
   var performanceNotesContent: XCUIElement {
@@ -253,7 +253,7 @@ final class EventDetailScreenObject {
   // MARK: - Edit Event Sheet
 
   var editSheetNavigationTitle: XCUIElement {
-    app.navigationBars["Edit Event"]
+    app.navigationBars["Edit event"]
   }
 
   var editEventNameField: XCUIElement {
@@ -267,27 +267,27 @@ final class EventDetailScreenObject {
   }
 
   var editCancelButton: XCUIElement {
-    app.navigationBars["Edit Event"].buttons["Cancel"]
+    app.navigationBars["Edit event"].buttons["Cancel"]
   }
 
   // MARK: - Quick Log Interaction Sheet
 
   var quickLogNavigationTitle: XCUIElement {
-    app.navigationBars["Log Interaction"]
+    app.navigationBars["Log interaction"]
   }
 
   var quickLogSaveButton: XCUIElement {
-    app.navigationBars["Log Interaction"].buttons["Save"]
+    app.navigationBars["Log interaction"].buttons["Save"]
   }
 
   var quickLogCancelButton: XCUIElement {
-    app.navigationBars["Log Interaction"].buttons["Cancel"]
+    app.navigationBars["Log interaction"].buttons["Cancel"]
   }
 
   // MARK: - Delete Confirmation Dialog
 
   var deleteConfirmationTitle: XCUIElement {
-    app.staticTexts["Delete Event"]
+    app.staticTexts["Delete event"]
   }
 
   var deleteConfirmButton: XCUIElement {

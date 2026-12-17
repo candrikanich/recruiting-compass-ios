@@ -10,7 +10,7 @@ struct OtherSchoolSheet: View {
       Form {
         Section {
           LabeledContent("School name") {
-            TextField("School Name", text: $schoolName)
+            TextField("School name", text: $schoolName)
               .accessibilityLabel(String(localized: "School name, not listed"))
               .multilineTextAlignment(.trailing)
           }
@@ -18,7 +18,7 @@ struct OtherSchoolSheet: View {
           Text("Enter the school name")
         }
       }
-      .navigationTitle("School Not Listed")
+      .navigationTitle("School not listed")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {

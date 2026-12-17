@@ -28,26 +28,26 @@ final class ActivityEventItemAccessibilityTests: XCTestCase {
   func testItem_HasComprehensiveLabel_SchoolStatus() {
     let event = createEvent(
       type: .schoolStatusChange,
-      title: "Stanford - Interested",
+      title: "Stanford - interested",
       description: "Status changed to Interested"
     )
     let label = makeItem(event: event).accessibilityLabel
 
-    XCTAssertTrue(label.contains("School Status Changes"), "Label should include activity type")
-    XCTAssertTrue(label.contains("Stanford - Interested"), "Label should include title")
+    XCTAssertTrue(label.contains("School status changes"), "Label should include activity type")
+    XCTAssertTrue(label.contains("Stanford - interested"), "Label should include title")
   }
 
   func testItem_HasComprehensiveLabel_Document() {
     let event = createEvent(
       type: .documentUpload,
-      title: "Uploaded: Transcript",
+      title: "Uploaded: transcript",
       description: "New document uploaded",
       isClickable: false
     )
     let label = makeItem(event: event).accessibilityLabel
 
     XCTAssertTrue(label.contains("Documents"), "Label should include activity type")
-    XCTAssertTrue(label.contains("Uploaded: Transcript"), "Label should include title")
+    XCTAssertTrue(label.contains("Uploaded: transcript"), "Label should include title")
   }
 
   func testItem_LabelIncludesRelativeTime() {

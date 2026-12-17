@@ -8,7 +8,7 @@ final class OfferTypeTests: XCTestCase {
   // MARK: - displayName Tests
 
   func testDisplayName_FullRide() {
-    XCTAssertEqual(OfferType.fullRide.displayName, "Full Ride")
+    XCTAssertEqual(OfferType.fullRide.displayName, "Full ride")
   }
 
   func testDisplayName_Partial() {
@@ -20,11 +20,11 @@ final class OfferTypeTests: XCTestCase {
   }
 
   func testDisplayName_RecruitedWalkOn() {
-    XCTAssertEqual(OfferType.recruitedWalkOn.displayName, "Recruited Walk-On")
+    XCTAssertEqual(OfferType.recruitedWalkOn.displayName, "Recruited walk-on")
   }
 
   func testDisplayName_PreferredWalkOn() {
-    XCTAssertEqual(OfferType.preferredWalkOn.displayName, "Preferred Walk-On")
+    XCTAssertEqual(OfferType.preferredWalkOn.displayName, "Preferred walk-on")
   }
 
   // MARK: - rawValue Tests

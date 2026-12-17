@@ -11,7 +11,7 @@ enum ActivityEventFactory {
     _ interaction: Interaction,
     schoolName: String?
   ) -> ActivityEvent {
-    let resolvedSchoolName = schoolName ?? "Unknown School"
+    let resolvedSchoolName = schoolName ?? "Unknown school"
     let title = "\(interaction.type.displayName) with \(resolvedSchoolName)"
     let description = String((interaction.content ?? interaction.subject ?? "").prefix(50))
     let timestamp = parseDate(interaction.occurredAt ?? interaction.createdAt)
@@ -36,7 +36,7 @@ enum ActivityEventFactory {
     _ history: SchoolStatusHistory,
     schoolName: String?
   ) -> ActivityEvent {
-    let resolvedSchoolName = schoolName ?? "Unknown School"
+    let resolvedSchoolName = schoolName ?? "Unknown school"
     let formattedStatus = history.newStatus
       .replacing("_", with: " ")
       .capitalized

@@ -18,7 +18,7 @@ struct PlayerCompletenessCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("Profile Completeness")
+                Text("Profile completeness")
                     .font(.brand(.subheadline))
                     .fontWeight(.semibold)
                 Spacer()

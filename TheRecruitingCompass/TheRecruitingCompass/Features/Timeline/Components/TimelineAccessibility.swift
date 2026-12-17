@@ -77,8 +77,8 @@ struct TimelineTaskAccessibility {
   private var detailText: [String] {
     [
       visibleDescription,
-      visibleWhyItMatters.map { "\(String(localized: "Why It Matters")): \($0)" },
-      visibleFailureRisk.map { "\(String(localized: "Don't Miss This")): \($0)" }
+      visibleWhyItMatters.map { "\(String(localized: "Why it matters")): \($0)" },
+      visibleFailureRisk.map { "\(String(localized: "Don't miss this")): \($0)" }
     ].compactMap { $0 }
   }
 

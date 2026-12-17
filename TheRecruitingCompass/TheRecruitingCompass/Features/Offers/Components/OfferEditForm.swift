@@ -10,7 +10,7 @@ struct OfferEditForm: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 20) {
-      Text("Edit Offer")
+      Text("Edit offer")
         .font(.brand(.headline))
 
       offerTypePicker
@@ -36,11 +36,11 @@ struct OfferEditForm: View {
   @ViewBuilder
   private var offerTypePicker: some View {
     VStack(alignment: .leading, spacing: 4) {
-      Text("Offer Type")
+      Text("Offer type")
         .font(.brand(.caption))
         .foregroundStyle(.secondary)
 
-      Picker("Offer Type", selection: $editData.offerType) {
+      Picker("Offer type", selection: $editData.offerType) {
         ForEach(OfferType.selectableCases, id: \.self) { type in
           Text(type.displayName).tag(type)
         }
@@ -70,7 +70,7 @@ struct OfferEditForm: View {
   @ViewBuilder
   private var amountField: some View {
     VStack(alignment: .leading, spacing: 4) {
-      Text("Scholarship Amount ($)")
+      Text("Scholarship amount ($)")
         .font(.brand(.caption))
         .foregroundStyle(.secondary)
 
@@ -89,7 +89,7 @@ struct OfferEditForm: View {
   @ViewBuilder
   private var percentageField: some View {
     VStack(alignment: .leading, spacing: 4) {
-      Text("Scholarship Percentage (%)")
+      Text("Scholarship percentage (%)")
         .font(.brand(.caption))
         .foregroundStyle(.secondary)
 
@@ -108,12 +108,12 @@ struct OfferEditForm: View {
   @ViewBuilder
   private var offerDatePicker: some View {
     VStack(alignment: .leading, spacing: 4) {
-      Text("Offer Date")
+      Text("Offer date")
         .font(.brand(.caption))
         .foregroundStyle(.secondary)
 
       DatePicker(
-        "Offer Date",
+        "Offer date",
         selection: $editData.offerDate,
         displayedComponents: .date
       )
@@ -125,7 +125,7 @@ struct OfferEditForm: View {
   @ViewBuilder
   private var deadlineDatePicker: some View {
     VStack(alignment: .leading, spacing: 4) {
-      Text("Deadline Date")
+      Text("Deadline date")
         .font(.brand(.caption))
         .foregroundStyle(.secondary)
 
@@ -147,7 +147,7 @@ struct OfferEditForm: View {
           .font(.brand(.caption))
           .foregroundStyle(Color.errorRed)
         } else {
-          Button("Set Deadline") {
+          Button("Set deadline") {
             editData.deadlineDate = .now
           }
           .font(.brand(.subheadline))
@@ -204,7 +204,7 @@ struct OfferEditForm: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)
         } else {
-          Text("Save Changes")
+          Text("Save changes")
             .fontWeight(.semibold)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)

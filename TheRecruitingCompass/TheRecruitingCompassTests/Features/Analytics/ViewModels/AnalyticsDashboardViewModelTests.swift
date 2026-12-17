@@ -227,7 +227,7 @@ final class AnalyticsDashboardViewModelTests: XCTestCase {
     mockService.stubbedInteractionData = InteractionAnalyticsResponse.InteractionAnalyticsData(
       byType: [
         ChartDataItem(label: "Email", value: 34),
-        ChartDataItem(label: "Phone Call", value: 28)
+        ChartDataItem(label: "Phone call", value: 28)
       ],
       bySentiment: []
     )
@@ -237,7 +237,7 @@ final class AnalyticsDashboardViewModelTests: XCTestCase {
     XCTAssertEqual(viewModel.interactionTypesData.count, 2)
     XCTAssertEqual(viewModel.interactionTypesData[0].label, "Email")
     XCTAssertEqual(viewModel.interactionTypesData[0].value, 34)
-    XCTAssertEqual(viewModel.interactionTypesData[1].label, "Phone Call")
+    XCTAssertEqual(viewModel.interactionTypesData[1].label, "Phone call")
     XCTAssertEqual(viewModel.interactionTypesData[1].value, 28)
   }
 
@@ -401,7 +401,7 @@ final class AnalyticsDashboardViewModelTests: XCTestCase {
     await viewModel.loadAllData()
 
     let cards = viewModel.summaryCards
-    XCTAssertEqual(cards[0].title, "Total Schools")
+    XCTAssertEqual(cards[0].title, "Total schools")
     XCTAssertEqual(cards[1].title, "Interactions")
     XCTAssertEqual(cards[2].title, "Offers")
     XCTAssertEqual(cards[3].title, "Commitments")
@@ -491,7 +491,7 @@ final class AnalyticsDashboardViewModelTests: XCTestCase {
 
     XCTAssertTrue(csv.contains("Analytics Dashboard Export"))
     XCTAssertTrue(csv.contains("Date Range: Last 30 Days"))
-    XCTAssertTrue(csv.contains("Summary Statistics"))
+    XCTAssertTrue(csv.contains("Summary statistics"))
     XCTAssertTrue(csv.contains("Total Schools,0"))
     XCTAssertTrue(csv.contains("Total Interactions,0"))
     XCTAssertTrue(csv.contains("Total Offers,0"))
@@ -506,13 +506,13 @@ final class AnalyticsDashboardViewModelTests: XCTestCase {
 
     XCTAssertTrue(csv.contains("Total Schools,24"))
     XCTAssertTrue(csv.contains("Total Interactions,87"))
-    XCTAssertTrue(csv.contains("Interaction Types"))
+    XCTAssertTrue(csv.contains("Interaction types"))
     XCTAssertTrue(csv.contains("Email,34"))
-    XCTAssertTrue(csv.contains("Sentiment Breakdown"))
+    XCTAssertTrue(csv.contains("Sentiment breakdown"))
     XCTAssertTrue(csv.contains("Positive,52"))
-    XCTAssertTrue(csv.contains("Recruiting Pipeline"))
+    XCTAssertTrue(csv.contains("Recruiting pipeline"))
     XCTAssertTrue(csv.contains("Initial Contact,250"))
-    XCTAssertTrue(csv.contains("School Status Distribution"))
+    XCTAssertTrue(csv.contains("School status distribution"))
     XCTAssertTrue(csv.contains("Active Recruiting,18"))
   }
 
@@ -616,7 +616,7 @@ final class AnalyticsDashboardViewModelTests: XCTestCase {
     mockService.stubbedInteractionData = InteractionAnalyticsResponse.InteractionAnalyticsData(
       byType: [
         ChartDataItem(label: "Email", value: 34),
-        ChartDataItem(label: "Phone Call", value: 28)
+        ChartDataItem(label: "Phone call", value: 28)
       ],
       bySentiment: [
         ChartDataItem(label: "Positive", value: 52),

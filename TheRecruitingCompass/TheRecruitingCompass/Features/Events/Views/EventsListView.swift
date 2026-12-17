@@ -71,7 +71,7 @@ struct EventsListView: View {
     }
     .alert("Error", isPresented: $viewModel.isShowingErrorAlert, presenting: viewModel.errorMessage) { _ in
       Button("Retry") { Task { await viewModel.loadEvents() } }
-      Button("OK", role: .cancel) { viewModel.errorMessage = nil }
+      Button("Got it", role: .cancel) { viewModel.errorMessage = nil }
     } message: { error in
       Text(error)
     }
@@ -88,7 +88,7 @@ struct EventsListView: View {
         )
       }
     }
-    .confirmationDialog("Delete Event?", isPresented: showDeleteConfirmation, titleVisibility: .visible) {
+    .confirmationDialog("Delete event?", isPresented: showDeleteConfirmation, titleVisibility: .visible) {
       if let event = eventToDelete {
         Button("Delete", role: .destructive) {
           hapticWarningTrigger += 1
@@ -201,7 +201,7 @@ struct EventsListView: View {
   private var filterBar: some View {
     Section {
       Picker("Type", selection: $viewModel.typeFilter) {
-        Text("All Types").tag(EventType?.none)
+        Text("All types").tag(EventType?.none)
         ForEach(EventType.allCases, id: \.self) { type in
           Text(type.displayName).tag(EventType?.some(type))
         }
@@ -215,7 +215,7 @@ struct EventsListView: View {
       }
       .accessibilityLabel(String(localized: "Filter by registration status"))
 
-      Picker("Date Range", selection: $viewModel.dateRangeFilter) {
+      Picker("Date range", selection: $viewModel.dateRangeFilter) {
         ForEach(DateRangeFilter.allCases, id: \.self) { range in
           Text(range.displayName).tag(range)
         }
@@ -223,7 +223,7 @@ struct EventsListView: View {
       .accessibilityLabel(String(localized: "Filter by date range"))
 
       if viewModel.hasActiveFilters {
-        Button("Clear Filters", role: .destructive) {
+        Button("Clear filters", role: .destructive) {
           viewModel.clearFilters()
         }
         .accessibilityLabel(String(localized: "Clear all active filters"))
@@ -283,9 +283,9 @@ struct EventsListView: View {
   private var emptyState: some View {
     EmptyStateView(
       icon: "calendar",
-      title: String(localized: "No Events Yet"),
+      title: String(localized: "No events yet"),
       message: String(localized: "Create your first event to track camps, showcases, visits, and games."),
-      actionTitle: String(localized: "Add Your First Event"),
+      actionTitle: String(localized: "Add your first event"),
       actionHint: String(localized: "Opens the form to create an event")
     ) {
       presentCreateEvent()
@@ -298,11 +298,11 @@ struct EventsListView: View {
     Section {
       if viewModel.hasActiveFilters && viewModel.searchText.isEmpty {
         ContentUnavailableView {
-          Label("No Matching Events", systemImage: "line.3.horizontal.decrease.circle")
+          Label("No matching events", systemImage: "line.3.horizontal.decrease.circle")
         } description: {
           Text("No events match your current filters.")
         } actions: {
-          Button("Clear Filters") { viewModel.clearFilters() }
+          Button("Clear filters") { viewModel.clearFilters() }
             .buttonStyle(.bordered)
         }
       } else {
@@ -317,7 +317,7 @@ struct EventsListView: View {
     let type = EventType(rawValue: event.type)?.displayName ?? event.type
     let status = event.attended
       ? String(localized: "Attended")
-      : event.registered ? String(localized: "Registered") : String(localized: "Not Registered")
+      : event.registered ? String(localized: "Registered") : String(localized: "Not registered")
     return String(localized: "\(type): \(event.name), \(event.startDate), \(status)")
   }
 }

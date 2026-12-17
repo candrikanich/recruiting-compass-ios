@@ -437,7 +437,7 @@ private struct DashboardHeaderSection: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
       if isParentPreviewMode {
-        Text("\(selectedAthleteName)'s Dashboard")
+        Text("\(selectedAthleteName)'s dashboard")
           .font(.brand(.title2))
           .bold()
           .accessibilityAddTraits(.isHeader)
@@ -509,7 +509,7 @@ private struct DashboardLogoutButton: View {
         HStack {
           Image(systemName: "rectangle.portrait.and.arrow.right")
             .accessibilityHidden(true)
-          Text(isLoggingOut ? String(localized: "Logging out...") : String(localized: "Log Out"))
+          Text(isLoggingOut ? String(localized: "Logging out...") : String(localized: "Log out"))
             .font(.brand(.callout, weight: .semibold))
         }
         .frame(maxWidth: .infinity)

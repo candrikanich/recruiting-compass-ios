@@ -9,7 +9,7 @@ struct AthleteSelector: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      Text("Select Athlete")
+      Text("Select athlete")
         .font(.brand(.headline))
         .accessibilityAddTraits(.isHeader)
 

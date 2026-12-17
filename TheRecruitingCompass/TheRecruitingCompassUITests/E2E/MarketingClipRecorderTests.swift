@@ -79,7 +79,7 @@ final class MarketingClipRecorderTests: XCTestCase {
 
   /// The calendar widget sits ~3 screens down the dashboard; get close off camera so the clip is short.
   private func scrollDashboardNearCalendar() {
-    let title = app.staticTexts["Recruiting Calendar"]
+    let title = app.staticTexts["Recruiting calendar"]
     for _ in 0..<15 where !(title.exists && title.frame.minY < app.frame.height * 1.4) {
       swipe(.up, times: 1)
     }
@@ -89,7 +89,7 @@ final class MarketingClipRecorderTests: XCTestCase {
   /// V3: Dashboard recruiting calendar widget → Deadlines page.
   private func recordCalendar() {
     pause(1)
-    scrollUntilVisible(app.staticTexts["Recruiting Calendar"], maxSwipes: 4)
+    scrollUntilVisible(app.staticTexts["Recruiting calendar"], maxSwipes: 4)
     pause(1)
     swipe(.up, times: 1)
     pause(3)
@@ -106,10 +106,10 @@ final class MarketingClipRecorderTests: XCTestCase {
     let confirm = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Confirm")).firstMatch
     XCTAssertTrue(confirm.waitForExistence(timeout: 10), "No pending forwarded-email draft (reseed?)")
     confirm.tap()
-    XCTAssertTrue(app.navigationBars["Review Coach Email"].waitForExistence(timeout: 10), "Review sheet did not open")
+    XCTAssertTrue(app.navigationBars["Review coach email"].waitForExistence(timeout: 10), "Review sheet did not open")
     pause(2.5)
     // The draft pre-fills the Log Interaction form; its submit button sits at the bottom.
-    let save = app.buttons["Log Interaction"]
+    let save = app.buttons["Log interaction"]
     for _ in 0..<8 where !(save.exists && save.isHittable) {
       swipe(.up, times: 1)
     }
@@ -117,7 +117,7 @@ final class MarketingClipRecorderTests: XCTestCase {
     XCTAssertTrue(save.exists, "Log Interaction button not found")
     pause(1)
     save.tap()
-    XCTAssertTrue(app.navigationBars["Review Coach Email"].waitForNonExistence(timeout: 15), "Draft was not saved")
+    XCTAssertTrue(app.navigationBars["Review coach email"].waitForNonExistence(timeout: 15), "Draft was not saved")
     pause(2.5)
     tapTab("Coaches")
     pause(1)
@@ -142,7 +142,7 @@ final class MarketingClipRecorderTests: XCTestCase {
     tapTab("Schools")
     pause(1)
     tapRequired(app.navigationBars.buttons["Add new school"], "Add new school")
-    XCTAssertTrue(app.navigationBars["Add School"].waitForExistence(timeout: 10), "Add School did not open")
+    XCTAssertTrue(app.navigationBars["Add school"].waitForExistence(timeout: 10), "Add School did not open")
     pause(1)
     let search = app.textFields["College search"]
     tapRequired(search, "College search")
@@ -152,8 +152,8 @@ final class MarketingClipRecorderTests: XCTestCase {
     pause(2.5) // let the scorecard auto-fill land on camera
     swipe(.up, times: 2)
     pause(1)
-    tapRequired(app.buttons["Add School"], "Add School submit")
-    expectClosed("Add School", "School was not saved")
+    tapRequired(app.buttons["Add school"], "Add School submit")
+    expectClosed("Add school", "School was not saved")
     pause(2.5)
   }
 
@@ -162,22 +162,22 @@ final class MarketingClipRecorderTests: XCTestCase {
     tapTab("Coaches")
     pause(1)
     tapRequired(app.navigationBars.buttons["Add new coach"], "Add new coach")
-    XCTAssertTrue(app.navigationBars["Add Coach"].waitForExistence(timeout: 10), "Add Coach did not open")
+    XCTAssertTrue(app.navigationBars["Add coach"].waitForExistence(timeout: 10), "Add Coach did not open")
     pause(1)
     choose("Vanderbilt", in: "School")
     pause(0.8)
-    choose("Head Coach", in: "Role")
+    choose("Head coach", in: "Role")
     fill("e.g., John", with: "Morgan")
     fill("e.g., Smith", with: "Ellis")
     fill("john.smith@university.edu", with: "mellis@example.edu")
     dismissKeyboard()
     pause(1)
-    let save = app.buttons["Add Coach"]
+    let save = app.buttons["Add coach"]
     for _ in 0..<6 where !(save.exists && save.isHittable) {
       swipe(.up, times: 1)
     }
     tapRequired(save, "Add Coach submit")
-    expectClosed("Add Coach", "Coach was not saved")
+    expectClosed("Add coach", "Coach was not saved")
     pause(2.5)
   }
 
@@ -198,8 +198,8 @@ final class MarketingClipRecorderTests: XCTestCase {
     pause(2)
     swipe(.up, times: 1)
     pause(1)
-    tapRequired(app.buttons["quickCommPreviewLink"], "Preview & Send")
-    // Missing profile fields interrupt with "Complete Your Info" before the preview; skip past it.
+    tapRequired(app.buttons["quickCommPreviewLink"], "Preview & send")
+    // Missing profile fields interrupt with "Complete your info" before the preview; skip past it.
     let complete = app.buttons["quickCommCompleteInfoContinue"]
     if complete.waitForExistence(timeout: 3) { pause(1); complete.tap() }
     XCTAssertTrue(app.navigationBars["Preview"].waitForExistence(timeout: 10), "Email preview did not open")
@@ -213,9 +213,9 @@ final class MarketingClipRecorderTests: XCTestCase {
     openMoreRow("Events")
     pause(1)
     tapRequired(app.navigationBars.buttons["Add new event"], "Add new event")
-    XCTAssertTrue(app.navigationBars["Add New Event"].waitForExistence(timeout: 10), "Add New Event did not open")
+    XCTAssertTrue(app.navigationBars["Add new event"].waitForExistence(timeout: 10), "Add New Event did not open")
     pause(1)
-    choose("Unofficial Visit", in: "event-type-picker")
+    choose("Unofficial visit", in: "event-type-picker")
     pause(0.6)
     let name = app.textFields["event-name-field"]
     tapRequired(name, "event name")
@@ -227,7 +227,7 @@ final class MarketingClipRecorderTests: XCTestCase {
       swipe(.up, times: 1)
     }
     tapRequired(save, "Create event")
-    expectClosed("Add New Event", "Event was not saved")
+    expectClosed("Add new event", "Event was not saved")
     pause(2.5)
   }
 
@@ -390,7 +390,7 @@ final class MarketingClipRecorderTests: XCTestCase {
 
   /// Clears the system password prompt plus dismissible dashboard chrome.
   private func dismissNoise() {
-    let notNow = app.buttons["Not Now"]
+    let notNow = app.buttons["Not now"]
     if notNow.waitForExistence(timeout: 5) { notNow.tap() }
     let dismiss = app.buttons["Dismiss"]
     if dismiss.waitForExistence(timeout: 5) { dismiss.tap() }

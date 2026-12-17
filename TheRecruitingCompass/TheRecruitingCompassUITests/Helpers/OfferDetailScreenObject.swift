@@ -10,7 +10,7 @@ final class OfferDetailScreenObject {
   // MARK: - Navigation Elements
 
   var navigationTitle: XCUIElement {
-    app.navigationBars["Offer Details"]
+    app.navigationBars["Offer details"]
   }
 
   var backButton: XCUIElement {
@@ -62,7 +62,7 @@ final class OfferDetailScreenObject {
   }
 
   var editFormTitle: XCUIElement {
-    app.staticTexts["Edit Offer"]
+    app.staticTexts["Edit offer"]
   }
 
   var offerTypePicker: XCUIElement {
@@ -100,7 +100,7 @@ final class OfferDetailScreenObject {
   // MARK: - Alert Elements
 
   var deleteConfirmationAlert: XCUIElement {
-    app.alerts["Delete Offer?"]
+    app.alerts["Delete offer?"]
   }
 
   var alertDeleteButton: XCUIElement {
@@ -112,7 +112,7 @@ final class OfferDetailScreenObject {
   }
 
   var alertOKButton: XCUIElement {
-    app.alerts.buttons["OK"]
+    app.alerts.buttons["Got it"]
   }
 
   // MARK: - Loading & Error States
@@ -128,13 +128,13 @@ final class OfferDetailScreenObject {
   }
 
   var returnToOffersButton: XCUIElement {
-    app.buttons["Return to Offers"]
+    app.buttons["Return to offers"]
   }
 
   // MARK: - Details Grid
 
   var offerDetailsSection: XCUIElement {
-    app.staticTexts["Offer Details"]
+    app.staticTexts["Offer details"]
   }
 
   // MARK: - Helper Methods

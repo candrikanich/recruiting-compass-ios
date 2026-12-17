@@ -571,7 +571,7 @@ final class PublicProfileViewModelTests: XCTestCase {
         let entries = PublicProfileViewModel.buildTeamHistory(from: details)
         XCTAssertEqual(entries.count, 2)
         XCTAssertEqual(entries[0].name, "Central HS Varsity")
-        XCTAssertEqual(entries[0].level, "12th Grade")
+        XCTAssertEqual(entries[0].level, "12th grade")
         XCTAssertNil(entries[0].contact)
         XCTAssertEqual(entries[1].name, "Elite Travel")
         XCTAssertEqual(entries[1].level, "Travel")

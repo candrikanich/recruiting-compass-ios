@@ -60,7 +60,7 @@ final class AnalyticsChartColorsTests: XCTestCase {
 
   func testSentimentColors_ContainsExpectedKeys() {
     XCTAssertNotNil(AnalyticsChartColors.sentimentColors["Positive"])
-    XCTAssertNotNil(AnalyticsChartColors.sentimentColors["Very Positive"])
+    XCTAssertNotNil(AnalyticsChartColors.sentimentColors["Very positive"])
     XCTAssertNotNil(AnalyticsChartColors.sentimentColors["Neutral"])
     XCTAssertNotNil(AnalyticsChartColors.sentimentColors["Negative"])
   }

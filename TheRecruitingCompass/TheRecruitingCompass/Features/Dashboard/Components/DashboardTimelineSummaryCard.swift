@@ -196,7 +196,7 @@ extension DashboardTimelineSummaryCard {
       favoriteSchoolName: "State University",
       nextSteps: [
         WhatMattersItem(
-          taskId: "1", title: "Take Official SAT or ACT",
+          taskId: "1", title: "Take official SAT or ACT",
           whyItMatters: "Official test scores are required for college eligibility.",
           category: "academics", priority: 1, isRequired: true
         )

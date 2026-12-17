@@ -20,7 +20,7 @@ struct PerformanceMetricsWidget: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      Text("Performance Metrics")
+      Text("Performance metrics")
         .font(.brand(.headline))
         .accessibilityAddTraits(.isHeader)
 

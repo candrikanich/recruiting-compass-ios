@@ -12,7 +12,7 @@ enum EventSource: String, CaseIterable, Codable, Sendable {
     switch self {
     case .email: return String(localized: "Email")
     case .flyer: return String(localized: "Flyer")
-    case .webSearch: return String(localized: "Web Search")
+    case .webSearch: return String(localized: "Web search")
     case .recommendation: return String(localized: "Recommendation")
     case .friend: return String(localized: "Friend")
     case .other: return String(localized: "Other")

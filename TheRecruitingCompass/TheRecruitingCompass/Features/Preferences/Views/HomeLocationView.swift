@@ -19,7 +19,7 @@ struct HomeLocationView: View {
         } label: {
           HStack {
             Image(systemName: "location.fill")
-            Text("Use My Location")
+            Text("Use my location")
             if viewModel.isRequestingLocation {
               Spacer()
               ProgressView()
@@ -31,7 +31,7 @@ struct HomeLocationView: View {
         .accessibilityHint("Fills in your address using your current GPS location")
 
         LabeledContent("Street address") {
-          TextField("Street Address", text: $viewModel.address)
+          TextField("Street address", text: $viewModel.address)
             .textContentType(.streetAddressLine1)
             .autocapitalization(.words)
             .submitLabel(.next)
@@ -62,7 +62,7 @@ struct HomeLocationView: View {
         }
 
         LabeledContent("ZIP code") {
-          TextField("ZIP Code", text: $viewModel.zip)
+          TextField("ZIP code", text: $viewModel.zip)
             .textContentType(.postalCode)
             .keyboardType(.numberPad)
             .focused($focusedField, equals: "zip")
@@ -85,7 +85,7 @@ struct HomeLocationView: View {
         } label: {
           HStack {
             Image(systemName: "mappin.and.ellipse")
-            Text("Lookup from Address")
+            Text("Lookup from address")
             if viewModel.isGeocoding {
               Spacer()
               ProgressView()
@@ -101,7 +101,7 @@ struct HomeLocationView: View {
             Image(systemName: "checkmark.circle.fill")
               .foregroundStyle(Color.successGreen)
             VStack(alignment: .leading, spacing: 4) {
-              Text("Coordinates Ready")
+              Text("Coordinates ready")
                 .font(.brand(.subheadline))
                 .fontWeight(.medium)
               Text(viewModel.coordinatesText)
@@ -134,7 +134,7 @@ struct HomeLocationView: View {
           .font(.brand(.subheadline))
           .accessibilityElement(children: .combine)
           .accessibilityLabel(
-            String(localized: "Latitude \(latitude.formatted(.number.precision(.fractionLength(6)))), Longitude \(longitude.formatted(.number.precision(.fractionLength(6))))")
+            String(localized: "Latitude \(latitude.formatted(.number.precision(.fractionLength(6)))), longitude \(longitude.formatted(.number.precision(.fractionLength(6))))")
           )
         }
       } header: {

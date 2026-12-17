@@ -28,7 +28,7 @@ struct OfferDetailView: View {
         offerContent
       }
     }
-    .navigationTitle("Offer Details")
+    .navigationTitle("Offer details")
     .navigationBarTitleDisplayMode(.inline)
     .writeGated(by: viewModel.writeGate)
     .toolbar(.hidden, for: .tabBar)
@@ -54,7 +54,7 @@ struct OfferDetailView: View {
         }
         Button("Cancel", role: .cancel) {}
       case .error, .deleteError:
-        Button("OK", role: .cancel) {}
+        Button("Got it", role: .cancel) {}
       }
     } message: { alert in
       switch alert {
@@ -82,7 +82,7 @@ struct OfferDetailView: View {
         .font(.brand(.headline))
         .foregroundStyle(.secondary)
 
-      Button("Return to Offers") {
+      Button("Return to offers") {
         dismiss()
       }
       .buttonStyle(.bordered)

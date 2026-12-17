@@ -12,7 +12,7 @@ struct EventAnalyticsCards: View {
       spacing: 12
     ) {
       AnalyticsCard(
-        title: "Total Events",
+        title: "Total events",
         value: analytics.totalCount,
         icon: "calendar.circle.fill",
         backgroundColor: Color.accentPrimary.opacity(0.1),

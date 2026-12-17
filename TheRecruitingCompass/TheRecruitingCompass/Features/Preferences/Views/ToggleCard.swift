@@ -26,7 +26,7 @@ struct ToggleCard: View {
           .lineLimit(2)
 
         if isComingSoon {
-          Text("Coming Soon")
+          Text("Coming soon")
             .font(.brand(.caption2, weight: .semibold))
             .foregroundStyle(.secondary)
             .padding(.horizontal, 4)
