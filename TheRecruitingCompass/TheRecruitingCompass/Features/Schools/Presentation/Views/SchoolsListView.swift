@@ -80,15 +80,19 @@ struct SchoolsListView: View {
         .accessibilityHint("Opens form to add a new school")
         }
         ToolbarItem(placement: .topBarTrailing) {
-          Button {
-            Task { await viewModel.prepareSchoolExport() }
+          Menu {
+            Button {
+              Task { await viewModel.prepareSchoolExport() }
+            } label: {
+              Label(String(localized: "Export schools to CSV"), systemImage: "square.and.arrow.up")
+            }
+            .disabled(viewModel.filteredSchools.isEmpty || viewModel.isExporting)
           } label: {
-            Image(systemName: "square.and.arrow.up")
+            Image(systemName: "ellipsis.circle")
               .frame(minWidth: 44, minHeight: 44)
               .contentShape(Rectangle())
           }
-          .disabled(viewModel.filteredSchools.isEmpty || viewModel.isExporting)
-          .accessibilityLabel(String(localized: "Export schools to CSV"))
+          .accessibilityLabel(String(localized: "More actions"))
         }
       }
       .sheet(item: Bindable(viewModel).exportFileURL) { url in
@@ -198,21 +202,17 @@ struct SchoolsListView: View {
   @ViewBuilder
   private var schoolCards: some View {
     AdaptiveListView(items: viewModel.filteredSchools) { school in
-      Button {
-        navigationPath.append(SchoolDestination.detail(school.id))
-      } label: {
-        SchoolCardView(
-          school: school,
-          onToggleFavorite: {
-            Task { await viewModel.toggleFavorite(school: school) }
-          },
-          onDelete: { viewModel.confirmDelete(school: school) },
-          overall: viewModel.overallFit(for: school)
-        )
-        .padding(.horizontal)
-        .padding(.bottom, 12)
-      }
-      .buttonStyle(.pressableCard)
+      SchoolCardView(
+        school: school,
+        onToggleFavorite: {
+          Task { await viewModel.toggleFavorite(school: school) }
+        },
+        onDelete: { viewModel.confirmDelete(school: school) },
+        onOpen: { navigationPath.append(SchoolDestination.detail(school.id)) },
+        overall: viewModel.overallFit(for: school)
+      )
+      .padding(.horizontal)
+      .padding(.bottom, 12)
       .matchedTransitionSource(id: school.id, in: rowZoomNamespace)
     }
   }
