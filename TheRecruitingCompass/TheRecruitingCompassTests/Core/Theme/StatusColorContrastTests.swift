@@ -59,18 +59,26 @@ final class StatusColorContrastTests: XCTestCase {
 
   private func flattened(_ color: Color, over base: Color, _ traits: UITraitCollection) -> Color {
     let top = rgb(color, traits), bottom = rgb(base, traits)
-    let alpha = top[3]
-    return Color(
-      red: top[0] * alpha + bottom[0] * (1 - alpha),
-      green: top[1] * alpha + bottom[1] * (1 - alpha),
-      blue: top[2] * alpha + bottom[2] * (1 - alpha))
+    let alpha: CGFloat = top[3]
+    let mixed: [Double] = (0..<3).map { Double(blend(top[$0], over: bottom[$0], alpha: alpha)) }
+    return Color(red: mixed[0], green: mixed[1], blue: mixed[2])
+  }
+
+  private func blend(_ top: CGFloat, over bottom: CGFloat, alpha: CGFloat) -> CGFloat {
+    top * alpha + bottom * (1 - alpha)
   }
 
   private func luminance(_ color: Color, _ traits: UITraitCollection) -> Double {
-    let channels = rgb(color, traits).prefix(3).map { Double($0) }.map {
-      $0 <= 0.03928 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4)
-    }
-    return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
+    let channels: [Double] = rgb(color, traits).prefix(3).map { linearized(Double($0)) }
+    let red: Double = 0.2126 * channels[0]
+    let green: Double = 0.7152 * channels[1]
+    let blue: Double = 0.0722 * channels[2]
+    return red + green + blue
+  }
+
+  private func linearized(_ channel: Double) -> Double {
+    if channel <= 0.03928 { return channel / 12.92 }
+    return pow((channel + 0.055) / 1.055, 2.4)
   }
 
   private func contrast(_ first: Color, _ second: Color, _ traits: UITraitCollection) -> Double {
