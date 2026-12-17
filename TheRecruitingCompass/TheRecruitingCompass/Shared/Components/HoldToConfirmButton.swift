@@ -117,7 +117,7 @@ struct HoldToConfirmButton: View {
       progress.begin()
       startCount += 1
       startTicking()
-    } else {
+    } else if !progress.isComplete {
       progress.release()
       startTicking()
     }
