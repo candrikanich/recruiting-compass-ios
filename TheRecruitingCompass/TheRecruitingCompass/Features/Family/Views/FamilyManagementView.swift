@@ -33,20 +33,12 @@ struct FamilyManagementView: View {
           Text(error)
         }
       }
-      .confirmationDialog(
-        "Remove Family Member",
-        isPresented: $viewModel.showDeleteConfirmation,
-        titleVisibility: .visible
-      ) {
-        Button("Remove", role: .destructive) {
-          Task { await viewModel.removeMember() }
-        }
-        Button("Cancel", role: .cancel) {}
-      } message: {
-        if let member = viewModel.memberToRemove,
-           let name = member.user?.fullName ?? member.user?.email {
-          Text("Remove \(name) from family?")
-        }
+      .sheet(isPresented: $viewModel.showDeleteConfirmation) {
+        RemoveMemberSheet(
+          memberName: viewModel.memberToRemove.flatMap { $0.user?.fullName ?? $0.user?.email },
+          onRemove: { Task { await viewModel.removeMember() } },
+          onCancel: { viewModel.showDeleteConfirmation = false }
+        )
       }
       .confirmationDialog(
         "Leave Family",

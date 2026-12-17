@@ -93,13 +93,12 @@ final class SkeletonSourceGuardTests: XCTestCase {
     let code = shimmer.normalized
     XCTAssertTrue(code.contains("@Environment(\\.accessibilityReduceMotion) private var reduceMotion"))
     XCTAssertTrue(code.contains("extension View { func shimmer() -> some View { modifier(ShimmerModifier()) } }"))
-    XCTAssertEqual(
-      Self.block(starting: "func body(content: Content)", in: code),
-      "func body(content: Content) -> some View { let pulse = Self.pulse(reduceMotion: reduceMotion) return content "
-        + ".opacity(isAnimating ? 0.4 : 0.8) .animation(pulse, value: isAnimating) "
-        + ".onAppear { isAnimating = pulse != nil } }",
-      "the body must take its only animation, and its start/stop, from pulse(reduceMotion:)"
-    )
+    let body = try XCTUnwrap(Self.block(starting: "func body(content: Content)", in: code))
+    XCTAssertTrue(body.hasPrefix("func body(content: Content) -> some View { if Self.sweeps(reduceMotion: reduceMotion) {"),
+                  "the sweep must be gated by sweeps(reduceMotion:)")
+    XCTAssertTrue(body.hasSuffix("} else { content.opacity(Self.restingOpacity) } }"),
+                  "under Reduce Motion the placeholder stays static at the resting opacity")
+    XCTAssertEqual(body.components(separatedBy: "TimelineView").count - 1, 1, "one animation source, inside the gate")
   }
 
   // MARK: - Screens

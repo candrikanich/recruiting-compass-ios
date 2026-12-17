@@ -29,10 +29,10 @@ struct EventsListView: View {
   }
 
   var body: some View {
-    Group {
-      if viewModel.isLoading && viewModel.events.isEmpty {
-        loadingState
-      } else if viewModel.events.isEmpty {
+    SkeletonReveal(isLoading: viewModel.isLoading && viewModel.events.isEmpty) {
+      loadingState
+    } content: {
+      if viewModel.events.isEmpty {
         emptyState
       } else {
         eventsContent
