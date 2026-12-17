@@ -131,11 +131,7 @@ struct TasksListView: View {
       .padding(.top, 4)
 
       if viewModel.showSuccessMessage {
-        Text("Great job!")
-          .font(.brand(.subheadline, weight: .medium))
-          .foregroundStyle(Color.successGreen)
-          .padding(.vertical, 6)
-          .accessibilityLabel(String(localized: "Great job"))
+        SuccessRevealMessage(text: String(localized: "Great job!"), spokenText: String(localized: "Great job"))
       }
 
       if viewModel.filteredTasks.isEmpty {

@@ -243,11 +243,7 @@ private struct TimelineMainContent: View {
       .padding(.horizontal)
 
       if showSuccessMessage {
-        Text("Great job!")
-          .font(.brand(.subheadline, weight: .medium))
-          .foregroundStyle(Color.successGreen)
-          .padding(.vertical, 6)
-          .accessibilityLabel(String(localized: "Great job"))
+        SuccessRevealMessage(text: String(localized: "Great job!"), spokenText: String(localized: "Great job"))
       }
 
       ForEach(phaseOrder, id: \.0) { grade, phase in
