@@ -8,6 +8,7 @@ struct PhaseCardTaskRow: View {
   let onLockedTap: () -> Void
 
   @State private var isExpanded = false
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   private var isExpandable: Bool { a11y.isExpandable }
 
@@ -72,7 +73,7 @@ struct PhaseCardTaskRow: View {
     .contentShape(RoundedRectangle(cornerRadius: 10))
     .onTapGesture {
       guard isExpandable else { return }
-      withAnimation(.easeInOut(duration: 0.2)) { isExpanded.toggle() }
+      Motion.withMotion(Motion.expand, reduceMotion: reduceMotion) { isExpanded.toggle() }
     }
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(a11y.label)
@@ -94,7 +95,7 @@ struct PhaseCardTaskRow: View {
     switch action {
     case .markComplete: onCheckboxTap()
     case .explainLock: onLockedTap()
-    case .showDetails, .hideDetails: withAnimation(.easeInOut(duration: 0.2)) { isExpanded.toggle() }
+    case .showDetails, .hideDetails: Motion.withMotion(Motion.expand, reduceMotion: reduceMotion) { isExpanded.toggle() }
     }
   }
 
