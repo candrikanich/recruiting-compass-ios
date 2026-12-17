@@ -410,6 +410,50 @@ final class TimelineViewModelTests: XCTestCase {
     XCTAssertFalse(viewModel.showSuccessMessage)
   }
 
+  func testMarkComplete_flipsTaskBeforeServiceReturns() async {
+    mockTasksService.stubbedTasksByGrade = [9: [makeTask(id: "t1", gradeLevel: 9, required: true)]]
+    await viewModel.load()
+    let gate = AsyncGate()
+    mockTasksService.updateTaskStatusGate = { await gate.wait() }
+
+    let save = Task { await viewModel.markComplete(taskId: "t1") }
+    let entered = await gate.untilEntered()
+    XCTAssertTrue(entered, "the save never started")
+
+    XCTAssertEqual(viewModel.allTasks.first?.effectiveStatus, .completed)
+    XCTAssertEqual(viewModel.completionCount, 1)
+    gate.open()
+    await save.value
+  }
+
+  func testMarkComplete_secondTapWhileSavingIsIgnored() async {
+    mockTasksService.stubbedTasksByGrade = [9: [makeTask(id: "t1", gradeLevel: 9, required: true)]]
+    await viewModel.load()
+    let gate = AsyncGate()
+    mockTasksService.updateTaskStatusGate = { await gate.wait() }
+
+    let save = Task { await viewModel.markComplete(taskId: "t1") }
+    let entered = await gate.untilEntered()
+    XCTAssertTrue(entered, "the save never started")
+    await viewModel.markComplete(taskId: "t1")
+
+    XCTAssertEqual(mockTasksService.updateTaskStatusCallCount, 1)
+    XCTAssertEqual(viewModel.completionCount, 1)
+    gate.open()
+    await save.value
+  }
+
+  func testMarkComplete_failureRollsBackTask() async {
+    mockTasksService.stubbedTasksByGrade = [9: [makeTask(id: "t1", gradeLevel: 9, required: true)]]
+    await viewModel.load()
+    mockTasksService.shouldThrowUpdateError = true
+
+    await viewModel.markComplete(taskId: "t1")
+
+    XCTAssertEqual(viewModel.allTasks.first?.effectiveStatus, .notStarted)
+    XCTAssertEqual(viewModel.errorMessage, "Failed to update task. Please try again.")
+  }
+
   func testClearSuccessMessage_resetsFlag() {
     viewModel.showSuccessMessage = true
     viewModel.clearSuccessMessage()

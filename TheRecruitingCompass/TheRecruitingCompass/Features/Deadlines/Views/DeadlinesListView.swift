@@ -147,6 +147,7 @@ struct DeadlinesListView: View {
                 Text("Past")
                 Spacer()
                 Image(systemName: isPastExpanded ? "chevron.up" : "chevron.down")
+                  .symbolSwap(on: isPastExpanded, bounce: false)
               }
             }
             .accessibilityLabel(String(localized: "Past deadlines"))

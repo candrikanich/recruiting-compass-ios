@@ -2,6 +2,7 @@ import SwiftUI
 
 struct PasswordStrengthIndicator: View {
   let password: String
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   private var strengthResult: (isValid: Bool, errors: [String]) {
     FormValidator.validatePasswordStrength(password)
@@ -68,7 +69,7 @@ struct PasswordStrengthIndicator: View {
           .foregroundStyle(strengthColor)
           .frame(height: 6)
           .scaleEffect(x: strengthPercentage, anchor: .leading)
-          .animation(.easeInOut(duration: 0.2), value: strengthPercentage)
+          .animation(Motion.animation(Motion.expand, reduceMotion: reduceMotion), value: strengthPercentage)
       }
       .frame(height: 6)
       .accessibilityHidden(true)

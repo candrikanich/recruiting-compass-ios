@@ -74,6 +74,7 @@ struct UpcomingEventsWidget: View {
                 : String(localized: "Show \(sortedEvents.count - 3) more events"))
                 .font(.brand(.caption))
               Image(systemName: isShowingAll ? "chevron.up" : "chevron.down")
+                .symbolSwap(on: isShowingAll, bounce: false)
                 .font(.brand(.caption))
                 .accessibilityHidden(true)
             }

@@ -438,6 +438,7 @@ private struct HelpFaqContent: View {
               .foregroundStyle(.primary)
               .frame(maxWidth: .infinity, alignment: .leading)
             Image(systemName: expandedId == entry.id ? "chevron.up" : "chevron.down")
+              .symbolSwap(on: expandedId == entry.id, bounce: false)
               .font(.brand(.caption))
               .foregroundStyle(.secondary)
           }

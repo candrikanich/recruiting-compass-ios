@@ -24,6 +24,11 @@ final class TimelineViewModel {
   var errorMessage: String?
   var expandedPhaseGrade: Int?
   var showSuccessMessage = false
+  /// Bumps on every optimistic completion; views key haptics and announcements off it.
+  private(set) var completionCount = 0
+  /// A tap while that task's save is in flight is ignored: overlapping saves
+  /// would roll back to a stale optimistic snapshot if both failed.
+  @ObservationIgnored private var savingTaskIds: Set<String> = []
 
   /// Top-priority "what matters now" task for the current phase, from the shared
   /// web endpoint. Drives the dashboard summary card's current-task.
@@ -380,6 +385,13 @@ final class TimelineViewModel {
 
     guard let task = allTasks.first(where: { $0.id == taskId }), !task.isLocked else { return }
 
+    guard !savingTaskIds.contains(taskId) else { return }
+    savingTaskIds.insert(taskId)
+    defer { savingTaskIds.remove(taskId) }
+
+    replaceTask(task.withStatus(.completed, userId: athleteId))
+    completionCount += 1
+
     do {
       _ = try await tasksService.updateTaskStatus(taskId: taskId, status: .completed, userId: athleteId)
       showSuccessMessage = true
@@ -394,8 +406,13 @@ final class TimelineViewModel {
       await refresh()
     } catch {
       logger.error("Failed to mark task complete: \(error.localizedDescription)")
+      replaceTask(task)
       errorMessage = "Failed to update task. Please try again."
     }
+  }
+
+  private func replaceTask(_ task: TaskWithStatus) {
+    tasksByGrade = tasksByGrade.mapValues { $0.map { $0.id == task.id ? task : $0 } }
   }
 
   func clearSuccessMessage() {
