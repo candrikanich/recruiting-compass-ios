@@ -103,6 +103,38 @@ final class E2EAdminClient {
     return rows.map(\.guardianEmail)
   }
 
+  private struct NotificationInsert: Encodable {
+    let userId: String
+    let type: String
+    let title: String
+    let message: String
+    let relatedEntityType: String
+    let relatedEntityId: String
+    let actionUrl: String
+
+    enum CodingKeys: String, CodingKey {
+      case userId = "user_id"
+      case type, title, message
+      case relatedEntityType = "related_entity_type"
+      case relatedEntityId = "related_entity_id"
+      case actionUrl = "action_url"
+    }
+  }
+
+  /// Seeds the row web#2274 writes when a coach uses the public profile contact form.
+  func insertProfileContactNotification(userId: String, title: String) async throws {
+    let row = NotificationInsert(
+      userId: userId,
+      type: "inbound_interaction",
+      title: title,
+      message: "A coach used your profile contact form.",
+      relatedEntityType: "profile_contact",
+      relatedEntityId: UUID().uuidString,
+      actionUrl: "/settings/player-details?tab=inbox"
+    )
+    try await client.from("notifications").insert(row).execute()
+  }
+
   func onboardingComplete(userId: String) async throws -> Bool {
     let rows: [MilestoneRow] = try await client
       .from("users").select("phase_milestone_data").eq("id", value: userId).execute().value
