@@ -193,6 +193,12 @@ final class TasksListViewModel {
     }
   }
 
+  /// Siblings of the expanded task recede so the open card reads as the focus.
+  func isDimmed(taskId: String) -> Bool {
+    guard let expandedTaskId else { return false }
+    return expandedTaskId != taskId
+  }
+
   func markComplete(taskId: String) async {
     guard !isViewingAsParent else {
       restrictionNotice = familyManager.completeTaskRestrictionNotice

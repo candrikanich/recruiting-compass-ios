@@ -243,6 +243,15 @@ final class TasksListViewModelTests: XCTestCase {
     XCTAssertFalse(viewModel.showSuccessMessage)
   }
 
+  func testIsDimmed_onlySiblingsOfTheExpandedTaskAreDimmed() {
+    XCTAssertFalse(viewModel.isDimmed(taskId: "t1"))
+
+    viewModel.toggleExpanded(taskId: "t1")
+
+    XCTAssertFalse(viewModel.isDimmed(taskId: "t1"))
+    XCTAssertTrue(viewModel.isDimmed(taskId: "t2"))
+  }
+
   func testToggleExpanded() {
     viewModel.toggleExpanded(taskId: "t1")
     XCTAssertEqual(viewModel.expandedTaskId, "t1")

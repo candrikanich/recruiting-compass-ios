@@ -9,6 +9,7 @@ struct TaskCard: View {
   let onLockedCheckboxTap: (() -> Void)?
 
   @Environment(\.sizeCategory) private var sizeCategory
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   private var checkboxIconSize: CGFloat {
     sizeCategory.isAccessibilityCategory ? 26 : 22
@@ -98,9 +99,11 @@ struct TaskCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
 
-        Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+        Image(systemName: "chevron.down")
           .font(.brand(.caption, weight: .semibold))
           .foregroundStyle(.secondary)
+          .rotationEffect(.degrees(isExpanded ? 180 : 0))
+          .animation(Motion.animation(Motion.expand, reduceMotion: reduceMotion), value: isExpanded)
           .accessibilityHidden(true)
       }
       .contentShape(Rectangle())
