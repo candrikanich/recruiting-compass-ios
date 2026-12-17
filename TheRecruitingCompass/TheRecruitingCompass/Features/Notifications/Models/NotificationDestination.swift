@@ -13,6 +13,9 @@ enum NotificationDestination: Hashable, Sendable {
   case inboundDraftsList
   /// `family_update` rows carry action_url `/settings/family-management`.
   case familyManagement
+  /// `profile_contact` rows (a coach used the public profile contact form). iOS has no lead list or detail screen,
+  /// so this opens the public profile screen the form belongs to, the nearest counterpart of web's Inbox tab.
+  case profileContacts
   /// A push tap that names no routable entity.
   case notificationsList
 }
