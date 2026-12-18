@@ -225,9 +225,6 @@ final class MockFamilyService: FamilyManaging, @unchecked Sendable {
   var lastDeclinedToken: String?
   var resendInvitationCallCount = 0
   var lastResendId: String?
-  var lastResendEmail: String?
-  var lastResendRole: String?
-  var lastResendFamilyUnitId: String?
 
   func sendEmailInvite(
     email: String,
@@ -302,12 +299,9 @@ final class MockFamilyService: FamilyManaging, @unchecked Sendable {
     if !shouldSucceed { throw mockError }
   }
 
-  func resendInvitation(id: String, email: String, role: String, familyUnitId: String? = nil) async throws {
+  func resendInvitation(id: String) async throws {
     resendInvitationCallCount += 1
-    lastResendFamilyUnitId = familyUnitId
     lastResendId = id
-    lastResendEmail = email
-    lastResendRole = role
     if !shouldSucceed { throw mockError }
   }
 
@@ -363,8 +357,6 @@ final class MockFamilyService: FamilyManaging, @unchecked Sendable {
     lastDeclinedToken = nil
     resendInvitationCallCount = 0
     lastResendId = nil
-    lastResendEmail = nil
-    lastResendRole = nil
     savePlayerDetailsCallCount = 0
     lastSavePlayerDetailsFamilyId = nil
     lastSavePlayerDetails = nil

@@ -245,12 +245,38 @@ extension FamilyServiceImpl {
     familyServiceLogger.info("Invite declined: status=\(http.statusCode)")
   }
 
-  func resendInvitation(id: String, email: String, role: String, familyUnitId: String? = nil) async throws {
-    familyServiceLogger.debug("Resending invitation to: \(email.prefix(3))***")
-    try await revokeInvitation(id: id)
-    // Brief delay so server can commit revoke before create (avoids soft-delete/race)
-    try await Task.sleep(for: .milliseconds(500))
-    try await sendEmailInvite(email: email, role: role, pendingPlayerDetails: nil, familyUnitId: familyUnitId)
-    familyServiceLogger.info("Invitation resent to: \(email.prefix(3))***")
+  // One server-side call that creates and emails the replacement before revoking the old invitation
+  // (web#2298). The client must never revoke first: a failed send would leave the invitee with no link.
+  func resendInvitation(id: String) async throws {
+    familyServiceLogger.debug("Resending invitation: \(id, privacy: .private)")
+    guard let baseURL = apiBaseURL else {
+      throw FamilyError.serverError("API base URL not configured")
+    }
+    let token = try await apiAccessToken()
+
+    let safeId = id.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? id
+    var request = URLRequest(
+      url: baseURL
+        .appendingPathComponent("api/family/invitations")
+        .appendingPathComponent(safeId)
+        .appendingPathComponent("resend")
+    )
+    request.addClientHeaders()
+    request.httpMethod = "POST"
+    request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+
+    let data: Data
+    let response: URLResponse
+    do {
+      (data, response) = try await apiSession.data(for: request)
+    } catch {
+      familyServiceLogger.error("resendInvitation network error: \(error.localizedDescription, privacy: .public)")
+      throw FamilyError.noServerMessage
+    }
+    guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+      familyServiceLogger.error("resendInvitation failed: status=\((response as? HTTPURLResponse)?.statusCode ?? -1)")
+      throw Self.serverFailure(from: data)
+    }
+    familyServiceLogger.info("Invitation resent: status=\(http.statusCode)")
   }
 }

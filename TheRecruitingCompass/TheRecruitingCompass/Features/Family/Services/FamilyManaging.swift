@@ -51,7 +51,7 @@ protocol FamilyManaging: Sendable {
   /// Cancels a pending invitation so it can no longer be accepted.
   func revokeInvitation(id: String) async throws
   /// Re-sends the invitation email for an existing pending invite.
-  func resendInvitation(id: String, email: String, role: String, familyUnitId: String?) async throws
+  func resendInvitation(id: String) async throws
   /// Looks up invite details by the token embedded in a deep-link URL.
   func lookupInviteByToken(_ token: String) async throws -> InviteDetails
   /// Accepts a family invitation, adding the current user to the family. Returns the response,

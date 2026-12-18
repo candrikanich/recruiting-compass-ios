@@ -484,7 +484,7 @@ final class StubFamilyService: FamilyManaging, @unchecked Sendable {
   func fetchPendingInvitations() async throws -> [FamilyInvitation] { [] }
   func fetchInvitationsAddressed(toEmail email: String) async throws -> [FamilyInvitation] { [] }
   func revokeInvitation(id: String) async throws {}
-  func resendInvitation(id: String, email: String, role: String, familyUnitId: String?) async throws {}
+  func resendInvitation(id: String) async throws {}
   func lookupInviteByToken(_ token: String) async throws -> InviteDetails {
     fatalError("Not used in onboarding v2 tests")
   }
