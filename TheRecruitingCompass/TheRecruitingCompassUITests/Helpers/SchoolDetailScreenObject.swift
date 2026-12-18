@@ -154,7 +154,7 @@ final class SchoolDetailScreenObject {
   // MARK: - Loading & Error States
 
   var loadingIndicator: XCUIElement {
-    app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Loading school'")).firstMatch
+    app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Loading school details'")).firstMatch
   }
 
   var errorMessage: XCUIElement {
