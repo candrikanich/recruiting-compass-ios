@@ -58,6 +58,7 @@ final class PublicTabReadOnlyViewTests: XCTestCase {
 
     private func switches(_ hosted: Hosted) -> [UISwitch] { allViews(hosted).compactMap { $0 as? UISwitch } }
     private func textViews(_ hosted: Hosted) -> [UITextView] { allViews(hosted).compactMap { $0 as? UITextView } }
+    private func textFields(_ hosted: Hosted) -> [UITextField] { allViews(hosted).compactMap { $0 as? UITextField } }
 
     /// A disabled SwiftUI control switches off user interaction on a host view above the UIKit control.
     private func isInteractive(_ view: UIView) -> Bool {
@@ -102,6 +103,35 @@ final class PublicTabReadOnlyViewTests: XCTestCase {
         let fields = textViews(hosted)
         XCTAssertFalse(fields.isEmpty)
         XCTAssertTrue(fields.allSatisfy { $0.isEditable && isInteractive($0) })
+    }
+
+    func testPublishedToggleIsDisabledForALapsedFamilyWhoseProfileIsUnpublished() async {
+        let hosted = await host(status: .readOnly, published: false)
+        XCTAssertEqual(switches(hosted).map(\.isEnabled), [false], "a lapsed family cannot publish")
+    }
+
+    func testPublishedToggleStaysEnabledForALapsedFamilyWhoseProfileIsPublished() async {
+        let hosted = await host(status: .readOnly, published: true)
+        XCTAssertEqual(switches(hosted).map(\.isEnabled), [true], "a lapsed family must still be able to unpublish")
+    }
+
+    func testPublishedToggleIsEnabledForAWritableFamilyWhoseProfileIsUnpublished() async {
+        let hosted = await host(status: .active, published: false)
+        XCTAssertEqual(switches(hosted).map(\.isEnabled), [true])
+    }
+
+    func testCustomUrlFieldIsNotEditableWhileReadOnly() async {
+        let hosted = await host(status: .readOnly)
+        let fields = textFields(hosted)
+        XCTAssertFalse(fields.isEmpty, "the custom URL field must be on screen: \(classNames(hosted))")
+        XCTAssertTrue(fields.allSatisfy { !$0.isEnabled || !isInteractive($0) }, "the custom URL field must not be editable while lapsed")
+    }
+
+    func testCustomUrlFieldIsEditableForAWritableFamily() async {
+        let hosted = await host(status: .active)
+        let fields = textFields(hosted)
+        XCTAssertFalse(fields.isEmpty)
+        XCTAssertTrue(fields.allSatisfy { $0.isEnabled && isInteractive($0) })
     }
 
     func testPublishedToggleIsDisabledWhileTheRequestRuns() async {
