@@ -1,4 +1,4 @@
-// swiftlint:disable line_length -- inline JSON fixtures read better on one line
+// swiftlint:disable line_length
 import Helpers
 import XCTest
 @testable import TheRecruitingCompass
