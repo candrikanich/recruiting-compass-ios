@@ -332,7 +332,8 @@ final class PublicProfileViewModel {
     /// Persists the dismissal server-side (so it holds across devices). The note only goes away once the
     /// server accepted it; a failure keeps it visible with an error.
     func dismissAthleticNotice() async {
-        guard !isDismissingAthleticNotice else { return }
+        // A lapsed family's write is refused server-side; the view disables the control, this keeps direct calls quiet.
+        guard !isDismissingAthleticNotice, !isReadOnly else { return }
         isDismissingAthleticNotice = true
         athleticNoticeError = nil
         defer { isDismissingAthleticNotice = false }
