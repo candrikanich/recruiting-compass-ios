@@ -33,7 +33,7 @@ struct FieldError: View {
 #Preview {
   VStack(spacing: 16) {
     FieldError(error: "This field is required")
-    FieldError(error: "Please enter a valid email address")
+    FieldError(error: "Enter a valid email address")
     FieldError(error: nil)
   }
   .padding()

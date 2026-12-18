@@ -463,7 +463,7 @@ final class FamilyManagementViewModel {
 
   func sendEmailInvite() async {
     guard isEmailInviteValid else {
-      errorMessage = "Please enter a valid email address"
+      errorMessage = "Enter a valid email address"
       return
     }
 

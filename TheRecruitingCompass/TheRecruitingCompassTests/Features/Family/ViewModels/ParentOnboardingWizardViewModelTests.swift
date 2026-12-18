@@ -153,7 +153,7 @@ final class ParentOnboardingWizardViewModelTests: XCTestCase {
 
     await viewModel.sendInvite()
 
-    XCTAssertEqual(viewModel.errorMessage, "Please enter a valid email address")
+    XCTAssertEqual(viewModel.errorMessage, "Enter a valid email address")
     XCTAssertEqual(mockFamilyService.sendEmailInviteCallCount, 0)
   }
 
