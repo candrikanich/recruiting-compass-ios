@@ -3,6 +3,7 @@ import Foundation
 enum MorePath: Hashable {
   case section(MoreMenuSection)
   case eventDetail(eventId: String)
+  case interactionDetail(interactionId: String)
   case offerDetail(offerId: String)
   case helpSection(slug: String)
   case familyManagement
@@ -15,7 +16,7 @@ extension MorePath {
     switch self {
     case .section(let section): return section.rawValue
     case .familyManagement: return "familyManagement"
-    case .eventDetail, .offerDetail, .helpSection: return nil
+    case .eventDetail, .interactionDetail, .offerDetail, .helpSection: return nil
     }
   }
 }
