@@ -16,10 +16,7 @@ struct FavoriteStarButton: View {
       awaitingChange = true
       action()
     } label: {
-      Image(systemName: isFavorite ? "star.fill" : "star")
-        .foregroundStyle(isFavorite ? .yellow : Color.iconGray)
-        .symbolSwap(on: isFavorite)
-        .accessibilityHidden(true)
+      LiquidStarIcon(isFavorite: isFavorite)
     }
     .frame(width: 44, height: 44)
     .contentShape(Rectangle())
