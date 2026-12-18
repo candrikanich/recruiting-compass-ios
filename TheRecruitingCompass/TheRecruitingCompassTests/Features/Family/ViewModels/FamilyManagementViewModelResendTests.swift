@@ -5,21 +5,25 @@ import XCTest
 final class FamilyManagementViewModelResendTests: XCTestCase {
   nonisolated deinit {}
 
-  func testResendInvitation_sendsTheInvitationsFamily_notTheSelectedOne() async {
+  func testResendInvitation_serverMessageIsShown_andPendingInvitationStays() async {
     let service = MockFamilyService()
+    service.shouldSucceed = false
+    service.mockError = FamilyError.serverError("Email sending is paused right now. Try again later.")
     let sut = FamilyManagementViewModel(
       familyService: service,
       authManager: MockAuthManager(),
       inboundDraftsService: MockInboundDraftsAPIService()
     )
-    sut.selectedFamilyId = "family-B"
     let invitation = FamilyInvitation(
       id: "i1", familyUnitId: "family-A", invitedBy: nil, invitedEmail: "gran@example.com", role: "parent",
       token: nil, status: "pending", expiresAt: nil, createdAt: nil, acceptedAt: nil, declinedAt: nil
     )
+    sut.pendingInvitations = [invitation]
 
     await sut.resendInvitation(invitation)
 
-    XCTAssertEqual(service.lastResendFamilyUnitId, "family-A")
+    XCTAssertEqual(sut.errorMessage, "Email sending is paused right now. Try again later.")
+    XCTAssertEqual(sut.pendingInvitations.map(\.id), ["i1"])
+    XCTAssertEqual(service.lastResendId, "i1")
   }
 }
