@@ -219,7 +219,7 @@ final class ParentOnboardingWizardViewModel {
 
   func sendInvite() async {
     guard isInviteStepValid else {
-      errorMessage = "Please enter a valid email address"
+      errorMessage = "Enter a valid email address"
       return
     }
 

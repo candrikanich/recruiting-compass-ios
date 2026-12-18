@@ -638,3 +638,28 @@ final class AddCoachE2ETests: XCTestCase {
     }
   }
 }
+
+// MARK: - Email validation copy
+
+extension AddCoachE2ETests {
+  @MainActor
+  func testAddCoach_withInvalidEmail_showsEnterAValidEmailAddress() throws {
+    try navigateToAddCoach()
+    try selectSchool()
+
+    app.textFields["First name"].tap()
+    app.textFields["First name"].typeText("John")
+    app.textFields["Last name"].tap()
+    app.textFields["Last name"].typeText("Smith")
+    app.textFields["Email"].tap()
+    app.textFields["Email"].typeText("notanemail")
+
+    app.buttons["Add coach"].tap()
+
+    XCTAssertTrue(
+      app.staticTexts["Enter a valid email address"].waitForExistence(timeout: 5),
+      "Invalid email should read exactly 'Enter a valid email address' (web parity)"
+    )
+    XCTAssertFalse(app.staticTexts["Please enter a valid email address"].exists)
+  }
+}

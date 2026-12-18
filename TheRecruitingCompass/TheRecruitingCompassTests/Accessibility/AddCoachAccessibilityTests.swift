@@ -192,7 +192,7 @@ final class AddCoachAccessibilityTests: XCTestCase {
     viewModel.validateField(\.email, value: "invalid-email")
 
     // Then: Error should be set
-    XCTAssertEqual(viewModel.formErrors.email, "Please enter a valid email address")
+    XCTAssertEqual(viewModel.formErrors.email, "Enter a valid email address")
   }
 
   func testEmailValidation_validFormat() async {

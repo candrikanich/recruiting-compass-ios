@@ -80,7 +80,7 @@ struct FormErrorSummary: View {
     FormErrorSummary(
       errors: [
         "First name is required",
-        "Please enter a valid email address",
+        "Enter a valid email address",
         "Invalid Twitter handle"
       ],
       onDismiss: {}

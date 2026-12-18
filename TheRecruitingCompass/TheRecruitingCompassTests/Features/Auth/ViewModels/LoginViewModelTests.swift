@@ -172,7 +172,7 @@ final class LoginViewModelTests: XCTestCase {
     sut.validateEmail()
 
     XCTAssertNotNil(sut.fieldErrors[.email])
-    XCTAssertEqual(sut.fieldErrors[.email], "Invalid email address")
+    XCTAssertEqual(sut.fieldErrors[.email], "Enter a valid email address")
   }
 
   func testValidateEmailOnBlurWithEmptyEmail() {
