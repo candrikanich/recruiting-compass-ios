@@ -50,6 +50,12 @@ final class FamilyManager {
   /// When the last family read finished for `lastLoadedUserId`; the foreground trigger skips a reload inside its window.
   private var lastLoadedAt: Date?
   private var lastLoadedUserId: String?
+  /// How long fetched labels stay valid. Labels derive from player names, which are edited on the web only (no
+  /// rename path in this app), so a rename reaches the switcher by the next TTL expiry, family change or refresh.
+  static let labelsTTL: TimeInterval = 600
+  /// The family ids the cached labels were fetched for, and when. Set only by a successful fetch, so a failure retries.
+  private var labelsFetchedFor: Set<String>?
+  private var labelsFetchedAt: Date?
 
   var isParentViewingAthlete: Bool {
     guard let current = currentMember else { return false }
@@ -120,7 +126,7 @@ final class FamilyManager {
       return
     }
     let loadSession = session
-    let task = Task { await performLoad(userId: userId, session: loadSession) }
+    let task = Task { await performLoad(userId: userId, session: loadSession, forceFresh: forceFresh) }
     inFlightLoad = InFlightLoad(userId: userId, session: loadSession, task: task)
     await task.value
     if inFlightLoad?.task == task {
@@ -128,7 +134,7 @@ final class FamilyManager {
     }
   }
 
-  private func performLoad(userId: String, session loadSession: Int) async {
+  private func performLoad(userId: String, session loadSession: Int, forceFresh: Bool) async {
     do {
       let epoch = selectionEpoch
       let all = try await familyService.getMemberships(userId: userId)
@@ -163,7 +169,10 @@ final class FamilyManager {
       lastLoadedAt = now()
       lastLoadedUserId = userId
       // Display-only and a separate web request: it must not hold the family gate open.
-      familyLabelsLoad = Task { await loadFamilyLabels(userId: userId, session: loadSession) }
+      let familyIds = Set(all.map(\.familyUnitId))
+      if forceFresh || labelsNeedRefresh(for: familyIds) {
+        familyLabelsLoad = Task { await loadFamilyLabels(userId: userId, familyIds: familyIds, session: loadSession) }
+      }
     } catch {
       logger.error("Failed to load family data: \(error.localizedDescription)")
       if isCurrent(userId, loadSession) {
@@ -213,8 +222,13 @@ final class FamilyManager {
 
   private static func savedFamilyKey(_ userId: String) -> String { "selectedFamilyId.\(userId)" }
 
+  private func labelsNeedRefresh(for familyIds: Set<String>) -> Bool {
+    guard let labelsFetchedFor, let labelsFetchedAt, labelsFetchedFor == familyIds else { return true }
+    return now().timeIntervalSince(labelsFetchedAt) >= Self.labelsTTL
+  }
+
   /// Display-only, so a failure leaves the switcher without family text rather than failing the load.
-  private func loadFamilyLabels(userId: String, session loadSession: Int) async {
+  private func loadFamilyLabels(userId: String, familyIds: Set<String>, session loadSession: Int) async {
     do {
       let token = authManager.session?.accessToken
       let addresses = try await inboundDraftsService.fetchForwardingAddress(accessToken: token)
@@ -225,6 +239,8 @@ final class FamilyManager {
         },
         uniquingKeysWith: { first, _ in first }
       )
+      labelsFetchedFor = familyIds
+      labelsFetchedAt = now()
     } catch {
       logger.error("Failed to load family labels: \(error.localizedDescription)")
     }
@@ -249,6 +265,8 @@ final class FamilyManager {
     selectedAthleteId = nil
     familyUnit = nil
     familyLabels = [:]
+    labelsFetchedFor = nil
+    labelsFetchedAt = nil
     lastLoadedAt = nil
     lastLoadedUserId = nil
     membership = .unknown
