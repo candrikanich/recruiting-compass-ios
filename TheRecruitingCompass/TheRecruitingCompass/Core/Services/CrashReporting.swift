@@ -16,6 +16,12 @@ enum CrashReporting {
     return dsn
   }
 
+  /// An RPC failure on the dashboard, where the app falls back to per-table reads. Sends the error's type only: the
+  /// description of a server or decode error can echo row contents or ids, and this stays anonymous.
+  static func reportDashboardSummaryFailure(_ error: Error) {
+    SentrySDK.capture(message: "dashboard_summary_v1 failed: \(String(describing: type(of: error)))")
+  }
+
   /// Call once at launch, before anything else can crash. No-ops without a DSN (Debug, local builds).
   static func start(infoDictionary: [String: Any]? = Bundle.main.infoDictionary) {
     guard let dsn = dsn(from: infoDictionary) else {

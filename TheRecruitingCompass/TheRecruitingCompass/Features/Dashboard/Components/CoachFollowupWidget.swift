@@ -8,6 +8,10 @@ struct CoachFollowupWidget: View {
   /// `allCoachesData` (see `CoachFollowupWidget.vue`).
   let allCoaches: [Coach]
   let schools: [School]
+  /// Totals when `coaches` is only the first page of the follow-up list and `allCoaches` isn't loaded (the summary
+  /// RPC). nil counts the arrays, as the per-table reads fill them completely.
+  var followupTotal: Int?
+  var coachTotal: Int?
   var familyUnitId: String?
   var userId: String = ""
   /// Reload the dashboard after a send so the just-contacted coach drops off this list.
@@ -22,9 +26,12 @@ struct CoachFollowupWidget: View {
 
   private var schoolNameMap: [String: String] { EntityNameLookup.schoolNameMap(from: schools) }
 
+  private var needsFollowupCount: Int { followupTotal ?? coaches.count }
+
   private var emptyState: CoachFollowup.EmptyState? {
     CoachFollowup.emptyState(
-      needsFollowupCount: coaches.count, allCoachesCount: allCoaches.count, allSchoolsCount: schools.count
+      needsFollowupCount: needsFollowupCount, allCoachesCount: coachTotal ?? allCoaches.count,
+      allSchoolsCount: schools.count
     )
   }
 
@@ -35,8 +42,8 @@ struct CoachFollowupWidget: View {
           .font(.brand(.headline))
           .accessibilityAddTraits(.isHeader)
         Spacer()
-        if !coaches.isEmpty {
-          Text("\(coaches.count)")
+        if needsFollowupCount > 0 {
+          Text("\(needsFollowupCount)")
             .font(.brand(.caption, weight: .semibold))
             .padding(.horizontal, 8)
             .padding(.vertical, 2)
@@ -75,11 +82,11 @@ struct CoachFollowupWidget: View {
           }
         }
 
-        if coaches.count > 5 {
+        if needsFollowupCount > 5 {
           Button {
             isShowingAllCoaches = true
           } label: {
-            Text("View all \(coaches.count) coaches")
+            Text("View all \(needsFollowupCount) coaches")
               .font(.brand(.caption))
               .foregroundStyle(Color.accentPrimary)
           }

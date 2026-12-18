@@ -128,6 +128,7 @@ struct DashboardView: View {
         }
       )
       .task {
+        viewModel.isSummaryRPCEnabled = { [featureFlags] in featureFlags.isEnabled(.dashboardSummaryRPC) }
         await viewModel.loadIfStale()
       }
       .task {
@@ -408,6 +409,8 @@ struct DashboardView: View {
       coachesNeedingFollowup: viewModel.coachesNeedingFollowup,
       allCoaches: viewModel.allCoaches,
       allSchools: viewModel.allSchools,
+      coachFollowupTotal: viewModel.coachFollowupTotal,
+      coachTotal: viewModel.coachTotal,
       events: viewModel.events,
       interactionTrends: viewModel.interactionTrends,
       interactionTrendsLastDate: viewModel.interactionTrendsLastDate,

@@ -84,6 +84,16 @@ final class DashboardViewModel {
   private var pendingRealtimeEventAt: Date?
   /// Stats failed to load. Only the stat cards depend on them, so the widgets still render.
   private(set) var statsLoadFailed = false
+  /// Coaches needing follow-up / all coaches, when the summary RPC supplied only a page of them. nil = count `coaches`.
+  var coachFollowupTotal: Int?
+  var coachTotal: Int?
+  /// Decides per load whether the body comes from `dashboard_summary_v1`. Off until the view wires the feature flag,
+  /// so every other owner of a view model keeps the per-table reads.
+  var isSummaryRPCEnabled: @MainActor () -> Bool = { false }
+  /// Set after the first RPC failure so a persistent outage is reported once, not on every load.
+  var hasReportedSummaryFailure = false
+  let summaryService: any DashboardSummaryFetching
+  let summaryErrorReporter: @MainActor (Error) -> Void
 
   func dismissError() {
     errorMessage = nil
@@ -206,6 +216,8 @@ final class DashboardViewModel {
     deadlinesService: (any DeadlinesManaging)? = nil,
     videoLinksService: (any VideoLinksManaging)? = nil,
     schoolsService: (any SchoolsManaging)? = nil,
+    summaryService: (any DashboardSummaryFetching)? = nil,
+    summaryErrorReporter: @escaping @MainActor (Error) -> Void = { CrashReporting.reportDashboardSummaryFailure($0) },
     now: @escaping @Sendable () -> Date = { .now }
   ) {
     self.authManager = authManager ?? AuthManager.shared
@@ -217,6 +229,8 @@ final class DashboardViewModel {
     self.deadlinesService = deadlinesService ?? DeadlinesServiceImpl(supabaseManager: .shared)
     self.videoLinksService = videoLinksService ?? VideoLinksServiceImpl(supabaseManager: .shared)
     self.schoolsService = schoolsService ?? SchoolsFactory.makeRepository()
+    self.summaryService = summaryService ?? DashboardSummaryServiceImpl(supabaseManager: .shared)
+    self.summaryErrorReporter = summaryErrorReporter
     self.now = now
   }
 
@@ -267,6 +281,8 @@ final class DashboardViewModel {
     await fetchDashboardData()
   }
 
+  func isCurrentFetch(_ generation: Int) -> Bool { fetchGeneration == generation }
+
   private var currentLoadKey: String {
     "\(targetUserId ?? "")|\(familyManager.familyUnitId ?? "")"
   }
@@ -314,10 +330,20 @@ final class DashboardViewModel {
       }
     }
 
+    let summary = startSummaryLoad(familyUnitId: familyUnitId)
+    defer { summary?.cancel() }
+
     // Widgets only need the visibility preferences, not the stats, so both run at once and a stats failure
     // leaves the widgets alone.
-    async let widgets: Void = loadWidgets(familyUnitId: familyUnitId)
-    let statsLoaded = await loadStats(familyUnitId: familyUnitId, userId: targetUserId, generation: myGeneration)
+    async let widgets: Void = loadWidgets(familyUnitId: familyUnitId, summary: summary)
+    var statsLoaded = false
+    if let body = await summaryBody(summary, generation: myGeneration) {
+      stats = body.stats
+      lastUpdated = Date.now
+      statsLoaded = true
+    } else {
+      statsLoaded = await loadStats(familyUnitId: familyUnitId, userId: targetUserId, generation: myGeneration)
+    }
     await widgets
 
     if statsLoaded, !Task.isCancelled, fetchGeneration == myGeneration {
@@ -326,10 +352,10 @@ final class DashboardViewModel {
     }
   }
 
-  private func loadWidgets(familyUnitId: String) async {
+  private func loadWidgets(familyUnitId: String, summary: SummaryLoad? = nil) async {
     await fetchWidgetVisibility()
     loadQuickTasks()
-    await fetchVisibleWidgets(familyUnitId: familyUnitId)
+    await fetchVisibleWidgets(familyUnitId: familyUnitId, summary: summary)
   }
 
   private func loadStats(familyUnitId: String, userId: String, generation: Int) async -> Bool {
@@ -371,16 +397,11 @@ final class DashboardViewModel {
 
   /// Widget payloads only. Stats already ran; skip hidden widgets so we don't
   /// download events/metrics/schools the UI will not render.
-  private func fetchVisibleWidgets(familyUnitId: String?) async {
+  private func fetchVisibleWidgets(familyUnitId: String?, summary: SummaryLoad? = nil) async {
     let widgets = widgetVisibility.widgets
 
     async let suggestionsTask: Void = fetchSuggestionsIfNeeded(widgets.actionItems)
-    async let eventsTask: Void = fetchEventsIfNeeded(widgets.eventsSummary)
-    async let metricsTask: Void = fetchMetricsIfNeeded(widgets.performanceSummary)
-    async let trendsTask: Void = fetchTrendsIfNeeded(widgets.interactionTrendChart)
-    async let coachesTask: Void = fetchCoachesFollowupIfNeeded(
-      widgets.coachFollowupWidget && familyUnitId != nil
-    )
+    async let bodyTask: Void = loadBodyWidgets(familyUnitId: familyUnitId, summary: summary)
     // Always fetch profile — NUX completeness card needs it even when calendar/at-a-glance are off
     async let profileTask: Void = fetchPlayerProfileIfNeeded(true)
     async let recommendationsTask: Void = fetchRecommendations()
@@ -388,8 +409,7 @@ final class DashboardViewModel {
       widgets.recruitingCalendar && familyUnitId != nil, familyUnitId: familyUnitId
     )
     _ = await (
-      suggestionsTask, eventsTask, metricsTask, trendsTask, coachesTask, profileTask,
-      recommendationsTask, deadlinesTask
+      suggestionsTask, bodyTask, profileTask, recommendationsTask, deadlinesTask
     )
   }
 
@@ -402,7 +422,7 @@ final class DashboardViewModel {
     await fetchSuggestions()
   }
 
-  private func fetchEventsIfNeeded(_ needed: Bool) async {
+  func fetchEventsIfNeeded(_ needed: Bool) async {
     guard needed else {
       events = []
       return
@@ -410,7 +430,7 @@ final class DashboardViewModel {
     await fetchEvents()
   }
 
-  private func fetchMetricsIfNeeded(_ needed: Bool) async {
+  func fetchMetricsIfNeeded(_ needed: Bool) async {
     guard needed else {
       metrics = []
       return
@@ -418,7 +438,7 @@ final class DashboardViewModel {
     await fetchMetrics()
   }
 
-  private func fetchTrendsIfNeeded(_ needed: Bool) async {
+  func fetchTrendsIfNeeded(_ needed: Bool) async {
     guard needed else {
       interactionTrends = []
       interactionTrendsLastDate = nil
@@ -427,11 +447,13 @@ final class DashboardViewModel {
     await fetchInteractionTrends()
   }
 
-  private func fetchCoachesFollowupIfNeeded(_ needed: Bool) async {
+  func fetchCoachesFollowupIfNeeded(_ needed: Bool) async {
     guard needed else {
       coachesNeedingFollowup = []
       allCoaches = []
       allSchools = []
+      coachFollowupTotal = nil
+      coachTotal = nil
       return
     }
     await fetchCoachesFollowup()
@@ -578,6 +600,8 @@ final class DashboardViewModel {
   }
 
   func fetchCoachesFollowup() async {
+    coachFollowupTotal = nil
+    coachTotal = nil
     guard let familyUnitId = familyManager.familyUnitId else {
       coachesNeedingFollowup = []
       allCoaches = []

@@ -7,7 +7,10 @@ final class MockPreferenceService: PreferenceManaging, @unchecked Sendable {
     var stubbedDashboardVisibility: DashboardWidgetVisibility?
     var stubbedHomeLocation: HomeLocation?
     var errorToThrow: Error?
-    private(set) var fetchedUserIds: [String?] = []
+    /// Fetches run concurrently (visibility, player details and location load in parallel), so the log is locked.
+    private let fetchedUserIdsLock = NSLock()
+    private var _fetchedUserIds: [String?] = []
+    var fetchedUserIds: [String?] { fetchedUserIdsLock.withLock { _fetchedUserIds } }
     private(set) var savedUserIds: [String?] = []
     private(set) var savedPlayerDetails: PlayerDetails?
     private(set) var savedHomeLocation: HomeLocation?
@@ -15,7 +18,7 @@ final class MockPreferenceService: PreferenceManaging, @unchecked Sendable {
 
     func fetchPreferences<T: Codable>(category: PreferenceCategory, userId: String?) async throws -> T? {
         if let errorToThrow { throw errorToThrow }
-        fetchedUserIds.append(userId)
+        fetchedUserIdsLock.withLock { _fetchedUserIds.append(userId) }
         switch category {
         case .player:
             return stubbedPlayerDetails as? T
