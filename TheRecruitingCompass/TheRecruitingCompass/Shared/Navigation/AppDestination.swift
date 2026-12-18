@@ -1,23 +1,27 @@
 import SwiftUI
 
 enum AppDestination: String, CaseIterable, Identifiable {
-  // Main
-  case dashboard, schools, coaches, interactions, timeline, events
-  // More
-  case performance, offers, analytics, documents, deadlines, activity, inboundDrafts
-  // Bottom
-  case notifications, publicProfile, settings, helpCenter
+  // Main: the tab bar on compact widths
+  case dashboard, schools, coaches, interactions
+  // Recruiting
+  case timeline, events, deadlines, documents, offers, performance, analytics, activity, inboundDrafts
+  // Account
+  case notifications, publicProfile, settings
+  // Support
+  case helpCenter
 
   var id: String { rawValue }
 
   var section: SidebarSection {
     switch self {
-    case .dashboard, .schools, .coaches, .interactions, .timeline, .events:
+    case .dashboard, .schools, .coaches, .interactions:
       return .main
-    case .performance, .offers, .analytics, .documents, .deadlines, .activity, .inboundDrafts:
-      return .more
-    case .notifications, .publicProfile, .settings, .helpCenter:
-      return .bottom
+    case .timeline, .events, .deadlines, .documents, .offers, .performance, .analytics, .activity, .inboundDrafts:
+      return .recruiting
+    case .notifications, .publicProfile, .settings:
+      return .account
+    case .helpCenter:
+      return .support
     }
   }
 
@@ -69,27 +73,41 @@ enum AppDestination: String, CaseIterable, Identifiable {
   /// nil for the four tab destinations, which have no More-menu row.
   var moreSection: MoreMenuSection? { MoreMenuSection(rawValue: rawValue) }
 
+  /// Grouping shared by the iPad sidebar and the iPhone More list, so both show the same items under the same headers.
   enum SidebarSection: String, CaseIterable {
-    case main, more, bottom
+    case main, recruiting, account, support
 
     var header: String? {
       switch self {
       case .main: return nil
-      case .more: return "More"
-      case .bottom: return nil
+      case .recruiting: return String(localized: "Recruiting")
+      case .account: return String(localized: "Account")
+      case .support: return String(localized: "Support")
+      }
+    }
+
+    var destinationsIgnoringFlags: [AppDestination] {
+      AppDestination.allCases.filter { $0.section == self }
+    }
+
+    /// The destinations in this group, with flag-gated items removed.
+    @MainActor
+    func destinations(flags: FeatureFlagStore?) -> [AppDestination] {
+      AppDestination.allCases.filter {
+        $0.section == self && ($0 != .inboundDrafts || flags.isEnabled(.inboundDrafts))
       }
     }
   }
 }
 
-/// Where a push tap lands in the sidebar layout: the sidebar item, plus what to push in its stack.
+/// Where a push tap or in-app jump lands: the destination, plus what to push in its stack.
 struct SidebarRoute: Equatable {
   let destination: AppDestination
   var morePath: [MorePath] = []
   /// Detail id for Schools, Coaches and Interactions, which own their own typed navigation paths.
   var recordId: String?
 
-  /// Mirrors `MainTabView.navigate(to:)` so a push opens the same screen on iPhone and iPad.
+  /// One mapping for both layouts, so a push opens the same screen on iPhone and iPad.
   static func route(for notification: NotificationDestination) -> SidebarRoute {
     switch notification {
     case .schoolDetail(let id): return SidebarRoute(destination: .schools, recordId: id)

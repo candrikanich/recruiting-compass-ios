@@ -31,7 +31,7 @@ enum MoreMenuSection: String, CaseIterable, Identifiable {
     case .helpCenter: return String(localized: "Help center")
     case .publicProfile: return String(localized: "Public profile")
     case .notifications: return String(localized: "Notifications")
-    case .settings: return String(localized: "Player details")
+    case .settings: return String(localized: "Settings")
     }
   }
 
@@ -49,7 +49,7 @@ enum MoreMenuSection: String, CaseIterable, Identifiable {
     case .helpCenter: return String(localized: "Guides and FAQs for using the app")
     case .publicProfile: return String(localized: "Your shareable coach-facing profile")
     case .notifications: return String(localized: "Alerts and follow-up reminders")
-    case .settings: return String(localized: "Preferences and account settings")
+    case .settings: return String(localized: "Account, plan, family, and player details")
     }
   }
 
@@ -89,12 +89,4 @@ enum MoreMenuSection: String, CaseIterable, Identifiable {
     }
   }
 
-  /// Sections grouped for list display (header title → items).
-  static var recruitingSections: [(header: String, items: [MoreMenuSection])] {
-    [
-      ("More Recruiting Resources", [.timeline, .events, .deadlines, .documents, .offers, .performance, .analytics, .activity, .inboundDrafts]),
-      ("Support", [.helpCenter]),
-      ("Player Settings", [.settings, .notifications, .publicProfile])
-    ]
-  }
 }

@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Top-level navigation shell: `TabView` on iPhone (compact width), `NavigationSplitView`
-/// with a persistent sidebar on iPad (regular width). Replaces `MainTabView` at the app
-/// entry point; iPhone behavior is unchanged since compact width just delegates to it.
+/// Top-level navigation shell: one `TabView` in the `sidebarAdaptable` style. It shows a tab bar plus a
+/// More tab on compact widths and on iPhone, and a sidebar with every destination on iPad. Because it is one
+/// view tree, a size-class change (iPad Split View, Stage Manager, iPhone Duo fold) keeps each tab's state.
 struct AdaptiveRootView: View {
   @Binding var pendingPushDestination: NotificationDestination?
   @Environment(FamilyManager.self) private var familyManager
@@ -19,179 +19,298 @@ struct AdaptiveRootView: View {
   }
 }
 
+/// TabView selection: every destination, plus the More tab that only exists in the tab bar.
+enum RootTab: Hashable {
+  case destination(AppDestination)
+  case more
+
+  var screenName: String {
+    switch self {
+    case .destination(let destination): return destination.rawValue
+    case .more: return AppTab.more.screenName
+    }
+  }
+}
+
 struct AdaptiveRootContent: View {
   @Binding var pendingPushDestination: NotificationDestination?
   @Environment(\.horizontalSizeClass) private var sizeClass
-  @State private var selectedDestination: AppDestination? = .dashboard
-  @State private var columnVisibility: NavigationSplitViewVisibility = .automatic
-  @State private var coachesPrefilterSchoolId: String?
+  @Environment(FeatureFlagStore.self) private var featureFlags: FeatureFlagStore?
+  @State private var selection: RootTab = .destination(.dashboard)
   @State private var dashboardViewModel = DashboardViewModel()
   @State private var emailVerificationBannerViewModel = EmailVerificationBannerViewModel()
   @State private var notificationsViewModel = NotificationsListViewModel()
+  @State private var coachesPrefilterSchoolId: String?
+  @State private var coachesViewId = 0
+  // Type-erased: the Dashboard stack pushes `DashboardDestination` values, and sidebar stacks push
+  // `MorePath` and each feature's own destination types.
+  @State private var dashboardPath = NavigationPath()
   @State private var schoolsPath = NavigationPath()
   @State private var coachesPath = NavigationPath()
   @State private var interactionsPath = NavigationPath()
-  // Type-erased: the Dashboard stack also pushes `DashboardDestination` values, which a `[MorePath]` path would drop.
-  @State private var detailPath = NavigationPath()
+  @State private var sidebarPaths: [AppDestination: NavigationPath] = [:]
+  @State private var morePath: [MorePath] = []
+  @State private var moreVisibleSection: MoreMenuSection?
 
-  var body: some View {
-    if sizeClass == .regular {
-      iPadLayout
-    } else {
-      MainTabView(pendingPushDestination: $pendingPushDestination)
-    }
+  /// The system shows a sidebar only on iPad at regular width; iPhone (Duo inner display included) keeps the
+  /// tab bar. Programmatic navigation to a non-tab destination must know which of the two holds it.
+  private var showsSidebar: Bool {
+    sizeClass == .regular && DeviceIdiom.isPad
   }
 
-  @ViewBuilder
-  private var iPadLayout: some View {
-    NavigationSplitView(columnVisibility: $columnVisibility) {
-      SidebarView(selection: sidebarSelection, unreadCount: notificationsViewModel.unreadCount)
-    } detail: {
-      detailView(for: selectedDestination ?? .dashboard)
+  var body: some View {
+    TabView(selection: $selection) {
+      ForEach(AppDestination.SidebarSection.main.destinations(flags: featureFlags)) { destination in
+        Tab(LocalizedStringKey(destination.label), systemImage: destination.systemImage, value: RootTab.destination(destination)) {
+          mainTabContent(for: destination)
+        }
+      }
+
+      Tab("More", systemImage: "ellipsis.circle", value: RootTab.more) {
+        MoreMenuView(
+          notificationsViewModel: notificationsViewModel,
+          path: $morePath,
+          visibleSection: $moreVisibleSection)
+      }
+      .defaultVisibility(.hidden, for: .sidebar)
+
+      ForEach(AppDestination.SidebarSection.allCases.filter { $0 != .main }, id: \.self) { section in
+        TabSection(section.header ?? "") {
+          ForEach(section.destinations(flags: featureFlags)) { destination in
+            Tab(LocalizedStringKey(destination.label), systemImage: destination.systemImage, value: RootTab.destination(destination)) {
+              sidebarContent(for: destination)
+            }
+            .badge(destination == .notifications ? notificationsViewModel.unreadCount : 0)
+          }
+        }
+        .defaultVisibility(.hidden, for: .tabBar)
+      }
     }
-    .navigationSplitViewStyle(.prominentDetail)
-    .background {
-      keyboardShortcuts
+    .tabViewStyle(.sidebarAdaptable)
+    .defaultAdaptableTabBarPlacement(.sidebar)
+    .tabViewSidebarBottomBar {
+      SidebarProfileButton { show(.settings) }
     }
+    .focusedSceneValue(\.selectAppDestination, { switchTo($0) })
     .environment(\.switchTab, { tab in
-      if let destination = appDestination(for: tab) { select(destination) }
+      switch tab {
+      case .dashboard: switchTo(.dashboard)
+      case .schools: switchTo(.schools)
+      case .coaches: switchTo(.coaches)
+      case .interactions: switchTo(.interactions)
+      case .more: selection = showsSidebar ? .destination(.dashboard) : .more
+      }
     })
     .environment(\.filterCoachesBySchool, { schoolId in
       coachesPrefilterSchoolId = schoolId
-      select(.coaches)
+      coachesPath = NavigationPath()
+      coachesViewId += 1
+      selection = .destination(.coaches)
     })
     .environment(\.openMoreSection, { section in
-      if let destination = AppDestination(rawValue: section.rawValue) { select(destination) }
+      if let destination = AppDestination(rawValue: section.rawValue) { show(destination) }
     })
     .task {
       await notificationsViewModel.fetchNotifications()
     }
-    .onChange(of: selectedDestination, initial: true) { _, destination in
-      if let destination { Analytics.screen(destination.rawValue) }
+    .onChange(of: selection, initial: true) { _, tab in
+      Analytics.screen(tab.screenName)
     }
-    .onChange(of: selectedDestination) {
-      // Auto-dismiss sidebar only when it's overlaying content (portrait / smaller iPads).
-      // When pinned alongside detail (13" landscape), `.automatic` keeps it visible.
-      if columnVisibility == .all {
-        columnVisibility = .detailOnly
-      }
+    .onChange(of: showsSidebar) { _, sidebar in
+      selection = RootTab.adapted(selection, toSidebar: sidebar, moreSection: moreVisibleSection, morePath: &morePath)
     }
     .onChange(of: pendingPushDestination) { _, destination in
       guard let destination else { return }
       pendingPushDestination = nil
-      apply(SidebarRoute.route(for: destination))
+      navigate(to: SidebarRoute.route(for: destination))
     }
   }
 
-  /// A sidebar pick starts its section at the root; a stale pushed screen from another section must not carry over.
-  private var sidebarSelection: Binding<AppDestination?> {
-    Binding(get: { selectedDestination }, set: { if let destination = $0 { select(destination) } })
-  }
+  // MARK: - Navigation
 
-  private func select(_ destination: AppDestination) {
-    selectedDestination = destination
-    detailPath = NavigationPath()
-  }
-
-  private func apply(_ route: SidebarRoute) {
-    selectedDestination = route.destination
-    detailPath = NavigationPath(route.morePath)
-    guard let id = route.recordId else { return }
-    switch route.destination {
-    case .schools: schoolsPath = NavigationPath([SchoolDestination.detail(id)])
-    case .coaches: coachesPath = NavigationPath([CoachDestination.detail(id)])
-    case .interactions: interactionsPath = NavigationPath([InteractionDestination.detail(id)])
-    default: break
+  /// Switching to a main tab keeps whatever that tab had open, as tapping it in the tab bar does.
+  private func switchTo(_ destination: AppDestination) {
+    if destination.section == .main {
+      selection = .destination(destination)
+    } else {
+      show(destination)
     }
   }
 
-  /// Hidden buttons carrying ⌘1-⌘6 (main sidebar sections) and ⌘, (settings) so the
-  /// keyboard shortcuts register with the responder chain without a visible control.
-  @ViewBuilder
-  private var keyboardShortcuts: some View {
-    let mainItems = AppDestination.allCases.filter { $0.section == .main }
-    ForEach(Array(mainItems.enumerated()), id: \.element) { index, destination in
-      Button("") { select(destination) }
-        .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: .command)
-        .hidden()
-    }
-    Button("") { select(.settings) }
-      .keyboardShortcut(",", modifiers: .command)
-      .hidden()
+  /// Opens a destination at its root, wherever the current layout keeps it.
+  private func show(_ destination: AppDestination) {
+    navigate(to: SidebarRoute(destination: destination))
   }
 
-  private func appDestination(for tab: AppTab) -> AppDestination? {
-    switch tab {
-    case .dashboard: return .dashboard
-    case .schools: return .schools
-    case .coaches: return .coaches
-    case .interactions: return .interactions
-    case .more: return nil
+  private func navigate(to route: SidebarRoute) {
+    let destination = route.destination
+    switch destination {
+    case .dashboard:
+      dashboardPath = NavigationPath(route.morePath)
+    case .schools:
+      schoolsPath = route.recordId.map { NavigationPath([SchoolDestination.detail($0)]) } ?? NavigationPath()
+    case .coaches:
+      coachesPath = route.recordId.map { NavigationPath([CoachDestination.detail($0)]) } ?? NavigationPath()
+    case .interactions:
+      interactionsPath = route.recordId.map { NavigationPath([InteractionDestination.detail($0)]) } ?? NavigationPath()
+    default:
+      guard !showsSidebar, let section = destination.moreSection else {
+        sidebarPaths[destination] = NavigationPath(route.morePath)
+        selection = .destination(destination)
+        return
+      }
+      morePath = [.section(section)] + route.morePath
+      selection = .more
+      return
     }
+    selection = .destination(destination)
   }
+
+  private func sidebarPath(for destination: AppDestination) -> Binding<NavigationPath> {
+    Binding(
+      get: { sidebarPaths[destination] ?? NavigationPath() },
+      set: { sidebarPaths[destination] = $0 })
+  }
+
+  // MARK: - Content
 
   // Schools/Coaches/Interactions each own an internal `NavigationStack(path:)` already —
   // wrapping them again here would double-nest (broken push behavior, double nav bar).
-  // Every other destination has no stack of its own, so it needs one from us.
   @ViewBuilder
-  private func detailView(for destination: AppDestination) -> some View {
+  private func mainTabContent(for destination: AppDestination) -> some View {
     switch destination {
     case .schools:
       SchoolsListView(navigationPath: $schoolsPath)
     case .coaches:
       CoachesListView(prefilterSchoolId: $coachesPrefilterSchoolId, navigationPath: $coachesPath)
+        .id(coachesViewId)
     case .interactions:
       InteractionsListView(navigationPath: $interactionsPath)
     default:
-      NavigationStack(path: $detailPath) {
-        Group {
-          switch destination {
-          case .dashboard:
-            DashboardView(viewModel: dashboardViewModel, emailVerificationBannerViewModel: emailVerificationBannerViewModel)
-              .activityNavigation()
-              .navigationDestination(for: DashboardDestination.self) { dashboardDestination in
-                dashboardDestinationView(for: dashboardDestination)
-              }
-          case .schools, .coaches, .interactions:
-            EmptyView() // unreachable — handled above
-          default:
-            if let section = destination.moreSection {
-              MoreSectionDestination(section: section, notificationsViewModel: notificationsViewModel)
+      NavigationStack(path: $dashboardPath) {
+        DashboardView(viewModel: dashboardViewModel, emailVerificationBannerViewModel: emailVerificationBannerViewModel)
+          .activityNavigation()
+          .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+              NotificationsBellButton(unreadCount: notificationsViewModel.unreadCount) { show(.notifications) }
             }
           }
-        }
-        .navigationDestination(for: MorePath.self) { morePath in
-          MorePathDestination(morePath: morePath, notificationsViewModel: notificationsViewModel)
-        }
+          .navigationDestination(for: DashboardDestination.self) { destination in
+            dashboardDestinationView(for: destination)
+          }
+          .navigationDestination(for: MorePath.self) { morePath in
+            MorePathDestination(morePath: morePath, notificationsViewModel: notificationsViewModel)
+          }
       }
-      // One stack per sidebar item, so switching items never shows another item's pushed screens.
-      .id(destination)
     }
   }
 
-  // .coaches/.schools/.interactions each own an internal `NavigationStack(path:)` already —
-  // pushing them here (inside the dashboard's own NavigationStack) would double-nest. Instead,
-  // switch the sidebar selection so the destination renders at the top level.
+  @ViewBuilder
+  private func sidebarContent(for destination: AppDestination) -> some View {
+    if let section = destination.moreSection {
+      NavigationStack(path: sidebarPath(for: destination)) {
+        MoreSectionDestination(section: section, notificationsViewModel: notificationsViewModel)
+          .navigationDestination(for: MorePath.self) { morePath in
+            MorePathDestination(morePath: morePath, notificationsViewModel: notificationsViewModel)
+          }
+      }
+    }
+  }
+
   @ViewBuilder
   private func dashboardDestinationView(for destination: DashboardDestination) -> some View {
     switch destination {
-    case .coaches:
-      Color.clear.onAppear { select(.coaches) }
-    case .schools:
-      Color.clear.onAppear { select(.schools) }
-    case .interactions:
-      Color.clear.onAppear { select(.interactions) }
-    case .offers:
+    case .offers, .accepted:
       OffersListView()
-    case .accepted:
-      OffersListView()
-    case .aTier:
-      Color.clear.onAppear { select(.schools) }
     case .suggestions:
       SuggestionsListView(viewModel: dashboardViewModel)
     case .familyManagement:
       FamilyManagementView()
     }
+  }
+}
+
+extension RootTab {
+  /// Keeps the person's place when the layout switches between the tab bar and the sidebar. A sidebar-only
+  /// destination moves into the More tab, and the More tab's open section becomes its sidebar item. Screens
+  /// pushed below a section's root are not carried across; the four main tabs keep their full stacks.
+  static func adapted(
+    _ selection: RootTab, toSidebar sidebar: Bool, moreSection: MoreMenuSection?, morePath: inout [MorePath]
+  ) -> RootTab {
+    switch selection {
+    case .more where sidebar:
+      return .destination(moreSection.flatMap { AppDestination(rawValue: $0.rawValue) } ?? .dashboard)
+    case .destination(let destination) where !sidebar:
+      guard let section = destination.moreSection else { return selection }
+      morePath = [.section(section)]
+      return .more
+    default:
+      return selection
+    }
+  }
+}
+
+/// Dashboard toolbar entry to the notifications list, carrying the unread count that used to sit on the More tab.
+private struct NotificationsBellButton: View {
+  let unreadCount: Int
+  let action: () -> Void
+
+  var body: some View {
+    Button(action: action) {
+      Image(systemName: unreadCount > 0 ? "bell.badge" : "bell")
+        .symbolRenderingMode(unreadCount > 0 ? .multicolor : .monochrome)
+    }
+    .accessibilityLabel(
+      unreadCount > 0
+        ? String(localized: "Notifications, \(unreadCount) unread")
+        : String(localized: "Notifications"))
+    .accessibilityIdentifier("dashboard.notificationsButton")
+  }
+}
+
+/// The signed-in person, pinned under the sidebar; opens Settings, where the account lives.
+private struct SidebarProfileButton: View {
+  @Environment(AuthManager.self) private var authManager
+  let action: () -> Void
+
+  var body: some View {
+    if let user = authManager.user {
+      Button(action: action) {
+        HStack(spacing: 12) {
+          Circle()
+            .fill(Color.accentColor.opacity(0.2))
+            .frame(width: 32, height: 32)
+            .overlay {
+              Text(Self.initials(for: user))
+                .font(.brand(.caption, weight: .bold))
+                .foregroundStyle(Color.accentColor)
+            }
+            .accessibilityHidden(true)
+          VStack(alignment: .leading, spacing: 2) {
+            Text(user.fullName ?? user.email)
+              .font(.brand(.subheadline, weight: .medium))
+              .foregroundStyle(.primary)
+            Text(user.email)
+              .font(.brand(.caption2))
+              .foregroundStyle(.secondary)
+          }
+          Spacer(minLength: 0)
+        }
+        .contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
+      .accessibilityElement(children: .combine)
+      .accessibilityLabel(String(localized: "Profile: \(user.fullName ?? user.email)"))
+      .accessibilityHint(String(localized: "Opens Settings"))
+    }
+  }
+
+  static func initials(for user: User) -> String {
+    guard let name = user.fullName, !name.isEmpty else {
+      return String(user.email.prefix(2)).uppercased()
+    }
+    let words = name.split(separator: " ").prefix(2)
+    return words.compactMap { $0.first.map { String($0).uppercased() } }.joined()
   }
 }
 

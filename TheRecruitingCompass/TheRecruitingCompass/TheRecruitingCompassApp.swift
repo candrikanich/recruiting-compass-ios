@@ -232,6 +232,7 @@ struct TheRecruitingCompassApp: App {
       .environment(featureFlagStore)
       .environment(billingSession)
     }
+    .commands { GoCommands() }
   }
 
   private var updatePromptBinding: Binding<Bool> {

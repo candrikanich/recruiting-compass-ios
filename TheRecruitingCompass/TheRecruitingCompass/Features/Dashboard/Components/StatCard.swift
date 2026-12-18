@@ -79,7 +79,7 @@ struct StatCard: View {
     icon: "trophy",
     metric: .schools,
     isEnabled: true,
-    destination: .coaches
+    destination: .offers
   )
   .padding()
 }
