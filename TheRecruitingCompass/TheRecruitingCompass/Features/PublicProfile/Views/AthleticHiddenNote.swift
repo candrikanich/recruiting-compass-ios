@@ -33,7 +33,7 @@ struct AthleticHiddenNote: View {
                         Image(systemName: "xmark")
                             .frame(minWidth: 44, minHeight: 44)
                     }
-                    .disabled(viewModel.isDismissingAthleticNotice)
+                    .disabled(viewModel.isDismissingAthleticNotice || viewModel.isReadOnly)
                     .accessibilityIdentifier("athletic-hidden-notice-dismiss")
                     .accessibilityLabel(String(localized: "Dismiss note"))
                 }
