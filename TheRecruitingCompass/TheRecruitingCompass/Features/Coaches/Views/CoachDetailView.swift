@@ -28,6 +28,7 @@ struct CoachDetailView: View {
   @State private var showLogInteraction = false
   @State private var showSocialDMConfirm = false
   @State private var realtimeService: (any CoachDetailRealtimeManaging)?
+  @State private var isPushSettled = false
   private let makeRealtimeService: @Sendable () -> any CoachDetailRealtimeManaging
   @Environment(\.sizeCategory) private var sizeCategory
   @Environment(\.dismiss) private var dismiss
@@ -65,9 +66,9 @@ struct CoachDetailView: View {
   @ViewBuilder
   private var contentBody: some View {
     Group {
-      if let coach = viewModel.coach {
+      if let coach = PushSettle.gate(viewModel.coach, isSettled: isPushSettled) {
         detailContent(coach: coach)
-      } else if let error = viewModel.errorMessage {
+      } else if viewModel.coach == nil, let error = viewModel.errorMessage {
         ScrollView {
           InlineErrorView(message: error)
             .padding(.top, 100)
@@ -82,6 +83,7 @@ struct CoachDetailView: View {
     .navigationTitle("Coach details")
     .navigationBarTitleDisplayMode(.inline)
     .toolbar(.hidden, for: .tabBar)
+    .onPushSettled($isPushSettled)
     .toolbar {
       ToolbarItem(placement: .principal) {
         SaveStatusView(status: viewModel.saveStatus)
