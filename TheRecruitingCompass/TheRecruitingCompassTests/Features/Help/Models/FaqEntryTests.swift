@@ -48,6 +48,7 @@ final class FaqEntryTests: XCTestCase {
     "templates",
     "recruiting-service",
     "family",
+    "parent-before-athlete",
     "family-required",
     "privacy",
     "too-early",
@@ -55,7 +56,8 @@ final class FaqEntryTests: XCTestCase {
     "why-no-athletic-fit",
     "template-hidden",
     "task-locked",
-    "share-document"
+    "share-document",
+    "analytics-opt-out"
   ]
 
   func test_matchesCanonicalFaqIdsAndOrder() {
@@ -119,5 +121,44 @@ final class FaqEntryTests: XCTestCase {
   func test_familyRequiredEntryMatchesCanonicalJoinWording() {
     let answer = FaqEntries.all.first { $0.id == "family-required" }?.answer
     XCTAssertTrue(answer?.hasSuffix("or join with a Family Code.") ?? false, answer ?? "entry missing")
+  }
+
+  // Web faqEntries.ts `parent-before-athlete` byte for byte (ios#815).
+  func test_parentBeforeAthleteEntryMatchesCanonicalCopy() {
+    let entry = FaqEntries.all.first { $0.id == "parent-before-athlete" }
+    XCTAssertEqual(entry?.category, "family")
+    XCTAssertEqual(entry?.question, "I signed up before my athlete. What do I see?")
+    XCTAssertEqual(
+      entry?.answer,
+      "You can add the school your athlete is most excited about, and your dashboard shows next steps for their "
+        + "grade from the details you entered. The steps are read-only for you. Once your athlete joins, they see "
+        + "the school and the steps, and anything they enter themselves replaces the details you gave."
+    )
+  }
+
+  // Web `analytics-opt-out` (ios#815), with the location sentence changed to where iOS puts the toggle
+  // (More → Settings → Privacy) and the "from the app version that adds it" caveat dropped: this app has it.
+  func test_analyticsOptOutEntryPointsToTheIosToggle() {
+    let entry = FaqEntries.all.first { $0.id == "analytics-opt-out" }
+    XCTAssertEqual(entry?.category, "account")
+    XCTAssertEqual(entry?.question, "Can I turn off analytics?")
+    XCTAssertEqual(
+      entry?.answer,
+      "Yes. Turn off Share usage analytics in Settings → Privacy. We stop collecting how you use the app, and it "
+        + "was never used for advertising. Error reports still reach us so we can fix problems. The setting "
+        + "follows your account."
+    )
+    XCTAssertFalse(entry?.answer.contains("My Profile") ?? true)
+    XCTAssertFalse(entry?.answer.contains("TRC") ?? true)
+  }
+
+  func test_newEntriesNeverMentionTheWebsiteOrCheckout() {
+    for id in ["parent-before-athlete", "analytics-opt-out"] {
+      let text = FaqEntries.all.first { $0.id == id }.map { $0.question + " " + $0.answer } ?? ""
+      XCTAssertFalse(text.isEmpty, id)
+      for phrase in ["website", "stripe", "checkout", "subscribe", "http"] {
+        XCTAssertFalse(text.localizedCaseInsensitiveContains(phrase), "\(id): \(phrase)")
+      }
+    }
   }
 }

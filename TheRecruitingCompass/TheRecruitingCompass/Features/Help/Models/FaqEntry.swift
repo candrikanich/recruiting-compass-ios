@@ -100,6 +100,16 @@ enum FaqEntries {
         """
     ),
     FaqEntry(
+      id: "parent-before-athlete",
+      category: "family",
+      question: "I signed up before my athlete. What do I see?",
+      answer: """
+        You can add the school your athlete is most excited about, and your dashboard shows next steps for \
+        their grade from the details you entered. The steps are read-only for you. Once your athlete joins, \
+        they see the school and the steps, and anything they enter themselves replaces the details you gave.
+        """
+    ),
+    FaqEntry(
       id: "family-required",
       category: "family",
       question: "Why am I asked to create or join a family?",
@@ -174,6 +184,16 @@ enum FaqEntries {
       answer: """
         Uploading a document doesn't share it automatically — you choose which schools can see it. Open the \
         document and add the school under sharing.
+        """
+    ),
+    FaqEntry(
+      id: "analytics-opt-out",
+      category: "account",
+      question: "Can I turn off analytics?",
+      answer: """
+        Yes. Turn off Share usage analytics in Settings → Privacy. We stop collecting how you use the app, \
+        and it was never used for advertising. Error reports still reach us so we can fix problems. The \
+        setting follows your account.
         """
     )
   ]
