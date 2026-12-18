@@ -261,7 +261,7 @@ struct CoachEditForm: View {
     validationErrors: [
       "firstName": "Name is required",
       "lastName": "Name must be at least 2 characters",
-      "email": "Invalid email address",
+      "email": "Enter a valid email address",
       "twitterHandle": "Twitter handle must be 15 characters or less"
     ],
     isSaving: false,

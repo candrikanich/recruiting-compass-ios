@@ -7,7 +7,7 @@ enum FormValidator {
   static func validateEmail(_ email: String) -> String? {
     let trimmed = email.trimmingCharacters(in: .whitespaces)
     guard !trimmed.isEmpty else { return "Email is required" }
-    guard trimmed.wholeMatch(of: emailRegex) != nil else { return "Invalid email address" }
+    guard trimmed.wholeMatch(of: emailRegex) != nil else { return "Enter a valid email address" }
     return nil
   }
 

@@ -88,7 +88,7 @@ struct FormFieldWrapper<Content: View>: View {
     FormFieldWrapper(
       label: "Email",
       isRequired: false,
-      error: "Invalid email format"
+      error: "Enter a valid email address"
     ) {
       TextField("email@example.com", text: .constant("invalid"))
         .textFieldStyle(.roundedBorder)
