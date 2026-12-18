@@ -10,7 +10,7 @@ struct DashboardRefreshTriggers {
   init(dashboard: DashboardViewModel, timeline: TimelineViewModel) {
     self.init(
       fetchDashboardData: { await dashboard.fetchDashboardData() },
-      refreshDashboard: { await dashboard.refresh() },
+      refreshDashboard: { await dashboard.refreshAfterRealtimeEvents() },
       refreshFirstRunSignals: { await timeline.refreshFirstRunSignals() },
       refreshFirstRunSignalsIfIdle: { await timeline.refreshFirstRunSignalsIfIdle() }
     )

@@ -123,11 +123,6 @@ final class DashboardViewModelTests: XCTestCase {
     )
   }
 
-  private func loadFamilyContext() async {
-    setupFamilyContext()
-    await familyManager.loadFamilyData()
-  }
-
   private func makeParentMember() -> FamilyMember {
     FamilyMember(
       id: "parent-member-id",
@@ -273,7 +268,7 @@ final class DashboardViewModelTests: XCTestCase {
 
   func testFetchDashboardDataSuccess() async {
     authenticateUser()
-    setupFamilyContext()
+    await loadFamilyContext()
 
     await sut.fetchDashboardData()
 
@@ -288,7 +283,7 @@ final class DashboardViewModelTests: XCTestCase {
 
   func testFetchDashboardDataSetsErrorOnFailure() async {
     authenticateUser()
-    setupFamilyContext()
+    await loadFamilyContext()
     mockDashboardService.shouldThrowFetchStats = true
 
     await sut.fetchDashboardData()
@@ -310,6 +305,7 @@ final class DashboardViewModelTests: XCTestCase {
     let parent = makeParentMember()
     mockFamilyService.stubbedCurrentMember = parent
     mockFamilyService.stubbedFamilyMembers = [parent, makeAthleteMember()]
+    await familyManager.loadFamilyData()
     familyManager.selectedAthleteId = "athlete-member-id"
 
     await sut.fetchDashboardData()
@@ -323,7 +319,7 @@ final class DashboardViewModelTests: XCTestCase {
 
   func testFetchDashboardData_DefaultVisibility_LoadsWidgetPayloads() async {
     authenticateUser()
-    setupFamilyContext()
+    await loadFamilyContext()
 
     await sut.fetchDashboardData()
 
@@ -338,7 +334,7 @@ final class DashboardViewModelTests: XCTestCase {
 
   func testFetchDashboardData_HiddenWidgets_SkipNetwork() async {
     authenticateUser()
-    setupFamilyContext()
+    await loadFamilyContext()
     mockPreferenceService.stubbedDashboardVisibility = Self.hiddenWidgetsVisibility()
 
     await sut.fetchDashboardData()
@@ -361,7 +357,7 @@ final class DashboardViewModelTests: XCTestCase {
 
   func testFetchDashboardData_HidesFollowupOnly_StillLoadsOtherWidgets() async {
     authenticateUser()
-    setupFamilyContext()
+    await loadFamilyContext()
     var visibility = DashboardWidgetVisibility.default
     visibility.widgets.coachFollowupWidget = false
     mockPreferenceService.stubbedDashboardVisibility = visibility
@@ -378,7 +374,7 @@ final class DashboardViewModelTests: XCTestCase {
 
   func testFetchDashboardData_CoachesFollowup_PopulatesAllCoachesAlongsideFilteredList() async {
     authenticateUser()
-    setupFamilyContext()
+    await loadFamilyContext()
     mockDashboardService.stubbedSchools = [
       School(
         id: "s1", userId: "test-user-id", name: "State U", location: nil, city: nil, state: nil,
@@ -719,7 +715,7 @@ final class DashboardViewModelTests: XCTestCase {
   func testSchoolsWithOffersPercentageCalculatesCorrectly() async {
     // Given: stats with schools and offers
     authenticateUser()
-    setupFamilyContext()
+    await loadFamilyContext()
     let stats = DashboardStats(
       coachCount: 5,
       schoolCount: 10,
@@ -744,7 +740,7 @@ final class DashboardViewModelTests: XCTestCase {
   func testSchoolsWithOffersClampedToSchoolCount() async {
     // Given: more distinct offer-schools than tracked schools (orphan offers)
     authenticateUser()
-    setupFamilyContext()
+    await loadFamilyContext()
     mockDashboardService.stubbedStats = DashboardStats(
       coachCount: 0, schoolCount: 2, interactionCount: 0, totalOffers: 4,
       acceptedOffers: 0, acceptanceRate: nil, schoolsWithOffers: 4
@@ -761,7 +757,7 @@ final class DashboardViewModelTests: XCTestCase {
   func testInteractionsThisMonthReadsScopedStat() async {
     // Given: all-time count differs from this-month count
     authenticateUser()
-    setupFamilyContext()
+    await loadFamilyContext()
     mockDashboardService.stubbedStats = DashboardStats(
       coachCount: 0, schoolCount: 1, interactionCount: 50, totalOffers: 0,
       acceptedOffers: 0, acceptanceRate: nil, interactionsThisMonth: 7
@@ -829,7 +825,7 @@ final class DashboardViewModelTests: XCTestCase {
 
   func testFetchDashboardDataLoadsAthleteSportAndGender() async {
     authenticateUser()
-    setupFamilyContext()
+    await loadFamilyContext()
     mockPreferenceService.stubbedPlayerDetails = PlayerDetails(
       primarySport: "Softball",
       gender: "female"
@@ -843,7 +839,7 @@ final class DashboardViewModelTests: XCTestCase {
 
   func testFetchDashboardDataLeavesSportAndGenderNilOnPreferenceFetchFailure() async {
     authenticateUser()
-    setupFamilyContext()
+    await loadFamilyContext()
     mockPreferenceService.errorToThrow = NSError(domain: "test", code: 1)
 
     await sut.fetchDashboardData()
@@ -859,7 +855,7 @@ final class DashboardViewModelTests: XCTestCase {
 
   func testFetchDashboardDataIncludesHighlightVideoInCompletenessWhenLinksExist() async {
     authenticateUser()
-    setupFamilyContext()
+    await loadFamilyContext()
     mockPreferenceService.stubbedPlayerDetails = PlayerDetails(graduationYear: 2028)
     mockVideoLinksService.links = [
       VideoLink(
@@ -878,7 +874,7 @@ final class DashboardViewModelTests: XCTestCase {
 
   func testFetchDashboardDataExcludesHighlightVideoFromCompletenessWhenNoLinks() async {
     authenticateUser()
-    setupFamilyContext()
+    await loadFamilyContext()
     mockPreferenceService.stubbedPlayerDetails = PlayerDetails(graduationYear: 2028)
     mockVideoLinksService.links = []
 
@@ -890,7 +886,7 @@ final class DashboardViewModelTests: XCTestCase {
 
   func testFetchDashboardDataCompletenessDeltaFromHighlightVideo() async {
     authenticateUser()
-    setupFamilyContext()
+    await loadFamilyContext()
     mockPreferenceService.stubbedPlayerDetails = PlayerDetails(graduationYear: 2028)
 
     mockVideoLinksService.links = []
@@ -914,7 +910,7 @@ final class DashboardViewModelTests: XCTestCase {
 
   func testFetchDashboardData_urlCancelled_showsNoError() async {
     authenticateUser()
-    setupFamilyContext()
+    await loadFamilyContext()
     mockDashboardService.fetchStatsError = URLError(.cancelled)
 
     await sut.fetchDashboardData()
@@ -932,5 +928,13 @@ final class DashboardViewModelTests: XCTestCase {
 
     XCTAssertEqual(sut.quickTasks.map(\.text), ["Second", "First"])
     XCTAssertEqual(mockTaskStorage.storedTasks.values.first?.map(\.text), ["Second", "First"])
+  }
+}
+
+private extension DashboardViewModelTests {
+  /// `fetchDashboardData` no longer reads the family itself (the family gate already did), so tests load it first.
+  func loadFamilyContext() async {
+    setupFamilyContext()
+    await familyManager.loadFamilyData()
   }
 }

@@ -300,6 +300,10 @@ private struct AuthenticatedContent: View {
   @Environment(NuxProgressManager.self) private var nuxProgressManager
   @Environment(AppUpdateManager.self) private var appUpdateManager
 
+  /// A foreground inside this window of the last family read skips the re-read; membership changes made in-app
+  /// reload explicitly, so only a change made elsewhere can wait for the next foreground after it.
+  private static let foregroundFamilyReloadWindow: TimeInterval = 60
+
   var body: some View {
     ZStack(alignment: .top) {
       switch FamilyGate.route(for: familyManager.membership) {
@@ -315,7 +319,7 @@ private struct AuthenticatedContent: View {
     }
     // A parent removed from (or a member of a deleted) family reaches the gate on the next foreground.
     .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
-      Task { await familyManager.loadFamilyData() }
+      Task { await familyManager.loadFamilyData(unlessFresherThan: Self.foregroundFamilyReloadWindow) }
     }
     // Joining or creating a family on the gate (or via an invite or claim sheet) must re-evaluate onboarding, or a
     // parent who just joined would land in the wizard instead of the dashboard.

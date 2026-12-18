@@ -20,8 +20,10 @@ protocol DashboardManaging: Sendable {
   func fetchFirstRunSignals(familyUnitId: String) async throws -> FirstRunSignals
   /// Returns scholarship offers received by the user.
   func fetchOffers(userId: String) async throws -> [Offer]
-  /// Returns upcoming and past events for the user, optionally capped at `limit`.
-  func fetchEvents(userId: String, limit: Int?) async throws -> [FullEvent]
+  /// Returns the user's events soonest first, optionally only those starting on or after `startingOnOrAfter`
+  /// (a local `yyyy-MM-dd` day, see `LocalDateString`) and capped at `limit`. The filter runs before the cap,
+  /// so past events can't fill the limit.
+  func fetchEvents(userId: String, startingOnOrAfter: String?, limit: Int?) async throws -> [FullEvent]
   /// Returns performance metrics logged by the user, optionally capped at `limit`.
   func fetchMetrics(userId: String, limit: Int?) async throws -> [PerformanceMetric]
   /// Fetches personalised action-item suggestions from the web API.

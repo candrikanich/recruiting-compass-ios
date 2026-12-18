@@ -50,6 +50,7 @@ final class EmailVerificationBannerViewModel {
   /// launch (e.g. the user tapped the emailed link) is picked up. Mirrors
   /// web's `onMounted() => userStore.refreshVerificationStatus()`.
   func refresh() async {
+    guard !isVerified else { return }
     do {
       _ = try await authManager.refreshSession()
     } catch {

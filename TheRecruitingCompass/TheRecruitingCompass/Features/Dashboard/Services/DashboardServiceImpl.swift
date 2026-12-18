@@ -282,13 +282,16 @@ final class DashboardServiceImpl: DashboardManaging, Sendable {
     }
   }
 
-  func fetchEvents(userId: String, limit: Int?) async throws -> [FullEvent] {
+  func fetchEvents(userId: String, startingOnOrAfter: String?, limit: Int?) async throws -> [FullEvent] {
     try await logger.fetch("events") {
-      var query = supabaseManager.client
+      var filter = supabaseManager.client
         .from("events")
         .select()
         .eq("user_id", value: userId)
-        .order("start_date", ascending: true)
+      if let startingOnOrAfter {
+        filter = filter.gte("start_date", value: startingOnOrAfter)
+      }
+      var query = filter.order("start_date", ascending: true)
 
       if let limit {
         query = query.limit(limit)

@@ -33,6 +33,18 @@ final class VideoLinksServiceImpl: VideoLinksManaging, Sendable {
     self.supabaseManager = supabaseManager
   }
 
+  func hasVideoLink(userId: String) async throws -> Bool {
+    struct IdRow: Decodable { let id: String }
+    let rows: [IdRow] = try await supabaseManager.client
+      .from("video_links")
+      .select("id")
+      .eq("user_id", value: userId)
+      .limit(1)
+      .execute()
+      .value
+    return !rows.isEmpty
+  }
+
   func fetchVideoLinks(userId: String) async throws -> [VideoLink] {
     logger.debug("Fetching video links for user: \(userId)")
 

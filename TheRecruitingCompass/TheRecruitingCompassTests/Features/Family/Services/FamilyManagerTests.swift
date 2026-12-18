@@ -175,6 +175,7 @@ struct FamilyManagerTests {
     let sut = FamilyManager(familyService: service, authManager: auth, inboundDraftsService: inbound)
 
     await sut.loadFamilyData()
+    await sut.familyLabelsLoad?.value
 
     #expect(sut.familyLabels == ["family-a": "Alex's Family"])
     sut.reset()
