@@ -19,6 +19,7 @@ struct SchoolDetailView: View {
   @State private var showAddCoach = false
   @State private var shareCardViewModel: ShareCardViewModel?
   @State private var realtimeService: SchoolDetailRealtimeService?
+  @State private var isPushSettled = false
   private let preferenceService: any PreferenceManaging = PreferenceServiceImpl(supabaseManager: .shared)
 
   init(schoolId: String) {
@@ -33,9 +34,9 @@ struct SchoolDetailView: View {
 
   var body: some View {
     Group {
-      if let school = viewModel.school {
+      if let school = PushSettle.gate(viewModel.school, isSettled: isPushSettled) {
         detailContent(school: school)
-      } else if let error = viewModel.errorMessage {
+      } else if viewModel.school == nil, let error = viewModel.errorMessage {
         ScrollView {
           InlineErrorView(message: error)
             .padding(.top, 100)
@@ -54,7 +55,7 @@ struct SchoolDetailView: View {
       ToolbarItem(placement: .principal) {
         SaveStatusView(status: viewModel.saveStatus)
       }
-      if viewModel.school != nil {
+      if PushSettle.gate(viewModel.school, isSettled: isPushSettled) != nil {
         ToolbarItem(placement: .primaryAction) {
           Button {
             awaitingFavoriteChange = true
@@ -73,6 +74,7 @@ struct SchoolDetailView: View {
     .refreshable {
       await viewModel.loadSchool()
     }
+    .onPushSettled($isPushSettled)
     .task {
       await viewModel.loadSchool()
       await viewModel.loadHomeLocation()

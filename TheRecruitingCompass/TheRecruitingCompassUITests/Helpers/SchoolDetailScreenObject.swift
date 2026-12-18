@@ -165,7 +165,7 @@ final class SchoolDetailScreenObject {
 
   func waitForSchoolToLoad(timeout: TimeInterval = 10) -> Bool {
     return navigationTitle.waitForExistence(timeout: timeout) &&
-           !loadingIndicator.exists
+           loadingIndicator.waitForNonExistence(timeout: timeout)
   }
 
   func pullToRefresh() {
