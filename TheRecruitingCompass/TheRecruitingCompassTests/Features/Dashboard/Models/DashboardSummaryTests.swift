@@ -295,4 +295,27 @@ final class DashboardSummaryCoachDetailTests: XCTestCase {
     let cached = await cache.get(Coach.self, forKey: "coach:c1")
     XCTAssertEqual(cached?.tags, ["priority"])
   }
+
+  func testOutreachFromTheSummaryPathUsesTheFullCoach() async {
+    let full = Coach(
+      id: "c1", firstName: "Pat", lastName: "Lee", schoolId: "s1", instagramHandle: "@patlee",
+      createdAt: "2026-01-01T00:00:00Z", updatedAt: "2026-02-01T00:00:00Z"
+    )
+
+    let used = await CoachFollowupWidget.coachForOutreach(summaryCoach(), isPartial: true) { _ in full }
+
+    XCTAssertEqual(used.contactInstagram, "@patlee")
+  }
+
+  func testOutreachKeepsTheListedCoachWhenTheFullReadFailsOrIsNotNeeded() async {
+    let listed = summaryCoach()
+    var fetched = 0
+
+    let failed = await CoachFollowupWidget.coachForOutreach(listed, isPartial: true) { _ in fetched += 1; return nil }
+    let complete = await CoachFollowupWidget.coachForOutreach(listed, isPartial: false) { _ in fetched += 1; return nil }
+
+    XCTAssertEqual(failed, listed)
+    XCTAssertEqual(complete, listed)
+    XCTAssertEqual(fetched, 1)
+  }
 }

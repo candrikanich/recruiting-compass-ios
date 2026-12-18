@@ -35,6 +35,15 @@ struct CoachFollowupWidget: View {
     isPartial ? ([], []) : (coaches, schools)
   }
 
+  /// Outreach reads social handles the summary doesn't carry, so a summary-built coach is swapped for the full row.
+  /// If that read fails the listed coach still works: sending only needs its id, name, email, phone and school.
+  static func coachForOutreach(
+    _ listed: Coach, isPartial: Bool, fetch: (String) async -> Coach?
+  ) async -> Coach {
+    guard isPartial else { return listed }
+    return await fetch(listed.id) ?? listed
+  }
+
   private var needsFollowupCount: Int { followupTotal ?? coaches.count }
 
   private var emptyState: CoachFollowup.EmptyState? {
@@ -82,8 +91,8 @@ struct CoachFollowupWidget: View {
             CoachFollowupRow(
               coach: coach,
               schoolName: EntityNameLookup.schoolName(for: coach.schoolId, in: schoolNameMap),
-              onEmail: { presentQuickComm(coach) },
-              onText: { presentQuickComm(coach) },
+              onEmail: { Task { await presentQuickComm(coach) } },
+              onText: { Task { await presentQuickComm(coach) } },
               onProfile: { profileCoachId = coach.id },
               showsOutreach: featureFlags.isEnabled(.athleteMessages)
             )
@@ -164,7 +173,11 @@ struct CoachFollowupWidget: View {
     .padding(.vertical)
   }
 
-  private func presentQuickComm(_ coach: Coach) {
+  @MainActor
+  private func presentQuickComm(_ listed: Coach) async {
+    let coach = await Self.coachForOutreach(listed, isPartial: followupTotal != nil) { id in
+      try? await CoachesServiceImpl(supabaseManager: .shared).fetchCoach(id: id)
+    }
     quickCommContext = QuickCommunicationContext(
       coach: coach,
       schoolName: EntityNameLookup.schoolName(for: coach.schoolId, in: schoolNameMap)
