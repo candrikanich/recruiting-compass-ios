@@ -82,7 +82,6 @@ final class FamilyServiceImplResendTests: XCTestCase {
   func testResendInvitation_serverFailureThrowsTheServersMessage_withoutRevoking() async {
     let cases: [(Int, String)] = [
       (503, "Email sending is paused right now. Try again later."),
-      (429, "Too many requests. Try again later."),
       (404, "Invitation not found"),
       (502, "We couldn't send the invitation email. Try again later.")
     ]
@@ -98,5 +97,24 @@ final class FamilyServiceImplResendTests: XCTestCase {
       }
       XCTAssertEqual(captured.requests.map(\.method), ["POST"], "status \(status)")
     }
+  }
+
+  // Verbatim shape of web's `throwIfRateLimited` (h3 error body); `ServerErrorMessage` drops this text as a
+  // bare reason phrase, but for a resend web's own toast shows it, so the client must too.
+  func testResendInvitation_rateLimited429_showsWebsTooManyRequestsText() async {
+    let body = """
+    {"url":"/api/family/invitations/i1/resend","statusCode":429,"statusMessage":"Too many requests",\
+    "message":"Too many requests","data":{"retryAfter":1800}}
+    """
+    let captured = Captured()
+    let service = makeService(captured: captured, status: 429, responseBody: body)
+
+    do {
+      try await service.resendInvitation(id: "i1")
+      XCTFail("expected 429 to throw")
+    } catch {
+      XCTAssertEqual(FamilyError.userMessage(for: error, fallback: "fallback"), "Too many requests")
+    }
+    XCTAssertEqual(captured.requests.map(\.method), ["POST"])
   }
 }

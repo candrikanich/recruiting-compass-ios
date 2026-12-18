@@ -275,6 +275,11 @@ extension FamilyServiceImpl {
     }
     guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
       familyServiceLogger.error("resendInvitation failed: status=\((response as? HTTPURLResponse)?.statusCode ?? -1)")
+      // The route's own rate limit (shared 10/h invite bucket) answers with the bare phrase
+      // `ServerErrorMessage` filters out for middleware 429s; web's toast shows it for this action, so we do too.
+      if (response as? HTTPURLResponse)?.statusCode == 429 {
+        throw FamilyError.serverError("Too many requests")
+      }
       throw Self.serverFailure(from: data)
     }
     familyServiceLogger.info("Invitation resent: status=\(http.statusCode)")

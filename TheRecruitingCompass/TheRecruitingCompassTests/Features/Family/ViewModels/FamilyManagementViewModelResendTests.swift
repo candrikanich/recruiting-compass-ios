@@ -26,4 +26,28 @@ final class FamilyManagementViewModelResendTests: XCTestCase {
     XCTAssertEqual(sut.pendingInvitations.map(\.id), ["i1"])
     XCTAssertEqual(service.lastResendId, "i1")
   }
+
+  func testResendInvitation_success_reloadsThePendingList() async {
+    let service = MockFamilyService()
+    let old = FamilyInvitation(
+      id: "i1", familyUnitId: "family-A", invitedBy: nil, invitedEmail: "gran@example.com", role: "parent",
+      token: nil, status: "pending", expiresAt: nil, createdAt: nil, acceptedAt: nil, declinedAt: nil
+    )
+    let replacement = FamilyInvitation(
+      id: "i2", familyUnitId: "family-A", invitedBy: nil, invitedEmail: "gran@example.com", role: "parent",
+      token: nil, status: "pending", expiresAt: nil, createdAt: nil, acceptedAt: nil, declinedAt: nil
+    )
+    service.stubbedPendingInvitations = [replacement]
+    let sut = FamilyManagementViewModel(
+      familyService: service,
+      authManager: MockAuthManager(),
+      inboundDraftsService: MockInboundDraftsAPIService()
+    )
+    sut.pendingInvitations = [old]
+
+    await sut.resendInvitation(old)
+
+    XCTAssertEqual(sut.pendingInvitations.map(\.id), ["i2"])
+    XCTAssertNil(sut.errorMessage)
+  }
 }
