@@ -16,6 +16,36 @@ enum CrashReporting {
     return dsn
   }
 
+  /// An RPC failure on the dashboard, where the app falls back to per-table reads. Sends the error's type only: the
+  /// description of a server or decode error can echo row contents or ids, and this stays anonymous.
+  static func reportDashboardSummaryFailure(_ error: Error) {
+    guard dashboardSummaryReported.withLock({ let first = !$0; $0 = true; return first }) else { return }
+    SentrySDK.capture(message: dashboardSummaryFailureMessage(error))
+  }
+
+  /// One report per app session: a missing function on prod would otherwise fail on every load.
+  private static let dashboardSummaryReported = OSAllocatedUnfairLock(initialState: false)
+
+  /// The error's type and, for a decode failure, the coding path (keys and indexes, never values).
+  static func dashboardSummaryFailureMessage(_ error: Error) -> String {
+    var message = "dashboard_summary_v1 failed: \(String(describing: type(of: error)))"
+    if let decoding = error as? DecodingError {
+      let path = decodingContext(decoding).codingPath.map { $0.intValue.map { "[\($0)]" } ?? $0.stringValue }
+      message += " at " + (path.isEmpty ? "root" : path.joined(separator: "."))
+    }
+    return message
+  }
+
+  private static func decodingContext(_ error: DecodingError) -> DecodingError.Context {
+    switch error {
+    case .typeMismatch(_, let context), .valueNotFound(_, let context),
+         .keyNotFound(_, let context), .dataCorrupted(let context):
+      return context
+    @unknown default:
+      return DecodingError.Context(codingPath: [], debugDescription: "")
+    }
+  }
+
   /// Call once at launch, before anything else can crash. No-ops without a DSN (Debug, local builds).
   static func start(infoDictionary: [String: Any]? = Bundle.main.infoDictionary) {
     guard let dsn = dsn(from: infoDictionary) else {

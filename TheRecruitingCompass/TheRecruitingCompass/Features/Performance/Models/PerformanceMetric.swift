@@ -76,7 +76,7 @@ struct PerformanceMetric: Codable, Identifiable, Equatable, Sendable {
     return date
   }
 
-  private static func decodeDate(from string: String) -> Date? {
+  static func decodeDate(from string: String) -> Date? {
     let iso8601 = ISO8601DateFormatter()
     iso8601.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
     if let date = iso8601.date(from: string) {

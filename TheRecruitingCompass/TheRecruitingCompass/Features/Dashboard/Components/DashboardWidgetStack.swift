@@ -13,6 +13,8 @@ struct DashboardWidgetStack: View {
   let coachesNeedingFollowup: [Coach]
   let allCoaches: [Coach]
   let allSchools: [School]
+  var coachFollowupTotal: Int?
+  var coachTotal: Int?
   let events: [FullEvent]
   let interactionTrends: [InteractionTrend]
   let interactionTrendsLastDate: Date?
@@ -75,6 +77,7 @@ struct DashboardWidgetStack: View {
     case .coachFollowup:
       if visibility.coachFollowupWidget {
         CoachFollowupWidget(coaches: coachesNeedingFollowup, allCoaches: allCoaches, schools: allSchools,
+                            followupTotal: coachFollowupTotal, coachTotal: coachTotal,
                             familyUnitId: familyUnitId, userId: userId,
                             onCoachContacted: onCoachContacted)
       }

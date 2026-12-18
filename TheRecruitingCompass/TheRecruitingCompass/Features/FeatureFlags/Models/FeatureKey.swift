@@ -9,6 +9,8 @@ enum FeatureKey: String, CaseIterable, Sendable {
   case athleteMessages = "athlete_messages"
   /// Hides every purchase surface. Builds before the paywall ignore the key, so it is safe to set early.
   case paywall = "paywall"
+  /// Reads the dashboard body from the `dashboard_summary_v1` RPC. Off falls back to the per-table reads.
+  case dashboardSummaryRPC = "dashboard_summary_rpc"
 
   /// A key that fails closed reads as off until a server answer that does not list it exists (fresh this launch or
   /// persisted from an earlier one). Only `paywall` does: a purchase surface or a started purchase SDK before the
