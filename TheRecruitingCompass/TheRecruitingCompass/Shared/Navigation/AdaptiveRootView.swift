@@ -24,6 +24,14 @@ enum RootTab: Hashable {
   case destination(AppDestination)
   case more
 
+  /// Sections that get tabs of their own. Only the sidebar lists them: in a compact tab bar,
+  /// `.defaultVisibility(.hidden, for: .tabBar)` still let them overflow into the system's own More list
+  /// (seen on iPhone Duo), which nested the app's More menu inside a second one. Compact widths reach them
+  /// through the More tab instead.
+  static func secondarySections(showsSidebar: Bool) -> [AppDestination.SidebarSection] {
+    showsSidebar ? AppDestination.SidebarSection.allCases.filter { $0 != .main } : []
+  }
+
   var screenName: String {
     switch self {
     case .destination(let destination): return destination.rawValue
@@ -74,7 +82,7 @@ struct AdaptiveRootContent: View {
       }
       .defaultVisibility(.hidden, for: .sidebar)
 
-      ForEach(AppDestination.SidebarSection.allCases.filter { $0 != .main }, id: \.self) { section in
+      ForEach(RootTab.secondarySections(showsSidebar: showsSidebar), id: \.self) { section in
         TabSection(section.header ?? "") {
           ForEach(section.destinations(flags: featureFlags)) { destination in
             Tab(LocalizedStringKey(destination.label), systemImage: destination.systemImage, value: RootTab.destination(destination)) {

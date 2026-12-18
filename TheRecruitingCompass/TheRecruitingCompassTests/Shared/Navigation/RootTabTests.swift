@@ -28,6 +28,16 @@ final class RootTabTests: XCTestCase {
     XCTAssertEqual(RootTab.adapted(.more, toSidebar: true, moreSection: nil, morePath: &path), .destination(.dashboard))
   }
 
+  /// Compact tab bars get the main tabs plus More and nothing else, so the system never adds its own
+  /// overflow list around the app's More menu.
+  func testCompactLayoutHasNoSecondaryTabs() {
+    XCTAssertEqual(RootTab.secondarySections(showsSidebar: false), [])
+  }
+
+  func testSidebarListsEverySecondarySection() {
+    XCTAssertEqual(RootTab.secondarySections(showsSidebar: true), [.recruiting, .account, .support])
+  }
+
   func testScreenNamesMatchAnalyticsNames() {
     XCTAssertEqual(RootTab.destination(.notifications).screenName, MoreMenuSection.notifications.rawValue)
     XCTAssertEqual(RootTab.more.screenName, AppTab.more.screenName)
