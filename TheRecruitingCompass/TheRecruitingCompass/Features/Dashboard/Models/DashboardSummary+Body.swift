@@ -78,13 +78,18 @@ private extension DashboardSummary.EventRow {
 }
 
 private extension DashboardSummary.SchoolRow {
+  var academicInfo: AcademicInfo? {
+    guard studentSize != nil || latitude != nil || longitude != nil else { return nil }
+    return AcademicInfo(latitude: latitude, longitude: longitude, studentSize: studentSize)
+  }
+
   func school(familyUnitId: String) -> School {
     School(
       id: id, userId: "", name: name ?? "", location: nil, city: city, state: state, division: division,
       conference: conference, ranking: nil, isFavorite: isFavorite ?? false, website: nil, faviconUrl: faviconUrl,
       twitterHandle: nil, instagramHandle: nil, ncaaId: nil, status: status ?? "", statusChangedAt: statusChangedAt,
       notes: nil, pros: [], cons: [], offerDetails: nil,
-      academicInfo: studentSize.map { AcademicInfo(studentSize: $0) }, amenities: nil, coachingPhilosophy: nil,
+      academicInfo: academicInfo, amenities: nil, coachingPhilosophy: nil,
       coachingStyle: nil, recruitingApproach: nil, communicationStyle: nil, successMetrics: nil,
       familyUnitId: familyUnitId, createdBy: nil, updatedBy: nil, createdAt: "", updatedAt: ""
     )
@@ -112,11 +117,13 @@ private extension DashboardSummary.CoachRow {
 }
 
 private extension DashboardSummary.MetricRow {
-  /// A row with no usable date can't be placed on the metrics timeline, so it is dropped rather than shown as 1970.
+  /// A row missing its type, value or a readable date can't be shown honestly (a null value is not 0, a null date
+  /// is not 1970), so it is dropped. `unit` may legitimately be null.
   func metric() -> PerformanceMetric? {
-    guard let recordedDate = recordedDate.flatMap(PerformanceMetric.decodeDate(from:)) else { return nil }
+    guard let metricType, let value, let recordedDate = recordedDate.flatMap(PerformanceMetric.decodeDate(from:))
+    else { return nil }
     return PerformanceMetric(
-      id: id, userId: "", metricType: MetricType(rawValue: metricType ?? ""), value: value ?? 0, unit: unit ?? "",
+      id: id, userId: "", metricType: MetricType(rawValue: metricType), value: value, unit: unit ?? "",
       recordedDate: recordedDate, eventId: nil, verified: verified ?? false, notes: nil, createdAt: recordedDate,
       updatedAt: recordedDate
     )

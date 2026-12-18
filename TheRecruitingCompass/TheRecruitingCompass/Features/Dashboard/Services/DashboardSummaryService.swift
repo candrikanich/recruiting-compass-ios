@@ -16,13 +16,19 @@ final class DashboardSummaryServiceImpl: DashboardSummaryFetching, Sendable {
     self.supabaseManager = supabaseManager
   }
 
+  /// The contract's default `p_upcoming_limit` is 5; the old path loaded 10, so ask for 10 to show the same events.
+  static func params(familyUnitId: String, timeZone: String) -> [String: AnyJSON] {
+    [
+      "p_family_unit_id": .string(familyUnitId),
+      "p_tz": .string(timeZone),
+      "p_upcoming_limit": .integer(10)
+    ]
+  }
+
   func fetchSummary(familyUnitId: String, timeZone: String) async throws -> DashboardSummary {
     try await logger.fetchOne("dashboard summary") {
       try await supabaseManager.client
-        .rpc("dashboard_summary_v1", params: [
-          "p_family_unit_id": AnyJSON.string(familyUnitId),
-          "p_tz": AnyJSON.string(timeZone)
-        ])
+        .rpc("dashboard_summary_v1", params: Self.params(familyUnitId: familyUnitId, timeZone: timeZone))
         .execute()
         .value
     }

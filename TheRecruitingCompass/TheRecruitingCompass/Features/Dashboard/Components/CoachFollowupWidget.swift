@@ -26,6 +26,15 @@ struct CoachFollowupWidget: View {
 
   private var schoolNameMap: [String: String] { EntityNameLookup.schoolNameMap(from: schools) }
 
+  /// What the detail screen may start from. Summary-built coaches and schools carry only the dashboard's columns;
+  /// the detail view edits and caches whatever it is handed, so a partial row would save blank tags and notes.
+  /// Handing it nothing makes it fetch the full row by id.
+  static func detailSeed(
+    coaches: [Coach], schools: [School], isPartial: Bool
+  ) -> (coaches: [Coach], schools: [School]) {
+    isPartial ? ([], []) : (coaches, schools)
+  }
+
   private var needsFollowupCount: Int { followupTotal ?? coaches.count }
 
   private var emptyState: CoachFollowup.EmptyState? {
@@ -113,7 +122,8 @@ struct CoachFollowupWidget: View {
       get: { profileCoachId.map { CoachProfileRoute(id: $0) } },
       set: { profileCoachId = $0?.id }
     )) { route in
-      CoachDetailView(coachId: route.id, allCoaches: coaches, allSchools: schools)
+      let seed = Self.detailSeed(coaches: coaches, schools: schools, isPartial: followupTotal != nil)
+      CoachDetailView(coachId: route.id, allCoaches: seed.coaches, allSchools: seed.schools)
     }
     .sheet(isPresented: $isShowingAllCoaches) {
       CoachesListView()
