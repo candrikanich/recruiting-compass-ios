@@ -6,6 +6,7 @@ struct InteractionsListView: View {
   @Environment(AuthManager.self) private var authManager
   @State private var navigationPath = NavigationPath()
   @Binding private var externalNavigationPath: NavigationPath
+  @Namespace private var rowZoomNamespace
 
   init(navigationPath: Binding<NavigationPath>? = nil) {
     self._externalNavigationPath = navigationPath ?? .constant(NavigationPath())
@@ -87,6 +88,7 @@ struct InteractionsListView: View {
           familyUnitId: familyUnitId,
           interactionsService: viewModel.interactionsService
         )
+        .navigationTransition(.zoom(sourceID: interactionId, in: rowZoomNamespace))
       } else {
         ContentUnavailableView("Sign in required", systemImage: "person.crop.circle.badge.xmark")
       }
@@ -207,6 +209,7 @@ struct InteractionsListView: View {
         .padding(.vertical, 4)
       }
       .buttonStyle(.plain)
+      .matchedTransitionSource(id: interaction.id, in: rowZoomNamespace)
     }
   }
 }
