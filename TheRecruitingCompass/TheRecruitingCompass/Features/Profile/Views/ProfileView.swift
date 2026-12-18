@@ -489,6 +489,7 @@ private struct ProfileDeletionConfirmState: View {
                 Button("Cancel") {
                     viewModel.cancelDeletionConfirm()
                 }
+                .buttonStyle(.borderless)
                 .foregroundStyle(.secondary)
                 .accessibilityLabel(String(localized: "Cancel account deletion"))
             }

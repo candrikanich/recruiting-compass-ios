@@ -79,7 +79,7 @@ struct MotionGalleryView: View {
     uploadProgress = 0
     Task {
       for step in 1...10 {
-        try? await Task.sleep(for: .milliseconds(150))
+        try? await Task.sleep(for: .milliseconds(450))
         uploadProgress = Double(step) / 10
       }
       isUploading = false
