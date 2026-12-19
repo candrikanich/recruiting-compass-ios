@@ -42,4 +42,38 @@ final class RootTabTests: XCTestCase {
     XCTAssertEqual(RootTab.destination(.notifications).screenName, MoreMenuSection.notifications.rawValue)
     XCTAssertEqual(RootTab.more.screenName, AppTab.more.screenName)
   }
+
+  // MARK: - Search tab (#836)
+
+  func testCompactTabBarGivesInteractionsSlotToSearch() {
+    let main = AppDestination.SidebarSection.main.destinationsIgnoringFlags
+    XCTAssertEqual(RootTab.tabDestinations(main, showsSidebar: false), [.dashboard, .schools, .coaches])
+    XCTAssertEqual(RootTab.tabDestinations(main, showsSidebar: true), [.dashboard, .schools, .coaches, .interactions])
+  }
+
+  func testInteractionsMovesIntoMoreOnCompact() {
+    var path: [MorePath] = []
+    let tab = RootTab.adapted(.destination(.interactions), toSidebar: false, moreSection: nil, morePath: &path)
+    XCTAssertEqual(tab, .more)
+    XCTAssertEqual(path, [.section(.interactions)])
+  }
+
+  func testInteractionsOpenInMoreBecomesItsSidebarItem() {
+    var path: [MorePath] = []
+    XCTAssertEqual(
+      RootTab.adapted(.more, toSidebar: true, moreSection: .interactions, morePath: &path), .destination(.interactions))
+  }
+
+  func testSearchStaysSelectedAcrossLayouts() {
+    var path: [MorePath] = []
+    XCTAssertEqual(RootTab.adapted(.search, toSidebar: true, moreSection: nil, morePath: &path), .search)
+    XCTAssertEqual(RootTab.adapted(.search, toSidebar: false, moreSection: nil, morePath: &path), .search)
+    XCTAssertEqual(RootTab.search.screenName, "search")
+  }
+
+  @MainActor
+  func testMoreMenuListsInteractionsFirstUnderRecruiting() {
+    XCTAssertEqual(MoreMenuView.items(in: .recruiting, flags: nil).first, .interactions)
+    XCTAssertFalse(MoreMenuView.items(in: .account, flags: nil).contains(.interactions))
+  }
 }

@@ -22,7 +22,14 @@ struct AdaptiveRootView: View {
 /// TabView selection: every destination, plus the More tab that only exists in the tab bar.
 enum RootTab: Hashable {
   case destination(AppDestination)
+  case search
   case more
+
+  /// The main destinations that get a tab. On compact widths Interactions gives its slot to Search and opens
+  /// from More, so the bar stays at five items; a sixth brings back the system overflow list (#848, #836).
+  static func tabDestinations(_ main: [AppDestination], showsSidebar: Bool) -> [AppDestination] {
+    showsSidebar ? main : main.filter { $0 != .interactions }
+  }
 
   /// Sections that get tabs of their own. Only the sidebar lists them: in a compact tab bar,
   /// `.defaultVisibility(.hidden, for: .tabBar)` still let them overflow into the system's own More list
@@ -35,6 +42,7 @@ enum RootTab: Hashable {
   var screenName: String {
     switch self {
     case .destination(let destination): return destination.rawValue
+    case .search: return "search"
     case .more: return AppTab.more.screenName
     }
   }
@@ -66,12 +74,20 @@ struct AdaptiveRootContent: View {
     sizeClass == .regular && DeviceIdiom.isPad
   }
 
+  private var tabDestinations: [AppDestination] {
+    RootTab.tabDestinations(AppDestination.SidebarSection.main.destinations(flags: featureFlags), showsSidebar: showsSidebar)
+  }
+
   var body: some View {
     TabView(selection: $selection) {
-      ForEach(AppDestination.SidebarSection.main.destinations(flags: featureFlags)) { destination in
+      ForEach(tabDestinations) { destination in
         Tab(LocalizedStringKey(destination.label), systemImage: destination.systemImage, value: RootTab.destination(destination)) {
           mainTabContent(for: destination)
         }
+      }
+
+      Tab("Search", systemImage: "magnifyingglass", value: RootTab.search, role: .search) {
+        GlobalSearchView { navigate(to: $0) }
       }
 
       Tab("More", systemImage: "ellipsis.circle", value: RootTab.more) {
@@ -138,7 +154,7 @@ struct AdaptiveRootContent: View {
 
   /// Switching to a main tab keeps whatever that tab had open, as tapping it in the tab bar does.
   private func switchTo(_ destination: AppDestination) {
-    if destination.section == .main {
+    if tabDestinations.contains(destination) {
       selection = .destination(destination)
     } else {
       show(destination)
@@ -159,6 +175,10 @@ struct AdaptiveRootContent: View {
       schoolsPath = route.recordId.map { NavigationPath([SchoolDestination.detail($0)]) } ?? NavigationPath()
     case .coaches:
       coachesPath = route.recordId.map { NavigationPath([CoachDestination.detail($0)]) } ?? NavigationPath()
+    case .interactions where !showsSidebar:
+      morePath = [.section(.interactions)] + (route.recordId.map { [.interactionDetail(interactionId: $0)] } ?? [])
+      selection = .more
+      return
     case .interactions:
       interactionsPath = route.recordId.map { NavigationPath([InteractionDestination.detail($0)]) } ?? NavigationPath()
     default:

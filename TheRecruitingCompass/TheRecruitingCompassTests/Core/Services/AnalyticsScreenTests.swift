@@ -25,6 +25,10 @@ final class AnalyticsScreenTests: XCTestCase {
     XCTAssertFalse(Analytics.makeConfig(key: "phc_test").captureScreenViews)
   }
 
+  func testConfig_turnsOffRageClickDetection() {
+    XCTAssertFalse(Analytics.makeConfig(key: "phc_test").rageClickConfig.enabled)
+  }
+
   func testScreen_sendsTheNameTaggedWithPlatform() {
     Analytics.screen("schools")
 

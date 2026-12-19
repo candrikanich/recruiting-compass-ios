@@ -37,10 +37,7 @@ final class InteractionDetailE2ETests: XCTestCase {
     add(app.takeScreenshot(name: "01-detail-dashboard"))
 
     // When: Navigate to Interactions list
-    let interactionsTab = app.tabBars.buttons["Interactions"]
-    if interactionsTab.waitForExistence(timeout: 5) {
-      interactionsTab.tap()
-    }
+    MainTabNavigator(app: app).goTo(.interactions)
 
     add(app.takeScreenshot(name: "02-detail-list"))
 
@@ -94,10 +91,7 @@ final class InteractionDetailE2ETests: XCTestCase {
       throw XCTSkip("Login failed - Supabase may not be configured")
     }
 
-    let interactionsTab = app.tabBars.buttons["Interactions"]
-    if interactionsTab.waitForExistence(timeout: 5) {
-      interactionsTab.tap()
-    }
+    MainTabNavigator(app: app).goTo(.interactions)
 
     // When: Navigate to interaction with content
     screen.navigateToInteractionDetail(fromRow: 0)
@@ -130,10 +124,7 @@ final class InteractionDetailE2ETests: XCTestCase {
       throw XCTSkip("Login failed - Supabase may not be configured")
     }
 
-    let interactionsTab = app.tabBars.buttons["Interactions"]
-    if interactionsTab.waitForExistence(timeout: 5) {
-      interactionsTab.tap()
-    }
+    MainTabNavigator(app: app).goTo(.interactions)
 
     screen.navigateToInteractionDetail(fromRow: 0)
     _ = screen.waitForContentToLoad()
@@ -169,10 +160,7 @@ final class InteractionDetailE2ETests: XCTestCase {
       throw XCTSkip("Login failed - Supabase may not be configured")
     }
 
-    let interactionsTab = app.tabBars.buttons["Interactions"]
-    if interactionsTab.waitForExistence(timeout: 5) {
-      interactionsTab.tap()
-    }
+    MainTabNavigator(app: app).goTo(.interactions)
 
     screen.navigateToInteractionDetail(fromRow: 0)
     _ = screen.waitForContentToLoad()
@@ -210,10 +198,7 @@ final class InteractionDetailE2ETests: XCTestCase {
       throw XCTSkip("Login failed - Supabase may not be configured")
     }
 
-    let interactionsTab = app.tabBars.buttons["Interactions"]
-    if interactionsTab.waitForExistence(timeout: 5) {
-      interactionsTab.tap()
-    }
+    MainTabNavigator(app: app).goTo(.interactions)
 
     screen.navigateToInteractionDetail(fromRow: 0)
     _ = screen.waitForContentToLoad()
@@ -254,10 +239,7 @@ final class InteractionDetailE2ETests: XCTestCase {
       throw XCTSkip("Login failed - Supabase may not be configured")
     }
 
-    let interactionsTab = app.tabBars.buttons["Interactions"]
-    if interactionsTab.waitForExistence(timeout: 5) {
-      interactionsTab.tap()
-    }
+    MainTabNavigator(app: app).goTo(.interactions)
 
     screen.navigateToInteractionDetail(fromRow: 0)
     _ = screen.waitForContentToLoad()
@@ -307,10 +289,7 @@ final class InteractionDetailE2ETests: XCTestCase {
       throw XCTSkip("Login failed - Supabase may not be configured")
     }
 
-    let interactionsTab = app.tabBars.buttons["Interactions"]
-    if interactionsTab.waitForExistence(timeout: 5) {
-      interactionsTab.tap()
-    }
+    MainTabNavigator(app: app).goTo(.interactions)
 
     screen.navigateToInteractionDetail(fromRow: 0)
     _ = screen.waitForContentToLoad()
@@ -367,10 +346,7 @@ final class InteractionDetailE2ETests: XCTestCase {
       throw XCTSkip("Login failed - Supabase may not be configured")
     }
 
-    let interactionsTab = app.tabBars.buttons["Interactions"]
-    if interactionsTab.waitForExistence(timeout: 5) {
-      interactionsTab.tap()
-    }
+    MainTabNavigator(app: app).goTo(.interactions)
 
     screen.navigateToInteractionDetail(fromRow: 0)
     _ = screen.waitForContentToLoad()

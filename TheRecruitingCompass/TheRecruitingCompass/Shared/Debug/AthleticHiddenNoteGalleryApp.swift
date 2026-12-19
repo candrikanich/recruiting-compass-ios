@@ -2,7 +2,7 @@
 import SwiftUI
 
 /// Debug-only launch target (`--athletic-note-gallery`, optional `--athletic-note-dismiss-fails`,
-/// `--athletic-note-dismiss-slow`): the real note bound to a real `PublicProfileViewModel` over a stub service,
+/// `--athletic-note-dismiss-slow`, `--athletic-note-read-only`): the real note bound to a real `PublicProfileViewModel` over a stub service,
 /// so UI tests and screenshots exercise the same dismiss path without auth or a backend. Compiled out of Release.
 struct AthleticHiddenNoteGalleryApp: App {
     var body: some Scene {
@@ -29,7 +29,9 @@ struct AthleticHiddenNoteGalleryView: View {
         if ProcessInfo.processInfo.arguments.contains("--athletic-note-dismiss-slow") {
             service.onUpdateProfile = { try? await Task.sleep(for: .seconds(4)) }
         }
-        _viewModel = State(initialValue: PublicProfileViewModel(service: service, authManager: AuthManager.shared))
+        let model = PublicProfileViewModel(service: service, authManager: AuthManager.shared)
+        model.isReadOnly = ProcessInfo.processInfo.arguments.contains("--athletic-note-read-only")
+        _viewModel = State(initialValue: model)
     }
 
     var body: some View {

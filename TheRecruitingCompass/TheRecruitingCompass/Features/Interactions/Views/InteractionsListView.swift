@@ -7,47 +7,40 @@ struct InteractionsListView: View {
   @State private var navigationPath = NavigationPath()
   @Binding private var externalNavigationPath: NavigationPath
   @Namespace private var rowZoomNamespace
+  /// Inside the phone More stack, which owns the navigation: detail and add push from here instead.
+  private let isEmbedded: Bool
+  @State private var embeddedDestination: InteractionDestination?
 
   init(navigationPath: Binding<NavigationPath>? = nil) {
     self._externalNavigationPath = navigationPath ?? .constant(NavigationPath())
+    self.isEmbedded = false
+  }
+
+  /// The list pushed inside another navigation stack (the phone More tab), without a stack of its own.
+  static func embedded() -> InteractionsListView {
+    InteractionsListView(isEmbedded: true)
+  }
+
+  private init(isEmbedded: Bool) {
+    self._externalNavigationPath = .constant(NavigationPath())
+    self.isEmbedded = isEmbedded
   }
 
   var body: some View {
-    NavigationStack(path: $navigationPath) {
-      contentView
-        .navigationTitle(viewModel.isAthlete ? "My interactions" : "Interactions")
-        .searchable(text: $viewModel.filters.searchText, prompt: "Subject, content...")
-        .refreshable { await viewModel.loadInteractions() }
-        .task { await viewModel.loadInteractions() }
-        .confirmationDialog("Delete interaction", isPresented: $viewModel.showDeleteConfirmation, titleVisibility: .visible) {
-          Button("Delete", role: .destructive) { Task { await viewModel.deleteInteraction() } }
-          Button("Cancel", role: .cancel) {}
-        } message: {
-          if let interaction = viewModel.interactionToDelete {
-            let subject = interaction.subject ?? interaction.type.displayName
-            Text("Are you sure you want to delete \"\(subject)\"? This action cannot be undone.")
+    Group {
+      if isEmbedded {
+        screen
+          .navigationDestination(item: $embeddedDestination) { destination in
+            destinationView(for: destination)
           }
-        }
-        .alert("Error", isPresented: $viewModel.isShowingDeleteError) {
-        } message: {
-          if let error = viewModel.deleteErrorMessage { Text(error) }
-        }
-        .toolbar {
-          ToolbarItem(placement: .topBarTrailing) {
-            Button {
-              navigationPath.append(InteractionDestination.add)
-            } label: {
-              Image(systemName: "plus")
-                .frame(minWidth: 44, minHeight: 44)
-                .contentShape(Rectangle())
+      } else {
+        NavigationStack(path: $navigationPath) {
+          screen
+            .navigationDestination(for: InteractionDestination.self) { destination in
+              destinationView(for: destination)
             }
-            .accessibilityLabel(String(localized: "Log new interaction"))
-            .accessibilityHint("Opens form to log a new interaction")
-          }
         }
-        .navigationDestination(for: InteractionDestination.self) { destination in
-          destinationView(for: destination)
-        }
+      }
     }
     .toast(
       isShowing: $viewModel.showSuccessToast,
@@ -60,6 +53,49 @@ struct InteractionsListView: View {
       navigationPath = newPath
       externalNavigationPath = NavigationPath()
     }
+  }
+
+  private func open(_ destination: InteractionDestination) {
+    if isEmbedded {
+      embeddedDestination = destination
+    } else {
+      navigationPath.append(destination)
+    }
+  }
+
+  @ViewBuilder
+  private var screen: some View {
+    contentView
+      .navigationTitle(viewModel.isAthlete ? "My interactions" : "Interactions")
+      .searchable(text: $viewModel.filters.searchText, prompt: "Subject, content...")
+      .refreshable { await viewModel.loadInteractions() }
+      .task { await viewModel.loadInteractions() }
+      .confirmationDialog("Delete interaction", isPresented: $viewModel.showDeleteConfirmation, titleVisibility: .visible) {
+        Button("Delete", role: .destructive) { Task { await viewModel.deleteInteraction() } }
+        Button("Cancel", role: .cancel) {}
+      } message: {
+        if let interaction = viewModel.interactionToDelete {
+          let subject = interaction.subject ?? interaction.type.displayName
+          Text("Are you sure you want to delete \"\(subject)\"? This action cannot be undone.")
+        }
+      }
+      .alert("Error", isPresented: $viewModel.isShowingDeleteError) {
+      } message: {
+        if let error = viewModel.deleteErrorMessage { Text(error) }
+      }
+      .toolbar {
+        ToolbarItem(placement: .topBarTrailing) {
+          Button {
+            open(.add)
+          } label: {
+            Image(systemName: "plus")
+              .frame(minWidth: 44, minHeight: 44)
+              .contentShape(Rectangle())
+          }
+          .accessibilityLabel(String(localized: "Log new interaction"))
+          .accessibilityHint("Opens form to log a new interaction")
+        }
+      }
   }
 
   @ViewBuilder
@@ -115,7 +151,7 @@ struct InteractionsListView: View {
           isFilteredEmpty: false,
           noCoaches: false,
           onClearFilters: nil,
-          onAddInteraction: { navigationPath.append(InteractionDestination.add) }
+          onAddInteraction: { open(.add) }
         )
       } else {
         interactionListContent
@@ -197,7 +233,7 @@ struct InteractionsListView: View {
   private var interactionCards: some View {
     AdaptiveListView(items: viewModel.filteredInteractions) { interaction in
       Button {
-        navigationPath.append(InteractionDestination.detail(interaction.id))
+        open(.detail(interaction.id))
       } label: {
         InteractionCard(
           interaction: interaction,

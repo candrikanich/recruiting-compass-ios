@@ -16,11 +16,12 @@ final class AthleticHiddenNoteUITests: XCTestCase {
     super.tearDown()
   }
 
-  private func launch(dismissFails: Bool = false, slow: Bool = false, dark: Bool = false) -> XCUIApplication {
+  private func launch(dismissFails: Bool = false, slow: Bool = false, dark: Bool = false, readOnly: Bool = false) -> XCUIApplication {
     let app = XCUIApplication()
     E2ETestEnvironment.configure(app)
     app.launchArguments.append("--athletic-note-gallery")
     if slow { app.launchArguments.append("--athletic-note-dismiss-slow") }
+    if readOnly { app.launchArguments.append("--athletic-note-read-only") }
     if dismissFails { app.launchArguments.append("--athletic-note-dismiss-fails") }
     XCUIDevice.shared.appearance = dark ? .dark : .light
     app.launch()
@@ -70,6 +71,26 @@ final class AthleticHiddenNoteUITests: XCTestCase {
     app.buttons["Dismiss note"].tap()
     XCTAssertTrue(app.staticTexts["Couldn't dismiss this. Try again."].waitForExistence(timeout: 5))
     XCTAssertTrue(note.exists, "A failed dismiss must not look successful")
+  }
+
+  @MainActor
+  func testReadOnlyFamilyKeepsTheNoteAndItsDismissIsDimmedAndInert() {
+    let app = launch(readOnly: true)
+    let note = app.staticTexts["athletic-hidden-notice-text"]
+    XCTAssertTrue(note.waitForExistence(timeout: 15), "The note stays visible while read-only")
+    let dismiss = app.buttons["Dismiss note"]
+    XCTAssertTrue(dismiss.exists, "VoiceOver keeps the control's label")
+    XCTAssertFalse(dismiss.isEnabled, "The dismiss control is dimmed while read-only")
+    dismiss.tap()
+    XCTAssertTrue(note.exists, "Tapping the dimmed control must not dismiss")
+    XCTAssertFalse(app.staticTexts["athletic-hidden-notice-error"].exists, "No error is shown")
+  }
+
+  @MainActor
+  func testWritableFamilyDismissButtonIsEnabled() {
+    let app = launch()
+    XCTAssertTrue(app.staticTexts["athletic-hidden-notice-text"].waitForExistence(timeout: 15))
+    XCTAssertTrue(app.buttons["Dismiss note"].isEnabled)
   }
 
   @MainActor

@@ -12,6 +12,8 @@ struct MorePathDestination: View {
       MoreSectionDestination(section: section, notificationsViewModel: notificationsViewModel)
     case .eventDetail(let eventId):
       EventDetailView(eventId: eventId)
+    case .interactionDetail(let interactionId):
+      InteractionDetailDestination(interactionId: interactionId)
     case .offerDetail(let offerId):
       OfferDetailView(offerId: offerId)
     case .familyManagement:
@@ -30,6 +32,8 @@ struct MoreSectionDestination: View {
 
   var body: some View {
     switch section {
+    case .interactions:
+      InteractionsListView.embedded()
     case .timeline:
       RecruitingTimelineView()
     case .events:
@@ -61,6 +65,23 @@ struct MoreSectionDestination: View {
       NotificationsListView(viewModel: notificationsViewModel)
     case .settings:
       SettingsView()
+    }
+  }
+}
+
+/// An interaction opened from a push tap on phone widths, where Interactions lives in the More stack.
+private struct InteractionDetailDestination: View {
+  let interactionId: String
+  @Environment(FamilyManager.self) private var familyManager
+
+  var body: some View {
+    if let familyUnitId = familyManager.resolvedFamilyUnitId {
+      InteractionDetailView(
+        interactionId: interactionId,
+        familyUnitId: familyUnitId,
+        interactionsService: InteractionsServiceImpl(supabaseManager: .shared))
+    } else {
+      ContentUnavailableView("Sign in required", systemImage: "person.crop.circle.badge.xmark")
     }
   }
 }
