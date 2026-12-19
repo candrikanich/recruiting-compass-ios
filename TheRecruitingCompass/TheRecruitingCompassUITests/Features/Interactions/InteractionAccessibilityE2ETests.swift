@@ -309,10 +309,7 @@ final class InteractionAccessibilityE2ETests: XCTestCase {
     }
 
     // Navigate to interactions list
-    let interactionsTab = app.tabBars.buttons["Interactions"]
-    if interactionsTab.waitForExistence(timeout: 5) {
-      interactionsTab.tap()
-    }
+    MainTabNavigator(app: app).goTo(.interactions)
 
     // Tap first interaction
     let detailScreen = InteractionDetailScreenObject(app: app)
@@ -472,10 +469,7 @@ final class InteractionAccessibilityE2ETests: XCTestCase {
     }
 
     // Navigate to interactions list
-    let interactionsTab = app.tabBars.buttons["Interactions"]
-    if interactionsTab.waitForExistence(timeout: 5) {
-      interactionsTab.tap()
-    }
+    MainTabNavigator(app: app).goTo(.interactions)
 
     // Tap first interaction
     let detailScreen = InteractionDetailScreenObject(app: app)

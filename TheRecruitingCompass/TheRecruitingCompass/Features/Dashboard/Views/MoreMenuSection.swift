@@ -1,6 +1,8 @@
 import SwiftUI
 
 enum MoreMenuSection: String, CaseIterable, Identifiable {
+  /// Phone widths only: the tab bar gives Interactions' slot to Search, so it opens from More (#836).
+  case interactions
   case timeline
   case events
   case deadlines
@@ -19,6 +21,7 @@ enum MoreMenuSection: String, CaseIterable, Identifiable {
 
   var title: String {
     switch self {
+    case .interactions: return String(localized: "Interactions")
     case .timeline: return String(localized: "Recruiting timeline")
     case .events: return String(localized: "Events")
     case .deadlines: return String(localized: "Deadlines")
@@ -37,6 +40,7 @@ enum MoreMenuSection: String, CaseIterable, Identifiable {
 
   var description: String {
     switch self {
+    case .interactions: return String(localized: "Calls, emails, and visits with coaches")
     case .timeline: return String(localized: "Phases, milestones, and recruiting roadmap")
     case .events: return String(localized: "Camps, visits, and key dates")
     case .deadlines: return String(localized: "Application, visit, and recruiting deadlines")
@@ -55,6 +59,7 @@ enum MoreMenuSection: String, CaseIterable, Identifiable {
 
   var icon: String {
     switch self {
+    case .interactions: return "bubble.left.and.bubble.right"
     case .timeline: return "clock"
     case .events: return "calendar"
     case .deadlines: return "exclamationmark.circle"
@@ -73,6 +78,7 @@ enum MoreMenuSection: String, CaseIterable, Identifiable {
 
   var color: Color {
     switch self {
+    case .interactions: return Color.Category.clay
     case .timeline: return Color.accentPrimary
     case .events: return Color.Category.gold
     case .deadlines: return .red

@@ -1,7 +1,7 @@
 import XCTest
 
 /// Centralized navigation for the compact tab bar of `AdaptiveRootView`
-/// (Dashboard / Schools / Coaches / Interactions / More).
+/// (Dashboard / Schools / Coaches / Search / More). Interactions opens from More on compact widths (#836).
 ///
 /// Tab-bar buttons report `isHittable == false` while a tall scroll view (e.g.
 /// the Dashboard) is on screen, so a plain `.tap()` silently no-ops. Every tap
@@ -16,12 +16,20 @@ struct MainTabNavigator {
     case schools = "Schools"
     case coaches = "Coaches"
     case interactions = "Interactions"
+    case search = "Search"
     case more = "More"
   }
 
-  /// Selects a top-level tab. Returns whether the tab became selected.
+  /// Selects a top-level tab. Returns whether the tab became selected. Interactions is a More row on iPhone:
+  /// success there means its list is on screen ("Interactions" for parents, "My interactions" for athletes).
   @discardableResult
   func goTo(_ tab: Tab) -> Bool {
+    if tab == .interactions {
+      guard goToMoreSection("Interactions", navigationTitle: "Interactions") else {
+        return app.navigationBars["My interactions"].waitForExistence(timeout: 2)
+      }
+      return true
+    }
     let button = app.tabBars.buttons[tab.rawValue]
     guard button.waitForExistence(timeout: 5) else { return false }
     for _ in 0..<3 where !button.isSelected {
