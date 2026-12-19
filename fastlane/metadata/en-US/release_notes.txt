@@ -2,4 +2,11 @@ You can now save the searches and filters you use most.
 
 • Save a search on the Schools or Coaches list, then bring it back anytime from the new Saved menu. Star your favorites and swipe to delete the rest.
 • Your recent searches now show up when you tap the search field.
+• Search everything in one place: tap the magnifying glass on your Dashboard to find schools, coaches, interactions and events.
+• Interactions is back in the iPhone tab bar, and iPhone and iPad now share the same navigation.
+• Schools, coaches and interactions load with a smoother animation, and the favorite star now fills in when you tap it.
+• Deleting your account or removing a family member now takes a press and hold, so it can't happen by accident.
+• Your Dashboard loads faster.
+• Resending a family invite is more reliable.
+• New answers in Help.
 • Updated Terms of Service, Privacy Policy and plan details.
