@@ -66,17 +66,18 @@ struct CoachDetailView: View {
   @ViewBuilder
   private var contentBody: some View {
     Group {
-      if let coach = PushSettle.gate(viewModel.coach, isSettled: isPushSettled) {
-        detailContent(coach: coach)
-      } else if viewModel.coach == nil, let error = viewModel.errorMessage {
+      if viewModel.coach == nil, let error = viewModel.errorMessage {
         ScrollView {
           InlineErrorView(message: error)
             .padding(.top, 100)
         }
       } else {
-        ScrollView {
-          LoadingStateView(message: "Loading coach details")
-            .padding(.top, 100)
+        SkeletonReveal(isLoading: PushSettle.gate(viewModel.coach, isSettled: isPushSettled) == nil) {
+          DetailSkeleton(label: String(localized: "Loading coach details"))
+        } content: {
+          if let coach = viewModel.coach {
+            detailContent(coach: coach)
+          }
         }
       }
     }

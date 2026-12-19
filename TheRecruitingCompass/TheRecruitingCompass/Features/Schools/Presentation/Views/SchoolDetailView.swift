@@ -34,17 +34,18 @@ struct SchoolDetailView: View {
 
   var body: some View {
     Group {
-      if let school = PushSettle.gate(viewModel.school, isSettled: isPushSettled) {
-        detailContent(school: school)
-      } else if viewModel.school == nil, let error = viewModel.errorMessage {
+      if viewModel.school == nil, let error = viewModel.errorMessage {
         ScrollView {
           InlineErrorView(message: error)
             .padding(.top, 100)
         }
       } else {
-        ScrollView {
-          LoadingStateView(message: "Loading school...")
-            .padding(.top, 100)
+        SkeletonReveal(isLoading: PushSettle.gate(viewModel.school, isSettled: isPushSettled) == nil) {
+          DetailSkeleton(label: String(localized: "Loading school details"))
+        } content: {
+          if let school = viewModel.school {
+            detailContent(school: school)
+          }
         }
       }
     }
@@ -497,6 +498,16 @@ struct SchoolDetailView: View {
     )
   }
 }
+
+#if DEBUG
+extension SchoolDetailView {
+  /// Test seam: the real screen around an injected view model (services mocked, no backend).
+  init(schoolId: String, viewModel: SchoolDetailViewModel) {
+    self.init(schoolId: schoolId)
+    _viewModel = State(initialValue: viewModel)
+  }
+}
+#endif
 
 #Preview {
   NavigationStack {

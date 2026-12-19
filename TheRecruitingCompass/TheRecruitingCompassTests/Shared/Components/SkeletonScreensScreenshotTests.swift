@@ -37,6 +37,27 @@ final class SkeletonScreensScreenshotTests: SkeletonScreenTestCase {
     await capture(coaches(service, MissingCache()).0, name: "coaches-loaded-light", showing: "Jordan")
   }
 
+  func test_coachDetail_loadingAndLoaded() async {
+    func screen(_ service: MockCoachesService, _ cache: MissingCache) -> some View {
+      let viewModel = CoachDetailViewModel(coachId: "c1", coachesService: service,
+                                           interactionsService: MockInteractionsService(), authManager: mockAuth,
+                                           cache: cache)
+      return NavigationStack {
+        CoachDetailView(coachId: "c1", viewModel: viewModel, makeRealtimeService: { MockCoachDetailRealtimeService() })
+      }
+    }
+    for dark in [false, true] {
+      let gate = makeGate()
+      await capture(screen(MockCoachesService(), MissingCache(gate: gate)),
+                    name: "coach-detail-loading-\(dark ? "dark" : "light")", dark: dark,
+                    showing: "Loading coach details")
+      gate.open()
+    }
+    let service = MockCoachesService()
+    service.stubbedCoaches = [.mock(id: "c1", firstName: "Jordan", lastName: "Demo")]
+    await capture(screen(service, MissingCache()), name: "coach-detail-loaded-light", showing: "Jordan")
+  }
+
   func test_tasks_loadingAndLoaded() async {
     for dark in [false, true] {
       let gate = makeGate()
