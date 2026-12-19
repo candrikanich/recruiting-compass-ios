@@ -73,10 +73,10 @@ final class AddSchoolScreenObject {
 
   // MARK: - Form Field Elements
 
-  // FormFieldWrapper merges its title into one "Other" element ("School Name, required",
+  // FormFieldWrapper merges its title into one "Other" element ("School name, required",
   // "City", ...); the input inside it carries no label of its own.
   var nameTextField: XCUIElement {
-    fieldInput("School Name, required")
+    fieldInput("School name, required")
   }
 
   /// The form no longer has a single Location field; City replaced it.
