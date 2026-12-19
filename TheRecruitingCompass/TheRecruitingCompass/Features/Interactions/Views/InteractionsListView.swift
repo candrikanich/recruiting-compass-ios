@@ -6,6 +6,7 @@ struct InteractionsListView: View {
   @Environment(AuthManager.self) private var authManager
   @State private var navigationPath = NavigationPath()
   @Binding private var externalNavigationPath: NavigationPath
+  @Namespace private var rowZoomNamespace
   /// Inside the phone More stack, which owns the navigation: detail and add push from here instead.
   private let isEmbedded: Bool
   @State private var embeddedDestination: InteractionDestination?
@@ -123,6 +124,7 @@ struct InteractionsListView: View {
           familyUnitId: familyUnitId,
           interactionsService: viewModel.interactionsService
         )
+        .navigationTransition(.zoom(sourceID: interactionId, in: rowZoomNamespace))
       } else {
         ContentUnavailableView("Sign in required", systemImage: "person.crop.circle.badge.xmark")
       }
@@ -243,6 +245,7 @@ struct InteractionsListView: View {
         .padding(.vertical, 4)
       }
       .buttonStyle(.plain)
+      .matchedTransitionSource(id: interaction.id, in: rowZoomNamespace)
     }
   }
 }

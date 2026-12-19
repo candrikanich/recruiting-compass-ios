@@ -28,4 +28,14 @@ final class DetailSkeletonScreensTests: SkeletonScreenTestCase {
     let screen = NavigationStack { SchoolDetailView(schoolId: "s1", viewModel: viewModel) }
     await assertColdLoadShowsSkeleton(screen, label: "Loading school details", gate: gate)
   }
+
+  func test_interactionDetail_coldLoad_showsSkeleton() async {
+    let gate = makeGate()
+    let service = MockInteractionsService()
+    service.fetchInteractionGate = gate
+    let screen = NavigationStack {
+      InteractionDetailView(interactionId: "i1", familyUnitId: "f1", interactionsService: service, authManager: mockAuth)
+    }
+    await assertColdLoadShowsSkeleton(screen, label: "Loading interaction details", gate: gate)
+  }
 }
