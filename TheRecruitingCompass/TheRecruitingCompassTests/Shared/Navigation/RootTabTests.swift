@@ -43,37 +43,38 @@ final class RootTabTests: XCTestCase {
     XCTAssertEqual(RootTab.more.screenName, AppTab.more.screenName)
   }
 
-  // MARK: - Search tab (#836)
+  // MARK: - Search entry point
 
-  func testCompactTabBarGivesInteractionsSlotToSearch() {
-    let main = AppDestination.SidebarSection.main.destinationsIgnoringFlags
-    XCTAssertEqual(RootTab.tabDestinations(main, showsSidebar: false), [.dashboard, .schools, .coaches])
-    XCTAssertEqual(RootTab.tabDestinations(main, showsSidebar: true), [.dashboard, .schools, .coaches, .interactions])
+  /// One way into search per layout: the sidebar has a Search item, compact widths a Dashboard header button,
+  /// so the phone tab bar keeps Interactions and stays at five items without the system overflow list (#848).
+  func testSearchIsASidebarItemAndOnlyAHeaderButtonOnCompact() {
+    XCTAssertTrue(RootTab.hasSearchTab(showsSidebar: true))
+    XCTAssertFalse(RootTab.hasSearchTab(showsSidebar: false))
   }
 
-  func testInteractionsMovesIntoMoreOnCompact() {
+  func testInteractionsStaysATabOnCompact() {
     var path: [MorePath] = []
     let tab = RootTab.adapted(.destination(.interactions), toSidebar: false, moreSection: nil, morePath: &path)
-    XCTAssertEqual(tab, .more)
-    XCTAssertEqual(path, [.section(.interactions)])
+    XCTAssertEqual(tab, .destination(.interactions))
+    XCTAssertEqual(path, [])
   }
 
-  func testInteractionsOpenInMoreBecomesItsSidebarItem() {
-    var path: [MorePath] = []
-    XCTAssertEqual(
-      RootTab.adapted(.more, toSidebar: true, moreSection: .interactions, morePath: &path), .destination(.interactions))
-  }
-
-  func testSearchStaysSelectedAcrossLayouts() {
+  func testSearchStaysSelectedInSidebar() {
     var path: [MorePath] = []
     XCTAssertEqual(RootTab.adapted(.search, toSidebar: true, moreSection: nil, morePath: &path), .search)
-    XCTAssertEqual(RootTab.adapted(.search, toSidebar: false, moreSection: nil, morePath: &path), .search)
     XCTAssertEqual(RootTab.search.screenName, "search")
   }
 
+  /// Compact widths have no Search tab, so a selected sidebar Search item lands on Dashboard, where the button is.
+  func testSearchFallsBackToDashboardOnCompact() {
+    var path: [MorePath] = []
+    XCTAssertEqual(RootTab.adapted(.search, toSidebar: false, moreSection: nil, morePath: &path), .destination(.dashboard))
+  }
+
   @MainActor
-  func testMoreMenuListsInteractionsFirstUnderRecruiting() {
-    XCTAssertEqual(MoreMenuView.items(in: .recruiting, flags: nil).first, .interactions)
-    XCTAssertFalse(MoreMenuView.items(in: .account, flags: nil).contains(.interactions))
+  func testMoreMenuHasNoInteractionsRow() {
+    for section in AppDestination.SidebarSection.allCases {
+      XCTAssertFalse(section.destinations(flags: nil).compactMap(\.moreSection).contains { $0.rawValue == "interactions" })
+    }
   }
 }

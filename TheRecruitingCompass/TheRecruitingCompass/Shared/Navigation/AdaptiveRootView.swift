@@ -25,10 +25,10 @@ enum RootTab: Hashable {
   case search
   case more
 
-  /// The main destinations that get a tab. On compact widths Interactions gives its slot to Search and opens
-  /// from More, so the bar stays at five items; a sixth brings back the system overflow list (#848, #836).
-  static func tabDestinations(_ main: [AppDestination], showsSidebar: Bool) -> [AppDestination] {
-    showsSidebar ? main : main.filter { $0 != .interactions }
+  /// Search is a sidebar item on iPad. Compact widths open it from a Dashboard header button instead: a Search
+  /// tab would be a sixth item, which brings back the system overflow list (#848), or push Interactions into More.
+  static func hasSearchTab(showsSidebar: Bool) -> Bool {
+    showsSidebar
   }
 
   /// Sections that get tabs of their own. Only the sidebar lists them: in a compact tab bar,
@@ -67,6 +67,7 @@ struct AdaptiveRootContent: View {
   @State private var sidebarPaths: [AppDestination: NavigationPath] = [:]
   @State private var morePath: [MorePath] = []
   @State private var moreVisibleSection: MoreMenuSection?
+  @State private var isShowingSearch = false
 
   /// The system shows a sidebar only on iPad at regular width; iPhone (Duo inner display included) keeps the
   /// tab bar. Programmatic navigation to a non-tab destination must know which of the two holds it.
@@ -74,20 +75,18 @@ struct AdaptiveRootContent: View {
     sizeClass == .regular && DeviceIdiom.isPad
   }
 
-  private var tabDestinations: [AppDestination] {
-    RootTab.tabDestinations(AppDestination.SidebarSection.main.destinations(flags: featureFlags), showsSidebar: showsSidebar)
-  }
-
   var body: some View {
     TabView(selection: $selection) {
-      ForEach(tabDestinations) { destination in
+      ForEach(AppDestination.SidebarSection.main.destinations(flags: featureFlags)) { destination in
         Tab(LocalizedStringKey(destination.label), systemImage: destination.systemImage, value: RootTab.destination(destination)) {
           mainTabContent(for: destination)
         }
       }
 
-      Tab("Search", systemImage: "magnifyingglass", value: RootTab.search, role: .search) {
-        GlobalSearchView { navigate(to: $0) }
+      if RootTab.hasSearchTab(showsSidebar: showsSidebar) {
+        Tab("Search", systemImage: "magnifyingglass", value: RootTab.search, role: .search) {
+          GlobalSearchView { navigate(to: $0) }
+        }
       }
 
       Tab("More", systemImage: "ellipsis.circle", value: RootTab.more) {
@@ -139,6 +138,9 @@ struct AdaptiveRootContent: View {
     }
     .onChange(of: selection, initial: true) { _, tab in
       Analytics.screen(tab.screenName)
+      // The search sheet sits on the Dashboard stack: any tab change (push tap, switchTab, keyboard shortcut)
+      // must not leave it covering the screen it just opened.
+      isShowingSearch = false
     }
     .onChange(of: showsSidebar) { _, sidebar in
       selection = RootTab.adapted(selection, toSidebar: sidebar, moreSection: moreVisibleSection, morePath: &morePath)
@@ -154,7 +156,7 @@ struct AdaptiveRootContent: View {
 
   /// Switching to a main tab keeps whatever that tab had open, as tapping it in the tab bar does.
   private func switchTo(_ destination: AppDestination) {
-    if tabDestinations.contains(destination) {
+    if destination.section == .main {
       selection = .destination(destination)
     } else {
       show(destination)
@@ -167,6 +169,7 @@ struct AdaptiveRootContent: View {
   }
 
   private func navigate(to route: SidebarRoute) {
+    isShowingSearch = false
     let destination = route.destination
     switch destination {
     case .dashboard:
@@ -175,10 +178,6 @@ struct AdaptiveRootContent: View {
       schoolsPath = route.recordId.map { NavigationPath([SchoolDestination.detail($0)]) } ?? NavigationPath()
     case .coaches:
       coachesPath = route.recordId.map { NavigationPath([CoachDestination.detail($0)]) } ?? NavigationPath()
-    case .interactions where !showsSidebar:
-      morePath = [.section(.interactions)] + (route.recordId.map { [.interactionDetail(interactionId: $0)] } ?? [])
-      selection = .more
-      return
     case .interactions:
       interactionsPath = route.recordId.map { NavigationPath([InteractionDestination.detail($0)]) } ?? NavigationPath()
     default:
@@ -219,9 +218,21 @@ struct AdaptiveRootContent: View {
         DashboardView(viewModel: dashboardViewModel, emailVerificationBannerViewModel: emailVerificationBannerViewModel)
           .activityNavigation()
           .toolbar {
+            if !RootTab.hasSearchTab(showsSidebar: showsSidebar) {
+              ToolbarItem(placement: .topBarTrailing) {
+                SearchHeaderButton { isShowingSearch = true }
+              }
+            }
             ToolbarItem(placement: .topBarTrailing) {
               NotificationsBellButton(unreadCount: notificationsViewModel.unreadCount) { show(.notifications) }
             }
+          }
+          .sheet(isPresented: $isShowingSearch) {
+            GlobalSearchView(
+              onClose: { isShowingSearch = false },
+              onOpen: { navigate(to: $0) })
+            // Same name the sidebar Search item reports, so search use is counted on both idioms.
+            .onAppear { Analytics.screen(RootTab.search.screenName) }
           }
           .navigationDestination(for: DashboardDestination.self) { destination in
             dashboardDestinationView(for: destination)
@@ -268,6 +279,8 @@ extension RootTab {
     switch selection {
     case .more where sidebar:
       return .destination(moreSection.flatMap { AppDestination(rawValue: $0.rawValue) } ?? .dashboard)
+    case .search where !sidebar:
+      return .destination(.dashboard)
     case .destination(let destination) where !sidebar:
       guard let section = destination.moreSection else { return selection }
       morePath = [.section(section)]
@@ -275,6 +288,22 @@ extension RootTab {
     default:
       return selection
     }
+  }
+}
+
+/// Dashboard toolbar entry to global search on compact widths, which have no Search tab.
+private struct SearchHeaderButton: View {
+  let action: () -> Void
+
+  var body: some View {
+    Button(action: action) {
+      Image(systemName: "magnifyingglass")
+        .frame(minWidth: 44, minHeight: 44)
+        .contentShape(Rectangle())
+    }
+    .accessibilityLabel(String(localized: "Search"))
+    .accessibilityHint(String(localized: "Searches schools, coaches, interactions, and events"))
+    .accessibilityIdentifier("dashboard.search")
   }
 }
 
