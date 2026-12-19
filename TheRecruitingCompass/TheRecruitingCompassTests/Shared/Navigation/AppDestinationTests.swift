@@ -48,9 +48,8 @@ final class AppDestinationTests: XCTestCase {
     }
   }
 
-  /// Interactions has a More row too: on compact widths Search takes its tab (#836).
   func testMoreSectionMapsBackForNonTabDestinations() {
-    let tabs: Set<AppDestination> = [.dashboard, .schools, .coaches]
+    let tabs: Set<AppDestination> = [.dashboard, .schools, .coaches, .interactions]
     for destination in AppDestination.allCases {
       XCTAssertEqual(destination.moreSection == nil, tabs.contains(destination), "\(destination)")
     }

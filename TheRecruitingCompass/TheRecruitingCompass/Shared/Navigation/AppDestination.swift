@@ -70,7 +70,7 @@ enum AppDestination: String, CaseIterable, Identifiable {
   }
 
   /// The More-menu section that shows the same screen, so iPhone and iPad open one view per destination.
-  /// nil for Dashboard, Schools and Coaches, which are always tabs. Interactions has one: on compact widths it opens from More.
+  /// nil for the four tab destinations, which have no More-menu row.
   var moreSection: MoreMenuSection? { MoreMenuSection(rawValue: rawValue) }
 
   /// Grouping shared by the iPad sidebar and the iPhone More list, so both show the same items under the same headers.

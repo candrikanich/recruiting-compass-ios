@@ -1,6 +1,9 @@
 # Global search (#836): plan
 
 Approved by Chris on 2026-12-18. Decisions:
+
+> **Changed 2026-12-19 (Chris):** the phone tab bar is back to Dashboard, Schools, Coaches, Interactions, More. On compact widths search opens as a sheet from a Dashboard header button (web also keeps search in its header). The iPad sidebar keeps its Search item. The tab-bar and Interactions-in-More points below no longer apply.
+
 - Search schools, coaches, interactions and events. No metrics (web drops metrics too, tracked in a web issue).
 - Phone tab bar: Dashboard, Schools, Coaches, Search, More. Interactions moves to the top of More's Recruiting group on phone widths. The iPad sidebar keeps Interactions in the main group.
 - Recent searches stay on the device. No server saved searches on iOS.

@@ -1,15 +1,21 @@
 import SwiftUI
 
-/// The Search tab: one field across schools, coaches, interactions and events (#836).
+/// Global search: one field across schools, coaches, interactions and events (#836). The iPad sidebar's
+/// Search item, or a sheet from the Dashboard header on compact widths (pass `onClose`).
 struct GlobalSearchView: View {
   let onOpen: (SidebarRoute) -> Void
+  private let onClose: (() -> Void)?
   @State private var viewModel: GlobalSearchViewModel
+  @FocusState private var isFieldFocused: Bool
   @Environment(FamilyManager.self) private var familyManager
   @Environment(AuthManager.self) private var authManager
 
   @MainActor
-  init(viewModel: GlobalSearchViewModel? = nil, onOpen: @escaping (SidebarRoute) -> Void) {
+  init(
+    viewModel: GlobalSearchViewModel? = nil, onClose: (() -> Void)? = nil, onOpen: @escaping (SidebarRoute) -> Void
+  ) {
     self._viewModel = State(initialValue: viewModel ?? GlobalSearchViewModel())
+    self.onClose = onClose
     self.onOpen = onOpen
   }
 
@@ -30,12 +36,22 @@ struct GlobalSearchView: View {
         text: $viewModel.query,
         placement: .navigationBarDrawer(displayMode: .always),
         prompt: Text("Schools, coaches, interactions, events"))
+      .searchFocused($isFieldFocused)
       .onSubmit(of: .search) { viewModel.recordRecent() }
       .onChange(of: viewModel.query) { viewModel.scheduleSearch() }
       .onChange(of: viewModel.scope) { viewModel.scheduleSearch(debounced: false) }
       .onChange(of: context, initial: true) { _, newContext in
         viewModel.updateContext(newContext)
       }
+      .toolbar {
+        if let onClose {
+          ToolbarItem(placement: .cancellationAction) {
+            Button("Done", action: onClose)
+          }
+        }
+      }
+      // A sheet opens because the person tapped Search, so go straight to typing.
+      .task { if onClose != nil { isFieldFocused = true } }
     }
   }
 

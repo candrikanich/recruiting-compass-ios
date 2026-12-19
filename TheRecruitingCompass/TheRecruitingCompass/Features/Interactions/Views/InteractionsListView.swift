@@ -7,40 +7,17 @@ struct InteractionsListView: View {
   @State private var navigationPath = NavigationPath()
   @Binding private var externalNavigationPath: NavigationPath
   @Namespace private var rowZoomNamespace
-  /// Inside the phone More stack, which owns the navigation: detail and add push from here instead.
-  private let isEmbedded: Bool
-  @State private var embeddedDestination: InteractionDestination?
 
   init(navigationPath: Binding<NavigationPath>? = nil) {
     self._externalNavigationPath = navigationPath ?? .constant(NavigationPath())
-    self.isEmbedded = false
-  }
-
-  /// The list pushed inside another navigation stack (the phone More tab), without a stack of its own.
-  static func embedded() -> InteractionsListView {
-    InteractionsListView(isEmbedded: true)
-  }
-
-  private init(isEmbedded: Bool) {
-    self._externalNavigationPath = .constant(NavigationPath())
-    self.isEmbedded = isEmbedded
   }
 
   var body: some View {
-    Group {
-      if isEmbedded {
-        screen
-          .navigationDestination(item: $embeddedDestination) { destination in
-            destinationView(for: destination)
-          }
-      } else {
-        NavigationStack(path: $navigationPath) {
-          screen
-            .navigationDestination(for: InteractionDestination.self) { destination in
-              destinationView(for: destination)
-            }
+    NavigationStack(path: $navigationPath) {
+      screen
+        .navigationDestination(for: InteractionDestination.self) { destination in
+          destinationView(for: destination)
         }
-      }
     }
     .toast(
       isShowing: $viewModel.showSuccessToast,
@@ -56,11 +33,7 @@ struct InteractionsListView: View {
   }
 
   private func open(_ destination: InteractionDestination) {
-    if isEmbedded {
-      embeddedDestination = destination
-    } else {
-      navigationPath.append(destination)
-    }
+    navigationPath.append(destination)
   }
 
   @ViewBuilder

@@ -55,16 +55,9 @@ struct MoreMenuView: View {
   private var moreMenuList: some View {
     List {
       ForEach(AppDestination.SidebarSection.allCases.filter { $0 != .main }, id: \.self) { section in
-        menuSectionView(section.header ?? "", items: Self.items(in: section, flags: featureFlags))
+        menuSectionView(section.header ?? "", items: section.destinations(flags: featureFlags).compactMap(\.moreSection))
       }
     }
-  }
-
-  /// The sidebar group's rows, with Interactions first under Recruiting: the phone tab bar has no Interactions tab.
-  @MainActor
-  static func items(in section: AppDestination.SidebarSection, flags: FeatureFlagStore?) -> [MoreMenuSection] {
-    let rows = section.destinations(flags: flags).compactMap(\.moreSection)
-    return section == .recruiting ? [.interactions] + rows : rows
   }
 
   @ViewBuilder
