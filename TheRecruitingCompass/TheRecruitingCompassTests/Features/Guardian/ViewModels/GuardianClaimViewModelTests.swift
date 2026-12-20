@@ -195,7 +195,7 @@ final class GuardianClaimViewModelTests: XCTestCase {
     await sut.createAccountAndConfirm()
 
     XCTAssertEqual(mockAuthManager.signupCallCount, 0)
-    XCTAssertEqual(sut.errorMessage, "Please agree to the Terms and Privacy Policy")
+    XCTAssertEqual(sut.errorMessage, "Please agree to the Terms and Privacy Policy on your athlete's behalf")
   }
 
   func testCreateAccountWithBlankNameDoesNotSignUp() async {
@@ -243,5 +243,43 @@ final class GuardianClaimViewModelTests: XCTestCase {
     XCTAssertTrue(sut.isAuthenticatedAsGuardian)
     XCTAssertEqual(sut.errorMessage, "Try again in a moment.")
     XCTAssertNotEqual(sut.state, .confirmed)
+  }
+
+  // MARK: - Existing account (create is the default, so this is a likely path)
+
+  func testCreateAccountForTakenEmailPointsToSignInAndSwitchesForm() async {
+    await loadClaimAndFillSignup()
+    mockAuthManager.shouldThrowSignupError = true
+    mockAuthManager.mockErrorToThrow = .emailAlreadyRegistered
+
+    await sut.createAccountAndConfirm()
+
+    XCTAssertEqual(sut.errorMessage, "Couldn't create an account with this email. If you already have one, sign in below.")
+    XCTAssertFalse(sut.isCreatingAccount)
+    XCTAssertEqual(sut.loginEmail, "guardian@example.com")
+    XCTAssertEqual(mockGuardianService.acceptClaimCallCount, 0)
+  }
+
+  /// The server answers a duplicate email with the same generic failure as any other creation error.
+  func testCreateAccountGenericServerFailurePointsToSignIn() async {
+    await loadClaimAndFillSignup()
+    mockAuthManager.shouldThrowSignupError = true
+    mockAuthManager.mockErrorToThrow = .serverError("Unable to create account. Please try again.")
+
+    await sut.createAccountAndConfirm()
+
+    XCTAssertEqual(sut.errorMessage, "Couldn't create an account with this email. If you already have one, sign in below.")
+    XCTAssertFalse(sut.isCreatingAccount)
+  }
+
+  func testCreateAccountNetworkFailureStaysOnCreateForm() async {
+    await loadClaimAndFillSignup()
+    mockAuthManager.shouldThrowSignupError = true
+    mockAuthManager.mockErrorToThrow = .networkError("Could not reach the server. Check your connection and try again.")
+
+    await sut.createAccountAndConfirm()
+
+    XCTAssertTrue(sut.isCreatingAccount)
+    XCTAssertEqual(sut.errorMessage, "Could not reach the server. Check your connection and try again.")
   }
 }

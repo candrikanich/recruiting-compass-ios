@@ -94,7 +94,10 @@ final class GuardianClaimViewModel {
     }
   }
 
-  private static let signupFailed = "Couldn't create your account. Check your connection and try again."
+  /// The server answers a taken email and any other creation failure identically (no account-existence oracle), so
+  /// these outcomes can't be told apart: point the guardian at the sign-in form rather than at their connection.
+  private static let signupMaybeExists =
+    "Couldn't create an account with this email. If you already have one, sign in below."
 
   func createAccountAndConfirm() async {
     errorMessage = nil
@@ -127,7 +130,12 @@ final class GuardianClaimViewModel {
       )
     } catch {
       logger.error("claim signup failed: \(error.localizedDescription)")
-      errorMessage = AuthError.userMessage(for: error, fallback: Self.signupFailed)
+      if Self.signupMayMeanAccountExists(error) {
+        errorMessage = Self.signupMaybeExists
+        isCreatingAccount = false
+      } else {
+        errorMessage = AuthError.userMessage(for: error, fallback: Self.signupMaybeExists)
+      }
       isConfirming = false
       return
     }
@@ -136,11 +144,18 @@ final class GuardianClaimViewModel {
     await confirm()
   }
 
+  private static func signupMayMeanAccountExists(_ error: Error) -> Bool {
+    switch error as? AuthError {
+    case .none, .some(.serverError), .some(.unknown), .some(.emailAlreadyRegistered): return true
+    default: return false
+    }
+  }
+
   private func signupValidationError(first: String, last: String) -> String? {
     if first.isEmpty || last.isEmpty { return "Please enter your first and last name" }
     if signupPassword != signupConfirmPassword { return "Passwords don't match" }
     if signupPassword.count < 8 { return "Password must be at least 8 characters" }
-    if !signupAgreeToTerms { return "Please agree to the Terms and Privacy Policy" }
+    if !signupAgreeToTerms { return "Please agree to the Terms and Privacy Policy on your athlete's behalf" }
     return nil
   }
 
