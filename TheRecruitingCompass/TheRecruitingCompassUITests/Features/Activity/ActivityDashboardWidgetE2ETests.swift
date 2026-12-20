@@ -42,10 +42,15 @@ final class ActivityDashboardWidgetE2ETests: XCTestCase {
 
     add(app.takeScreenshot(name: "01-widget-dashboard"))
 
-    XCTAssertTrue(
-      widgetLoaded,
-      "Recent Activity widget title should be visible on dashboard"
-    )
+    guard widgetLoaded else {
+      // An account with no activity has no widget: it hides, and the dashboard says why (ios#426).
+      XCTAssertTrue(
+        screen.emptyWidgetsHint.waitForExistence(timeout: 5),
+        "With no Recent Activity widget the dashboard must show the hint that explains the hidden widget"
+      )
+      XCTAssertFalse(screen.widgetEmptyState.exists, "no 'No recent activity' card is left behind")
+      return
+    }
 
     // Then: Widget title should be a header for accessibility
     XCTAssertTrue(
@@ -104,16 +109,20 @@ final class ActivityDashboardWidgetE2ETests: XCTestCase {
 
   // MARK: - Phase 2: Widget Empty State
 
-  /// Test: an empty feed hides the widget instead of showing a "No recent activity" card (ios#426)
+  /// Test: an empty feed hides the widget and the dashboard explains it with the hint (ios#426)
   @MainActor
-  func testDashboardWidget_emptyFeed_isHiddenNotShownAsEmptyCard() throws {
+  func testDashboardWidget_emptyFeed_isHiddenAndExplainedByTheHint() throws {
     let widgetLoaded = try loginAndScrollToWidget()
 
     if widgetLoaded {
-      throw XCTSkip("Activities exist - cannot test the hidden empty widget with live data")
+      throw XCTSkip("Activities exist - the widget is rightly visible for this account")
     }
 
     add(app.takeScreenshot(name: "08-widget-empty-hidden"))
+    XCTAssertTrue(
+      screen.emptyWidgetsHint.waitForExistence(timeout: 5),
+      "The widget is gone, so the dashboard must show why (a failed dashboard would show no hint)"
+    )
     XCTAssertFalse(screen.widgetEmptyState.exists, "an empty feed renders nothing, not a 'No recent activity' card")
     XCTAssertFalse(screen.widgetTitle.exists)
   }

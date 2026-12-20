@@ -3,9 +3,16 @@ import XCTest
 /// ios#426: what a Home screen shows while its data widgets are empty, loaded, loading or failed. Runs on the
 /// Debug-only `--home-widgets-gallery` screen, which drives the real widget stack and hint without a backend.
 final class HomeEmptyWidgetsUITests: XCTestCase {
+  /// Every widget that hides while empty, as the user reads it.
   private let dataWidgetTitles = [
-    "Action items", "Upcoming events", "Coaches needing follow-up", "Interaction trends (30 days)"
+    "Action items", "Upcoming events", "Coaches needing follow-up", "Interaction trends (30 days)",
+    "At a glance", "Performance metrics", "Recent activity"
   ]
+  /// The ones a still-loading or failed account keeps on screen. At a glance and Performance already need loaded
+  /// stats / metrics to render, so they are absent there for reasons that predate hiding.
+  private var keptWhileLoadingOrFailed: [String] {
+    dataWidgetTitles.filter { !["At a glance", "Performance metrics"].contains($0) }
+  }
 
   private func launch(_ scenario: String) -> XCUIApplication {
     let app = XCUIApplication()
@@ -50,7 +57,7 @@ final class HomeEmptyWidgetsUITests: XCTestCase {
   func test_whileLoading_keepsEveryWidgetAndShowsNoHint() {
     let app = launch("loading")
 
-    for title in dataWidgetTitles {
+    for title in keptWhileLoadingOrFailed {
       XCTAssertTrue(app.staticTexts[title].exists, "\(title) keeps its placeholder until it has loaded")
     }
     XCTAssertFalse(hint(app).exists)
@@ -60,7 +67,7 @@ final class HomeEmptyWidgetsUITests: XCTestCase {
   func test_afterAFailedLoad_keepsEveryWidgetAndShowsNoHint() {
     let app = launch("failed")
 
-    for title in dataWidgetTitles {
+    for title in keptWhileLoadingOrFailed {
       XCTAssertTrue(app.staticTexts[title].exists, "\(title) is shown, not hidden as empty, when its read failed")
     }
     XCTAssertFalse(hint(app).exists)

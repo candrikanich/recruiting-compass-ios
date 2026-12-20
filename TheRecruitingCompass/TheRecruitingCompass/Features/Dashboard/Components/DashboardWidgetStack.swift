@@ -47,6 +47,8 @@ struct DashboardWidgetStack: View {
   var emptyWidgets: Set<DashboardWidgetID> = []
   /// The recent-activity widget fetches its own feed, so it tells the dashboard when that feed is empty.
   var onRecentActivityEmptyChange: ((Bool?) -> Void)?
+  /// A ready feed for the recent-activity widget (Debug gallery only); nil lets the widget load its own.
+  var recentActivityFeed: ActivityFeedViewModel?
 
   var body: some View {
     VStack(spacing: 16) {
@@ -136,7 +138,7 @@ struct DashboardWidgetStack: View {
 
     case .recentActivity:
       if visibility.recentActivity {
-        RecentActivityWidget(onEmptyChange: onRecentActivityEmptyChange)
+        RecentActivityWidget(onEmptyChange: onRecentActivityEmptyChange, feed: recentActivityFeed)
       }
     }
   }

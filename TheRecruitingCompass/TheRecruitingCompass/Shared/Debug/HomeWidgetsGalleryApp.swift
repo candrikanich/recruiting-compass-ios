@@ -1,9 +1,9 @@
 #if DEBUG
 import SwiftUI
 
-/// Debug-only launch target (`--home-widgets-gallery <scenario>`): the real `DashboardWidgetStack` and hint driven by
-/// the real `DashboardWidgetEmptiness` rules over fixed data, so UI tests see what an account renders without
-/// signing in. Compiled out of Release.
+/// Debug-only launch target (`--home-widgets-gallery <scenario>`): the real `DashboardWidgetsBlock` (the same view
+/// the Home screen renders, hint included) over a real `DashboardViewModel` filled with fixed data, so UI tests see
+/// what an account renders without signing in. Compiled out of Release.
 struct HomeWidgetsGalleryApp: App {
   var body: some Scene {
     WindowGroup { HomeWidgetsGalleryView(scenario: HomeWidgetsGalleryView.Scenario.fromLaunchArguments()) }
@@ -14,7 +14,7 @@ struct HomeWidgetsGalleryView: View {
   enum Scenario: String {
     /// Loaded and nothing to show anywhere.
     case newAccount = "new"
-    /// Every widget has something to show.
+    /// Every hideable widget has something to show.
     case established
     /// Reads still in flight.
     case loading
@@ -27,62 +27,62 @@ struct HomeWidgetsGalleryView: View {
     }
   }
 
-  let scenario: Scenario
-  @State private var tasks: [QuickTask] = []
-  private let order = DashboardWidgetID.defaultOrder
-  private var visibility: WidgetVisibility {
-    var widgets = WidgetVisibility.default
-    widgets.recentActivity = false // fetches its own feed from the backend
-    return widgets
-  }
+  @State private var viewModel: DashboardViewModel
+  @State private var feed: ActivityFeedViewModel
 
-  private var emptiness: DashboardWidgetEmptiness {
-    let hideable = DashboardWidgetID.hideableWhenEmpty
-    switch scenario {
-    case .newAccount:
-      return .init(loads: Dictionary(uniqueKeysWithValues: hideable.map { ($0, .loaded) }), counts: [:])
-    case .established:
-      return .init(
-        loads: Dictionary(uniqueKeysWithValues: hideable.map { ($0, .loaded) }),
-        counts: Dictionary(uniqueKeysWithValues: hideable.map { ($0, 1) })
-      )
-    case .loading:
-      return .init()
-    case .failed:
-      return .init(loads: Dictionary(uniqueKeysWithValues: hideable.map { ($0, .failed) }), counts: [:])
-    }
+  init(scenario: Scenario) {
+    let model = DashboardViewModel()
+    let feed = ActivityFeedViewModel()
+    Self.fill(model, feed, scenario)
+    _viewModel = State(initialValue: model)
+    _feed = State(initialValue: feed)
   }
-
-  private var hiddenForEmpty: Set<DashboardWidgetID> { emptiness.hiddenForEmpty(visibility: visibility) }
-  private var hasData: Bool { scenario == .established }
 
   var body: some View {
     NavigationStack {
       ScrollView {
-        VStack(spacing: 16) {
-          DashboardWidgetStack(
-            order: order, visibility: visibility,
-            suggestions: hasData ? [Self.suggestion] : [], pendingCount: 0,
-            familyUnitId: "gallery-family", userId: "gallery-user",
-            coachesNeedingFollowup: [], allCoaches: [], allSchools: [],
-            events: hasData ? [Self.event] : [], interactionTrends: [], interactionTrendsLastDate: nil,
-            metrics: [], schoolsWithOffersPercentage: "0%", interactionsThisMonth: 0,
-            daysUntilGraduationFormatted: "--", isEmpty: !hasData,
-            athleteSport: nil, athleteGender: nil, graduationYear: nil, userDeadlines: [],
-            quickTasks: $tasks,
-            onDismissSuggestion: { _ in }, onCompleteSuggestion: { _ in }, onActionCompleted: {},
-            onAddTask: { _ in }, onToggleTask: { _ in }, onDeleteTask: { _ in }, onClearCompleted: {},
-            emptyWidgets: hiddenForEmpty
-          )
-          if !hiddenForEmpty.isEmpty {
-            DashboardEmptyWidgetsHint()
-          }
-        }
+        DashboardWidgetsBlock(
+          viewModel: viewModel,
+          refreshTriggers: DashboardRefreshTriggers(
+            fetchDashboardData: {}, refreshDashboard: {}, refreshFirstRunSignals: {}, refreshFirstRunSignalsIfIdle: {}
+          ),
+          recentActivityFeed: feed
+        )
         .padding()
       }
     }
     .environment(FamilyManager.shared)
     .environment(AuthManager.shared)
+  }
+
+  private static func fill(_ model: DashboardViewModel, _ feed: ActivityFeedViewModel, _ scenario: Scenario) {
+    let hideable = DashboardWidgetID.hideableWhenEmpty
+    switch scenario {
+    case .newAccount:
+      model.stats = stats(0)
+      model.widgetLoads = Dictionary(uniqueKeysWithValues: hideable.map { ($0, .loaded) })
+    case .established:
+      model.stats = stats(3)
+      model.widgetLoads = Dictionary(uniqueKeysWithValues: hideable.map { ($0, .loaded) })
+      model.suggestions = [suggestion]
+      model.events = [event]
+      model.coachesNeedingFollowup = [coach]
+      model.metrics = [metric]
+      model.interactionTrends = [InteractionTrend(id: "t1", date: "2026-12-01T00:00:00Z", count: 2)]
+      feed.activities = [activity]
+    case .loading:
+      feed.isLoading = true
+    case .failed:
+      model.widgetLoads = Dictionary(uniqueKeysWithValues: hideable.map { ($0, .failed) })
+      feed.errorMessage = "Couldn't load recent activity."
+    }
+  }
+
+  private static func stats(_ count: Int) -> DashboardStats {
+    DashboardStats(
+      coachCount: count, schoolCount: count, interactionCount: count, totalOffers: 0, acceptedOffers: 0,
+      acceptanceRate: nil, interactionsThisMonth: count
+    )
   }
 
   private static let suggestion = Suggestion(
@@ -97,6 +97,24 @@ struct HomeWidgetsGalleryView: View {
     checkinTime: nil, url: nil, description: nil, eventSource: nil, cost: nil, registered: false,
     attended: false, performanceNotes: nil, userId: "gallery-user", createdAt: "2026-02-17T00:00:00Z",
     coachesPresent: nil, updatedAt: "2026-02-17T00:00:00Z"
+  )
+
+  private static let coach = Coach(
+    id: "gallery-coach", firstName: "Pat", lastName: "Lee", email: nil, phone: nil, position: "head",
+    schoolId: "gallery-school", twitterHandle: nil, instagramHandle: nil, notes: nil, lastContactDate: nil,
+    createdAt: "2026-02-10T00:00:00Z", updatedAt: "2026-02-10T00:00:00Z"
+  )
+
+  private static let metric = PerformanceMetric(
+    id: "gallery-metric", userId: "gallery-user", metricType: MetricType(rawValue: "velocity"), value: 82.5,
+    unit: "mph", recordedDate: Date(timeIntervalSince1970: 1_765_000_000), eventId: nil, verified: false,
+    notes: nil, createdAt: Date(timeIntervalSince1970: 1_765_000_000), updatedAt: Date(timeIntervalSince1970: 1_765_000_000)
+  )
+
+  private static let activity = ActivityEvent(
+    id: "gallery-activity", type: .interaction, timestamp: Date(timeIntervalSince1970: 1_765_000_000),
+    title: "Emailed Coach Lee", description: "Emailed Coach Lee", icon: "envelope", entityType: nil, entityId: nil,
+    entityName: nil, isClickable: false, clickUrl: nil, actorUserId: nil
   )
 }
 #endif

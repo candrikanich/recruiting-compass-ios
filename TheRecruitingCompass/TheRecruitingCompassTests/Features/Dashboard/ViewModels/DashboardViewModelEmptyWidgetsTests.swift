@@ -10,6 +10,7 @@ final class DashboardViewModelEmptyWidgetsTests: XCTestCase {
   private var familyService: MockFamilyService!
   private var preferences: MockPreferenceService!
   private var familyManager: FamilyManager!
+  private var summary: MockDashboardSummaryService!
   private var sut: DashboardViewModel!
 
   override func setUp() async throws {
@@ -18,6 +19,7 @@ final class DashboardViewModelEmptyWidgetsTests: XCTestCase {
     dashboard = MockDashboardService()
     familyService = MockFamilyService()
     preferences = MockPreferenceService()
+    summary = MockDashboardSummaryService()
     familyManager = FamilyManager(
       familyService: familyService, authManager: auth, inboundDraftsService: MockInboundDraftsAPIService()
     )
@@ -28,7 +30,7 @@ final class DashboardViewModelEmptyWidgetsTests: XCTestCase {
       familyManager: familyManager,
       preferenceService: preferences,
       videoLinksService: MockVideoLinksService(),
-      summaryService: MockDashboardSummaryService(),
+      summaryService: summary,
       summaryErrorReporter: { _ in }
     )
     await signIn()
@@ -71,14 +73,6 @@ final class DashboardViewModelEmptyWidgetsTests: XCTestCase {
     XCTAssertFalse(sut.isWidgetEmpty(.upcomingEvents))
   }
 
-  func test_performance_emptyDataAndError() async {
-    await sut.fetchMetrics()
-    XCTAssertTrue(sut.isWidgetEmpty(.performance))
-    dashboard.shouldThrowFetchMetrics = true
-    await sut.fetchMetrics()
-    XCTAssertFalse(sut.isWidgetEmpty(.performance))
-  }
-
   func test_actionItems_emptyDataPendingAndError() async {
     await sut.fetchSuggestions()
     XCTAssertTrue(sut.isWidgetEmpty(.actionItems))
@@ -93,23 +87,157 @@ final class DashboardViewModelEmptyWidgetsTests: XCTestCase {
     XCTAssertFalse(sut.isWidgetEmpty(.actionItems))
   }
 
-  func test_coachFollowup_noSchools_isEmpty() async {
+  func test_performance_empty_data_error() async {
+    await sut.fetchMetrics()
+    XCTAssertTrue(sut.isWidgetEmpty(.performance), "empty")
+
+    dashboard.stubbedMetrics = [Self.metric]
+    await sut.fetchMetrics()
+    XCTAssertFalse(sut.isWidgetEmpty(.performance), "loaded with data")
+
+    dashboard.stubbedMetrics = []
+    dashboard.shouldThrowFetchMetrics = true
+    await sut.fetchMetrics()
+    XCTAssertFalse(sut.isWidgetEmpty(.performance), "error")
+  }
+
+  func test_coachFollowup_empty_data_error() async {
     await sut.fetchCoachesFollowup()
-    XCTAssertTrue(sut.isWidgetEmpty(.coachFollowup))
+    XCTAssertTrue(sut.isWidgetEmpty(.coachFollowup), "empty: no schools yet")
+
+    dashboard.stubbedSchools = [School.mock(id: "s1", name: "Alpha U")]
+    dashboard.stubbedCoaches = [Coach.mock(id: "c1", firstName: "Pat", lastName: "Lee")]
+    await sut.fetchCoachesFollowup()
+    XCTAssertFalse(sut.coachesNeedingFollowup.isEmpty, "precondition: this coach needs a follow-up")
+    XCTAssertFalse(sut.isWidgetEmpty(.coachFollowup), "loaded with data")
+
+    dashboard.shouldThrowFetchSchools = true
+    await sut.fetchCoachesFollowup()
+    XCTAssertFalse(sut.isWidgetEmpty(.coachFollowup), "error: a failed read is not 'caught up'")
   }
 
-  func test_interactionTrends_noInteractionsEver_isEmpty() async {
+  func test_coachFollowup_errorBeforeAnyLoad_isNotEmpty() async {
+    dashboard.shouldThrowFetchSchools = true
+    await sut.fetchCoachesFollowup()
+    XCTAssertFalse(sut.isWidgetEmpty(.coachFollowup))
+  }
+
+  func test_interactionTrends_empty_data_olderOnly_error() async {
     await sut.fetchInteractionTrends()
-    XCTAssertTrue(sut.isWidgetEmpty(.interactionTrends))
+    XCTAssertTrue(sut.isWidgetEmpty(.interactionTrends), "empty: no interaction ever")
+
+    dashboard.stubbedInteractions = [Self.interaction(on: ISO8601DateFormatter().string(from: .now))]
+    await sut.fetchInteractionTrends()
+    XCTAssertFalse(sut.interactionTrends.isEmpty, "precondition: a recent interaction makes trends")
+    XCTAssertFalse(sut.isWidgetEmpty(.interactionTrends), "loaded with data")
   }
 
-  func test_atAGlance_followsTheStats() async {
-    XCTAssertFalse(sut.isWidgetEmpty(.atAGlance), "no stats yet: loading")
+  func test_interactionTrends_onlyAnOldInteraction_stillShowsLastOne() async {
+    dashboard.stubbedInteractions = [Self.interaction(on: "2020-01-01T00:00:00Z")]
+    await sut.fetchInteractionTrends()
+    XCTAssertTrue(sut.interactionTrends.isEmpty, "precondition: nothing in the 30-day window")
+    XCTAssertNotNil(sut.interactionTrendsLastDate, "precondition: but there is a last interaction")
+    XCTAssertFalse(sut.isWidgetEmpty(.interactionTrends), "its 'Last one' line is still something to show")
+  }
+
+  func test_interactionTrends_error_isNotEmpty() async {
+    await sut.fetchInteractionTrends()
+    dashboard.shouldThrowFetchInteractions = true
+    await sut.fetchInteractionTrends()
+    XCTAssertFalse(sut.isWidgetEmpty(.interactionTrends), "error after an empty load")
+  }
+
+  func test_interactionTrends_errorBeforeAnyLoad_isNotEmpty() async {
+    dashboard.shouldThrowFetchInteractions = true
+    await sut.fetchInteractionTrends()
+    XCTAssertFalse(sut.isWidgetEmpty(.interactionTrends))
+  }
+
+  func test_atAGlance_loading_empty_data_error() async {
+    XCTAssertFalse(sut.isWidgetEmpty(.atAGlance), "loading: no stats yet")
+
     dashboard.stubbedStats = DashboardStats(
       coachCount: 0, schoolCount: 0, interactionCount: 0, totalOffers: 0, acceptedOffers: 0, acceptanceRate: nil
     )
     await sut.fetchDashboardData()
-    XCTAssertTrue(sut.isWidgetEmpty(.atAGlance))
+    XCTAssertTrue(sut.isWidgetEmpty(.atAGlance), "empty")
+
+    dashboard.stubbedStats = DashboardStats(
+      coachCount: 1, schoolCount: 1, interactionCount: 1, totalOffers: 0, acceptedOffers: 0, acceptanceRate: nil
+    )
+    await sut.fetchDashboardData()
+    XCTAssertFalse(sut.isWidgetEmpty(.atAGlance), "loaded with data")
+  }
+
+  func test_atAGlance_statsError_isNotEmpty() async {
+    dashboard.shouldThrowFetchStats = true
+    await sut.fetchDashboardData()
+    XCTAssertTrue(sut.statsLoadFailed)
+    XCTAssertFalse(sut.isWidgetEmpty(.atAGlance), "a failed stats read is not an empty account")
+  }
+
+  // MARK: - Summary RPC path marks the same widgets
+
+  func test_summaryPath_emptyBody_marksTheFourBodyWidgetsLoadedAndEmpty() async {
+    summary.result = .success(DashboardSummaryFixtures.decode(DashboardSummaryFixtures.noPlayerJSON))
+    sut.isSummaryRPCEnabled = { true }
+    await sut.fetchDashboardData()
+
+    for id in [DashboardWidgetID.upcomingEvents, .performance, .interactionTrends, .coachFollowup] {
+      XCTAssertTrue(sut.isWidgetEmpty(id), "\(id) loaded empty from the summary")
+    }
+  }
+
+  func test_summaryPath_bodyWithData_isNotEmpty() async {
+    sut.isSummaryRPCEnabled = { true }
+    await sut.fetchDashboardData()
+
+    for id in [DashboardWidgetID.upcomingEvents, .performance, .interactionTrends, .coachFollowup] {
+      XCTAssertFalse(sut.isWidgetEmpty(id), "\(id) has data in the summary")
+    }
+  }
+
+  func test_summaryPath_userHiddenWidget_isNotMarkedLoaded() async {
+    summary.result = .success(DashboardSummaryFixtures.decode(DashboardSummaryFixtures.noPlayerJSON))
+    sut.isSummaryRPCEnabled = { true }
+    var visibility = DashboardWidgetVisibility.default
+    visibility.widgets.performanceSummary = false
+    preferences.stubbedDashboardVisibility = visibility
+    await sut.fetchDashboardData()
+
+    XCTAssertNil(sut.widgetLoads[.performance], "hidden by the user: its data was cleared, not loaded")
+    XCTAssertEqual(sut.widgetLoads[.upcomingEvents], .loaded)
+  }
+
+  // MARK: - Recent activity and the settings note
+
+  func test_recentActivityFeed_everyPresentation_reportsOnlyWhatItKnows() {
+    XCTAssertEqual(ActivityFeedViewModel.Presentation.empty.reportedEmptiness, true)
+    XCTAssertEqual(ActivityFeedViewModel.Presentation.content.reportedEmptiness, false)
+    XCTAssertNil(ActivityFeedViewModel.Presentation.loading.reportedEmptiness)
+    XCTAssertNil(ActivityFeedViewModel.Presentation.failed("x").reportedEmptiness, "a failed feed is never 'empty'")
+  }
+
+  func test_settingsNote_isOnlyOnHideableWidgets() {
+    for id in DashboardWidgetID.allCases {
+      XCTAssertEqual(
+        id.shownWhenThereIsDataNote, id.hidesWhenEmpty ? "Shown when there's data" : nil, "\(id)"
+      )
+    }
+  }
+
+  private static let metric = PerformanceMetric(
+    id: "m1", userId: "user-1", metricType: MetricType(rawValue: "velocity"), value: 82.5, unit: "mph",
+    recordedDate: Date(timeIntervalSince1970: 1_765_000_000), eventId: nil, verified: false, notes: nil,
+    createdAt: Date(timeIntervalSince1970: 1_765_000_000), updatedAt: Date(timeIntervalSince1970: 1_765_000_000)
+  )
+
+  private static func interaction(on date: String) -> Interaction {
+    Interaction(
+      id: "i1", type: .email, direction: .outbound, schoolId: nil, coachId: nil, subject: nil, content: nil,
+      sentiment: nil, occurredAt: date, loggedBy: "user-1", attachments: nil, familyUnitId: "family-1",
+      createdAt: date, updatedAt: date
+    )
   }
 
   func test_recentActivity_reportedEmptyContentAndLoading() {

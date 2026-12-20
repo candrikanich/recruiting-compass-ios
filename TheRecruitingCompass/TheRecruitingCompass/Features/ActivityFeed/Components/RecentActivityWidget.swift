@@ -1,24 +1,32 @@
 import SwiftUI
 
 struct RecentActivityWidget: View {
-  @State private var viewModel = ActivityFeedViewModel()
+  @State private var viewModel: ActivityFeedViewModel
+  /// False when a caller handed in a ready feed (the Debug gallery): nothing may fetch or subscribe then.
+  private let managesFeed: Bool
+  /// A feed that has not started loading looks empty; showing that would hide the card and flash it back in.
+  @State private var hasStartedLoading = false
   @Environment(\.scenePhase) private var scenePhase
   @Environment(FamilyManager.self) private var familyManager
   /// Reports whether the feed is empty (true), has entries (false) or is still loading or failed (nil). The
   /// dashboard uses it for its unlock hint; an empty feed renders nothing here but stays mounted so it can refill.
   var onEmptyChange: ((Bool?) -> Void)?
 
-  private var emptiness: Bool? {
-    switch viewModel.presentation {
-    case .empty: return true
-    case .content: return false
-    case .loading, .failed: return nil
-    }
+  init(onEmptyChange: ((Bool?) -> Void)? = nil, feed: ActivityFeedViewModel? = nil) {
+    self.onEmptyChange = onEmptyChange
+    _viewModel = State(initialValue: feed ?? ActivityFeedViewModel())
+    managesFeed = feed == nil
   }
+
+  private var presentation: ActivityFeedViewModel.Presentation {
+    managesFeed && !hasStartedLoading ? .loading : viewModel.presentation
+  }
+
+  private var emptiness: Bool? { presentation.reportedEmptiness }
 
   var body: some View {
     Group {
-      if viewModel.presentation == .empty {
+      if presentation == .empty {
         // Zero-size but mounted: lifecycle modifiers need a view to attach to, and the feed must keep listening.
         Color.clear.frame(width: 0, height: 0).accessibilityHidden(true)
       } else {
@@ -26,18 +34,23 @@ struct RecentActivityWidget: View {
       }
     }
     .task {
+      guard managesFeed else { return }
+      hasStartedLoading = true
       await viewModel.loadAndSubscribe()
     }
     .onChange(of: emptiness, initial: true) { _, newValue in
       onEmptyChange?(newValue)
     }
     .onChange(of: familyManager.familyUnitId) { _, _ in
+      guard managesFeed else { return }
       Task { await viewModel.familyDidChange() }
     }
     .onDisappear {
+      guard managesFeed else { return }
       Task { await viewModel.tearDownRealtime() }
     }
     .onChange(of: scenePhase) { _, newValue in
+      guard managesFeed else { return }
       if newValue == .active {
         Task { await viewModel.loadAndSubscribe() }
       } else if newValue == .background {
@@ -71,7 +84,7 @@ struct RecentActivityWidget: View {
 
       Divider()
 
-      switch viewModel.presentation {
+      switch presentation {
       case .loading:
         ProgressView()
           .frame(maxWidth: .infinity, alignment: .center)
@@ -146,5 +159,17 @@ struct RecentActivityWidget: View {
   NavigationStack {
     RecentActivityWidget()
       .padding()
+  }
+}
+
+extension ActivityFeedViewModel.Presentation {
+  /// What the dashboard may conclude from the feed: empty (true), has entries (false), or not known yet because
+  /// it is loading or failed (nil). A failed feed is never reported as empty, so it is never hidden.
+  var reportedEmptiness: Bool? {
+    switch self {
+    case .empty: return true
+    case .content: return false
+    case .loading, .failed: return nil
+    }
   }
 }

@@ -156,7 +156,7 @@ final class DashboardViewModel {
 
   var widgetEmptiness: DashboardWidgetEmptiness {
     var loads = widgetLoads
-    loads[.atAGlance] = stats != nil ? .loaded : (statsLoadFailed ? .failed : .loading)
+    loads[.atAGlance] = statsLoadFailed ? .failed : (stats != nil ? .loaded : .loading)
     loads[.recentActivity] = recentActivityIsEmpty == nil ? .loading : .loaded
     return DashboardWidgetEmptiness(
       loads: loads,

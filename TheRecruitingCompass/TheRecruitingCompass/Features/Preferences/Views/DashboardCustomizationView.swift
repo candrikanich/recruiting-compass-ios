@@ -99,8 +99,8 @@ struct DashboardCustomizationView: View {
               .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
               Text(id.label)
-              if id.hidesWhenEmpty {
-                Text("Shown when there's data")
+              if let note = id.shownWhenThereIsDataNote {
+                Text(note)
                   .font(.brand(.caption))
                   .foregroundStyle(Color.secondaryText)
               }

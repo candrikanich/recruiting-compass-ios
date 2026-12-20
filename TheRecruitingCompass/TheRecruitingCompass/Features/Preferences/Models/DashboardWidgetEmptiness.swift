@@ -22,6 +22,11 @@ extension DashboardWidgetID {
   /// or it could never notice that data arrived.
   var reportsOwnEmptiness: Bool { self == .recentActivity }
 
+  /// Under a widget's name in Dashboard settings, so a user who switches an empty widget on isn't left wondering.
+  var shownWhenThereIsDataNote: String? {
+    hidesWhenEmpty ? String(localized: "Shown when there's data") : nil
+  }
+
   static let hideableWhenEmpty: [DashboardWidgetID] = allCases.filter(\.hidesWhenEmpty)
 }
 
