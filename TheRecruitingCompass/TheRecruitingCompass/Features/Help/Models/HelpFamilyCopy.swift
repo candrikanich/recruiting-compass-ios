@@ -16,7 +16,9 @@ enum HelpFamilyCopy {
   static let createdForYou = "Your family is created automatically when you sign up. There's nothing to set up."
 
   static let invitedJoin =
-    "If a family member or guardian invited you, you join their existing family rather than starting a new one."
+    "If a family member or guardian invited you, you join their existing family rather than starting a new one. "
+    + "A parent or guardian who confirms a 13–17 player's account from the consent link in their email joins "
+    + "that player's family the same way."
 
   static let removedOrDeleted =
     "The next time you open the app you'll be asked to create a new family or join one with a Family Code. "
