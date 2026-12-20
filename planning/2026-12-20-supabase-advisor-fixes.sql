@@ -46,7 +46,7 @@ revoke execute on function public.video_links_set_updated_at()           from pu
 revoke execute on function public._caller_has_parent_in_family() from public, anon;
 grant  execute on function public._caller_has_parent_in_family() to authenticated;
 
--- iOS calls this signed in only (PerformanceMetrics). It's SECURITY INVOKER, so
+-- iOS calls this signed in only (PerformanceServiceImpl). It's SECURITY INVOKER, so
 -- RLS already protects it; this just removes it from the signed-out API.
 revoke execute on function public.set_primary_metric(uuid) from public, anon;
 grant  execute on function public.set_primary_metric(uuid) to authenticated;
