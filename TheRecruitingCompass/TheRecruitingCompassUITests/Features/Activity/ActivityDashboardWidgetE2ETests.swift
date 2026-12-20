@@ -104,28 +104,18 @@ final class ActivityDashboardWidgetE2ETests: XCTestCase {
 
   // MARK: - Phase 2: Widget Empty State
 
-  /// Test: Widget shows empty state when no activities exist
+  /// Test: an empty feed hides the widget instead of showing a "No recent activity" card (ios#426)
   @MainActor
-  func testDashboardWidget_emptyState_displaysCorrectly() throws {
+  func testDashboardWidget_emptyFeed_isHiddenNotShownAsEmptyCard() throws {
     let widgetLoaded = try loginAndScrollToWidget()
 
-    guard widgetLoaded else {
-      throw XCTSkip("Recent Activity widget not found on dashboard")
+    if widgetLoaded {
+      throw XCTSkip("Activities exist - cannot test the hidden empty widget with live data")
     }
 
-    add(app.takeScreenshot(name: "08-widget-empty-check"))
-
-    // If activities exist, skip this test
-    if !screen.widgetEmptyState.exists {
-      throw XCTSkip("Activities exist - cannot test widget empty state with live data")
-    }
-
-    XCTAssertTrue(
-      screen.widgetEmptyState.exists,
-      "Widget empty state text 'No recent activity' should be visible"
-    )
-
-    add(app.takeScreenshot(name: "09-widget-empty-verified"))
+    add(app.takeScreenshot(name: "08-widget-empty-hidden"))
+    XCTAssertFalse(screen.widgetEmptyState.exists, "an empty feed renders nothing, not a 'No recent activity' card")
+    XCTAssertFalse(screen.widgetTitle.exists)
   }
 
   // MARK: - Phase 3: Activity Row Accessibility

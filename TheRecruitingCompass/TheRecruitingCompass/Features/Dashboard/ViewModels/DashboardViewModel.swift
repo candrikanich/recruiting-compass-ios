@@ -137,6 +137,48 @@ final class DashboardViewModel {
   /// Widgets render once the stats say the family has data, or when the stats failed and can't say otherwise.
   var showsWidgets: Bool { statsLoadFailed || !isEmpty }
 
+  // MARK: - Empty widgets
+
+  /// Per-widget fetch outcome. A missing entry means "still loading", so a widget is never judged empty
+  /// before its own read finished and a failed read is never mistaken for "no data".
+  var widgetLoads: [DashboardWidgetID: DashboardWidgetLoad] = [:]
+  /// Reported by the recent-activity widget, which owns its own feed; nil while that feed is loading or failed.
+  private var recentActivityIsEmpty: Bool?
+
+  func setRecentActivityEmpty(_ isEmpty: Bool?) { recentActivityIsEmpty = isEmpty }
+
+  func markWidget(_ id: DashboardWidgetID, _ load: DashboardWidgetLoad) { widgetLoads[id] = load }
+
+  /// A cancelled read says nothing about the data, so it leaves the previous outcome in place.
+  private func markFailed(_ id: DashboardWidgetID, _ error: Error) {
+    if !ViewModelHelpers.isCancellation(error) { markWidget(id, .failed) }
+  }
+
+  var widgetEmptiness: DashboardWidgetEmptiness {
+    var loads = widgetLoads
+    loads[.atAGlance] = stats != nil ? .loaded : (statsLoadFailed ? .failed : .loading)
+    loads[.recentActivity] = recentActivityIsEmpty == nil ? .loading : .loaded
+    return DashboardWidgetEmptiness(
+      loads: loads,
+      counts: [
+        .actionItems: suggestions.count + suggestionsPendingCount,
+        .coachFollowup: coachFollowupTotal ?? coachesNeedingFollowup.count,
+        .upcomingEvents: events.count,
+        .atAGlance: isEmpty ? 0 : 1,
+        .performance: metrics.count,
+        .interactionTrends: interactionTrends.count + (interactionTrendsLastDate == nil ? 0 : 1),
+        .recentActivity: recentActivityIsEmpty == true ? 0 : 1
+      ]
+    )
+  }
+
+  func isWidgetEmpty(_ id: DashboardWidgetID) -> Bool { widgetEmptiness.isEmpty(id) }
+
+  /// Visible widgets that loaded with nothing to show: the dashboard skips them and shows one hint instead.
+  var widgetsHiddenForEmpty: Set<DashboardWidgetID> {
+    widgetEmptiness.hiddenForEmpty(visibility: widgetVisibility.widgets)
+  }
+
   // MARK: - At-a-Glance Computed Properties
 
   var schoolsWithOffers: Int {
@@ -318,6 +360,9 @@ final class DashboardViewModel {
     fetchGeneration += 1
     let myGeneration = fetchGeneration
     let key = currentLoadKey
+    // Another athlete or family has its own data: forget what the last one loaded. A plain refresh keeps it so
+    // a widget doesn't flip between hidden and its placeholder while the same data reloads.
+    if key != lastLoadedKey { widgetLoads = [:] }
 
     isLoading = true
     errorMessage = nil
@@ -417,6 +462,7 @@ final class DashboardViewModel {
     guard needed else {
       suggestions = []
       suggestionsPendingCount = 0
+      widgetLoads[.actionItems] = nil
       return
     }
     await fetchSuggestions()
@@ -425,6 +471,7 @@ final class DashboardViewModel {
   func fetchEventsIfNeeded(_ needed: Bool) async {
     guard needed else {
       events = []
+      widgetLoads[.upcomingEvents] = nil
       return
     }
     await fetchEvents()
@@ -433,6 +480,7 @@ final class DashboardViewModel {
   func fetchMetricsIfNeeded(_ needed: Bool) async {
     guard needed else {
       metrics = []
+      widgetLoads[.performance] = nil
       return
     }
     await fetchMetrics()
@@ -442,6 +490,7 @@ final class DashboardViewModel {
     guard needed else {
       interactionTrends = []
       interactionTrendsLastDate = nil
+      widgetLoads[.interactionTrends] = nil
       return
     }
     await fetchInteractionTrends()
@@ -454,6 +503,7 @@ final class DashboardViewModel {
       allSchools = []
       coachFollowupTotal = nil
       coachTotal = nil
+      widgetLoads[.coachFollowup] = nil
       return
     }
     await fetchCoachesFollowup()
@@ -541,6 +591,7 @@ final class DashboardViewModel {
       )
       suggestions = result.suggestions.sorted { $0.urgency.sortWeight < $1.urgency.sortWeight }
       suggestionsPendingCount = result.pendingCount
+      markWidget(.actionItems, .loaded)
     } catch let err as SuggestionsAPIError where err == .unauthorized {
       // Token may be expired; refresh session once and retry with new access token (JWT)
       do {
@@ -552,15 +603,18 @@ final class DashboardViewModel {
       )
         suggestions = result.suggestions.sorted { $0.urgency.sortWeight < $1.urgency.sortWeight }
         suggestionsPendingCount = result.pendingCount
+        markWidget(.actionItems, .loaded)
       } catch {
         logger.warning("Failed to load suggestions after refresh: \(error.localizedDescription)")
         suggestionsError = "Couldn't load action items. Pull to refresh."
+        markWidget(.actionItems, .failed)
       }
     } catch let error where ViewModelHelpers.isCancellation(error) {
       logger.debug("fetchSuggestions cancelled")
     } catch {
       logger.warning("Failed to load suggestions: \(error.localizedDescription)")
       suggestionsError = "Couldn't load action items. Pull to refresh."
+      markWidget(.actionItems, .failed)
     }
   }
 
@@ -594,8 +648,10 @@ final class DashboardViewModel {
       events = try await dashboardService.fetchEvents(
         userId: userId, startingOnOrAfter: LocalDateString.today(now: now()), limit: 10
       )
+      markWidget(.upcomingEvents, .loaded)
     } catch {
       logger.warning("Failed to load events: \(error.localizedDescription)")
+      markFailed(.upcomingEvents, error)
     }
   }
 
@@ -606,6 +662,7 @@ final class DashboardViewModel {
       coachesNeedingFollowup = []
       allCoaches = []
       allSchools = []
+      markWidget(.coachFollowup, .loaded)
       return
     }
     do {
@@ -615,13 +672,16 @@ final class DashboardViewModel {
       guard !schoolIds.isEmpty else {
         coachesNeedingFollowup = []
         allCoaches = []
+        markWidget(.coachFollowup, .loaded)
         return
       }
       let coaches = try await dashboardService.fetchCoaches(schoolIds: schoolIds)
       allCoaches = coaches
       coachesNeedingFollowup = CoachFollowup.stale(coaches, asOf: Date.now)
+      markWidget(.coachFollowup, .loaded)
     } catch {
       logger.warning("Failed to load coaches follow-up: \(error.localizedDescription)")
+      markFailed(.coachFollowup, error)
     }
   }
 
@@ -629,8 +689,10 @@ final class DashboardViewModel {
     guard let userId = targetUserId else { return }
     do {
       metrics = try await dashboardService.fetchMetrics(userId: userId, limit: 10)
+      markWidget(.performance, .loaded)
     } catch {
       logger.warning("Failed to load metrics: \(error.localizedDescription)")
+      markFailed(.performance, error)
     }
   }
 
@@ -649,8 +711,10 @@ final class DashboardViewModel {
       } else {
         interactionTrendsLastDate = summary.lastInteractionDate
       }
+      markWidget(.interactionTrends, .loaded)
     } catch {
       logger.warning("Failed to load interaction trends: \(error.localizedDescription)")
+      markFailed(.interactionTrends, error)
     }
   }
 

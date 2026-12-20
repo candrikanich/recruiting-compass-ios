@@ -211,6 +211,7 @@ struct DashboardView: View {
 
       if viewModel.showsWidgets {
         dashboardAllWidgets()
+        emptyWidgetsHint
       }
 
       DashboardPublicProfileCard(
@@ -242,6 +243,7 @@ struct DashboardView: View {
 
         if viewModel.showsWidgets {
           dashboardAllWidgets(excludeWidthClasses: [.sidebar])
+          emptyWidgetsHint
         }
 
         Spacer()
@@ -269,6 +271,13 @@ struct DashboardView: View {
   }
 
   // MARK: - Shared Sections
+
+  @ViewBuilder
+  private var emptyWidgetsHint: some View {
+    if !viewModel.widgetsHiddenForEmpty.isEmpty {
+      DashboardEmptyWidgetsHint()
+    }
+  }
 
   @ViewBuilder
   private var dashboardTopSection: some View {
@@ -444,7 +453,9 @@ struct DashboardView: View {
         Task { await viewModel.fetchDashboardData() }
       },
       excludeWidthClasses: excludeWidthClasses,
-      onlyWidthClasses: onlyWidthClasses
+      onlyWidthClasses: onlyWidthClasses,
+      emptyWidgets: viewModel.widgetsHiddenForEmpty,
+      onRecentActivityEmptyChange: { viewModel.setRecentActivityEmpty($0) }
     )
   }
 }

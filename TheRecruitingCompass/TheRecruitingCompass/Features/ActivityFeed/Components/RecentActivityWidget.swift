@@ -4,8 +4,50 @@ struct RecentActivityWidget: View {
   @State private var viewModel = ActivityFeedViewModel()
   @Environment(\.scenePhase) private var scenePhase
   @Environment(FamilyManager.self) private var familyManager
+  /// Reports whether the feed is empty (true), has entries (false) or is still loading or failed (nil). The
+  /// dashboard uses it for its unlock hint; an empty feed renders nothing here but stays mounted so it can refill.
+  var onEmptyChange: ((Bool?) -> Void)?
+
+  private var emptiness: Bool? {
+    switch viewModel.presentation {
+    case .empty: return true
+    case .content: return false
+    case .loading, .failed: return nil
+    }
+  }
 
   var body: some View {
+    Group {
+      if viewModel.presentation == .empty {
+        // Zero-size but mounted: lifecycle modifiers need a view to attach to, and the feed must keep listening.
+        Color.clear.frame(width: 0, height: 0).accessibilityHidden(true)
+      } else {
+        card
+      }
+    }
+    .task {
+      await viewModel.loadAndSubscribe()
+    }
+    .onChange(of: emptiness, initial: true) { _, newValue in
+      onEmptyChange?(newValue)
+    }
+    .onChange(of: familyManager.familyUnitId) { _, _ in
+      Task { await viewModel.familyDidChange() }
+    }
+    .onDisappear {
+      Task { await viewModel.tearDownRealtime() }
+    }
+    .onChange(of: scenePhase) { _, newValue in
+      if newValue == .active {
+        Task { await viewModel.loadAndSubscribe() }
+      } else if newValue == .background {
+        Task { await viewModel.tearDownRealtime() }
+      }
+    }
+  }
+
+  @ViewBuilder
+  private var card: some View {
     VStack(alignment: .leading, spacing: 12) {
       // Header
       HStack {
@@ -52,10 +94,7 @@ struct RecentActivityWidget: View {
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("recent-activity-error-state")
       case .empty:
-        Text("No recent activity")
-          .font(.brand(.caption))
-          .foregroundStyle(Color.secondaryText)
-          .padding(.vertical, 16)
+        EmptyView()
       case .content:
         VStack(spacing: 8) {
           ForEach(viewModel.recentActivities) { event in
@@ -94,22 +133,6 @@ struct RecentActivityWidget: View {
     .clipShape(.rect(cornerRadius: 12))
     .brandShadowSm()
     .accessibilityIdentifier("recent-activity-widget")
-    .task {
-      await viewModel.loadAndSubscribe()
-    }
-    .onChange(of: familyManager.familyUnitId) { _, _ in
-      Task { await viewModel.familyDidChange() }
-    }
-    .onDisappear {
-      Task { await viewModel.tearDownRealtime() }
-    }
-    .onChange(of: scenePhase) { _, newValue in
-      if newValue == .active {
-        Task { await viewModel.loadAndSubscribe() }
-      } else if newValue == .background {
-        Task { await viewModel.tearDownRealtime() }
-      }
-    }
   }
 
   // MARK: - Accessibility

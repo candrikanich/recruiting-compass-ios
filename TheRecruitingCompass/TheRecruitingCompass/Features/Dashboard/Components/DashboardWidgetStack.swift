@@ -43,6 +43,10 @@ struct DashboardWidgetStack: View {
   var excludeWidthClasses: Set<WidgetWidth>?
   /// When set, only widgets whose `widthClass` is in this set are rendered (iPad sidebar pass).
   var onlyWidthClasses: Set<WidgetWidth>?
+  /// Visible widgets that loaded with nothing in them. Skipped here; `DashboardEmptyWidgetsHint` explains why.
+  var emptyWidgets: Set<DashboardWidgetID> = []
+  /// The recent-activity widget fetches its own feed, so it tells the dashboard when that feed is empty.
+  var onRecentActivityEmptyChange: ((Bool?) -> Void)?
 
   var body: some View {
     VStack(spacing: 16) {
@@ -53,6 +57,7 @@ struct DashboardWidgetStack: View {
   }
 
   private func passesWidthFilter(_ id: DashboardWidgetID) -> Bool {
+    if emptyWidgets.contains(id), !id.reportsOwnEmptiness { return false }
     if let excludeWidthClasses, excludeWidthClasses.contains(id.widthClass) { return false }
     if let onlyWidthClasses, !onlyWidthClasses.contains(id.widthClass) { return false }
     return true
@@ -131,7 +136,7 @@ struct DashboardWidgetStack: View {
 
     case .recentActivity:
       if visibility.recentActivity {
-        RecentActivityWidget()
+        RecentActivityWidget(onEmptyChange: onRecentActivityEmptyChange)
       }
     }
   }
