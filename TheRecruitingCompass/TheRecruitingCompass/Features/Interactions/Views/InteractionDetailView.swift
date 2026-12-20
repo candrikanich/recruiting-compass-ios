@@ -112,6 +112,11 @@ struct InteractionDetailView: View {
     } message: {
       Text("Are you sure you want to delete this interaction? This action cannot be undone.")
     }
+    .alert("Couldn't delete", isPresented: $viewModel.isShowingDeleteError) {
+      Button("OK", role: .cancel) {}
+    } message: {
+      if let error = viewModel.deleteErrorMessage { Text(error) }
+    }
     .task {
       await viewModel.loadInteraction()
     }
