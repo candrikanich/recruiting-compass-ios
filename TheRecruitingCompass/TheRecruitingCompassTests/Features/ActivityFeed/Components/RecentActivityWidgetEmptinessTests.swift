@@ -36,4 +36,46 @@ final class RecentActivityWidgetEmptinessTests: XCTestCase {
 
     XCTAssertEqual(reports.first, .some(true), "a ready feed with nothing in it is genuinely empty")
   }
+
+  /// The unit host has no active family, so the widget's own load fails at once. Once it has, the card must show
+  /// that failure (message and Try again), not a spinner: a widget stuck in "unstarted" spins forever in the app,
+  /// never shows entries and never hides when empty. Failed and unstarted both report nil, so only the card tells.
+  func test_widgetThatLoadsItsOwnFeed_leavesTheUnstartedStateOnceTheLoadSettles() {
+    XCTAssertNil(FamilyManager.shared.resolvedFamilyUnitId, "precondition: no active family, so the load fails")
+    AccessibilityAutomation.require()
+    let host = UIHostingController(
+      rootView: NavigationStack { RecentActivityWidget().environment(FamilyManager.shared) })
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+    window.rootViewController = host
+    window.makeKeyAndVisible()
+    host.view.layoutIfNeeded()
+    defer { window.isHidden = true }
+
+    var rendered = Set<String>()
+    let deadline = Date().addingTimeInterval(2)
+    repeat {
+      RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+      rendered = []
+      collectAccessibilityLabels(host.view, into: &rendered)
+    } while !rendered.contains(failedMessage) && Date() < deadline
+
+    XCTAssertTrue(rendered.contains(failedMessage), "a settled failed load shows its message, got \(rendered)")
+    XCTAssertTrue(rendered.contains("Try again"), "the failed card offers Try again, got \(rendered)")
+  }
+
+  private let failedMessage = "Unable to load activities. Please sign in."
+
+  /// Every accessibility label in the hosted tree.
+  private func collectAccessibilityLabels(_ node: Any, into found: inout Set<String>) {
+    guard let object = node as? NSObject else { return }
+    if let label = object.accessibilityLabel, !label.isEmpty { found.insert(label) }
+    let count = object.accessibilityElementCount()
+    if count != NSNotFound, count > 0 {
+      for index in 0..<count {
+        if let child = object.accessibilityElement(at: index) { collectAccessibilityLabels(child, into: &found) }
+      }
+    }
+    object.accessibilityElements?.forEach { collectAccessibilityLabels($0, into: &found) }
+    (object as? UIView)?.subviews.forEach { collectAccessibilityLabels($0, into: &found) }
+  }
 }
