@@ -27,6 +27,12 @@ enum AppEntryPoint {
       return
     }
     #endif
+    #if DEBUG
+    if LaunchEnvironment.showsInteractionDeleteGallery(arguments: ProcessInfo.processInfo.arguments) {
+      InteractionDeleteGalleryApp.main()
+      return
+    }
+    #endif
     if launchedAsUnitTestHost {
       UnitTestHostApp.main()
     } else {

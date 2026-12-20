@@ -34,6 +34,16 @@ enum LaunchEnvironment {
     #endif
   }
 
+  /// Debug-only: `--interaction-delete-gallery` launches the interaction detail screen on a stub service whose delete
+  /// always fails. False in Release.
+  static func showsInteractionDeleteGallery(arguments: [String]) -> Bool {
+    #if DEBUG
+    arguments.contains("--interaction-delete-gallery")
+    #else
+    false
+    #endif
+  }
+
   /// Debug-only: `--motion-gallery` launches a backend-free screen with the paywall period picker, the
   /// hold-to-confirm button, the progress button and the skeleton reveal. False in Release.
   static func showsMotionGallery(arguments: [String]) -> Bool {
