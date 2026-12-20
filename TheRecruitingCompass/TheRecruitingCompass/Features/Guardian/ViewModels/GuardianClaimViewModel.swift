@@ -29,6 +29,16 @@ final class GuardianClaimViewModel {
   var loginPassword = ""
   var errorMessage: String?
 
+  /// A guardian with no account creates one here rather than from the app's sign-in screen: only this path signs
+  /// up with `skipVerificationEmail: true`, which makes the server join them to the player's family instead of
+  /// giving them a solo one on top of it (ios#456).
+  var isCreatingAccount = true
+  var signupFirstName = ""
+  var signupLastName = ""
+  var signupPassword = ""
+  var signupConfirmPassword = ""
+  var signupAgreeToTerms = false
+
   private let token: String
   private let guardianService: any GuardianManaging
   private let authManager: any AuthManaging
@@ -82,6 +92,56 @@ final class GuardianClaimViewModel {
         (error as? GuardianServiceError)?.message(fallback: Self.loadFailed) ?? Self.loadFailed
       )
     }
+  }
+
+  private static let signupFailed = "Couldn't create your account. Check your connection and try again."
+
+  func createAccountAndConfirm() async {
+    errorMessage = nil
+    guard let details = claimDetails else { return }
+    let first = signupFirstName.trimmingCharacters(in: .whitespaces)
+    let last = signupLastName.trimmingCharacters(in: .whitespaces)
+    if let validationError = signupValidationError(first: first, last: last) {
+      errorMessage = validationError
+      return
+    }
+
+    isConfirming = true
+    do {
+      let captchaToken = try await turnstileTokenProvider.getToken()
+      try await authManager.signup(
+        email: details.guardianEmail,
+        password: signupPassword,
+        fullName: "\(first) \(last)",
+        role: .parent,
+        familyCode: nil,
+        dateOfBirth: nil,
+        graduationYear: nil,
+        primarySport: nil,
+        gender: nil,
+        zipCode: nil,
+        captchaToken: captchaToken,
+        skipVerificationEmail: true,
+        marketingEmailOptIn: nil,
+        beforePublish: nil
+      )
+    } catch {
+      logger.error("claim signup failed: \(error.localizedDescription)")
+      errorMessage = AuthError.userMessage(for: error, fallback: Self.signupFailed)
+      isConfirming = false
+      return
+    }
+    isConfirming = false
+    // The account exists now; a failed accept leaves the guardian signed in so Confirm can retry it.
+    await confirm()
+  }
+
+  private func signupValidationError(first: String, last: String) -> String? {
+    if first.isEmpty || last.isEmpty { return "Please enter your first and last name" }
+    if signupPassword != signupConfirmPassword { return "Passwords don't match" }
+    if signupPassword.count < 8 { return "Password must be at least 8 characters" }
+    if !signupAgreeToTerms { return "Please agree to the Terms and Privacy Policy" }
+    return nil
   }
 
   func confirm() async {
