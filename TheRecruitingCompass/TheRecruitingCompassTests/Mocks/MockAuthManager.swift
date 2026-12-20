@@ -39,6 +39,10 @@ class MockAuthManager: AuthManaging {
   private(set) var capturedLoginCaptchaToken: String?
   private(set) var capturedSignupCaptchaToken: String?
   private(set) var capturedSignupSkipVerificationEmail: Bool?
+  private(set) var capturedSignupEmail: String?
+  private(set) var capturedSignupFullName: String?
+  private(set) var capturedSignupRole: UserRole?
+  private(set) var capturedSignupFamilyCode: String?
   private(set) var capturedSignupMarketingEmailOptIn: Bool?
   private(set) var capturedResetEmailCaptchaToken: String?
   private(set) var capturedResendEmailCaptchaToken: String?
@@ -174,6 +178,10 @@ class MockAuthManager: AuthManaging {
     capturedSignupGender = gender
     capturedSignupZipCode = zipCode
     capturedSignupSkipVerificationEmail = skipVerificationEmail
+    capturedSignupEmail = email
+    capturedSignupFullName = fullName
+    capturedSignupRole = role
+    capturedSignupFamilyCode = familyCode
 
     if shouldThrowSignupError {
       throw mockErrorToThrow
