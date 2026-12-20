@@ -36,6 +36,35 @@ final class TemplateContextBuilderTests: XCTestCase {
     XCTAssertEqual(d["videoLink"], "https://x/film")
   }
 
+  // {{profileLink}} must never point at an unpublished profile (web#1320 deriveLinks parity).
+  func test_publishedSlug_unpublishedProfileYieldsNoSlug() {
+    XCTAssertNil(TemplateContextBuilder.publishedSlug(vanity: "jordan-lee", hash: "ab12cd", isPublished: false))
+    XCTAssertNil(TemplateContextBuilder.publishedSlug(vanity: nil, hash: "ab12cd", isPublished: nil))
+  }
+
+  func test_publishedSlug_publishedPrefersVanityThenHash() {
+    XCTAssertEqual(
+      TemplateContextBuilder.publishedSlug(vanity: "jordan-lee", hash: "ab12cd", isPublished: true), "jordan-lee")
+    XCTAssertEqual(
+      TemplateContextBuilder.publishedSlug(vanity: nil, hash: "ab12cd", isPublished: true), "ab12cd")
+  }
+
+  func test_unpublishedProfileLeavesProfileLinkUnresolved() {
+    let slug = TemplateContextBuilder.publishedSlug(vanity: "jordan-lee", hash: "ab12cd", isPublished: false)
+    let d = TemplateContextBuilder.buildDerived(
+      prefs: [:], positions: [], metrics: [], events: [], profileSlug: slug,
+      transcriptURL: nil, videoPrimaryURL: nil, gradYear: nil, now: now)
+    XCTAssertNil(d["profileLink"])
+  }
+
+  func test_publishedHashOnlyProfileLinksToHashSlug() {
+    let slug = TemplateContextBuilder.publishedSlug(vanity: nil, hash: "ab12cd", isPublished: true)
+    let d = TemplateContextBuilder.buildDerived(
+      prefs: [:], positions: [], metrics: [], events: [], profileSlug: slug,
+      transcriptURL: nil, videoPrimaryURL: nil, gradYear: nil, now: now)
+    XCTAssertEqual(d["profileLink"], "https://myrecruitingcompass.com/p/ab12cd")
+  }
+
   func test_gradeAppropriateHsCoach() {
     let d = TemplateContextBuilder.buildDerived(
       prefs: ["twelfth_grade_coach": "Coach Twelve", "ninth_grade_coach": "Coach Nine"],

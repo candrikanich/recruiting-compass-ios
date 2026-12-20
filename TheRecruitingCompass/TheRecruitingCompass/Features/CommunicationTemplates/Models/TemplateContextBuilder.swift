@@ -32,6 +32,13 @@ struct TemplateContextBuilder {
     return nil
   }
 
+  /// The slug for a shareable `/p/` link, or nil while the public profile is unpublished
+  /// (a dead link must never reach a coach). Parity with web's `deriveLinks`.
+  static func publishedSlug(vanity: String?, hash: String?, isPublished: Bool?) -> String? {
+    guard isPublished == true else { return nil }
+    return vanity ?? hash
+  }
+
   static func buildDerived(
     prefs: [String: String], positions: [String], metrics: [TemplateMetricRow], events: [EventLite],
     profileSlug: String?, transcriptURL: String?, videoPrimaryURL: String?,
