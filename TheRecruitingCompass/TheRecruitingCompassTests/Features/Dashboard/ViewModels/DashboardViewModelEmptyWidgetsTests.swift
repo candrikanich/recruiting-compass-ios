@@ -209,6 +209,32 @@ final class DashboardViewModelEmptyWidgetsTests: XCTestCase {
     XCTAssertEqual(sut.widgetLoads[.upcomingEvents], .loaded)
   }
 
+  // MARK: - Hint condition (issue rule 5: "at least one widget is hidden for being empty")
+
+  func test_hiddenForEmpty_isNonEmptyWhileAnotherWidgetIsFailedOrStillLoading() async {
+    dashboard.shouldThrowFetchEvents = true
+    await sut.fetchEvents()
+    await sut.fetchMetrics()
+
+    XCTAssertEqual(sut.widgetLoads[.upcomingEvents], .failed, "one widget failed")
+    XCTAssertNil(sut.widgetLoads[.interactionTrends], "another is still loading")
+    XCTAssertEqual(
+      sut.widgetsHiddenForEmpty, [.performance],
+      "the loaded-empty widget still counts, so the hint has its reason"
+    )
+  }
+
+  func test_hiddenForEmpty_isEmptyWhenEverythingIsLoadingOrFailed() async {
+    XCTAssertTrue(sut.widgetsHiddenForEmpty.isEmpty, "nothing has loaded yet")
+
+    dashboard.shouldThrowFetchEvents = true
+    dashboard.shouldThrowFetchMetrics = true
+    await sut.fetchEvents()
+    await sut.fetchMetrics()
+
+    XCTAssertTrue(sut.widgetsHiddenForEmpty.isEmpty, "failed reads are not hidden, so there is nothing to explain")
+  }
+
   // MARK: - Recent activity and the settings note
 
   func test_recentActivityFeed_everyPresentation_reportsOnlyWhatItKnows() {

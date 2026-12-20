@@ -20,6 +20,12 @@ struct HomeWidgetsGalleryView: View {
     case loading
     /// Every read failed.
     case failed
+    /// Some widgets loaded empty while one failed and one is still loading.
+    case mixed
+    /// Loaded and empty, laid out as the iPad 4+2 grid renders it: the widget block twice (main column and sidebar).
+    case newRegular = "new-regular"
+    /// The Dashboard settings screen (Profile > Dashboard widgets).
+    case settings
 
     static func fromLaunchArguments() -> Scenario {
       LaunchEnvironment.homeWidgetsGalleryScenario(arguments: ProcessInfo.processInfo.arguments)
@@ -31,6 +37,7 @@ struct HomeWidgetsGalleryView: View {
   @State private var feed: ActivityFeedViewModel
 
   init(scenario: Scenario) {
+    self.scenario = scenario
     let model = DashboardViewModel()
     let feed = ActivityFeedViewModel()
     Self.fill(model, feed, scenario)
@@ -38,27 +45,50 @@ struct HomeWidgetsGalleryView: View {
     _feed = State(initialValue: feed)
   }
 
+  private let scenario: Scenario
+
   var body: some View {
     NavigationStack {
-      ScrollView {
-        DashboardWidgetsBlock(
-          viewModel: viewModel,
-          refreshTriggers: DashboardRefreshTriggers(
-            fetchDashboardData: {}, refreshDashboard: {}, refreshFirstRunSignals: {}, refreshFirstRunSignalsIfIdle: {}
-          ),
-          recentActivityFeed: feed
-        )
-        .padding()
+      switch scenario {
+      case .settings:
+        DashboardCustomizationView(preferenceService: PreferencePreviewMock(defaultValue: DashboardWidgetVisibility.default))
+      case .newRegular:
+        ScrollView {
+          // Same two passes `DashboardView.dashboardRegularLayout` makes, on the real grid forced to its iPad layout.
+          AdaptiveDashboardGrid {
+            block(excludeWidthClasses: [.sidebar])
+          } sidebarContent: {
+            block(onlyWidthClasses: [.sidebar])
+          }
+          .environment(\.horizontalSizeClass, .regular)
+          .padding()
+        }
+      default:
+        ScrollView { block().padding() }
       }
     }
     .environment(FamilyManager.shared)
     .environment(AuthManager.shared)
   }
 
+  private func block(
+    excludeWidthClasses: Set<WidgetWidth>? = nil, onlyWidthClasses: Set<WidgetWidth>? = nil
+  ) -> some View {
+    DashboardWidgetsBlock(
+      viewModel: viewModel,
+      refreshTriggers: DashboardRefreshTriggers(
+        fetchDashboardData: {}, refreshDashboard: {}, refreshFirstRunSignals: {}, refreshFirstRunSignalsIfIdle: {}
+      ),
+      excludeWidthClasses: excludeWidthClasses,
+      onlyWidthClasses: onlyWidthClasses,
+      recentActivityFeed: feed
+    )
+  }
+
   private static func fill(_ model: DashboardViewModel, _ feed: ActivityFeedViewModel, _ scenario: Scenario) {
     let hideable = DashboardWidgetID.hideableWhenEmpty
     switch scenario {
-    case .newAccount:
+    case .newAccount, .newRegular, .settings:
       model.stats = stats(0)
       model.widgetLoads = Dictionary(uniqueKeysWithValues: hideable.map { ($0, .loaded) })
     case .established:
@@ -70,6 +100,11 @@ struct HomeWidgetsGalleryView: View {
       model.metrics = [metric]
       model.interactionTrends = [InteractionTrend(id: "t1", date: "2026-12-01T00:00:00Z", count: 2)]
       feed.activities = [activity]
+    case .mixed:
+      model.stats = stats(0)
+      model.widgetLoads = Dictionary(uniqueKeysWithValues: hideable.map { ($0, .loaded) })
+      model.widgetLoads[.upcomingEvents] = .failed
+      model.widgetLoads[.interactionTrends] = nil
     case .loading:
       feed.isLoading = true
     case .failed:
