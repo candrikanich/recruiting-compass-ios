@@ -116,18 +116,15 @@ extension XCUIApplication {
     // screen, so firstMatch is unambiguous.
     let emailField = textFields.firstMatch
     if emailField.waitForExistence(timeout: 5) {
-      // On a slow CI runner the first tap can land while the login screen is still
-      // settling and focus nothing (run 37130011653); retry until the keyboard is up.
-      for _ in 0..<3 {
-        emailField.tap()
-        if keyboards.firstMatch.waitForExistence(timeout: 5) { break }
-      }
+      // On a slow CI runner a tap can land while the screen is still settling and focus
+      // nothing (run 37130011653); retry until the field itself has keyboard focus.
+      XCTAssertTrue(emailField.tapUntilFocused(), "Email field never took keyboard focus")
       emailField.typeText(email)
     }
 
     let passwordField = secureTextFields.firstMatch
     if passwordField.waitForExistence(timeout: 5) {
-      passwordField.tap()
+      XCTAssertTrue(passwordField.tapUntilFocused(), "Password field never took keyboard focus")
       passwordField.typeText(password)
     }
 
