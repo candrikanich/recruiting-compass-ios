@@ -92,10 +92,29 @@ struct AboutView: View {
                 LabeledContent("Version", value: AppInfo.displayVersion)
                     .textSelection(.enabled)
                     .accessibilityIdentifier("aboutAppVersion")
+                    .contentShape(Rectangle())
+                    .onTapGesture { Task { await viewModel.registerVersionTap() } }
+
+                if viewModel.isTestCrashOffered {
+                    Button("Send test crash", role: .destructive) {
+                        viewModel.isTestCrashConfirmationShown = true
+                    }
+                    .accessibilityIdentifier("aboutSendTestCrash")
+                }
             }
         }
         .navigationTitle("About")
         .navigationBarTitleDisplayMode(.inline)
+        .confirmationDialog(
+            "Send a test crash?",
+            isPresented: $viewModel.isTestCrashConfirmationShown,
+            titleVisibility: .visible
+        ) {
+            Button("Close The Recruiting Compass", role: .destructive) { viewModel.confirmTestCrash() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("The Recruiting Compass will close right away. The crash report is sent the next time you open it.")
+        }
     }
 
     /// Wikipedia's CC BY-SA 4.0 license requires credit, a license link and a notice that the data was

@@ -20,10 +20,37 @@ final class AboutViewModel {
         case failure(String)
     }
 
-    private let feedbackService: FeedbackManaging
+    /// Taps on the version row that reveal the TestFlight-only test crash.
+    static let versionTapsToRevealTestCrash = 7
 
-    init(feedbackService: FeedbackManaging? = nil) {
+    private(set) var isTestCrashOffered = false
+    var isTestCrashConfirmationShown = false
+
+    private let feedbackService: FeedbackManaging
+    private let isTestFlight: @Sendable () async -> Bool
+    private let crash: () -> Void
+    private var versionTaps = 0
+
+    init(
+        feedbackService: FeedbackManaging? = nil,
+        isTestFlight: @escaping @Sendable () async -> Bool = { await TestFlightGate.current() },
+        crash: @escaping () -> Void = CrashReporting.triggerTestCrash
+    ) {
         self.feedbackService = feedbackService ?? FeedbackServiceImpl()
+        self.isTestFlight = isTestFlight
+        self.crash = crash
+    }
+
+    /// The gate is only consulted once the tap count is reached, so App Store builds never ask StoreKit.
+    func registerVersionTap() async {
+        versionTaps += 1
+        guard versionTaps >= Self.versionTapsToRevealTestCrash, !isTestCrashOffered else { return }
+        isTestCrashOffered = await isTestFlight()
+    }
+
+    func confirmTestCrash() {
+        guard isTestCrashOffered else { return }
+        crash()
     }
 
     var isFormValid: Bool {
