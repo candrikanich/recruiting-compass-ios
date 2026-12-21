@@ -32,9 +32,9 @@ final class TermsOfServiceE2ETests: XCTestCase {
     screen.termsOfServiceLink.waitAndTap()
 
     let termsContent = app.descendants(matching: .any).matching(
-      NSPredicate(format: "label CONTAINS 'Last Updated'")
+      NSPredicate(format: "label CONTAINS 'Last updated'")
     ).firstMatch
-    XCTAssertTrue(termsContent.waitForExistence(timeout: 5), "Terms and Conditions screen should show content (Last Updated)")
+    XCTAssertTrue(termsContent.waitForExistence(timeout: 5), "Terms and Conditions screen should show content (Last updated)")
 
     let backButton = app.buttons["Back"]
     XCTAssertTrue(backButton.waitForExistence(timeout: 2), "Back button should be visible")
@@ -43,10 +43,10 @@ final class TermsOfServiceE2ETests: XCTestCase {
     XCTAssertTrue(screen.firstNameField.waitForExistence(timeout: 3), "Should return to signup form after dismissing Terms")
   }
 
-  /// ios#770 / ios#811: the screen shows Terms revision 2026-12-16, the Apple-only §22(f), the plan prices and
+  /// ios#770 / ios#811 / web#2268: the screen shows Terms revision 2026-12-20, the Apple-only §22(f), the plan prices and
   /// the iOS-app terms, and never mentions Stripe.
   @MainActor
-  func testTermsScreenShowsDecember16RevisionAppleOnlyRefundsAndPlanPrices() throws {
+  func testTermsScreenShowsDecember20RevisionAppleOnlyRefundsAndPlanPrices() throws {
     screen.navigateToSignup()
     screen.selectRole(.parent)
     XCTAssertTrue(screen.firstNameField.waitForExistence(timeout: 5), "Signup form should be visible")
@@ -54,9 +54,9 @@ final class TermsOfServiceE2ETests: XCTestCase {
     screen.termsOfServiceLink.waitAndTap()
 
     let lastUpdated = app.staticTexts.matching(
-      NSPredicate(format: "label == %@", "Last Updated: December 16, 2026")
+      NSPredicate(format: "label == %@", "Last updated: December 20, 2026")
     ).firstMatch
-    XCTAssertTrue(lastUpdated.waitForExistence(timeout: 5), "Terms should show Last Updated: December 16, 2026")
+    XCTAssertTrue(lastUpdated.waitForExistence(timeout: 5), "Terms should show Last updated: December 20, 2026")
 
     let refunds = "(f) Refunds. Refunds for App Store purchases are governed by Apple's policies, and you request "
       + "them from Apple. We do not give prorated refunds for a partial billing period unless the law requires "
@@ -83,5 +83,21 @@ final class TermsOfServiceE2ETests: XCTestCase {
 
     let stripe = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'stripe'"))
     XCTAssertEqual(stripe.count, 0, "Terms should never mention Stripe")
+  }
+
+  /// web#2268: §17 says every non-transactional email has an unsubscribe link, never that some lack one.
+  @MainActor
+  func testTermsSection17SaysEachNonTransactionalEmailHasUnsubscribeLink() throws {
+    screen.navigateToSignup()
+    screen.selectRole(.parent)
+    XCTAssertTrue(screen.firstNameField.waitForExistence(timeout: 5), "Signup form should be visible")
+    app.scrollViews.firstMatch.swipeUp()
+    screen.termsOfServiceLink.waitAndTap()
+
+    let sentence = "Each non-transactional email has an unsubscribe link."
+    let section17 = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", sentence)).firstMatch
+    XCTAssertTrue(section17.waitForExistence(timeout: 5), "Terms §17 should say each non-transactional email has an unsubscribe link")
+    let stale = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "have no unsubscribe link"))
+    XCTAssertEqual(stale.count, 0, "Terms should not say any email lacks an unsubscribe link")
   }
 }
