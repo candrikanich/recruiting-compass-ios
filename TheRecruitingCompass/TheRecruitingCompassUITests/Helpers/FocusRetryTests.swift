@@ -21,4 +21,8 @@ final class FocusRetryTests: XCTestCase {
     XCTAssertFalse(focused)
     XCTAssertEqual(taps, 3)
   }
+
+  func testDefaultAttemptsKeepsTheRetryThatIssue864Needs() {
+    XCTAssertEqual(FocusRetry.defaultAttempts, 3)
+  }
 }
