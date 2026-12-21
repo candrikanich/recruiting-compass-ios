@@ -129,4 +129,35 @@ final class ProfileInboxUITests: XCTestCase {
     XCTAssertTrue(summary("l1").waitForExistence(timeout: 5))
     XCTAssertTrue(summary("l1").label.contains("Needs coach"), "The lead is still pending")
   }
+
+  @MainActor
+  func testAccessibilitySizeStacksTheRowButtonsAtFullWidthAndAtLeast44pt() {
+    launch("-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL")
+    XCTAssertTrue(summary("l1").waitForExistence(timeout: 15))
+
+    let assign = app.buttons["inbox-assign-l1"].frame
+    let dismiss = app.buttons["inbox-dismiss-l1"].frame
+    XCTAssertGreaterThanOrEqual(dismiss.minY, assign.maxY, "At accessibility sizes Dismiss stacks below Assign coach")
+    XCTAssertEqual(dismiss.minX, assign.minX, accuracy: 1, "stacked buttons share a leading edge")
+    XCTAssertGreaterThanOrEqual(assign.height, 44)
+    XCTAssertGreaterThanOrEqual(dismiss.height, 44)
+  }
+
+  @MainActor
+  func testAccessibilitySizeShowsTheSchoolPickerAsAPushedListSoTheValueIsNotTruncated() {
+    launch("-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL")
+    XCTAssertTrue(summary("l1").waitForExistence(timeout: 15))
+    app.buttons["inbox-assign-l1"].tap()
+    XCTAssertTrue(app.navigationBars["Assign to a coach"].waitForExistence(timeout: 5))
+
+    let school = element("assign-school")
+    XCTAssertTrue(school.waitForExistence(timeout: 5))
+    XCTAssertEqual(school.value as? String, "State University", "the lead's school is preselected")
+    XCTAssertTrue(school.images["chevron.forward"].exists, "a navigation-link picker, whose value wraps instead of truncating")
+    XCTAssertLessThanOrEqual(school.frame.maxX, app.frame.maxX, "the row fits the screen")
+
+    school.tap()
+    XCTAssertTrue(app.navigationBars["School"].waitForExistence(timeout: 5), "the choices open as a pushed list")
+    XCTAssertTrue(app.buttons["State University"].isSelected)
+  }
 }

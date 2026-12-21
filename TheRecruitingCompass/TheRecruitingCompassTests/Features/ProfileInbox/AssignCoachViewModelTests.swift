@@ -266,4 +266,53 @@ final class AssignCoachViewModelTests: XCTestCase {
     XCTAssertEqual(interactions.coachRequests.last?.email, "new@state.edu")
     XCTAssertEqual(interactions.interactionRequests.last?.coachId, "new-coach-2")
   }
+
+  /// Fails the first attempt after the new coach was created, edits exactly one field, retries.
+  private func retryAfterEditing(_ edit: (AssignCoachViewModel) -> Void) async -> AssignCoachViewModel {
+    let model = makeModel()
+    await model.load()
+    model.startCreatingCoach()
+    interactions.createInteractionError = InboxTestError()
+    await model.confirm()
+    XCTAssertEqual(interactions.coachRequests.count, 1, "the failed attempt had already created the coach")
+
+    interactions.createInteractionError = nil
+    edit(model)
+    await model.confirm()
+    return model
+  }
+
+  func test_retryAfterEditingOnlyTheFirstName_createsANewCoachWithIt() async {
+    _ = await retryAfterEditing { $0.firstName = "Dani" }
+    XCTAssertEqual(interactions.coachRequests.count, 2, "an edited first name is a different coach, not the cached one")
+    XCTAssertEqual(interactions.coachRequests.last?.firstName, "Dani")
+    XCTAssertEqual(interactions.interactionRequests.last?.coachId, "new-coach-2")
+  }
+
+  func test_retryAfterEditingOnlyTheLastName_createsANewCoachWithIt() async {
+    _ = await retryAfterEditing { $0.lastName = "Rivera" }
+    XCTAssertEqual(interactions.coachRequests.count, 2, "an edited last name is a different coach, not the cached one")
+    XCTAssertEqual(interactions.coachRequests.last?.lastName, "Rivera")
+    XCTAssertEqual(interactions.interactionRequests.last?.coachId, "new-coach-2")
+  }
+
+  func test_retryAfterEditingOnlyTheEmail_createsANewCoachWithIt() async {
+    _ = await retryAfterEditing { $0.email = "other@state.edu" }
+    XCTAssertEqual(interactions.coachRequests.count, 2, "an edited email is a different coach, not the cached one")
+    XCTAssertEqual(interactions.coachRequests.last?.email, "other@state.edu")
+    XCTAssertEqual(interactions.interactionRequests.last?.coachId, "new-coach-2")
+  }
+
+  func test_retryAfterEditingOnlyTheRole_createsANewCoachWithIt() async {
+    _ = await retryAfterEditing { $0.role = .assistant }
+    XCTAssertEqual(interactions.coachRequests.count, 2, "an edited role is a different coach, not the cached one")
+    XCTAssertEqual(interactions.coachRequests.last?.role, CoachRole.assistant.rawValue)
+    XCTAssertEqual(interactions.interactionRequests.last?.coachId, "new-coach-2")
+  }
+
+  func test_retryWithNothingEdited_reusesTheCoachItAlreadyCreated() async {
+    _ = await retryAfterEditing { _ in }
+    XCTAssertEqual(interactions.coachRequests.count, 1, "an unchanged retry never creates a second coach")
+    XCTAssertEqual(interactions.interactionRequests.last?.coachId, "new-coach-1")
+  }
 }
