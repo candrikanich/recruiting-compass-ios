@@ -17,6 +17,7 @@ final class MockFamilyService: FamilyManaging, @unchecked Sendable {
   var fetchFamilyMembersCallCount = 0
   var getMembershipsCallCount = 0
   var getFamilyUnitCallCount = 0
+  var getFamilyUnitByIdCallCount = 0
   var createFamilyCallCount = 0
   var regenerateCodeCallCount = 0
   var removeFamilyMemberCallCount = 0
@@ -103,6 +104,7 @@ final class MockFamilyService: FamilyManaging, @unchecked Sendable {
   }
 
   func getFamilyUnit(id: String) async throws -> FamilyUnit? {
+    getFamilyUnitByIdCallCount += 1
     if !shouldSucceed {
       throw mockError
     }
