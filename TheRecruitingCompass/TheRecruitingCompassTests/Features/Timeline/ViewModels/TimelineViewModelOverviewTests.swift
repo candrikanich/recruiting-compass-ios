@@ -160,6 +160,19 @@ final class TimelineViewModelOverviewTests: XCTestCase {
     XCTAssertEqual(messages.count, 2)
   }
 
+  func testFallbackReport_usesTheSessionWideLimitByDefault() {
+    var messages: [String] = []
+    let capture: (String) -> Void = { messages.append($0) }
+
+    // Primes the session-wide set; other tests may already have, so only the second call is asserted on.
+    CrashReporting.reportDashboardFallback(.athleteOverview, SecretValueError(), capture: capture)
+    messages.removeAll()
+
+    CrashReporting.reportDashboardFallback(.athleteOverview, SecretValueError(), capture: capture)
+
+    XCTAssertTrue(messages.isEmpty, "a second failure on the same path in one session must not report again")
+  }
+
   func testFailureMessage_namesTheFieldPathAndNeverTheValue() {
     let context = DecodingError.Context(
       codingPath: [
