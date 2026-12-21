@@ -35,6 +35,10 @@ final class TimelineAPIService: TimelineAPIManaging, Sendable {
     try await get("api/athlete/what-matters-now", accessToken: accessToken, athleteId: athleteId)
   }
 
+  func fetchOverview(accessToken: String?, athleteId: String?) async throws -> AthleteOverviewResponse {
+    try await get("api/dashboard/athlete-overview", accessToken: accessToken, athleteId: athleteId)
+  }
+
   /// Without `athleteId` the server picks the athlete closest to graduation across ALL of a parent's families,
   /// so a parent must always send the selected athlete or this screen shows another family's data.
   private func get<T: Decodable>(_ path: String, accessToken: String?, athleteId: String?) async throws -> T {

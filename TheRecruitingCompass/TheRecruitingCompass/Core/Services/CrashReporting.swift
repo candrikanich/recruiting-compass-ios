@@ -26,9 +26,32 @@ enum CrashReporting {
   /// One report per app session: a missing function on prod would otherwise fail on every load.
   private static let dashboardSummaryReported = OSAllocatedUnfairLock(initialState: false)
 
-  /// The error's type and, for a decode failure, the coding path (keys and indexes, never values).
   static func dashboardSummaryFailureMessage(_ error: Error) -> String {
-    var message = "dashboard_summary_v1 failed: \(String(describing: type(of: error)))"
+    fallbackMessage("dashboard_summary_v1", error)
+  }
+
+  /// The family bootstrap embed or the athlete overview failed and the app is on the per-table path. Same
+  /// field-path-only message as the summary RPC, one report per session per path.
+  static func reportDashboardFallback(
+    _ path: DashboardFallbackPath,
+    _ error: Error,
+    reported: OSAllocatedUnfairLock<Set<DashboardFallbackPath>> = dashboardFallbackReported,
+    capture: (String) -> Void = { SentrySDK.capture(message: $0) }
+  ) {
+    guard reported.withLock({ $0.insert(path).inserted }) else { return }
+    capture(fallbackMessage(path.rawValue, error))
+  }
+
+  enum DashboardFallbackPath: String, Hashable, Sendable {
+    case familyBootstrap = "family bootstrap embed"
+    case athleteOverview = "athlete overview"
+  }
+
+  private static let dashboardFallbackReported = OSAllocatedUnfairLock(initialState: Set<DashboardFallbackPath>())
+
+  /// The error's type and, for a decode failure, the coding path (keys and indexes, never values).
+  static func fallbackMessage(_ label: String, _ error: Error) -> String {
+    var message = "\(label) failed: \(String(describing: type(of: error)))"
     if let decoding = error as? DecodingError {
       let path = decodingContext(decoding).codingPath.map { $0.intValue.map { "[\($0)]" } ?? $0.stringValue }
       message += " at " + (path.isEmpty ? "root" : path.joined(separator: "."))

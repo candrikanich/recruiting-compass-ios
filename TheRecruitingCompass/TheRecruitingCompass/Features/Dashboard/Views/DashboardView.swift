@@ -174,6 +174,7 @@ struct DashboardView: View {
 
   private func loadTimelineSummaryIfShown() async {
     guard !showsPendingAthleteCard else { return }
+    timelineViewModel.isOverviewEnabled = { [featureFlags] in featureFlags.isEnabled(.athleteOverview) }
     await timelineViewModel.loadSummary()
   }
 

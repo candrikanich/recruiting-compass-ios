@@ -17,6 +17,7 @@ enum TimelineTab: String, CaseIterable, Identifiable {
 struct RecruitingTimelineView: View {
   @State private var viewModel = TimelineViewModel()
   @Environment(FamilyManager.self) private var familyManager
+  @Environment(FeatureFlagStore.self) private var featureFlags: FeatureFlagStore?
   @Environment(NuxProgressManager.self) private var nuxProgressManager
   @State private var lockedTaskAlertTask: TaskWithStatus?
   @State private var selectedTab: TimelineTab = .tasks
@@ -124,6 +125,7 @@ struct RecruitingTimelineView: View {
         AccessibilityNotification.Announcement(String(localized: "Task completed")).post()
       }
       .task {
+        viewModel.isOverviewEnabled = { [featureFlags] in featureFlags.isEnabled(.athleteOverview) }
         await viewModel.load()
         nuxProgressManager.completeItem(.checkTimeline)
       }

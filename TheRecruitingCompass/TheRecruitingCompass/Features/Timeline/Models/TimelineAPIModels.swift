@@ -31,3 +31,11 @@ struct WhatMattersItem: Decodable, Sendable, Identifiable {
 
   var id: String { taskId }
 }
+
+/// `GET /api/dashboard/athlete-overview`: the three bodies above in one response, each field the same shape as the
+/// route it replaces (pinned by web's `ios-response-bodies.spec.ts`).
+struct AthleteOverviewResponse: Decodable, Sendable {
+  let phase: AthletePhaseResponse
+  let status: AthleteStatusResponse
+  let whatMattersNow: [WhatMattersItem]
+}

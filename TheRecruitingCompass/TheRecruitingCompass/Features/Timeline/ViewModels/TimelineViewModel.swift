@@ -120,6 +120,10 @@ final class TimelineViewModel {
   /// overwrite a newer one.
   @ObservationIgnored private var signalsRequestSequence = 0
 
+  /// Decides per load whether phase, status and steps come from one overview request. Off until a view wires the
+  /// feature flag, so every other owner of a view model keeps the three routes.
+  var isOverviewEnabled: @MainActor () -> Bool = { false }
+  private let overviewErrorReporter: @MainActor (Error) -> Void
   private let tasksService: any TasksManaging
   private let apiService: any TimelineAPIManaging
   private let preferenceService: any PreferenceManaging
@@ -156,8 +160,12 @@ final class TimelineViewModel {
     preferenceService: (any PreferenceManaging)? = nil,
     authManager: (any AuthManaging)? = nil,
     familyManager: FamilyManager? = nil,
-    dashboardService: (any DashboardManaging)? = nil
+    dashboardService: (any DashboardManaging)? = nil,
+    overviewErrorReporter: @escaping @MainActor (Error) -> Void = {
+      CrashReporting.reportDashboardFallback(.athleteOverview, $0)
+    }
   ) {
+    self.overviewErrorReporter = overviewErrorReporter
     self.tasksService = tasksService ?? TasksServiceImpl(supabaseManager: .shared)
     self.apiService = apiService ?? TimelineAPIService()
     self.preferenceService = preferenceService ?? PreferenceServiceImpl(supabaseManager: .shared)
@@ -317,19 +325,29 @@ final class TimelineViewModel {
 
     let athleteId = familyManager.selectedAthlete?.userId
     async let signalsResult: Void = fetchFirstRunSignals(for: requestedAthleteId)
+
+    let overview = await fetchOverview(token: token, athleteId: athleteId)
+    guard isCurrent(requestedAthleteId) else { return }
+    if let overview {
+      apply(phase: overview.phase)
+      apply(status: overview.status)
+      applySteps(overview.whatMattersNow, failed: false)
+      await signalsResult
+      logger.info("Timeline loaded (overview): phase=\(overview.phase.phase.rawValue)")
+      return
+    }
+
     async let phaseResult = apiService.fetchPhase(accessToken: token, athleteId: athleteId)
     async let statusResult = apiService.fetchStatus(accessToken: token, athleteId: athleteId)
     async let whatMattersResult = apiService.fetchWhatMattersNow(accessToken: token, athleteId: athleteId)
 
     let phaseData = try await phaseResult
     guard isCurrent(requestedAthleteId) else { return }
-    currentPhase = phaseData.phase
-    milestoneProgress = phaseData.milestoneProgress
-    canAdvancePhase = phaseData.canAdvance
+    apply(phase: phaseData)
 
     let status = try await statusResult
     guard isCurrent(requestedAthleteId) else { return }
-    statusScore = StatusScore(score: status.score, label: status.label, breakdown: status.breakdown)
+    apply(status: status)
 
     // Non-fatal: a failing what-matters-now endpoint must not abort the whole timeline load, but the card says
     // the steps are unavailable instead of claiming there is nothing to do.
@@ -343,15 +361,41 @@ final class TimelineViewModel {
       failed = true
     }
     guard isCurrent(requestedAthleteId) else { return }
+    applySteps(items, failed: failed)
+
+    await signalsResult
+
+    logger.info("Timeline loaded: phase=\(phaseData.phase.rawValue), status=\(status.score)/100")
+  }
+
+  private func apply(phase phaseData: AthletePhaseResponse) {
+    currentPhase = phaseData.phase
+    milestoneProgress = phaseData.milestoneProgress
+    canAdvancePhase = phaseData.canAdvance
+  }
+
+  private func apply(status: AthleteStatusResponse) {
+    statusScore = StatusScore(score: status.score, label: status.label, breakdown: status.breakdown)
+  }
+
+  private func applySteps(_ items: [WhatMattersItem], failed: Bool) {
     whatMattersItems = Array(items.prefix(5))
     currentTask = items.first
     stepsFailed = failed
     // The steps never wait on the counts request; the score stays hidden until it lands.
     isPhaseResolved = true
+  }
 
-    await signalsResult
-
-    logger.info("Timeline loaded: phase=\(phaseData.phase.rawValue), status=\(status.score)/100")
+  /// The overview, or nil when the switch is off or the request failed: the caller then reads the three routes. A
+  /// cancelled load says nothing about the server and reports nothing.
+  private func fetchOverview(token: String?, athleteId: String?) async -> AthleteOverviewResponse? {
+    guard isOverviewEnabled() else { return nil }
+    do {
+      return try await apiService.fetchOverview(accessToken: token, athleteId: athleteId)
+    } catch {
+      if !ViewModelHelpers.isCancellation(error) { overviewErrorReporter(error) }
+      return nil
+    }
   }
 
   /// Always fetches: a refresh follows a write or a pull-to-refresh, so joining a load that started

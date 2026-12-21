@@ -42,6 +42,8 @@ struct TheRecruitingCompassApp: App {
     // RevenueCat stays stopped until a parent signs in (BillingSession): nothing reaches it at launch.
     let launch = BillingSession.launchDependencies(role: { AuthManager.shared.user?.role })
     _featureFlagStore = State(initialValue: launch.flags)
+    let flags = launch.flags
+    FamilyManager.shared.isBootstrapEmbedEnabled = { flags.isEnabled(.dashboardBootstrapEmbed) }
     _billingSession = State(initialValue: launch.billing)
     BrandFont.configureNavigationBarAppearance()
     if LaunchEnvironment.disablesAnimations(arguments: ProcessInfo.processInfo.arguments) {

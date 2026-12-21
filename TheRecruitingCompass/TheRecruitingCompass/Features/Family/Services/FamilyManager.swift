@@ -42,6 +42,11 @@ final class FamilyManager {
     let session: Int
     let task: Task<Void, Never>
   }
+  /// Decides per load whether the family comes from one embedded select. Off until the app wires the feature flag,
+  /// so every other owner of a manager keeps the per-table reads.
+  var isBootstrapEmbedEnabled: @MainActor () -> Bool = { false }
+  private let bootstrapService: any FamilyBootstrapFetching
+  private let bootstrapErrorReporter: @MainActor (Error) -> Void
   private let familyService: any FamilyManaging
   private let authManager: any AuthManaging
   private let inboundDraftsService: any InboundDraftsAPIManaging
@@ -97,9 +102,15 @@ final class FamilyManager {
     familyService: (any FamilyManaging)? = nil,
     authManager: (any AuthManaging)? = nil,
     inboundDraftsService: (any InboundDraftsAPIManaging)? = nil,
+    bootstrapService: (any FamilyBootstrapFetching)? = nil,
+    bootstrapErrorReporter: @escaping @MainActor (Error) -> Void = {
+      CrashReporting.reportDashboardFallback(.familyBootstrap, $0)
+    },
     defaults: UserDefaults = .standard,
     now: @escaping @Sendable () -> Date = { .now }
   ) {
+    self.bootstrapService = bootstrapService ?? FamilyBootstrapService()
+    self.bootstrapErrorReporter = bootstrapErrorReporter
     self.defaults = defaults
     self.now = now
     self.inboundDraftsService = inboundDraftsService ?? InboundDraftsAPIService()
@@ -137,13 +148,13 @@ final class FamilyManager {
   private func performLoad(userId: String, session loadSession: Int, forceFresh: Bool) async {
     do {
       let epoch = selectionEpoch
-      let all = try await familyService.getMemberships(userId: userId)
+      let bootstrap = await fetchBootstrap(userId: userId)
+      guard isCurrent(userId, loadSession) else { return }
+      let all = try await loadMemberships(userId: userId, bootstrap: bootstrap)
       guard isCurrent(userId, loadSession) else { return }
       memberships = all
 
-      let players = all.count > 1
-        ? try await familyService.familyPlayers(among: all.map(\.familyUnitId))
-        : []
+      let players = try await loadPlayers(among: all, bootstrap: bootstrap)
       guard isCurrent(userId, loadSession), epoch == selectionEpoch else { return }
 
       // No client auto-create: the server creates the family at signup and the family-required gate is the
@@ -153,7 +164,9 @@ final class FamilyManager {
         players: players,
         savedFamilyId: defaults.string(forKey: Self.savedFamilyKey(userId))
       ) {
-        guard try await activate(familyId: familyId, userId: userId, session: loadSession, epoch: epoch) else {
+        guard try await activate(
+          familyId: familyId, userId: userId, session: loadSession, epoch: epoch, bootstrap: bootstrap
+        ) else {
           return
         }
       } else {
@@ -181,12 +194,43 @@ final class FamilyManager {
     }
   }
 
+  private func loadMemberships(userId: String, bootstrap: FamilyBootstrap?) async throws -> [FamilyMember] {
+    if let bootstrap { return bootstrap.memberships }
+    return try await familyService.getMemberships(userId: userId)
+  }
+
+  private func loadPlayers(among all: [FamilyMember], bootstrap: FamilyBootstrap?) async throws -> [FamilyPlayer] {
+    if let bootstrap { return bootstrap.players }
+    guard all.count > 1 else { return [] }
+    return try await familyService.familyPlayers(among: all.map(\.familyUnitId))
+  }
+
+  /// The family in one read, or nil when the switch is off or the read failed: the caller then takes the per-table
+  /// path. A cancelled load says nothing about the server and reports nothing.
+  private func fetchBootstrap(userId: String) async -> FamilyBootstrap? {
+    guard isBootstrapEmbedEnabled() else { return nil }
+    do {
+      return try await bootstrapService.fetchBootstrap(userId: userId)
+    } catch {
+      if !ViewModelHelpers.isCancellation(error) { bootstrapErrorReporter(error) }
+      return nil
+    }
+  }
+
   /// Makes `familyId` the family everything reads from. Returns false when the session ended or a newer
   /// selection superseded this one mid-request. Moving off a previous family bumps `familySwitchCount`,
   /// whoever caused it, so the views rebuild instead of showing the old family's state.
-  private func activate(familyId: String, userId: String, session loadSession: Int, epoch: Int) async throws -> Bool {
-    let unit = try await familyService.getFamilyUnit(id: familyId)
-    let members = try await familyService.fetchFamilyMembers(familyUnitId: familyId)
+  private func activate(
+    familyId: String, userId: String, session loadSession: Int, epoch: Int, bootstrap: FamilyBootstrap? = nil
+  ) async throws -> Bool {
+    let unit: FamilyUnit?
+    let members: [FamilyMember]
+    if let family = bootstrap?.family(id: familyId) {
+      (unit, members) = (family.unit, family.members)
+    } else {
+      unit = try await familyService.getFamilyUnit(id: familyId)
+      members = try await familyService.fetchFamilyMembers(familyUnitId: familyId)
+    }
     guard isCurrent(userId, loadSession), epoch == selectionEpoch else { return false }
 
     let previousFamilyId = familyUnitId
