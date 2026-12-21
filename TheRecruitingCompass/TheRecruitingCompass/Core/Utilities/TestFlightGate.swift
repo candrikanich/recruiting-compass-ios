@@ -14,9 +14,6 @@ enum TestFlightGate {
     // Lets XCUITests reach the TestFlight-only UI; compiled out of Release, so it can't affect shipped builds.
     if ProcessInfo.processInfo.arguments.contains("--uitesting-testflight") { return true }
     #endif
-    guard let result = try? await AppTransaction.shared, case .verified(let transaction) = result else {
-      return false
-    }
-    return isTestFlight(environment: transaction.environment)
+    return isTestFlight(environment: await LiveStoreKitTransactions.appStoreEnvironment())
   }
 }
