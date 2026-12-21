@@ -80,6 +80,8 @@ final class DashboardViewModel {
 
   /// The load in flight, so a passive trigger can join it and an explicit one can replace it.
   private var loadTask: Task<Void, Never>?
+  /// Whose data `loadTask` is loading.
+  private var loadTaskKey: String?
   /// Who and what the last completed load was for; a different athlete or family is never "fresh".
   private var lastLoadedKey: String?
   private var lastLoadedAt: Date?
@@ -292,13 +294,15 @@ final class DashboardViewModel {
     lastFetchStartedAt = now()
     let task = Task { await performFetch() }
     loadTask = task
+    loadTaskKey = currentLoadKey
     await withTaskCancellationHandler { await task.value } onCancel: { task.cancel() }
     if loadTask == task { loadTask = nil }
   }
 
-  /// The view's `.task`: joins a load in flight and skips one entirely while the last load is fresh.
+  /// The view's `.task`: joins a load in flight and skips one entirely while the last load is fresh. A load for
+  /// another athlete, or one already cancelled, is replaced: joining it would leave this athlete never loaded.
   func loadIfStale() async {
-    if let loadTask {
+    if let loadTask, loadTaskKey == currentLoadKey, !loadTask.isCancelled {
       await loadTask.value
       return
     }

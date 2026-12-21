@@ -129,7 +129,8 @@ struct DashboardView: View {
           )
         }
       )
-      .task {
+      // Keyed on the athlete: a family reload can select one by itself (an invited player just joined).
+      .task(id: viewModel.nextUpOwnerId) {
         viewModel.isSummaryRPCEnabled = { [featureFlags] in featureFlags.isEnabled(.dashboardSummaryRPC) }
         await viewModel.loadIfStale()
       }

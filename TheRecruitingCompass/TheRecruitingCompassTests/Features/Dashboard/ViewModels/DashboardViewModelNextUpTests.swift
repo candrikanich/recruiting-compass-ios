@@ -58,4 +58,23 @@ final class DashboardViewModelNextUpTests: XCTestCase {
     XCTAssertTrue(sut.suggestions.isEmpty)
     XCTAssertEqual(sut.suggestionsLoad, .failed)
   }
+
+  /// A family reload can move the selection by itself (the athlete just joined), with a load for the old one running.
+  func test_athleteChangedMidLoad_loadsTheNewAthleteInsteadOfJoiningTheOldLoad() async {
+    let gate = AsyncGate()
+    service.fetchGate = gate
+    let first = Task { await sut.loadIfStale() }
+    let entered = await gate.untilEntered()
+    XCTAssertTrue(entered, "the first athlete's items are being requested")
+
+    ParentViewingAthleteFixture.selectSecondAthlete(in: family)
+    let second = Task { await sut.loadIfStale() }
+    await Task.yield()
+    gate.open()
+    await first.value
+    await second.value
+
+    XCTAssertEqual(sut.suggestionsLoad, .loaded)
+    XCTAssertEqual(service.lastSuggestionsAthleteId, ParentViewingAthleteFixture.secondAthleteUserId)
+  }
 }

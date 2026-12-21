@@ -357,22 +357,15 @@ final class DashboardServiceImpl: DashboardManaging, Sendable {
       throw SuggestionsAPIError.serverError(http.statusCode)
     }
 
-    // Empty response (e.g. HTML error page, empty body) often causes "data is missing" decode error
-    guard !data.isEmpty else {
-      logger.debug("Suggestions API returned empty body, treating as no suggestions")
-      return ([], 0)
-    }
-
+    // An unreadable answer is a failure, never "no suggestions": Next up would say "You're all caught up".
     do {
       let decoder = JSONDecoder()
       let result = try decoder.decode(SuggestionsResponse.self, from: data)
       logger.info("Fetched \(result.suggestions.count) suggestions, pendingCount: \(result.pendingCount)")
       return (result.suggestions, result.pendingCount)
     } catch let error as DecodingError {
-      logger.warning("Suggestions API response decode failed: \(String(describing: error)). Treating as empty.")
-      return ([], 0)
-    } catch {
-      throw error
+      logger.warning("Suggestions API response decode failed: \(String(describing: error))")
+      throw SuggestionsAPIError.invalidResponse
     }
   }
 

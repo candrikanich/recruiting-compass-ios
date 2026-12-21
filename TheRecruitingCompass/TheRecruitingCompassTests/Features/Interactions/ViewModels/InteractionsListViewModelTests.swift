@@ -28,6 +28,8 @@ final class InteractionsListViewModelTests: XCTestCase {
   override func tearDown() {
     viewModel = nil
     mockService = nil
+    // The shared manager outlives the suite; a member left here gives every later suite a family (#621).
+    mockFamilyManager.currentMember = nil
     mockFamilyManager = nil
     mockAuthManager = nil
     mockCache = nil
