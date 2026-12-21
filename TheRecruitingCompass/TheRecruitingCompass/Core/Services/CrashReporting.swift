@@ -69,6 +69,11 @@ enum CrashReporting {
     }
   }
 
+  /// Deliberate crash to confirm Sentry receives and symbolicates reports. Callers must gate on `TestFlightGate`.
+  static func triggerTestCrash() {
+    SentrySDK.crash()
+  }
+
   /// Call once at launch, before anything else can crash. No-ops without a DSN (Debug, local builds).
   static func start(infoDictionary: [String: Any]? = Bundle.main.infoDictionary) {
     guard let dsn = dsn(from: infoDictionary) else {
