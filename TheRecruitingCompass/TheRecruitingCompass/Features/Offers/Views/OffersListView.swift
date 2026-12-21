@@ -2,6 +2,7 @@ import SwiftUI
 
 struct OffersListView: View {
   @State private var viewModel = OffersListViewModel()
+  @Namespace private var rowZoomNamespace
 
   var body: some View {
     SkeletonReveal(isLoading: viewModel.isLoading && viewModel.allOffers.isEmpty) {
@@ -101,6 +102,7 @@ struct OffersListView: View {
       switch destination {
       case .detail(let offerId):
         OfferDetailView(offerId: offerId)
+          .navigationTransition(.zoom(sourceID: offerId, in: rowZoomNamespace))
       }
     }
     .accessibilityIdentifier("offers_list")
@@ -172,6 +174,7 @@ struct OffersListView: View {
         )
       }
       .buttonStyle(.plain)
+      .matchedTransitionSource(id: offer.id, in: rowZoomNamespace)
       .padding(.horizontal, 16)
       .padding(.vertical, 4)
     }

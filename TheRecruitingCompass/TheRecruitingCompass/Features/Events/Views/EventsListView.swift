@@ -14,6 +14,7 @@ private struct CreateEventContext: Identifiable {
 struct EventsListView: View {
   @Environment(AuthManager.self) private var authManager
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Namespace private var rowZoomNamespace
   @State private var viewModel = EventsListViewModel()
   @State private var eventToDelete: FullEvent?
   @State private var createEventContext: CreateEventContext?
@@ -40,6 +41,13 @@ struct EventsListView: View {
     }
     .navigationTitle("Events")
     .navigationBarTitleDisplayMode(.inline)
+    .navigationDestination(for: EventDestination.self) { destination in
+      switch destination {
+      case .detail(let eventId):
+        EventDetailView(eventId: eventId)
+          .navigationTransition(.zoom(sourceID: eventId, in: rowZoomNamespace))
+      }
+    }
     .writeGated(by: viewModel.writeGate)
     .searchable(text: $viewModel.searchText, prompt: "Search events...")
     .toolbar {
@@ -257,9 +265,10 @@ struct EventsListView: View {
   // MARK: - Event Row
 
   private func eventRow(_ event: FullEvent) -> some View {
-    NavigationLink(value: MorePath.eventDetail(eventId: event.id)) {
+    NavigationLink(value: EventDestination.detail(event.id)) {
       EventRowView(event: event)
     }
+    .matchedTransitionSource(id: event.id, in: rowZoomNamespace)
     .accessibilityLabel(rowAccessibilityLabel(event))
     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
       Button(role: .destructive) {
