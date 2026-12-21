@@ -1,3 +1,4 @@
+import os
 import XCTest
 @testable import TheRecruitingCompass
 
@@ -102,7 +103,7 @@ final class TimelineViewModelOverviewTests: XCTestCase {
     XCTAssertTrue(reported.isEmpty)
   }
 
-  func testDefault_isOff() async {
+  func testUnwiredOwner_usesTheExistingReads() async {
     await sut.loadSummary()
 
     XCTAssertEqual(api.overviewCallCount, 0)
@@ -145,6 +146,19 @@ final class TimelineViewModelOverviewTests: XCTestCase {
   }
 
   // MARK: - Sentry message: field paths only
+
+  func testFallbackReport_isSentOncePerSessionPerPath() {
+    let reported = OSAllocatedUnfairLock(initialState: Set<CrashReporting.DashboardFallbackPath>())
+    var messages: [String] = []
+    let capture: (String) -> Void = { messages.append($0) }
+
+    CrashReporting.reportDashboardFallback(.athleteOverview, SecretValueError(), reported: reported, capture: capture)
+    CrashReporting.reportDashboardFallback(.athleteOverview, SecretValueError(), reported: reported, capture: capture)
+    XCTAssertEqual(messages, ["athlete overview failed: SecretValueError"])
+
+    CrashReporting.reportDashboardFallback(.familyBootstrap, SecretValueError(), reported: reported, capture: capture)
+    XCTAssertEqual(messages.count, 2)
+  }
 
   func testFailureMessage_namesTheFieldPathAndNeverTheValue() {
     let context = DecodingError.Context(

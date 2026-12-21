@@ -32,9 +32,14 @@ enum CrashReporting {
 
   /// The family bootstrap embed or the athlete overview failed and the app is on the per-table path. Same
   /// field-path-only message as the summary RPC, one report per session per path.
-  static func reportDashboardFallback(_ path: DashboardFallbackPath, _ error: Error) {
-    guard dashboardFallbackReported.withLock({ $0.insert(path).inserted }) else { return }
-    SentrySDK.capture(message: fallbackMessage(path.rawValue, error))
+  static func reportDashboardFallback(
+    _ path: DashboardFallbackPath,
+    _ error: Error,
+    reported: OSAllocatedUnfairLock<Set<DashboardFallbackPath>> = dashboardFallbackReported,
+    capture: (String) -> Void = { SentrySDK.capture(message: $0) }
+  ) {
+    guard reported.withLock({ $0.insert(path).inserted }) else { return }
+    capture(fallbackMessage(path.rawValue, error))
   }
 
   enum DashboardFallbackPath: String, Hashable, Sendable {

@@ -175,7 +175,7 @@ final class FamilyBootstrapTests: XCTestCase {
     XCTAssertTrue(reported.isEmpty)
   }
 
-  func testDefault_isOff() async {
+  func testUnwiredOwner_usesTheExistingReads() async {
     stubBothPaths()
 
     await sut.loadFamilyData()
