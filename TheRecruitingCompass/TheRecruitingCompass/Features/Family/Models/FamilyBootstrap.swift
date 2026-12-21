@@ -59,8 +59,6 @@ struct FamilyBootstrapRow: Decodable, Sendable {
     let codeGeneratedAt: String?
     let createdAt: String?
     let updatedAt: String?
-    let homeLatitude: Double?
-    let homeLongitude: Double?
     let familyMembers: [CoMember]?
 
     enum CodingKeys: String, CodingKey {
@@ -71,8 +69,6 @@ struct FamilyBootstrapRow: Decodable, Sendable {
       case codeGeneratedAt = "code_generated_at"
       case createdAt = "created_at"
       case updatedAt = "updated_at"
-      case homeLatitude = "home_latitude"
-      case homeLongitude = "home_longitude"
       case familyMembers = "family_members"
     }
   }
@@ -134,7 +130,7 @@ extension FamilyBootstrap {
         unit: FamilyUnit(
           id: unit.id, createdByUserId: unit.createdByUserId, familyName: unit.familyName,
           familyCode: unit.familyCode, codeGeneratedAt: unit.codeGeneratedAt, createdAt: unit.createdAt,
-          updatedAt: unit.updatedAt, homeLatitude: unit.homeLatitude, homeLongitude: unit.homeLongitude
+          updatedAt: unit.updatedAt, homeLatitude: nil, homeLongitude: nil
         ),
         members: coMembers.map { member in
           FamilyMember(

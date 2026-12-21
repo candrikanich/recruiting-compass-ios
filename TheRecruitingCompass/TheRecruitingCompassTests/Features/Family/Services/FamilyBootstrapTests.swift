@@ -235,7 +235,6 @@ final class FamilyBootstrapTests: XCTestCase {
        "family_units": {
          "id": "fam-new", "created_by_user_id": "user-1", "family_name": "New", "family_code": "N-1",
          "code_generated_at": null, "created_at": "2024-06-01T00:00:00+00:00", "updated_at": null,
-         "home_latitude": 41.5, "home_longitude": -81.5,
          "family_members": [
            {"id": "m-new", "user_id": "user-1", "family_unit_id": "fam-new", "role": "parent",
             "added_at": "2024-06-01T00:00:00+00:00",
@@ -261,7 +260,7 @@ final class FamilyBootstrapTests: XCTestCase {
     XCTAssertEqual(result.players, [FamilyPlayer(familyUnitId: "fam-new", graduationYear: 2029)])
     let family = try XCTUnwrap(result.family(id: "fam-new"))
     XCTAssertEqual(family.unit?.familyCode, "N-1")
-    XCTAssertEqual(family.unit?.homeLatitude, 41.5)
+    XCTAssertNil(family.unit?.homeLatitude)
     XCTAssertEqual(family.members.map(\.id), ["m-new", "p-new"])
     XCTAssertEqual(family.members.last?.user?.fullName, "Sam Player")
     XCTAssertEqual(family.members.last?.user?.role, "player")

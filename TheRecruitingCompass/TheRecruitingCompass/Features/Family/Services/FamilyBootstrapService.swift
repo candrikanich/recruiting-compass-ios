@@ -21,13 +21,13 @@ final class FamilyBootstrapService: FamilyBootstrapFetching, Sendable {
     self.clientOverride = client
   }
 
-  /// Web's `BOOTSTRAP_SELECT` (web#2303) plus the columns iOS's `FamilyUnit` and `FamilyMemberUser` carry. It leaves
+  /// Web's `BOOTSTRAP_SELECT` (web#2303) plus the columns iOS's `FamilyUnit` and `FamilyMemberUser` read
+  /// (`FamilyUnit.homeLatitude`/`homeLongitude` have no column, so they stay nil, as under `select()`). It leaves
   /// out `family_units.pending_player_details`, which `/api/family/pending-athlete` deliberately minimises.
   static let select =
     "id, email, full_name, role, "
     + "family_members(id, user_id, family_unit_id, role, added_at, "
     + "family_units(id, created_by_user_id, family_name, family_code, code_generated_at, created_at, updated_at, "
-    + "home_latitude, home_longitude, "
     + "family_members(id, user_id, family_unit_id, role, added_at, "
     + "users(id, email, full_name, role, graduation_year))))"
 
