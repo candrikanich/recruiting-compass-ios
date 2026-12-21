@@ -24,6 +24,12 @@ final class FocusRetryLoginE2ETests: XCTestCase {
   func testTapUntilFocusedReportsFailureForAnElementThatCannotTakeFocus() {
     let submit = app.buttons["Sign in to account"]
     XCTAssertTrue(submit.waitForExistence(timeout: 5))
-    XCTAssertFalse(submit.tapUntilFocused(attempts: 1, timeout: 1))
+    let probeTimeout: TimeInterval = 1
+    let start = Date()
+    XCTAssertFalse(submit.tapUntilFocused(timeout: probeTimeout))
+    // Each failed attempt waits out its full predicate timeout, so elapsed time exposes the default attempt count.
+    // Lower bound only: slow runners can take longer without flaking.
+    let minimum = probeTimeout * Double(FocusRetry.defaultAttempts - 1) + 0.5
+    XCTAssertGreaterThanOrEqual(Date().timeIntervalSince(start), minimum)
   }
 }
