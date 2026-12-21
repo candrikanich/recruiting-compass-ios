@@ -52,6 +52,7 @@ final class AboutTestCrashE2ETests: XCTestCase {
     let crash = app.buttons["Send test crash"]
     XCTAssertTrue(crash.waitForExistence(timeout: 5), "TestFlight builds should offer the test crash")
     crash.tap()
+    XCTAssertEqual(app.state, .runningForeground, "Tapping the row must ask first, not crash")
     XCTAssertTrue(app.staticTexts["Send a test crash?"].waitForExistence(timeout: 5))
     XCTAssertTrue(app.buttons["Close The Recruiting Compass"].exists)
     app.buttons["Cancel"].tap()

@@ -26,6 +26,32 @@ final class AboutTestCrashTests: XCTestCase {
     XCTAssertTrue(sut.isTestCrashOffered)
   }
 
+  func test_tapsToRevealIsSeven() {
+    XCTAssertEqual(AboutViewModel.versionTapsToRevealTestCrash, 7)
+  }
+
+  func test_testFlight_literalSixTapsDoNotOfferAndSevenDo() async {
+    let sut = makeSUT(isTestFlight: true)
+    await tapVersion(sut, times: 6)
+    XCTAssertFalse(sut.isTestCrashOffered)
+    await tapVersion(sut, times: 1)
+    XCTAssertTrue(sut.isTestCrashOffered)
+  }
+
+  func test_requestAsksForConfirmationWithoutCrashing() async {
+    let sut = makeSUT(isTestFlight: true)
+    await tapVersion(sut, times: 7)
+    sut.requestTestCrash()
+    XCTAssertTrue(sut.isTestCrashConfirmationShown)
+    XCTAssertEqual(crashCount, 0)
+  }
+
+  func test_requestBeforeRevealShowsNothing() {
+    let sut = makeSUT(isTestFlight: true)
+    sut.requestTestCrash()
+    XCTAssertFalse(sut.isTestCrashConfirmationShown)
+  }
+
   func test_testFlight_sixTapsDoNotOfferIt() async {
     let sut = makeSUT(isTestFlight: true)
     await tapVersion(sut, times: AboutViewModel.versionTapsToRevealTestCrash - 1)

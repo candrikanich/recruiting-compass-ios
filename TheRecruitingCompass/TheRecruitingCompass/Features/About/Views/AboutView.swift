@@ -97,7 +97,7 @@ struct AboutView: View {
 
                 if viewModel.isTestCrashOffered {
                     Button("Send test crash", role: .destructive) {
-                        viewModel.isTestCrashConfirmationShown = true
+                        viewModel.requestTestCrash()
                     }
                     .accessibilityIdentifier("aboutSendTestCrash")
                 }

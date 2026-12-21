@@ -41,11 +41,17 @@ final class AboutViewModel {
         self.crash = crash
     }
 
-    /// The gate is only consulted once the tap count is reached, so App Store builds never ask StoreKit.
+    /// StoreKit is only asked from the 7th tap on, and again on each later tap until it answers yes.
     func registerVersionTap() async {
         versionTaps += 1
         guard versionTaps >= Self.versionTapsToRevealTestCrash, !isTestCrashOffered else { return }
         isTestCrashOffered = await isTestFlight()
+    }
+
+    /// Tapping the row only asks; nothing crashes until `confirmTestCrash()`.
+    func requestTestCrash() {
+        guard isTestCrashOffered else { return }
+        isTestCrashConfirmationShown = true
     }
 
     func confirmTestCrash() {
