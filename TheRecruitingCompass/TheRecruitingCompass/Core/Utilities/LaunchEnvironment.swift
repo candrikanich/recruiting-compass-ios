@@ -44,6 +44,15 @@ enum LaunchEnvironment {
     #endif
   }
 
+  /// Debug-only: `--profile-inbox-gallery` launches Player details > Inbox on an in-memory service. False in Release.
+  static func showsProfileInboxGallery(arguments: [String]) -> Bool {
+    #if DEBUG
+    arguments.contains("--profile-inbox-gallery")
+    #else
+    false
+    #endif
+  }
+
   /// Debug-only: `--motion-gallery` launches a backend-free screen with the paywall period picker, the
   /// hold-to-confirm button, the progress button and the skeleton reveal. False in Release.
   static func showsMotionGallery(arguments: [String]) -> Bool {

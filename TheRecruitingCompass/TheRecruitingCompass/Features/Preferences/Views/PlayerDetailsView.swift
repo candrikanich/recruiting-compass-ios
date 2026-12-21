@@ -1,14 +1,26 @@
 import SwiftUI
 
+/// Segment order of the Player details selector; `rawValue` is `PlayerDetailsViewModel.selectedTab`.
+enum PlayerDetailsTab: Int {
+    case basics, athletics, academics, history, publicProfile, inbox
+}
+
 struct PlayerDetailsView: View {
     @State private var viewModel: PlayerDetailsViewModel
 
-    init(preferenceService: any PreferenceManaging, userRole: UserRole, targetUserId: String? = nil) {
-        _viewModel = State(initialValue: PlayerDetailsViewModel(
+    init(
+        preferenceService: any PreferenceManaging,
+        userRole: UserRole,
+        targetUserId: String? = nil,
+        initialTab: PlayerDetailsTab = .basics
+    ) {
+        let viewModel = PlayerDetailsViewModel(
             preferenceService: preferenceService,
             userRole: userRole,
             targetUserId: targetUserId
-        ))
+        )
+        viewModel.selectedTab = initialTab.rawValue
+        _viewModel = State(initialValue: viewModel)
     }
 
     private static let tabTitles = [
@@ -16,7 +28,8 @@ struct PlayerDetailsView: View {
         String(localized: "Athletics"),
         String(localized: "Academics"),
         String(localized: "History"),
-        String(localized: "Public")
+        String(localized: "Public"),
+        String(localized: "Inbox")
     ]
 
     var body: some View {
@@ -104,6 +117,7 @@ struct PlayerDetailsView: View {
         case 2:  AcademicsSocialTab(viewModel: viewModel)
         case 3:  HistoryTab(viewModel: viewModel)
         case 4:  PublicTab(viewModel: viewModel).id(viewModel.publicTargetUserId)
+        case 5:  ProfileInboxTab()
         default: BasicsTab(viewModel: viewModel)
         }
     }

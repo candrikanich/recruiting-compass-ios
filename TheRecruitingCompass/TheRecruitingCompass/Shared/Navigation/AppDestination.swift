@@ -117,7 +117,7 @@ struct SidebarRoute: Equatable {
     case .eventDetail(let id): return SidebarRoute(destination: .events, morePath: [.eventDetail(eventId: id)])
     case .inboundDraftsList: return SidebarRoute(destination: .inboundDrafts)
     case .familyManagement: return SidebarRoute(destination: .settings, morePath: [.familyManagement])
-    case .profileContacts: return SidebarRoute(destination: .publicProfile)
+    case .profileContacts: return SidebarRoute(destination: .settings, morePath: [.playerDetailsInbox])
     case .notificationsList: return SidebarRoute(destination: .notifications)
     }
   }

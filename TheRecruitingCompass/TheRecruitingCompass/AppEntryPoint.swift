@@ -39,6 +39,12 @@ enum AppEntryPoint {
       return
     }
     #endif
+    #if DEBUG
+    if LaunchEnvironment.showsProfileInboxGallery(arguments: ProcessInfo.processInfo.arguments) {
+      ProfileInboxGalleryApp.main()
+      return
+    }
+    #endif
     if launchedAsUnitTestHost {
       UnitTestHostApp.main()
     } else {

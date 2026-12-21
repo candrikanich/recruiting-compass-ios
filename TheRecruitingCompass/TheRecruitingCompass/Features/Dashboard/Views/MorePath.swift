@@ -6,6 +6,8 @@ enum MorePath: Hashable {
   case offerDetail(offerId: String)
   case helpSection(slug: String)
   case familyManagement
+  /// Settings > Player details, opened on its Inbox tab (a `profile_contact` notification).
+  case playerDetailsInbox
 }
 
 extension MorePath {
@@ -15,6 +17,7 @@ extension MorePath {
     switch self {
     case .section(let section): return section.rawValue
     case .familyManagement: return "familyManagement"
+    case .playerDetailsInbox: return "playerDetailsInbox"
     case .eventDetail, .offerDetail, .helpSection: return nil
     }
   }

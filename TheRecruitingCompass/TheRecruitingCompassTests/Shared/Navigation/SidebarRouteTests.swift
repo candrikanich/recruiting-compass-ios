@@ -28,8 +28,10 @@ final class SidebarRouteTests: XCTestCase {
     XCTAssertEqual(SidebarRoute.route(for: .notificationsList), SidebarRoute(destination: .notifications))
   }
 
-  func testProfileContactOpensPublicProfile() {
-    XCTAssertEqual(SidebarRoute.route(for: .profileContacts), SidebarRoute(destination: .publicProfile))
+  func testProfileContactOpensPlayerDetailsInbox() {
+    XCTAssertEqual(
+      SidebarRoute.route(for: .profileContacts),
+      SidebarRoute(destination: .settings, morePath: [.playerDetailsInbox]))
   }
 
   func testInboundDraftsPushOpensCoachEmails() {

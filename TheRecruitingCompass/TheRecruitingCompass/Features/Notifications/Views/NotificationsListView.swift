@@ -136,10 +136,7 @@ struct NotificationsListView: View {
       FamilyManagementView()
 
     case .profileContacts:
-      PublicTab(targetUserId: PublicProfileTarget.userId(
-        user: authManager.user, selectedAthleteUserId: familyManager.selectedAthlete?.userId))
-        .navigationTitle("Public profile")
-        .navigationBarTitleDisplayMode(.inline)
+      PlayerDetailsInboxDestination()
 
     case .notificationsList:
       EmptyView()
