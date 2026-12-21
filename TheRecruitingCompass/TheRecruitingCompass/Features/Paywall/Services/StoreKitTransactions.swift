@@ -19,6 +19,12 @@ struct LiveStoreKitTransactions: StoreKitTransactionSource {
     return payload
   }
 
+  /// The App Store environment of this install's signed app transaction, or nil when StoreKit throws or the
+  /// signature does not verify. `TestFlightGate` reads it here so that no other file touches a `VerificationResult`.
+  static func appStoreEnvironment() async -> AppStore.Environment? {
+    verifiedPayload(try? await AppTransaction.shared)?.environment
+  }
+
   func originalTransactionId(forProductId productId: String) async -> String? {
     Self.verifiedPayload(await Transaction.latest(for: productId)).map { String($0.originalID) }
   }
