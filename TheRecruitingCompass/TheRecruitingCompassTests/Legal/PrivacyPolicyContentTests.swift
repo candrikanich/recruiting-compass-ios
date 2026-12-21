@@ -43,10 +43,10 @@ final class PrivacyPolicyContentTests: XCTestCase {
     XCTAssertEqual(PrivacyPolicyContent.sections.map(\.heading), expectedHeadings)
   }
 
-  func testLastUpdatedIsDecember15_2026() {
+  func testLastUpdatedIsDecember20_2026() {
     let parts = Calendar(identifier: .gregorian).dateComponents(
       [.year, .month, .day], from: LegalRevision.lastUpdated)
-    XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 12, 15])
+    XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 12, 20])
   }
 
   /// Mirrors web's "Address Suggestions" item in Section 5 (web#2115).
@@ -70,10 +70,10 @@ final class PrivacyPolicyContentTests: XCTestCase {
         "deleted sooner."))
   }
 
-  func testTermsRevisionIsDecember16_2026() {
+  func testTermsRevisionIsDecember20_2026() {
     let parts = Calendar(identifier: .gregorian).dateComponents(
       [.year, .month, .day], from: LegalRevision.termsLastUpdated)
-    XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 12, 16])
+    XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 12, 20])
   }
 
   /// Mirrors web privacyCopy.spec.ts "privacy policy copy: public profile and visitors" (web#2042).
@@ -248,16 +248,21 @@ final class PrivacyPolicyContentTests: XCTestCase {
     XCTAssertFalse(retention.contains("purged within 30 days"))
   }
 
+  func testOtherEmailsNoLongerSaysSomeEmailsLackUnsubscribe() throws {
+    let text = try text(of: "3. How We Use Your Information")
+    XCTAssertFalse(text.contains("They have no unsubscribe link."))
+    XCTAssertFalse(text.contains("Follow-up reminders and event alerts do not."))
+  }
+
   func testOtherEmailsWeSendSectionListsReminderSwitches() throws {
     let uses = try section("3. How We Use Your Information")
     XCTAssertTrue(uses.blocks.contains(.subheading("Other Emails We Send")))
     let text = try text(of: "3. How We Use Your Information")
     for fragment in [
-      "These emails are not marketing. The weekly digest, the onboarding reminder, and trial notices have an " +
-        "unsubscribe link. Follow-up reminders and event alerts do not.",
+      "These emails are not marketing. Each non-transactional email has an unsubscribe link.",
       "Deadline alerts: Sent to players, on by default. Turn them off with the switch under Settings → Notifications.",
       "Weekly digest: Sent to players, on by default. Turn it off with the switch under Settings → Notifications.",
-      "Follow-up reminders and event alerts: Sent to players, on by default. They have no unsubscribe link. " +
+      "Follow-up reminders and event alerts: Sent to players, on by default. " +
         "Turning off their switch under Settings → Notifications stops both the app notification and the email.",
       "Onboarding reminder: One email, 3 to 7 days after signup, to a player or parent who has finished less than " +
         "half of the getting-started checklist. It has no switch in Settings.",

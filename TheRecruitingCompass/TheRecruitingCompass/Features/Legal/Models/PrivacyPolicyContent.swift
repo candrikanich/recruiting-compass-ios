@@ -150,15 +150,14 @@ enum PrivacyPolicyContent {
     ),
     .subheading("Other Emails We Send"),
     .body(
-      "These emails are not marketing. The weekly digest, the onboarding reminder, and trial notices have an " +
-        "unsubscribe link. Follow-up reminders and event alerts do not."
+      "These emails are not marketing. Each non-transactional email has an unsubscribe link."
     ),
     .bullets([
       "Deadline alerts: Sent to players, on by default. Turn them off with the switch under Settings → " +
         "Notifications.",
       "Weekly digest: Sent to players, on by default. Turn it off with the switch under " +
         "Settings → Notifications.",
-      "Follow-up reminders and event alerts: Sent to players, on by default. They have no unsubscribe link. " +
+      "Follow-up reminders and event alerts: Sent to players, on by default. " +
         "Turning off their switch under Settings → Notifications stops both the app notification and the email.",
       "Onboarding reminder: One email, 3 to 7 days after signup, to a player or parent who has finished less " +
         "than half of the getting-started checklist. It has no switch in Settings.",

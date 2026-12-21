@@ -245,8 +245,18 @@ final class TermsOfServiceContentTests: XCTestCase {
       "We send promotional emails, such as product updates, recruiting tips, and information about paid features, " +
         "only to adults who opt in. We do not send them to anyone under 18."))
     XCTAssertTrue(text.contains(
-      "Turning off their switch under Settings → Notifications stops both the app notification and the email."))
+      "which stops both the app notification and the email."))
     XCTAssertFalse(text.contains("You may also receive non-transactional emails such as product updates"))
+  }
+
+  func testSection17SaysEachNonTransactionalEmailHasUnsubscribeLink() {
+    let text = TermsOfServiceContent.emailClauses.joined(separator: " ")
+    XCTAssertTrue(text.contains(
+      "Reminders and digests are non-transactional emails. They include follow-up reminders, event alerts, " +
+        "deadline alerts, and the weekly digest. They are on until you turn them off. Each non-transactional " +
+        "email has an unsubscribe link. You can also turn them off with their switches under Settings → " +
+        "Notifications, which stops both the app notification and the email."))
+    XCTAssertFalse(text.contains("Follow-up reminders and event alerts have no unsubscribe link."))
   }
 
   func testSection18IndemnityIsNarrower() {

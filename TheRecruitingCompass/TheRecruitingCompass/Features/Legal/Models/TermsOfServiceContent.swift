@@ -139,10 +139,9 @@ enum TermsOfServiceContent {
       "only to adults who opt in. We do not send them to anyone under 18. You can turn them on or off in your " +
       "account settings, or use the unsubscribe link in any such email.",
     "Reminders and digests are non-transactional emails. They include follow-up reminders, event alerts, " +
-      "deadline alerts, and the weekly digest. They are on until you turn them off. Deadline alerts and the " +
-      "weekly digest have switches in your account settings, and the weekly digest also has an unsubscribe " +
-      "link. Follow-up reminders and event alerts have no unsubscribe link. Turning off their switch under " +
-      "Settings → Notifications stops both the app notification and the email."
+      "deadline alerts, and the weekly digest. They are on until you turn them off. Each non-transactional " +
+      "email has an unsubscribe link. You can also turn them off with their switches under Settings → " +
+      "Notifications, which stops both the app notification and the email."
   ]
 
   static let indemnificationClauses = [
