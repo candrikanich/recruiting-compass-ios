@@ -6,8 +6,6 @@ import SwiftUI
 struct DashboardWidgetStack: View {
   let order: [DashboardWidgetID]
   let visibility: WidgetVisibility
-  let suggestions: [Suggestion]
-  let pendingCount: Int
   let familyUnitId: String?
   let userId: String
   let coachesNeedingFollowup: [Coach]
@@ -28,9 +26,6 @@ struct DashboardWidgetStack: View {
   let graduationYear: Int?
   let userDeadlines: [Deadline]
   @Binding var quickTasks: [QuickTask]
-  let onDismissSuggestion: (String) -> Void
-  let onCompleteSuggestion: (String) -> Void
-  let onActionCompleted: () -> Void
   let onAddTask: (String) -> Void
   let onToggleTask: (String) -> Void
   let onDeleteTask: (String) -> Void
@@ -69,17 +64,8 @@ struct DashboardWidgetStack: View {
   private func widget(for id: DashboardWidgetID) -> some View {
     switch id {
     case .actionItems:
-      if visibility.actionItems {
-        ActionItemsWidget(
-          suggestions: suggestions,
-          pendingCount: pendingCount,
-          familyUnitId: familyUnitId,
-          userId: userId,
-          onDismiss: onDismissSuggestion,
-          onComplete: onCompleteSuggestion,
-          onActionCompleted: onActionCompleted
-        )
-      }
+      // Part of the Next up card. The id stays: it is in users' saved orders, and its switch still turns them off.
+      EmptyView()
 
     case .coachFollowup:
       if visibility.coachFollowupWidget {

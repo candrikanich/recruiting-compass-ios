@@ -24,10 +24,14 @@ final class DashboardViewModel {
   var widgetVisibility: DashboardWidgetVisibility = .default
   var quickTasks: [QuickTask] = []
   var suggestions: [Suggestion] = []
-  /// Additional suggestions queued beyond the 3 returned (for "Show N more").
+  /// Suggestions the server still holds back until asked for ("Show N more" releases them).
   var suggestionsPendingCount: Int = 0
   var isSuggestionsLoading = false
   var suggestionsError: String?
+  private(set) var isReleasingSuggestions = false
+  private(set) var releaseSuggestionsFailed = false
+  /// Whose suggestions these are. Another athlete's never count as loaded.
+  private var suggestionsOwnerId: String?
   var events: [FullEvent] = []
   var coachesNeedingFollowup: [Coach] = []
   /// All coaches tracked across the family's schools (unfiltered) — needed to
@@ -44,10 +48,10 @@ final class DashboardViewModel {
   var deadlines: [Deadline] = []
   var playerDetails: PlayerDetails?
   /// Whether the target athlete has a home location set (`user_preferences`/`location`).
-  /// Loaded alongside playerDetails; feeds profileCompleteness/missingProfileFields.
+  /// Loaded alongside playerDetails; feeds profileCompleteness.
   var hasHomeLocation = false
   /// Whether the target athlete has at least one video link. Loaded alongside
-  /// playerDetails; feeds profileCompleteness/missingProfileFields.
+  /// playerDetails; feeds profileCompleteness.
   var hasHighlightVideo = false
   /// True only after the last `fetchPlayerProfile()` loaded every completeness input without error.
   private var isProfileCompletenessSettled = false
@@ -76,6 +80,8 @@ final class DashboardViewModel {
 
   /// The load in flight, so a passive trigger can join it and an explicit one can replace it.
   private var loadTask: Task<Void, Never>?
+  /// Whose data `loadTask` is loading.
+  private var loadTaskKey: String?
   /// Who and what the last completed load was for; a different athlete or family is never "fresh".
   private var lastLoadedKey: String?
   private var lastLoadedAt: Date?
@@ -137,6 +143,13 @@ final class DashboardViewModel {
   /// Widgets render once the stats say the family has data, or when the stats failed and can't say otherwise.
   var showsWidgets: Bool { statsLoadFailed || !isEmpty }
 
+  /// The action items' part of the Next up list. Turned off in Dashboard settings, there is nothing to wait for.
+  var suggestionsLoad: DashboardWidgetLoad {
+    guard widgetVisibility.widgets.actionItems else { return .loaded }
+    guard let suggestionsOwnerId, suggestionsOwnerId == targetUserId else { return .loading }
+    return suggestionsError == nil ? .loaded : .failed
+  }
+
   // MARK: - Empty widgets
 
   /// Per-widget fetch outcome. A missing entry means "still loading", so a widget is never judged empty
@@ -161,7 +174,6 @@ final class DashboardViewModel {
     return DashboardWidgetEmptiness(
       loads: loads,
       counts: [
-        .actionItems: suggestions.count + suggestionsPendingCount,
         .coachFollowup: coachFollowupTotal ?? coachesNeedingFollowup.count,
         .upcomingEvents: events.count,
         .atAGlance: isEmpty ? 0 : 1,
@@ -211,6 +223,9 @@ final class DashboardViewModel {
     familyManager.isParentViewingAthlete
   }
 
+  /// Whose Next up list is on screen; a new one starts collapsed.
+  var nextUpOwnerId: String? { targetUserId }
+
   var actingUserId: String { authManager.user?.id ?? "" }
   var currentFamilyUnitId: String? { FamilyUnitID.normalized(familyManager.currentMember?.familyUnitId) }
 
@@ -232,10 +247,6 @@ final class DashboardViewModel {
   /// display value, or a half-loaded dashboard clears the saved "profile complete" timestamp.
   var settledProfileCompleteness: Double? {
     isProfileCompletenessSettled ? profileCompleteness : nil
-  }
-
-  var missingProfileFields: [MissingField] {
-    playerDetails?.topMissingFields(hasHighlightVideo: hasHighlightVideo, hasHomeLocation: hasHomeLocation) ?? []
   }
 
   #if DEBUG
@@ -283,13 +294,15 @@ final class DashboardViewModel {
     lastFetchStartedAt = now()
     let task = Task { await performFetch() }
     loadTask = task
+    loadTaskKey = currentLoadKey
     await withTaskCancellationHandler { await task.value } onCancel: { task.cancel() }
     if loadTask == task { loadTask = nil }
   }
 
-  /// The view's `.task`: joins a load in flight and skips one entirely while the last load is fresh.
+  /// The view's `.task`: joins a load in flight and skips one entirely while the last load is fresh. A load for
+  /// another athlete, or one already cancelled, is replaced: joining it would leave this athlete never loaded.
   func loadIfStale() async {
-    if let loadTask {
+    if let loadTask, loadTaskKey == currentLoadKey, !loadTask.isCancelled {
       await loadTask.value
       return
     }
@@ -581,40 +594,64 @@ final class DashboardViewModel {
   }
 
   func fetchSuggestions() async {
-    var token = authManager.session?.accessToken
+    let ownerId = targetUserId
+    if suggestionsOwnerId != ownerId {
+      suggestions = []
+      suggestionsPendingCount = 0
+      suggestionsOwnerId = nil
+      releaseSuggestionsFailed = false
+    }
     isSuggestionsLoading = true
-    suggestionsError = nil
     defer { isSuggestionsLoading = false }
     do {
-      let result = try await dashboardService.fetchSuggestions(
-        location: "dashboard", athleteId: familyManager.selectedAthlete?.userId, accessToken: token
-      )
+      let result = try await requestSuggestions()
+      guard ownerId == targetUserId else { return }
       suggestions = result.suggestions.sorted { $0.urgency.sortWeight < $1.urgency.sortWeight }
       suggestionsPendingCount = result.pendingCount
+      suggestionsError = nil
+      suggestionsOwnerId = ownerId
       markWidget(.actionItems, .loaded)
-    } catch let err as SuggestionsAPIError where err == .unauthorized {
-      // Token may be expired; refresh session once and retry with new access token (JWT)
-      do {
-        _ = try await authManager.refreshSession()
-        token = authManager.session?.accessToken
-        logger.debug("Retrying suggestions after session refresh (token present: \(token != nil))")
-        let result = try await dashboardService.fetchSuggestions(
-        location: "dashboard", athleteId: familyManager.selectedAthlete?.userId, accessToken: token
-      )
-        suggestions = result.suggestions.sorted { $0.urgency.sortWeight < $1.urgency.sortWeight }
-        suggestionsPendingCount = result.pendingCount
-        markWidget(.actionItems, .loaded)
-      } catch {
-        logger.warning("Failed to load suggestions after refresh: \(error.localizedDescription)")
-        suggestionsError = "Couldn't load action items. Pull to refresh."
-        markWidget(.actionItems, .failed)
-      }
     } catch let error where ViewModelHelpers.isCancellation(error) {
       logger.debug("fetchSuggestions cancelled")
     } catch {
       logger.warning("Failed to load suggestions: \(error.localizedDescription)")
+      guard ownerId == targetUserId else { return }
       suggestionsError = "Couldn't load action items. Pull to refresh."
+      suggestionsOwnerId = ownerId
       markWidget(.actionItems, .failed)
+    }
+  }
+
+  private func requestSuggestions() async throws -> (suggestions: [Suggestion], pendingCount: Int) {
+    let athleteId = familyManager.selectedAthlete?.userId
+    do {
+      return try await dashboardService.fetchSuggestions(
+        location: "dashboard", athleteId: athleteId, accessToken: authManager.session?.accessToken)
+    } catch let error as SuggestionsAPIError where error == .unauthorized {
+      // Token may be expired; refresh session once and retry with new access token (JWT)
+      _ = try await authManager.refreshSession()
+      logger.debug("Retrying suggestions after session refresh")
+      return try await dashboardService.fetchSuggestions(
+        location: "dashboard", athleteId: athleteId, accessToken: authManager.session?.accessToken)
+    }
+  }
+
+  /// Releases the next queued suggestions into the list.
+  func releaseQueuedSuggestions() async {
+    guard !isReleasingSuggestions else { return }
+    let ownerId = targetUserId
+    isReleasingSuggestions = true
+    releaseSuggestionsFailed = false
+    defer { isReleasingSuggestions = false }
+    do {
+      try await dashboardService.releaseQueuedSuggestions(
+        athleteId: familyManager.selectedAthlete?.userId, accessToken: authManager.session?.accessToken)
+      guard ownerId == targetUserId else { return }
+      await fetchSuggestions()
+      if ownerId == targetUserId { releaseSuggestionsFailed = suggestionsError != nil }
+    } catch {
+      logger.warning("Failed to release suggestions: \(error.localizedDescription)")
+      if ownerId == targetUserId { releaseSuggestionsFailed = true }
     }
   }
 

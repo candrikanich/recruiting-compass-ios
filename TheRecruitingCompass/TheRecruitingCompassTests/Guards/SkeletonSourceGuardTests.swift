@@ -114,7 +114,6 @@ final class SkeletonSourceGuardTests: XCTestCase {
     ("Documents/Views/DocumentsListView", "Loading documents"),
     ("Notifications/Views/NotificationsListView", "Loading notifications"),
     ("InboundDrafts/Views/InboundDraftsView", "Loading drafts"),
-    ("Suggestions/Views/SuggestionsListView", "Loading action items"),
     ("ActivityFeed/Views/ActivityFeedView", "Loading activity"),
     ("VideoLinks/Views/VideoLinksEditorView", "Loading video links"),
     ("CommunicationTemplates/Views/CommunicationTemplatesView", "Loading templates")
@@ -149,7 +148,7 @@ final class SkeletonSourceGuardTests: XCTestCase {
   }
 
   func test_everyListScreen_usesSkeletonWithItsOwnLabel_andNoFullScreenSpinner() throws {
-    XCTAssertEqual(Self.migratedScreens.count, 14)
+    XCTAssertEqual(Self.migratedScreens.count, 13)
     let call = try Regex(#"SkeletonListView\(label: String\(localized: "⟦(\d+)⟧"\)"#)
     for screen in Self.migratedScreens {
       let path = "Features/\(screen.file).swift"
@@ -166,7 +165,7 @@ final class SkeletonSourceGuardTests: XCTestCase {
         source.code.firstMatch(of: /\b(if|guard|while)\s+!?(true|false)\b/),
         "\(screen.file) gates its loading UI on a constant"
       )
-      // Debug- or host-only behaviour without `#if`. None of the 14 screens uses any of these on main.
+      // Debug- or host-only behaviour without `#if`. None of these screens uses any of these on main.
       let buildDependent = Self.buildDependentUse(in: source.code)
       XCTAssertTrue(buildDependent == nil,
                     "\(screen.file) uses \(buildDependent ?? ""), which behaves differently in Release")

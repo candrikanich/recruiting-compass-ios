@@ -27,9 +27,9 @@ enum FirstRunCopy {
     + "incomplete, and you can add schools any time from the Schools tab."
 
   static let helpDashboard =
-    "The top of your dashboard shows the school you're most excited about and your next 1-3 steps for your "
-    + "grade. Finish those first, and the rest of the dashboard fills in as you add schools, coaches, and "
-    + "conversations."
+    "Next up, at the top of your dashboard, is the one list of what to do. The most important step has the big "
+    + "button. It brings together your setup steps, reminders about schools and coaches, and the tasks for your "
+    + "grade. Tap Show more to see the rest, or Hide setup steps if you only want reminders and tasks."
 
   static let helpStatusScore =
     "Your status score appears once you've added a coach and logged a conversation. Until then there's "

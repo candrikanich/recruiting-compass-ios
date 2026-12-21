@@ -2,7 +2,7 @@ import SwiftUI
 import XCTest
 @testable import TheRecruitingCompass
 
-/// The 14 list screens of #707, rendered for real (view model injected, services mocked) and read through
+/// The list screens of #707, rendered for real (view model injected, services mocked) and read through
 /// `VoiceOverProbe`.
 ///
 /// Cold load: the first fetch is held, so each screen must show its skeleton: one "Loading <thing>" element.
@@ -229,31 +229,6 @@ final class SkeletonScreensTests: SkeletonScreenTestCase {
     await assertRefreshKeepsRows(screen, label: "Loading drafts", row: "Demo game recap", gate: gate,
                                  isLoading: { viewModel.isLoading }, arm: { api.fetchGate = gate },
                                  refresh: { await viewModel.loadDrafts() })
-  }
-
-  // MARK: - Action items (suggestions are loaded by the dashboard, not on appear)
-
-  func test_suggestions_coldLoad_showsSkeleton() async {
-    let service = MockDashboardService()
-    let gate = makeGate()
-    service.fetchGate = gate
-    let (screen, viewModel) = suggestions(service)
-    await assertColdLoadShowsSkeleton(screen, label: "Loading action items", gate: gate,
-                                      start: { await viewModel.fetchSuggestions() })
-  }
-
-  func test_suggestions_refresh_keepsRows() async {
-    let service = MockDashboardService()
-    service.stubbedSuggestions = [Suggestion(
-      id: "s1", ruleType: "demo-rule", message: "Demo action item", urgency: .medium, actionType: nil,
-      relatedSchoolId: nil, dismissed: false, completed: false, pendingSurface: nil, surfacedAt: Self.now
-    )]
-    let (screen, viewModel) = suggestions(service)
-    let gate = makeGate()
-    await assertRefreshKeepsRows(screen, label: "Loading action items", row: "Demo action item", gate: gate,
-                                 isLoading: { viewModel.isSuggestionsLoading },
-                                 load: { await viewModel.fetchSuggestions() }, arm: { service.fetchGate = gate },
-                                 refresh: { await viewModel.fetchSuggestions() })
   }
 
   // MARK: - Activity

@@ -2,7 +2,7 @@ import SwiftUI
 import XCTest
 @testable import TheRecruitingCompass
 
-/// The 14 list screens of #707, each built for real around an injected view model with mocked services.
+/// The list screens of #707, each built for real around an injected view model with mocked services.
 /// Fixtures are demo data only (public repo).
 extension SkeletonScreenTestCase {
   static let athleteId = ParentViewingAthleteFixture.athleteUserId
@@ -87,15 +87,6 @@ extension SkeletonScreenTestCase {
   func drafts(_ api: MockInboundDraftsAPIService) -> (InboundDraftsView, InboundDraftsViewModel) {
     let viewModel = InboundDraftsViewModel(apiService: api, authManager: mockAuth)
     return (InboundDraftsView(viewModel: viewModel), viewModel)
-  }
-
-  func suggestions(_ service: MockDashboardService) -> (SuggestionsListView, DashboardViewModel) {
-    let viewModel = DashboardViewModel(
-      authManager: mockAuth, dashboardService: service, taskStorage: MockQuickTaskStorage(), familyManager: family,
-      preferenceService: MockPreferenceService(), deadlinesService: MockDeadlinesService(),
-      videoLinksService: MockVideoLinksService(), schoolsService: MockSchoolsService()
-    )
-    return (SuggestionsListView(viewModel: viewModel), viewModel)
   }
 
   func activity(

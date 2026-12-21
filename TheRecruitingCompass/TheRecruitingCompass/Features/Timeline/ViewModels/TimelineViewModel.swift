@@ -57,13 +57,13 @@ final class TimelineViewModel {
   }
 
   /// The score and its server-derived color, or `nil` while it must stay hidden.
-  var visibleStatus: DashboardTimelineSummaryCard.Status? {
+  var visibleStatus: NextUpCard.Status? {
     guard isStatusScoreVisible, let statusScore else { return nil }
     return .init(score: statusScore.score, color: statusScore.color)
   }
 
   /// Everything the Home card renders, decided here so the view only passes it through.
-  var summaryCard: DashboardTimelineSummaryCard.Content {
+  var summaryCard: NextUpCard.Summary {
     .init(
       phase: isPhaseResolvedForAthleteOnScreen ? currentPhase : nil,
       status: visibleStatus,
@@ -85,6 +85,12 @@ final class TimelineViewModel {
     isPhaseResolvedForAthleteOnScreen
       || hasSettledForAthleteOnScreen
       || (errorMessage != nil && isLoadedForAthleteOnScreen)
+  }
+
+  /// The grade tasks' part of the Next up list.
+  var nextStepsLoad: DashboardWidgetLoad {
+    guard shouldShowNextStepsCard else { return .loading }
+    return summaryCard.stepsUnavailable ? .failed : .loaded
   }
 
   /// Everything stored here (steps, score, signals, error) was loaded for `loadedAthleteId`; after a switch it must

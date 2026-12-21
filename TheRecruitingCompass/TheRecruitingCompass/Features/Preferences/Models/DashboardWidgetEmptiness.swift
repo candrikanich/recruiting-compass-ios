@@ -12,8 +12,8 @@ extension DashboardWidgetID {
   /// Widgets that are entry points or always meaningful stay on the dashboard even with nothing in them.
   var hidesWhenEmpty: Bool {
     switch self {
-    case .quickTasks, .recruitingCalendar: return false
-    case .actionItems, .coachFollowup, .upcomingEvents, .atAGlance,
+    case .actionItems, .quickTasks, .recruitingCalendar: return false
+    case .coachFollowup, .upcomingEvents, .atAGlance,
          .performance, .interactionTrends, .recentActivity: return true
     }
   }
@@ -24,7 +24,8 @@ extension DashboardWidgetID {
 
   /// Under a widget's name in Dashboard settings, so a user who switches an empty widget on isn't left wondering.
   var shownWhenThereIsDataNote: String? {
-    hidesWhenEmpty ? String(localized: "Shown when there's data") : nil
+    if self == .actionItems { return String(localized: "Shown in Next up, at the top of Home") }
+    return hidesWhenEmpty ? String(localized: "Shown when there's data") : nil
   }
 
   static let hideableWhenEmpty: [DashboardWidgetID] = allCases.filter(\.hidesWhenEmpty)

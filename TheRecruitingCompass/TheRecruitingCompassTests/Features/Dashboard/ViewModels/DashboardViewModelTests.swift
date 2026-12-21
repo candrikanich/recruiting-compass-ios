@@ -868,8 +868,6 @@ final class DashboardViewModelTests: XCTestCase {
     await sut.fetchDashboardData()
 
     XCTAssertTrue(sut.hasHighlightVideo)
-    // Delta from a real video link (+0.15) must be reflected, not hardcoded to false.
-    XCTAssertTrue(sut.missingProfileFields.allSatisfy { $0.id != "video" })
   }
 
   func testFetchDashboardDataExcludesHighlightVideoFromCompletenessWhenNoLinks() async {
@@ -881,7 +879,6 @@ final class DashboardViewModelTests: XCTestCase {
     await sut.fetchDashboardData()
 
     XCTAssertFalse(sut.hasHighlightVideo)
-    XCTAssertTrue(sut.missingProfileFields.contains { $0.id == "video" })
   }
 
   func testFetchDashboardDataCompletenessDeltaFromHighlightVideo() async {

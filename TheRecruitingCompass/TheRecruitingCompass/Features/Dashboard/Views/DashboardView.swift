@@ -17,6 +17,8 @@ struct DashboardView: View {
   @Environment(EntitlementStore.self) private var entitlementStore: EntitlementStore?
   @State private var dismissedFoundingFamilyIds: Set<String> = []
   @Environment(\.openMoreSection) private var openMoreSection
+  @Environment(\.switchTab) private var switchTab
+  @State private var nextUpSheet: NextUpSheet?
   @Environment(\.horizontalSizeClass) private var sizeClass
 
   private var nuxProgressManager: NuxProgressManager { .shared }
@@ -127,7 +129,8 @@ struct DashboardView: View {
           )
         }
       )
-      .task {
+      // Keyed on the athlete: a family reload can select one by itself (an invited player just joined).
+      .task(id: viewModel.nextUpOwnerId) {
         viewModel.isSummaryRPCEnabled = { [featureFlags] in featureFlags.isEnabled(.dashboardSummaryRPC) }
         await viewModel.loadIfStale()
       }
@@ -156,6 +159,9 @@ struct DashboardView: View {
         if let userId = authManager.user?.id {
           await nuxProgressManager.load(userId: userId)
         }
+      }
+      .task(id: setupCreditKey) {
+        autoEvaluateChecklist()
       }
       .onChange(of: familyManager.familyUnitId) { _, _ in
         let service = realtimeService
@@ -290,11 +296,8 @@ struct DashboardView: View {
             steps: pendingAthleteViewModel.steps
           )
         }
-      } else if timelineViewModel.shouldShowNextStepsCard {
-        DashboardTimelineSummaryCard(
-          content: timelineViewModel.summaryCard,
-          onViewTimeline: { openMoreSection(.timeline) }
-        )
+      } else {
+        nextUpCard
       }
 
       // A parent with an athlete selected (the default) is always in preview mode, so the family switcher must not
@@ -320,7 +323,10 @@ struct DashboardView: View {
       if viewModel.isLoading && viewModel.stats == nil {
         DashboardLoadingSection()
       } else if viewModel.isEmpty && !viewModel.statsLoadFailed {
-        EmptyDashboardState(onAddSchool: { showAddSchool = true })
+        // Next up already leads with "Add your first school"; asking twice is the clutter it replaced.
+        if showsPendingAthleteCard || !(nextUpContent.isLoading || nextUpContent.asksForFirstSchool) {
+          EmptyDashboardState(onAddSchool: { showAddSchool = true })
+        }
       } else if let stats = viewModel.stats {
         DashboardStatsCardsSection(
           stats: stats,
@@ -342,28 +348,6 @@ struct DashboardView: View {
   @ViewBuilder
   private var nuxWidgets: some View {
     if nuxProgressManager.isLoaded {
-      let isParent = familyManager.currentMember?.isParent == true
-
-      GettingStartedChecklistWidget(
-        nuxProgress: nuxProgressManager.progress,
-        schoolsCount: viewModel.stats?.schoolCount ?? 0,
-        coachesCount: viewModel.stats?.coachCount ?? 0,
-        profileCompleteness: viewModel.profileCompleteness,
-        isParent: isParent,
-        onComplete: { key in nuxProgressManager.completeItem(key) },
-        onDismiss: { nuxProgressManager.dismissChecklist() },
-        onResume: { nuxProgressManager.resumeChecklist() }
-      )
-      .task(id: viewModel.settledProfileCompleteness) {
-        autoEvaluateChecklist()
-      }
-
-      ProfileCompletenessCard(
-        percentage: viewModel.profileCompleteness,
-        missingFields: viewModel.missingProfileFields,
-        completedAt: nuxProgressManager.progress.profileCompletion.completedAt
-      )
-
       SchoolRecommendationsWidget(
         recommendations: viewModel.recommendations,
         onAdd: { rec in
@@ -377,7 +361,25 @@ struct DashboardView: View {
     }
   }
 
+  /// What crediting finished setup steps depends on; it runs again when any of these land.
+  private struct SetupCreditKey: Hashable {
+    let isLoaded: Bool
+    let completeness: Double?
+    let hasSchool: Bool
+    let hasCoach: Bool
+  }
+
+  private var setupCreditKey: SetupCreditKey {
+    SetupCreditKey(
+      isLoaded: nuxProgressManager.isLoaded,
+      completeness: viewModel.settledProfileCompleteness,
+      hasSchool: (viewModel.stats?.schoolCount ?? 0) > 0,
+      hasCoach: (viewModel.stats?.coachCount ?? 0) > 0
+    )
+  }
+
   private func autoEvaluateChecklist() {
+    guard nuxProgressManager.isLoaded else { return }
     let schoolCount = viewModel.stats?.schoolCount ?? 0
     let coachCount = viewModel.stats?.coachCount ?? 0
     let completeness = viewModel.settledProfileCompleteness
@@ -406,6 +408,80 @@ struct DashboardView: View {
       excludeWidthClasses: excludeWidthClasses,
       onlyWidthClasses: onlyWidthClasses
     )
+  }
+}
+
+// MARK: - Next up
+
+extension DashboardView {
+  fileprivate enum NextUpSheet: String, Identifiable {
+    case logInteraction, videoLinks
+    var id: String { rawValue }
+  }
+
+  fileprivate var nextUpContent: NextUpContent {
+    NextUpContent(.init(
+      suggestions: viewModel.suggestions,
+      suggestionsLoad: viewModel.suggestionsLoad,
+      tasks: timelineViewModel.nextSteps,
+      tasksLoad: timelineViewModel.nextStepsLoad,
+      progress: nuxProgressManager.progress,
+      isProgressLoaded: nuxProgressManager.isLoaded,
+      schoolCount: viewModel.stats?.schoolCount,
+      coachCount: viewModel.stats?.coachCount,
+      countsFailed: viewModel.statsLoadFailed,
+      isParent: familyManager.currentMember?.isParent == true,
+      athleteFullName: familyManager.selectedAthlete?.user?.fullName
+    ))
+  }
+
+  @ViewBuilder
+  fileprivate var nextUpCard: some View {
+    NextUpCard(
+      summary: timelineViewModel.summaryCard,
+      content: nextUpContent,
+      queuedCount: viewModel.suggestionsPendingCount,
+      isReleasing: viewModel.isReleasingSuggestions,
+      releaseFailed: viewModel.releaseSuggestionsFailed,
+      parentViewingAthleteName: viewModel.isParentPreviewMode ? viewModel.selectedAthleteName : nil,
+      actions: .init(
+        openItem: openNextUpItem,
+        dismiss: { suggestion in Task { await viewModel.dismissSuggestion(suggestion.id) } },
+        complete: { suggestion in Task { await viewModel.completeSuggestion(suggestion.id) } },
+        releaseQueued: { Task { await viewModel.releaseQueuedSuggestions() } },
+        retry: {
+          Task {
+            async let suggestions: Void = viewModel.fetchSuggestions()
+            async let timeline: Void = loadTimelineSummaryIfShown()
+            _ = await (suggestions, timeline)
+          }
+        },
+        hideSetup: { nuxProgressManager.dismissChecklist() },
+        showSetup: { nuxProgressManager.resumeChecklist() },
+        viewTimeline: { openMoreSection(.timeline) }
+      )
+    )
+    .id(viewModel.nextUpOwnerId)
+    .sheet(item: $nextUpSheet, onDismiss: { Task { await refreshTriggers.actionCompleted() } }, content: { sheet in
+      switch sheet {
+      case .logInteraction:
+        ActionItemAddInteractionSheet(familyUnitId: viewModel.currentFamilyUnitId, userId: viewModel.actingUserId)
+      case .videoLinks:
+        ActionItemVideoLinksSheet(userId: viewModel.actingUserId, familyUnitId: viewModel.currentFamilyUnitId)
+      }
+    })
+  }
+
+  private func openNextUpItem(_ item: NextUpItem) {
+    switch item.destination {
+    case .addSchool: showAddSchool = true
+    case .coaches: switchTab(.coaches)
+    case .settings: openMoreSection(.settings)
+    case .timeline: openMoreSection(.timeline)
+    case .events: openMoreSection(.events)
+    case .logInteraction: nextUpSheet = .logInteraction
+    case .videoLinks: nextUpSheet = .videoLinks
+    }
   }
 }
 

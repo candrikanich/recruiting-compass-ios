@@ -261,8 +261,6 @@ struct AdaptiveRootContent: View {
     switch destination {
     case .offers, .accepted:
       OffersListView()
-    case .suggestions:
-      SuggestionsListView(viewModel: dashboardViewModel)
     case .familyManagement:
       FamilyManagementView()
     }
