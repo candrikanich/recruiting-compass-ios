@@ -32,6 +32,10 @@ final class ProfileInboxUITests: XCTestCase {
     for text in ["Interest", "Needs coach", "Dana Reyes", "Women's soccer · State University", "Today"] {
       XCTAssertTrue(interest.contains(text), "\(text) missing from \"\(interest)\"")
     }
+    XCTAssertTrue(
+      interest.hasPrefix("Interest, Needs coach, Dana Reyes"), "VoiceOver reads type, status, then coach: \(interest)")
+    XCTAssertGreaterThanOrEqual(app.buttons["inbox-assign-l1"].frame.height, 44)
+    XCTAssertGreaterThanOrEqual(app.buttons["inbox-dismiss-l1"].frame.height, 44)
     XCTAssertTrue(summary("l2").label.contains("3d ago"))
     XCTAssertTrue(summary("l3").label.contains("Tracked"))
     XCTAssertTrue(app.buttons["inbox-view-interaction-l3"].exists, "a tracked lead offers View interaction")

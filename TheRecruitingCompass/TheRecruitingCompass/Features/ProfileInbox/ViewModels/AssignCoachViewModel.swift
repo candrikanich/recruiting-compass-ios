@@ -18,7 +18,6 @@ final class AssignCoachViewModel {
     didSet {
       guard schoolId != oldValue else { return }
       selectedCoachId = ""
-      createdCoachId = nil
     }
   }
   var selectedCoachId = ""
@@ -36,9 +35,10 @@ final class AssignCoachViewModel {
   private let interactionsService: any InteractionsManaging
   private let familyUnitId: String?
   private let userId: String?
-  /// What an earlier attempt already wrote. A retry reuses these instead of adding a second coach or interaction.
-  private var createdCoachId: String?
-  private var createdInteractionId: String?
+  /// What an earlier attempt already wrote, with the choices it was written for. A retry reuses it only while those
+  /// choices are unchanged; otherwise the parent changed their mind and the old coach or interaction would be the wrong one.
+  private var createdCoach: (id: String, key: String)?
+  private var createdInteraction: (id: String, key: String)?
 
   init(
     lead: ProfileLead, familyUnitId: String?, userId: String?, inboxService: any ProfileInboxServicing,
@@ -117,8 +117,9 @@ final class AssignCoachViewModel {
   }
 
   private func interactionId(familyUnitId: String, userId: String) async throws -> String {
-    if let createdInteractionId { return createdInteractionId }
     let coachId = try await coachId(familyUnitId: familyUnitId, userId: userId)
+    let key = "\(schoolId)|\(coachId)"
+    if let createdInteraction, createdInteraction.key == key { return createdInteraction.id }
     let isInterest = lead.type == .interest
     let request = try InteractionCreateRequest(
       schoolId: schoolId, coachId: coachId,
@@ -126,13 +127,15 @@ final class AssignCoachViewModel {
       subject: isInterest ? String(localized: "Interest via public profile") : String(localized: "Contact via public profile"),
       content: lead.note ?? "", sentiment: nil, loggedBy: userId, familyUnitId: familyUnitId)
     let created = try await interactionsService.createInteraction(request)
-    createdInteractionId = created.id
+    createdInteraction = (created.id, key)
     return created.id
   }
 
   private func coachId(familyUnitId: String, userId: String) async throws -> String {
     guard isCreatingCoach else { return selectedCoachId }
-    if let createdCoachId { return createdCoachId }
+    let key = [schoolId, firstName, lastName, email, role.rawValue].map { $0.trimmingCharacters(in: .whitespaces) }
+      .joined(separator: "|")
+    if let createdCoach, createdCoach.key == key { return createdCoach.id }
     let trimmedEmail = email.trimmingCharacters(in: .whitespaces)
     let request = try CoachCreateRequest(
       schoolId: schoolId, userId: userId, familyUnitId: familyUnitId, role: role.rawValue,
@@ -140,7 +143,7 @@ final class AssignCoachViewModel {
       lastName: lastName.trimmingCharacters(in: .whitespaces),
       email: trimmedEmail.isEmpty ? nil : trimmedEmail, source: "Public profile lead")
     let created = try await interactionsService.createCoach(request)
-    createdCoachId = created.id
+    createdCoach = (created.id, key)
     return created.id
   }
 

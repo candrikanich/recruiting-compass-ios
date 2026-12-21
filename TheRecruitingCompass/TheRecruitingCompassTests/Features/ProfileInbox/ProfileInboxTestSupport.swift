@@ -42,6 +42,9 @@ struct InboxTestError: Error {}
 final class StubInboxService: ProfileInboxServicing, @unchecked Sendable {
   var onFetch: (String) async throws -> ProfileInbox = { _ in InboxFixtures.inbox([]) }
   var dismissError: Error?
+  /// Holds `dismiss` / `resolve` until opened so a test can tap again mid-request.
+  var dismissGate: AsyncGate?
+  var resolveGate: AsyncGate?
   var resolveError: Error?
   private(set) var fetchedFamilies: [String] = []
   private(set) var dismissed: [String] = []
@@ -55,10 +58,12 @@ final class StubInboxService: ProfileInboxServicing, @unchecked Sendable {
 
   func dismiss(leadId: String, familyUnitId: String) async throws {
     dismissed.append(leadId)
+    await dismissGate?.wait()
     if let dismissError { throw dismissError }
   }
 
   func resolve(leadId: String, interactionId: String, familyUnitId: String) async throws {
+    await resolveGate?.wait()
     resolved.append(Resolution(leadId: leadId, interactionId: interactionId, familyUnitId: familyUnitId))
     if let resolveError { throw resolveError }
   }

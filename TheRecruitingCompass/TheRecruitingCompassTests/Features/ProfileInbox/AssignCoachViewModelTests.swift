@@ -195,4 +195,75 @@ final class AssignCoachViewModelTests: XCTestCase {
     XCTAssertTrue(interactions.interactionRequests.isEmpty)
     XCTAssertTrue(inbox.resolved.isEmpty)
   }
+
+  func test_confirm_secondTapWhileTheFirstIsInFlight_writesOnce() async {
+    let model = makeModel()
+    await model.load()
+    model.selectExistingCoach("c1")
+    let gate = AsyncGate()
+    inbox.resolveGate = gate
+
+    let first = Task { await model.confirm() }
+    let entered = await gate.untilEntered()
+    XCTAssertTrue(entered)
+    XCTAssertFalse(model.canConfirm, "no second submit while one is in flight")
+    await model.confirm()
+    gate.open()
+    await first.value
+
+    XCTAssertEqual(interactions.interactionRequests.count, 1)
+    XCTAssertEqual(inbox.resolved.count, 1)
+  }
+
+  func test_retryAfterChangingSchoolAndCoach_logsForTheNewSelection() async throws {
+    let model = makeModel()
+    await model.load()
+    model.selectExistingCoach("c1")
+    inbox.resolveError = InboxTestError()
+    await model.confirm()
+
+    inbox.resolveError = nil
+    model.schoolId = "s2"
+    model.selectExistingCoach("c2")
+    await model.confirm()
+
+    let retried = try XCTUnwrap(interactions.interactionRequests.last)
+    XCTAssertEqual(retried.schoolId, "s2", "the retried interaction must be for the new school")
+    XCTAssertEqual(retried.coachId, "c2", "the retried interaction must be for the new coach")
+    XCTAssertEqual(inbox.resolved.last?.interactionId, "new-interaction-2")
+  }
+
+  func test_retryAfterChangingSchool_doesNotReuseTheNewCoachCreatedForTheOldSchool() async throws {
+    let model = makeModel()
+    await model.load()
+    model.startCreatingCoach()
+    interactions.createInteractionError = InboxTestError()
+    await model.confirm()
+
+    interactions.createInteractionError = nil
+    model.schoolId = "s2"
+    model.startCreatingCoach()
+    await model.confirm()
+
+    XCTAssertEqual(interactions.coachRequests.map(\.schoolId), ["s1", "s2"])
+    XCTAssertEqual(interactions.interactionRequests.last?.coachId, "new-coach-2")
+  }
+
+  func test_retryAfterEditingTheNewCoach_createsTheEditedCoach() async throws {
+    let model = makeModel()
+    await model.load()
+    model.startCreatingCoach()
+    interactions.createInteractionError = InboxTestError()
+    await model.confirm()
+
+    interactions.createInteractionError = nil
+    model.lastName = "Rivera"
+    model.email = "new@state.edu"
+    await model.confirm()
+
+    XCTAssertEqual(interactions.coachRequests.count, 2)
+    XCTAssertEqual(interactions.coachRequests.last?.lastName, "Rivera")
+    XCTAssertEqual(interactions.coachRequests.last?.email, "new@state.edu")
+    XCTAssertEqual(interactions.interactionRequests.last?.coachId, "new-coach-2")
+  }
 }

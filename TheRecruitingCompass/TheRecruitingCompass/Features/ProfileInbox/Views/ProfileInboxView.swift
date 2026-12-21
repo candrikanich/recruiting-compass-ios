@@ -113,6 +113,7 @@ private struct LeadRow: View {
   let familyUnitId: String?
   let onAssign: () -> Void
   let onDismiss: () -> Void
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   private var typeText: String {
     lead.type == .interest ? String(localized: "Interest") : String(localized: "Contact")
@@ -168,25 +169,40 @@ private struct LeadRow: View {
         Text(note).font(.brand(.subheadline)).foregroundStyle(.secondary).lineLimit(2)
       }
     }
-    .accessibilityElement(children: .combine)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(spokenSummary)
     .accessibilityIdentifier("inbox-summary-\(lead.id)")
+  }
+
+  /// Type, status, coach, program and school, note, date: the order the screen's spec asks VoiceOver to read.
+  private var spokenSummary: String {
+    [typeText, statusText, lead.coachName, lead.programAndSchool, lead.note, dateText]
+      .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")
+  }
+
+  @ViewBuilder
+  private var actionButtons: some View {
+    Button(action: onAssign) { Text("Assign coach").frame(maxWidth: .infinity, minHeight: 44) }
+      .buttonStyle(.borderedProminent)
+      .accessibilityLabel(String(localized: "Assign coach for \(lead.coachName)"))
+      .accessibilityIdentifier("inbox-assign-\(lead.id)")
+    Button(action: onDismiss) { Text("Dismiss").frame(maxWidth: .infinity, minHeight: 44) }
+      .buttonStyle(.bordered)
+      .accessibilityLabel(String(localized: "Dismiss \(lead.coachName)"))
+      .accessibilityIdentifier("inbox-dismiss-\(lead.id)")
+    if isBusy { ProgressView() }
   }
 
   @ViewBuilder
   private var actions: some View {
     if lead.status == .pending {
-      HStack(spacing: 8) {
-        Button(String(localized: "Assign coach"), action: onAssign)
-          .buttonStyle(.borderedProminent)
-          .accessibilityLabel(String(localized: "Assign coach for \(lead.coachName)"))
-          .accessibilityIdentifier("inbox-assign-\(lead.id)")
-        Button(String(localized: "Dismiss"), action: onDismiss)
-          .buttonStyle(.bordered)
-          .accessibilityLabel(String(localized: "Dismiss \(lead.coachName)"))
-          .accessibilityIdentifier("inbox-dismiss-\(lead.id)")
-        if isBusy { ProgressView() }
+      Group {
+        if dynamicTypeSize.isAccessibilitySize {
+          VStack(spacing: 8) { actionButtons }
+        } else {
+          HStack(spacing: 8) { actionButtons }
+        }
       }
-      .frame(minHeight: 44)
       .disabled(isBusy)
     } else if lead.status == .resolved, let interactionId = lead.interactionId, let familyUnitId {
       NavigationLink {

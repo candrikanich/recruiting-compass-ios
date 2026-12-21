@@ -5,6 +5,7 @@ struct AssignCoachSheet: View {
   @State var viewModel: AssignCoachViewModel
   let onResolved: () -> Void
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
     NavigationStack {
@@ -31,9 +32,10 @@ struct AssignCoachSheet: View {
           Button("Cancel") { dismiss() }.disabled(viewModel.isSubmitting)
         }
         ToolbarItem(placement: .confirmationAction) {
-          Button(viewModel.isSubmitting ? String(localized: "Assigning…") : String(localized: "Assign and log interaction")) {
+          Button(viewModel.isSubmitting ? String(localized: "Assigning…") : String(localized: "Assign")) {
             Task { await viewModel.confirm() }
           }
+          .accessibilityLabel(String(localized: "Assign and log interaction"))
           .disabled(!viewModel.canConfirm)
           .accessibilityIdentifier("assign-confirm")
         }
@@ -51,11 +53,13 @@ struct AssignCoachSheet: View {
   @ViewBuilder
   private var schoolSection: some View {
     Section("School") {
-      Picker("School", selection: $viewModel.schoolId) {
-        Text("Select a school…").tag("")
-        ForEach(viewModel.schools) { school in Text(school.name).tag(school.id) }
+      stackedAtLargeSizes("School") {
+        Picker("School", selection: $viewModel.schoolId) {
+          Text("Select a school…").tag("")
+          ForEach(viewModel.schools) { school in Text(school.name).tag(school.id) }
+        }
+        .accessibilityIdentifier("assign-school")
       }
-      .accessibilityIdentifier("assign-school")
     }
   }
 
@@ -63,11 +67,13 @@ struct AssignCoachSheet: View {
   private var coachSection: some View {
     Section("Coach") {
       if !viewModel.coachesAtSchool.isEmpty {
-        Picker("Existing coaches at this school", selection: coachSelection) {
-          Text("Select an existing coach…").tag("")
-          ForEach(viewModel.coachesAtSchool) { coach in Text(coach.fullName).tag(coach.id) }
+        stackedAtLargeSizes("Existing coaches at this school") {
+          Picker("Existing coaches at this school", selection: coachSelection) {
+            Text("Select an existing coach…").tag("")
+            ForEach(viewModel.coachesAtSchool) { coach in Text(coach.fullName).tag(coach.id) }
+          }
+          .accessibilityIdentifier("assign-existing-coach")
         }
-        .accessibilityIdentifier("assign-existing-coach")
       }
       Button("+ Create new coach") { viewModel.startCreatingCoach() }
         .frame(minHeight: 44, alignment: .leading)
@@ -91,6 +97,19 @@ struct AssignCoachSheet: View {
           ForEach(CoachRole.allCases, id: \.self) { role in Text(role.displayName).tag(role) }
         }
       }
+    }
+  }
+
+  /// At accessibility sizes a picker's label and value share one line and both truncate; stack them so each gets the width.
+  @ViewBuilder
+  private func stackedAtLargeSizes<Content: View>(_ label: LocalizedStringKey, @ViewBuilder _ content: () -> Content) -> some View {
+    if dynamicTypeSize.isAccessibilitySize {
+      VStack(alignment: .leading, spacing: 4) {
+        Text(label).font(.brand(.subheadline)).foregroundStyle(.secondary)
+        content().labelsHidden().frame(maxWidth: .infinity, alignment: .leading)
+      }
+    } else {
+      content()
     }
   }
 

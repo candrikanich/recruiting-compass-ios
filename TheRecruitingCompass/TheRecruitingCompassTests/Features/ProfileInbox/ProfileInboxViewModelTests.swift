@@ -116,6 +116,26 @@ final class ProfileInboxViewModelTests: XCTestCase {
     XCTAssertTrue(viewModel.visibleLeads.isEmpty)
   }
 
+  func test_dismiss_secondTapWhileTheFirstIsInFlight_sendsOnce() async {
+    service.onFetch = { _ in InboxFixtures.inbox([self.pending]) }
+    await viewModel.load(familyUnitId: "f1")
+    let gate = AsyncGate()
+    service.dismissGate = gate
+
+    let first = Task { await viewModel.dismiss(pending) }
+    let entered = await gate.untilEntered()
+    XCTAssertTrue(entered)
+    await viewModel.dismiss(pending)
+    gate.open()
+    await first.value
+
+    XCTAssertEqual(service.dismissed, ["p"], "a double tap must send one request")
+  }
+
+  func test_loadFailureMessage_matchesWeb() {
+    XCTAssertEqual(ProfileInboxViewModel.loadFailedMessage, "Failed to load your inbox. Please try again.")
+  }
+
   func test_dismiss_ignoresLeadsThatAreNotPending() async {
     service.onFetch = { _ in InboxFixtures.inbox([self.resolved]) }
     await viewModel.load(familyUnitId: "f1")

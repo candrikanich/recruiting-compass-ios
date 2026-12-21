@@ -16,7 +16,7 @@ final class ProfileInboxViewModel {
     case failed
   }
 
-  static let loadFailedMessage = String(localized: "Check your connection and try again.")
+  static let loadFailedMessage = String(localized: "Failed to load your inbox. Please try again.")
   static let dismissFailedMessage = String(localized: "Couldn't dismiss this lead. Check your connection and try again.")
 
   private(set) var state: LoadState = .loading
