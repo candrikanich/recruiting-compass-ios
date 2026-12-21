@@ -135,6 +135,31 @@ final class E2EAdminClient {
     try await client.from("notifications").insert(row).execute()
   }
 
+  private struct ProfileContactInsert: Encodable {
+    let familyUnitId: String
+    let type = "contact"
+    let coachName: String
+    let schoolName: String
+    let program: String
+    let note: String
+
+    enum CodingKeys: String, CodingKey {
+      case familyUnitId = "family_unit_id"
+      case type
+      case coachName = "coach_name"
+      case schoolName = "school_name"
+      case program, note
+    }
+  }
+
+  /// Seeds a pending lead in the family's Inbox, as the public profile contact form does (service role only).
+  func insertProfileContact(familyUnitId: String, coachName: String) async throws {
+    let row = ProfileContactInsert(
+      familyUnitId: familyUnitId, coachName: coachName, schoolName: "State University", program: "Soccer",
+      note: "Saw your film and would like to talk.")
+    try await client.from("profile_contacts").insert(row).execute()
+  }
+
   func onboardingComplete(userId: String) async throws -> Bool {
     let rows: [MilestoneRow] = try await client
       .from("users").select("phase_milestone_data").eq("id", value: userId).execute().value

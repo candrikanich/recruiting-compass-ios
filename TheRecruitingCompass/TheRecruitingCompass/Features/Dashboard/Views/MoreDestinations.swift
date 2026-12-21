@@ -16,6 +16,8 @@ struct MorePathDestination: View {
       OfferDetailView(offerId: offerId)
     case .familyManagement:
       FamilyManagementView()
+    case .playerDetailsInbox:
+      PlayerDetailsInboxDestination()
     case .helpSection(let slug):
       HelpSectionDetailView(section: HelpSection(slug: slug) ?? .gettingStarted)
     }
@@ -62,5 +64,22 @@ struct MoreSectionDestination: View {
     case .settings:
       SettingsView()
     }
+  }
+}
+
+/// Player details on its Inbox tab for the active athlete: where a `profile_contact` notification lands.
+struct PlayerDetailsInboxDestination: View {
+  @Environment(AuthManager.self) private var authManager
+  @Environment(FamilyManager.self) private var familyManager
+
+  var body: some View {
+    PlayerDetailsView(
+      preferenceService: PreferenceServiceImpl(supabaseManager: .shared),
+      userRole: authManager.user?.role ?? .player,
+      targetUserId: PublicProfileTarget.userId(
+        user: authManager.user, selectedAthleteUserId: familyManager.selectedAthlete?.userId),
+      initialTab: .inbox
+    )
+    .id(familyManager.selectedAthleteId)
   }
 }
