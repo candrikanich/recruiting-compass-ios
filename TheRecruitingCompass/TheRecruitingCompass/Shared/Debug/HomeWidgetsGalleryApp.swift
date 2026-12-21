@@ -26,6 +26,10 @@ struct HomeWidgetsGalleryView: View {
     case newRegular = "new-regular"
     /// The Dashboard settings screen (Profile > Dashboard widgets).
     case settings
+    /// The Next up card for a player who just signed up, an established player, and a parent with a failed source.
+    case nextUpNew = "next-up-new"
+    case nextUpEstablished = "next-up-established"
+    case nextUpParentFailed = "next-up-parent-failed"
 
     static func fromLaunchArguments() -> Scenario {
       LaunchEnvironment.homeWidgetsGalleryScenario(arguments: ProcessInfo.processInfo.arguments)
@@ -63,6 +67,9 @@ struct HomeWidgetsGalleryView: View {
           .environment(\.horizontalSizeClass, .regular)
           .padding()
         }
+      case .nextUpNew, .nextUpEstablished, .nextUpParentFailed:
+        ScrollView { Self.nextUpCard(scenario).padding() }
+          .background(Color(.systemGroupedBackground))
       default:
         ScrollView { block().padding() }
       }
@@ -85,10 +92,46 @@ struct HomeWidgetsGalleryView: View {
     )
   }
 
+  private static func nextUpCard(_ scenario: Scenario) -> some View {
+    var input = NextUpContent.Input()
+    input.tasks = [
+      task("1", "Take official SAT or ACT", "Official test scores are required for college eligibility."),
+      task("2", "Maintain GPA (3.0+ target)", "Junior year grades are most important to colleges.")
+    ]
+    input.progress.completeItem(.sport)
+    input.schoolCount = 0
+    input.coachCount = 0
+    if scenario != .nextUpNew {
+      input.schoolCount = 1
+      input.coachCount = 1
+      input.suggestions = [suggestion]
+    }
+    if scenario == .nextUpParentFailed {
+      input.suggestions = []
+      input.suggestionsLoad = .failed
+      input.isParent = true
+      input.athleteFullName = "Sam Rivera"
+    }
+    return NextUpCard(
+      summary: .init(
+        phase: .junior,
+        status: scenario == .nextUpEstablished ? .init(score: 60, color: .successGreen) : nil,
+        favoriteSchoolName: scenario == .nextUpNew ? nil : "State University", nextSteps: input.tasks,
+        stepsUnavailable: false),
+      content: NextUpContent(input),
+      parentViewingAthleteName: input.athleteFullName,
+      actions: .init()
+    )
+  }
+
+  private static func task(_ id: String, _ title: String, _ why: String) -> WhatMattersItem {
+    WhatMattersItem(taskId: id, title: title, whyItMatters: why, category: "academics", priority: 1, isRequired: true)
+  }
+
   private static func fill(_ model: DashboardViewModel, _ feed: ActivityFeedViewModel, _ scenario: Scenario) {
     let hideable = DashboardWidgetID.hideableWhenEmpty
     switch scenario {
-    case .newAccount, .newRegular, .settings:
+    case .newAccount, .newRegular, .settings, .nextUpNew, .nextUpEstablished, .nextUpParentFailed:
       model.stats = stats(0)
       model.widgetLoads = Dictionary(uniqueKeysWithValues: hideable.map { ($0, .loaded) })
     case .established:

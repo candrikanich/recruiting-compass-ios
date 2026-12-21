@@ -327,7 +327,11 @@ final class DashboardServiceImpl: DashboardManaging, Sendable {
     guard var components = URLComponents(url: baseURL.appendingPathComponent("api/suggestions"), resolvingAgainstBaseURL: false) else {
       throw SuggestionsAPIError.notConfigured
     }
-    components.queryItems = [URLQueryItem(name: "location", value: location)]
+    // More than the server's default of 3: the Next up list ranks these against setup steps and tasks, and one
+    // the app never got couldn't be reached.
+    components.queryItems = [
+      URLQueryItem(name: "location", value: location), URLQueryItem(name: "limit", value: "20")
+    ]
       + (athleteId.map { [URLQueryItem(name: "athleteId", value: $0)] } ?? [])
     guard let url = components.url else {
       throw SuggestionsAPIError.notConfigured
@@ -369,6 +373,32 @@ final class DashboardServiceImpl: DashboardManaging, Sendable {
       return ([], 0)
     } catch {
       throw error
+    }
+  }
+
+  func releaseQueuedSuggestions(athleteId: String?, accessToken: String?) async throws {
+    guard let baseURL = SupabaseConfig.apiBaseURL,
+          let token = accessToken, !token.isEmpty else {
+      throw SuggestionsAPIError.notConfigured
+    }
+    let csrfToken = try await fetchCSRFToken(baseURL: baseURL)
+
+    var url = baseURL.appendingPathComponent("api/suggestions").appendingPathComponent("surface")
+    if let athleteId {
+      url.append(queryItems: [URLQueryItem(name: "athleteId", value: athleteId)])
+    }
+    var request = URLRequest(url: url)
+    request.addClientHeaders()
+    request.httpMethod = "POST"
+    request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+    request.setValue(csrfToken, forHTTPHeaderField: "x-csrf-token")
+
+    let (_, response) = try await URLSession.shared.data(for: request)
+    guard let http = response as? HTTPURLResponse else {
+      throw SuggestionsAPIError.invalidResponse
+    }
+    guard http.statusCode == 200 else {
+      throw SuggestionsAPIError.serverError(http.statusCode)
     }
   }
 

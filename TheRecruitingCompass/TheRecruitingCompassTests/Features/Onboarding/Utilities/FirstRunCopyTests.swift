@@ -30,7 +30,7 @@ struct FirstRunCopyTests {
     // Platform variant on purpose: web says "Refresh to try again."; pull to refresh is the iOS gesture.
     #expect(FirstRunCopy.nextStepsUnavailable == "Couldn't load your next steps. Pull to refresh.")
     #expect(FirstRunCopy.helpStatusScore.hasPrefix("Your status score appears once you've added a coach"))
-    #expect(FirstRunCopy.helpDashboard.contains("your next 1-3 steps for your grade"))
+    #expect(FirstRunCopy.helpDashboard.contains("Next up, at the top of your dashboard"))
     #expect(!FirstRunCopy.helpDashboard.contains("TRC") && !FirstRunCopy.helpStatusScore.contains("TRC"))
   }
 

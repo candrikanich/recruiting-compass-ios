@@ -73,16 +73,7 @@ final class DashboardViewModelEmptyWidgetsTests: XCTestCase {
     XCTAssertFalse(sut.isWidgetEmpty(.upcomingEvents))
   }
 
-  func test_actionItems_emptyDataPendingAndError() async {
-    await sut.fetchSuggestions()
-    XCTAssertTrue(sut.isWidgetEmpty(.actionItems))
-
-    dashboard.stubbedSuggestionsPendingCount = 2
-    await sut.fetchSuggestions()
-    XCTAssertFalse(sut.isWidgetEmpty(.actionItems), "queued suggestions still count as action items")
-
-    dashboard.stubbedSuggestionsPendingCount = 0
-    dashboard.shouldThrowFetchSuggestions = true
+  func test_actionItems_arePartOfNextUp_soTheyNeverCountAsAnEmptyWidget() async {
     await sut.fetchSuggestions()
     XCTAssertFalse(sut.isWidgetEmpty(.actionItems))
   }
@@ -244,8 +235,12 @@ final class DashboardViewModelEmptyWidgetsTests: XCTestCase {
     XCTAssertNil(ActivityFeedViewModel.Presentation.failed("x").reportedEmptiness, "a failed feed is never 'empty'")
   }
 
+  func test_settingsNote_saysWhereActionItemsShow() {
+    XCTAssertEqual(DashboardWidgetID.actionItems.shownWhenThereIsDataNote, "Shown in Next up, at the top of Home")
+  }
+
   func test_settingsNote_isOnlyOnHideableWidgets() {
-    for id in DashboardWidgetID.allCases {
+    for id in DashboardWidgetID.allCases where id != .actionItems {
       XCTAssertEqual(
         id.shownWhenThereIsDataNote, id.hidesWhenEmpty ? "Shown when there's data" : nil, "\(id)"
       )
@@ -291,7 +286,7 @@ final class DashboardViewModelEmptyWidgetsTests: XCTestCase {
 
     XCTAssertEqual(
       sut.widgetsHiddenForEmpty,
-      [.actionItems, .coachFollowup, .upcomingEvents, .performance, .interactionTrends, .recentActivity]
+      [.coachFollowup, .upcomingEvents, .performance, .interactionTrends, .recentActivity]
     )
   }
 
@@ -304,7 +299,6 @@ final class DashboardViewModelEmptyWidgetsTests: XCTestCase {
     sut.setRecentActivityEmpty(false)
     await sut.fetchDashboardData()
     // Coach follow-up, performance and trends need their own rows; the point is the ones with data stay out.
-    XCTAssertFalse(sut.widgetsHiddenForEmpty.contains(.actionItems))
     XCTAssertFalse(sut.widgetsHiddenForEmpty.contains(.upcomingEvents))
     XCTAssertFalse(sut.widgetsHiddenForEmpty.contains(.recentActivity))
     XCTAssertFalse(sut.widgetsHiddenForEmpty.contains(.atAGlance))
@@ -330,23 +324,23 @@ final class DashboardViewModelEmptyWidgetsTests: XCTestCase {
     XCTAssertFalse(sut.isWidgetEmpty(.upcomingEvents), "its data was cleared, so don't call it loaded-empty")
   }
 
-  func test_refresh_keepsAnEmptyWidgetHiddenInsteadOfFlickeringBackToLoading() async {
+  func test_refresh_keepsWhatLoadedInsteadOfFlickeringBackToLoading() async {
     await sut.fetchDashboardData()
-    XCTAssertTrue(sut.isWidgetEmpty(.actionItems))
+    XCTAssertEqual(sut.widgetLoads[.actionItems], .loaded)
     let gate = AsyncGate()
     dashboard.fetchGate = gate
 
     let reload = Task { await sut.fetchDashboardData() }
     let entered = await gate.untilEntered()
     XCTAssertTrue(entered)
-    XCTAssertTrue(sut.isWidgetEmpty(.actionItems), "same family, same data: no flip while reloading")
+    XCTAssertEqual(sut.widgetLoads[.actionItems], .loaded, "same family, same data: no flip while reloading")
     gate.open()
     await reload.value
   }
 
   func test_switchingFamily_forgetsWhatTheLastOneLoadedWhileTheNewOneLoads() async {
     await sut.fetchDashboardData()
-    XCTAssertTrue(sut.isWidgetEmpty(.actionItems))
+    XCTAssertEqual(sut.widgetLoads[.actionItems], .loaded)
     familyManager.currentMember = FamilyMember(
       id: "member-2", userId: "user-1", familyUnitId: "family-2", role: "player",
       addedAt: "2024-01-01T00:00:00Z", user: nil
@@ -357,10 +351,10 @@ final class DashboardViewModelEmptyWidgetsTests: XCTestCase {
     let reload = Task { await sut.fetchDashboardData() }
     let entered = await gate.untilEntered()
     XCTAssertTrue(entered)
-    XCTAssertFalse(sut.isWidgetEmpty(.actionItems), "the new family's action items are still loading")
+    XCTAssertNil(sut.widgetLoads[.actionItems], "the new family's action items are still loading")
     gate.open()
     await reload.value
-    XCTAssertTrue(sut.isWidgetEmpty(.actionItems))
+    XCTAssertEqual(sut.widgetLoads[.actionItems], .loaded)
   }
 
   private func signIn() async {

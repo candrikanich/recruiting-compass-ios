@@ -22,16 +22,16 @@ final class DashboardWidgetEmptinessTests: XCTestCase {
   }
 
   func test_entryPointWidgets_neverHide() {
-    for id in [DashboardWidgetID.quickTasks, .recruitingCalendar] {
+    for id in [DashboardWidgetID.actionItems, .quickTasks, .recruitingCalendar] {
       XCTAssertFalse(id.hidesWhenEmpty)
       XCTAssertFalse(emptiness(id, load: .loaded).isEmpty(id), "\(id) stays even with nothing in it")
     }
   }
 
-  func test_hideableSet_isTheSevenDataWidgets() {
+  func test_hideableSet_isTheSixDataWidgets() {
     XCTAssertEqual(
       Set(DashboardWidgetID.hideableWhenEmpty),
-      [.actionItems, .coachFollowup, .upcomingEvents, .atAGlance, .performance, .interactionTrends, .recentActivity]
+      [.coachFollowup, .upcomingEvents, .atAGlance, .performance, .interactionTrends, .recentActivity]
     )
   }
 

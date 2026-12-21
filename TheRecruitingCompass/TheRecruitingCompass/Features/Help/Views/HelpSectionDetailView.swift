@@ -107,10 +107,10 @@ private struct HelpGettingStartedContent: View {
           .foregroundStyle(.secondary)
         HelpImageSlot(caption: "The main dashboard showing your school list, current phase, and recent activity.")
         bulletList(items: [
+          ("Next up", "your setup steps, reminders and grade tasks in one list, most important first"),
           ("Current Phase", "where you are in the recruiting process (Freshman through Senior)"),
           ("School list", "your saved schools with fit signals and interaction counts"),
-          ("Recent activity", "latest interactions and notifications"),
-          ("Tasks", "action items specific to your current phase")
+          ("Recent activity", "latest interactions and notifications")
         ])
       }
 

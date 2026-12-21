@@ -5,7 +5,7 @@ import XCTest
 final class HomeEmptyWidgetsUITests: XCTestCase {
   /// Every widget that hides while empty, as the user reads it.
   private let dataWidgetTitles = [
-    "Action items", "Upcoming events", "Coaches needing follow-up", "Interaction trends (30 days)",
+    "Upcoming events", "Coaches needing follow-up", "Interaction trends (30 days)",
     "At a glance", "Performance metrics", "Recent activity"
   ]
   /// The ones a still-loading or failed account keeps on screen. At a glance and Performance already need loaded
@@ -79,7 +79,7 @@ final class HomeEmptyWidgetsUITests: XCTestCase {
   func test_hintShowsWhileAnotherWidgetIsLoadingOrFailed_asLongAsOneIsHiddenForBeingEmpty() {
     let app = launch("mixed")
 
-    XCTAssertFalse(app.staticTexts["Action items"].exists, "loaded and empty: hidden")
+    XCTAssertFalse(app.staticTexts["Coaches needing follow-up"].exists, "loaded and empty: hidden")
     XCTAssertTrue(app.staticTexts["Upcoming events"].exists, "its read failed: kept, not hidden as empty")
     XCTAssertTrue(app.staticTexts["Interaction trends (30 days)"].exists, "still loading: kept")
     XCTAssertEqual(app.staticTexts.matching(identifier: "dashboard-empty-widgets-hint").count, 1)
@@ -102,7 +102,7 @@ final class HomeEmptyWidgetsUITests: XCTestCase {
   private let noteText = "Shown when there's data"
   /// The labels Dashboard settings gives each widget row (`DashboardWidgetID.label`).
   private let hideableLabels = [
-    "Action items", "Coaches follow-up", "Events summary", "At A glance", "Performance", "Interaction trend",
+    "Coaches follow-up", "Events summary", "At A glance", "Performance", "Interaction trend",
     "Recent activity"
   ]
   private let alwaysShownLabels = ["Quick tasks", "Recruiting calendar"]

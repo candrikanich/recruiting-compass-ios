@@ -1,0 +1,146 @@
+{
+  "comment": "Shared by web (nextUp.spec.ts) and iOS (NextUpRankingTests.swift). Keep both copies identical.",
+  "cases": [
+    {
+      "name": "brand-new family: school, coach, then the grade's tasks, then the rest of setup",
+      "suggestions": [],
+      "setup": [
+        "sport",
+        "first_school",
+        "academics",
+        "first_coach",
+        "invite_family",
+        "profile_80",
+        "preview_template",
+        "check_timeline"
+      ],
+      "tasks": ["t1", "t2"],
+      "expected": [
+        "setup:first_school",
+        "setup:first_coach",
+        "task:t1",
+        "task:t2",
+        "setup:sport",
+        "setup:academics",
+        "setup:invite_family",
+        "setup:preview_template",
+        "setup:check_timeline"
+      ]
+    },
+    {
+      "name": "all six tiers in order",
+      "suggestions": [
+        {
+          "id": "low",
+          "urgency": "low",
+          "action_type": "log_interaction"
+        },
+        {
+          "id": "med",
+          "urgency": "medium",
+          "action_type": "log_interaction"
+        },
+        {
+          "id": "high",
+          "urgency": "high",
+          "action_type": "log_interaction"
+        }
+      ],
+      "setup": ["academics", "first_coach"],
+      "tasks": ["t1"],
+      "expected": [
+        "suggestion:high",
+        "setup:first_coach",
+        "suggestion:med",
+        "task:t1",
+        "suggestion:low",
+        "setup:academics"
+      ]
+    },
+    {
+      "name": "an urgent add-school reminder and the first-school step are one item: the step's wording at the reminder's rank",
+      "suggestions": [
+        {
+          "id": "h",
+          "urgency": "high",
+          "action_type": "log_interaction"
+        },
+        {
+          "id": "s1",
+          "urgency": "high",
+          "action_type": "add_school"
+        }
+      ],
+      "setup": ["first_school", "first_coach"],
+      "tasks": [],
+      "expected": ["suggestion:h", "setup:first_school", "setup:first_coach"]
+    },
+    {
+      "name": "with the first school added, or setup hidden, the reminder speaks for itself",
+      "suggestions": [
+        {
+          "id": "s1",
+          "urgency": "high",
+          "action_type": "add_school"
+        }
+      ],
+      "setup": ["first_coach"],
+      "tasks": [],
+      "expected": ["suggestion:s1", "setup:first_coach"]
+    },
+    {
+      "name": "the first-school step also covers a medium add-school reminder",
+      "suggestions": [
+        {
+          "id": "s1",
+          "urgency": "medium",
+          "action_type": "add_school"
+        }
+      ],
+      "setup": ["first_school"],
+      "tasks": [],
+      "expected": ["setup:first_school"]
+    },
+    {
+      "name": "follow-ups for different schools are separate items",
+      "suggestions": [
+        {
+          "id": "a",
+          "urgency": "medium",
+          "action_type": "log_interaction",
+          "related_school_id": "one"
+        },
+        {
+          "id": "b",
+          "urgency": "medium",
+          "action_type": "log_interaction",
+          "related_school_id": "two"
+        }
+      ],
+      "setup": [],
+      "tasks": [],
+      "expected": ["suggestion:a", "suggestion:b"]
+    },
+    {
+      "name": "finishing the profile shows once the sport is set",
+      "suggestions": [],
+      "setup": ["profile_80"],
+      "tasks": [],
+      "expected": ["setup:profile_80"]
+    },
+    {
+      "name": "at most three grade tasks",
+      "suggestions": [],
+      "setup": [],
+      "tasks": ["t1", "t2", "t3", "t4", "t5"],
+      "expected": ["task:t1", "task:t2", "task:t3"]
+    },
+    {
+      "name": "nothing to do",
+      "suggestions": [],
+      "setup": [],
+      "tasks": [],
+      "expected": []
+    }
+  ]
+}

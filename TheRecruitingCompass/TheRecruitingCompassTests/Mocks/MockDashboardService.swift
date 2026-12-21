@@ -175,6 +175,18 @@ final class MockDashboardService: DashboardManaging, @unchecked Sendable {
     return (stubbedSuggestions, stubbedSuggestionsPendingCount)
   }
 
+  private(set) var releaseQueuedCallCount = 0
+  private(set) var lastReleaseAthleteId: String?
+  var shouldThrowReleaseQueued = false
+
+  func releaseQueuedSuggestions(athleteId: String?, accessToken: String?) async throws {
+    releaseQueuedCallCount += 1
+    lastReleaseAthleteId = athleteId
+    if shouldThrowReleaseQueued {
+      throw NSError(domain: "MockDashboard", code: 9, userInfo: [NSLocalizedDescriptionKey: "Mock release error"])
+    }
+  }
+
   func dismissSuggestion(id: String, accessToken: String?) async throws {
     dismissSuggestionCallCount += 1
     lastDismissedSuggestionId = id

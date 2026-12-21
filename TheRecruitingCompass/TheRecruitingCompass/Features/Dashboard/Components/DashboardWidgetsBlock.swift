@@ -18,8 +18,6 @@ struct DashboardWidgetsBlock: View {
       DashboardWidgetStack(
         order: viewModel.widgetVisibility.widgetOrder,
         visibility: viewModel.widgetVisibility.widgets,
-        suggestions: viewModel.suggestions,
-        pendingCount: viewModel.suggestionsPendingCount,
         familyUnitId: viewModel.currentFamilyUnitId,
         userId: viewModel.actingUserId,
         coachesNeedingFollowup: viewModel.coachesNeedingFollowup,
@@ -40,9 +38,6 @@ struct DashboardWidgetsBlock: View {
         graduationYear: viewModel.graduationYear,
         userDeadlines: viewModel.deadlines,
         quickTasks: $viewModel.quickTasks,
-        onDismissSuggestion: { id in Task { await viewModel.dismissSuggestion(id) } },
-        onCompleteSuggestion: { id in Task { await viewModel.completeSuggestion(id) } },
-        onActionCompleted: { Task { await refreshTriggers.actionCompleted() } },
         onAddTask: viewModel.addTask,
         onToggleTask: viewModel.toggleTaskCompletion,
         onDeleteTask: viewModel.deleteTask,

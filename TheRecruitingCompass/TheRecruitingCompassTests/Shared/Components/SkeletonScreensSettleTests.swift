@@ -2,7 +2,7 @@ import SwiftUI
 import XCTest
 @testable import TheRecruitingCompass
 
-/// The other half of the Must-never "never show a skeleton forever": on each of the 14 screens, once an empty or
+/// The other half of the Must-never "never show a skeleton forever": on each of the list screens, once an empty or
 /// failed load ends, the skeleton is gone so the screen's empty or error state can show.
 final class SkeletonScreensSettleTests: SkeletonScreenTestCase {
   func test_coaches_emptyOrFailedLoad_settlesWithoutSkeleton() async {
@@ -119,19 +119,6 @@ final class SkeletonScreensSettleTests: SkeletonScreenTestCase {
       let (screen, viewModel) = drafts(api)
       await assertSettlesWithoutSkeleton(screen, label: "Loading drafts", failed: failed, gate: gate,
                                          isLoading: { viewModel.isLoading })
-    }
-  }
-
-  func test_suggestions_emptyOrFailedLoad_settlesWithoutSkeleton() async {
-    for failed in [false, true] {
-      let service = MockDashboardService()
-      service.shouldThrowFetchSuggestions = failed
-      let gate = makeGate()
-      service.fetchGate = gate
-      let (screen, viewModel) = suggestions(service)
-      await assertSettlesWithoutSkeleton(screen, label: "Loading action items", failed: failed, gate: gate,
-                                         isLoading: { viewModel.isSuggestionsLoading },
-                                         start: { await viewModel.fetchSuggestions() })
     }
   }
 

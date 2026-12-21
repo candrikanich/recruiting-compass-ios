@@ -13,4 +13,14 @@ enum RecordAnalytics {
   static func coachAdded() {
     Analytics.capture("coach_added")
   }
+
+  /// `next_up_opened`, matching web: which kind of step was opened and where it ranked. Nothing personal.
+  static func nextUpOpened(_ item: NextUpItem, position: Int) {
+    let (source, name): (String, String) = switch item.source {
+    case .suggestion(let suggestion): ("suggestion", suggestion.ruleType)
+    case .setup(let key): ("setup", key.rawValue)
+    case .task: ("task", "timeline_task")
+    }
+    Analytics.capture("next_up_opened", properties: ["source": source, "item": name, "position": position])
+  }
 }

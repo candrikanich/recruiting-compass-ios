@@ -45,5 +45,6 @@ final class DashboardSuggestionsURLTests: XCTestCase {
     let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
     XCTAssertEqual(items.first { $0.name == "athleteId" }?.value, "ath-selected")
     XCTAssertEqual(items.first { $0.name == "location" }?.value, "dashboard")
+    XCTAssertEqual(items.first { $0.name == "limit" }?.value, "20", "Next up ranks past the server's default of 3")
   }
 }
