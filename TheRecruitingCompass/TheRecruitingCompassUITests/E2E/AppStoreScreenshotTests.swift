@@ -61,11 +61,11 @@ final class AppStoreScreenshotTests: XCTestCase {
 
     let email = app.textFields.firstMatch
     XCTAssertTrue(email.waitForExistence(timeout: 10))
-    email.tap()
+    XCTAssertTrue(email.tapUntilFocused(), "Email field never took keyboard focus")
     email.typeText("jordan@example.com")
 
     let password = app.secureTextFields.firstMatch
-    password.tap()
+    XCTAssertTrue(password.tapUntilFocused(), "Password field never took keyboard focus")
     password.typeText("DemoPassword1")
 
     app.buttons["Sign in to account"].tap()
