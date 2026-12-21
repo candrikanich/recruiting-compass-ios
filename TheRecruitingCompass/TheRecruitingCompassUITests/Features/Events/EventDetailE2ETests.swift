@@ -67,6 +67,22 @@ final class EventDetailE2ETests: XCTestCase {
     add(app.takeScreenshot(name: "02-event-detail-verified"))
   }
 
+  // MARK: - Zoom push: nav bar
+
+  /// The detail zooms out of the tapped row; its bar must be the detail's own (back button, event actions)
+  /// and never carry the list's "Add new event" button.
+  @MainActor
+  func test_eventDetail_afterZoomPush_navBarIsTheDetailsOwn() throws {
+    try loginAndNavigateToEventDetail()
+
+    XCTAssertTrue(screen.backButton.waitForExistence(timeout: 5), "Back button should be in the bar")
+    XCTAssertTrue(
+      app.buttons["Event actions"].waitForExistence(timeout: 5),
+      "Event actions menu should join the bar once the push has settled"
+    )
+    XCTAssertFalse(app.buttons["Add new event"].exists, "The list's add button must not show on the detail")
+  }
+
   // MARK: - Happy Path: Type Badge
 
   @MainActor
