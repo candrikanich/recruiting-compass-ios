@@ -16,6 +16,12 @@ enum AppEntryPoint {
     }
     #endif
     #if DEBUG
+    if LaunchEnvironment.homeWidgetsGalleryScenario(arguments: ProcessInfo.processInfo.arguments) != nil {
+      HomeWidgetsGalleryApp.main()
+      return
+    }
+    #endif
+    #if DEBUG
     if LaunchEnvironment.showsMotionGallery(arguments: ProcessInfo.processInfo.arguments) {
       MotionGalleryApp.main()
       return

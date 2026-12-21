@@ -399,50 +399,9 @@ struct DashboardView: View {
     excludeWidthClasses: Set<WidgetWidth>? = nil,
     onlyWidthClasses: Set<WidgetWidth>? = nil
   ) -> some View {
-    DashboardWidgetStack(
-      order: viewModel.widgetVisibility.widgetOrder,
-      visibility: viewModel.widgetVisibility.widgets,
-      suggestions: viewModel.suggestions,
-      pendingCount: viewModel.suggestionsPendingCount,
-      familyUnitId: viewModel.currentFamilyUnitId,
-      userId: viewModel.actingUserId,
-      coachesNeedingFollowup: viewModel.coachesNeedingFollowup,
-      allCoaches: viewModel.allCoaches,
-      allSchools: viewModel.allSchools,
-      coachFollowupTotal: viewModel.coachFollowupTotal,
-      coachTotal: viewModel.coachTotal,
-      events: viewModel.events,
-      interactionTrends: viewModel.interactionTrends,
-      interactionTrendsLastDate: viewModel.interactionTrendsLastDate,
-      metrics: viewModel.metrics,
-      schoolsWithOffersPercentage: viewModel.schoolsWithOffersPercentage,
-      interactionsThisMonth: viewModel.interactionsThisMonth,
-      daysUntilGraduationFormatted: viewModel.daysUntilGraduationFormatted,
-      isEmpty: viewModel.isEmpty,
-      athleteSport: viewModel.athleteSport,
-      athleteGender: viewModel.athleteGender,
-      graduationYear: viewModel.graduationYear,
-      userDeadlines: viewModel.deadlines,
-      quickTasks: $viewModel.quickTasks,
-      onDismissSuggestion: { id in
-        Task { await viewModel.dismissSuggestion(id) }
-      },
-      onCompleteSuggestion: { id in
-        Task { await viewModel.completeSuggestion(id) }
-      },
-      onActionCompleted: {
-        Task { await refreshTriggers.actionCompleted() }
-      },
-      onAddTask: viewModel.addTask,
-      onToggleTask: viewModel.toggleTaskCompletion,
-      onDeleteTask: viewModel.deleteTask,
-      onClearCompleted: viewModel.clearCompletedTasks,
-      onCoachContacted: {
-        Task { await refreshTriggers.coachContacted() }
-      },
-      onEventCreated: {
-        Task { await viewModel.fetchDashboardData() }
-      },
+    DashboardWidgetsBlock(
+      viewModel: viewModel,
+      refreshTriggers: refreshTriggers,
       excludeWidthClasses: excludeWidthClasses,
       onlyWidthClasses: onlyWidthClasses
     )

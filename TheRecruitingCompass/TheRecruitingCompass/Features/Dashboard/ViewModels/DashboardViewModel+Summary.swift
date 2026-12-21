@@ -54,6 +54,9 @@ extension DashboardViewModel {
 
   /// Hidden widgets get the same empty state the per-table path gives them.
   private func applyBody(_ body: DashboardBody) {
+    for id in [DashboardWidgetID.upcomingEvents, .performance, .interactionTrends, .coachFollowup] {
+      widgetLoads[id] = widgetVisibility.widgets[keyPath: id.visibilityKeyPath] ? .loaded : nil
+    }
     let widgets = widgetVisibility.widgets
     events = widgets.eventsSummary ? body.events : []
     metrics = widgets.performanceSummary ? body.metrics : []

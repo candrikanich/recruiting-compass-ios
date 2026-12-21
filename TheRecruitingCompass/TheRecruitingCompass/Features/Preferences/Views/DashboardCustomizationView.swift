@@ -97,7 +97,14 @@ struct DashboardCustomizationView: View {
               .frame(width: 24)
               .foregroundStyle(.secondary)
               .accessibilityHidden(true)
-            Text(id.label)
+            VStack(alignment: .leading, spacing: 2) {
+              Text(id.label)
+              if let note = id.shownWhenThereIsDataNote {
+                Text(note)
+                  .font(.brand(.caption))
+                  .foregroundStyle(Color.secondaryText)
+              }
+            }
             Spacer()
             Toggle("", isOn: viewModel.binding(for: id))
               .labelsHidden()

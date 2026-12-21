@@ -126,6 +126,11 @@ final class ActivityFeedScreenObject {
     app.staticTexts["Recent activity"]
   }
 
+  /// The single line the dashboard shows while a widget is hidden for being empty (an empty feed is one).
+  var emptyWidgetsHint: XCUIElement {
+    app.staticTexts["dashboard-empty-widgets-hint"]
+  }
+
   var widgetEmptyState: XCUIElement {
     app.staticTexts["No recent activity"]
   }

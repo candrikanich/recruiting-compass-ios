@@ -1,0 +1,155 @@
+#if DEBUG
+import SwiftUI
+
+/// Debug-only launch target (`--home-widgets-gallery <scenario>`): the real `DashboardWidgetsBlock` (the same view
+/// the Home screen renders, hint included) over a real `DashboardViewModel` filled with fixed data, so UI tests see
+/// what an account renders without signing in. Compiled out of Release.
+struct HomeWidgetsGalleryApp: App {
+  var body: some Scene {
+    WindowGroup { HomeWidgetsGalleryView(scenario: HomeWidgetsGalleryView.Scenario.fromLaunchArguments()) }
+  }
+}
+
+struct HomeWidgetsGalleryView: View {
+  enum Scenario: String {
+    /// Loaded and nothing to show anywhere.
+    case newAccount = "new"
+    /// Every hideable widget has something to show.
+    case established
+    /// Reads still in flight.
+    case loading
+    /// Every read failed.
+    case failed
+    /// Some widgets loaded empty while one failed and one is still loading.
+    case mixed
+    /// Loaded and empty, laid out as the iPad 4+2 grid renders it: the widget block twice (main column and sidebar).
+    case newRegular = "new-regular"
+    /// The Dashboard settings screen (Profile > Dashboard widgets).
+    case settings
+
+    static func fromLaunchArguments() -> Scenario {
+      LaunchEnvironment.homeWidgetsGalleryScenario(arguments: ProcessInfo.processInfo.arguments)
+        .flatMap(Scenario.init(rawValue:)) ?? .newAccount
+    }
+  }
+
+  @State private var viewModel: DashboardViewModel
+  @State private var feed: ActivityFeedViewModel
+
+  init(scenario: Scenario) {
+    self.scenario = scenario
+    let model = DashboardViewModel()
+    let feed = ActivityFeedViewModel()
+    Self.fill(model, feed, scenario)
+    _viewModel = State(initialValue: model)
+    _feed = State(initialValue: feed)
+  }
+
+  private let scenario: Scenario
+
+  var body: some View {
+    NavigationStack {
+      switch scenario {
+      case .settings:
+        DashboardCustomizationView(preferenceService: PreferencePreviewMock(defaultValue: DashboardWidgetVisibility.default))
+      case .newRegular:
+        ScrollView {
+          // Same two passes `DashboardView.dashboardRegularLayout` makes, on the real grid forced to its iPad layout.
+          AdaptiveDashboardGrid {
+            block(excludeWidthClasses: [.sidebar])
+          } sidebarContent: {
+            block(onlyWidthClasses: [.sidebar])
+          }
+          .environment(\.horizontalSizeClass, .regular)
+          .padding()
+        }
+      default:
+        ScrollView { block().padding() }
+      }
+    }
+    .environment(FamilyManager.shared)
+    .environment(AuthManager.shared)
+  }
+
+  private func block(
+    excludeWidthClasses: Set<WidgetWidth>? = nil, onlyWidthClasses: Set<WidgetWidth>? = nil
+  ) -> some View {
+    DashboardWidgetsBlock(
+      viewModel: viewModel,
+      refreshTriggers: DashboardRefreshTriggers(
+        fetchDashboardData: {}, refreshDashboard: {}, refreshFirstRunSignals: {}, refreshFirstRunSignalsIfIdle: {}
+      ),
+      excludeWidthClasses: excludeWidthClasses,
+      onlyWidthClasses: onlyWidthClasses,
+      recentActivityFeed: feed
+    )
+  }
+
+  private static func fill(_ model: DashboardViewModel, _ feed: ActivityFeedViewModel, _ scenario: Scenario) {
+    let hideable = DashboardWidgetID.hideableWhenEmpty
+    switch scenario {
+    case .newAccount, .newRegular, .settings:
+      model.stats = stats(0)
+      model.widgetLoads = Dictionary(uniqueKeysWithValues: hideable.map { ($0, .loaded) })
+    case .established:
+      model.stats = stats(3)
+      model.widgetLoads = Dictionary(uniqueKeysWithValues: hideable.map { ($0, .loaded) })
+      model.suggestions = [suggestion]
+      model.events = [event]
+      model.coachesNeedingFollowup = [coach]
+      model.metrics = [metric]
+      model.interactionTrends = [InteractionTrend(id: "t1", date: "2026-12-01T00:00:00Z", count: 2)]
+      feed.activities = [activity]
+    case .mixed:
+      model.stats = stats(0)
+      model.widgetLoads = Dictionary(uniqueKeysWithValues: hideable.map { ($0, .loaded) })
+      model.widgetLoads[.upcomingEvents] = .failed
+      model.widgetLoads[.interactionTrends] = nil
+    case .loading:
+      feed.isLoading = true
+    case .failed:
+      model.widgetLoads = Dictionary(uniqueKeysWithValues: hideable.map { ($0, .failed) })
+      feed.errorMessage = "Couldn't load recent activity."
+    }
+  }
+
+  private static func stats(_ count: Int) -> DashboardStats {
+    DashboardStats(
+      coachCount: count, schoolCount: count, interactionCount: count, totalOffers: 0, acceptedOffers: 0,
+      acceptanceRate: nil, interactionsThisMonth: count
+    )
+  }
+
+  private static let suggestion = Suggestion(
+    id: "gallery-1", ruleType: "interaction-gap", message: "It's been 30 days since you contacted State U",
+    urgency: .high, actionType: "log_interaction", relatedSchoolId: nil, dismissed: false, completed: false,
+    pendingSurface: nil, surfacedAt: "2026-02-01T12:00:00Z"
+  )
+
+  private static let event = FullEvent(
+    id: "gallery-event", name: "Spring showcase", type: "showcase", schoolId: nil, location: nil, address: nil,
+    city: nil, state: nil, startDate: "2099-04-12", startTime: nil, endDate: nil, endTime: nil,
+    checkinTime: nil, url: nil, description: nil, eventSource: nil, cost: nil, registered: false,
+    attended: false, performanceNotes: nil, userId: "gallery-user", createdAt: "2026-02-17T00:00:00Z",
+    coachesPresent: nil, updatedAt: "2026-02-17T00:00:00Z"
+  )
+
+  private static let coach = Coach(
+    id: "gallery-coach", firstName: "Pat", lastName: "Lee", email: nil, phone: nil, position: "head",
+    schoolId: "gallery-school", twitterHandle: nil, instagramHandle: nil, notes: nil, lastContactDate: nil,
+    createdAt: "2026-02-10T00:00:00Z", updatedAt: "2026-02-10T00:00:00Z"
+  )
+
+  private static let metric = PerformanceMetric(
+    id: "gallery-metric", userId: "gallery-user", metricType: MetricType(rawValue: "velocity"), value: 82.5,
+    unit: "mph", recordedDate: Date(timeIntervalSince1970: 1_765_000_000), eventId: nil, verified: false,
+    notes: nil, createdAt: Date(timeIntervalSince1970: 1_765_000_000), updatedAt: Date(timeIntervalSince1970: 1_765_000_000)
+  )
+
+  private static let activity = ActivityEvent(
+    id: "gallery-activity", type: .interaction, timestamp: Date(timeIntervalSince1970: 1_765_000_000),
+    title: "Emailed Coach Lee", description: "Emailed Coach Lee", icon: "envelope", entityType: nil, entityId: nil,
+    entityName: nil, isClickable: false, clickUrl: nil, actorUserId: nil
+  )
+}
+#endif

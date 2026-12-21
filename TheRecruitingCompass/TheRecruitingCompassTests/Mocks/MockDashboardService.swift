@@ -37,6 +37,7 @@ final class MockDashboardService: DashboardManaging, @unchecked Sendable {
   var shouldThrowFetchEvents = false
   var shouldThrowFetchMetrics = false
   var shouldThrowFetchInteractions = false
+  var shouldThrowFetchSchools = false
   var shouldThrowDismissSuggestion = false
   var shouldThrowCompleteSuggestion = false
 
@@ -98,6 +99,9 @@ final class MockDashboardService: DashboardManaging, @unchecked Sendable {
 
   func fetchSchools(familyUnitId: String) async throws -> [School] {
     fetchSchoolsCallCount += 1
+    if shouldThrowFetchSchools {
+      throw NSError(domain: "MockDashboard", code: 5, userInfo: [NSLocalizedDescriptionKey: "Mock fetch schools error"])
+    }
     return stubbedSchools
   }
 
