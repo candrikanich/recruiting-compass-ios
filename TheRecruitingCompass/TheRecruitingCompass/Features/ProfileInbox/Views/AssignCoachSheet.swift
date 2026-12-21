@@ -53,7 +53,7 @@ struct AssignCoachSheet: View {
   @ViewBuilder
   private var schoolSection: some View {
     Section("School") {
-      stackedAtLargeSizes("School") {
+      wrappingAtLargeSizes {
         Picker("School", selection: $viewModel.schoolId) {
           Text("Select a school…").tag("")
           ForEach(viewModel.schools) { school in Text(school.name).tag(school.id) }
@@ -67,7 +67,7 @@ struct AssignCoachSheet: View {
   private var coachSection: some View {
     Section("Coach") {
       if !viewModel.coachesAtSchool.isEmpty {
-        stackedAtLargeSizes("Existing coaches at this school") {
+        wrappingAtLargeSizes {
           Picker("Existing coaches at this school", selection: coachSelection) {
             Text("Select an existing coach…").tag("")
             ForEach(viewModel.coachesAtSchool) { coach in Text(coach.fullName).tag(coach.id) }
@@ -100,14 +100,11 @@ struct AssignCoachSheet: View {
     }
   }
 
-  /// At accessibility sizes a picker's label and value share one line and both truncate; stack them so each gets the width.
+  /// At accessibility sizes a menu picker's value truncates in the middle; the navigation-link style wraps label and value.
   @ViewBuilder
-  private func stackedAtLargeSizes<Content: View>(_ label: LocalizedStringKey, @ViewBuilder _ content: () -> Content) -> some View {
+  private func wrappingAtLargeSizes<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
     if dynamicTypeSize.isAccessibilitySize {
-      VStack(alignment: .leading, spacing: 4) {
-        Text(label).font(.brand(.subheadline)).foregroundStyle(.secondary)
-        content().labelsHidden().frame(maxWidth: .infinity, alignment: .leading)
-      }
+      content().pickerStyle(.navigationLink)
     } else {
       content()
     }
