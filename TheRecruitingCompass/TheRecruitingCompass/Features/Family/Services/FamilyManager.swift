@@ -290,6 +290,36 @@ final class FamilyManager {
     }
   }
 
+  /// Everyone the signed-in user can save for. A player gets only themselves; a parent gets every athlete in every
+  /// family they belong to. Throws when a family can't be read, so a missing athlete is never mistaken for none.
+  func athleteRecipients() async throws -> [AthleteRecipient] {
+    guard let userId = authManager.user?.id else { return [] }
+    let startedSession = session
+    let families = memberships.isEmpty ? [currentMember].compactMap(\.self) : memberships
+    let labels = Dictionary(familyChoices.map { ($0.id, $0.label) }, uniquingKeysWith: { first, _ in first })
+    var recipients: [AthleteRecipient] = []
+    for membership in families {
+      let familyId = membership.familyUnitId
+      let athletes: [FamilyMember]
+      if !membership.isParent {
+        athletes = [membership]
+      } else if familyId == familyUnitId {
+        athletes = self.athletes
+      } else {
+        athletes = try await familyService.fetchFamilyMembers(familyUnitId: familyId).filter(\.isAthlete)
+        guard isCurrent(userId, startedSession) else { throw CancellationError() }
+      }
+      recipients += athletes.map { athlete in
+        let name = athlete.user?.fullName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return AthleteRecipient(
+          userId: athlete.userId, familyUnitId: familyId,
+          name: name.isEmpty ? labels[familyId] ?? String(localized: "Your athlete") : name,
+          familyLabel: labels.count > 1 ? labels[familyId] : nil)
+      }
+    }
+    return recipients
+  }
+
   func selectAthlete(_ athleteId: String?) {
     selectedAthleteId = athleteId
   }

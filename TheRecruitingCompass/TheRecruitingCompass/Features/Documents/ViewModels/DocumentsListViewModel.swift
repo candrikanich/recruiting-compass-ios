@@ -80,6 +80,15 @@ final class DocumentsListViewModel {
   var selectedFileName: String?
   var isUploading = false
   var uploadError: String?
+  /// The form was opened for one particular file, so it offers no file picker and only the types that accept it.
+  private(set) var hasFixedFile = false
+  /// Runs once the document is saved, not when the form is cancelled.
+  @ObservationIgnored var onUploaded: @MainActor () -> Void = {}
+
+  var uploadTypeChoices: [DocumentType] {
+    guard hasFixedFile, let selectedFileURL else { return DocumentType.uploadableCases }
+    return DocumentType.uploadableCases.filter { $0.accepts(selectedFileURL) }
+  }
 
   // MARK: - Computed
 
@@ -180,12 +189,18 @@ final class DocumentsListViewModel {
   /// uploads auto-share to it (web parity — the array is the link, not `school_id`),
   /// and removal unshares rather than deletes. Nil = the full Documents tab.
   let schoolScopeId: String?
+  /// Uploads go to this athlete and family instead of the ones the app is showing.
+  private let recipient: AthleteRecipient?
+
+  private var uploadFamilyUnitId: String? {
+    FamilyUnitID.normalized(recipient?.familyUnitId) ?? familyManager.resolvedFamilyUnitId
+  }
 
   /// The user documents are written for (reads are family-wide). When a parent is viewing an
   /// athlete, documents belong to the athlete (mirrors web +
   /// OffersListViewModel); otherwise the logged-in user's own id.
   private var targetUserId: String? {
-    familyManager.selectedAthlete?.userId ?? authManager.user?.id
+    recipient?.userId ?? familyManager.selectedAthlete?.userId ?? authManager.user?.id
   }
 
   // MARK: - Init
@@ -201,7 +216,8 @@ final class DocumentsListViewModel {
     authManager: (any AuthManaging)? = nil,
     familyManager: FamilyManager? = nil,
     cache: (any CacheManaging)? = nil,
-    schoolScopeId: String? = nil
+    schoolScopeId: String? = nil,
+    recipient: AthleteRecipient? = nil
   ) {
     self.documentsService = documentsService ?? DocumentsServiceImpl()
     self.schoolsService = schoolsService ?? SchoolsServiceImpl(supabaseManager: .shared)
@@ -209,6 +225,7 @@ final class DocumentsListViewModel {
     self.familyManager = familyManager ?? FamilyManager.shared
     self.cache = cache
     self.schoolScopeId = schoolScopeId
+    self.recipient = recipient
     let sortRaw = UserDefaults.standard.string(forKey: documentsSortByKey)
     self._sortBy = DocumentSortOption(rawValue: sortRaw ?? "") ?? .newest
     let viewRaw = UserDefaults.standard.string(forKey: documentsViewModeKey)
@@ -219,7 +236,7 @@ final class DocumentsListViewModel {
   /// refetches. Call after any mutation (upload, delete). `DocumentDetailViewModel`
   /// invalidates the same key (via `ListCacheKeys.documents`) after edit/share/delete.
   private func invalidateDocumentsListCache() async {
-    guard let familyUnitId = familyManager.resolvedFamilyUnitId else { return }
+    guard let familyUnitId = uploadFamilyUnitId else { return }
     await (cache ?? InMemoryCache.shared).remove(forKey: ListCacheKeys.documents(familyUnitId: familyUnitId))
   }
 
@@ -260,7 +277,7 @@ final class DocumentsListViewModel {
   }
 
   func loadSchools() async {
-    guard let familyUnitId = familyManager.familyUnitId else { return }
+    guard let familyUnitId = recipient?.familyUnitId ?? familyManager.familyUnitId else { return }
 
     do {
       schools = try await schoolsService.fetchSchools(familyUnitId: familyUnitId)
@@ -274,6 +291,15 @@ final class DocumentsListViewModel {
   func presentUploadForm() {
     guard !writeGate.blocksWrite() else { return }
     resetUploadForm()
+    isUploadFormPresented = true
+  }
+
+  /// Opens the form for a file that is already chosen.
+  func presentUploadForm(title: String, file: URL) {
+    resetUploadForm()
+    uploadTitle = title
+    setSelectedFile(file)
+    hasFixedFile = true
     isUploadFormPresented = true
   }
 
@@ -330,13 +356,12 @@ final class DocumentsListViewModel {
       return
     }
 
-    let ext = "." + (fileURL.pathExtension.lowercased())
-    guard type.allowedExtensions.contains(ext) else {
+    guard type.accepts(fileURL) else {
       uploadError = "Invalid file type. \(type.label) requires \(type.allowedExtensions.joined(separator: ", "))."
       return
     }
 
-    guard let familyUnitId = familyManager.resolvedFamilyUnitId else {
+    guard let familyUnitId = uploadFamilyUnitId else {
       uploadError = FamilyUnitID.MissingError.missing.errorDescription
       return
     }
@@ -366,6 +391,7 @@ final class DocumentsListViewModel {
       )
 
       uploadProgress = 1
+      onUploaded()
       if let scope = schoolScopeId {
         // Web parity: upload general, then append school to shared_with_schools[].
         try await documentsService.shareDocument(documentId: doc.id, schoolId: scope)

@@ -11,6 +11,8 @@ final class SharedItemsInbox {
   static let shared = SharedItemsInbox(store: .shared, isShipped: isExtensionInstalled(in: .main))
 
   private(set) var items: [SharedItem] = []
+  /// Shown on the list when an item couldn't be deleted.
+  var errorText: String?
   /// Every entry point stays hidden in a build without the share extension, where nothing could ever arrive.
   let isShipped: Bool
   private let store: SharedItemStore
@@ -37,16 +39,29 @@ final class SharedItemsInbox {
     items = store.items()
   }
 
-  /// False when the item couldn't be deleted; it stays in the list.
-  func discard(_ item: SharedItem) -> Bool {
-    defer { reload() }
+  func discard(_ item: SharedItem) {
+    remove(item, onFailure: String(localized: "Couldn't discard that. Please try again."))
+  }
+
+  /// The item is a real record now. If its copy here can't be deleted, saying so stops it being saved twice.
+  func removeSaved(_ item: SharedItem) {
+    remove(item, onFailure: String(localized: "It was saved, but it's still in this list. Discard it here."))
+  }
+
+  /// Nil when the item has no file, or the file is gone.
+  func fileURL(for item: SharedItem) -> URL? {
+    guard let url = store.fileURL(for: item), FileManager.default.fileExists(atPath: url.path) else { return nil }
+    return url
+  }
+
+  private func remove(_ item: SharedItem, onFailure message: String) {
     do {
       try store.remove(item)
-      return true
     } catch {
-      logger.error("Couldn't discard a shared item: \(error.localizedDescription)")
-      return false
+      logger.error("Couldn't delete a shared item: \(error.localizedDescription)")
+      errorText = message
     }
+    reload()
   }
 
   func deleteAll() {
