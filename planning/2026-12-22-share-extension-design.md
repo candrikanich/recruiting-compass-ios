@@ -141,5 +141,21 @@ report" button. It saves nothing, sends nothing and needs no App Group.
 - `TheRecruitingCompass/Config/Share-Info.plist`: extension settings
 - `project.pbxproj`: the new `TheRecruitingCompassShare` target, edited by hand
 
-**It was written on Linux and has never been compiled or run on a phone.** The project file parses, and the page
-script ran correctly on real pages in Chromium. Don't merge the test version to `main`.
+It compiled without changes in Xcode 27.1 and was installed on an iPhone Duo (iOS 27.4) on 2026-12-22. Don't merge the
+test version to `main`.
+
+## iPhone test: results
+
+Gate: at least 8 of the 10 Ryzer pages give a readable name and event date. **So far: 1 of 1 passed, 9 to go.**
+
+| # | Page | Name readable | Event date readable | Notes |
+|---|---|---|---|---|
+| 1 | Ryzer 344806, GVSU baseball | Yes: "January Prospect Camp" | Yes: Jan 30, 2027 | Register-by date (Jan 29) is labeled separately. Three prices. |
+
+**What the parser has to handle (from page 1)**
+- Ryzer's labels run into the value before them: `Allendale, MIEVENT DATE(S)`, then `Jan 30, 2027GRADES`. Match the
+  label text itself (`EVENT DATE(S)`, `REGISTER BY`) and don't expect it to start a line.
+- The page title is "View January Prospect Camp Details", so use the heading for the name. The heading leaves out the
+  school; the host ("GVSU Baseball Camps") is on the line above it.
+- The test's date pattern misses ordinals such as "JANUARY 30TH". The full text still includes them.
+- With several prices, cost stays blank under the "one amount" rule.
