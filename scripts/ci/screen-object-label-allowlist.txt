@@ -7,7 +7,6 @@ ActivityFeedScreenObject.swift: All Activities
 ActivityFeedScreenObject.swift: Loading activities...
 ActivityFeedScreenObject.swift: No recent activity
 ActivityFeedScreenObject.swift: Status Changes
-ActivityFeedScreenObject.swift: View All Activity
 AddSchoolScreenObject.swift: autocomplete-dropdown
 AddSchoolScreenObject.swift: autocomplete-result
 AddSchoolScreenObject.swift: college-scorecard-section
