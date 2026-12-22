@@ -16,6 +16,7 @@ struct CoachFormView: View {
   let onValidateRole: (CoachRole?) -> Void
 
   @FocusState private var focusedField: Field?
+  @State private var isShowingMoreDetails = false
 
   enum Field: Hashable {
     case firstName, lastName, email, phone, twitter, instagram, notes
@@ -33,15 +34,22 @@ struct CoachFormView: View {
       emailField
       phoneField
 
-      // Social Media (side-by-side on iPad, stacked on iPhone)
-      socialMediaFields
+      MoreDetailsToggle(isExpanded: $isShowingMoreDetails, hasError: formErrors.firstFoldedField != nil)
 
-      // Notes
-      notesField
-
-      // Source + Tags
-      sourceField
-      tagsField
+      if isShowingMoreDetails {
+        // Social Media (side-by-side on iPad, stacked on iPhone)
+        socialMediaFields
+        notesField
+        sourceField
+        tagsField
+      }
+    }
+    // The Add button is disabled while there are errors, so one can only appear in a folded field when a
+    // save was just refused.
+    .onChange(of: formErrors.firstFoldedField) { _, field in
+      guard let field, !isShowingMoreDetails else { return }
+      isShowingMoreDetails = true
+      MoreDetailsToggle.afterUnfolding { focusedField = field }
     }
   }
 
@@ -258,6 +266,16 @@ struct CoachFormView: View {
         }
       }
     }
+  }
+}
+
+extension CoachFormErrors {
+  /// The first problem in a field "More details" folds away, in form order.
+  var firstFoldedField: CoachFormView.Field? {
+    if twitterHandle != nil { return .twitter }
+    if instagramHandle != nil { return .instagram }
+    if notes != nil { return .notes }
+    return nil
   }
 }
 

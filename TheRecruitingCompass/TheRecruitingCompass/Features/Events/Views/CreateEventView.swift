@@ -4,6 +4,8 @@ struct CreateEventView: View {
   @State private var viewModel: CreateEventViewModel
   @Environment(\.dismiss) private var dismiss
   @State private var showDiscardAlert = false
+  @FocusState private var isURLFocused: Bool
+  @AccessibilityFocusState private var accessibilityField: CreateEventViewModel.FoldedField?
 
   let onEventCreated: (String) -> Void
 
@@ -26,17 +28,28 @@ struct CreateEventView: View {
   // MARK: - Body
 
   var body: some View {
-    VStack(spacing: 0) {
-      Form {
-        eventInfoSection
-        dateTimeSection
-        locationSection
-        eventDetailsSection
-        performanceSection
-      }
-      .accessibilityIdentifier("create-event-form")
+    ScrollViewReader { proxy in
+      VStack(spacing: 0) {
+        Form {
+          eventInfoSection
+          dateTimeSection
+          Section {
+            MoreDetailsToggle(
+              isExpanded: $viewModel.isShowingMoreDetails,
+              hasError: viewModel.firstFoldedError != nil
+            )
+          }
+          if viewModel.isShowingMoreDetails {
+            endAndCheckInSection
+            locationSection
+            eventDetailsSection
+            performanceSection
+          }
+        }
+        .accessibilityIdentifier("create-event-form")
 
-      bottomBar
+        bottomBar(proxy)
+      }
     }
     .navigationTitle("Add new event")
     .navigationBarTitleDisplayMode(.inline)
@@ -121,32 +134,6 @@ struct CreateEventView: View {
         }
 
       schoolPicker
-
-      Picker("Event source", selection: $viewModel.formData.eventSource) {
-        Text("-- Select source --").tag(EventSource?.none)
-        ForEach(EventSource.allCases, id: \.self) { source in
-          Text(source.displayName).tag(EventSource?.some(source))
-        }
-      }
-      .accessibilityLabel(String(localized: "Event source, optional"))
-      .accessibilityValue(viewModel.formData.eventSource?.displayName ?? noSelection)
-
-      HStack {
-        Text("$")
-          .accessibilityHidden(true)
-        TextField("Cost", text: $viewModel.formData.cost)
-          .keyboardType(.decimalPad)
-          .accessibilityLabel(String(localized: "Event cost in dollars"))
-      }
-
-      TextField("Event URL", text: $viewModel.formData.url)
-        .keyboardType(.URL)
-        .textInputAutocapitalization(.never)
-        .autocorrectionDisabled()
-        .accessibilityLabel(String(localized: "Event URL"))
-        .overlay(alignment: .bottom) {
-          validationMessage(for: "url")
-        }
     } header: {
       Text("Event info")
     }
@@ -198,7 +185,7 @@ struct CreateEventView: View {
 
       Toggle("Start time", isOn: Binding(
         get: { viewModel.formData.startTime != nil },
-        set: { viewModel.formData.startTime = $0 ? .now : nil }
+        set: { viewModel.handleStartTimeChanged($0 ? .now : nil) }
       ))
 
       if viewModel.formData.startTime != nil {
@@ -213,26 +200,37 @@ struct CreateEventView: View {
         .labelsHidden()
         .accessibilityIdentifier("start-time-picker")
       }
+    } header: {
+      Text("Date & time")
+    }
+  }
 
+  // MARK: - More details: end and check-in
+
+  @ViewBuilder
+  private var endAndCheckInSection: some View {
+    Section {
       Toggle("End date", isOn: Binding(
         get: { viewModel.formData.endDate != nil },
         set: { viewModel.formData.endDate = $0 ? (viewModel.formData.startDate ?? .now) : nil }
       ))
 
       if viewModel.formData.endDate != nil {
-        DatePicker(
-          "",
-          selection: Binding(
-            get: { viewModel.formData.endDate ?? .now },
-            set: { viewModel.formData.endDate = $0 }
-          ),
-          displayedComponents: .date
-        )
-        .labelsHidden()
-        .accessibilityIdentifier("end-date-picker")
-        .overlay(alignment: .bottom) {
+        VStack(alignment: .leading, spacing: 4) {
+          DatePicker(
+            "",
+            selection: Binding(
+              get: { viewModel.formData.endDate ?? .now },
+              set: { viewModel.formData.endDate = $0 }
+            ),
+            displayedComponents: .date
+          )
+          .labelsHidden()
+          .accessibilityIdentifier("end-date-picker")
+          .accessibilityFocused($accessibilityField, equals: .endDate)
           validationMessage(for: "endDate")
         }
+        .id(CreateEventViewModel.FoldedField.endDate)
       }
 
       Toggle("End time", isOn: Binding(
@@ -271,11 +269,11 @@ struct CreateEventView: View {
         .accessibilityIdentifier("checkin-time-picker")
       }
     } header: {
-      Text("Date & time")
+      Text("End and check-in")
     }
   }
 
-  // MARK: - Section 3: Location
+  // MARK: - More details: location
 
   @ViewBuilder
   private var locationSection: some View {
@@ -315,11 +313,41 @@ struct CreateEventView: View {
     }
   }
 
-  // MARK: - Section 4: Event Details
+  // MARK: - More details: event details
 
   @ViewBuilder
   private var eventDetailsSection: some View {
     Section {
+      Picker("Event source", selection: $viewModel.formData.eventSource) {
+        Text("-- Select source --").tag(EventSource?.none)
+        ForEach(EventSource.allCases, id: \.self) { source in
+          Text(source.displayName).tag(EventSource?.some(source))
+        }
+      }
+      .accessibilityLabel(String(localized: "Event source, optional"))
+      .accessibilityValue(viewModel.formData.eventSource?.displayName ?? noSelection)
+
+      HStack {
+        Text("$")
+          .accessibilityHidden(true)
+        TextField("Cost", text: $viewModel.formData.cost)
+          .keyboardType(.decimalPad)
+          .accessibilityLabel(String(localized: "Event cost in dollars"))
+      }
+
+      VStack(alignment: .leading, spacing: 4) {
+        TextField("Event URL", text: $viewModel.formData.url)
+          .keyboardType(.URL)
+          .textInputAutocapitalization(.never)
+          .autocorrectionDisabled()
+          .accessibilityLabel(String(localized: "Event URL"))
+          .accessibilityIdentifier("event-url-field")
+          .focused($isURLFocused)
+          .accessibilityFocused($accessibilityField, equals: .url)
+        validationMessage(for: "url")
+      }
+      .id(CreateEventViewModel.FoldedField.url)
+
       TextField("Event description", text: $viewModel.formData.description, axis: .vertical)
         .lineLimit(3...6)
         .accessibilityLabel(String(localized: "Event description"))
@@ -334,7 +362,7 @@ struct CreateEventView: View {
     }
   }
 
-  // MARK: - Section 5: Performance
+  // MARK: - More details: performance
 
   @ViewBuilder
   private var performanceSection: some View {
@@ -350,12 +378,14 @@ struct CreateEventView: View {
   // MARK: - Bottom Bar
 
   @ViewBuilder
-  private var bottomBar: some View {
+  private func bottomBar(_ proxy: ScrollViewProxy) -> some View {
     VStack(spacing: 12) {
       Button {
         Task {
           if let eventId = await viewModel.createEvent() {
             onEventCreated(eventId)
+          } else {
+            moveToFoldedError(proxy)
           }
         }
       } label: {
@@ -406,15 +436,35 @@ struct CreateEventView: View {
     .padding()
     .background(.bar)
   }
+}
 
-  // MARK: - Helpers
+// MARK: - Helpers
+
+private extension CreateEventView {
+  func moveToFoldedError(_ proxy: ScrollViewProxy) {
+    guard let field = viewModel.firstFoldedError else { return }
+    MoreDetailsToggle.afterUnfolding {
+      // Form rows are built as they scroll in, so the field has to be on screen before it can take focus.
+      proxy.scrollTo(field, anchor: .center)
+      MoreDetailsToggle.afterUnfolding {
+        accessibilityField = field
+        isURLFocused = field == .url
+      }
+    }
+    // The keyboard takes half the form as it arrives, which can cover the message under the field.
+    Task { @MainActor in
+      try? await Task.sleep(for: .milliseconds(900))
+      withAnimation { proxy.scrollTo(field, anchor: .center) }
+    }
+  }
 
   @ViewBuilder
-  private func validationMessage(for field: String) -> some View {
+  func validationMessage(for field: String) -> some View {
     if let message = viewModel.validationErrors[field] {
       Text(message)
         .font(.brand(.caption))
         .foregroundStyle(Color.errorRed)
+        .fixedSize(horizontal: false, vertical: true)
         .accessibilityLabel(String(localized: "Error: \(message)"))
     }
   }

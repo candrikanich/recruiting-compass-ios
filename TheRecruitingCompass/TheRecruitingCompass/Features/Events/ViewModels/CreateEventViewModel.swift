@@ -35,6 +35,20 @@ final class CreateEventViewModel {
   }
   var validationErrors: [String: String] = [:]
 
+  /// Fields that sit under "More details" and can be wrong, in form order.
+  enum FoldedField: String, CaseIterable { case endDate, url }
+
+  var isShowingMoreDetails = false
+
+  var firstFoldedError: FoldedField? {
+    FoldedField.allCases.first { validationErrors[$0.rawValue] != nil }
+  }
+
+  /// The end this form filled in itself. While the end still matches, it moves with the start: it's folded away,
+  /// so a later start date would otherwise fail on a field the person never saw.
+  private var filledInEndDate: Date?
+  private var filledInEndTime: Date?
+
   // Modal state
   var showOtherSchoolModal = false
   var showAddSchoolModal = false
@@ -113,7 +127,9 @@ final class CreateEventViewModel {
 
   // MARK: - School Selection
 
+  /// `location` only ever holds an unlisted school's name here, and no field shows it, so every new choice clears it.
   func handleSchoolSelection(_ id: String?) {
+    formData.location = ""
     guard let id else {
       formData.schoolId = nil
       return
@@ -166,6 +182,7 @@ final class CreateEventViewModel {
       schools.append(school)
       schools.sort { $0.name < $1.name }
       formData.schoolId = school.id
+      formData.location = ""
       showAddSchoolModal = false
       newSchoolName = ""
       newSchoolLocation = ""
@@ -179,9 +196,9 @@ final class CreateEventViewModel {
   // MARK: - Auto-populate Helpers
 
   func onStartDateChanged() {
-    if formData.endDate == nil {
-      formData.endDate = formData.startDate
-    }
+    guard formData.endDate == nil || formData.endDate == filledInEndDate else { return }
+    formData.endDate = formData.startDate
+    filledInEndDate = formData.endDate
   }
 
   func handleStartDateChanged(_ date: Date) {
@@ -190,12 +207,12 @@ final class CreateEventViewModel {
   }
 
   func onStartTimeChanged() {
-    if formData.endTime == nil, let startTime = formData.startTime {
-      formData.endTime = Calendar.current.date(byAdding: .hour, value: 1, to: startTime)
-    }
+    guard formData.endTime == nil || formData.endTime == filledInEndTime else { return }
+    formData.endTime = formData.startTime.flatMap { Calendar.current.date(byAdding: .hour, value: 1, to: $0) }
+    filledInEndTime = formData.endTime
   }
 
-  func handleStartTimeChanged(_ time: Date) {
+  func handleStartTimeChanged(_ time: Date?) {
     formData.startTime = time
     onStartTimeChanged()
   }
@@ -230,6 +247,7 @@ final class CreateEventViewModel {
       }
     }
 
+    if firstFoldedError != nil { isShowingMoreDetails = true }
     return validationErrors.isEmpty
   }
 

@@ -1,18 +1,17 @@
 import SwiftUI
 
-/// Presents the Add School flow in its own navigation stack, for the dashboard's sheet CTAs.
+/// Presents the Add School flow in its own navigation stack, from Home and the Schools list.
 /// Saving shows the new school's detail in place of the form, so there's no Back into an
-/// emptied form; closing the sheet returns to the dashboard.
+/// emptied form; closing the sheet returns to the screen it was opened from.
 struct NewSchoolSheet: View {
   let familyUnitId: String?
   let userId: String
 
-  @State private var navigationPath = NavigationPath()
   @State private var savedSchoolId: String?
   @Environment(\.dismiss) private var dismiss
 
   var body: some View {
-    NavigationStack(path: $navigationPath) {
+    NavigationStack {
       if let savedSchoolId {
         SchoolDetailView(schoolId: savedSchoolId)
           .toolbar {
@@ -25,7 +24,6 @@ struct NewSchoolSheet: View {
           schoolsService: SchoolsServiceImpl(supabaseManager: .shared),
           familyUnitId: familyUnitId,
           userId: userId,
-          navigationPath: $navigationPath,
           onSaved: { savedSchoolId = $0.id }
         )
       }
