@@ -170,6 +170,20 @@ final class DashboardViewModelNextUpSetupTests: XCTestCase {
     XCTAssertEqual(service.fetchStatsCallCount, statsFetches)
   }
 
+  func test_retryWithBothKindsOfFailure_asksForActionItemsOnce() async {
+    service.shouldThrowFetchSuggestions = true
+    service.shouldThrowFetchStats = true
+    await loadEverything()
+    let fetches = service.fetchSuggestionsCallCount
+
+    service.shouldThrowFetchSuggestions = false
+    service.shouldThrowFetchStats = false
+    await retry()
+
+    XCTAssertFalse(content.hasFailure)
+    XCTAssertEqual(service.fetchSuggestionsCallCount, fetches + 1)
+  }
+
   func test_actionItemsTurnedOff_areNotListed() async {
     service.stubbedSuggestions = [.next("off")]
     await loadEverything()
