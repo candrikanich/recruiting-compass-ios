@@ -166,10 +166,11 @@ jobs:
 
       # macOS-only: exercises the real lockf-based test lock with xcodebuild/xcrun stubbed, and
       # the Xcode Cloud post-build script (needs PlistBuddy).
-      - name: Self-test run-ios-tests, sim sweep and Xcode Cloud post-build script
+      - name: Self-test run-ios-tests, sim sweep and Xcode Cloud pre/post-build scripts
         run: |
           scripts/run-ios-tests.test.sh
           scripts/ci/ci-post-xcodebuild.test.sh
+          scripts/ci/ci-pre-xcodebuild.test.sh
           python3 -m unittest discover -s scripts -p 'sim_sweep_test.py'
 
   build-and-test:
