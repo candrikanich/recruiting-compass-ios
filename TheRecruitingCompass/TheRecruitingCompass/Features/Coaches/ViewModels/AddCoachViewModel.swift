@@ -151,6 +151,14 @@ final class AddCoachViewModel {
     }
   }
 
+  /// Reloads the picker after a school was added from this form, and chooses it.
+  func useNewSchool(_ school: School) async {
+    await loadSchools()
+    // The school is saved even if the reload failed; without it here, people would add it again.
+    if !schools.contains(where: { $0.id == school.id }) { schools.append(school) }
+    formState.selectedSchoolId = school.id
+  }
+
   /// Validates a single form field (called on blur/submit)
   /// - Parameters:
   ///   - field: KeyPath to the field in CoachFormState

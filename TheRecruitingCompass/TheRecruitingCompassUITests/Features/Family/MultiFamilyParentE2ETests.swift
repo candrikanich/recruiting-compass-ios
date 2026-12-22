@@ -118,7 +118,7 @@ final class MultiFamilyParentE2ETests: XCTestCase {
     )
     XCTAssertFalse(app.navigationBars["School details"].exists, "A refused write opens no school")
     app.alerts.buttons.firstMatch.tap()
-    addSchool.tapBackButton()
+    addSchool.tapCancelButton()
     XCTAssertTrue(app.navigationBars["Schools"].waitForExistence(timeout: 10))
     XCTAssertTrue(row(containing: SeededFamily.unseated.rawValue).waitForExistence(timeout: 30))
     XCTAssertFalse(row(containing: name).exists, "No row appears for the refused school")

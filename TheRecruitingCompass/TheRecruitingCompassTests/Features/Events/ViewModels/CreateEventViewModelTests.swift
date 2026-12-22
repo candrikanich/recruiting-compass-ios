@@ -355,6 +355,29 @@ final class CreateEventViewModelTests: XCTestCase {
     XCTAssertTrue(sut.showOtherSchoolModal)
   }
 
+  func testUnlistedSchoolName_clearsWhenAnotherChoiceIsMade() {
+    for choice in ["school-123", "none", "add_new", "other"] {
+      sut.otherSchoolName = "Some Unlisted School"
+      sut.handleOtherSchool()
+      XCTAssertEqual(sut.formData.location, "Some Unlisted School")
+
+      sut.handleSchoolSelection(choice)
+
+      XCTAssertEqual(sut.formData.location, "", choice)
+    }
+  }
+
+  func testUnlistedSchoolName_clearsWhenANewSchoolIsAdded() async {
+    sut.otherSchoolName = "Some Unlisted School"
+    sut.handleOtherSchool()
+    sut.newSchoolName = "Oregon State"
+
+    await sut.saveNewSchool()
+
+    XCTAssertNotNil(sut.formData.schoolId)
+    XCTAssertEqual(sut.formData.location, "")
+  }
+
   // MARK: - Event Creation Tests
 
   func testCreateEvent_callsService_withCorrectData() async {

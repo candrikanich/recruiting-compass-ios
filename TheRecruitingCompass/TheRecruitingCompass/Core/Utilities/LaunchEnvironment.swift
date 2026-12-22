@@ -62,6 +62,15 @@ enum LaunchEnvironment {
     #endif
   }
 
+  /// Debug-only: `--forms-gallery` launches the add event, school and coach forms, no backend. False in Release.
+  static func showsFormsGallery(arguments: [String]) -> Bool {
+    #if DEBUG
+    arguments.contains("--forms-gallery")
+    #else
+    false
+    #endif
+  }
+
   /// Debug-only: `--motion-gallery` launches a backend-free screen with the paywall period picker, the
   /// hold-to-confirm button, the progress button and the skeleton reveal. False in Release.
   static func showsMotionGallery(arguments: [String]) -> Bool {

@@ -13,14 +13,6 @@ final class NavigationPathAddFormTests: XCTestCase {
     XCTAssertEqual(path, NavigationPath([CoachDestination.detail("coach-1")]))
   }
 
-  func testReplaceAddForm_fromSchoolsList_leavesOnlyTheNewDetail() {
-    var path = NavigationPath([SchoolDestination.add])
-
-    path.replaceAddForm(with: SchoolDestination.detail("school-1"))
-
-    XCTAssertEqual(path, NavigationPath([SchoolDestination.detail("school-1")]))
-  }
-
   func testReplaceAddForm_keepsEverythingBelowTheForm() {
     var path = NavigationPath()
     path.append(CoachDestination.filteredBySchool("school-1"))
