@@ -29,11 +29,15 @@ run_script CI_XCODEBUILD_ACTION=archive SENTRY_DSN=https://key@o1.ingest.sentry.
 [ "$code" -eq 0 ] || fail "(b) exit code $code, expected 0: $out"
 [ -z "$out" ] || fail "(b) unexpected output: $out"
 
-# (c) non-archive actions (and no action at all) pass without a DSN
+# (c) non-archive actions (and an empty action) pass without a DSN
 for action in build test-without-building build-for-testing analyze ""; do
   run_script CI_XCODEBUILD_ACTION="$action"
   [ "$code" -eq 0 ] || fail "(c:'$action') exit code $code, expected 0: $out"
 done
+
+# (d) CI_XCODEBUILD_ACTION not defined at all (env -i leaves it unset) passes without a DSN
+run_script
+[ "$code" -eq 0 ] || fail "(d) action unset: exit code $code, expected 0: $out"
 
 if [ "$failures" -gt 0 ]; then
   echo "$failures ci_pre_xcodebuild case(s) failed"
