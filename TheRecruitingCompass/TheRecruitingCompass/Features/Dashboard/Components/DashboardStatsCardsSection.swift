@@ -16,7 +16,7 @@ struct DashboardStatsCardsSection: View {
   let stats: DashboardStats
   let visibility: StatsCardVisibility
   @Environment(\.switchTab) private var switchTab
-  @Environment(\.openMoreSection) private var openMoreSection
+  @Environment(\.openCalendar) private var openCalendar
 
   static func tiles(stats: DashboardStats, visibility: StatsCardVisibility) -> [DashboardStatTile] {
     var tiles: [DashboardStatTile] = []
@@ -75,7 +75,7 @@ struct DashboardStatsCardsSection: View {
     case .coaches: switchTab(.coaches)
     case .schools: switchTab(.schools)
     case .interactions: switchTab(.interactions)
-    case .events: openMoreSection(.events)
+    case .events: openCalendar(.events)
     }
   }
 }

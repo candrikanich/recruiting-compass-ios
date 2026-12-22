@@ -4,7 +4,7 @@ enum AppDestination: String, CaseIterable, Identifiable {
   // Main: the tab bar on compact widths
   case dashboard, schools, coaches, interactions
   // Recruiting
-  case timeline, events, deadlines, offers, documents, performance, inboundDrafts, analytics, activity
+  case timeline, calendar, offers, documents, performance, inboundDrafts, analytics, activity
   // Account
   case notifications, publicProfile, settings
   // Support
@@ -16,7 +16,7 @@ enum AppDestination: String, CaseIterable, Identifiable {
     switch self {
     case .dashboard, .schools, .coaches, .interactions:
       return .main
-    case .timeline, .events, .deadlines, .documents, .offers, .performance, .analytics, .activity, .inboundDrafts:
+    case .timeline, .calendar, .documents, .offers, .performance, .analytics, .activity, .inboundDrafts:
       return .recruiting
     case .notifications, .publicProfile, .settings:
       return .account
@@ -46,12 +46,11 @@ enum AppDestination: String, CaseIterable, Identifiable {
     case .coaches: return "person.2"
     case .interactions: return "bubble.left.and.bubble.right"
     case .timeline: return "clock"
-    case .events: return "calendar"
+    case .calendar: return "calendar"
     case .performance: return "chart.bar"
     case .offers: return "envelope.open"
     case .analytics: return "chart.line.uptrend.xyaxis"
     case .documents: return "doc.text"
-    case .deadlines: return "exclamationmark.circle"
     case .activity: return "list.bullet.rectangle"
     case .inboundDrafts: return "tray.and.arrow.down"
     case .notifications: return "bell"
@@ -104,7 +103,7 @@ struct SidebarRoute: Equatable {
     case .coachDetail(let id): return SidebarRoute(destination: .coaches, recordId: id)
     case .interactionDetail(let id): return SidebarRoute(destination: .interactions, recordId: id)
     case .offerDetail(let id): return SidebarRoute(destination: .offers, morePath: [.offerDetail(offerId: id)])
-    case .eventDetail(let id): return SidebarRoute(destination: .events, morePath: [.eventDetail(eventId: id)])
+    case .eventDetail(let id): return SidebarRoute(destination: .calendar, morePath: [.eventDetail(eventId: id)])
     case .inboundDraftsList: return SidebarRoute(destination: .inboundDrafts)
     case .familyManagement: return SidebarRoute(destination: .settings, morePath: [.familyManagement])
     case .profileContacts: return SidebarRoute(destination: .settings, morePath: [.playerDetailsInbox])

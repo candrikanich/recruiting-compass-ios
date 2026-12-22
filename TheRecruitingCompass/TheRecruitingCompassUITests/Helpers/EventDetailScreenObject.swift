@@ -312,10 +312,10 @@ final class EventDetailScreenObject {
     let moreTab = app.tabBars.buttons["More"]
     guard moreTab.waitForExistence(timeout: 5) else { return false }
     moreTab.tap()
-    let eventsCell = app.cells.buttons["Events"]
+    let eventsCell = app.cells.buttons["Calendar"]
     guard eventsCell.waitForExistence(timeout: 5) else { return false }
     eventsCell.tap()
-    return app.navigationBars["Events"].waitForExistence(timeout: 5)
+    return app.navigationBars["Calendar"].waitForExistence(timeout: 5)
   }
 
   func tapFirstEvent() -> Bool {

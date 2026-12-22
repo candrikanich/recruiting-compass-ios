@@ -54,8 +54,8 @@ final class ZoomWiringSourceGuardTests: XCTestCase {
   }
 
   func test_eventsRowZoomsIntoItsDetail() throws {
-    try assertZoom("Features/Events/Views/EventsListView.swift", sources: ["event.id"], destinations: ["eventId"])
-    let code = try Self.code("Features/Events/Views/EventsListView.swift")
+    try assertZoom("Features/Calendar/Views/CalendarView.swift", sources: ["event.id"], destinations: ["eventId"])
+    let code = try Self.code("Features/Calendar/Views/CalendarView.swift")
     XCTAssertEqual(Self.count(#"NavigationLink\(\s*value:\s*EventDestination\.detail\(event\.id\)\s*\)"#, in: code), 1,
                   "the row must push through the list-owned destination so the namespace reaches the detail")
     XCTAssertEqual(Self.count(#"case\s+\.detail\(let eventId\):"#, in: code), 1,

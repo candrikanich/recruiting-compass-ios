@@ -5,6 +5,7 @@ struct AwaySummarySection: View {
   let viewModel: AwaySummaryViewModel
 
   @Environment(\.openMoreSection) private var openMoreSection
+  @Environment(\.openCalendar) private var openCalendar
 
   var body: some View {
     if let summary = viewModel.summary {
@@ -13,7 +14,11 @@ struct AwaySummarySection: View {
         dismissFailed: viewModel.dismissFailed,
         onOpen: { line in
           RecordAnalytics.awaySummaryOpened(line)
-          openMoreSection(line.destination)
+          if let filter = line.calendarFilter {
+            openCalendar(filter)
+          } else {
+            openMoreSection(line.destination)
+          }
         },
         onDismiss: {
           RecordAnalytics.awaySummaryDismissed()

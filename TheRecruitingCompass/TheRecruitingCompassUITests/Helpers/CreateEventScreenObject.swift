@@ -141,17 +141,18 @@ final class CreateEventScreenObject {
 
     if app.tabBars.buttons["More"].exists {
       app.tabBars.buttons["More"].tap()
-      if app.cells.buttons["Events"].waitForExistence(timeout: 3) {
-        app.cells.buttons["Events"].tap()
+      if app.cells.buttons["Calendar"].waitForExistence(timeout: 3) {
+        app.cells.buttons["Calendar"].tap()
       }
     }
 
-    let eventsList = app.navigationBars["Events"]
+    let eventsList = app.navigationBars["Calendar"]
     _ = eventsList.waitForExistence(timeout: 5)
 
-    let addButton = app.navigationBars.buttons["Add new event"]
+    let addButton = app.navigationBars.buttons["Add to calendar"]
     if addButton.waitForExistence(timeout: 5) {
       addButton.tap()
+      app.buttons["Add event"].firstMatch.tap()
     }
 
     _ = navigationTitle.waitForExistence(timeout: 5)

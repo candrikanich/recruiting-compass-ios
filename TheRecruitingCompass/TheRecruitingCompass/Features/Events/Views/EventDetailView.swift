@@ -129,12 +129,10 @@ struct EventDetailView: View {
       Text("Event not found")
         .font(.brand(.headline))
         .foregroundStyle(.secondary)
-      Button("Return to events") {
+      Button("Go back") {
         dismiss()
       }
       .buttonStyle(.bordered)
-      .accessibilityLabel(String(localized: "Return to Events"))
-      .accessibilityHint("Dismisses this screen and returns to the events list")
     }
     .padding()
     .frame(maxWidth: .infinity, maxHeight: .infinity)

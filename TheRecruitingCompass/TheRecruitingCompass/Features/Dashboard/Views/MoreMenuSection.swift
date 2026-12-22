@@ -2,8 +2,7 @@ import SwiftUI
 
 enum MoreMenuSection: String, CaseIterable, Identifiable {
   case timeline
-  case events
-  case deadlines
+  case calendar
   case documents
   case offers
   case performance
@@ -20,8 +19,7 @@ enum MoreMenuSection: String, CaseIterable, Identifiable {
   var title: String {
     switch self {
     case .timeline: return String(localized: "Timeline")
-    case .events: return String(localized: "Events")
-    case .deadlines: return String(localized: "Deadlines")
+    case .calendar: return String(localized: "Calendar")
     case .documents: return String(localized: "Documents")
     case .offers: return String(localized: "Offers")
     case .performance: return String(localized: "Performance")
@@ -38,8 +36,7 @@ enum MoreMenuSection: String, CaseIterable, Identifiable {
   var description: String {
     switch self {
     case .timeline: return String(localized: "Your recruiting steps, year by year")
-    case .events: return String(localized: "Camps, visits, and key dates")
-    case .deadlines: return String(localized: "Application, visit, and recruiting deadlines")
+    case .calendar: return String(localized: "Camps, visits, games, and deadlines")
     case .documents: return String(localized: "Transcripts, videos, and files")
     case .offers: return String(localized: "Scholarship and offer tracking")
     case .performance: return String(localized: "Stats, metrics, and progress")
@@ -56,8 +53,7 @@ enum MoreMenuSection: String, CaseIterable, Identifiable {
   var icon: String {
     switch self {
     case .timeline: return "clock"
-    case .events: return "calendar"
-    case .deadlines: return "exclamationmark.circle"
+    case .calendar: return "calendar"
     case .documents: return "doc"
     case .offers: return "gift"
     case .performance: return "chart.xyaxis.line"
@@ -74,8 +70,7 @@ enum MoreMenuSection: String, CaseIterable, Identifiable {
   var color: Color {
     switch self {
     case .timeline: return Color.accentPrimary
-    case .events: return Color.Category.gold
-    case .deadlines: return .red
+    case .calendar: return Color.Category.gold
     case .documents: return Color.accentPrimary
     case .offers: return .green
     case .performance: return .orange

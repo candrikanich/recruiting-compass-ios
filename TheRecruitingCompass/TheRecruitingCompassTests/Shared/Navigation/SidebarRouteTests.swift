@@ -16,7 +16,7 @@ final class SidebarRouteTests: XCTestCase {
       SidebarRoute(destination: .offers, morePath: [.offerDetail(offerId: "o1")]))
     XCTAssertEqual(
       SidebarRoute.route(for: .eventDetail(id: "e1")),
-      SidebarRoute(destination: .events, morePath: [.eventDetail(eventId: "e1")]))
+      SidebarRoute(destination: .calendar, morePath: [.eventDetail(eventId: "e1")]))
   }
 
   func testFamilyPushOpensFamilyManagement() {

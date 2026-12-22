@@ -48,7 +48,7 @@ final class FamilySwitcherE2ETests: XCTestCase {
     let newFamilySchool = startsOnA ? familyBSchool : familyASchool
 
     // Leave a pushed screen open on the More tab: view state that must not survive a family switch.
-    XCTAssertTrue(tabs.goToMoreSection("Events"), "Events should open from the More tab")
+    XCTAssertTrue(tabs.goToMoreSection("Calendar"), "Calendar should open from the More tab")
 
     XCTAssertTrue(tabs.goTo(.dashboard))
     XCTAssertTrue(switcher.waitForExistence(timeout: 10))
@@ -75,7 +75,7 @@ final class FamilySwitcherE2ETests: XCTestCase {
     XCTAssertTrue(tabs.goTo(.more))
     XCTAssertTrue(app.navigationBars["More"].waitForExistence(timeout: 10), "The More tab should be back at its root")
     XCTAssertFalse(
-      app.navigationBars["Events"].exists,
+      app.navigationBars["Calendar"].exists,
       "The old family's pushed Events screen must be gone after the switch"
     )
   }

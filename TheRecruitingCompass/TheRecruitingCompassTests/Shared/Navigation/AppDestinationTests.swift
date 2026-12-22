@@ -4,7 +4,7 @@ import XCTest
 final class AppDestinationTests: XCTestCase {
   func testAllCasesExist() {
     let allCases = AppDestination.allCases
-    XCTAssertEqual(allCases.count, 17)
+    XCTAssertEqual(allCases.count, 16)
   }
 
   /// The same names and order on iPhone, iPad and web (#893, web#2367).
@@ -16,7 +16,7 @@ final class AppDestinationTests: XCTestCase {
     XCTAssertEqual(labels(.main), ["Home", "Schools", "Coaches", "Interactions"])
     XCTAssertEqual(
       labels(.recruiting),
-      ["Timeline", "Events", "Deadlines", "Offers", "Documents", "Performance", "Coach emails", "Analytics"])
+      ["Timeline", "Calendar", "Offers", "Documents", "Performance", "Coach emails", "Analytics"])
   }
 
   func testMenuRowsUseTheSameNameOnBothLayouts() {
@@ -43,7 +43,7 @@ final class AppDestinationTests: XCTestCase {
     XCTAssertEqual(items(.main), [.dashboard, .schools, .coaches, .interactions], "Main = the compact tab bar")
     XCTAssertEqual(
       items(.recruiting),
-      [.timeline, .events, .deadlines, .offers, .documents, .performance, .inboundDrafts, .analytics, .activity])
+      [.timeline, .calendar, .offers, .documents, .performance, .inboundDrafts, .analytics, .activity])
     XCTAssertEqual(items(.account), [.notifications, .publicProfile, .settings])
     XCTAssertEqual(items(.support), [.helpCenter])
   }

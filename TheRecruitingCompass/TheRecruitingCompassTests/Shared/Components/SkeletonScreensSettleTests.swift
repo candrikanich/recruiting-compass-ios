@@ -39,39 +39,16 @@ final class SkeletonScreensSettleTests: SkeletonScreenTestCase {
     }
   }
 
-  func test_events_emptyOrFailedLoad_settlesWithoutSkeleton() async {
+  func test_calendar_emptyOrFailedLoad_settlesWithoutSkeleton() async {
     for failed in [false, true] {
-      let service = MockEventsService()
-      service.shouldThrowFetchEvents = failed
-      let gate = makeGate()
-      let (screen, viewModel) = events(service, MissingCache(gate: gate))
-      await assertSettlesWithoutSkeleton(screen, label: "Loading events", failed: failed, gate: gate,
-                                         isLoading: { viewModel.isLoading })
-    }
-  }
-
-  func test_deadlines_emptyOrFailedLoad_settlesWithoutSkeleton() async {
-    for failed in [false, true] {
-      let service = MockDeadlinesService()
-      service.fetchError = failed ? URLError(.notConnectedToInternet) : nil
-      let gate = makeGate()
-      service.fetchGate = gate
-      // Without a player profile there are no NCAA milestones either, so the list is truly empty.
+      let events = MockEventsService()
+      events.shouldThrowFetchEvents = failed
+      // Without a player profile there are no NCAA dates either, so the list is truly empty.
       let noProfile = MockPreferenceService()
       noProfile.errorToThrow = URLError(.notConnectedToInternet)
-      let (screen, viewModel) = deadlines(service, preferences: noProfile)
-      await assertSettlesWithoutSkeleton(screen, label: "Loading deadlines", failed: failed, gate: gate,
-                                         isLoading: { viewModel.isLoading })
-    }
-  }
-
-  func test_tasks_emptyOrFailedLoad_settlesWithoutSkeleton() async {
-    for failed in [false, true] {
-      let service = MockTasksService()
-      service.shouldThrowFetchError = failed
       let gate = makeGate()
-      let (screen, viewModel) = tasks(service, MissingCache(gate: gate))
-      await assertSettlesWithoutSkeleton(screen, label: "Loading tasks", failed: failed, gate: gate,
+      let (screen, viewModel) = calendar(events: events, preferences: noProfile, cache: MissingCache(gate: gate))
+      await assertSettlesWithoutSkeleton(screen, label: "Loading calendar", failed: failed, gate: gate,
                                          isLoading: { viewModel.isLoading })
     }
   }

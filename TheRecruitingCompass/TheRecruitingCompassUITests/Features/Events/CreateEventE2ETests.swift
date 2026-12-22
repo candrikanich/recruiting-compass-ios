@@ -55,7 +55,7 @@ final class CreateEventE2ETests: XCTestCase {
 
     // Verify navigation to event detail or events list
     let detailAppeared = app.staticTexts["Spring Showcase 2026"].waitForExistence(timeout: 10)
-    let eventsListAppeared = app.navigationBars["Events"].waitForExistence(timeout: 10)
+    let eventsListAppeared = app.navigationBars["Calendar"].waitForExistence(timeout: 10)
 
     XCTAssertTrue(
       detailAppeared || eventsListAppeared,
@@ -288,7 +288,7 @@ final class CreateEventE2ETests: XCTestCase {
     add(app.takeScreenshot(name: "36-cancel-after-discard"))
 
     XCTAssertTrue(
-      app.navigationBars["Events"].waitForExistence(timeout: 5),
+      app.navigationBars["Calendar"].waitForExistence(timeout: 5),
       "Should return to Events list after discarding changes"
     )
 

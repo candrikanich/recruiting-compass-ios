@@ -59,6 +59,13 @@ final class UnknownEnumWriteBackTests: XCTestCase {
     XCTAssertTrue(try keys(known).contains("category"))
   }
 
+  /// Choosing "No school" used to look saved while the old school stayed (web#2367).
+  func testDeadlineUpdatePayload_sendsNullToClearTheSchool() throws {
+    let payload = DeadlineUpdatePayload(label: "L", deadlineDate: "2026-01-01", category: "visit", schoolId: nil)
+    let json = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(payload)) as? [String: Any])
+    XCTAssertTrue(json["school_id"] is NSNull)
+  }
+
   func testDeadlineUpdatePayloadFromRequest_omitsUnknownCategory() throws {
     let request = DeadlineUpdateRequest(label: "L", deadlineDate: "2026-01-01", category: .unknown, schoolId: nil)
     XCTAssertFalse(try keys(DeadlineUpdatePayload(request)).contains("category"))

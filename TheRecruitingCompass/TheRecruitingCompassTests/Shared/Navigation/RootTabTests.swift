@@ -5,9 +5,9 @@ import XCTest
 final class RootTabTests: XCTestCase {
   func testSidebarOnlyDestinationMovesIntoMoreOnCompact() {
     var path: [MorePath] = []
-    let tab = RootTab.adapted(.destination(.events), toSidebar: false, moreSection: nil, morePath: &path)
+    let tab = RootTab.adapted(.destination(.calendar), toSidebar: false, moreSection: nil, morePath: &path)
     XCTAssertEqual(tab, .more)
-    XCTAssertEqual(path, [.section(.events)])
+    XCTAssertEqual(path, [.section(.calendar)])
   }
 
   func testMainTabStaysPutOnCompact() {
@@ -19,8 +19,8 @@ final class RootTabTests: XCTestCase {
 
   func testOpenMoreSectionBecomesItsSidebarItem() {
     var path: [MorePath] = []
-    let tab = RootTab.adapted(.more, toSidebar: true, moreSection: .deadlines, morePath: &path)
-    XCTAssertEqual(tab, .destination(.deadlines))
+    let tab = RootTab.adapted(.more, toSidebar: true, moreSection: .calendar, morePath: &path)
+    XCTAssertEqual(tab, .destination(.calendar))
   }
 
   func testMoreMenuRootFallsBackToDashboardInSidebar() {
@@ -89,7 +89,7 @@ final class RootTabTests: XCTestCase {
 
   func testSwitchingAthleteAnywhereElseStartsOnTheDashboard() {
     let places = [
-      RootPlace(selection: .more, morePath: [.section(.events), .eventDetail(eventId: "previous-family")]),
+      RootPlace(selection: .more, morePath: [.section(.calendar), .eventDetail(eventId: "previous-family")]),
       RootPlace(selection: .more, morePath: [.familyManagement]),
       RootPlace(selection: .more),
       RootPlace(selection: .destination(.schools)),

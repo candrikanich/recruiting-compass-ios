@@ -218,7 +218,7 @@ final class MissingCache: CacheManaging, @unchecked Sendable {
 }
 
 /// Realtime channels that never connect.
-struct NoRealtime: TasksRealtimeManaging, DocumentsRealtimeManaging {
+struct NoRealtime: DocumentsRealtimeManaging {
   func subscribe(athleteId: String, onChange: @escaping @MainActor @Sendable () -> Void) async throws {}
   func subscribe(familyUnitId: String, onChange: @escaping @MainActor @Sendable () -> Void) async throws {}
   func unsubscribe() async {}

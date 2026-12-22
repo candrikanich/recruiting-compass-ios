@@ -14,8 +14,10 @@ final class DeadlinesListAccessibilityTests: XCTestCase {
     return DeadlinesMerge.unify(userDeadlines: [deadline], milestones: []).first!
   }
 
-  private func systemItem(title: String = "SAT Test Date", date: String = "2026-11-01") -> UnifiedDeadline {
-    let milestone = CalendarMilestone(date: date, title: title, type: .test)
+  private func systemItem(
+    title: String = "SAT Test Date", date: String = "2026-11-01", type: MilestoneType = .test
+  ) -> UnifiedDeadline {
+    let milestone = CalendarMilestone(date: date, title: title, type: type)
     return DeadlinesMerge.unify(userDeadlines: [], milestones: [milestone]).first!
   }
 
@@ -47,8 +49,9 @@ final class DeadlinesListAccessibilityTests: XCTestCase {
   }
 
   func test_systemMilestone_showsSourceBadge() {
-    let item = systemItem()
-    XCTAssertEqual(item.sourceBadge, "NCAA calendar")
+    XCTAssertEqual(systemItem(type: .ncaaPeriod).sourceBadge, "NCAA calendar")
+    // A test date isn't an NCAA date.
+    XCTAssertEqual(systemItem(type: .test).sourceBadge, "Key date")
   }
 
   func test_userDeadline_doesNotShowSystemSourceBadge() {

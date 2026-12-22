@@ -4,11 +4,6 @@ import OSLog
 
 private let logger = Logger(subsystem: "com.chrisandrikanich.TheRecruitingCompass", category: "DeadlinesListViewModel")
 
-enum DeadlinesViewMode {
-  case list
-  case calendar
-}
-
 /// Unified Deadlines timeline: merges family-scoped `user_deadlines` rows
 /// with the athlete's NCAA recruiting-calendar milestones
 /// (`RecruitingCalendar.upcomingMilestones`) into one chronological list,
@@ -25,18 +20,16 @@ final class DeadlinesListViewModel {
   private(set) var milestones: [CalendarMilestone] = []
   private(set) var schools: [School] = []
   private(set) var isLoading = false
+  /// The last load failed. Separate from `errorMessage`, which a failed save or delete sets too.
+  private(set) var loadFailed = false
   private(set) var isLoadingSchools = false
   var errorMessage: String?
+  /// Whose dates are loaded, so switching athlete never shows one athlete's dates as another's.
+  private var loadedOwner: Owner?
   var isShowingErrorAlert: Bool {
     get { errorMessage != nil }
     set { if !newValue { errorMessage = nil } }
   }
-  var showAddSheet = false
-  var searchText = ""
-  var selectedCategory: DeadlineCategory?
-  var viewMode: DeadlinesViewMode = .list
-  var displayedMonth = Date.now
-  var selectedDate: String?
 
   // MARK: - Dependencies
 
@@ -54,6 +47,13 @@ final class DeadlinesListViewModel {
   var familyUnitId: String? {
     familyManager.familyUnitId
   }
+
+  struct Owner: Equatable {
+    let familyUnitId: String?
+    let userId: String?
+  }
+
+  var owner: Owner { Owner(familyUnitId: familyUnitId, userId: targetUserId) }
 
   init(
     service: (any DeadlinesManaging)? = nil,
@@ -73,73 +73,9 @@ final class DeadlinesListViewModel {
     DeadlinesMerge.unify(userDeadlines: deadlines, milestones: milestones)
   }
 
-  var filteredDeadlines: [UnifiedDeadline] {
-    DeadlinesMerge.filter(unifiedDeadlines, category: selectedCategory?.rawValue, search: searchText)
-  }
-
   private var todayISO: String {
     DeadlinesListViewModel.isoFormatter.string(from: .now)
   }
-
-  var upcomingDeadlines: [UnifiedDeadline] {
-    DeadlinesMerge.splitUpcomingPast(filteredDeadlines, today: todayISO).upcoming
-  }
-
-  var pastDeadlines: [UnifiedDeadline] {
-    DeadlinesMerge.splitUpcomingPast(filteredDeadlines, today: todayISO).past
-  }
-
-  var groupedUpcoming: [(month: String, items: [UnifiedDeadline])] {
-    DeadlinesMerge.groupByMonth(upcomingDeadlines)
-  }
-
-  var groupedPast: [(month: String, items: [UnifiedDeadline])] {
-    // Past section reads most-recent-first, mirroring the spec's "collapsed,
-    // sorted by date DESC" — reverse the ascending-grouped result.
-    DeadlinesMerge.groupByMonth(pastDeadlines).reversed().map { $0 }
-  }
-
-  // MARK: - Calendar view
-
-  var calendarDays: [CalendarDay] {
-    let comps = Calendar.current.dateComponents([.year, .month], from: displayedMonth)
-    guard let year = comps.year, let month = comps.month else { return [] }
-    return DeadlinesMerge.buildCalendarGrid(year: year, month: month)
-  }
-
-  var deadlinesByDate: [String: [UnifiedDeadline]] {
-    DeadlinesMerge.groupByDate(unifiedDeadlines)
-  }
-
-  var itemsForSelectedDate: [UnifiedDeadline] {
-    guard let selectedDate else { return [] }
-    return deadlinesByDate[selectedDate] ?? []
-  }
-
-  var displayedMonthTitle: String {
-    DeadlinesListViewModel.monthTitleFormatter.string(from: displayedMonth)
-  }
-
-  func goToPreviousMonth() {
-    guard let newMonth = Calendar.current.date(byAdding: .month, value: -1, to: displayedMonth) else { return }
-    displayedMonth = newMonth
-    selectedDate = nil
-  }
-
-  func goToNextMonth() {
-    guard let newMonth = Calendar.current.date(byAdding: .month, value: 1, to: displayedMonth) else { return }
-    displayedMonth = newMonth
-    selectedDate = nil
-  }
-
-  private static let monthTitleFormatter: DateFormatter = {
-    let formatter = DateFormatter()
-    formatter.dateFormat = "MMMM yyyy"
-    formatter.calendar = Calendar(identifier: .gregorian)
-    formatter.timeZone = TimeZone.current
-    formatter.locale = Locale.current
-    return formatter
-  }()
 
   private static let isoFormatter: DateFormatter = {
     let formatter = DateFormatter()
@@ -158,28 +94,40 @@ final class DeadlinesListViewModel {
       return
     }
 
+    let owner = owner
+    if loadedOwner != owner {
+      deadlines = []
+      milestones = []
+    }
+    loadedOwner = owner
     isLoading = true
     errorMessage = nil
-    defer { isLoading = false }
+    loadFailed = false
+    defer { if loadedOwner == owner { isLoading = false } }
 
     do {
-      deadlines = try await service.fetchDeadlines(familyUnitId: familyUnitId)
+      let fetched = try await service.fetchDeadlines(familyUnitId: familyUnitId)
+      guard loadedOwner == owner else { return }
+      deadlines = fetched
     } catch {
+      guard loadedOwner == owner else { return }
       logger.error("Failed to load deadlines: \(error.localizedDescription)")
+      loadFailed = true
       errorMessage = String(localized: "Failed to load deadlines. Please try again.")
     }
 
-    await loadMilestones()
+    await loadMilestones(for: owner)
   }
 
   /// Loads the target athlete's sport/gender/graduation year from player
   /// preferences and resolves the NCAA milestone side of the unified list.
   /// Errors are tolerated (leaves `milestones` empty) — the page still shows
   /// user deadlines even if the calendar lookup fails.
-  private func loadMilestones() async {
-    guard let userId = targetUserId else { return }
+  private func loadMilestones(for owner: Owner) async {
+    guard let userId = owner.userId else { return }
     do {
       let details: PlayerDetails? = try await preferenceService.fetchPreferences(category: .player, userId: userId)
+      guard loadedOwner == owner else { return }
       milestones = RecruitingCalendar.upcomingMilestones(
         todayISO,
         sport: details?.primarySport,
@@ -198,7 +146,9 @@ final class DeadlinesListViewModel {
     isLoadingSchools = true
     defer { isLoadingSchools = false }
     do {
-      schools = try await service.fetchSchools(familyUnitId: familyUnitId)
+      let fetched = try await service.fetchSchools(familyUnitId: familyUnitId)
+      guard familyUnitId == self.familyUnitId else { return }
+      schools = fetched
     } catch {
       logger.error("Failed to load schools: \(error.localizedDescription)")
     }
