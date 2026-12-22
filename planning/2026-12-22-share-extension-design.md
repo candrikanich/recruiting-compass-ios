@@ -146,16 +146,25 @@ test version to `main`.
 
 ## iPhone test: results
 
-Gate: at least 8 of the 10 Ryzer pages give a readable name and event date. **So far: 1 of 1 passed, 9 to go.**
+Gate: at least 8 of the 10 Ryzer pages give a readable name and event date. **So far: 3 of 3 passed, 7 to go.**
 
 | # | Page | Name readable | Event date readable | Notes |
 |---|---|---|---|---|
 | 1 | Ryzer 344806, GVSU baseball | Yes: "January Prospect Camp" | Yes: Jan 30, 2027 | Register-by date (Jan 29) is labeled separately. Three prices. |
+| 2 | Ryzer 335141, Cal State Monterey Bay baseball | Yes: "Prospect Showcase Camp \| January 9th" | Yes: Jan 9, 2027 | Same labels as page 1. One price, written with a fee breakdown. |
+| 3 | Ryzer 346606, Oregon baseball | Yes: "Winter Prospect Camp" | Yes: Jan 23-24, 2027, only as "Date: January 23rd - 24th, 2027" in the description | **No `EVENT DATE(S)` label.** The only date in Ryzer's own header is the register-by date (Jan 22). |
 
-**What the parser has to handle (from page 1)**
+**What the parser has to handle (from pages 1-3)**
 - Ryzer's labels run into the value before them: `Allendale, MIEVENT DATE(S)`, then `Jan 30, 2027GRADES`. Match the
   label text itself (`EVENT DATE(S)`, `REGISTER BY`) and don't expect it to start a line.
 - The page title is "View January Prospect Camp Details", so use the heading for the name. The heading leaves out the
   school; the host ("GVSU Baseball Camps") is on the line above it.
-- The test's date pattern misses ordinals such as "JANUARY 30TH". The full text still includes them.
-- With several prices, cost stays blank under the "one amount" rule.
+- **`EVENT DATE(S)` can be missing.** On page 3 the only date in the header is the deadline, so "exactly one full date on
+  the page" would fill in the wrong day. A `REGISTER BY` date must never be used or offered as the event date. Fall back
+  to a labeled date in the description.
+- Read ordinals and ranges such as "January 23rd - 24th, 2027". The test's "DATE LINES" pattern misses ordinals, so on
+  page 3 it listed only the deadline; the event date was in the full text.
+- Header text can be all capitals ("JAN 22, 2027 11:59PM CST").
+- Trim a date from the end of the name ("| January 9th").
+- Ignore the bracketed breakdown in "$180 ($175 + $5 Fees)" when counting prices, or the "one amount" rule never fires.
+  With several real prices, as on pages 1 and 3, cost stays blank.
