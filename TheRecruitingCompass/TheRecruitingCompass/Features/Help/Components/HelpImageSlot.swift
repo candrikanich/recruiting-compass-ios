@@ -32,6 +32,6 @@ struct HelpImageSlot: View {
 }
 
 #Preview {
-  HelpImageSlot(caption: "The main dashboard showing your school list and school year.")
+  HelpImageSlot(caption: "Home, showing your school list and school year.")
     .padding()
 }

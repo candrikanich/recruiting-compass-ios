@@ -101,6 +101,10 @@ struct InteractionsListView: View {
       } else {
         ContentUnavailableView("Sign in required", systemImage: "person.crop.circle.badge.xmark")
       }
+    case .activityHistory:
+      ActivityFeedView()
+        .activityNavigation()
+        .onAppear { Analytics.screen(MoreMenuSection.activity.rawValue) }
     }
   }
 
@@ -110,6 +114,10 @@ struct InteractionsListView: View {
       if let loadError = viewModel.errorMessage {
         ErrorBanner(message: loadError) { viewModel.errorMessage = nil }
           .padding(.horizontal)
+      }
+      if !(viewModel.isLoading && viewModel.allInteractions.isEmpty) {
+        // Above the empty states too: an athlete's list is empty when a parent logs everything.
+        activityHistoryLink
       }
       if viewModel.isLoading && viewModel.allInteractions.isEmpty {
         SkeletonListView(label: String(localized: "Loading interactions"))
@@ -178,6 +186,28 @@ struct InteractionsListView: View {
         }
       }
     }
+  }
+
+  @ViewBuilder
+  private var activityHistoryLink: some View {
+    Button {
+      open(.activityHistory)
+    } label: {
+      HStack {
+        Text("Activity history")
+          .font(.brand(.subheadline, weight: .medium))
+        Spacer()
+        Image(systemName: "chevron.right")
+          .font(.brand(.caption))
+          .accessibilityHidden(true)
+      }
+      .foregroundStyle(Color.accentPrimary)
+      .padding(.horizontal, 16)
+      .frame(minHeight: 44)
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .accessibilityHint(String(localized: "Shows everything your family has logged, newest first"))
   }
 
   @ViewBuilder

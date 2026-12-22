@@ -68,7 +68,7 @@ private struct HelpGettingStartedContent: View {
         Text("Your athlete profile is the foundation of everything in the app. Complete it before adding schools or coaches.")
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
-        HelpStepCard(step: 1, title: "Navigate to Settings", bodyText: "From the dashboard, go to Settings → Athlete Profile.")
+        HelpStepCard(step: 1, title: "Navigate to Settings", bodyText: "Go to More → Settings → Athlete Profile.")
         HelpStepCard(
           step: 2,
           title: "Fill in your details",
@@ -93,7 +93,7 @@ private struct HelpGettingStartedContent: View {
       }
 
       sectionBlock {
-        HelpSectionHeader(title: "Your dashboard")
+        HelpSectionHeader(title: "Home")
         Text(FirstRunCopy.helpDashboard)
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
@@ -104,11 +104,11 @@ private struct HelpGettingStartedContent: View {
       }
 
       sectionBlock {
-        HelpSectionHeader(title: "Understanding the dashboard")
-        Text("The dashboard gives you a snapshot of your recruiting progress at a glance.")
+        HelpSectionHeader(title: "Understanding Home")
+        Text("Home gives you a snapshot of your recruiting progress at a glance.")
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
-        HelpImageSlot(caption: "The main dashboard showing your school list, school year, and recent activity.")
+        HelpImageSlot(caption: "Home, showing your school list, school year, and recent activity.")
         bulletList(items: [
           ("Next up", "your setup steps, reminders and grade tasks in one list, most important first"),
           ("School year", "your year, freshman through senior. It sets which steps you see"),
@@ -230,7 +230,7 @@ private struct HelpPhasesContent: View {
     VStack(alignment: .leading, spacing: 24) {
       sectionBlock {
         HelpSectionHeader(title: "How your plan works")
-        Text("Each school year has its own steps. Next up on your dashboard shows what to do now, and Timeline shows all four years.")
+        Text("Each school year has its own steps. Next up on Home shows what to do now, and Timeline shows all four years.")
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
         HelpCallout(type: .tip, text: "Want the short version again? Tap your school year next to Next up.")

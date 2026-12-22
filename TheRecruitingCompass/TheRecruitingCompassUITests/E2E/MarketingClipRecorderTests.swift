@@ -407,8 +407,8 @@ final class MarketingClipRecorderTests: XCTestCase {
 
   private func resetToDashboard() {
     popToRoot()
-    tapTab("Dashboard")
-    app.tabBars.buttons["Dashboard"].tap() // re-tapping the selected tab scrolls it to the top
+    tapTab("Home")
+    app.tabBars.buttons["Home"].tap() // re-tapping the selected tab scrolls it to the top
     sleep(2)
   }
 

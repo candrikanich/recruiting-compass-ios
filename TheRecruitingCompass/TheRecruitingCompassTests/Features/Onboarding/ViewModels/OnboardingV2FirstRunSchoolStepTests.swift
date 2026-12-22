@@ -166,7 +166,7 @@ struct OnboardingV2ViewModelFirstRunTests {
 
     _ = await vm.pickSchool(ohioState)
 
-    #expect(vm.finishButtonTitle == "Go to dashboard")
+    #expect(vm.finishButtonTitle == "Go to Home")
   }
 
   @Test func recommendationsAndDismissalsBelongToTheConnectedAthlete() async {

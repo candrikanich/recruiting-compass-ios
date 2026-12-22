@@ -495,7 +495,7 @@ private struct SignupGuardianEmailFieldView: View {
         submitLabel: isLastField ? .done : .next
       )
 
-      Text("Add a parent or guardian now, or invite one later from your dashboard. We'll email them a link — you can start using the app right away, but sending messages to coaches and publishing your profile stay locked until they confirm.")
+      Text("Add a parent or guardian now, or invite one later from Home. We'll email them a link — you can start using the app right away, but sending messages to coaches and publishing your profile stay locked until they confirm.")
         .font(.brand(.caption))
         .foregroundStyle(Color.secondary)
     }

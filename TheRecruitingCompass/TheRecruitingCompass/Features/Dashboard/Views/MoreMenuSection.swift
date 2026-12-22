@@ -19,7 +19,7 @@ enum MoreMenuSection: String, CaseIterable, Identifiable {
 
   var title: String {
     switch self {
-    case .timeline: return String(localized: "Recruiting timeline")
+    case .timeline: return String(localized: "Timeline")
     case .events: return String(localized: "Events")
     case .deadlines: return String(localized: "Deadlines")
     case .documents: return String(localized: "Documents")
@@ -37,7 +37,7 @@ enum MoreMenuSection: String, CaseIterable, Identifiable {
 
   var description: String {
     switch self {
-    case .timeline: return String(localized: "Phases, milestones, and recruiting roadmap")
+    case .timeline: return String(localized: "Your recruiting steps, year by year")
     case .events: return String(localized: "Camps, visits, and key dates")
     case .deadlines: return String(localized: "Application, visit, and recruiting deadlines")
     case .documents: return String(localized: "Transcripts, videos, and files")

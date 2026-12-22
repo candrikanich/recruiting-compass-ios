@@ -33,7 +33,7 @@ final class PreferencesNavigationScreenObject {
   }
 
   var dashboardCustomizationButton: XCUIElement {
-    app.buttons["Dashboard customization"]
+    app.buttons["Customize Home"]
   }
 
   var homeLocationButton: XCUIElement {

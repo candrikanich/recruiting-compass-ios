@@ -136,7 +136,7 @@ final class CreateEventScreenObject {
   // MARK: - Helper Methods - Navigation
 
   func navigateToCreateEvent() {
-    let dashboard = app.navigationBars["Dashboard"]
+    let dashboard = app.navigationBars["Home"]
     _ = dashboard.waitForExistence(timeout: 10)
 
     if app.tabBars.buttons["More"].exists {

@@ -19,7 +19,7 @@ final class SettingsNavigationE2ETests: XCTestCase {
     "Home location",
     "Player details",
     "School preferences",
-    "Dashboard customization",
+    "Customize Home",
     "Notifications",
     "Communication templates",
     "User settings",

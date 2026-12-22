@@ -27,7 +27,7 @@ enum FirstRunCopy {
     + "incomplete, and you can add schools any time from the Schools tab."
 
   static let helpDashboard =
-    "Next up, at the top of your dashboard, is the one list of what to do. The most important step has the big "
+    "Next up, at the top of Home, is the one list of what to do. The most important step has the big "
     + "button. It brings together your setup steps, reminders about schools and coaches, and the tasks for your "
     + "grade. Tap Show more to see the rest, or Hide setup steps if you only want reminders and tasks."
 
@@ -61,7 +61,7 @@ enum FirstRunCopy {
   static let pendingTopSchoolLabel = "Top school so far: "
 
   static let helpParentBeforeAthlete =
-    "If you sign up before your athlete does, you can start right away. Your dashboard shows what to do next: add a "
+    "If you sign up before your athlete does, you can start right away. Home shows what to do next: add a "
     + "school, invite your athlete, add a coach you know, or add a camp or showcase. Everything you add is saved, and "
     + "they see it all when they join. Below that are the steps for their grade. You can read them but not complete "
     + "them, because your athlete does that themselves. Anything they entered during their own signup is kept over "

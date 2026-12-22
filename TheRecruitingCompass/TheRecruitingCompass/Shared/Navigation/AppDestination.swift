@@ -4,7 +4,7 @@ enum AppDestination: String, CaseIterable, Identifiable {
   // Main: the tab bar on compact widths
   case dashboard, schools, coaches, interactions
   // Recruiting
-  case timeline, events, deadlines, documents, offers, performance, analytics, activity, inboundDrafts
+  case timeline, events, deadlines, offers, documents, performance, inboundDrafts, analytics, activity
   // Account
   case notifications, publicProfile, settings
   // Support
@@ -25,27 +25,19 @@ enum AppDestination: String, CaseIterable, Identifiable {
     }
   }
 
+  /// Menu rows take their name from the More-menu section, so iPhone and iPad can't drift apart.
   var label: String {
+    if let moreSection { return moreSection.title }
     switch self {
-    case .dashboard: return "Dashboard"
     case .schools: return "Schools"
     case .coaches: return "Coaches"
     case .interactions: return "Interactions"
-    case .timeline: return "Timeline"
-    case .events: return "Events"
-    case .performance: return "Performance"
-    case .offers: return "Offers"
-    case .analytics: return "Analytics"
-    case .documents: return "Documents"
-    case .deadlines: return "Deadlines"
-    case .activity: return "Activity"
-    case .inboundDrafts: return "Coach emails"
-    case .notifications: return "Notifications"
-    case .publicProfile: return "Public profile"
-    case .settings: return "Settings"
-    case .helpCenter: return "Help center"
+    default: return "Home"
     }
   }
+
+  /// Activity history opens from Home and Interactions instead of taking a menu row.
+  var isMenuItem: Bool { self != .activity }
 
   var systemImage: String {
     switch self {
@@ -87,15 +79,13 @@ enum AppDestination: String, CaseIterable, Identifiable {
     }
 
     var destinationsIgnoringFlags: [AppDestination] {
-      AppDestination.allCases.filter { $0.section == self }
+      AppDestination.allCases.filter { $0.section == self && $0.isMenuItem }
     }
 
     /// The destinations in this group, with flag-gated items removed.
     @MainActor
     func destinations(flags: FeatureFlagStore?) -> [AppDestination] {
-      AppDestination.allCases.filter {
-        $0.section == self && ($0 != .inboundDrafts || flags.isEnabled(.inboundDrafts))
-      }
+      destinationsIgnoringFlags.filter { $0 != .inboundDrafts || flags.isEnabled(.inboundDrafts) }
     }
   }
 }

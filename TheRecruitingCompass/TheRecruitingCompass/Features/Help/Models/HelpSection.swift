@@ -55,7 +55,7 @@ enum HelpSection: String, CaseIterable, Identifiable, Hashable {
   var description: String {
     switch self {
     case .gettingStarted:
-      return String(localized: "Set up your profile and learn the basics of the recruiting dashboard.")
+      return String(localized: "Set up your profile and learn the basics of Home.")
     case .schools: return String(localized: "Add schools, understand fit signals, and track coach interactions.")
     case .phases: return String(localized: "See what each school year is for and manage recommendation letter requests.")
     case .account: return String(localized: "Manage your family, notifications, profile, and account preferences.")

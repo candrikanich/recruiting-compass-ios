@@ -59,7 +59,7 @@ final class MultiFamilyParentE2ETests: XCTestCase {
     expectation(for: NSPredicate(format: "value != 'FAM-JOIN01'"), evaluatedWith: codeField)
     waitForExpectations(timeout: 30)
     // No pull-to-refresh and no relaunch: only a tab change back to the Dashboard.
-    for _ in 0..<3 where !app.tabBars.buttons["Dashboard"].isHittable {
+    for _ in 0..<3 where !app.tabBars.buttons["Home"].isHittable {
       app.navigationBars.buttons.firstMatch.tap()
     }
     XCTAssertTrue(tabs.goTo(.dashboard))

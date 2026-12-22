@@ -98,12 +98,12 @@ final class AppStoreScreenshotTests: XCTestCase {
       sleep(1)
     }
     let navigator = MainTabNavigator(app: app)
-    let tabs = ["Dashboard", "Schools", "Coaches", "Interactions"]
+    let tabs = ["Home", "Schools", "Coaches", "Interactions"]
     if tabs.contains(title) {
       let tab = MainTabNavigator.Tab(rawValue: title)!
       XCTAssertTrue(navigator.goTo(tab), "Tab \(title) not reached")
     } else {
-      openMoreRow(title == "Timeline" ? "Recruiting timeline" : title, navigator: navigator)
+      openMoreRow(title, navigator: navigator)
     }
     sleep(3)
   }

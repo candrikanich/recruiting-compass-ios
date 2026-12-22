@@ -289,7 +289,7 @@ final class DashboardViewModelTests: XCTestCase {
     await sut.fetchDashboardData()
 
     XCTAssertNotNil(sut.errorMessage)
-    XCTAssertTrue(sut.errorMessage?.contains("Failed to load dashboard") ?? false)
+    XCTAssertTrue(sut.errorMessage?.contains("Couldn't load Home") ?? false)
     XCTAssertFalse(sut.isLoading)
   }
 

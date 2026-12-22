@@ -344,7 +344,7 @@ final class FirstRunE2ETests: XCTestCase {
 
   private func requireDashboard(_ moment: String) {
     app.dismissSavePasswordPrompt(timeout: 2)
-    let dashboard = app.navigationBars["Dashboard"]
+    let dashboard = app.navigationBars["Home"]
     require(dashboard, "the dashboard \(moment)", timeout: 30)
   }
 

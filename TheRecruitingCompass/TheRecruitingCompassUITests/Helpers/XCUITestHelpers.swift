@@ -135,7 +135,7 @@ extension XCUIApplication {
     }
 
     // Wait for dashboard to appear
-    let dashboardTitle = navigationBars["Dashboard"]
+    let dashboardTitle = navigationBars["Home"]
     _ = dashboardTitle.waitForExistence(timeout: 10)
   }
 
@@ -182,7 +182,7 @@ extension XCUIApplication {
   /// - Parameter timeout: Timeout in seconds
   /// - Returns: True if dashboard appeared, false otherwise
   func waitForLogin(timeout: TimeInterval = 10) -> Bool {
-    let dashboardTitle = navigationBars["Dashboard"]
+    let dashboardTitle = navigationBars["Home"]
     guard dashboardTitle.waitForExistence(timeout: timeout) else { return false }
     dismissSavePasswordPrompt()
     return true

@@ -75,7 +75,7 @@ final class OnboardingV2ViewModel {
   }
 
   var finishButtonTitle: String {
-    hasAddedSchool ? "Go to dashboard" : FirstRunCopy.skipLabel
+    hasAddedSchool ? "Go to Home" : FirstRunCopy.skipLabel
   }
 
   var graduationYearDisplay: String {

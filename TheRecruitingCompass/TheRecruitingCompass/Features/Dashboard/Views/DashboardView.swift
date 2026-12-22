@@ -94,7 +94,7 @@ struct DashboardView: View {
           _ = await (dashboard, timeline, pending)
         }
       }
-      .navigationTitle("Dashboard")
+      .navigationTitle("Home")
       .navigationBarTitleDisplayMode(.inline)
       .sheet(isPresented: $showParentWizard) {
         InviteAthleteView(

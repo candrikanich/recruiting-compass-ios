@@ -202,6 +202,11 @@ struct AdaptiveRootContent: View {
     switch destination {
     case .dashboard:
       dashboardPath = NavigationPath(route.morePath)
+    case .activity:
+      // Not a menu item on either layout: it opens on top of Home, where the links to it are.
+      dashboardPath = NavigationPath([MorePath.section(.activity)])
+      selection = .destination(.dashboard)
+      return
     case .schools:
       schoolsPath = route.recordId.map { NavigationPath([SchoolDestination.detail($0)]) } ?? NavigationPath()
     case .coaches:
@@ -267,6 +272,9 @@ struct AdaptiveRootContent: View {
           }
           .navigationDestination(for: MorePath.self) { morePath in
             MorePathDestination(morePath: morePath, notificationsViewModel: notificationsViewModel)
+              .onAppear {
+                if let name = morePath.screenName { Analytics.screen(name) }
+              }
           }
       }
     }
