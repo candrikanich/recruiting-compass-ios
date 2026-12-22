@@ -37,7 +37,9 @@ struct QuickCommunicationView: View {
   }
 
   var body: some View {
-    content.featureGated(.athleteMessages)
+    content
+      .writeGated(by: viewModel.writeGate, closesScreen: true)
+      .featureGated(.athleteMessages)
   }
 
   @ViewBuilder

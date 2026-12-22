@@ -50,7 +50,7 @@ final class SchoolsRepositoryImpl: SchoolsRepository, Sendable {
       .from("schools")
       .delete()
       .eq("id", value: id)
-      .execute()
+      .executeChangingRows()
     logger.info("School deleted: \(id)")
   }
 
@@ -70,7 +70,7 @@ final class SchoolsRepositoryImpl: SchoolsRepository, Sendable {
       .from("schools")
       .update(["is_favorite": isFavorite])
       .eq("id", value: id)
-      .execute()
+      .executeChangingRows()
     logger.info("School favorite toggled: \(id)")
   }
 
@@ -205,7 +205,7 @@ final class SchoolsRepositoryImpl: SchoolsRepository, Sendable {
       .from("schools")
       .update(OutreachUpdate(why_program: whyProgram, fit_reason: fitReason))
       .eq("id", value: id)
-      .execute()
+      .executeChangingRows()
     logger.info("Outreach notes updated for school: \(id)")
   }
 
@@ -220,7 +220,7 @@ final class SchoolsRepositoryImpl: SchoolsRepository, Sendable {
       .from("schools")
       .update(QuestionnaireUpdate(questionnaire_completed: completed, questionnaire_completed_at: timestamp))
       .eq("id", value: id)
-      .execute()
+      .executeChangingRows()
     logger.info("Questionnaire completion updated for school: \(id)")
   }
 

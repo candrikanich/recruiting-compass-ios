@@ -40,6 +40,12 @@ enum AppEntryPoint {
     }
     #endif
     #if DEBUG
+    if LaunchEnvironment.showsReadOnlyGallery(arguments: ProcessInfo.processInfo.arguments) {
+      ReadOnlyGalleryApp.main()
+      return
+    }
+    #endif
+    #if DEBUG
     if LaunchEnvironment.showsProfileInboxGallery(arguments: ProcessInfo.processInfo.arguments) {
       ProfileInboxGalleryApp.main()
       return

@@ -227,7 +227,7 @@ final class OffersListViewModel {
       await invalidateOffersListCache()
     } catch {
       logger.error("Failed to create offer: \(error.localizedDescription)")
-      errorMessage = writeGate.subscriptionMessage(for: error)
+      errorMessage = await writeGate.explanation(for: error)
         ?? String(localized: "Failed to save offer. Please try again.")
     }
   }
@@ -263,7 +263,7 @@ final class OffersListViewModel {
       logger.info("Deleted offer: \(offer.id)")
     } catch {
       logger.error("Failed to delete offer: \(error.localizedDescription)")
-      errorMessage = writeGate.subscriptionMessage(for: error)
+      errorMessage = await writeGate.explanation(for: error)
         ?? String(localized: "Failed to delete offer. Please try again.")
     }
   }

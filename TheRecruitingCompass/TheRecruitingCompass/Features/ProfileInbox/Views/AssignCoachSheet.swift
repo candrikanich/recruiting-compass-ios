@@ -40,6 +40,7 @@ struct AssignCoachSheet: View {
           .accessibilityIdentifier("assign-confirm")
         }
       }
+      .writeGated(by: viewModel.writeGate)
       .interactiveDismissDisabled(viewModel.isSubmitting)
       .task { await viewModel.load() }
       .onChange(of: viewModel.didResolve) { _, resolved in

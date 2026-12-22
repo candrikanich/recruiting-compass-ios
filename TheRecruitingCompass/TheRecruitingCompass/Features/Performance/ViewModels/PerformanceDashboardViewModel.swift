@@ -12,6 +12,8 @@ private let logger = Logger(
 final class PerformanceDashboardViewModel {
 
   nonisolated deinit {}
+
+  let writeGate = WriteGate()
   var metrics: [PerformanceMetric] = [] {
     didSet { recomputeDerivedMetrics() }
   }
@@ -209,6 +211,11 @@ final class PerformanceDashboardViewModel {
     }
   }
 
+  func startAdding() {
+    guard !writeGate.blocksWrite() else { return }
+    showAddForm = true
+  }
+
   func addMetric() async {
     guard let userId = targetUserId else { return }
     guard addFormState.isValid, let parsedValue = addFormState.parsedValue else { return }
@@ -245,11 +252,12 @@ final class PerformanceDashboardViewModel {
       await invalidateMetricsListCache()
     } catch {
       logger.error("Failed to add metric: \(error.localizedDescription)")
-      errorMessage = String(localized: "Failed to log metric. Please try again.")
+      errorMessage = await writeGate.explanation(for: error) ?? String(localized: "Failed to log metric. Please try again.")
     }
   }
 
   func startEditing(_ metric: PerformanceMetric) {
+    guard !writeGate.blocksWrite() else { return }
     editingMetric = metric
     editFormState.populate(from: metric)
     showEditSheet = true
@@ -285,7 +293,7 @@ final class PerformanceDashboardViewModel {
       await invalidateMetricsListCache()
     } catch {
       logger.error("Failed to update metric: \(error.localizedDescription)")
-      errorMessage = String(localized: "Failed to update metric. Please try again.")
+      errorMessage = await writeGate.explanation(for: error) ?? String(localized: "Failed to update metric. Please try again.")
     }
   }
 
@@ -293,6 +301,7 @@ final class PerformanceDashboardViewModel {
   /// Promotion goes through the `set_primary_metric` RPC so the prior primary is
   /// cleared atomically; the local `metrics` array mirrors that in one pass.
   func togglePrimary(_ metric: PerformanceMetric) async {
+    guard !writeGate.blocksWrite() else { return }
     do {
       if metric.isPrimary {
         let updated = try await performanceService.updateMetric(
@@ -313,16 +322,18 @@ final class PerformanceDashboardViewModel {
       await invalidateMetricsListCache()
     } catch {
       logger.error("Failed to toggle primary metric: \(error.localizedDescription)")
-      errorMessage = String(localized: "Failed to update headline metric. Please try again.")
+      errorMessage = await writeGate.explanation(for: error) ?? String(localized: "Failed to update headline metric. Please try again.")
     }
   }
 
   func confirmDelete(_ metric: PerformanceMetric) {
+    guard !writeGate.blocksWrite() else { return }
     metricToDelete = metric
     showDeleteConfirmation = true
   }
 
   func deleteMetric() async {
+    guard !writeGate.blocksWrite() else { return }
     guard let metric = metricToDelete else { return }
     guard !isDeleting else { return }
 
@@ -340,7 +351,7 @@ final class PerformanceDashboardViewModel {
       await invalidateMetricsListCache()
     } catch {
       logger.error("Failed to delete metric: \(error.localizedDescription)")
-      errorMessage = String(localized: "Failed to delete metric. Please try again.")
+      errorMessage = await writeGate.explanation(for: error) ?? String(localized: "Failed to delete metric. Please try again.")
     }
   }
 

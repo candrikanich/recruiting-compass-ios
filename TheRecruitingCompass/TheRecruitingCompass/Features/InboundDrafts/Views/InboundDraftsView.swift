@@ -15,6 +15,7 @@ struct InboundDraftsView: View {
     contentView
       .navigationTitle("Coach emails")
       .navigationBarTitleDisplayMode(.inline)
+      .writeGated(by: viewModel.writeGate)
       .refreshable { await viewModel.loadDrafts() }
       .task { await viewModel.loadDrafts() }
       .toast(

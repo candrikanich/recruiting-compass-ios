@@ -40,7 +40,7 @@ struct CreateEventView: View {
     }
     .navigationTitle("Add new event")
     .navigationBarTitleDisplayMode(.inline)
-    .writeGated(by: viewModel.writeGate)
+    .writeGated(by: viewModel.writeGate, closesScreen: true)
     .navigationBarBackButtonHidden(true)
     .toolbar {
       ToolbarItem(placement: .topBarLeading) {

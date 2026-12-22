@@ -3,7 +3,7 @@ import Observation
 import OSLog
 
 /// App-wide family entitlement state. Source of truth is `family_subscriptions` in Supabase;
-/// this mirrors it for UI. Phase 0: only the Settings Plan row reads it.
+/// this mirrors it for UI.
 @Observable
 @MainActor
 final class EntitlementStore {
@@ -62,11 +62,7 @@ final class EntitlementStore {
   private let service: any EntitlementManaging
   private let logger = Logger(subsystem: "com.chrisandrikanich.TheRecruitingCompass", category: "EntitlementStore")
 
-  /// Reflects only whatever `familyUnitId` was last passed to `load(familyUnitId:)`. Defaults to
-  /// `false` until `load` has been called at least once — currently only `SettingsView` and
-  /// `PlanView` call it. Phase 1 work that gates write actions elsewhere must first ensure `load`
-  /// has run for the active family (e.g. on session restore / family switch), or this will
-  /// incorrectly read as read-only.
+  /// `false` while the plan is unknown (loading or failed), so never block on this: use `isReadOnly`.
   var canWrite: Bool { subscription?.canWrite() ?? false }
   /// "Your free trial ends {date}." for the Plan screen, or nil outside a visible, running trial.
   var trialEndsMessage: String? {
@@ -112,6 +108,11 @@ final class EntitlementStore {
     loadedFamilyUnitId = nil
     requestedFamilyUnitId = nil
     loadedWithoutFamily = false
+  }
+
+  /// Re-reads the selected family's plan: it can lapse, or be paid for on another device, while the app is open.
+  func refresh() async {
+    await load(familyUnitId: selectedFamilyUnitId)
   }
 
   func load(familyUnitId: String?) async {

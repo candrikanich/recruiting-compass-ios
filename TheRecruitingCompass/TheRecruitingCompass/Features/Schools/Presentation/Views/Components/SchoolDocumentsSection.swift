@@ -40,6 +40,7 @@ struct SchoolDocumentsSection: View {
       await viewModel.loadDocuments()
       await viewModel.loadSchools()
     }
+    .writeGated(by: viewModel.writeGate)
     .sheet(isPresented: $viewModel.isUploadFormPresented) {
       DocumentUploadSheet(viewModel: viewModel)
     }
@@ -71,6 +72,11 @@ struct SchoolDocumentsSection: View {
     } message: {
       Text(viewModel.errorMessage ?? "")
     }
+  }
+
+  private func requestUnshare(_ doc: Document) {
+    guard !viewModel.writeGate.blocksWrite() else { return }
+    documentToUnshare = doc
   }
 
   @ViewBuilder
@@ -107,11 +113,11 @@ struct SchoolDocumentsSection: View {
           document: doc,
           schoolName: viewModel.schoolName(for: doc.schoolId),
           onTap: { viewModel.presentViewer(for: doc) },
-          onDelete: { documentToUnshare = doc }
+          onDelete: { requestUnshare(doc) }
         )
         .contextMenu {
           Button(role: .destructive) {
-            documentToUnshare = doc
+            requestUnshare(doc)
           } label: {
             Label("Remove from school", systemImage: "minus.circle")
           }

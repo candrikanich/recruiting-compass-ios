@@ -20,6 +20,7 @@ final class InboundDraftsViewModel {
   /// Draft ids currently mid-discard, so the card can disable its buttons.
   var pendingActionDraftIds: Set<String> = []
 
+  let writeGate = WriteGate()
   var showErrorToast = false
   var toastMessage: String?
 
@@ -54,6 +55,7 @@ final class InboundDraftsViewModel {
   /// Opens the Log Interaction form prefilled from this draft for review —
   /// "Confirm" no longer blind-accepts the parser's output (#113).
   func reviewDraft(_ draft: InboundEmailDraft) {
+    guard !writeGate.blocksWrite() else { return }
     draftToReview = draft
   }
 

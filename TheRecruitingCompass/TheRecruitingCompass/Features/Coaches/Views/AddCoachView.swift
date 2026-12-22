@@ -70,6 +70,7 @@ struct AddCoachView: View {
       .task {
         await viewModel.loadSchools()
       }
+      .writeGated(by: viewModel.writeGate, closesScreen: true)
       .alert("Error", isPresented: $viewModel.isShowingError) {
       } message: {
         if let error = viewModel.submitError {

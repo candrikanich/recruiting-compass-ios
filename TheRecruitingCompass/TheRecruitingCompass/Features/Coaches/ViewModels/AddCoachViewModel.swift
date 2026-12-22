@@ -29,6 +29,7 @@ final class AddCoachViewModel {
   var schools: [School] = []
   var isLoadingSchools = false
   var isSubmitting = false
+  let writeGate = WriteGate()
   var submitError: String?
 
   /// Drives the error alert directly, without a view-local Binding(get:set:) wrapper.
@@ -180,6 +181,7 @@ final class AddCoachViewModel {
   /// Submits the coach form after full validation
   /// - Returns: The newly created Coach on success, nil on failure
   func submitCoach() async -> Coach? {
+    guard !writeGate.blocksWrite() else { return nil }
     logger.debug("Submitting coach form")
 
     // 1. Full validation
@@ -239,10 +241,11 @@ final class AddCoachViewModel {
 
     } catch {
       logger.error("Failed to create coach: \(error.localizedDescription)")
-      submitError = "Failed to create coach. Please try again."
+      let message = await writeGate.explanation(for: error) ?? "Failed to create coach. Please try again."
+      submitError = message
 
       // Error announcement with haptic feedback
-      announcer.announce("Failed to create coach. Please try again.")
+      announcer.announce(message)
 
       return nil
     }

@@ -24,10 +24,11 @@ final class DocumentDetailViewModel {
   /// Drives the error alert directly, without a view-local Binding(get:set:) wrapper.
   /// Only shows once a document has loaded — a load failure has its own not-found/error UI.
   var isShowingErrorAlert: Bool {
-    get { errorMessage != nil && document != nil }
+    get { errorMessage != nil && document != nil && !showEditSheet && !showShareModal }
     set { if !newValue { clearError() } }
   }
   var isNotFound = false
+  let writeGate = WriteGate()
   var shouldDismiss = false
 
   // MARK: - Edit State
@@ -206,6 +207,7 @@ final class DocumentDetailViewModel {
   // MARK: - Edit
 
   func openEditForm() {
+    guard !writeGate.blocksWrite() else { return }
     guard let doc = document else { return }
     editTitle = doc.title
     editDescription = doc.description ?? ""
@@ -237,7 +239,7 @@ final class DocumentDetailViewModel {
       if Self.isUnauthorized(error) {
         await handleAuthErrorIfNeeded(error)
       } else {
-        self.errorMessage = "Failed to save changes. Please try again."
+        self.errorMessage = await writeGate.explanation(for: error) ?? "Failed to save changes. Please try again."
       }
     }
   }
@@ -245,6 +247,7 @@ final class DocumentDetailViewModel {
   // MARK: - Share
 
   func presentShareModal() {
+    guard !writeGate.blocksWrite() else { return }
     selectedSchoolIds = []
     showShareModal = true
   }
@@ -268,7 +271,7 @@ final class DocumentDetailViewModel {
         if Self.isUnauthorized(error) {
           await handleAuthErrorIfNeeded(error)
         } else {
-          self.errorMessage = "Failed to share document. Check your connection."
+          self.errorMessage = await writeGate.explanation(for: error) ?? "Failed to share document. Check your connection."
         }
         return
       }
@@ -284,6 +287,11 @@ final class DocumentDetailViewModel {
   }
 
   func removeShare(schoolId: String) async {
+    // Tapped inside the share sheet, which would hide the notice behind it.
+    guard !writeGate.isReadOnly() else {
+      errorMessage = writeGate.noticeMessage
+      return
+    }
     do {
       try await documentsService.revokeShare(documentId: self.documentId, schoolId: schoolId)
       if let refreshed = try? await documentsService.fetchDocument(id: self.documentId) {
@@ -296,7 +304,7 @@ final class DocumentDetailViewModel {
       if Self.isUnauthorized(error) {
         await handleAuthErrorIfNeeded(error)
       } else {
-        self.errorMessage = "Failed to remove school access."
+        self.errorMessage = await writeGate.explanation(for: error) ?? "Failed to remove school access."
       }
     }
   }
@@ -318,11 +326,13 @@ final class DocumentDetailViewModel {
   }
 
   func confirmRestore(version: DocumentVersion) {
+    guard !writeGate.blocksWrite() else { return }
     versionToRestore = version
     showRestoreConfirmation = true
   }
 
   func restoreVersion() async {
+    guard !writeGate.blocksWrite() else { return }
     guard let version = versionToRestore, document != nil else {
       showRestoreConfirmation = false
       versionToRestore = nil
@@ -341,7 +351,7 @@ final class DocumentDetailViewModel {
         if Self.isUnauthorized(error) {
           await handleAuthErrorIfNeeded(error)
         } else {
-          self.errorMessage = "Failed to restore version. Please try again."
+          self.errorMessage = await writeGate.explanation(for: error) ?? "Failed to restore version. Please try again."
         }
         return
       }
@@ -360,7 +370,7 @@ final class DocumentDetailViewModel {
       if Self.isUnauthorized(error) {
         await handleAuthErrorIfNeeded(error)
       } else {
-        self.errorMessage = "Failed to restore version. Please try again."
+        self.errorMessage = await writeGate.explanation(for: error) ?? "Failed to restore version. Please try again."
       }
     }
   }
@@ -421,7 +431,8 @@ final class DocumentDetailViewModel {
       if Self.isUnauthorized(error) {
         await handleAuthErrorIfNeeded(error)
       } else {
-        self.errorMessage = "Upload failed: \(error.localizedDescription)"
+        self.errorMessage = await writeGate.explanation(for: error)
+          ?? "Upload failed. Please check your connection and try again."
       }
     }
   }
@@ -445,10 +456,12 @@ final class DocumentDetailViewModel {
   // MARK: - Delete
 
   func confirmDelete() {
+    guard !writeGate.blocksWrite() else { return }
     showDeleteConfirmation = true
   }
 
   func deleteDocument() async {
+    guard !writeGate.blocksWrite() else { return }
     guard let userId else { return }
     let idToDelete = document?.id ?? self.documentId
 
@@ -465,7 +478,7 @@ final class DocumentDetailViewModel {
       if Self.isUnauthorized(error) {
         await handleAuthErrorIfNeeded(error)
       } else {
-        self.errorMessage = "Failed to delete document. Please try again."
+        self.errorMessage = await writeGate.explanation(for: error) ?? "Failed to delete document. Please try again."
       }
     }
   }

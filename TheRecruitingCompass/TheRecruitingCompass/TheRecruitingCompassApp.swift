@@ -163,6 +163,8 @@ struct TheRecruitingCompassApp: App {
       .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
         Task { await appUpdateManager.checkIfStale() }
         Task { await featureFlagStore.refresh() }
+        // A plan can be paid for on another device, or lapse, while the app is in the background.
+        if authManager.isAuthenticated { Task { await entitlementStore.refresh() } }
       }
       .task {
         if authManager.isAuthenticated && authManager.biometricEnabled {

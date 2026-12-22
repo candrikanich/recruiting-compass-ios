@@ -64,6 +64,7 @@ struct EventDetailView: View {
         onSave: { Task { await viewModel.updateEvent() } },
         onCancel: { viewModel.showEditSheet = false }
       )
+      .errorAlert($viewModel.errorMessage)
     }
     .sheet(isPresented: $viewModel.showQuickLogSheet) {
       QuickLogInteractionSheet(
@@ -73,6 +74,7 @@ struct EventDetailView: View {
         onSave: { Task { await viewModel.logInteraction() } },
         onCancel: { viewModel.showQuickLogSheet = false }
       )
+      .errorAlert($viewModel.errorMessage)
     }
     .confirmationDialog("Delete event", isPresented: $viewModel.showDeleteConfirmation, titleVisibility: .visible) {
       Button("Delete", role: .destructive) { Task { await viewModel.deleteEvent() } }
@@ -81,7 +83,9 @@ struct EventDetailView: View {
       Text("Are you sure you want to delete this event? This action cannot be undone.")
     }
     .alert("Error", isPresented: .init(
-      get: { viewModel.errorMessage != nil && viewModel.event != nil },
+      get: {
+        viewModel.errorMessage != nil && viewModel.event != nil && !viewModel.showEditSheet && !viewModel.showQuickLogSheet
+      },
       set: { if !$0 { viewModel.errorMessage = nil } }
     ), presenting: viewModel.errorMessage) { _ in
       Button("Retry") { Task { await viewModel.loadAll() } }
