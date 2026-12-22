@@ -342,7 +342,7 @@ final class SupabaseManager: SupabaseManaging, @unchecked Sendable {
         email: userEmail,
         fallbackMetadata: authSession.user.userMetadata
       ) ?? User(
-        id: authSession.user.id.uuidString,
+        id: authSession.user.id.uuidString.lowercased(),
         email: userEmail,
         emailConfirmedAt: nil,
         fullName: nil,
@@ -537,7 +537,9 @@ final class SupabaseManager: SupabaseManaging, @unchecked Sendable {
 
   // MARK: - Private Helpers
 
-  private func createUserFromMetadata(
+  /// The ID is lowercased to match the `users` row: `uuidString` is uppercase, and a failed profile fetch must not
+  /// make the same account look like a different one.
+  func createUserFromMetadata(
     userId: String,
     email: String,
     metadata: [String: AnyJSON]?
@@ -560,7 +562,7 @@ final class SupabaseManager: SupabaseManaging, @unchecked Sendable {
     }
 
     return User(
-      id: userId,
+      id: userId.lowercased(),
       email: email,
       emailConfirmedAt: nil,
       fullName: fullName,

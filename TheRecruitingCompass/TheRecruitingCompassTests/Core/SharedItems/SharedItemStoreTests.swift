@@ -128,6 +128,42 @@ final class SharedItemStoreTests: XCTestCase {
     XCTAssertEqual(store.items(), [item])
   }
 
+  /// The extension can finish a slow PDF copy for the last user after the next one's sign-in cleanup has run.
+  func test_itemArrivingLateForAnotherUser_isNeverListed() throws {
+    store.setOwner("user-a")
+    let late = try store.add(kind: .document, title: "Private transcript")
+    let folder = directory.appending(path: "SharedItems/\(late.id.uuidString)")
+    let aside = directory.appending(path: "aside")
+    try FileManager.default.moveItem(at: folder, to: aside)
+    store.setOwner("user-b")
+    try FileManager.default.moveItem(at: aside, to: folder)
+    XCTAssertEqual(store.items(), [])
+  }
+
+  func test_sameUserWithUppercaseID_keepsTheirItems() throws {
+    store.setOwner("abc-1")
+    let item = try store.add(kind: .event, title: "Camp")
+    store.setOwner("ABC-1")
+    XCTAssertEqual(store.items(), [item])
+    store.setOwner("abc-1")
+    XCTAssertEqual(store.items(), [item])
+  }
+
+  func test_signIn_keepsAnItemItCannotReadRightNow() throws {
+    let folder = directory.appending(path: "SharedItems/\(UUID().uuidString)")
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    store.setOwner("user-a")
+    XCTAssertTrue(FileManager.default.fileExists(atPath: folder.path))
+  }
+
+  func test_signIn_deletesACorruptItem_whichCouldBeAnyones() throws {
+    let folder = directory.appending(path: "SharedItems/\(UUID().uuidString)")
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    try Data("not json".utf8).write(to: folder.appending(path: "item.json"))
+    store.setOwner("user-a")
+    XCTAssertFalse(FileManager.default.fileExists(atPath: folder.path))
+  }
+
   func test_removeAll_deletesItemsAndForgetsTheOwner() throws {
     store.setOwner("user-a")
     try store.add(kind: .event, title: "Camp")

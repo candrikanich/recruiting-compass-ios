@@ -36,17 +36,18 @@ struct SharedItemStore: Sendable {
   /// items: a session that failed to restore at launch never ran the sign-out cleanup.
   func setOwner(_ id: String?) {
     guard let ownerFile else { return }
-    do {
-      if let id {
-        try FileManager.default.createDirectory(at: ownerFile.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try Data(id.utf8).write(to: ownerFile, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
-      } else {
+    let id = id?.lowercased()
+    if ownerId != id {
+      do {
+        // Removed first: if the write fails, saving nothing beats stamping this person's items with the last one's ID.
         try removeIfPresent(ownerFile)
+        if let id {
+          try FileManager.default.createDirectory(at: ownerFile.deletingLastPathComponent(), withIntermediateDirectories: true)
+          try Data(id.utf8).write(to: ownerFile, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        }
+      } catch {
+        logger.error("Couldn't update the shared items owner: \(error.localizedDescription)")
       }
-    } catch {
-      logger.error("Couldn't update the shared items owner: \(error.localizedDescription)")
-      // Better to save nothing than to stamp this person's items with the last one's ID.
-      try? removeIfPresent(ownerFile)
     }
     if let id { deleteItems(notOwnedBy: id) }
   }

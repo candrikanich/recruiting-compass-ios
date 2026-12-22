@@ -3,6 +3,15 @@ import Foundation
 /// What sign-out (or an account switch) drops so the next user never sees the last one's state.
 /// Mirrors web's `resetAppState()`. Lives here, not in the app view, so a test can run it.
 enum UserScopedStateReset {
+  /// `reset` runs only when the account really changed. A user saved by an older build can carry the same ID in
+  /// uppercase, and resetting for that would delete shared items their owner never reviewed.
+  @MainActor
+  static func userChanged(from previousId: String?, to id: String?, sharedItems: SharedItemsInbox = .shared, reset: () -> Void) {
+    if let previousId, previousId.lowercased() != id?.lowercased() { reset() }
+    // After the reset, which forgets the owner.
+    sharedItems.userChanged(to: id)
+  }
+
   @MainActor
   static func run(
     familyManager: FamilyManager,

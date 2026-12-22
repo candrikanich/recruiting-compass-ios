@@ -84,8 +84,9 @@ enum AppDestination: String, CaseIterable, Identifiable {
 
     /// The destinations in this group, with flag-gated items removed.
     @MainActor
-    func destinations(flags: FeatureFlagStore?, sharesItems: Bool = SharedItemsInbox.shared.isShipped) -> [AppDestination] {
-      destinationsIgnoringFlags.filter {
+    func destinations(flags: FeatureFlagStore?, sharesItems: Bool? = nil) -> [AppDestination] {
+      let sharesItems = sharesItems ?? SharedItemsInbox.shared.isShipped
+      return destinationsIgnoringFlags.filter {
         switch $0 {
         case .inboundDrafts: flags.isEnabled(.inboundDrafts)
         case .sharedItems: sharesItems && flags.isEnabled(.shareInbox)

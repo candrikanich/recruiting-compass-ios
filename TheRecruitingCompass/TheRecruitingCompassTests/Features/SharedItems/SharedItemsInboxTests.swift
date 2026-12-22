@@ -78,6 +78,48 @@ final class SharedItemsInboxTests: XCTestCase {
     XCTAssertEqual(store.items(), [])
   }
 
+  // MARK: Account changes, as the app root reports them
+
+  func test_switchingAccounts_resetsThenRecordsTheNewOwner() throws {
+    let inbox = SharedItemsInbox(store: store, isShipped: true)
+    inbox.userChanged(to: "user-a")
+    try store.add(kind: .event, title: "Camp")
+    UserScopedStateReset.userChanged(from: "user-a", to: "user-b", sharedItems: inbox, reset: inbox.deleteAll)
+    XCTAssertEqual(store.ownerId, "user-b")
+    XCTAssertEqual(inbox.items, [])
+  }
+
+  func test_signingOut_resetsAndLeavesNoOwner() {
+    let inbox = SharedItemsInbox(store: store, isShipped: true)
+    inbox.userChanged(to: "user-a")
+    var resets = 0
+    UserScopedStateReset.userChanged(from: "user-a", to: nil, sharedItems: inbox) { resets += 1 }
+    XCTAssertEqual(resets, 1)
+    XCTAssertNil(store.ownerId)
+  }
+
+  func test_signingIn_doesNotReset() {
+    let inbox = SharedItemsInbox(store: store, isShipped: true)
+    UserScopedStateReset.userChanged(from: nil, to: "user-a", sharedItems: inbox) { XCTFail("nothing to reset") }
+    XCTAssertEqual(store.ownerId, "user-a")
+  }
+
+  func test_sameAccountInAnotherCase_doesNotDeleteItems() throws {
+    let inbox = SharedItemsInbox(store: store, isShipped: true)
+    inbox.userChanged(to: "abc-1")
+    let item = try store.add(kind: .event, title: "Camp")
+    UserScopedStateReset.userChanged(from: "abc-1", to: "ABC-1", sharedItems: inbox, reset: inbox.deleteAll)
+    XCTAssertEqual(inbox.items, [item])
+  }
+
+  /// Offline, the user is built from sign-in metadata instead of the `users` row, whose IDs are lowercase.
+  func test_userBuiltFromMetadata_hasTheSameIDAsTheDatabaseRow() throws {
+    let id = UUID()
+    let user = try XCTUnwrap(SupabaseManager.shared.createUserFromMetadata(
+      userId: id.uuidString, email: "player@example.com", metadata: ["role": .string("player")]))
+    XCTAssertEqual(user.id, id.uuidString.lowercased())
+  }
+
   // MARK: Where it shows
 
   func test_menuRow_onlyWhenTheExtensionShipsAndTheSwitchIsOn() async {
