@@ -155,6 +155,11 @@ Gate: at least 8 of the 10 Ryzer pages give a readable name and event date. **So
 | 3 | Ryzer 346606, Oregon baseball | Yes: "Winter Prospect Camp" | Yes: Jan 23-24, 2027, only as "Date: January 23rd - 24th, 2027" in the description | **No `EVENT DATE(S)` label.** The only date in Ryzer's own header is the register-by date (Jan 22). |
 | 4 | Ryzer 341521, Ashley Chastain softball | Yes: "MLK Elite Prospect Camp" | Yes: Jan 18, 2027 | Same labels as page 1. The host is a coach's company, and the school is never named outright. |
 | 5 | Ryzer 340518, GVSU softball | Yes: "Winter Camp \| January 17th" | Yes: Jan 17, 2027 | The description lists the whole series ("January 10th, 17th, 24th") and a Dec 18 early-price date. |
+| 11 | Crimson Baseball Academy | Yes, 2 camps: "2027 January Camp", "2027 February Camp" | Yes: Jan 24 and Feb 20, 2027 | **List page.** Camp names are plain text, not headings. |
+| 12 | UCF softball on ABC Sports Camps (refused our script with a 403) | Yes, 9 camps, e.g. "UCF January Prospect Camp" | Yes, e.g. "01/16/27 - 01/17/27" | **List page.** "Registration Ends" is often the same day as the camp. |
+| 13 | Showball, Las Vegas | Yes: "Showball Showcase Camp I", labeled "Event Name" | Yes: January 16–17, 2027, labeled "Event Dates" | Single event with clear labels. |
+| 14 | Monmouth softball | Yes, 6 sessions, e.g. "Hawks Prospect Camp - January 10th (Session 1)" | Yes: Jan 10 and Jan 16, 2027 | **List page.** Built by Ryzer, but not a Ryzer registration page, so it doesn't count toward the gate. |
+| 15 | World Power Showcase | Yes: "19th Annual World POWER SHOWCASE" | Yes: "Jan. 16-18, 2027", under the heading | "Start Date" and "End Date" (Jan 15 and 19) are the hotel booking. |
 
 **What the parser has to handle (from pages 1-5)**
 - Ryzer's labels run into the value before them: `Allendale, MIEVENT DATE(S)`, then `Jan 30, 2027GRADES`. Match the
@@ -175,3 +180,14 @@ Gate: at least 8 of the 10 Ryzer pages give a readable name and event date. **So
 - Skip "registered before" dates as well as "register by" ones.
 - Optional add-ons ("$50 Pitcher Data Add-On") and per-session prices ("$50 per Hour session") are not the camp's cost.
 - Prefer a labeled venue or address in the description over the header's city.
+
+**What the other five sites add (pages 11-15)**
+- **Three of the five list several camps.** Their main headings are "UPCOMING CLINICS", "Cindy Ball Softball Camps" and
+  "Monmouth Softball", so the "main heading" name rule fills in a wrong name. "Dates on this page" buttons don't fix
+  that, because they pick a date without its name.
+  Proposal for step 4: on a list page, offer the camps found (name and date together) and let the user pick one.
+- **A clear label can belong to something else.** Page 15's "Start Date" and "End Date" are hotel dates, and its only
+  prices are hotel rates and parking. A date directly under the main heading should beat a generic label further down.
+- Date formats to read: "January 16–17, 2027" (en dash), "Jan. 16-18, 2027", "01/16/27 - 01/17/27", "01/10/2027".
+- Skip "Registration Ends" and "Last Day to Book" dates.
+- Pages 12 and 13 have a structured data block. The test reports only the count, so what's in them is unknown.
