@@ -35,8 +35,8 @@ enum FirstRunCopy {
     "Back after 3 or more days? Since you were away shows above Next up with new coach emails, interactions your "
     + "family logged, and what's coming up in the next 14 days. It goes away after a day, or when you dismiss it."
 
-  static let helpStatusScore =
-    "Your status score appears once you've added a coach and logged a conversation. Until then there's "
+  static let helpPace =
+    "Your pace appears once you've added a coach and logged a conversation. Until then there's "
     + "nothing to measure, so we don't show one."
 
   static let nextStepsUnavailable = "Couldn't load your next steps. Pull to refresh."

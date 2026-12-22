@@ -40,6 +40,7 @@ final class TimelineViewModel {
   /// True only once a phase fetch for the athlete on screen has returned. `currentPhase` defaults to freshman, so
   /// without this a failed fetch (or a switch to another athlete) would show freshman steps as if they were right.
   private(set) var isPhaseResolved = false
+  private var isGraduationYearOnFile = true
 
   /// Family-wide coach / conversation counts and the favorite school. `nil` until loaded or when a read failed,
   /// which hides the status score (fail closed).
@@ -56,26 +57,40 @@ final class TimelineViewModel {
     isPhaseResolvedForAthleteOnScreen ? Array(whatMattersItems.prefix(Self.maxNextSteps)) : []
   }
 
-  /// The score and its server-derived color, or `nil` while it must stay hidden.
-  var visibleStatus: NextUpCard.Status? {
+  /// The pace in words and what would help it most, or `nil` while it must stay hidden.
+  var visiblePace: PaceRow.Pace? {
     guard isStatusScoreVisible, let statusScore else { return nil }
-    return .init(score: statusScore.score, color: statusScore.color)
+    return .init(statusScore)
+  }
+
+  /// The athlete's year, or `nil` while it isn't known: neither the freshman default nor the server's placeholder
+  /// for a missing graduation year may pass for it.
+  var shownPhase: TimelinePhase? {
+    guard isPhaseResolvedForAthleteOnScreen, !lacksGraduationYear, currentPhase != .unknown else { return nil }
+    return currentPhase
+  }
+
+  /// Loaded, and there is no graduation year to work the year out from.
+  private var lacksGraduationYear: Bool {
+    isPhaseResolvedForAthleteOnScreen && !isGraduationYearOnFile && currentPhase != .committed
+  }
+
+  /// Ask for it only when it's clear whose it is: a parent with no athlete selected would save it as their own.
+  var needsGraduationYear: Bool {
+    lacksGraduationYear && PublicProfileTarget.userId(
+      user: authManager.user, selectedAthleteUserId: familyManager.selectedAthlete?.userId) != nil
   }
 
   /// Everything the Home card renders, decided here so the view only passes it through.
   var summaryCard: NextUpCard.Summary {
     .init(
-      phase: isPhaseResolvedForAthleteOnScreen ? currentPhase : nil,
-      status: visibleStatus,
+      phase: shownPhase,
+      needsGraduationYear: needsGraduationYear,
+      pace: visiblePace,
       favoriteSchoolName: favoriteSchoolName,
       nextSteps: nextSteps,
       stepsUnavailable: !isPhaseResolvedForAthleteOnScreen || stepsFailed
     )
-  }
-
-  /// What the Timeline screen's stat pills show for the status score; `nil` hides it.
-  var statPillsStatus: TimelineStatPills.Status? {
-    visibleStatus.map { _ in .init(score: statusScoreValue, label: statusLabel) }
   }
 
   /// Hidden until the first phase fetch for the athlete on screen settles; then shown either with steps or with the
@@ -321,6 +336,8 @@ final class TimelineViewModel {
       if isCurrent(requestedAthleteId) {
         isPhaseResolved = false
         hasSettledOnce = true
+        // An old pace beside "couldn't load your steps" would read as current.
+        statusScore = nil
       }
       throw error
     }
@@ -376,6 +393,7 @@ final class TimelineViewModel {
 
   private func apply(phase phaseData: AthletePhaseResponse) {
     currentPhase = phaseData.phase
+    isGraduationYearOnFile = phaseData.graduationYearOnFile ?? true
     milestoneProgress = phaseData.milestoneProgress
     canAdvancePhase = phaseData.canAdvance
   }

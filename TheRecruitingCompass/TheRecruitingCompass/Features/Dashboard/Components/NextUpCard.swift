@@ -3,18 +3,14 @@ import SwiftUI
 /// First thing on Home: the one ranked list of what to do. Mirrors the web dashboard's Next up card. Setup steps,
 /// action items and the grade's tasks used to be three separate lists; each keeps what it could do.
 struct NextUpCard: View {
-  struct Status: Equatable {
-    let score: Int
-    /// From the server's `label`/`color` (via `StatusScore.color`); the card never re-thresholds the score.
-    let color: Color
-  }
-
   /// The timeline's part of the card, so what a new account sees is decided (and tested) outside the view.
   struct Summary {
     /// `nil` until the phase is known: the freshman default must never pass for the athlete's grade.
     let phase: TimelinePhase?
-    /// `nil` hides the score entirely.
-    let status: Status?
+    /// Loaded, but there is no graduation year to work the school year out from.
+    var needsGraduationYear = false
+    /// `nil` hides it entirely.
+    let pace: PaceRow.Pace?
     let favoriteSchoolName: String?
     let nextSteps: [WhatMattersItem]
     /// A failed phase or steps fetch: say so instead of showing another grade's steps.
@@ -31,6 +27,10 @@ struct NextUpCard: View {
     var hideSetup: () -> Void = {}
     var showSetup: () -> Void = {}
     var viewTimeline: () -> Void = {}
+    var openPace: (PaceAction) -> Void = { _ in }
+    var addGraduationYear: () -> Void = {}
+    /// "Got it" on the explanation of how the plan works.
+    var dismissIntro: () -> Void = {}
   }
 
   let summary: Summary
@@ -40,9 +40,16 @@ struct NextUpCard: View {
   var releaseFailed = false
   /// Set when a parent is looking at their athlete's list.
   var parentViewingAthleteName: String?
+  /// A parent keeps this after leaving the athlete's view, when there is no name to show.
+  var isParent = false
+  /// Whether the explanation still has to be shown once. The school year opens it again either way.
+  var showsIntro = false
   let actions: Actions
 
   @State private var isExpanded = false
+  /// Set once someone opens or closes it here; until then `showsIntro` decides.
+  @State private var introOverride: Bool?
+  @AccessibilityFocusState private var isYearFocused: Bool
   @State private var helpFor: Suggestion?
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -51,16 +58,34 @@ struct NextUpCard: View {
   private var visibleItems: [NextUpItem] {
     isExpanded ? content.items : Array(content.items.prefix(Self.collapsedCount))
   }
+  private var isIntroOpen: Bool {
+    (summary.phase != nil || summary.needsGraduationYear) && (introOverride ?? showsIntro)
+  }
   private var moreCount: Int { content.items.count - visibleItems.count + queuedCount }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       header
 
+      if let pace = summary.pace {
+        PaceRow(pace: pace) { actions.openPace(pace.action) }
+      }
+
       if let favoriteSchoolName = summary.favoriteSchoolName {
         (Text("Your top school: ") + Text(favoriteSchoolName).fontWeight(.semibold))
           .font(.brand(.subheadline))
           .foregroundStyle(Color.secondaryText)
+      }
+
+      if isIntroOpen {
+        YearPlanIntro(
+          phase: summary.phase, showsPace: summary.pace != nil, isParent: isParent,
+          athleteName: parentViewingAthleteName
+        ) {
+          introOverride = false
+          isYearFocused = true
+          actions.dismissIntro()
+        }
       }
 
       if content.isLoading {
@@ -96,10 +121,10 @@ struct NextUpCard: View {
         .font(.brand(.headline))
         .accessibilityAddTraits(.isHeader)
       if let phase = summary.phase {
-        phaseBadge(phase)
-      }
-      if let status = summary.status {
-        statusIndicator(status)
+        yearButton(phase)
+      } else if summary.needsGraduationYear {
+        AddGraduationYearButton(action: actions.addGraduationYear)
+          .accessibilityFocused($isYearFocused)
       }
       if !isLarge {
         Spacer(minLength: 0)
@@ -121,28 +146,32 @@ struct NextUpCard: View {
     }
   }
 
-  private func phaseBadge(_ phase: TimelinePhase) -> some View {
+  private func yearButton(_ phase: TimelinePhase) -> some View {
     let color = Self.badgeColor(for: phase)
-    return Text(phase.displayLabel)
+    return Button {
+      introOverride = !isIntroOpen
+    } label: {
+      HStack(spacing: 4) {
+        Text(phase.displayLabel)
+        Image(systemName: "questionmark.circle")
+          .accessibilityHidden(true)
+      }
       .font(.brand(.caption, weight: .semibold))
       .foregroundStyle(color)
       .padding(.horizontal, 12)
       .padding(.vertical, 6)
       .background(color.opacity(0.15))
       .clipShape(Capsule())
-  }
-
-  private func statusIndicator(_ status: Status) -> some View {
-    HStack(spacing: 6) {
-      Circle()
-        .fill(status.color)
-        .frame(width: 10, height: 10)
-      (Text("\(status.score)").fontWeight(.bold) + Text("/100").foregroundStyle(.secondary))
-        .font(.brand(.headline))
-        .monospacedDigit()
+      .frame(minHeight: 44)
+      .contentShape(Rectangle())
     }
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel(String(localized: "Status score \(status.score) out of 100"))
+    .buttonStyle(.plain)
+    .accessibilityFocused($isYearFocused)
+    .accessibilityLabel(phase.displayLabel)
+    .accessibilityHint(isIntroOpen
+      ? String(localized: "Hides how your plan works")
+      : String(localized: "Shows how your plan works"))
+    .accessibilityIdentifier("year-badge")
   }
 
   /// Phase badge tint, matching web's per-phase badge colors.
@@ -386,7 +415,7 @@ private struct NextUpRow: View {
 #Preview("New player") {
   ScrollView {
     NextUpCard(
-      summary: .init(phase: .junior, status: nil, favoriteSchoolName: nil, nextSteps: [], stepsUnavailable: false),
+      summary: .init(phase: .junior, pace: nil, favoriteSchoolName: nil, nextSteps: [], stepsUnavailable: false),
       content: NextUpContent(.init(
         tasks: [WhatMattersItem(
           taskId: "1", title: "Take official SAT or ACT",

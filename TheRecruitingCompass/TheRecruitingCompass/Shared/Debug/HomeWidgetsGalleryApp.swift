@@ -30,6 +30,10 @@ struct HomeWidgetsGalleryView: View {
     case nextUpNew = "next-up-new"
     case nextUpEstablished = "next-up-established"
     case nextUpParentFailed = "next-up-parent-failed"
+    /// How the plan works, still to be read: with a pace, for a parent, and with no graduation year on file.
+    case planIntro = "plan-intro"
+    case planIntroParent = "plan-intro-parent"
+    case planNoYear = "plan-no-year"
     /// "Since you were away" above Next up: every line, only upcoming dates, and a dismissal that failed.
     case away
     case awayComingUp = "away-coming-up"
@@ -71,7 +75,7 @@ struct HomeWidgetsGalleryView: View {
           .environment(\.horizontalSizeClass, .regular)
           .padding()
         }
-      case .nextUpNew, .nextUpEstablished, .nextUpParentFailed:
+      case .nextUpNew, .nextUpEstablished, .nextUpParentFailed, .planIntro, .planIntroParent, .planNoYear:
         ScrollView { Self.nextUpCard(scenario).padding() }
           .background(Color(.systemGroupedBackground))
       case .away, .awayComingUp, .awayDismissFailed:
@@ -124,7 +128,7 @@ struct HomeWidgetsGalleryView: View {
     input.progress.completeItem(.sport)
     input.schoolCount = 0
     input.coachCount = 0
-    if scenario != .nextUpNew {
+    if scenario != .nextUpNew, scenario != .planNoYear {
       input.schoolCount = 1
       input.coachCount = 1
       input.suggestions = [suggestion]
@@ -132,19 +136,32 @@ struct HomeWidgetsGalleryView: View {
     if scenario == .nextUpParentFailed {
       input.suggestions = []
       input.suggestionsLoad = .failed
+    }
+    if scenario == .nextUpParentFailed || scenario == .planIntroParent {
       input.isParent = true
       input.athleteFullName = "Sam Rivera"
     }
     return NextUpCard(
       summary: .init(
-        phase: .junior,
-        status: scenario == .nextUpEstablished ? .init(score: 60, color: .successGreen) : nil,
-        favoriteSchoolName: scenario == .nextUpNew ? nil : "State University", nextSteps: input.tasks,
+        phase: scenario == .planNoYear ? nil : .junior,
+        needsGraduationYear: scenario == .planNoYear,
+        pace: pace(for: scenario),
+        favoriteSchoolName: input.schoolCount == 0 ? nil : "State University", nextSteps: input.tasks,
         stepsUnavailable: false),
       content: NextUpContent(input),
       parentViewingAthleteName: input.athleteFullName,
+      isParent: input.athleteFullName != nil,
+      showsIntro: [.planIntro, .planIntroParent, .planNoYear].contains(scenario),
       actions: .init()
     )
+  }
+
+  private static func pace(for scenario: Scenario) -> PaceRow.Pace? {
+    guard [.nextUpEstablished, .planIntro, .planIntroParent].contains(scenario) else { return nil }
+    return .init(StatusScore(
+      score: 60, label: scenario == .planIntroParent ? .atRisk : .slightlyBehind,
+      breakdown: .init(
+        taskCompletionRate: 40, interactionFrequencyScore: 90, coachInterestScore: 60, academicStandingScore: 50)))
   }
 
   private static func task(_ id: String, _ title: String, _ why: String) -> WhatMattersItem {
@@ -154,8 +171,8 @@ struct HomeWidgetsGalleryView: View {
   private static func fill(_ model: DashboardViewModel, _ feed: ActivityFeedViewModel, _ scenario: Scenario) {
     let hideable = DashboardWidgetID.hideableWhenEmpty
     switch scenario {
-    case .newAccount, .newRegular, .settings, .nextUpNew, .nextUpEstablished, .nextUpParentFailed, .away, .awayComingUp,
-         .awayDismissFailed:
+    case .newAccount, .newRegular, .settings, .nextUpNew, .nextUpEstablished, .nextUpParentFailed, .planIntro,
+         .planIntroParent, .planNoYear, .away, .awayComingUp, .awayDismissFailed:
       model.stats = stats(0)
       model.widgetLoads = Dictionary(uniqueKeysWithValues: hideable.map { ($0, .loaded) })
     case .established:

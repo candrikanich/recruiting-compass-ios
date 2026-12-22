@@ -22,6 +22,13 @@ struct RecruitingTimelineView: View {
   @State private var lockedTaskAlertTask: TaskWithStatus?
   @State private var selectedTab: TimelineTab = .tasks
   @State private var pendingScrollGrade: Int?
+  @State private var sheet: Sheet?
+  @Environment(\.switchTab) private var switchTab
+
+  private enum Sheet: String, Identifiable {
+    case logInteraction, playerDetails
+    var id: String { rawValue }
+  }
 
   private var headerTitle: String {
     if viewModel.isViewingAsParent, let athlete = familyManager.selectedAthlete {
@@ -92,20 +99,32 @@ struct RecruitingTimelineView: View {
               isLoading: viewModel.isLoading,
               tasksByGrade: viewModel.tasksByGrade,
               errorMessage: viewModel.errorMessage,
-              status: viewModel.statPillsStatus,
+              pace: viewModel.visiblePace,
+              needsGraduationYear: viewModel.needsGraduationYear,
               taskCompletedCount: viewModel.taskCompletedCount,
               taskTotalCount: viewModel.taskTotalCount,
               milestonesCompletedCount: viewModel.milestonesCompletedCount,
               milestonesTotalCount: viewModel.milestonesTotalCount,
               showSuccessMessage: viewModel.showSuccessMessage,
-              currentPhase: viewModel.currentPhase,
+              currentPhase: viewModel.shownPhase,
               expandedPhaseGrade: viewModel.expandedPhaseGrade,
               isViewingAsParent: viewModel.isViewingAsParent,
               phaseOrder: phaseOrder,
               onTogglePhase: { grade in viewModel.togglePhaseExpanded(grade: grade) },
               onTaskCheckboxTap: { taskId in Task { await viewModel.markComplete(taskId: taskId) } },
               onLockedTaskTap: { lockedTaskAlertTask = $0 },
-              onRetry: { Task { await viewModel.refresh() } }
+              onRetry: { Task { await viewModel.refresh() } },
+              onPaceAction: { action in
+                switch action {
+                case .logConversation: sheet = .logInteraction
+                case .contactCoach: switchTab(.coaches)
+                case .finishTask:
+                  guard let grade = viewModel.currentPhase.gradeLevel else { return }
+                  viewModel.setExpandedPhase(grade: grade)
+                  withAnimation { proxy.scrollTo("phase-\(grade)", anchor: .top) }
+                }
+              },
+              onAddGraduationYear: { sheet = .playerDetails }
             )
           case .guidance:
             TimelineGuidanceView(
@@ -155,6 +174,15 @@ struct RecruitingTimelineView: View {
       } message: {
         Text(viewModel.restrictionNotice ?? "")
       }
+      .sheet(item: $sheet, onDismiss: { Task { await viewModel.refresh() } }, content: { sheet in
+        switch sheet {
+        case .logInteraction:
+          ActionItemAddInteractionSheet(
+            familyUnitId: FamilyUnitID.normalized(familyManager.currentMember?.familyUnitId),
+            userId: AuthManager.shared.user?.id ?? "")
+        case .playerDetails: PlayerDetailsSheet()
+        }
+      })
       .navigationTitle("Timeline")
       .accessibilityIdentifier("recruiting_timeline_view")
     }
@@ -202,7 +230,8 @@ private struct TimelineMainContent: View {
   let isLoading: Bool
   let tasksByGrade: [Int: [TaskWithStatus]]
   let errorMessage: String?
-  let status: TimelineStatPills.Status?
+  let pace: PaceRow.Pace?
+  let needsGraduationYear: Bool
   let taskCompletedCount: Int
   let taskTotalCount: Int
   let milestonesCompletedCount: Int
@@ -216,6 +245,8 @@ private struct TimelineMainContent: View {
   let onTaskCheckboxTap: (String) -> Void
   let onLockedTaskTap: (TaskWithStatus) -> Void
   let onRetry: () -> Void
+  let onPaceAction: (PaceAction) -> Void
+  let onAddGraduationYear: () -> Void
 
   private var allTasksEmpty: Bool {
     phaseOrder.allSatisfy { grade, _ in (tasksByGrade[grade] ?? []).isEmpty }
@@ -235,8 +266,17 @@ private struct TimelineMainContent: View {
         description: Text("Tasks for your recruiting phases will appear here.")
       )
     } else {
+      if needsGraduationYear {
+        AddGraduationYearButton(action: onAddGraduationYear)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .padding(.horizontal)
+      }
+      if let pace {
+        PaceRow(pace: pace) { onPaceAction(pace.action) }
+          .padding(.horizontal)
+      }
+
       TimelineStatPills(
-        status: status,
         taskCompleted: taskCompletedCount,
         taskTotal: taskTotalCount,
         milestonesCompleted: milestonesCompletedCount,

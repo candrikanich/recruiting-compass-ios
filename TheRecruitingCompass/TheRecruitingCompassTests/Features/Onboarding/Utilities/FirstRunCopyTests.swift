@@ -29,9 +29,9 @@ struct FirstRunCopyTests {
   @Test func dashboardHelpMatchesWebAndUnavailableMessageIsAnIosVariant() {
     // Platform variant on purpose: web says "Refresh to try again."; pull to refresh is the iOS gesture.
     #expect(FirstRunCopy.nextStepsUnavailable == "Couldn't load your next steps. Pull to refresh.")
-    #expect(FirstRunCopy.helpStatusScore.hasPrefix("Your status score appears once you've added a coach"))
+    #expect(FirstRunCopy.helpPace.hasPrefix("Your pace appears once you've added a coach"))
     #expect(FirstRunCopy.helpDashboard.contains("Next up, at the top of your dashboard"))
-    #expect(!FirstRunCopy.helpDashboard.contains("TRC") && !FirstRunCopy.helpStatusScore.contains("TRC"))
+    #expect(!FirstRunCopy.helpDashboard.contains("TRC") && !FirstRunCopy.helpPace.contains("TRC"))
   }
 
   @Test func skipLabelIsNotSureYet() {

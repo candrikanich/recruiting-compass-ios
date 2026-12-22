@@ -57,7 +57,7 @@ enum HelpSection: String, CaseIterable, Identifiable, Hashable {
     case .gettingStarted:
       return String(localized: "Set up your profile and learn the basics of the recruiting dashboard.")
     case .schools: return String(localized: "Add schools, understand fit signals, and track coach interactions.")
-    case .phases: return String(localized: "Navigate recruiting phases and manage recommendation letter requests.")
+    case .phases: return String(localized: "See what each school year is for and manage recommendation letter requests.")
     case .account: return String(localized: "Manage your family, notifications, profile, and account preferences.")
     case .glossary: return String(localized: "Recruiting terms explained in plain language.")
     case .faq: return String(localized: "Quick answers to the questions we hear most.")
