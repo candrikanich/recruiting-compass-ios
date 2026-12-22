@@ -20,16 +20,12 @@ final class DeadlinesListViewModel {
   private(set) var milestones: [CalendarMilestone] = []
   private(set) var schools: [School] = []
   private(set) var isLoading = false
-  /// The last load failed. Separate from `errorMessage`, which a failed save or delete sets too.
+  /// The last load failed. A failed delete sets `errorMessage` instead; a failed save is shown in its form.
   private(set) var loadFailed = false
   private(set) var isLoadingSchools = false
   var errorMessage: String?
   /// Whose dates are loaded, so switching athlete never shows one athlete's dates as another's.
   private var loadedOwner: Owner?
-  var isShowingErrorAlert: Bool {
-    get { errorMessage != nil }
-    set { if !newValue { errorMessage = nil } }
-  }
 
   // MARK: - Dependencies
 
@@ -113,7 +109,6 @@ final class DeadlinesListViewModel {
       guard loadedOwner == owner else { return }
       logger.error("Failed to load deadlines: \(error.localizedDescription)")
       loadFailed = true
-      errorMessage = String(localized: "Failed to load deadlines. Please try again.")
     }
 
     await loadMilestones(for: owner)
@@ -173,7 +168,6 @@ final class DeadlinesListViewModel {
       return true
     } catch {
       logger.error("Failed to create deadline: \(error.localizedDescription)")
-      errorMessage = String(localized: "Failed to save deadline. Please try again.")
       return false
     }
   }
@@ -199,7 +193,6 @@ final class DeadlinesListViewModel {
       return true
     } catch {
       logger.error("Failed to update deadline \(id): \(error.localizedDescription)")
-      errorMessage = String(localized: "Failed to save deadline. Please try again.")
       return false
     }
   }

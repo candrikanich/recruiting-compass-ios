@@ -73,11 +73,11 @@ final class DeadlinesListViewModelTests: XCTestCase {
     XCTAssertFalse(vm.milestones.isEmpty, "Expected NCAA milestones to load from player preferences")
   }
 
-  func test_loadDeadlines_setsErrorOnFetchFailure() async {
+  func test_loadDeadlines_setsLoadFailedOnFetchFailure() async {
     let (vm, mockService, _) = makeVM()
     mockService.fetchError = NSError(domain: "test", code: 1)
     await vm.loadDeadlines()
-    XCTAssertNotNil(vm.errorMessage)
+    XCTAssertTrue(vm.loadFailed)
   }
 
   func test_addDeadline_appendsAndReturnsTrue() async {
@@ -154,14 +154,14 @@ final class DeadlinesListViewModelTests: XCTestCase {
     XCTAssertEqual(vm.deadlines.first?.label, "Old label")
   }
 
-  func test_updateDeadline_setsErrorOnFailure() async {
+  func test_updateDeadline_returnsFalseAndKeepsTheRowOnFailure() async {
     let seeded = deadline("a", "2026-12-01")
     let (vm, mockService, _) = makeVM(seed: [seeded])
     await vm.loadDeadlines()
     mockService.updateError = NSError(domain: "test", code: 1)
     let ok = await vm.updateDeadline(id: "a", label: "New label", date: .now, category: .visit)
     XCTAssertFalse(ok)
-    XCTAssertNotNil(vm.errorMessage)
+    XCTAssertEqual(vm.deadlines, [seeded])
   }
 }
 

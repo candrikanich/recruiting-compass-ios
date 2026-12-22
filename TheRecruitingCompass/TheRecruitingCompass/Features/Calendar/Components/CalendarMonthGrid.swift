@@ -59,6 +59,8 @@ struct CalendarMonthGrid: View {
       VStack(spacing: 4) {
         Text("\(day.dayNumber)")
           .font(.brand(.subheadline))
+          .lineLimit(1)
+          .minimumScaleFactor(0.5)
           .foregroundStyle(day.isCurrentMonth ? .primary : .secondary)
         HStack(spacing: 2) {
           ForEach(items.prefix(3)) { item in

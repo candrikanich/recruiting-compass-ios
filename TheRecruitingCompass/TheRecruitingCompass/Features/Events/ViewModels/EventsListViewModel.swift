@@ -17,17 +17,12 @@ final class EventsListViewModel {
 
   var events: [FullEvent] = []
   var isLoading = false
-  /// The last load failed. Separate from `errorMessage`, which a failed delete sets too.
+  /// The last load failed. A failed delete sets `errorMessage` instead.
   private(set) var loadFailed = false
   var errorMessage: String?
   /// Whose events `events` holds, so switching athlete never shows one athlete's events as another's.
   private var loadedUserId: String?
 
-  /// Drives the error alert directly, without a view-local Binding(get:set:) wrapper.
-  var isShowingErrorAlert: Bool {
-    get { errorMessage != nil }
-    set { if !newValue { errorMessage = nil } }
-  }
   // MARK: - Dependencies
 
   private let eventsService: any EventsManaging
@@ -66,11 +61,6 @@ final class EventsListViewModel {
     self.familyManager = familyManager ?? .shared
     self.authManager = authManager ?? AuthManager.shared
     self.cache = cache
-  }
-
-  /// False, with the subscription notice showing, when a read-only plan means a new event cannot be saved.
-  func canStartCreateEvent() -> Bool {
-    !writeGate.blocksWrite()
   }
 
   /// Invalidates the cached events list so the next `loadEvents()` refetches.
@@ -126,14 +116,7 @@ final class EventsListViewModel {
       guard loadedUserId == userId else { return }
       logger.error("Failed to load events: \(error.localizedDescription)")
       loadFailed = true
-      self.errorMessage = String(localized: "Failed to load events. Please try again.")
     }
-  }
-
-  /// False, with the subscription notice showing, when a read-only plan means an event cannot be deleted. A refused
-  /// delete removes no rows and returns no error, so without this the row would vanish and reappear on refresh.
-  func canStartDeleteEvent() -> Bool {
-    !writeGate.blocksWrite()
   }
 
   func deleteEvent(id: String) async {

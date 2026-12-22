@@ -86,14 +86,14 @@ final class MarketingClipRecorderTests: XCTestCase {
     pause(1)
   }
 
-  /// V3: Dashboard recruiting calendar widget → Deadlines page.
+  /// V3: Dashboard recruiting calendar widget → Calendar.
   private func recordCalendar() {
     pause(1)
     scrollUntilVisible(app.staticTexts["Recruiting calendar"], maxSwipes: 4)
     pause(1)
     swipe(.up, times: 1)
     pause(3)
-    openMoreRow("Deadlines")
+    openMoreRow("Calendar")
     pause(3)
     swipe(.up, times: 1)
     pause(2.5)

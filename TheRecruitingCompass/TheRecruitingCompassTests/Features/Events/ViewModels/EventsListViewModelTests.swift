@@ -53,14 +53,13 @@ final class EventsListViewModelTests: XCTestCase {
     XCTAssertEqual(mockService.lastFetchEventsUserId, "user-1")
   }
 
-  func testLoadEvents_onFailure_setsError() async {
+  func testLoadEvents_onFailure_setsLoadFailed() async {
     mockAuth.user = userMock(id: "user-1")
     mockService.shouldThrowFetchEvents = true
 
     await sut.loadEvents()
 
     XCTAssertTrue(sut.events.isEmpty)
-    XCTAssertNotNil(sut.errorMessage)
     XCTAssertTrue(sut.loadFailed)
   }
 

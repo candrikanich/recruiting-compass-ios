@@ -124,6 +124,43 @@ final class CalendarViewModelTests: XCTestCase {
     XCTAssertNil(sut.actionError)
   }
 
+  func testFailedDeleteAfterAFailedRefreshStillAlerts() async {
+    events.stubbedEvents = [.demo(startDate: "2099-01-10")]
+    stubDeadline()
+    let sut = makeSUT(cache: MissingCache())
+    await sut.load()
+    events.shouldThrowFetchEvents = true
+    deadlines.fetchError = URLError(.notConnectedToInternet)
+    await sut.load()
+    XCTAssertTrue(sut.events.loadFailed && sut.deadlines.loadFailed)
+    XCTAssertNil(sut.actionError)
+
+    events.shouldThrowDeleteEvent = true
+    deadlines.deleteError = URLError(.notConnectedToInternet)
+    for item in sut.visibleItems {
+      await sut.delete(item)
+      XCTAssertNotNil(sut.actionError, item.title)
+      sut.isShowingActionError = false
+    }
+    XCTAssertEqual(sut.visibleItems.count, 2)
+  }
+
+  /// A refused delete removes no rows and returns no error, so the row would vanish and come back.
+  func testReadOnlyPlanDeletesNothingAndSaysWhy() async {
+    events.stubbedEvents = [.demo(startDate: "2099-01-10")]
+    stubDeadline()
+    let sut = makeSUT()
+    await sut.load()
+    sut.events.writeGate.isReadOnly = { true }
+    for item in sut.visibleItems {
+      await sut.delete(item)
+      XCTAssertTrue(sut.events.writeGate.isShowingNotice, item.title)
+      sut.events.writeGate.isShowingNotice = false
+    }
+    XCTAssertEqual(sut.visibleItems.count, 2)
+    XCTAssertEqual(deadlines.deadlines.count, 1)
+  }
+
   func testSwitchingAthleteClearsTheFirstAthletesDatesEvenWhenLoadingFails() async {
     events.stubbedEvents = [.demo(startDate: "2099-01-10")]
     stubDeadline()
@@ -172,5 +209,24 @@ final class CalendarViewModelTests: XCTestCase {
     XCTAssertNil(sut.selectedDay)
     XCTAssertNotEqual(sut.displayedMonthTitle, title)
     XCTAssertEqual(sut.monthDays.count, 42)
+  }
+}
+
+final class AddDeadlineSheetTests: SkeletonScreenTestCase {
+  nonisolated deinit {}
+
+  /// The screen behind can't show an alert while this form is open, so the form has to say it.
+  func testAFailedSaveIsShownInTheForm() async throws {
+    let deadline = Deadline(
+      id: "d1", userId: "u", familyUnitId: "f", label: "FAFSA", deadlineDate: "2099-01-05",
+      category: .financial_aid, schoolId: nil, createdAt: nil, updatedAt: nil)
+    let window = host(AddDeadlineSheet(existingDeadline: deadline, onSave: { _, _, _, _ in false }, onCancel: {}))
+    defer { window.isHidden = true }
+    _ = await reachable(in: window) { $0.contains("Save") }
+    let save = try XCTUnwrap(VoiceOverProbe.focusableElements(in: window).first { $0.accessibilityLabel == "Save" })
+    XCTAssertTrue(save.accessibilityActivate())
+
+    let labels = await reachable(in: window) { $0.contains { $0.contains("Couldn't save") } }
+    XCTAssertTrue(labels.contains("Couldn't save this deadline. Please try again."), "\(labels)")
   }
 }

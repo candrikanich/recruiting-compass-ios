@@ -54,11 +54,14 @@ final class CalendarViewModel {
     hasTriedLoading = true
   }
 
-  // MARK: - A failed save or delete; a failed load has its own row in the list
+  // MARK: - Changes
 
-  var actionError: String? {
-    (events.loadFailed ? nil : events.errorMessage) ?? (deadlines.loadFailed ? nil : deadlines.errorMessage)
-  }
+  /// False, with the subscription notice showing, on a read-only plan. A refused delete removes no rows and returns
+  /// no error, so without this the row would vanish and come back.
+  func canChange() -> Bool { !events.writeGate.blocksWrite() }
+
+  /// A failed delete. A failed load has its own row in the list, and a failed save is shown in its form.
+  var actionError: String? { events.errorMessage ?? deadlines.errorMessage }
 
   var isShowingActionError: Bool {
     get { actionError != nil }
@@ -70,6 +73,7 @@ final class CalendarViewModel {
   }
 
   func delete(_ item: CalendarItem) async {
+    guard canChange() else { return }
     switch item {
     case .event(let event): await events.deleteEvent(id: event.id)
     case .deadline(let deadline):

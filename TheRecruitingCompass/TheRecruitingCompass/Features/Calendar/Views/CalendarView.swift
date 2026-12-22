@@ -127,7 +127,9 @@ struct CalendarView: View {
     ToolbarItem(placement: .topBarTrailing) {
       Menu {
         Button("Add event", systemImage: "calendar.badge.plus") { addEvent() }
-        Button("Add deadline", systemImage: "flag") { isAddingDeadline = true }
+        Button("Add deadline", systemImage: "flag") {
+          if viewModel.canChange() { isAddingDeadline = true }
+        }
       } label: {
         Image(systemName: "plus")
           .frame(minWidth: 44, minHeight: 44)
@@ -138,7 +140,7 @@ struct CalendarView: View {
   }
 
   private func addEvent() {
-    guard viewModel.events.canStartCreateEvent() else { return }
+    guard viewModel.canChange() else { return }
     guard let userId = viewModel.events.targetUserId, let familyUnitId = viewModel.events.familyUnitId else {
       pendingCreateEventTap = true
       return
@@ -232,21 +234,18 @@ struct CalendarView: View {
     .matchedTransitionSource(id: event.id, in: rowZoomNamespace)
     .accessibilityLabel(rowLabel(event))
     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-      deleteButton {
-        guard viewModel.events.canStartDeleteEvent() else { return }
-        itemToDelete = .event(event)
-      }
+      deleteButton(.event(event))
     }
   }
 
   @ViewBuilder
   private func deadlineRow(_ deadline: UnifiedDeadline) -> some View {
     if let own = deadline.userDeadline {
-      Button { deadlineToEdit = own } label: { DeadlineRow(deadline: deadline) }
+      Button { if viewModel.canChange() { deadlineToEdit = own } } label: { DeadlineRow(deadline: deadline) }
         .buttonStyle(.plain)
         .accessibilityHint(String(localized: "Opens the deadline to edit"))
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-          deleteButton { itemToDelete = .deadline(deadline) }
+          deleteButton(.deadline(deadline))
         }
     } else {
       DeadlineRow(deadline: deadline)
@@ -254,8 +253,10 @@ struct CalendarView: View {
   }
 
   @ViewBuilder
-  private func deleteButton(_ action: @escaping () -> Void) -> some View {
-    Button(role: .destructive, action: action) {
+  private func deleteButton(_ item: CalendarItem) -> some View {
+    Button(role: .destructive) {
+      if viewModel.canChange() { itemToDelete = item }
+    } label: {
       Label("Delete", systemImage: "trash")
     }
   }
