@@ -27,6 +27,7 @@ final class ProfileInboxViewModel {
   private(set) var rowErrors: [String: String] = [:]
   private(set) var busyLeadIds: Set<String> = []
 
+  let writeGate = WriteGate()
   private let service: any ProfileInboxServicing
   private var familyUnitId: String?
   /// Only the newest request may write: a slow answer for a family the parent switched away from must not land.
@@ -84,6 +85,7 @@ final class ProfileInboxViewModel {
 
   /// Dismisses a pending lead. The row stays pending until the server accepts, so a failure leaves it as it was.
   func dismiss(_ lead: ProfileLead) async {
+    guard !writeGate.blocksWrite() else { return }
     guard lead.status == .pending, let familyUnitId = FamilyUnitID.normalized(familyUnitId),
       !busyLeadIds.contains(lead.id)
     else { return }

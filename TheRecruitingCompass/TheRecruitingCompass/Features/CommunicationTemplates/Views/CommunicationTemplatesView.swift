@@ -11,6 +11,7 @@ struct CommunicationTemplatesView: View {
     .navigationTitle("Communication templates")
     .navigationBarTitleDisplayMode(.large)
     .searchable(text: $viewModel.searchQuery, prompt: "Search templates...")
+    .writeGated(by: viewModel.writeGate)
     .task { await viewModel.loadTemplates() }
     .alert("Delete template", isPresented: $viewModel.showDeleteConfirmation) {
       Button("Cancel", role: .cancel) {}

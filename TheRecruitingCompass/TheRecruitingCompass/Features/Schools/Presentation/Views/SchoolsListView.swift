@@ -41,6 +41,7 @@ struct SchoolsListView: View {
       prompt: "Search schools..."
     )
     .recentSearchSuggestions(savedSearches, text: $viewModel.filters.searchText)
+    .writeGated(by: viewModel.writeGate)
     .refreshable { await viewModel.loadSchools() }
     .task { await viewModel.loadSchools() }
     .task { await savedSearches.load() }

@@ -30,6 +30,7 @@ struct ProfileInboxView: View {
       .padding()
     }
     .task(id: familyUnitId) { await viewModel.load(familyUnitId: familyUnitId) }
+    .writeGated(by: viewModel.writeGate)
     .sheet(item: $assigning) { lead in
       AssignCoachSheet(
         viewModel: AssignCoachViewModel(
@@ -80,7 +81,10 @@ struct ProfileInboxView: View {
           LeadRow(
             lead: lead, isBusy: viewModel.busyLeadIds.contains(lead.id), error: viewModel.rowErrors[lead.id],
             familyUnitId: familyUnitId,
-            onAssign: { assigning = lead },
+            onAssign: {
+              guard !viewModel.writeGate.blocksWrite() else { return }
+              assigning = lead
+            },
             onDismiss: { Task { await viewModel.dismiss(lead) } })
         }
       }

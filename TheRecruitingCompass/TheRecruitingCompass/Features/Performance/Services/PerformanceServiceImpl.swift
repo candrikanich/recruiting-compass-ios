@@ -97,7 +97,7 @@ final class PerformanceServiceImpl: PerformanceManaging, Sendable {
       .from("performance_metrics")
       .delete()
       .eq("id", value: id)
-      .execute()
+      .executeChangingRows()
     logger.info("Metric deleted: \(id)")
   }
 }

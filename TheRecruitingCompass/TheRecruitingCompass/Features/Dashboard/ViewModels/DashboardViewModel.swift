@@ -10,6 +10,8 @@ private let logger = Logger(subsystem: "com.chrisandrikanich.TheRecruitingCompas
 final class DashboardViewModel {
 
   nonisolated deinit {}
+
+  let writeGate = WriteGate()
   var stats: DashboardStats?
   /// Target athlete's graduation year, sourced from their player preferences. nil until loaded
   /// (or when unset), which surfaces as "--" in the At-a-Glance graduation countdown.
@@ -823,6 +825,7 @@ final class DashboardViewModel {
   }
 
   func addRecommendedSchool(_ recommendation: SchoolRecommendation) async {
+    guard !writeGate.blocksWrite() else { return }
     guard let userId = authManager.user?.id else { return }
     do {
       let request = try SchoolCreateRequest.from(
@@ -837,11 +840,12 @@ final class DashboardViewModel {
       errorMessage = error.localizedDescription
     } catch {
       logger.warning("Failed to add recommended school: \(error.localizedDescription)")
-      errorMessage = "Couldn't add school. Please try again."
+      errorMessage = await writeGate.explanation(for: error) ?? "Couldn't add school. Please try again."
     }
   }
 
   func dismissRecommendation(_ recommendation: SchoolRecommendation) async {
+    guard !writeGate.blocksWrite() else { return }
     guard let userId = targetUserId else { return }
     recommendations.removeAll { $0.id == recommendation.id }
     do {

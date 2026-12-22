@@ -15,7 +15,9 @@ final class VideoLinksEditorViewModel {
     set { if !newValue { errorMessage = nil } }
   }
 
+  /// Viewed by someone who may not edit these links. Unrelated to the plan, which is `writeGate`.
   let isReadOnly: Bool
+  let writeGate = WriteGate()
   let maxLinks = 5
   var canAddLink: Bool { !isReadOnly && links.count < maxLinks }
 
@@ -61,7 +63,7 @@ final class VideoLinksEditorViewModel {
       links.append(created)
       return true
     } catch {
-      errorMessage = String(localized: "Couldn't save the video link. Please try again.")
+      errorMessage = await writeGate.explanation(for: error) ?? String(localized: "Couldn't save the video link. Please try again.")
       return false
     }
   }
@@ -82,20 +84,21 @@ final class VideoLinksEditorViewModel {
       if let i = links.firstIndex(where: { $0.id == id }) { links[i] = updated }
       return true
     } catch {
-      errorMessage = String(localized: "Couldn't update the video link. Please try again.")
+      errorMessage = await writeGate.explanation(for: error) ?? String(localized: "Couldn't update the video link. Please try again.")
       return false
     }
   }
 
   func deleteLink(id: String) async -> Bool {
     guard !isReadOnly else { return false }
+    guard !writeGate.blocksWrite() else { return false }
     isSubmitting = true; defer { isSubmitting = false }
     do {
       try await service.deleteVideoLink(id: id, userId: athleteUserId)
       links.removeAll { $0.id == id }
       return true
     } catch {
-      errorMessage = String(localized: "Couldn't delete the video link. Please try again.")
+      errorMessage = await writeGate.explanation(for: error) ?? String(localized: "Couldn't delete the video link. Please try again.")
       return false
     }
   }

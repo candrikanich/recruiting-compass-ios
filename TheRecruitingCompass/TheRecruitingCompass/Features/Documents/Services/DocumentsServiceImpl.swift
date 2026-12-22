@@ -163,7 +163,7 @@ final class DocumentsServiceImpl: DocumentsManaging, Sendable {
       .from("documents")
       .update(["is_current": isCurrent])
       .eq("id", value: id)
-      .execute()
+      .executeChangingRows()
 
     logger.info("Updated is_current for document: \(id)")
   }
@@ -183,7 +183,7 @@ final class DocumentsServiceImpl: DocumentsManaging, Sendable {
       .from("documents")
       .update(["shared_with_schools": newShared])
       .eq("id", value: documentId)
-      .execute()
+      .executeChangingRows()
 
     logger.info("Document shared with school")
   }
@@ -198,7 +198,7 @@ final class DocumentsServiceImpl: DocumentsManaging, Sendable {
       .from("documents")
       .update(["shared_with_schools": newShared])
       .eq("id", value: documentId)
-      .execute()
+      .executeChangingRows()
 
     logger.info("Share revoked")
   }
@@ -264,6 +264,16 @@ final class DocumentsServiceImpl: DocumentsManaging, Sendable {
       .execute()
       .value
 
+    // Storage lets a read-only family delete the file, and the row's delete is only refused afterwards, so ask first
+    // or the file is lost for good.
+    if let familyUnitId = FamilyUnitID.normalized(document.familyUnitId) {
+      let canWrite: Bool = try await client
+        .rpc("family_can_write", params: ["p_family_unit_id": familyUnitId])
+        .execute()
+        .value
+      guard canWrite else { throw NothingChangedError() }
+    }
+
     if let storagePath = Self.storageObjectPath(forDeleting: document.fileUrl, supabaseOrigin: SupabaseConfig.url) {
       do {
         _ = try await client.storage
@@ -279,7 +289,7 @@ final class DocumentsServiceImpl: DocumentsManaging, Sendable {
       .delete()
       .eq("id", value: id)
       .eq("user_id", value: userId)
-      .execute()
+      .executeChangingRows()
 
     logger.info("Deleted document: \(id)")
   }

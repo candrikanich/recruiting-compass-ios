@@ -167,7 +167,7 @@ final class OfferDetailViewModel {
       } catch {
         handleError(
           error,
-          userMessage: writeGate.subscriptionMessage(for: error) ?? String(localized: "Failed to save changes")
+          userMessage: await writeGate.explanation(for: error) ?? String(localized: "Failed to save changes")
         )
       }
     }
@@ -191,7 +191,7 @@ final class OfferDetailViewModel {
         return true
       } catch {
         activeAlert = .deleteError(
-          writeGate.subscriptionMessage(for: error) ?? String(localized: "Failed to delete offer. Please try again.")
+          await writeGate.explanation(for: error) ?? String(localized: "Failed to delete offer. Please try again.")
         )
         logger.error("Failed to delete offer: \(error.localizedDescription)")
         return false

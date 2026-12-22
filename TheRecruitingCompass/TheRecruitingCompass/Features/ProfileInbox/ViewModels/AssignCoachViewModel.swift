@@ -31,6 +31,7 @@ final class AssignCoachViewModel {
   private(set) var submitError: String?
   private(set) var didResolve = false
 
+  let writeGate = WriteGate()
   private let inboxService: any ProfileInboxServicing
   private let interactionsService: any InteractionsManaging
   private let familyUnitId: String?
@@ -100,6 +101,7 @@ final class AssignCoachViewModel {
   /// Runs the three writes in order. Each one that lands is remembered, so a failure part-way and a retry never
   /// leaves two coaches or two interactions behind.
   func confirm() async {
+    guard !writeGate.blocksWrite() else { return }
     guard canConfirm, let familyUnitId = FamilyUnitID.normalized(familyUnitId), let userId else { return }
     isSubmitting = true
     submitError = nil
@@ -112,7 +114,7 @@ final class AssignCoachViewModel {
       submitError = error.message ?? Self.failureMessage
     } catch {
       assignLogger.error("Assign failed: \(String(describing: error), privacy: .public)")
-      submitError = Self.failureMessage
+      submitError = await writeGate.explanation(for: error) ?? Self.failureMessage
     }
   }
 

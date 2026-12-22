@@ -19,6 +19,7 @@ final class InteractionsListViewModel {
   var filters = InteractionFilters() {
     didSet { recomputeFilteredInteractions() }
   }
+  let writeGate = WriteGate()
   var showDeleteConfirmation = false
   var interactionToDelete: Interaction?
   var isDeleting = false
@@ -214,11 +215,13 @@ final class InteractionsListViewModel {
   // MARK: - Delete
 
   func confirmDelete(_ interaction: Interaction) {
+    guard !writeGate.blocksWrite() else { return }
     interactionToDelete = interaction
     showDeleteConfirmation = true
   }
 
   func deleteInteraction() async {
+    guard !writeGate.blocksWrite() else { return }
     guard let interaction = interactionToDelete else { return }
     let interactionSubject = interaction.subject ?? interaction.type.displayName
 
@@ -238,6 +241,9 @@ final class InteractionsListViewModel {
       successMessage = String(localized: "Interaction deleted")
       showSuccessToast = true
       await invalidateInteractionsListCache()
+    } catch where isWriteRefused(error) {
+      logger.error("Delete refused: \(error.localizedDescription)")
+      deleteErrorMessage = await writeGate.explanation(for: error) ?? "Failed to delete interaction. Please try again."
     } catch {
       logger.warning("Simple delete failed, attempting cascade: \(error.localizedDescription)")
       do {
@@ -256,7 +262,7 @@ final class InteractionsListViewModel {
         await invalidateInteractionsListCache()
       } catch {
         logger.error("Cascade delete failed: \(error.localizedDescription)")
-        deleteErrorMessage = "Failed to delete interaction. Please try again."
+        deleteErrorMessage = await writeGate.explanation(for: error) ?? "Failed to delete interaction. Please try again."
       }
     }
   }

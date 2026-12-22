@@ -28,6 +28,8 @@ final class SavedSearchesViewModel {
   /// Why the last delete or favorite change failed.
   var actionError: String?
 
+  /// Deleting a saved search stays allowed on a read-only plan, as on web.
+  let writeGate = WriteGate()
   private let repository: any SavedSearchesRepository
   private let recentStore: RecentSearchesStore
 
@@ -49,7 +51,7 @@ final class SavedSearchesViewModel {
       phase = .loaded
     } catch {
       searches = []
-      phase = .failed(Self.message(for: error, fallback: .loadFailed))
+      phase = .failed(message(for: error, fallback: .loadFailed))
     }
   }
 
@@ -80,7 +82,7 @@ final class SavedSearchesViewModel {
       phase = .loaded
       return true
     } catch {
-      saveError = Self.message(for: error, fallback: .saveFailed)
+      saveError = message(for: error, fallback: .saveFailed)
       return false
     }
   }
@@ -100,10 +102,15 @@ final class SavedSearchesViewModel {
 
   func toggleFavorite(_ search: SavedSearch) async {
     actionError = nil
+    // Tapped inside a sheet, which has its own place for errors and would hide the notice behind it.
+    guard !writeGate.isReadOnly() else {
+      actionError = writeGate.noticeMessage
+      return
+    }
     do {
       replace(try await repository.setFavorite(id: search.id, isFavorite: !search.isFavorite))
     } catch {
-      actionError = Self.message(for: error, fallback: .updateFailed)
+      actionError = message(for: error, fallback: .updateFailed)
     }
   }
 
@@ -113,7 +120,7 @@ final class SavedSearchesViewModel {
       try await repository.delete(id: search.id)
       searches.removeAll { $0.id == search.id }
     } catch {
-      actionError = Self.message(for: error, fallback: .deleteFailed)
+      actionError = message(for: error, fallback: .deleteFailed)
     }
   }
 
@@ -142,7 +149,8 @@ final class SavedSearchesViewModel {
     return mine.filter(\.isFavorite) + mine.filter { !$0.isFavorite }
   }
 
-  private static func message(for error: Error, fallback: SavedSearchesError) -> String {
-    (error as? SavedSearchesError ?? fallback).userMessage
+  private func message(for error: Error, fallback: SavedSearchesError) -> String {
+    let reason = error as? SavedSearchesError ?? fallback
+    return reason == .readOnly && writeGate.isReadOnly() ? writeGate.noticeMessage : reason.userMessage
   }
 }

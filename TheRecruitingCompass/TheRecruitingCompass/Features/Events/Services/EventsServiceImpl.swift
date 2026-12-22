@@ -107,7 +107,7 @@ final class EventsServiceImpl: EventsManaging, Sendable {
         .from("events")
         .delete()
         .eq("id", value: id)
-        .execute()
+        .executeChangingRows()
       logger.info("Event deleted: \(id)")
     } catch {
       logger.error("deleteEvent \(id) failed: \(error.localizedDescription)")
@@ -176,7 +176,7 @@ final class EventsServiceImpl: EventsManaging, Sendable {
         .from("performance_metrics")
         .delete()
         .eq("id", value: id)
-        .execute()
+        .executeChangingRows()
       logger.info("Metric deleted: \(id)")
     } catch {
       logger.error("deleteMetric \(id) failed: \(error.localizedDescription)")
