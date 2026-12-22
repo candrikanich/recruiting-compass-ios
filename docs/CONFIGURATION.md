@@ -48,7 +48,8 @@ Release builds report crashes and app hangs to Sentry project `chris-andrikanich
 (`Core/Services/CrashReporting.swift`). Anonymous by design — no user id, no screenshots, no tracing.
 
 - `SENTRY_DSN` (Xcode Cloud workflow env, or `Release.xcconfig` for local archives) → `SentryDSN` in
-  `Config/Info-Release.plist`. Empty = disabled. Debug builds never report (the key isn't in `Config/Info.plist`).
+  `Config/Info-Release.plist`. Required for Xcode Cloud archive builds: `ci_scripts/ci_pre_xcodebuild.sh` fails the archive when it is missing
+  (other actions only get a warning from `ci_post_clone.sh`). Debug builds never report (the key isn't in `Config/Info.plist`).
 - `SENTRY_AUTH_TOKEN` (**Secret**, org auth token with `project:releases`) → `ci_scripts/ci_post_xcodebuild.sh`
   uploads the archive's dSYMs so stack traces are symbolicated. Missing token = warning, build still succeeds.
 - Privacy: `PrivacyInfo.xcprivacy` declares Crash Data + Other Diagnostic Data (not linked, not tracking). The
