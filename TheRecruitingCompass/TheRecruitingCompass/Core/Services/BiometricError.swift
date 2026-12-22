@@ -1,4 +1,5 @@
 import Foundation
+import LocalAuthentication
 
 enum BiometricError: LocalizedError {
   case notAvailable
@@ -17,3 +18,15 @@ enum BiometricError: LocalizedError {
 }
 
 extension BiometricError: Equatable {}
+
+extension BiometricError {
+  init(_ code: LAError.Code) {
+    switch code {
+    case .biometryLockout: self = .lockout
+    // The app went to the background before the prompt could appear. Nobody failed, so stay on the lock.
+    case .userCancel, .appCancel, .systemCancel, .notInteractive: self = .cancelled
+    case .biometryNotAvailable, .biometryNotEnrolled: self = .notAvailable
+    default: self = .failed
+    }
+  }
+}

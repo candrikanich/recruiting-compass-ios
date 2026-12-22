@@ -2,8 +2,7 @@ import SwiftUI
 
 struct BiometricLockView: View {
   let authManager: AuthManager
-  let onSuccess: () -> Void
-  let onFailure: () -> Void
+  @State private var isSigningOut = false
 
   @ScaledMetric private var iconSize: CGFloat = 56
   @Environment(\.horizontalSizeClass) private var sizeClass
@@ -43,7 +42,9 @@ struct BiometricLockView: View {
           }
           .accessibilityLabel(String(localized: "Sign in with Face ID"))
 
-          Button(action: onFailure) {
+          Button {
+            Task { await signOut() }
+          } label: {
             Text("Use password instead")
               .font(.brand(.footnote))
               .foregroundStyle(Color.Brand.forest100)
@@ -53,6 +54,15 @@ struct BiometricLockView: View {
           .accessibilityHint("Returns to the login form")
         }
         .padding(.horizontal, 40)
+        .disabled(isSigningOut)
+        .opacity(isSigningOut ? 0 : 1)
+        .overlay {
+          if isSigningOut {
+            ProgressView()
+              .tint(.white)
+              .accessibilityLabel(String(localized: "Signing out"))
+          }
+        }
       }
       .frame(maxWidth: sizeClass == .regular ? 672 : .infinity)
     }
@@ -62,11 +72,21 @@ struct BiometricLockView: View {
   private func authenticate() async {
     do {
       try await authManager.authenticateWithBiometrics()
-      onSuccess()
     } catch BiometricError.cancelled {
       // User cancelled — stay on lock screen so they can retry
     } catch {
-      onFailure()
+      // Another iPad window may have unlocked the app while this one's prompt was failing.
+      guard authManager.isLocked else { return }
+      await signOut()
     }
+  }
+
+  /// The lock stays up until the account is gone; sign-out waits on the network first.
+  private func signOut() async {
+    guard !isSigningOut else { return }
+    isSigningOut = true
+    // logout() logs a failed server sign-out and still clears local state, and never throws in practice;
+    // `try?` only discards the throwing signature, so there is nothing to show the user.
+    try? await authManager.logout()
   }
 }

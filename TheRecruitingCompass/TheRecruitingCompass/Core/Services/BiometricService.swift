@@ -22,16 +22,7 @@ final class BiometricService: BiometricServiceProtocol {
       )
       if !success { throw BiometricError.failed }
     } catch let laError as LAError {
-      switch laError.code {
-      case .biometryLockout:
-        throw BiometricError.lockout
-      case .userCancel, .appCancel, .systemCancel:
-        throw BiometricError.cancelled
-      case .biometryNotAvailable, .biometryNotEnrolled:
-        throw BiometricError.notAvailable
-      default:
-        throw BiometricError.failed
-      }
+      throw BiometricError(laError.code)
     }
   }
 }
