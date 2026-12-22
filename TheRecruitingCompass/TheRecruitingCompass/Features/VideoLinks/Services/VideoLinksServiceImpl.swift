@@ -122,7 +122,7 @@ final class VideoLinksServiceImpl: VideoLinksManaging, Sendable {
       .delete()
       .eq("id", value: id)
       .eq("user_id", value: userId)
-      .execute()
+      .executeChangingRows()
 
     logger.info("Deleted video link: \(id)")
   }

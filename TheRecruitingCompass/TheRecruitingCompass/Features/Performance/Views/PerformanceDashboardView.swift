@@ -36,13 +36,14 @@ struct PerformanceDashboardView: View {
         }
 
         Button {
-          viewModel.showAddForm = true
+          viewModel.startAdding()
         } label: {
           Label("Log metric", systemImage: "plus")
         }
         .accessibilityLabel(String(localized: "Log new metric"))
       }
     }
+    .writeGated(by: viewModel.writeGate)
     .sheet(isPresented: $viewModel.showAddForm) {
       NavigationStack {
         ScrollView {
@@ -58,6 +59,7 @@ struct PerformanceDashboardView: View {
         }
         .navigationTitle("Log metric")
         .navigationBarTitleDisplayMode(.inline)
+        .errorAlert($viewModel.errorMessage)
       }
       .presentationDetents([.large])
     }
@@ -79,6 +81,7 @@ struct PerformanceDashboardView: View {
         }
         .navigationTitle("Edit metric")
         .navigationBarTitleDisplayMode(.inline)
+        .errorAlert($viewModel.errorMessage)
       }
       .presentationDetents([.large])
     }
@@ -162,7 +165,7 @@ struct PerformanceDashboardView: View {
       actionTitle: String(localized: "Log your first metric"),
       actionHint: String(localized: "Opens the form to log a performance metric")
     ) {
-      viewModel.showAddForm = true
+      viewModel.startAdding()
     }
     .frame(maxHeight: .infinity)
   }

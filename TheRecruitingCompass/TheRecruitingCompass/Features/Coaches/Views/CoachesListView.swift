@@ -36,6 +36,7 @@ struct CoachesListView: View {
         prompt: "Search coaches..."
       )
       .recentSearchSuggestions(savedSearches, text: $viewModel.filters.searchText)
+      .writeGated(by: viewModel.writeGate)
       .refreshable { await viewModel.loadCoaches() }
       .task { await savedSearches.load() }
       .onChange(of: familyManager.familySwitchCount) {

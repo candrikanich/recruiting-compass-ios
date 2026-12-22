@@ -307,6 +307,8 @@ private struct HelpAccountContent: View {
         HelpStepCard(step: 3, title: "Save changes", bodyText: "Tap Save changes. Fit signals for all your schools will update within a few seconds.", isLast: true)
       }
 
+      sectionBlock { HelpReadOnlyPlan() }
+
       sectionBlock {
         HelpSectionHeader(title: "Managing family members")
         Text("Family members (parents, guardians) can view your recruiting profile and help keep it up to date.")

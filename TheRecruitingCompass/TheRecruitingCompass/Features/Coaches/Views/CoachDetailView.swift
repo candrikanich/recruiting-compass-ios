@@ -130,6 +130,8 @@ struct CoachDetailView: View {
   @ViewBuilder
   private func sheetsAndAlerts(_ content: some View) -> some View {
     content
+      .writeGated(by: viewModel.writeGate)
+      .errorAlert($viewModel.errorMessage, when: viewModel.coach != nil && !viewModel.isEditing)
       .sheet(isPresented: $viewModel.isEditing) {
         if viewModel.editedCoach != nil {
           CoachEditForm(
@@ -139,6 +141,7 @@ struct CoachDetailView: View {
             onSave: { await viewModel.saveChanges() },
             onCancel: { viewModel.cancelEditing() }
           )
+          .errorAlert($viewModel.errorMessage)
         }
       }
       .sheet(item: $quickCommunicationContext) { context in
@@ -381,6 +384,7 @@ struct CoachDetailView: View {
         .foregroundStyle(.secondary)
     }
     Button {
+      guard !viewModel.writeGate.blocksWrite() else { return }
       sendProfileVM.copyTrackingLink()
     } label: {
       Label(
@@ -415,6 +419,8 @@ struct CoachDetailView: View {
   /// Resolve the profile URL + boilerplate, then route to the matching channel.
   private func startSendProfile(coach: Coach) {
     guard featureFlags.isEnabled(.athleteMessages) else { return }
+    // The public profile is hidden while the plan is read-only, so the coach would get a link that doesn't work.
+    guard !viewModel.writeGate.blocksWrite() else { return }
     Task {
       switch await sendProfileVM.prepare(for: coach) {
       case let .email(message): presentComposer(.email, message)

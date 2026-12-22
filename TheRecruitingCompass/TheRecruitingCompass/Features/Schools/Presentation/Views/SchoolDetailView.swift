@@ -75,6 +75,7 @@ struct SchoolDetailView: View {
     .refreshable {
       await viewModel.loadSchool()
     }
+    .writeGated(by: viewModel.writeGate)
     .onPushSettled($isPushSettled)
     .task {
       await viewModel.loadSchool()
@@ -90,6 +91,7 @@ struct SchoolDetailView: View {
     } message: { message in
       Text(message)
     }
+    .errorAlert($viewModel.deleteErrorMessage)
     .confirmationDialog(
       "Delete school?",
       isPresented: $viewModel.showDeleteConfirmation,
@@ -184,6 +186,7 @@ struct SchoolDetailView: View {
         onCancel: { viewModel.cancelEditingCoachingPhilosophy() },
         isSaving: viewModel.isSavingCoachingPhilosophy
       )
+      .errorAlert($viewModel.errorMessage)
     }
     .navigationDestination(item: $navigationDestination) { destination in
       switch destination {
@@ -221,6 +224,7 @@ struct SchoolDetailView: View {
         onCancel: { viewModel.cancelEditingBasicInfo() },
         isSaving: viewModel.isSavingBasicInfo
       )
+      .errorAlert($viewModel.errorMessage)
     }
     .toast(
       isShowing: $showAdvanceToast,

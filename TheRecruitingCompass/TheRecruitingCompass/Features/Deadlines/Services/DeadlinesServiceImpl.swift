@@ -139,7 +139,7 @@ final class DeadlinesServiceImpl: DeadlinesManaging, Sendable {
       .delete()
       .eq("id", value: id)
       .eq("family_unit_id", value: familyUnitId)
-      .execute()
+      .executeChangingRows()
 
     logger.info("Deleted deadline: \(id)")
   }

@@ -50,11 +50,14 @@ struct DocumentDetailView: View {
     .refreshable {
       await viewModel.loadDocument()
     }
+    .writeGated(by: viewModel.writeGate)
     .sheet(isPresented: $viewModel.showEditSheet) {
       DocumentEditSheet(viewModel: viewModel)
+        .errorAlert($viewModel.errorMessage)
     }
     .sheet(isPresented: $viewModel.showShareModal) {
       DocumentShareSheet(viewModel: viewModel)
+        .errorAlert($viewModel.errorMessage)
     }
     .confirmationDialog("Delete document", isPresented: $viewModel.showDeleteConfirmation, titleVisibility: .visible) {
       Button("Delete", role: .destructive) { Task { await viewModel.deleteDocument() } }
@@ -184,7 +187,10 @@ struct DocumentDetailView: View {
           versions: viewModel.versions,
           isUploadingNewVersion: viewModel.isUploadingNewVersion,
           uploadProgress: viewModel.uploadProgress,
-          onUploadTap: { showFileImporter = true },
+          onUploadTap: {
+            guard !viewModel.writeGate.blocksWrite() else { return }
+            showFileImporter = true
+          },
           onRestore: { viewModel.confirmRestore(version: $0) }
         )
       }

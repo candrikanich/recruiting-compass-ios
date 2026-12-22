@@ -41,6 +41,7 @@ struct InteractionsListView: View {
     contentView
       .navigationTitle(viewModel.isAthlete ? "My interactions" : "Interactions")
       .searchable(text: $viewModel.filters.searchText, prompt: "Subject, content...")
+      .writeGated(by: viewModel.writeGate)
       .refreshable { await viewModel.loadInteractions() }
       .task { await viewModel.loadInteractions() }
       .confirmationDialog("Delete interaction", isPresented: $viewModel.showDeleteConfirmation, titleVisibility: .visible) {

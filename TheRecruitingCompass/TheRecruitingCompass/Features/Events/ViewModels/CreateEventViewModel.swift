@@ -265,13 +265,13 @@ final class CreateEventViewModel {
       return event.id
     } catch {
       logger.error("Failed to create event: \(error.localizedDescription)")
-      self.errorMessage = createEventErrorMessage(for: error)
+      self.errorMessage = await createEventErrorMessage(for: error)
       return nil
     }
   }
 
-  private func createEventErrorMessage(for error: Error) -> String {
-    if let subscriptionMessage = writeGate.subscriptionMessage(for: error) { return subscriptionMessage }
+  private func createEventErrorMessage(for error: Error) async -> String {
+    if let subscriptionMessage = await writeGate.explanation(for: error) { return subscriptionMessage }
     if isPermissionDenied(error) {
       return String(localized: "You don't have permission to add events for this athlete.")
     }

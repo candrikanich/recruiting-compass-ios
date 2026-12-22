@@ -94,6 +94,7 @@ struct AddSchoolView: View {
         .accessibilityLabel(String(localized: "Back to schools list"))
       }
     }
+    .writeGated(by: viewModel.writeGate, closesScreen: true)
     .alert("Error", isPresented: $viewModel.isShowingError) {
     } message: {
       if let error = viewModel.submitError {

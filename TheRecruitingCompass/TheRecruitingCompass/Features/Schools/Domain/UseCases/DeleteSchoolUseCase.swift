@@ -24,7 +24,7 @@ struct DeleteSchoolUseCase: Sendable {
     do {
       try await repository.deleteSchool(id: id)
       return .simple
-    } catch {
+    } catch where !isWriteRefused(error) {
       logger.warning("Simple delete failed, attempting cascade delete: \(error.localizedDescription)")
       let result = try await repository.cascadeDeleteSchool(id: id)
       return .cascade(result)

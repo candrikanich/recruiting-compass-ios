@@ -67,6 +67,7 @@ struct DashboardView: View {
         }
 
         TrialBanner()
+        ReadOnlyBanner()
 
         if showsFoundingBanner, let familyUnitId = familyManager.familyUnitId {
           FoundingBanner {
@@ -143,6 +144,7 @@ struct DashboardView: View {
         }
       })
       // Keyed on the athlete: a family reload can select one by itself (an invited player just joined).
+      .writeGated(by: viewModel.writeGate)
       .task(id: viewModel.nextUpOwnerId) {
         viewModel.isSummaryRPCEnabled = { [featureFlags] in featureFlags.isEnabled(.dashboardSummaryRPC) }
         await viewModel.loadIfStale()
@@ -353,7 +355,6 @@ struct DashboardView: View {
       SchoolRecommendationsWidget(
         recommendations: viewModel.recommendations,
         onAdd: { rec in
-          nuxProgressManager.completeItem(.firstSchool)
           Task { await viewModel.addRecommendedSchool(rec) }
         },
         onDismiss: { rec in

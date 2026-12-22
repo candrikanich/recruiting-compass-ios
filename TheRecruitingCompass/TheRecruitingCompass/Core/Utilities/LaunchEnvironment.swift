@@ -44,6 +44,15 @@ enum LaunchEnvironment {
     #endif
   }
 
+  /// Debug-only: `--read-only-gallery` launches the read-only banner, notice and forms on a made-up plan. False in Release.
+  static func showsReadOnlyGallery(arguments: [String]) -> Bool {
+    #if DEBUG
+    arguments.contains("--read-only-gallery")
+    #else
+    false
+    #endif
+  }
+
   /// Debug-only: `--profile-inbox-gallery` launches Player details > Inbox on an in-memory service. False in Release.
   static func showsProfileInboxGallery(arguments: [String]) -> Bool {
     #if DEBUG

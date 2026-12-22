@@ -64,6 +64,7 @@ struct AddInteractionView: View {
         .accessibilityLabel(String(localized: "Cancel and return to school details"))
       }
     }
+    .writeGated(by: viewModel.writeGate, closesScreen: true)
     .alert("Error", isPresented: $viewModel.isShowingErrorAlert) {
     } message: {
       if let error = viewModel.errorMessage {
@@ -87,6 +88,7 @@ struct AddInteractionView: View {
             }
           }
         )
+        .errorAlert($viewModel.errorMessage)
       }
     .sheet(isPresented: $viewModel.showOtherCoachSheet) {
       OtherCoachSheet(

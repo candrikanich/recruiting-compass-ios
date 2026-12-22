@@ -35,8 +35,7 @@ struct VideoLinksEditorView: View {
       if showsAddButton {
         ToolbarItem(placement: .topBarTrailing) {
           Button {
-            editingLink = nil
-            isShowingAddSheet = true
+            openForm(editing: nil)
           } label: {
             Image(systemName: "plus")
           }
@@ -45,20 +44,23 @@ struct VideoLinksEditorView: View {
         }
       }
     }
+    .writeGated(by: viewModel.writeGate)
     .sheet(isPresented: $isShowingAddSheet) {
       NavigationStack {
         AddEditVideoLinkView(viewModel: viewModel, editingLink: editingLink)
+          .errorAlert($viewModel.errorMessage)
       }
     }
-    .alert("Error", isPresented: $viewModel.isShowingErrorAlert) {
-    } message: {
-      if let error = viewModel.errorMessage {
-        Text(error)
-      }
-    }
+    .errorAlert($viewModel.errorMessage, when: !isShowingAddSheet)
     .task {
       await viewModel.load()
     }
+  }
+
+  private func openForm(editing link: VideoLink?) {
+    guard !viewModel.writeGate.blocksWrite() else { return }
+    editingLink = link
+    isShowingAddSheet = true
   }
 
   // MARK: - Empty State
@@ -72,8 +74,7 @@ struct VideoLinksEditorView: View {
       actionTitle: showsAddButton ? String(localized: "Add your first video link") : nil,
       actionHint: showsAddButton ? String(localized: "Opens the form to add a video link") : nil
     ) {
-      editingLink = nil
-      isShowingAddSheet = true
+      openForm(editing: nil)
     }
     .frame(maxHeight: .infinity)
   }
@@ -88,8 +89,7 @@ struct VideoLinksEditorView: View {
           .contentShape(Rectangle())
           .onTapGesture {
             guard !viewModel.isReadOnly else { return }
-            editingLink = link
-            isShowingAddSheet = true
+            openForm(editing: link)
           }
           .swipeActions(edge: .trailing) {
             if !viewModel.isReadOnly {

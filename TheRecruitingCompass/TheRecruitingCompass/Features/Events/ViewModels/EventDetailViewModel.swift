@@ -247,8 +247,8 @@ final class EventDetailViewModel {
   }
 
   /// Surfaces a failed event write; on a read-only plan a permission failure explains the subscription instead.
-  private func reportWriteFailure(_ error: Error, fallback: String) {
-    let message = writeGate.subscriptionMessage(for: error) ?? fallback
+  private func reportWriteFailure(_ error: Error, fallback: String) async {
+    let message = await writeGate.explanation(for: error) ?? fallback
     ViewModelHelpers.handleError(error, userMessage: message, logger: logger) { self.errorMessage = $0 }
   }
 
@@ -268,7 +268,7 @@ final class EventDetailViewModel {
         logger.info("Event marked as attended: \(self.eventId)")
         await invalidateEventsListCache()
       } catch {
-        reportWriteFailure(error, fallback: String(localized: "Failed to update event. Please try again."))
+        await reportWriteFailure(error, fallback: String(localized: "Failed to update event. Please try again."))
         hapticErrorTrigger += 1
       }
     }
@@ -284,7 +284,6 @@ final class EventDetailViewModel {
   }
 
   func updateEvent() async {
-    guard !writeGate.blocksWrite() else { return }
     await ViewModelHelpers.withLoading(set: { self.isSaving = $0 }) {
       do {
         let request = editData.toUpdateRequest()
@@ -296,7 +295,7 @@ final class EventDetailViewModel {
         logger.info("Event updated: \(self.eventId)")
         await invalidateEventsListCache()
       } catch {
-        reportWriteFailure(error, fallback: String(localized: "Failed to update event. Please try again."))
+        await reportWriteFailure(error, fallback: String(localized: "Failed to update event. Please try again."))
         hapticErrorTrigger += 1
       }
     }
@@ -320,7 +319,7 @@ final class EventDetailViewModel {
         logger.info("Event deleted: \(self.eventId)")
         await invalidateEventsListCache()
       } catch {
-        reportWriteFailure(error, fallback: String(localized: "Failed to delete event. Please try again."))
+        await reportWriteFailure(error, fallback: String(localized: "Failed to delete event. Please try again."))
         hapticErrorTrigger += 1
       }
     }
@@ -329,6 +328,7 @@ final class EventDetailViewModel {
   // MARK: - Quick Log Interaction
 
   func startQuickLog() {
+    guard !writeGate.blocksWrite() else { return }
     interactionData = InteractionData()
     showQuickLogSheet = true
   }
@@ -365,7 +365,7 @@ final class EventDetailViewModel {
           await InMemoryCache.shared.remove(forKey: ListCacheKeys.interactionsForFamily(familyUnitId: familyUnitId))
         }
       } catch {
-        ViewModelHelpers.handleError(error, userMessage: String(localized: "Failed to log interaction. Please try again."), logger: logger) { self.errorMessage = $0 }
+        await reportWriteFailure(error, fallback: String(localized: "Failed to log interaction. Please try again."))
         hapticErrorTrigger += 1
       }
     }
@@ -377,6 +377,7 @@ final class EventDetailViewModel {
     guard let selectedCoachId, let event else { return }
     var currentCoaches = event.coachesPresent ?? []
     guard !currentCoaches.contains(selectedCoachId) else { return }
+    guard !writeGate.blocksWrite() else { return }
 
     isUpdatingCoaches = true
     defer {
@@ -396,12 +397,13 @@ final class EventDetailViewModel {
       logger.info("Coach added to event: \(self.eventId)")
     } catch {
       logger.error("Failed to add coach: \(error.localizedDescription)")
-      self.errorMessage = String(localized: "Failed to add coach. Please try again.")
+      self.errorMessage = await writeGate.explanation(for: error) ?? String(localized: "Failed to add coach. Please try again.")
       hapticErrorTrigger += 1
     }
   }
 
   func removeCoach(id coachId: String) async {
+    guard !writeGate.blocksWrite() else { return }
     guard let event else { return }
     let currentCoaches = (event.coachesPresent ?? []).filter { $0 != coachId }
 
@@ -414,7 +416,7 @@ final class EventDetailViewModel {
         showSuccess(String(localized: "Coach removed"))
         logger.info("Coach removed from event: \(self.eventId)")
       } catch {
-        ViewModelHelpers.handleError(error, userMessage: String(localized: "Failed to remove coach. Please try again."), logger: logger) { self.errorMessage = $0 }
+        await reportWriteFailure(error, fallback: String(localized: "Failed to remove coach. Please try again."))
         hapticErrorTrigger += 1
       }
     }
@@ -423,6 +425,7 @@ final class EventDetailViewModel {
   // MARK: - Metrics
 
   func startAddMetric() {
+    guard !writeGate.blocksWrite() else { return }
     newMetricData = NewMetricData()
     showMetricForm = true
   }
@@ -434,6 +437,7 @@ final class EventDetailViewModel {
 
   func addMetric() async {
     guard let userId, let value = newMetricData.parsedValue else { return }
+    guard !writeGate.blocksWrite() else { return }
     guard let familyUnitId = familyManager.resolvedFamilyUnitId else {
       errorMessage = FamilyUnitID.MissingError.missing.errorDescription
       return
@@ -462,13 +466,14 @@ final class EventDetailViewModel {
         // Invalidate PerformanceDashboardViewModel's cached list (Phase 3.6).
         await InMemoryCache.shared.remove(forKey: ListCacheKeys.metrics(userId: userId))
       } catch {
-        ViewModelHelpers.handleError(error, userMessage: String(localized: "Failed to save metric. Please try again."), logger: logger) { self.errorMessage = $0 }
+        await reportWriteFailure(error, fallback: String(localized: "Failed to save metric. Please try again."))
         hapticErrorTrigger += 1
       }
     }
   }
 
   func deleteMetric(id metricId: String) async {
+    guard !writeGate.blocksWrite() else { return }
     do {
       try await eventsService.deleteMetric(id: metricId)
       metrics.removeAll { $0.id == metricId }
@@ -477,7 +482,7 @@ final class EventDetailViewModel {
       logger.info("Metric deleted: \(metricId)")
     } catch {
       logger.error("Failed to delete metric: \(error.localizedDescription)")
-      self.errorMessage = String(localized: "Failed to delete metric. Please try again.")
+      self.errorMessage = await writeGate.explanation(for: error) ?? String(localized: "Failed to delete metric. Please try again.")
       hapticErrorTrigger += 1
     }
   }

@@ -32,6 +32,7 @@ final class DocumentsListViewModel {
     get { errorMessage != nil }
     set { if !newValue { errorMessage = nil } }
   }
+  let writeGate = WriteGate()
   var isUploadFormPresented = false
   var isFilterSheetPresented = false
   var uploadProgress: Double = 0
@@ -271,6 +272,7 @@ final class DocumentsListViewModel {
   // MARK: - Upload Form
 
   func presentUploadForm() {
+    guard !writeGate.blocksWrite() else { return }
     resetUploadForm()
     isUploadFormPresented = true
   }
@@ -298,6 +300,16 @@ final class DocumentsListViewModel {
   }
 
   func uploadDocument() async {
+    // The file is stored before the document is saved, so a refused save would leave it behind.
+    guard !writeGate.isReadOnly() else {
+      uploadError = writeGate.noticeMessage
+      return
+    }
+
+    await saveUpload()
+  }
+
+  private func saveUpload() async {
     guard let userId = targetUserId, let uploaderId = authManager.user?.id else { return }
     guard let type = uploadType else {
       uploadError = "Please select a document type."
@@ -366,7 +378,7 @@ final class DocumentsListViewModel {
       dismissUploadForm()
     } catch {
       logger.error("Upload failed: \(error.localizedDescription)")
-      uploadError = "Upload failed. Please check your connection and try again."
+      uploadError = await writeGate.explanation(for: error) ?? "Upload failed. Please check your connection and try again."
     }
   }
 
@@ -389,6 +401,7 @@ final class DocumentsListViewModel {
   // MARK: - Delete
 
   func deleteDocument(id: String) async {
+    guard !writeGate.blocksWrite() else { return }
     guard let userId = targetUserId else { return }
 
     do {
@@ -397,13 +410,14 @@ final class DocumentsListViewModel {
       await invalidateDocumentsListCache()
     } catch {
       logger.error("Delete failed: \(error.localizedDescription)")
-      self.errorMessage = "Failed to delete document. Please try again."
+      self.errorMessage = await writeGate.explanation(for: error) ?? "Failed to delete document. Please try again."
     }
   }
 
   /// Revokes this school's share (school-scoped view only). The document is
   /// preserved in the library; only the link to `schoolScopeId` is removed.
   func unshareFromScope(id: String) async {
+    guard !writeGate.blocksWrite() else { return }
     guard let scope = schoolScopeId else { return }
 
     do {
@@ -412,7 +426,7 @@ final class DocumentsListViewModel {
       await invalidateDocumentsListCache()
     } catch {
       logger.error("Unshare failed: \(error.localizedDescription)")
-      self.errorMessage = "Failed to remove document. Please try again."
+      self.errorMessage = await writeGate.explanation(for: error) ?? "Failed to remove document. Please try again."
     }
   }
 

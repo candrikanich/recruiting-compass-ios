@@ -54,6 +54,7 @@ struct DocumentsListView: View {
         .accessibilityHint("Opens form to upload a document")
       }
     }
+    .writeGated(by: viewModel.writeGate)
     .sheet(isPresented: $viewModel.isUploadFormPresented) {
       DocumentUploadSheet(viewModel: viewModel)
     }
@@ -94,6 +95,11 @@ struct DocumentsListView: View {
 
   var body: some View {
     content
+  }
+
+  private func requestDelete(_ doc: Document) {
+    guard !viewModel.writeGate.blocksWrite() else { return }
+    documentToDelete = doc
   }
 
   @ViewBuilder
@@ -173,12 +179,12 @@ struct DocumentsListView: View {
             document: doc,
             schoolName: viewModel.schoolName(for: doc.schoolId),
             onTap: { viewModel.presentViewer(for: doc) },
-            onDelete: { documentToDelete = doc }
+            onDelete: { requestDelete(doc) }
           )
           .matchedTransitionSource(id: doc.id, in: rowZoomNamespace)
           .contextMenu {
             Button(role: .destructive) {
-              documentToDelete = doc
+              requestDelete(doc)
             } label: {
               Label("Delete", systemImage: "trash")
             }
@@ -192,7 +198,7 @@ struct DocumentsListView: View {
             document: doc,
             schoolName: viewModel.schoolName(for: doc.schoolId),
             onTap: { viewModel.presentViewer(for: doc) },
-            onDelete: { documentToDelete = doc }
+            onDelete: { requestDelete(doc) }
           )
           .matchedTransitionSource(id: doc.id, in: rowZoomNamespace)
         }
