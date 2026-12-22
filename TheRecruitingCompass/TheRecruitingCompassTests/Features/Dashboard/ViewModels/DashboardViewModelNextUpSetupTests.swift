@@ -13,7 +13,9 @@ final class DashboardViewModelNextUpSetupTests: XCTestCase {
   private let videos = MockVideoLinksService()
   private let progressService = MockNuxProgressService()
   private let timelineAPI = MockTimelineAPIService()
-  private lazy var family = ParentViewingAthleteFixture.makeFamilyManager(authManager: auth)
+  private let familyService = MockFamilyService()
+  private lazy var family = ParentViewingAthleteFixture.makeFamilyManager(
+    authManager: auth, familyService: familyService)
   private lazy var sut = DashboardViewModel(
     authManager: auth, dashboardService: service, taskStorage: MockQuickTaskStorage(), familyManager: family,
     preferenceService: preferences, recommendationService: NoRecommendations(),
@@ -190,6 +192,59 @@ final class DashboardViewModelNextUpSetupTests: XCTestCase {
     sut.widgetVisibility.widgets.actionItems = false
 
     XCTAssertFalse(content.items.contains { $0.id == "suggestion:off" })
+  }
+
+  // MARK: - Family members
+
+  private func failTheFamilyReload(members: Int) async {
+    familyService.stubbedMemberships = family.currentMember.map { [$0] }
+    familyService.stubbedFamilyMembers = family.familyMembers
+    family.familyMembers = Array(family.familyMembers.prefix(members))
+    familyService.shouldSucceed = false
+    await family.loadFamilyData(forceFresh: true)
+  }
+
+  func test_unreadableFamily_holdsBackTheInvite_andRetryReadsItAgain() async {
+    await loadEverything()
+    await failTheFamilyReload(members: 1)
+
+    XCTAssertTrue(content.hasSetupFailure)
+    XCTAssertFalse(setupKeys.contains("setup:invite_family"))
+    let statsFetches = service.fetchStatsCallCount
+    let familyReads = familyService.getMembershipsCallCount
+
+    familyService.shouldSucceed = true
+    await retry()
+
+    XCTAssertEqual(familyService.getMembershipsCallCount, familyReads + 1)
+    XCTAssertFalse(family.didLastReadFail)
+    XCTAssertEqual(service.fetchStatsCallCount, statsFetches, "nothing else had failed")
+  }
+
+  func test_aFailedReloadWithOtherMembersAlreadyKnown_hasNothingToReport() async {
+    await loadEverything()
+    await failTheFamilyReload(members: 2)
+
+    XCTAssertFalse(content.hasSetupFailure)
+  }
+
+  func test_aCancelledFamilyRead_isNotAFailure() async {
+    await loadEverything()
+    familyService.shouldSucceed = false
+    familyService.mockError = CancellationError()
+
+    await family.loadFamilyData(forceFresh: true)
+
+    XCTAssertFalse(family.didLastReadFail)
+  }
+
+  func test_signingOut_forgetsAFailedFamilyRead() async {
+    await loadEverything()
+    await failTheFamilyReload(members: 1)
+
+    family.reset()
+
+    XCTAssertFalse(family.didLastReadFail)
   }
 
   /// A view's cancelled load is still held until it finishes; joining it would leave the athlete never loaded.

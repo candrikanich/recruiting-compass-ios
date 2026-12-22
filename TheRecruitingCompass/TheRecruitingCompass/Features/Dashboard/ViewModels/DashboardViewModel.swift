@@ -61,9 +61,17 @@ final class DashboardViewModel {
   private var profileReadFailure: (ownerId: String, steps: Set<NuxChecklistKey>)?
 
   var unreadableSetupSteps: Set<NuxChecklistKey> {
-    guard let profileReadFailure, profileReadFailure.ownerId == targetUserId else { return [] }
-    return profileReadFailure.steps
+    var steps: Set<NuxChecklistKey> = isFamilyUnreadable ? [.inviteFamily] : []
+    if let profileReadFailure, profileReadFailure.ownerId == targetUserId { steps.formUnion(profileReadFailure.steps) }
+    return steps
   }
+
+  var isProfileUnreadable: Bool { profileReadFailure.map { $0.ownerId == targetUserId } ?? false }
+
+  /// A family read failed and the members on hand don't already answer the invite step.
+  var isFamilyUnreadable: Bool { familyManager.didLastReadFail && familyManager.familyMembers.count <= 1 }
+
+  func reloadFamily() async { await familyManager.loadFamilyData(forceFresh: true) }
   var recommendations: [SchoolRecommendation] = []
   /// Catalog keys added from the recommendations widget, with when they were added. The web API caches
   /// recommendations per athlete for 2 minutes and iOS inserts schools straight into Supabase (no cache
