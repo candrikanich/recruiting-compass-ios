@@ -7,6 +7,8 @@ import Foundation
 /// `GET /api/athlete/phase`
 struct AthletePhaseResponse: Decodable, Sendable {
   let phase: TimelinePhase
+  /// False when `phase` is only a placeholder for a missing graduation year. `nil` from a server without the field.
+  var graduationYearOnFile: Bool?
   let milestoneProgress: MilestoneProgress
   let canAdvance: Bool
 }

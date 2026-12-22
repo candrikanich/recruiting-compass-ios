@@ -5,12 +5,14 @@ import SwiftUI
 /// Tapping a row switches to the Tasks tab and reveals that item's phase card.
 struct WhatMattersNowWidget: View {
   let items: [WhatMattersItem]
-  let phaseLabel: String
+  /// `nil` when the school year isn't known.
+  let phaseLabel: String?
   let onSelectTask: (String) -> Void
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      Text(String(localized: "\(phaseLabel) year priorities to focus on"))
+      Text(phaseLabel.map { String(localized: "\($0) year priorities to focus on") }
+        ?? String(localized: "Priorities to focus on"))
         .font(.brand(.subheadline))
         .foregroundStyle(Color.secondaryText)
 

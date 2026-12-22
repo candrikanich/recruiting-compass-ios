@@ -13,6 +13,7 @@ final class MockTimelineAPIService: TimelineAPIManaging, @unchecked Sendable {
     percentComplete: 0
   )
   var stubbedCanAdvance = false
+  var stubbedGraduationYearOnFile: Bool? = true
   var stubbedStatusScore = 0
   var stubbedStatusLabel: StatusLabel = .atRisk
   var stubbedStatusColor = "red"
@@ -67,6 +68,7 @@ final class MockTimelineAPIService: TimelineAPIManaging, @unchecked Sendable {
     try throwIfNeeded()
     return AthletePhaseResponse(
       phase: stubbedPhase,
+      graduationYearOnFile: stubbedGraduationYearOnFile,
       milestoneProgress: stubbedMilestoneProgress,
       canAdvance: stubbedCanAdvance
     )
@@ -99,7 +101,8 @@ final class MockTimelineAPIService: TimelineAPIManaging, @unchecked Sendable {
     try throwIfNeeded()
     return AthleteOverviewResponse(
       phase: AthletePhaseResponse(
-        phase: stubbedPhase, milestoneProgress: stubbedMilestoneProgress, canAdvance: stubbedCanAdvance
+        phase: stubbedPhase, graduationYearOnFile: stubbedGraduationYearOnFile,
+        milestoneProgress: stubbedMilestoneProgress, canAdvance: stubbedCanAdvance
       ),
       status: AthleteStatusResponse(
         score: stubbedStatusScore, label: stubbedStatusLabel, color: stubbedStatusColor, breakdown: stubbedBreakdown

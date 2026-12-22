@@ -21,6 +21,8 @@ final class NuxProgressManager {
 
   var progress: NuxProgress = .empty
   var isLoaded = false
+  /// The saved progress couldn't be read, so `progress` is only a blank start.
+  private(set) var didLoadFail = false
 
   private struct PendingSave {
     let id = UUID()
@@ -73,6 +75,7 @@ final class NuxProgressManager {
       guard loadSession == session, currentUserId == userId else { return }
       confirmed = fetched
       progress = replayPending()
+      didLoadFail = false
       isLoaded = true
       logger.info("NUX progress loaded for user \(userId, privacy: .private) (\(self.progress.checklist.completedCount)/\(NuxChecklistKey.allCases.count))")
     } catch {
@@ -80,6 +83,7 @@ final class NuxProgressManager {
       logger.error("Failed to load NUX progress: \(error.localizedDescription)")
       confirmed = .empty
       progress = replayPending()
+      didLoadFail = true
       isLoaded = true
     }
   }
@@ -140,6 +144,7 @@ final class NuxProgressManager {
     endSession()
     progress = .empty
     isLoaded = false
+    didLoadFail = false
   }
 
   /// Resolves once every save requested so far has finished (succeeded, failed or been dropped).

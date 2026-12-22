@@ -158,6 +158,15 @@ final class GradeLevelHelperTests: XCTestCase {
     return utc.date(from: DateComponents(year: year, month: month, day: day, hour: 12))!
   }
 
+  func testGraduationYearRows_noYearSaved_startsUnchosen() {
+    XCTAssertEqual(GradeLevelHelper.graduationYearRows(saved: nil, allowed: [2027, 2028]), [nil, 2027, 2028])
+  }
+
+  func testGraduationYearRows_alwaysHasARowForTheSavedYear() {
+    XCTAssertEqual(GradeLevelHelper.graduationYearRows(saved: 2027, allowed: [2027, 2028]), [2027, 2028])
+    XCTAssertEqual(GradeLevelHelper.graduationYearRows(saved: 2026, allowed: [2027, 2028]), [2026, 2027, 2028])
+  }
+
   private func date(_ year: Int, _ month: Int, _ day: Int) -> Date {
     var comps = DateComponents()
     comps.year = year

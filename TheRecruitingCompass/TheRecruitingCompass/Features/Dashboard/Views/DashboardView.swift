@@ -421,7 +421,7 @@ struct DashboardView: View {
 
 extension DashboardView {
   fileprivate enum NextUpSheet: String, Identifiable {
-    case logInteraction, videoLinks
+    case logInteraction, videoLinks, playerDetails
     var id: String { rawValue }
   }
 
@@ -450,8 +450,10 @@ extension DashboardView {
       isReleasing: viewModel.isReleasingSuggestions,
       releaseFailed: viewModel.releaseSuggestionsFailed,
       parentViewingAthleteName: viewModel.isParentPreviewMode ? viewModel.selectedAthleteName : nil,
+      isParent: authManager.user?.role == .parent,
+      showsIntro: nuxProgressManager.showsYearPlanIntro,
       actions: .init(
-        openItem: openNextUpItem,
+        openItem: { openNextUp($0.destination) },
         dismiss: { suggestion in Task { await viewModel.dismissSuggestion(suggestion.id) } },
         complete: { suggestion in Task { await viewModel.completeSuggestion(suggestion.id) } },
         releaseQueued: { Task { await viewModel.releaseQueuedSuggestions() } },
@@ -464,22 +466,33 @@ extension DashboardView {
         },
         hideSetup: { nuxProgressManager.dismissChecklist() },
         showSetup: { nuxProgressManager.resumeChecklist() },
-        viewTimeline: { openMoreSection(.timeline) }
+        viewTimeline: { openMoreSection(.timeline) },
+        openPace: { openNextUp($0.nextUpDestination) },
+        addGraduationYear: { nextUpSheet = .playerDetails },
+        dismissIntro: { nuxProgressManager.dismissPrompt(YearPlanIntro.promptKey) }
       )
     )
     .id(viewModel.nextUpOwnerId)
-    .sheet(item: $nextUpSheet, onDismiss: { Task { await refreshTriggers.actionCompleted() } }, content: { sheet in
+    .sheet(item: $nextUpSheet, onDismiss: { Task { await nextUpSheetClosed() } }, content: { sheet in
       switch sheet {
       case .logInteraction:
         ActionItemAddInteractionSheet(familyUnitId: viewModel.currentFamilyUnitId, userId: viewModel.actingUserId)
       case .videoLinks:
         ActionItemVideoLinksSheet(userId: viewModel.actingUserId, familyUnitId: viewModel.currentFamilyUnitId)
+      case .playerDetails: PlayerDetailsSheet()
       }
     })
   }
 
-  private func openNextUpItem(_ item: NextUpItem) {
-    switch item.destination {
+  /// Any of them can change the steps or the school year, not only the dashboard's own numbers.
+  private func nextUpSheetClosed() async {
+    async let dashboard: Void = refreshTriggers.actionCompleted()
+    async let timeline: Void = loadTimelineSummaryIfShown()
+    _ = await (dashboard, timeline)
+  }
+
+  private func openNextUp(_ destination: NextUpDestination) {
+    switch destination {
     case .addSchool: showAddSchool = true
     case .coaches: switchTab(.coaches)
     case .settings: openMoreSection(.settings)
@@ -532,24 +545,6 @@ private struct DashboardAthleteSelectorSection: View {
       selectedAthleteId: selectedAthleteId,
       onSelect: onSelect
     )
-  }
-}
-
-private struct DashboardLoadingSection: View {
-  var body: some View {
-    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 16) {
-      ForEach(0..<6, id: \.self) { _ in
-        StatCard(
-          title: String(localized: "Loading"),
-          count: 0,
-          icon: "circle",
-          metric: .schools,
-          isEnabled: false,
-          destination: nil
-        )
-        .redacted(reason: .placeholder)
-      }
-    }
   }
 }
 

@@ -100,7 +100,7 @@ private struct HelpGettingStartedContent: View {
         Text(FirstRunCopy.helpAwaySummary)
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
-        HelpCallout(type: .info, text: FirstRunCopy.helpStatusScore)
+        HelpCallout(type: .info, text: FirstRunCopy.helpPace)
       }
 
       sectionBlock {
@@ -108,10 +108,10 @@ private struct HelpGettingStartedContent: View {
         Text("The dashboard gives you a snapshot of your recruiting progress at a glance.")
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
-        HelpImageSlot(caption: "The main dashboard showing your school list, current phase, and recent activity.")
+        HelpImageSlot(caption: "The main dashboard showing your school list, school year, and recent activity.")
         bulletList(items: [
           ("Next up", "your setup steps, reminders and grade tasks in one list, most important first"),
-          ("Current Phase", "where you are in the recruiting process (Freshman through Senior)"),
+          ("School year", "your year, freshman through senior. It sets which steps you see"),
           ("School list", "your saved schools with fit signals and interaction counts"),
           ("Recent activity", "latest interactions and notifications")
         ])
@@ -226,30 +226,38 @@ private struct HelpPhasesContent: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 24) {
       sectionBlock {
-        HelpSectionHeader(title: "Overview of recruiting phases")
-        Text("The recruiting process is organized into four phases that map to your high school career. Each phase unlocks specific features and actions in the app.")
+        HelpSectionHeader(title: "How your plan works")
+        Text("Each school year has its own steps. Next up on your dashboard shows what to do now, and Timeline shows all four years.")
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
-        HelpImageSlot(caption: "The four recruiting phases: Freshman, Sophomore, Junior, and Senior.")
+        HelpCallout(type: .tip, text: "Want the short version again? Tap your school year next to Next up.")
       }
 
       sectionBlock {
-        HelpSectionHeader(title: "What each phase means")
-        phaseCard(title: "Freshman", badge: .optional, text: "The awareness phase. Focus on building your athlete profile, exploring what divisions and programs exist, and adding initial schools to your list. NCAA contact rules are restrictive at this stage — coaches generally can't reach out to you yet.")
-        phaseCard(title: "Sophomore", badge: nil, text: "The research phase. Refine your school list, attend camps and showcases to get exposure, and begin logging early interactions. Start identifying target coaches at schools you're serious about.")
-        phaseCard(title: "Junior", badge: .required, text: "The active phase. This is when most serious recruiting communication happens. Coaches can now initiate contact. Log every interaction, request recommendation letters, and begin scheduling official campus visits. NCAA signing periods begin in your junior year for some sports.")
-        phaseCard(title: "Senior", badge: .required, text: "The decision phase. Narrow your list to schools that have extended offers or strong interest. Finalize rec letters, make official visits, and track deadlines. National Signing Day typically falls in your senior year.")
+        HelpSectionHeader(title: "What each year is for")
+        yearCard(title: "Freshman", text: "The awareness year. Focus on building your athlete profile, exploring what divisions and programs exist, and adding initial schools to your list. NCAA contact rules are restrictive at this stage — coaches generally can't reach out to you yet.")
+        yearCard(title: "Sophomore", text: "The research year. Refine your school list, attend camps and showcases to get exposure, and begin logging early interactions. Start identifying target coaches at schools you're serious about.")
+        yearCard(title: "Junior", text: "The active year. This is when most serious recruiting communication happens. Coaches can now initiate contact. Log every interaction, request recommendation letters, and begin scheduling official campus visits. NCAA signing periods begin in your junior year for some sports.")
+        yearCard(title: "Senior", text: "The decision year. Narrow your list to schools that have extended offers or strong interest. Finalize rec letters, make official visits, and track deadlines. National Signing Day typically falls in your senior year.")
       }
 
       sectionBlock {
-        HelpSectionHeader(title: "How to advance your phase")
-        Text("Phase advancement is a confirmed action — both you and a coach or family member must confirm the transition.")
+        HelpSectionHeader(title: "Moving to the next year")
+        Text("Your year comes from your graduation year and moves up by itself every July 1. There's nothing to press, and unfinished tasks don't hold you back.")
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
-        HelpStepCard(step: 1, title: "Open Phase settings", bodyText: "Go to Settings → Recruiting Phase.")
-        HelpStepCard(step: 2, title: "Request advancement", bodyText: "Tap Advance to [next phase]. A confirmation request is sent to your family unit.")
-        HelpStepCard(step: 3, title: "Family confirms", bodyText: "A family member confirms the advancement in their notification feed. Once confirmed, your phase updates and new features unlock.", isLast: true)
-        HelpCallout(type: .warning, text: "Phase advancement cannot be reversed. Make sure you're ready before requesting the change.")
+        HelpCallout(type: .tip, text: "Wrong year? Check your graduation year in Settings → Player details.")
+      }
+
+      sectionBlock {
+        HelpSectionHeader(title: "What your pace means")
+        Text("Pace comes from three things: the tasks you've finished this year, how recently you've talked with coaches, and how many of your schools you've contacted. It shows up once you've added a coach and logged a conversation, always with one thing you can do about it.")
+          .font(.brand(.subheadline))
+          .foregroundStyle(.secondary)
+        paceRow(.gettingStarted, "You're new here, or there isn't enough logged yet to say more.")
+        paceRow(.onTrack, "Your tasks and coach conversations are up to date.")
+        paceRow(.slightlyBehind, "Mostly there. One or two things need attention.")
+        paceRow(.atRisk, "Pick one thing and start there. It adds up quickly.")
       }
 
       sectionBlock {
@@ -298,7 +306,7 @@ private struct HelpAccountContent: View {
 
       sectionBlock {
         HelpSectionHeader(title: "Managing family members")
-        Text("Family members (parents, guardians) can view your recruiting profile and help confirm phase advancements.")
+        Text("Family members (parents, guardians) can view your recruiting profile and help keep it up to date.")
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
         HelpStepCard(step: 1, title: "Go to Family settings", bodyText: "Navigate to Settings → Family.")
@@ -331,21 +339,19 @@ private struct HelpAccountContent: View {
         Text("Go to Settings → Notifications to enable or disable notifications by category.")
           .font(.brand(.subheadline))
           .foregroundStyle(.primary)
-        HelpCallout(type: .tip, text: "Keep Phase confirmations and Rec letter updates notifications enabled — these are time-sensitive actions that require your attention.")
+        HelpCallout(type: .tip, text: "Keep Rec letter updates notifications enabled — these are time-sensitive.")
       }
 
       sectionBlock {
         HelpSectionHeader(title: "Understanding notification types")
         VStack(alignment: .leading, spacing: 12) {
           notificationPriorityRow(title: "High priority", items: [
-            "Phase advancement confirmation requests",
             "Recommendation letter deadline reminders (7 days out)",
             "New family member invitation"
           ])
           notificationPriorityRow(title: "Medium priority", items: [
             "Interaction logged by a family member",
-            "Recommendation letter status change",
-            "Phase advancement completed"
+            "Recommendation letter status change"
           ])
           notificationPriorityRow(title: "Low priority", items: [
             "Weekly recruiting activity summary",
@@ -515,16 +521,11 @@ private func interactionTypeRow(icon: String, title: String, detail: String) -> 
   }
 }
 
-private func phaseCard(title: LocalizedStringKey, badge: HelpBadge.BadgeType?, text: LocalizedStringKey) -> some View {
+private func yearCard(title: LocalizedStringKey, text: LocalizedStringKey) -> some View {
   VStack(alignment: .leading, spacing: 8) {
-    HStack(alignment: .firstTextBaseline, spacing: 8) {
-      Text(title)
-        .font(.brand(.headline))
-        .foregroundStyle(.primary)
-      if let badge {
-        HelpBadge(type: badge)
-      }
-    }
+    Text(title)
+      .font(.brand(.headline))
+      .foregroundStyle(.primary)
     Text(text)
       .font(.brand(.subheadline))
       .foregroundStyle(.secondary)
@@ -533,6 +534,17 @@ private func phaseCard(title: LocalizedStringKey, badge: HelpBadge.BadgeType?, t
   .frame(maxWidth: .infinity, alignment: .leading)
   .background(Color(.secondarySystemBackground))
   .clipShape(RoundedRectangle(cornerRadius: 12))
+}
+
+private func paceRow(_ label: StatusLabel, _ meaning: LocalizedStringKey) -> some View {
+  VStack(alignment: .leading, spacing: 2) {
+    Text(label.displayText ?? "")
+      .font(.brand(.subheadline, weight: .semibold))
+    Text(meaning)
+      .font(.brand(.subheadline))
+      .foregroundStyle(.secondary)
+  }
+  .accessibilityElement(children: .combine)
 }
 
 private func letterStatusRow(label: LocalizedStringKey, color: Color, text: LocalizedStringKey) -> some View {

@@ -7,13 +7,17 @@ enum PlayerDetailsTab: Int {
 
 struct PlayerDetailsView: View {
     @State private var viewModel: PlayerDetailsViewModel
+    /// Set when presented as a sheet. Waits for a pending save, so whoever reloads on close sees the change.
+    private let onDone: (() -> Void)?
 
     init(
         preferenceService: any PreferenceManaging,
         userRole: UserRole,
         targetUserId: String? = nil,
-        initialTab: PlayerDetailsTab = .basics
+        initialTab: PlayerDetailsTab = .basics,
+        onDone: (() -> Void)? = nil
     ) {
+        self.onDone = onDone
         let viewModel = PlayerDetailsViewModel(
             preferenceService: preferenceService,
             userRole: userRole,
@@ -49,7 +53,14 @@ struct PlayerDetailsView: View {
             ToolbarItem(placement: .principal) {
                 SaveStatusView(status: viewModel.saveStatus)
             }
+            if let onDone {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done", action: onDone)
+                        .disabled(viewModel.isSaving)
+                }
+            }
         }
+        .interactiveDismissDisabled(onDone != nil && viewModel.isSaving)
         .overlay {
             PreferenceLoadingOverlay(
                 isLoading: viewModel.isLoading,
