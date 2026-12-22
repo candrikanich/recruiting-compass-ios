@@ -78,11 +78,9 @@ SchoolDetailScreenObject.swift: notes-text-editor
 SchoolDetailScreenObject.swift: See All
 SchoolDetailScreenObject.swift: Send Email
 SchoolDetailScreenObject.swift: status-picker-button
-SignupScreenObject.swift: Parent role
 SignupScreenObject.swift: Password strength: Fair
 SignupScreenObject.swift: Password strength: Strong
 SignupScreenObject.swift: Password strength: Weak
-SignupScreenObject.swift: Player role
 SignupScreenObject.swift: Student role
 PerformanceDashboardScreenObject.swift: No metrics logged yet
 PreferencesNavigationScreenObject.swift: Notification Preferences
