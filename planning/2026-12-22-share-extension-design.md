@@ -1,6 +1,6 @@
 # Share to TRC: v1 design
 
-Status: direction agreed with Chris, waiting on the iPhone test · 2026-12-22 · Platform: iOS only, no server changes
+Status: iPhone test passed (9 of 10 Ryzer pages), planning steps 2-5 · 2026-12-22 · Platform: iOS only, no server changes
 
 ## Why
 
@@ -146,7 +146,8 @@ test version to `main`.
 
 ## iPhone test: results
 
-Gate: at least 8 of the 10 Ryzer pages give a readable name and event date. **So far: 5 of 5 passed, 5 to go.**
+Gate: at least 8 of the 10 Ryzer pages give a readable name and event date. **Result: 9 of 10 passed, so the gate is met.** The
+tenth is readable, but the page gives two different dates.
 
 | # | Page | Name readable | Event date readable | Notes |
 |---|---|---|---|---|
@@ -155,13 +156,18 @@ Gate: at least 8 of the 10 Ryzer pages give a readable name and event date. **So
 | 3 | Ryzer 346606, Oregon baseball | Yes: "Winter Prospect Camp" | Yes: Jan 23-24, 2027, only as "Date: January 23rd - 24th, 2027" in the description | **No `EVENT DATE(S)` label.** The only date in Ryzer's own header is the register-by date (Jan 22). |
 | 4 | Ryzer 341521, Ashley Chastain softball | Yes: "MLK Elite Prospect Camp" | Yes: Jan 18, 2027 | Same labels as page 1. The host is a coach's company, and the school is never named outright. |
 | 5 | Ryzer 340518, GVSU softball | Yes: "Winter Camp \| January 17th" | Yes: Jan 17, 2027 | The description lists the whole series ("January 10th, 17th, 24th") and a Dec 18 early-price date. |
+| 6 | Ryzer 346186, Michigan women's lacrosse | Yes: "Winter Prospect Camp" | Yes: Jan 16, 2027 | Also has a refund date (January 9th). |
+| 7 | Ryzer 342054, Hartford lacrosse | Yes: "Prospect Day \| February 7th" | Yes: Feb 7, 2027 | Same labels as page 1. |
+| 8 | Ryzer 346990, Blue Jays soccer | Yes: "Southern California ID Camp" | Yes: "Feb 6, 2027 to Feb 7, 2027" | First labeled range. Full, one-day and deposit prices. |
+| 9 | Ryzer 346095, UC San Diego men's soccer | Yes: "Winter ID Camp \| Field Players" | Yes: "Jan 2, 2027 to Jan 3, 2027" | One price, no fee breakdown. |
+| 10 | Ryzer 345127, Angelo State men's basketball | Yes: "Elite Camp \| June 28th" | **Not counted: the page disagrees with itself** | Label and name say June 28; the description says "June 27th". Not open yet, so no register-by date. |
 | 11 | Crimson Baseball Academy | Yes, 2 camps: "2027 January Camp", "2027 February Camp" | Yes: Jan 24 and Feb 20, 2027 | **List page.** Camp names are plain text, not headings. |
 | 12 | UCF softball on ABC Sports Camps (refused our script with a 403) | Yes, 9 camps, e.g. "UCF January Prospect Camp" | Yes, e.g. "01/16/27 - 01/17/27" | **List page.** "Registration Ends" is often the same day as the camp. |
 | 13 | Showball, Las Vegas | Yes: "Showball Showcase Camp I", labeled "Event Name" | Yes: January 16–17, 2027, labeled "Event Dates" | Single event with clear labels. |
 | 14 | Monmouth softball | Yes, 6 sessions, e.g. "Hawks Prospect Camp - January 10th (Session 1)" | Yes: Jan 10 and Jan 16, 2027 | **List page.** Built by Ryzer, but not a Ryzer registration page, so it doesn't count toward the gate. |
 | 15 | World Power Showcase | Yes: "19th Annual World POWER SHOWCASE" | Yes: "Jan. 16-18, 2027", under the heading | "Start Date" and "End Date" (Jan 15 and 19) are the hotel booking. |
 
-**What the parser has to handle (from pages 1-5)**
+**What the parser has to handle (from pages 1-10)**
 - Ryzer's labels run into the value before them: `Allendale, MIEVENT DATE(S)`, then `Jan 30, 2027GRADES`. Match the
   label text itself (`EVENT DATE(S)`, `REGISTER BY`) and don't expect it to start a line.
 - The page title is "View January Prospect Camp Details", so use the heading for the name. The heading leaves out the
@@ -175,8 +181,12 @@ Gate: at least 8 of the 10 Ryzer pages give a readable name and event date. **So
 - Trim a date from the end of the name ("| January 9th").
 - Ignore the bracketed breakdown in "$180 ($175 + $5 Fees)" when counting prices, or the "one amount" rule never fires.
   With several real prices, as on pages 1 and 3, cost stays blank.
-- **When `EVENT DATE(S)` is present, it wins over dates in the description.** Page 5's description lists sister sessions
-  on other days, which are separate Ryzer pages.
+- **Fill in the `EVENT DATE(S)` value only if the description agrees.** Agreeing means it mentions the same day, or no
+  event day at all. On page 5 it lists three days including the right one, so fill it in. On page 10 it names only a
+  different day, so fill in nothing and offer both. Checked by hand, this rule gives the right result on all 9 Ryzer
+  pages that have the label.
+- Labeled ranges are written "Feb 6, 2027 to Feb 7, 2027".
+- Skip refund and cancellation dates.
 - Skip "registered before" dates as well as "register by" ones.
 - Optional add-ons ("$50 Pitcher Data Add-On") and per-session prices ("$50 per Hour session") are not the camp's cost.
 - Prefer a labeled venue or address in the description over the header's city.
