@@ -36,6 +36,7 @@ CommunicationTemplatesScreenObject.swift: typeFilter.twitter
 EventDetailScreenObject.swift: Loading event...
 EventDetailScreenObject.swift: Mark Attended
 HomeLocationScreenObject.swift: Clear Location
+InteractionDetailScreenObject.swift: Event:
 InteractionDetailScreenObject.swift: Interaction content
 InteractionDetailScreenObject.swift: Logged By:
 NotificationPreferencesScreenObject.swift: Weekly Digest

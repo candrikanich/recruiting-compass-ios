@@ -20,14 +20,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 XCODE = ROOT / "TheRecruitingCompass"
 
-# Literals a screen object uses to find an element: element["x"], and 'x' / .contains("x")
-# operands that match on label/identifier/title, plus string arguments to any helper in the
+# Literals a screen object uses to find an element: element["x"], and 'x' / .contains("x") /
+# .hasPrefix("x") operands that match on label/identifier/title, plus string arguments to any helper in the
 # UI-test Helpers that forwards that parameter into an element query (see forwarding_helpers).
 STR = r'"((?:[^"\\]|\\.)*)"'
 SUBSCRIPT = re.compile(r"\[" + STR + r"\]")
 PREDICATE = re.compile(r"(?:label|identifier|title|value)\s+(?:CONTAINS|BEGINSWITH|ENDSWITH|==)(?:\[c\])?\s+'([^']*)'")
 FRAGMENT_CALLS = (
-    re.compile(r"\blabel\.contains\(" + STR),
+    re.compile(r"\blabel\.(?:contains|hasPrefix|hasSuffix)\(" + STR),
     re.compile(r"matching\(identifier:\s*" + STR),
 )
 # Shared suffix FormFieldWrapper appends to a required field's title.
@@ -112,11 +112,51 @@ def selector_literals(source: str, helpers):
                 yield lineno, literal, exact
 
 
+def string_literals(source: str):
+    """Yield the static text of every string literal in comment-free Swift source, including
+    literals nested in interpolations. The `\\(...)` code of an interpolation is not text."""
+    n = len(source)
+
+    def string(i: int) -> int:
+        buf = []
+        while i < n and source[i] != '"':
+            if source.startswith("\\(", i):
+                yield "".join(buf)
+                buf = []
+                i = yield from interpolation(i + 2)
+            elif source[i] == "\\":
+                buf.append(source[i : i + 2])
+                i += 2
+            else:
+                buf.append(source[i])
+                i += 1
+        yield "".join(buf)
+        return i + 1
+
+    def interpolation(i: int) -> int:
+        depth = 1
+        while i < n and depth:
+            if source[i] == '"':
+                i = yield from string(i + 1)
+                continue
+            depth += {"(": 1, ")": -1}.get(source[i], 0)
+            i += 1
+        return i
+
+    i = 0
+    while i < n:
+        i = (yield from string(i + 1)) if source[i] == '"' else i + 1
+
+
 def app_corpus(app_dir: Path) -> str:
+    """Text a label can come from: Swift string literals (each wrapped in quotes, so an exact
+    selector matches a whole literal) and the raw string catalogs. Swift code is left out, so
+    an identifier like `hasUnread` cannot stand in for the label "Unread"."""
     parts = []
     for file in sorted(app_dir.rglob("*")):
         if file.suffix == ".swift":
-            parts.append(strip_comments(file.read_text(errors="ignore")))
+            literals = string_literals(strip_comments(file.read_text(errors="ignore")))
+            parts.extend(f'"{text}"' for text in literals)
         elif file.suffix in (".xcstrings", ".strings"):
             parts.append(file.read_text(errors="ignore"))
     return "\n".join(parts)

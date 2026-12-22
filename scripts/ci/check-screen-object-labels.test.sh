@@ -78,6 +78,70 @@ write_raw 'var a: String { note("Not a selector") }
 func note(_ text: String) -> String { text }'
 expect 0 "helper that does not query an element is ignored"
 
+# Helper that forwards through another helper: the literal is checked, and exactness comes
+# from the helper that finally queries (subscript = whole string, predicate = fragment).
+exact_chain='var a: XCUIElement { outer("Cancel adding school") }
+func outer(_ x: String) -> XCUIElement { inner(x) }
+func inner(_ y: String) -> XCUIElement { app.buttons[y] }'
+write_raw "$exact_chain"
+expect 0 "label passed through two chained helpers is found"
+write_raw "${exact_chain/Cancel adding school/Cancel adding}"
+expect 1 "stale label passed through two chained helpers is caught, and must be a whole string"
+
+fragment_chain='var a: XCUIElement { outer("Cancel adding") }
+func outer(_ x: String) -> XCUIElement { inner(x) }
+func inner(_ y: String) -> XCUIElement {
+  app.buttons.matching(NSPredicate(format: "label CONTAINS %@", y)).firstMatch
+}'
+write_raw "$fragment_chain"
+expect 0 "fragment-ness propagates through a chained helper (a partial label is accepted)"
+write_raw "${fragment_chain/Cancel adding/Gone label}"
+expect 1 "stale fragment passed through a chained helper is caught"
+
+# Helper that hands its parameter to an NSPredicate format argument.
+predicate_helper='var a: XCUIElement { segment("Cancel adding") }
+func segment(_ direction: String) -> XCUIElement {
+  app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", direction)).firstMatch
+}'
+write_raw "$predicate_helper"
+expect 0 "predicate-argument helper accepts a fragment of an app label"
+write_raw "${predicate_helper/Cancel adding/Gone label}"
+expect 1 "stale label passed to a predicate-argument helper is caught"
+
+# Fragment forms that are not NSPredicate format strings.
+write_raw 'var a: XCUIElement { app.staticTexts.containing(.any, identifier: "x").matching(identifier: "Cancel adding school").firstMatch }'
+expect 0 "matching(identifier:) fragment present in the app"
+write_raw 'var a: XCUIElement { app.staticTexts.containing(.any, identifier: "x").matching(identifier: "Gone label").firstMatch }'
+expect 1 "matching(identifier:) fragment missing from the app is stale"
+write_raw 'var a: Bool { app.buttons.firstMatch.label.contains("Cancel adding") }'
+expect 0 "label.contains fragment present in the app"
+write_raw 'var a: Bool { app.buttons.firstMatch.label.contains("Gone label") }'
+expect 1 "label.contains fragment missing from the app is stale"
+
+# An escaped quote in an app string must not turn the rest of the line into a comment.
+printf 'Text("say \\" // Only here")\n' > "$work/app/Scorecard.swift"
+write_raw 'var a: Bool { app.buttons.firstMatch.label.contains("Only here") }'
+expect 0 "an escaped quote in an app string does not start a comment"
+
+# label.hasPrefix / hasSuffix selectors, and fragments only count when they sit in a string literal.
+printf 'let status = isRead ? "Read" : "Unread"\nvar hasUnread = false\n' > "$work/app/Scorecard.swift"
+write_raw 'var a: Bool { app.cells.firstMatch.label.hasPrefix("Unread") }'
+expect 0 "label.hasPrefix operand present in an app string"
+printf 'let status = isRead ? "Seen" : "New"\nvar hasUnread = false\n' > "$work/app/Scorecard.swift"
+expect 1 "label.hasPrefix operand renamed in the app is stale"
+write_raw 'var a: Bool { app.cells.firstMatch.label.hasSuffix("Unread") }'
+expect 1 "label.hasSuffix operand renamed in the app is stale"
+write_raw 'var e: XCUIElement { app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH '"'"'Event:'"'"'")).firstMatch }'
+printf 'struct ActivityEvent: Identifiable {}\nlet title = "Linked event"\n' > "$work/app/Scorecard.swift"
+expect 1 "a fragment that only appears in code (an identifier), not a string, is not satisfied"
+printf 'let title = "Event: \\(name)"\n' > "$work/app/Scorecard.swift"
+expect 0 "a fragment in the static part of an interpolated string is satisfied"
+printf 'let title = "Row \\(hasUnread ? "Seen" : "New")"\n' > "$work/app/Scorecard.swift"
+write_raw 'var a: Bool { app.cells.firstMatch.label.hasPrefix("Unread") }'
+expect 1 "a fragment that only appears in the code of an interpolation is not satisfied"
+write_raw 'var a: Bool { app.cells.firstMatch.label.hasPrefix("Seen") }'
+expect 0 "a string literal nested inside an interpolation is app text"
+
 if [ "$failures" -gt 0 ]; then
   echo "$failures screen-object label case(s) failed"
   exit 1
