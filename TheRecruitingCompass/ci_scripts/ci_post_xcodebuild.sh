@@ -8,6 +8,42 @@
 
 set -u
 
+# Homebrew's sentry-cli tap stopped installing on current Xcode Cloud images (#313), so fetch a
+# pinned release binary instead. Checksum is the Darwin-universal asset's SHA-256 from the
+# getsentry/sentry-cli release page; bump version and checksum together.
+SENTRY_CLI_VERSION="3.8.4"
+SENTRY_CLI_SHA256="${SENTRY_CLI_SHA256:-b13d1efc827ba06b202e539c44e3ba3633b9b3f028e415de3392f320225ed91b}"
+SENTRY_CLI_URL="${SENTRY_CLI_URL:-https://github.com/getsentry/sentry-cli/releases/download/$SENTRY_CLI_VERSION/sentry-cli-Darwin-universal}"
+
+# Prints the path of a usable sentry-cli on stdout; on failure prints a warning to stderr and returns 1.
+obtain_sentry_cli() {
+  if command -v sentry-cli >/dev/null 2>&1; then
+    command -v sentry-cli
+    return 0
+  fi
+  dir=$(mktemp -d) || { echo "warning: could not create a temp dir for sentry-cli — skipping dSYM upload." >&2; return 1; }
+  bin="$dir/sentry-cli"
+  curl_err=$(curl --fail --silent --show-error --location --retry 3 --max-time 120 \
+    --output "$bin" "$SENTRY_CLI_URL" 2>&1)
+  curl_status=$?
+  # Check the file too: curl has been seen exiting 0 on an unreadable file:// URL.
+  if [ "$curl_status" -ne 0 ] || [ ! -s "$bin" ]; then
+    echo "warning: could not download sentry-cli $SENTRY_CLI_VERSION (curl exit $curl_status: $curl_err) — skipping dSYM upload." >&2
+    return 1
+  fi
+  actual=$(shasum -a 256 "$bin" | awk '{print $1}')
+  if [ "$actual" != "$SENTRY_CLI_SHA256" ]; then
+    echo "warning: sentry-cli checksum mismatch (expected $SENTRY_CLI_SHA256, got $actual) — skipping dSYM upload." >&2
+    return 1
+  fi
+  chmod +x "$bin"
+  echo "$bin"
+}
+
+if [ -n "${CI_POST_XCODEBUILD_SOURCE_ONLY:-}" ]; then
+  return 0
+fi
+
 if [ "${CI_XCODEBUILD_ACTION:-}" != "archive" ] || [ -z "${CI_ARCHIVE_PATH:-}" ]; then
   exit 0
 fi
@@ -32,14 +68,11 @@ if [ -z "${SENTRY_AUTH_TOKEN:-}" ]; then
   exit 0
 fi
 
-if ! command -v sentry-cli >/dev/null 2>&1; then
-  brew install getsentry/tools/sentry-cli >/dev/null 2>&1 || {
-    echo "warning: could not install sentry-cli — skipping dSYM upload." >&2
-    exit 0
-  }
+if ! sentry_cli=$(obtain_sentry_cli); then
+  exit 0
 fi
 
-sentry-cli debug-files upload \
+"$sentry_cli" debug-files upload \
   --org chris-andrikanich \
   --project apple-ios \
   --include-sources \
@@ -59,7 +92,7 @@ release="$bundle_id@$short_version+$build_number"
 echo "Sentry release: $release"
 
 sentry_release() {
-  sentry-cli releases --org chris-andrikanich --project apple-ios "$@"
+  "$sentry_cli" releases --org chris-andrikanich --project apple-ios "$@"
 }
 
 sentry_release new "$release" || echo "warning: Sentry release creation failed." >&2
