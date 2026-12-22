@@ -34,7 +34,7 @@ struct ReadOnlyGalleryApp: App {
           if screen == "school" {
             AddSchoolView(
               schoolsService: SchoolsServiceImpl(supabaseManager: .shared), familyUnitId: "f1", userId: "u1",
-              navigationPath: $path)
+              onSaved: { _ in path.removeLast() })
           } else {
             VideoLinksEditorView(
               athleteUserId: "u1", familyUnitId: "f1", isReadOnly: false, service: GalleryVideoLinksService())
