@@ -40,9 +40,12 @@ final class ZoomWiringSourceGuardTests: XCTestCase {
     let allZooms = Self.count(#"\.navigationTransition\(\s*\.zoom\("#, in: code)
     XCTAssertEqual(allSources, sources.count, "\(file) has \(allSources) transition sources", file: callerFile, line: line)
     XCTAssertEqual(allZooms, destinations.count, "\(file) has \(allZooms) zoom destinations", file: callerFile, line: line)
-    for id in sources {
-      XCTAssertGreaterThanOrEqual(
-        Self.count(Self.sourcePattern(id), in: code), 1, "\(file): row source for \(id) missing", file: callerFile, line: line)
+    // Exact per id: a grid card and a list row both use `doc.id`, so one `doc.title` among them must not hide behind
+    // the other.
+    for (id, expected) in Dictionary(grouping: sources, by: { $0 }).mapValues(\.count) {
+      XCTAssertEqual(
+        Self.count(Self.sourcePattern(id), in: code), expected,
+        "\(file): expected \(expected) row source(s) for \(id)", file: callerFile, line: line)
     }
     for id in destinations {
       XCTAssertEqual(
@@ -55,6 +58,8 @@ final class ZoomWiringSourceGuardTests: XCTestCase {
     let code = try Self.code("Features/Events/Views/EventsListView.swift")
     XCTAssertEqual(Self.count(#"NavigationLink\(\s*value:\s*EventDestination\.detail\(event\.id\)\s*\)"#, in: code), 1,
                   "the row must push through the list-owned destination so the namespace reaches the detail")
+    XCTAssertEqual(Self.count(#"case\s+\.detail\(let eventId\):"#, in: code), 1,
+                   "the zoom destination must use the pushed event id as-is, not a value derived from it")
     XCTAssertTrue(code.contains(".navigationDestination(for: EventDestination.self)"),
                   "the list must register the destination it pushes")
   }

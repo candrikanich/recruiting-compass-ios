@@ -34,6 +34,26 @@ final class PushHoldDetailScreensTests: SkeletonScreenTestCase {
     XCTAssertTrue(settled.contains { $0.contains("Spring Showcase 2026") }, "event content never shows: \(settled)")
   }
 
+  /// The actions menu depends on the loaded event, so adding it while the push still plays rebuilds the nav bar
+  /// mid-zoom. The UI E2E cannot see this: its check runs before the event has loaded.
+  func test_eventDetail_actionsMenuWaitsForThePushToSettle() async {
+    let service = MockEventsService()
+    service.stubbedFetchedEvent = .mock(name: "Spring Showcase 2026")
+    let screen = NavigationStack { EventDetailView(eventId: "event-1", eventsService: service, authManager: signedInAuth()) }
+    let window = host(screen)
+    defer { window.isHidden = true }
+
+    while service.fetchEventCallCount == 0 { try? await Task.sleep(for: .milliseconds(10)) }
+    try? await Task.sleep(for: .milliseconds(100))
+
+    let held = traverse(window)
+    XCTAssertTrue(held.contains("Loading event details"), "the event had not loaded into a held push: \(held)")
+    XCTAssertFalse(held.contains("Event actions"), "the actions menu shows before the push settles: \(held)")
+
+    let settled = await reachable(in: window) { $0.contains("Event actions") }
+    XCTAssertTrue(settled.contains("Event actions"), "the actions menu never shows once the push settled: \(settled)")
+  }
+
   func test_offerDetail_loadedContentWaitsForThePushToSettle() async {
     let service = MockOffersService()
     let viewModel = OfferDetailViewModel(
