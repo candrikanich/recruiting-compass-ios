@@ -25,9 +25,17 @@ struct AwaySummary: Decodable, Equatable, Sendable {
       case .coachEmails: .inboundDrafts
       // Activity, not Interactions: a player's Interactions list only holds the ones they logged themselves.
       case .familyInteractions: .activity
+      case .events, .deadlines: .calendar
+      case .offers: .offers
+      }
+    }
+
+    /// Calendar opens showing only what was counted.
+    var calendarFilter: CalendarFilter? {
+      switch kind {
       case .events: .events
       case .deadlines: .deadlines
-      case .offers: .offers
+      default: nil
       }
     }
   }

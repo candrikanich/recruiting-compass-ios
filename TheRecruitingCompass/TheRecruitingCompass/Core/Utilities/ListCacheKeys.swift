@@ -19,6 +19,5 @@ enum ListCacheKeys {
   static func events(userId: String) -> String { "eventsList:\(userId)" }
   static func metrics(userId: String) -> String { "metricsList:\(userId)" }
   static func notifications(userId: String) -> String { "notificationsList:\(userId)" }
-  static func tasks(athleteId: String, gradeLevel: Int) -> String { "tasksList:\(athleteId):\(gradeLevel)" }
   static func activities(familyUnitId: String) -> String { "activitiesList:\(familyUnitId)" }
 }

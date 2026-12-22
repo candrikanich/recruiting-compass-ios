@@ -48,8 +48,8 @@ final class AppStoreScreenshotTests: XCTestCase {
     capture("07-timeline")
     openSection("Performance")
     capture("08-performance")
-    openSection("Events")
-    capture("09-events")
+    openSection("Calendar")
+    capture("09-calendar")
   }
 
   // MARK: - Helpers

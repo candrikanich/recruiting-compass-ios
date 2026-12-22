@@ -74,74 +74,24 @@ final class SkeletonScreensTests: SkeletonScreenTestCase {
                                  refresh: { await viewModel.loadInteractions() })
   }
 
-  // MARK: - Events
+  // MARK: - Calendar
 
-  func test_events_coldLoad_showsSkeleton() async {
+  func test_calendar_coldLoad_showsSkeleton() async {
     let gate = makeGate()
-    await assertColdLoadShowsSkeleton(events(MockEventsService(), MissingCache(gate: gate)).0,
-                                      label: "Loading events", gate: gate)
+    await assertColdLoadShowsSkeleton(calendar(cache: MissingCache(gate: gate)).0, label: "Loading calendar", gate: gate)
   }
 
-  func test_events_refresh_keepsRows() async {
-    let service = MockEventsService()
-    service.stubbedEvents = [FullEvent(
-      id: "e1", name: "Demo Showcase", type: "showcase", schoolId: nil, location: nil, address: nil,
-      city: nil, state: nil, startDate: "2027-03-01", startTime: nil, endDate: nil, endTime: nil,
-      checkinTime: nil, url: nil, description: nil, eventSource: nil, cost: nil,
-      registered: false, attended: false, performanceNotes: nil, userId: Self.athleteId,
-      createdAt: Self.now, coachesPresent: nil, updatedAt: Self.now
-    )]
-    let cache = MissingCache()
-    let (screen, viewModel) = events(service, cache)
-    let gate = makeGate()
-    // The calendar sits above the list, so the loaded content VoiceOver reaches first is the stats header.
-    await assertRefreshKeepsRows(screen, label: "Loading events", row: "1 total event", gate: gate,
-                                 isLoading: { viewModel.isLoading }, arm: { cache.gate = gate },
-                                 refresh: { await viewModel.loadEvents() })
-  }
-
-  // MARK: - Deadlines
-
-  func test_deadlines_coldLoad_showsSkeleton() async {
-    let service = MockDeadlinesService()
-    let gate = makeGate()
-    service.fetchGate = gate
-    await assertColdLoadShowsSkeleton(deadlines(service).0, label: "Loading deadlines", gate: gate)
-  }
-
-  func test_deadlines_refresh_keepsRows() async {
+  func test_calendar_refresh_keepsRows() async {
     let service = MockDeadlinesService()
     service.deadlines = [Deadline(
       id: "d1", userId: Self.athleteId, familyUnitId: Self.familyId, label: "Demo application",
       deadlineDate: "2027-01-15", category: .application, schoolId: nil, createdAt: nil, updatedAt: nil
     )]
-    let (screen, viewModel) = deadlines(service)
+    let (screen, viewModel) = calendar(deadlines: service)
     let gate = makeGate()
-    await assertRefreshKeepsRows(screen, label: "Loading deadlines", row: "Demo application", gate: gate,
+    await assertRefreshKeepsRows(screen, label: "Loading calendar", row: "Demo application", gate: gate,
                                  isLoading: { viewModel.isLoading }, arm: { service.fetchGate = gate },
-                                 refresh: { await viewModel.loadDeadlines() })
-  }
-
-  // MARK: - Tasks
-
-  func test_tasks_coldLoad_showsSkeleton() async {
-    let gate = makeGate()
-    await assertColdLoadShowsSkeleton(tasks(MockTasksService(), MissingCache(gate: gate)).0,
-                                      label: "Loading tasks", gate: gate)
-  }
-
-  func test_tasks_refresh_keepsRows() async {
-    let service = MockTasksService()
-    service.stubbedTasks = [TaskWithStatus(
-      id: "t1", title: "Demo transcript request", gradeLevel: 10, category: "academic", required: true,
-      deadlineDate: nil, athleteTask: nil, hasIncompletePrerequisites: false
-    )]
-    let cache = MissingCache()
-    let (screen, viewModel) = tasks(service, cache)
-    let gate = makeGate()
-    await assertRefreshKeepsRows(screen, label: "Loading tasks", row: "Demo transcript request", gate: gate,
-                                 isLoading: { viewModel.isLoading }, arm: { cache.gate = gate },
-                                 refresh: { await viewModel.refresh() })
+                                 refresh: { await viewModel.load() })
   }
 
   // MARK: - Offers

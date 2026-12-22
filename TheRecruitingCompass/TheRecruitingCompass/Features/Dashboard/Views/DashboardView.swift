@@ -18,6 +18,7 @@ struct DashboardView: View {
   @Environment(EntitlementStore.self) private var entitlementStore: EntitlementStore?
   @State private var dismissedFoundingFamilyIds: Set<String> = []
   @Environment(\.openMoreSection) private var openMoreSection
+  @Environment(\.openCalendar) private var openCalendar
   @Environment(\.switchTab) private var switchTab
   @State private var nextUpSheet: NextUpSheet?
   @State private var dayOneSheet: DayOneSheet?
@@ -559,7 +560,7 @@ extension DashboardView {
     case .coaches: switchTab(.coaches)
     case .settings: openMoreSection(.settings)
     case .timeline: openMoreSection(.timeline)
-    case .events: openMoreSection(.events)
+    case .events: openCalendar(.events)
     case .logInteraction: nextUpSheet = .logInteraction
     case .videoLinks: nextUpSheet = .videoLinks
     }

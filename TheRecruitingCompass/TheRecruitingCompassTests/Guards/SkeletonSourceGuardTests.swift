@@ -46,7 +46,7 @@ final class SkeletonSourceGuardTests: XCTestCase {
 
   /// A screen may end with one Debug-only extension, its test seam (`SkeletonScreensTests`), and no other
   /// conditional: the behaviour tests run Debug builds, so an `#else` branch could ship a different loading UI.
-  /// The seam may only build the screen the normal way and swap in the injected view model (and, on Tasks and
+  /// The seam may only build the screen the normal way and swap in the injected view model (and, on
   /// Documents, the realtime channel). Anything more, such as switching a flag on, would be behaviour Release
   /// never gets and the Debug-only runtime tests could not see.
   private func assertOnlyTrailingTestSeam(_ lexed: SwiftSourceLexer.Lexed, _ file: String) throws {
@@ -107,9 +107,7 @@ final class SkeletonSourceGuardTests: XCTestCase {
     ("Coaches/Views/CoachesListView", "Loading coaches"),
     ("Schools/Presentation/Views/SchoolsListView", "Loading schools"),
     ("Interactions/Views/InteractionsListView", "Loading interactions"),
-    ("Events/Views/EventsListView", "Loading events"),
-    ("Deadlines/Views/DeadlinesListView", "Loading deadlines"),
-    ("Tasks/Views/TasksListView", "Loading tasks"),
+    ("Calendar/Views/CalendarView", "Loading calendar"),
     ("Offers/Views/OffersListView", "Loading offers"),
     ("Documents/Views/DocumentsListView", "Loading documents"),
     ("Notifications/Views/NotificationsListView", "Loading notifications"),
@@ -148,7 +146,7 @@ final class SkeletonSourceGuardTests: XCTestCase {
   }
 
   func test_everyListScreen_usesSkeletonWithItsOwnLabel_andNoFullScreenSpinner() throws {
-    XCTAssertEqual(Self.migratedScreens.count, 13)
+    XCTAssertEqual(Self.migratedScreens.count, 11)
     let call = try Regex(#"SkeletonListView\(label: String\(localized: "⟦(\d+)⟧"\)"#)
     for screen in Self.migratedScreens {
       let path = "Features/\(screen.file).swift"

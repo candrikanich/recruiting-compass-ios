@@ -158,6 +158,11 @@ struct AdaptiveRootContent: View {
     .environment(\.openMoreSection, { section in
       if let destination = AppDestination(rawValue: section.rawValue) { show(destination) }
     })
+    .environment(\.openCalendar, { filter in
+      // On top of Home, where the count that was tapped is, so Back returns to it.
+      dashboardPath = NavigationPath([MorePath.calendar(filter)])
+      selection = .destination(.dashboard)
+    })
     .task {
       await notificationsViewModel.fetchNotifications()
     }

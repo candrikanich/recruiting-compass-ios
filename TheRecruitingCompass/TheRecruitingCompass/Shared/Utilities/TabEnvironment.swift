@@ -56,3 +56,15 @@ extension EnvironmentValues {
     set { self[OpenMoreSectionKey.self] = newValue }
   }
 }
+
+/// Opens Calendar showing only events or only deadlines.
+private struct OpenCalendarKey: EnvironmentKey {
+  static let defaultValue: (CalendarFilter) -> Void = { _ in }
+}
+
+extension EnvironmentValues {
+  var openCalendar: (CalendarFilter) -> Void {
+    get { self[OpenCalendarKey.self] }
+    set { self[OpenCalendarKey.self] = newValue }
+  }
+}

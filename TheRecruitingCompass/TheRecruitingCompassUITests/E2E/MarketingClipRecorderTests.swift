@@ -86,14 +86,14 @@ final class MarketingClipRecorderTests: XCTestCase {
     pause(1)
   }
 
-  /// V3: Dashboard recruiting calendar widget → Deadlines page.
+  /// V3: Dashboard recruiting calendar widget → Calendar.
   private func recordCalendar() {
     pause(1)
     scrollUntilVisible(app.staticTexts["Recruiting calendar"], maxSwipes: 4)
     pause(1)
     swipe(.up, times: 1)
     pause(3)
-    openMoreRow("Deadlines")
+    openMoreRow("Calendar")
     pause(3)
     swipe(.up, times: 1)
     pause(2.5)
@@ -208,11 +208,12 @@ final class MarketingClipRecorderTests: XCTestCase {
     pause(2.5)
   }
 
-  /// More → Events → + → type → name → save → the events calendar.
+  /// More → Calendar → + → Add event → type → name → save → the events calendar.
   private func recordAddEvent() {
-    openMoreRow("Events")
+    openMoreRow("Calendar")
     pause(1)
-    tapRequired(app.navigationBars.buttons["Add new event"], "Add new event")
+    tapRequired(app.navigationBars.buttons["Add to calendar"], "Add to calendar")
+    tapRequired(app.buttons["Add event"].firstMatch, "Add event")
     XCTAssertTrue(app.navigationBars["Add new event"].waitForExistence(timeout: 10), "Add New Event did not open")
     pause(1)
     choose("Unofficial visit", in: "event-type-picker")

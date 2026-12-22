@@ -62,7 +62,7 @@ struct GlobalSearchHit: Identifiable, Equatable, Sendable {
     case .schools: return SidebarRoute(destination: .schools, recordId: recordId)
     case .coaches: return SidebarRoute(destination: .coaches, recordId: recordId)
     case .interactions: return SidebarRoute(destination: .interactions, recordId: recordId)
-    case .events: return SidebarRoute(destination: .events, morePath: [.eventDetail(eventId: recordId)])
+    case .events: return SidebarRoute(destination: .calendar, morePath: [.eventDetail(eventId: recordId)])
     }
   }
 }

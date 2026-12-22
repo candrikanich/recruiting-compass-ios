@@ -10,6 +10,8 @@ struct MorePathDestination: View {
     switch morePath {
     case .section(let section):
       MoreSectionDestination(section: section, notificationsViewModel: notificationsViewModel)
+    case .calendar(let filter):
+      CalendarView(filter: filter)
     case .eventDetail(let eventId):
       EventDetailView(eventId: eventId)
     case .offerDetail(let offerId):
@@ -34,10 +36,8 @@ struct MoreSectionDestination: View {
     switch section {
     case .timeline:
       RecruitingTimelineView()
-    case .events:
-      EventsListView()
-    case .deadlines:
-      DeadlinesListView()
+    case .calendar:
+      CalendarView()
     case .documents:
       DocumentsListView()
     case .offers:

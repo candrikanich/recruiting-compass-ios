@@ -94,16 +94,4 @@ final class TasksAccessibilityTests: XCTestCase {
   }
 
   // MARK: - Filter labels (picker accessibility)
-
-  func testTaskStatusFilter_DisplayNames_NonEmpty() {
-    for filter in TaskStatusFilter.allCases {
-      XCTAssertFalse(filter.displayName.isEmpty)
-    }
-  }
-
-  func testTaskUrgencyFilter_DisplayNames_NonEmpty() {
-    for filter in TaskUrgencyFilter.allCases {
-      XCTAssertFalse(filter.displayName.isEmpty)
-    }
-  }
 }

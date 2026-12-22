@@ -31,7 +31,10 @@ struct UnifiedDeadline: Identifiable, Equatable, Sendable {
   var sourceBadge: String {
     switch source {
     case .user:   return String(localized: "My deadline")
-    case .system: return String(localized: "NCAA calendar")
+    // The rest of the built-in dates are tests and college deadlines.
+    case .system:
+      return [MilestoneType.ncaaPeriod, .signing].map(\.rawValue).contains(category)
+        ? String(localized: "NCAA calendar") : String(localized: "Key date")
     }
   }
 

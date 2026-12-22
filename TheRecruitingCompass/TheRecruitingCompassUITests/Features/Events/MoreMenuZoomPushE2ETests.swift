@@ -32,8 +32,8 @@ final class MoreMenuZoomPushE2ETests: XCTestCase {
 
   @MainActor
   func test_eventDetail_afterZoomPush_navBarIsTheDetailsOwn() throws {
-    try signIn(thenOpen: "Events")
-    // The list opens on a calendar, so find the event row by its "<type>: <name>, <date>, <status>" label.
+    try signIn(thenOpen: "Calendar")
+    // Deadlines share the list, so find the event row by its "<type>: <name>, <date>, <status>" label.
     let row = app.buttons.matching(NSPredicate(
       format: "label CONTAINS ': ' AND (label ENDSWITH 'registered' OR label ENDSWITH 'Registered' OR label ENDSWITH 'Attended')"
     )).firstMatch
@@ -44,7 +44,7 @@ final class MoreMenuZoomPushE2ETests: XCTestCase {
     attachFrames("event-push")
 
     XCTAssertTrue(app.navigationBars.buttons.firstMatch.waitForExistence(timeout: 10), "Back button should be in the bar")
-    XCTAssertFalse(app.buttons["Add new event"].exists, "The list's add button must not show on the detail")
+    XCTAssertFalse(app.buttons["Add to calendar"].exists, "The list's add button must not show on the detail")
     XCTAssertTrue(
       app.buttons["Event actions"].waitForExistence(timeout: 10),
       "Event actions menu should join the bar once the push has settled"

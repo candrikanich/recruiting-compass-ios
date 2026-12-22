@@ -68,7 +68,7 @@ enum FirstRunCopy {
     + "what you entered."
 
   static let helpViewingAthlete =
-    "Once your athlete joins, Home, Tasks and Timeline say whose recruiting you're viewing. Changes you make are "
+    "Once your athlete joins, Home and Timeline say whose recruiting you're viewing. Changes you make are "
     + "shared with the whole family. If you follow more than one athlete, tap Switch beside that line to change "
     + "athletes."
 

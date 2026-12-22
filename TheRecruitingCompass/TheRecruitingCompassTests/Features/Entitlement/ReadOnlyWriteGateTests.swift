@@ -440,34 +440,17 @@ final class ReadOnlyEventsViewModelTests: XCTestCase {
 
   // List entry point
 
-  func testCanStartCreateEvent_readOnlyBlocksWritableAllows() {
-    let blocked = EventsListViewModel(eventsService: service, authManager: auth, cache: InMemoryCache())
-    blocked.writeGate.isReadOnly = { true }
-    blocked.writeGate.role = { .parent }
-    XCTAssertFalse(blocked.canStartCreateEvent())
-    XCTAssertTrue(blocked.writeGate.isShowingNotice)
-
-    let open = EventsListViewModel(eventsService: service, authManager: auth, cache: InMemoryCache())
-    open.writeGate.isReadOnly = { false }
-    open.writeGate.role = { .parent }
-    XCTAssertTrue(open.canStartCreateEvent())
-    XCTAssertFalse(open.writeGate.isShowingNotice)
-    holder.append(contentsOf: [blocked, open])
-  }
-
-  func testCanStartDeleteEvent_readOnlyBlocksWritableAllows() {
-    let blocked = EventsListViewModel(eventsService: service, authManager: auth, cache: InMemoryCache())
-    blocked.writeGate.isReadOnly = { true }
-    blocked.writeGate.role = { .parent }
-    XCTAssertFalse(blocked.canStartDeleteEvent())
-    XCTAssertTrue(blocked.writeGate.isShowingNotice)
-
-    let open = EventsListViewModel(eventsService: service, authManager: auth, cache: InMemoryCache())
-    open.writeGate.isReadOnly = { false }
-    open.writeGate.role = { .parent }
-    XCTAssertTrue(open.canStartDeleteEvent())
-    XCTAssertFalse(open.writeGate.isShowingNotice)
-    holder.append(contentsOf: [blocked, open])
+  /// One check for adding, editing and deleting, for events and deadlines.
+  func testCalendarCanChange_readOnlyBlocksWritableAllows() {
+    for readOnly in [true, false] {
+      let events = EventsListViewModel(eventsService: service, authManager: auth, cache: InMemoryCache())
+      events.writeGate.isReadOnly = { readOnly }
+      events.writeGate.role = { .parent }
+      let calendar = CalendarViewModel(events: events)
+      XCTAssertEqual(calendar.canChange(), !readOnly)
+      XCTAssertEqual(events.writeGate.isShowingNotice, readOnly)
+      holder.append(calendar)
+    }
   }
 
   func testDeleteEvent_readOnly_makesNoCallAndKeepsTheRow() async {

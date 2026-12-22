@@ -2,13 +2,15 @@ import SwiftUI
 
 struct EventRowView: View {
   let event: FullEvent
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
-      HStack(spacing: 8) {
+      let badges = dynamicTypeSize.isAccessibilitySize
+        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+      badges {
         typeBadge
         statusBadge
-        Spacer()
       }
 
       Text(event.name)

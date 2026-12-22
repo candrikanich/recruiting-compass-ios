@@ -14,6 +14,7 @@ struct AddDeadlineSheet: View {
   @State private var category: DeadlineCategory
   @State private var schoolId: String?
   @State private var isSaving = false
+  @State private var saveFailed = false
 
   private static let noSchoolTag = "none"
   private static let maxLabelLength = 200
@@ -61,6 +62,12 @@ struct AddDeadlineSheet: View {
   var body: some View {
     NavigationStack {
       Form {
+        if saveFailed {
+          Section {
+            Label("Couldn't save this deadline. Please try again.", systemImage: "exclamationmark.triangle")
+              .foregroundStyle(Color.errorRed)
+          }
+        }
         Section {
           TextField("Label", text: $label)
             .accessibilityLabel(String(localized: "Deadline label"))
@@ -95,12 +102,10 @@ struct AddDeadlineSheet: View {
             Button("Save") {
               Task {
                 isSaving = true
-                let saved = await onSave(trimmedLabel, date, category, schoolId)
+                saveFailed = false
+                // Said here because the screen behind can't show an alert while this form is open.
+                saveFailed = !(await onSave(trimmedLabel, date, category, schoolId))
                 isSaving = false
-                if !saved {
-                  // Failure surfaces via the list view's error alert; leave the
-                  // sheet open so the user can retry or adjust input.
-                }
               }
             }
             .disabled(isSaveDisabled)

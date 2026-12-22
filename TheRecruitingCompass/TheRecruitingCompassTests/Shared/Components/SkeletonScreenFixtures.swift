@@ -36,28 +36,15 @@ extension SkeletonScreenTestCase {
     return (InteractionsListView(viewModel: viewModel), viewModel)
   }
 
-  func events(
-    _ service: MockEventsService, _ cache: MissingCache
-  ) -> (EventsListView, EventsListViewModel) {
-    let viewModel = EventsListViewModel(eventsService: service, familyManager: family, authManager: mockAuth,
-                                        cache: cache)
-    return (EventsListView(viewModel: viewModel), viewModel)
-  }
-
-  func deadlines(
-    _ service: MockDeadlinesService, preferences: MockPreferenceService = MockPreferenceService()
-  ) -> (DeadlinesListView, DeadlinesListViewModel) {
-    let viewModel = DeadlinesListViewModel(service: service, familyManager: family, authManager: mockAuth,
-                                           preferenceService: preferences)
-    return (DeadlinesListView(viewModel: viewModel), viewModel)
-  }
-
-  func tasks(
-    _ service: MockTasksService, _ cache: MissingCache
-  ) -> (TasksListView, TasksListViewModel) {
-    let viewModel = TasksListViewModel(tasksService: service, authManager: mockAuth, familyManager: family,
-                                       cache: cache, preferenceService: MockPreferenceService())
-    return (TasksListView(viewModel: viewModel, realtime: NoRealtime()), viewModel)
+  func calendar(
+    events: MockEventsService = MockEventsService(), deadlines: MockDeadlinesService = MockDeadlinesService(),
+    preferences: MockPreferenceService = MockPreferenceService(), cache: MissingCache = MissingCache()
+  ) -> (CalendarView, CalendarViewModel) {
+    let viewModel = CalendarViewModel(
+      events: EventsListViewModel(eventsService: events, familyManager: family, authManager: mockAuth, cache: cache),
+      deadlines: DeadlinesListViewModel(
+        service: deadlines, familyManager: family, authManager: mockAuth, preferenceService: preferences))
+    return (CalendarView(viewModel: viewModel), viewModel)
   }
 
   func offers(

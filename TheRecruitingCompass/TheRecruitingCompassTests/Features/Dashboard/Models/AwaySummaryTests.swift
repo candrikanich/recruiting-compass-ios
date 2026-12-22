@@ -27,7 +27,9 @@ struct AwaySummaryTests {
   @Test("each line opens the list that holds what it counts, on a screen that exists")
   func destinations() {
     let lines = summary(1).happened + summary(1).comingUp
-    #expect(lines.map(\.destination) == [.inboundDrafts, .activity, .events, .deadlines, .offers])
+    #expect(lines.map(\.destination) == [.inboundDrafts, .activity, .calendar, .calendar, .offers])
+    // Calendar opens showing only what was counted.
+    #expect(lines.map(\.calendarFilter) == [nil, nil, .events, .deadlines, nil])
     for line in lines {
       #expect(AppDestination(rawValue: line.destination.rawValue) != nil)
     }

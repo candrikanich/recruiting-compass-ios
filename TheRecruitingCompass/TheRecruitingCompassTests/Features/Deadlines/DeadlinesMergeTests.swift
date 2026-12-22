@@ -48,53 +48,6 @@ final class DeadlinesMergeTests: XCTestCase {
     XCTAssertFalse(result.first?.isRemovable ?? true)
   }
 
-  func test_groupByMonth_groupsByYearMonthPrefix() {
-    let items = DeadlinesMerge.unify(
-      userDeadlines: [deadline("a", "2026-09-05"), deadline("b", "2026-09-20"), deadline("c", "2026-10-01")],
-      milestones: []
-    )
-    let grouped = DeadlinesMerge.groupByMonth(items)
-    XCTAssertEqual(grouped.map(\.month), ["2026-09", "2026-10"])
-    XCTAssertEqual(grouped.first?.items.count, 2)
-    XCTAssertEqual(grouped.last?.items.count, 1)
-  }
-
-  func test_filter_noFiltersReturnsAllItems() {
-    let items = DeadlinesMerge.unify(
-      userDeadlines: [deadline("a", "2026-09-01", label: "Essay")],
-      milestones: [milestone("2026-09-02", "SAT Test")]
-    )
-    let result = DeadlinesMerge.filter(items, category: nil, search: "")
-    XCTAssertEqual(result.count, 2)
-  }
-
-  func test_filter_byCategoryMatchesRawCategoryKey() {
-    let items = DeadlinesMerge.unify(
-      userDeadlines: [deadline("a", "2026-09-01", label: "Essay")],
-      milestones: [milestone("2026-09-02", "SAT Test")]
-    )
-    let result = DeadlinesMerge.filter(items, category: "application", search: "")
-    XCTAssertEqual(result.map(\.id), items.filter { $0.userDeadline != nil }.map(\.id))
-  }
-
-  func test_filter_bySearchIsCaseInsensitiveOnLabel() {
-    let items = DeadlinesMerge.unify(
-      userDeadlines: [deadline("a", "2026-09-01", label: "FAFSA Deadline")],
-      milestones: [milestone("2026-09-02", "SAT Test")]
-    )
-    let result = DeadlinesMerge.filter(items, category: nil, search: "fafsa")
-    XCTAssertEqual(result.map(\.id), ["user-a"])
-  }
-
-  func test_filter_combinesCategoryAndSearch() {
-    let items = DeadlinesMerge.unify(
-      userDeadlines: [deadline("a", "2026-09-01", label: "FAFSA Deadline")],
-      milestones: [milestone("2026-09-02", "FAFSA reminder")]
-    )
-    let result = DeadlinesMerge.filter(items, category: "application", search: "fafsa")
-    XCTAssertEqual(result.map(\.id), ["user-a"])
-  }
-
   func test_buildCalendarGrid_startsOnSundayAndHas42Cells() {
     // 2026-09-01 is a Tuesday; Sunday-start grid must spill back to 2026-08-30.
     let grid = DeadlinesMerge.buildCalendarGrid(year: 2026, month: 9)
@@ -144,31 +97,5 @@ final class DeadlinesMergeTests: XCTestCase {
   func test_buildCalendarGrid_handlesLeapFebruary() {
     let grid = DeadlinesMerge.buildCalendarGrid(year: 2028, month: 2)
     XCTAssertEqual(grid.filter(\.isCurrentMonth).count, 29)
-  }
-
-  func test_groupByDate_keysByISODate() {
-    let items = DeadlinesMerge.unify(
-      userDeadlines: [
-        deadline("a", "2026-09-05", label: "Essay due"),
-        deadline("b", "2026-09-05", label: "Visit"),
-        deadline("c", "2026-09-06", label: "FAFSA due")
-      ],
-      milestones: []
-    )
-    let grouped = DeadlinesMerge.groupByDate(items)
-    XCTAssertEqual(grouped["2026-09-05"]?.count, 2)
-    XCTAssertEqual(grouped["2026-09-06"]?.count, 1)
-    XCTAssertNil(grouped["2026-09-07"])
-  }
-
-  func test_splitUpcomingPast_partitionsOnTodayInclusiveOfToday() {
-    let items = DeadlinesMerge.unify(
-      userDeadlines: [deadline("past", "2026-01-01"), deadline("today", "2026-06-15"), deadline("future", "2026-12-01")],
-      milestones: []
-    )
-    let (upcoming, past) = DeadlinesMerge.splitUpcomingPast(items, today: "2026-06-15")
-    XCTAssertEqual(upcoming.map(\.id), items.filter { $0.date >= "2026-06-15" }.map(\.id))
-    XCTAssertEqual(past.map(\.id), items.filter { $0.date < "2026-06-15" }.map(\.id))
-    XCTAssertTrue(upcoming.contains { $0.date == "2026-06-15" })
   }
 }
