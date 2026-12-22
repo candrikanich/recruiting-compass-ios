@@ -8,7 +8,7 @@ mkdir -p "$work/app" "$work/screens"
 failures=0
 
 cat > "$work/app/AddSchoolView.swift" <<'SWIFT'
-FormFieldWrapper(title: "School name", required: true)
+FormFieldWrapper(label: "School name", isRequired: true) {}
 Button("Cancel adding school") {}
 SWIFT
 : > "$work/allow.txt"
@@ -52,6 +52,21 @@ expect 0 "baselined stale literal is tolerated"
 write_screen "Cancel adding school" "School name, required"
 printf 'AddSchoolScreenObject.swift: School name, required\n' > "$work/allow.txt"
 expect 1 "allowlist entry that now matches the app must be removed"
+
+# ", required" is FormFieldWrapper's suffix for isRequired: true fields only. A plain literal with
+# the same title elsewhere in the app must not satisfy it (the #846 rename slipped through that way).
+printf 'Text("School Name")\n' > "$work/app/Collide.swift"
+: > "$work/allow.txt"
+write_screen "Cancel adding school" "School Name, required"
+expect 1 "', required' title found only as a plain literal (not a required field label) is stale"
+write_screen "Cancel adding school" "School name, required"
+expect 0 "', required' title matching a required FormFieldWrapper label is found despite a colliding literal"
+printf 'FormFieldWrapper(\n  error: nil,\n  isRequired: true,\n  label: "Graduation year"\n) {}\n' > "$work/app/Collide.swift"
+write_screen "Cancel adding school" "Graduation year, required"
+expect 0 "multi-line FormFieldWrapper call with any argument order counts as a required label"
+printf 'FormFieldWrapper(label: "Graduation year", isRequired: false) {}\n' > "$work/app/Collide.swift"
+expect 1 "FormFieldWrapper without isRequired: true does not supply a ', required' label"
+rm "$work/app/Collide.swift"
 
 write_raw() { printf '%s\n' "$1" > "$work/screens/AddSchoolScreenObject.swift"; }
 printf 'Text("Student size")\n' > "$work/app/Scorecard.swift"

@@ -30,8 +30,9 @@ FRAGMENT_CALLS = (
     re.compile(r"\blabel\.(?:contains|hasPrefix|hasSuffix)\(" + STR),
     re.compile(r"matching\(identifier:\s*" + STR),
 )
-# Shared suffix FormFieldWrapper appends to a required field's title.
-COMPOSED_SUFFIXES = (", required",)
+# Suffix FormFieldWrapper appends to the label of a field created with isRequired: true. A
+# selector ending in it matches only that composed label, never a same-named plain string.
+REQUIRED_SUFFIX = ", required"
 
 
 def strip_comments(source: str) -> str:
@@ -148,6 +149,38 @@ def string_literals(source: str):
         i = (yield from string(i + 1)) if source[i] == '"' else i + 1
 
 
+def call_arguments(source: str, start: int) -> str:
+    """Argument text of the call whose "(" is at start, up to its balancing ")", skipping strings."""
+    depth, i, n = 0, start, len(source)
+    while i < n:
+        ch = source[i]
+        if ch == '"':
+            i += 1
+            while i < n and source[i] != '"':
+                i += 2 if source[i] == "\\" else 1
+        elif ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if not depth:
+                return source[start + 1 : i]
+        i += 1
+    return source[start + 1 :]
+
+
+def required_field_labels(app_dir: Path) -> set:
+    """Static `label:` of every FormFieldWrapper(... isRequired: true ...) call in the app."""
+    labels = set()
+    for file in sorted(app_dir.rglob("*.swift")):
+        source = strip_comments(file.read_text(errors="ignore"))
+        for call in re.finditer(r"\bFormFieldWrapper\s*\(", source):
+            args = call_arguments(source, call.end() - 1)
+            label = re.search(r"\blabel:\s*" + STR, args)
+            if label and "\\(" not in label.group(1) and re.search(r"\bisRequired:\s*true\b", args):
+                labels.add(label.group(1))
+    return labels
+
+
 def app_corpus(app_dir: Path) -> str:
     """Text a label can come from: Swift string literals (each wrapped in quotes, so an exact
     selector matches a whole literal) and the raw string catalogs. Swift code is left out, so
@@ -162,13 +195,13 @@ def app_corpus(app_dir: Path) -> str:
     return "\n".join(parts)
 
 
-def is_in_app(literal: str, exact: bool, corpus: str) -> bool:
-    candidates = {literal}
-    for suffix in COMPOSED_SUFFIXES:
-        if literal.endswith(suffix):
-            candidates.add(literal[: -len(suffix)])
-    needle = (lambda c: f'"{c}"') if exact else (lambda c: c)
-    return any(c and needle(c) in corpus for c in candidates)
+def is_in_app(literal: str, exact: bool, corpus: str, required_labels: set) -> bool:
+    if (f'"{literal}"' if exact else literal) in corpus:
+        return True
+    if not literal.endswith(REQUIRED_SUFFIX):
+        return False
+    title = literal[: -len(REQUIRED_SUFFIX)]
+    return bool(title) and any(title == label if exact else title in label for label in required_labels)
 
 
 def load_allowlist(path: Path):
@@ -189,13 +222,14 @@ def main() -> int:
     args = parser.parse_args()
 
     corpus = app_corpus(args.app)
+    required_labels = required_field_labels(args.app)
     allowed = load_allowlist(args.allowlist)
     helpers = forwarding_helpers(strip_comments(f.read_text()) for f in sorted(args.screens.glob("*.swift")))
     stale, redundant, seen = [], [], set()
     for screen in sorted(args.screens.glob("*ScreenObject.swift")):
         for lineno, literal, exact in selector_literals(screen.read_text(), helpers):
             key = f"{screen.name}: {literal}"
-            found = is_in_app(literal, exact, corpus)
+            found = is_in_app(literal, exact, corpus, required_labels)
             if key in allowed:
                 seen.add(key)
                 if found:
