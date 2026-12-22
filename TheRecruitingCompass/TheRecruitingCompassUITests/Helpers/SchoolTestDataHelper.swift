@@ -46,6 +46,7 @@ private struct SchoolDetailInsert: Encodable {
   let location: String?
   let division: String?
   let conference: String?
+  let academicInfo: [String: Double]?
 
   enum CodingKeys: String, CodingKey {
     case id
@@ -62,6 +63,7 @@ private struct SchoolDetailInsert: Encodable {
     case location
     case division
     case conference
+    case academicInfo = "academic_info"
   }
 }
 
@@ -205,7 +207,8 @@ final class SchoolTestDataHelper {
     cons: [String] = [],
     location: String? = nil,
     division: String? = nil,
-    conference: String? = nil
+    conference: String? = nil,
+    coordinate: (latitude: Double, longitude: Double)? = nil
   ) async throws -> String {
     let schoolId = UUID().uuidString
     let timestamp = Int(Date().timeIntervalSince1970)
@@ -226,7 +229,8 @@ final class SchoolTestDataHelper {
       notes: notes,
       location: location,
       division: division,
-      conference: conference
+      conference: conference,
+      academicInfo: coordinate.map { ["latitude": $0.latitude, "longitude": $0.longitude] }
     )
 
     try await client

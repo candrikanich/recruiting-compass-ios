@@ -90,4 +90,34 @@ final class SchoolDetailNavigationE2ETests: XCTestCase {
 
     add(app.takeScreenshot(name: "03-school-detail-elements-verified"))
   }
+
+  /// The inline live map is a static snapshot: no `Map` element, one tappable image that names the school.
+  @MainActor
+  func testSchoolDetail_showsStaticMapSnapshot_notLiveMap() async throws {
+    do {
+      testUser = try await testUserSetup.createTestParent()
+      testSchoolId = try await testDataHelper.createSchoolWithDetails(
+        name: "E2E Map School",
+        userId: testUser!.id,
+        familyUnitId: testUser!.familyUnitId,
+        location: "Winston-Salem, NC",
+        coordinate: (latitude: 36.133, longitude: -80.277)
+      )
+    } catch {
+      throw XCTSkip("Skipping: test data creation failed — \(error.localizedDescription)")
+    }
+
+    app.loginAsParent(email: testUser!.email, password: testUser!.password)
+    XCTAssertTrue(app.waitForLogin(timeout: 10), "Should login successfully")
+    screen.navigateToSchoolDetailFromDashboard(schoolName: "E2E Map School")
+    XCTAssertTrue(screen.waitForSchoolToLoad(timeout: 10), "School Detail should load successfully")
+
+    let snapshot = app.buttons["school-map-snapshot"]
+    for _ in 0..<8 where !snapshot.exists { app.swipeUp() }
+    XCTAssertTrue(snapshot.waitForExistence(timeout: 10), "Static map snapshot should be on school detail")
+    XCTAssertTrue(snapshot.label.contains("E2E Map School"), "VoiceOver label names the school")
+    XCTAssertTrue(snapshot.label.contains("Winston-Salem, NC"), "VoiceOver label reads the location")
+    XCTAssertEqual(app.maps.count, 0, "No live Map should be built on school detail")
+    add(app.takeScreenshot(name: "04-school-detail-map-snapshot"))
+  }
 }
