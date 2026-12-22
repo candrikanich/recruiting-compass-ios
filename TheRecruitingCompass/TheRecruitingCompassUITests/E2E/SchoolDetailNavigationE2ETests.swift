@@ -119,7 +119,8 @@ final class SchoolDetailNavigationE2ETests: XCTestCase {
 
     app.loginAsParent(email: "test@example.com", password: "TestPassword1")
     XCTAssertTrue(app.waitForLogin(timeout: 10), "Should login successfully")
-    screen.navigateToSchoolDetailFromDashboard(schoolName: schoolName)
+    XCTAssertTrue(MainTabNavigator(app: app).goTo(.schools), "Schools tab should open")
+    screen.navigateToSchoolDetailFromList(schoolName: schoolName)
     XCTAssertTrue(screen.waitForSchoolToLoad(timeout: 10), "School Detail should load successfully")
 
     let snapshot = app.buttons["school-map-snapshot"]
