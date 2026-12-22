@@ -4,6 +4,7 @@ struct DashboardView: View {
   @State private var viewModel = DashboardViewModel()
   @State private var timelineViewModel = TimelineViewModel()
   @State private var pendingAthleteViewModel = PendingAthleteViewModel()
+  @State private var awayViewModel = AwaySummaryViewModel()
   @State private var showParentWizard = false
   @State private var parentOnboardingWizardViewModel = ParentOnboardingWizardViewModel()
   @State private var showAddSchool = false
@@ -134,6 +135,9 @@ struct DashboardView: View {
         viewModel.isSummaryRPCEnabled = { [featureFlags] in featureFlags.isEnabled(.dashboardSummaryRPC) }
         await viewModel.loadIfStale()
       }
+      .recordsHomeVisits(
+        awayViewModel,
+        athleteId: familyManager.familyUnitId == nil || showsPendingAthleteCard ? nil : viewModel.nextUpOwnerId)
       .task {
         await subscribeRealtime()
       }
@@ -286,6 +290,8 @@ struct DashboardView: View {
         isEmpty: viewModel.isEmpty,
         userFirstName: viewModel.userFirstName
       )
+
+      AwaySummarySection(viewModel: awayViewModel)
 
       if showsPendingAthleteCard {
         if pendingAthleteViewModel.isVisible {

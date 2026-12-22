@@ -97,6 +97,9 @@ private struct HelpGettingStartedContent: View {
         Text(FirstRunCopy.helpDashboard)
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
+        Text(FirstRunCopy.helpAwaySummary)
+          .font(.brand(.subheadline))
+          .foregroundStyle(.secondary)
         HelpCallout(type: .info, text: FirstRunCopy.helpStatusScore)
       }
 
