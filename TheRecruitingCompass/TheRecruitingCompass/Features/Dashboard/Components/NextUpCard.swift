@@ -335,7 +335,8 @@ private struct NextUpRow: View {
     layout {
       details
         .frame(maxWidth: .infinity, alignment: .leading)
-      openButton(fillsWidth: isStacked)
+      NextUpActionButton(
+        title: item.action, context: item.title, isMain: isMain, fillsWidth: isStacked, action: onOpen)
     }
     .padding(isMain ? 14 : 12)
     .background(isMain ? Color.accentPrimary.opacity(0.08) : Color(.secondarySystemBackground))
@@ -392,10 +393,20 @@ private struct NextUpRow: View {
     .accessibilityLabel("\(title): \(item.title)")
     .accessibilityInputLabels([title])
   }
+}
 
-  private func openButton(fillsWidth: Bool) -> some View {
-    Button(action: onOpen) {
-      Text(item.action)
+/// The button on a Next up step; the main step's is filled.
+struct NextUpActionButton: View {
+  let title: String
+  /// What the step is, so VoiceOver does not hear several identical "Add" buttons.
+  let context: String
+  let isMain: Bool
+  let fillsWidth: Bool
+  let action: () -> Void
+
+  var body: some View {
+    Button(action: action) {
+      Text(title)
         .font(.brand(.subheadline, weight: .semibold))
         .foregroundStyle(isMain ? Color.white : Color.accentPrimary)
         .multilineTextAlignment(.center)
@@ -406,8 +417,8 @@ private struct NextUpRow: View {
     }
     .buttonStyle(.plain)
     .fixedSize(horizontal: !fillsWidth, vertical: false)
-    .accessibilityLabel("\(item.action): \(item.title)")
-    .accessibilityInputLabels([item.action, item.title])
+    .accessibilityLabel("\(title): \(context)")
+    .accessibilityInputLabels([title, context])
   }
 }
 

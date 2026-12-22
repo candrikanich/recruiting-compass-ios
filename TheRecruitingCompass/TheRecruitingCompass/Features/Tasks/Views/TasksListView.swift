@@ -38,12 +38,14 @@ struct TasksListView: View {
           .font(.brand(.title2, weight: .semibold))
           .frame(maxWidth: .infinity, alignment: .leading)
           .padding(.horizontal)
-        athleteSwitcherIfNeeded
         mainContent
       }
       .padding(.vertical, 16)
     }
     .refreshable { await viewModel.refresh() }
+    .onChange(of: familyManager.selectedAthleteId) { _, _ in
+      Task { await viewModel.loadTasks() }
+    }
     .task {
       await viewModel.loadTasks()
       await subscribeRealtime()
@@ -90,26 +92,13 @@ struct TasksListView: View {
   @ViewBuilder
   private var parentBannerIfNeeded: some View {
     if viewModel.isViewingAsParent {
-      TasksParentBanner(
-        athleteName: familyManager.selectedAthlete?.user?.fullName ?? "Athlete",
-        onDismiss: { familyManager.clearAthleteSelection() }
+      ViewingAthleteBar(
+        athleteFullName: familyManager.selectedAthlete?.user?.fullName,
+        showsTaskNote: true,
+        choices: familyManager.familyChoices,
+        selectedFamilyId: familyManager.familyUnitId,
+        onSwitch: { familyId in Task { await familyManager.switchFamily(to: familyId) } }
       )
-    }
-  }
-
-  @ViewBuilder
-  private var athleteSwitcherIfNeeded: some View {
-    if viewModel.isViewingAsParent, !familyManager.athletes.isEmpty {
-      AthleteSelector(
-        athletes: familyManager.athletes,
-        familyLabels: familyManager.familyLabels,
-        selectedAthleteId: familyManager.selectedAthleteId,
-        onSelect: { athleteId in
-          familyManager.selectAthlete(athleteId)
-          Task { await viewModel.loadTasks() }
-        }
-      )
-      .padding(.horizontal)
     }
   }
 

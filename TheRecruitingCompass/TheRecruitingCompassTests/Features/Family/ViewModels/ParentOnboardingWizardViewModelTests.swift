@@ -146,6 +146,24 @@ final class ParentOnboardingWizardViewModelTests: XCTestCase {
     XCTAssertEqual(viewModel.errorMessage, "Couldn't load your Family Code. Check your connection and try again.")
   }
 
+  // MARK: - A parent in two families
+
+  func testInviteFromAFamilysCard_usesThatFamilyNotTheMostRecentlyJoinedOne() async {
+    mockFamilyService.stubbedFamilyUnit = makeFamilyUnit(id: "family-A", code: "FAM-AAAA")
+    mockFamilyService.unitsById = ["family-B": makeFamilyUnit(id: "family-B", code: "FAM-BBBB")]
+    let sut = ParentOnboardingWizardViewModel(
+      familyUnitId: "family-B", familyService: mockFamilyService,
+      authManager: mockAuthManager, onboardingService: mockOnboardingService
+    )
+
+    await sut.loadFamilyCode()
+    sut.inviteEmail = "sam@example.com"
+    await sut.sendInvite()
+
+    XCTAssertEqual(sut.familyCode, "FAM-BBBB")
+    XCTAssertEqual(mockFamilyService.lastInviteFamilyUnitId, "family-B")
+  }
+
   // MARK: - sendInvite
 
   func testSendInvite_invalidEmail_setsErrorAndSkipsService() async {

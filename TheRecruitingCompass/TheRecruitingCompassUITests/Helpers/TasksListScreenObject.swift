@@ -28,9 +28,9 @@ final class TasksListScreenObject {
     app.buttons.matching(NSPredicate(format: "label == 'Filter by urgency'")).firstMatch
   }
 
-  /// "Select athlete" header shown when in parent mode (athlete switcher).
-  var selectAthleteHeader: XCUIElement {
-    app.staticTexts["Select athlete"]
+  /// "Viewing Sam's recruiting", shown to a parent viewing an athlete.
+  var viewingAthleteLine: XCUIElement {
+    app.descendants(matching: .any)["viewing-athlete"].firstMatch
   }
 
   func progressCard(containing completed: Int, total: Int) -> XCUIElement {

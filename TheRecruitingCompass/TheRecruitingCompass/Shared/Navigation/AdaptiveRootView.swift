@@ -6,6 +6,7 @@ import SwiftUI
 struct AdaptiveRootView: View {
   @Binding var pendingPushDestination: NotificationDestination?
   @Environment(FamilyManager.self) private var familyManager
+  @State private var place = RootPlace()
 
   init(pendingPushDestination: Binding<NotificationDestination?> = .constant(nil)) {
     self._pendingPushDestination = pendingPushDestination
@@ -14,8 +15,22 @@ struct AdaptiveRootView: View {
   var body: some View {
     // Keyed on the family switch so the content below, @State view models included, is rebuilt and reloads
     // for the newly selected family. The state must live in the keyed child: `.id` can't reset its own view's @State.
-    AdaptiveRootContent(pendingPushDestination: $pendingPushDestination)
+    AdaptiveRootContent(pendingPushDestination: $pendingPushDestination, place: $place)
       .id(familyManager.familySwitchCount)
+  }
+}
+
+/// Where the person is in the app, kept outside the content that a family switch rebuilds.
+struct RootPlace: Equatable {
+  var selection: RootTab = .destination(.dashboard)
+  var morePath: [MorePath] = []
+
+  /// Timeline has its own athlete switcher, so switching there stays there. Every other switch starts over on the
+  /// dashboard: what was open belonged to the previous family.
+  func afterFamilySwitch() -> RootPlace {
+    let isOnTimeline = selection == .destination(.timeline)
+      || (selection == .more && morePath == [.section(.timeline)])
+    return isOnTimeline ? self : RootPlace()
   }
 }
 
@@ -52,7 +67,8 @@ struct AdaptiveRootContent: View {
   @Binding var pendingPushDestination: NotificationDestination?
   @Environment(\.horizontalSizeClass) private var sizeClass
   @Environment(FeatureFlagStore.self) private var featureFlags: FeatureFlagStore?
-  @State private var selection: RootTab = .destination(.dashboard)
+  @Binding var place: RootPlace
+  @State private var selection: RootTab
   @State private var dashboardViewModel = DashboardViewModel()
   @State private var emailVerificationBannerViewModel = EmailVerificationBannerViewModel()
   @State private var notificationsViewModel = NotificationsListViewModel()
@@ -65,9 +81,18 @@ struct AdaptiveRootContent: View {
   @State private var coachesPath = NavigationPath()
   @State private var interactionsPath = NavigationPath()
   @State private var sidebarPaths: [AppDestination: NavigationPath] = [:]
-  @State private var morePath: [MorePath] = []
+  @State private var morePath: [MorePath]
   @State private var moreVisibleSection: MoreMenuSection?
   @State private var isShowingSearch = false
+
+  init(pendingPushDestination: Binding<NotificationDestination?>, place: Binding<RootPlace>) {
+    _pendingPushDestination = pendingPushDestination
+    _place = place
+    // Only read when the content is first built or rebuilt for another family.
+    let start = place.wrappedValue.afterFamilySwitch()
+    _selection = State(initialValue: start.selection)
+    _morePath = State(initialValue: start.morePath)
+  }
 
   /// The system shows a sidebar only on iPad at regular width; iPhone (Duo inner display included) keeps the
   /// tab bar. Programmatic navigation to a non-tab destination must know which of the two holds it.
@@ -141,6 +166,9 @@ struct AdaptiveRootContent: View {
       // The search sheet sits on the Dashboard stack: any tab change (push tap, switchTab, keyboard shortcut)
       // must not leave it covering the screen it just opened.
       isShowingSearch = false
+    }
+    .onChange(of: RootPlace(selection: selection, morePath: morePath), initial: true) { _, current in
+      place = current
     }
     .onChange(of: showsSidebar) { _, sidebar in
       selection = RootTab.adapted(selection, toSidebar: sidebar, moreSection: moreVisibleSection, morePath: &morePath)

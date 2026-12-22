@@ -477,26 +477,16 @@ final class DashboardViewModelTests: XCTestCase {
     XCTAssertTrue(sut.errorMessage?.contains("Failed to load tasks") ?? false)
   }
 
-  // MARK: - Parent Preview Mode Tests
+  // MARK: - Viewing an athlete
 
-  func testIsParentPreviewModeReflectsFamilyManager() {
-    XCTAssertFalse(sut.isParentPreviewMode)
+  func testIsViewingAthleteReflectsFamilyManager() {
+    XCTAssertFalse(sut.isViewingAthlete)
 
     let parent = makeParentMember()
     familyManager.currentMember = parent
     familyManager.selectedAthleteId = "athlete-id"
 
-    XCTAssertTrue(sut.isParentPreviewMode)
-  }
-
-  func testExitParentPreviewClearsSelection() {
-    let parent = makeParentMember()
-    familyManager.currentMember = parent
-    familyManager.selectedAthleteId = "athlete-id"
-
-    sut.exitParentPreview()
-
-    XCTAssertNil(familyManager.selectedAthleteId)
+    XCTAssertTrue(sut.isViewingAthlete)
   }
 
   // MARK: - Suggestions Tests

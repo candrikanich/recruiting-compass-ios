@@ -129,6 +129,9 @@ private struct HelpGettingStartedContent: View {
         Text(FirstRunCopy.helpParentBeforeAthlete)
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
+        Text(FirstRunCopy.helpViewingAthlete)
+          .font(.brand(.subheadline))
+          .foregroundStyle(.secondary)
       }
 
       sectionBlock {

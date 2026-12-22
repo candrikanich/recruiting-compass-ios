@@ -219,7 +219,7 @@ final class DashboardViewModel {
     return "\(days)"
   }
 
-  var isParentPreviewMode: Bool {
+  var isViewingAthlete: Bool {
     familyManager.isParentViewingAthlete
   }
 
@@ -536,20 +536,6 @@ final class DashboardViewModel {
       deadlines = try await deadlinesService.fetchDeadlines(familyUnitId: familyUnitId)
     } catch {
       logger.warning("Failed to load deadlines: \(error.localizedDescription)")
-    }
-  }
-
-  func exitParentPreview() {
-    familyManager.clearAthleteSelection()
-    Task {
-      await fetchDashboardData()
-    }
-  }
-
-  func selectAthlete(_ athleteId: String) {
-    familyManager.selectAthlete(athleteId)
-    Task {
-      await fetchDashboardData()
     }
   }
 

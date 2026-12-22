@@ -1,0 +1,61 @@
+{
+  "comment": "Shared by web (parentDayOne.spec.ts) and iOS (ParentDayOneTests.swift). Keep both copies identical.",
+  "cases": [
+    {
+      "name": "nothing yet: school first, then the invite, then an event",
+      "schools": 0,
+      "coaches": 0,
+      "events": 0,
+      "invited": false,
+      "expected": ["school", "invite", "event"]
+    },
+    {
+      "name": "after the first school the invite moves to the top and a coach appears",
+      "schools": 1,
+      "coaches": 0,
+      "events": 0,
+      "invited": false,
+      "expected": ["invite", "coach", "event"]
+    },
+    {
+      "name": "invited before adding a school",
+      "schools": 0,
+      "coaches": 0,
+      "events": 0,
+      "invited": true,
+      "expected": ["school", "event"]
+    },
+    {
+      "name": "invited with a school: only what is left to add",
+      "schools": 2,
+      "coaches": 0,
+      "events": 1,
+      "invited": true,
+      "expected": ["coach"]
+    },
+    {
+      "name": "an event without a school",
+      "schools": 0,
+      "coaches": 0,
+      "events": 1,
+      "invited": false,
+      "expected": ["school", "invite"]
+    },
+    {
+      "name": "everything but the invite",
+      "schools": 1,
+      "coaches": 1,
+      "events": 1,
+      "invited": false,
+      "expected": ["invite"]
+    },
+    {
+      "name": "everything done: there is always one thing to do",
+      "schools": 1,
+      "coaches": 1,
+      "events": 1,
+      "invited": true,
+      "expected": ["another_school"]
+    }
+  ]
+}
