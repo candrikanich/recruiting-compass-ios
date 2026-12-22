@@ -6,8 +6,10 @@
 # Set in App Store Connect → Xcode Cloud → workflow → Environment (mark the keys Secret):
 #   SUPABASE_ANON_KEY, API_BASE_URL, POSTHOG_API_KEY
 # Optional: REVENUECAT_API_KEY (the public appl_ SDK key; empty = the paywall has nothing to sell),
-# TURNSTILE_SITE_KEY (the build phase has a default), SENTRY_DSN (crash reporting;
-# empty = disabled), SENTRY_AUTH_TOKEN (dSYM upload in ci_post_xcodebuild.sh).
+# TURNSTILE_SITE_KEY (the build phase has a default), SENTRY_AUTH_TOKEN (dSYM upload in
+# ci_post_xcodebuild.sh).
+# SENTRY_DSN (crash reporting) is required for archive builds: ci_pre_xcodebuild.sh fails them
+# without it. Here a missing DSN only warns, since this step can't tell which action will run.
 #
 # SUPABASE_URL is deliberately not written here: project.pbxproj pins it (production) at the
 # project level for Debug and Release, which overrides any xcconfig value. SUPABASE_ANON_KEY
