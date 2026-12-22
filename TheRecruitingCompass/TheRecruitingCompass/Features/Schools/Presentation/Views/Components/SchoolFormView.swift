@@ -17,6 +17,7 @@ struct SchoolFormView: View {
   let onCharacterCountChange: ((Int) -> Void)? // Accessibility: Announce character count milestones
 
   @FocusState private var focusedField: Field?
+  @State private var isShowingMoreDetails = false
 
   enum Field: Hashable {
     case name, location, city, state, conference, website, twitter, instagram, notes
@@ -42,41 +43,88 @@ struct SchoolFormView: View {
       )
 
       SchoolFormDivisionPicker(formState: $formState, error: formErrors.division, isDisabled: isDisabled)
-      SchoolFormConferenceField(
-        formState: $formState,
-        error: formErrors.conference,
-        isDisabled: isDisabled,
-        focusedField: $focusedField,
-        onValidateField: onValidateField
+
+      MoreDetailsToggle(
+        isExpanded: $isShowingMoreDetails,
+        filledIn: formState.filledInDetails,
+        hasError: formErrors.firstFoldedField != nil
       )
 
-      SchoolFormWebsiteField(
-        formState: $formState,
-        error: formErrors.website,
-        isDisabled: isDisabled,
-        focusedField: $focusedField,
-        onValidateField: onValidateField
-      )
+      if isShowingMoreDetails {
+        SchoolFormConferenceField(
+          formState: $formState,
+          error: formErrors.conference,
+          isDisabled: isDisabled,
+          focusedField: $focusedField,
+          onValidateField: onValidateField
+        )
 
-      SchoolFormSocialMediaFields(
-        formState: $formState,
-        formErrors: formErrors,
-        isDisabled: isDisabled,
-        focusedField: $focusedField,
-        onValidateField: onValidateField
-      )
+        SchoolFormWebsiteField(
+          formState: $formState,
+          error: formErrors.website,
+          isDisabled: isDisabled,
+          focusedField: $focusedField,
+          onValidateField: onValidateField
+        )
 
-      SchoolFormNotesField(
-        formState: $formState,
-        error: formErrors.notes,
-        isDisabled: isDisabled,
-        focusedField: $focusedField,
-        onValidateField: onValidateField,
-        onCharacterCountChange: onCharacterCountChange
-      )
+        SchoolFormSocialMediaFields(
+          formState: $formState,
+          formErrors: formErrors,
+          isDisabled: isDisabled,
+          focusedField: $focusedField,
+          onValidateField: onValidateField
+        )
 
-      SchoolFormStatusPicker(formState: $formState, error: formErrors.status, isDisabled: isDisabled)
+        SchoolFormNotesField(
+          formState: $formState,
+          error: formErrors.notes,
+          isDisabled: isDisabled,
+          focusedField: $focusedField,
+          onValidateField: onValidateField,
+          onCharacterCountChange: onCharacterCountChange
+        )
+
+        SchoolFormStatusPicker(formState: $formState, error: formErrors.status, isDisabled: isDisabled)
+      }
     }
+    // The Add button is disabled while there are errors, so one can only appear in a folded field when a
+    // save was just refused.
+    .onChange(of: formErrors.firstFoldedField) { _, field in
+      guard let field, !isShowingMoreDetails else { return }
+      isShowingMoreDetails = true
+      MoreDetailsToggle.afterUnfolding { focusedField = field }
+    }
+  }
+}
+
+extension SchoolFormErrors {
+  /// The first problem in a field "More details" folds away, in form order.
+  var firstFoldedField: SchoolFormView.Field? {
+    if conference != nil { return .conference }
+    if website != nil { return .website }
+    if twitterHandle != nil { return .twitter }
+    if instagramHandle != nil { return .instagram }
+    if notes != nil { return .notes }
+    return nil
+  }
+}
+
+extension SchoolFormState {
+  var hasContent: Bool {
+    !(name.isEmpty && city.isEmpty && state.isEmpty && division == nil && filledInDetails.isEmpty)
+  }
+
+  /// Folded fields that already hold something, usually because college search filled them in.
+  var filledInDetails: [String] {
+    [
+      (conference, String(localized: "conference")),
+      (website, String(localized: "website")),
+      (twitterHandle, String(localized: "Twitter handle")),
+      (instagramHandle, String(localized: "Instagram handle")),
+      (notes, String(localized: "notes"))
+    ]
+    .filter { !$0.0.isEmpty }
+    .map(\.1)
   }
 }
 

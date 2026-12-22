@@ -13,12 +13,13 @@ final class AddSchoolScreenObject {
     app.navigationBars["Add school"]
   }
 
-  var backButton: XCUIElement {
-    app.navigationBars.buttons["Back to schools list"]
+  /// The form is a sheet: Cancel closes it.
+  var cancelButton: XCUIElement {
+    app.navigationBars.buttons["Cancel adding school"]
   }
 
-  var cancelButton: XCUIElement {
-    app.buttons["Cancel adding school"]
+  var moreDetailsToggle: XCUIElement {
+    app.buttons["more-details-toggle"]
   }
 
   // MARK: - Toggle Elements
@@ -109,7 +110,9 @@ final class AddSchoolScreenObject {
   }
 
   private func fieldInput(_ fieldTitle: String) -> XCUIElement {
-    app.otherElements[fieldTitle].textFields.firstMatch
+    // A refused field's label gains ", error: …".
+    app.otherElements.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", fieldTitle, "\(fieldTitle), error"))
+      .firstMatch.textFields.firstMatch
   }
 
   var statusPicker: XCUIElement {
@@ -226,10 +229,6 @@ final class AddSchoolScreenObject {
     return navigationTitle.waitForExistence(timeout: timeout)
   }
 
-  func tapBackButton() {
-    backButton.tap()
-  }
-
   func tapCancelButton() {
     cancelButton.tap()
   }
@@ -274,6 +273,14 @@ final class AddSchoolScreenObject {
 
   // MARK: - Helper Methods - Manual Entry
 
+  /// Conference and everything after it are folded until this is opened.
+  func showMoreDetails() {
+    guard !conferenceTextField.exists else { return }
+    scrollToElement(moreDetailsToggle)
+    moreDetailsToggle.tap()
+    _ = conferenceTextField.waitForExistence(timeout: 3)
+  }
+
   func fillSchoolName(_ name: String) {
     nameTextField.tap()
     nameTextField.typeText(name)
@@ -297,34 +304,40 @@ final class AddSchoolScreenObject {
   }
 
   func fillConference(_ conference: String) {
+    showMoreDetails()
     conferenceTextField.tap()
     conferenceTextField.typeText(conference)
   }
 
   func fillWebsite(_ url: String) {
+    showMoreDetails()
     websiteTextField.tap()
     websiteTextField.typeText(url)
   }
 
   func fillTwitterHandle(_ handle: String) {
+    showMoreDetails()
     scrollToElement(twitterHandleTextField)
     twitterHandleTextField.tap()
     twitterHandleTextField.typeText(handle)
   }
 
   func fillInstagramHandle(_ handle: String) {
+    showMoreDetails()
     scrollToElement(instagramHandleTextField)
     instagramHandleTextField.tap()
     instagramHandleTextField.typeText(handle)
   }
 
   func fillNotes(_ notes: String) {
+    showMoreDetails()
     scrollToElement(notesTextView)
     notesTextView.tap()
     notesTextView.typeText(notes)
   }
 
   func selectStatus(_ status: String) {
+    showMoreDetails()
     scrollToElement(statusPicker)
     statusPicker.tap()
     if app.pickerWheels.firstMatch.waitForExistence(timeout: 2) {

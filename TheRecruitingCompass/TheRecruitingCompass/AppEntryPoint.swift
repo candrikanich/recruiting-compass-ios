@@ -51,6 +51,12 @@ enum AppEntryPoint {
       return
     }
     #endif
+    #if DEBUG
+    if LaunchEnvironment.showsFormsGallery(arguments: ProcessInfo.processInfo.arguments) {
+      FormsGalleryApp.main()
+      return
+    }
+    #endif
     if launchedAsUnitTestHost {
       UnitTestHostApp.main()
     } else {
