@@ -4,7 +4,7 @@ import OSLog
 private let logger = Logger(subsystem: "com.chrisandrikanich.TheRecruitingCompass", category: "SharedItems")
 
 /// Shared items on disk, in the folder the app and its share extension both see. Each item is one folder holding
-/// `item.json` and, for a document, the file itself.
+/// `item.json` and what came with it: a document's file, or a web page's text.
 struct SharedItemStore: Sendable {
   enum StoreError: Error, Equatable {
     /// Nobody is signed in, so there is no one to keep the item for.
@@ -64,7 +64,9 @@ struct SharedItemStore: Sendable {
   }
 
   @discardableResult
-  func add(kind: SharedItem.Kind, title: String, url: URL? = nil, file: URL? = nil, createdAt: Date = .now) throws -> SharedItem {
+  func add(
+    kind: SharedItem.Kind, title: String, url: URL? = nil, file: URL? = nil, page: SharedPage? = nil, createdAt: Date = .now
+  ) throws -> SharedItem {
     guard let itemsFolder else { throw StoreError.unavailable }
     guard let ownerId else { throw StoreError.signedOut }
     let item = SharedItem(
@@ -77,6 +79,10 @@ struct SharedItemStore: Sendable {
     try files.createDirectory(at: staging, withIntermediateDirectories: true)
     defer { try? files.removeItem(at: staging) }
     if let file { try files.copyItem(at: file, to: staging.appending(path: file.lastPathComponent)) }
+    if let page {
+      try JSONEncoder().encode(page).write(
+        to: staging.appending(path: Self.pageFile), options: .completeFileProtectionUntilFirstUserAuthentication)
+    }
     try JSONEncoder().encode(item).write(
       to: staging.appending(path: Self.itemFile), options: .completeFileProtectionUntilFirstUserAuthentication)
     try files.createDirectory(at: itemsFolder, withIntermediateDirectories: true)
@@ -87,6 +93,14 @@ struct SharedItemStore: Sendable {
   func fileURL(for item: SharedItem) -> URL? {
     guard let itemsFolder, let fileName = item.fileName else { return nil }
     return itemsFolder.appending(path: item.id.uuidString).appending(path: fileName)
+  }
+
+  /// Nil when only a link was shared, as most browsers other than Safari do.
+  func page(for item: SharedItem) throws -> SharedPage? {
+    guard let itemsFolder else { return nil }
+    let file = itemsFolder.appending(path: item.id.uuidString).appending(path: Self.pageFile)
+    guard FileManager.default.fileExists(atPath: file.path) else { return nil }
+    return try JSONDecoder().decode(SharedPage.self, from: Data(contentsOf: file))
   }
 
   func remove(_ item: SharedItem) throws {
@@ -104,6 +118,7 @@ struct SharedItemStore: Sendable {
   // MARK: Files
 
   private static let itemFile = "item.json"
+  private static let pageFile = "page.json"
 
   private func itemFolders() -> [URL] {
     guard let itemsFolder else { return [] }

@@ -54,6 +54,16 @@ final class SharedItemsInbox {
     return url
   }
 
+  /// An unreadable page is treated as a bare link: the user can still fill in the form.
+  func page(for item: SharedItem) -> SharedPage? {
+    do {
+      return try store.page(for: item)
+    } catch {
+      logger.error("Couldn't read a shared page: \(error.localizedDescription)")
+      return nil
+    }
+  }
+
   private func remove(_ item: SharedItem, onFailure message: String) {
     do {
       try store.remove(item)

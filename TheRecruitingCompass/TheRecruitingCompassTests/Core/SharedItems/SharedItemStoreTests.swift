@@ -39,6 +39,22 @@ final class SharedItemStoreTests: XCTestCase {
     XCTAssertEqual(items.first?.url, url)
   }
 
+  func test_page_isReadBack_andDeletedWithItsItem() throws {
+    store.setOwner("user-a")
+    let page = SharedPage(title: "Camps", headings: ["Winter Camp"], text: "Date: January 23, 2027")
+    let saved = try store.add(kind: .event, title: "Camps", page: page)
+    XCTAssertEqual(try store.page(for: saved), page)
+
+    try store.remove(saved)
+    XCTAssertNil(try store.page(for: saved))
+    XCTAssertEqual(try storedFolderCount(), 0)
+  }
+
+  func test_page_isNilForABareLink() throws {
+    store.setOwner("user-a")
+    XCTAssertNil(try store.page(for: store.add(kind: .event, title: "Camp")))
+  }
+
   func test_items_areNewestFirst() throws {
     store.setOwner("user-a")
     try store.add(kind: .event, title: "Older", createdAt: Date(timeIntervalSince1970: 100))

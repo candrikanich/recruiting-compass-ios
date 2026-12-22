@@ -756,4 +756,56 @@ final class CreateEventViewModelTests: XCTestCase {
   func testInitialState_isSavingSchool_isFalse() {
     XCTAssertFalse(sut.isSavingSchool)
   }
+
+  // MARK: - Filled in from a shared page
+
+  private func prefilled(start: String? = nil, end: String? = nil, choices: [EventDateChoice] = []) -> CreateEventViewModel {
+    var data = CreateEventData()
+    data.type = .camp
+    data.name = "Winter Camp"
+    data.startDate = start.map(date)
+    data.endDate = end.map(date)
+    return CreateEventViewModel(
+      eventsService: mockService, userId: "test-user-id", familyUnitId: "test-family-id",
+      draft: EventDraft(data: data, dateChoices: choices))
+  }
+
+  func testPrefilled_withoutADate_staysEmptyAndBlocksCreate() {
+    let form = prefilled()
+    XCTAssertNil(form.formData.startDate)
+    XCTAssertEqual(form.missingRequiredFields, ["Start date"])
+    XCTAssertTrue(form.isSubmitDisabled)
+  }
+
+  func testPrefilled_showsMoreDetails_soNothingFilledInIsHidden() {
+    XCTAssertTrue(prefilled().isShowingMoreDetails)
+    XCTAssertFalse(sut.isShowingMoreDetails)
+  }
+
+  func testPrefilled_hasUnsavedChangesOnlyAfterAnEdit() {
+    let form = prefilled(start: "2027-01-23", end: "2027-01-24")
+    XCTAssertFalse(form.hasUnsavedChanges)
+    form.formData.name = "Oregon camp"
+    XCTAssertTrue(form.hasUnsavedChanges)
+  }
+
+  func testChooseDate_setsBothEnds_andSwitchingReplacesThem() {
+    let weekend = EventDateChoice(start: date("2027-01-16"), end: date("2027-01-17"), context: "Prospect camp")
+    let single = EventDateChoice(start: date("2027-01-11"), end: nil, context: "Clinic")
+    let form = prefilled(choices: [single, weekend])
+    form.choose(weekend)
+    XCTAssertEqual(form.formData.startDate, weekend.start)
+    XCTAssertEqual(form.formData.endDate, weekend.end)
+    XCTAssertTrue(form.isChosen(weekend))
+    form.choose(single)
+    XCTAssertEqual(form.formData.endDate, single.start)
+    XCTAssertFalse(form.isChosen(weekend))
+    XCTAssertFalse(form.isSubmitDisabled)
+  }
+
+  func testPrefilled_singleDay_endMovesWithTheStart() {
+    let form = prefilled(start: "2027-01-23", end: "2027-01-23")
+    form.handleStartDateChanged(date("2027-01-30"))
+    XCTAssertEqual(form.formData.endDate, date("2027-01-30"))
+  }
 }

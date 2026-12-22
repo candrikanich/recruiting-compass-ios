@@ -77,7 +77,7 @@ For the 11 that loaded:
 |---|---|
 | Name | Main heading, else page title with the site name removed |
 | Link | The shared URL |
-| Date | Filled only if exactly one future date (or range) sits by a heading or a label such as "Date" or "When". Dates near "deadline", "posted", "refund" or "born" are skipped. A conflicting range is never filled. |
+| Date | Filled only if a label such as "Date" or "When" points to exactly one full date (or range), today or later, and nothing else on the page disagrees. A date without a label, even under the main heading, is only offered. Dates near "deadline", "posted", "refund" or "born" are skipped. A conflicting range is never filled. |
 | Several dates | Shown as "Dates on this page" buttons, and the user picks one |
 | Cost | Filled only beside "Cost", "Fee" or "Price", when there is one amount |
 | Location | Filled only from a clear label or a full street address |
@@ -202,7 +202,9 @@ tenth is readable, but the page gives two different dates.
   Decided for v1: leave the name blank and show each date with its nearby text, so the user picks the date and types
   the name. Pairing names with dates would be guesswork, because some sites put the name first and others the date.
 - **A clear label can belong to something else.** Page 15's "Start Date" and "End Date" are hotel dates, and its only
-  prices are hotel rates and parking. A date directly under the main heading should beat a generic label further down.
+  prices are hotel rates and parking. "Start Date" and "End Date" are therefore never proof.
+  Changed in step 4: a date under the main heading is offered, not filled in. In review it was too often a publish,
+  payment or sale date. Page 15 is the only one of the 15 this costs: its name is filled in and its date is one tap.
 - Date formats to read: "January 16–17, 2027" (en dash), "Jan. 16-18, 2027", "01/16/27 - 01/17/27", "01/10/2027".
 - Skip "Registration Ends" and "Last Day to Book" dates.
 - Pages 12 and 13 have a structured data block. The test reports only the count, so what's in them is unknown.

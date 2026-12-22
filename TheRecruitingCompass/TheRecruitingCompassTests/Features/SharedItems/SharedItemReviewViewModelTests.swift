@@ -18,6 +18,7 @@ final class SharedItemReviewViewModelTests: XCTestCase {
   private var documents: MockDocumentsService!
   private var schools: MockSchoolsService!
   private var plans: MockEntitlementService!
+  private var events: MockEventsService!
 
   nonisolated deinit {}
 
@@ -33,6 +34,7 @@ final class SharedItemReviewViewModelTests: XCTestCase {
     documents = MockDocumentsService()
     schools = MockSchoolsService()
     plans = MockEntitlementService()
+    events = MockEventsService()
   }
 
   override func tearDown() async throws {
@@ -97,6 +99,7 @@ final class SharedItemReviewViewModelTests: XCTestCase {
     SharedItemReviewViewModel(
       item: item, inbox: inbox, familyManager: familyManager, authManager: auth,
       videoLinksService: videoLinks, documentsService: documents, schoolsService: schools,
+      eventsService: events,
       entitlementService: plans)
   }
 
@@ -110,6 +113,21 @@ final class SharedItemReviewViewModelTests: XCTestCase {
   private func documentForm(_ review: SharedItemReviewViewModel) throws -> DocumentsListViewModel {
     guard case .document(let form) = review.step else {
       throw WrongStep("expected the document form, got \(review.step)")
+    }
+    return form
+  }
+
+  private func shareEvent(text: String = "Winter Camp\nDate: January 23, 2100") throws -> SharedItem {
+    let item = try store.add(
+      kind: .event, title: "Camps", url: URL(string: "https://example.com/camp"),
+      page: SharedPage(title: "Camps", headings: ["Winter Camp"], text: text))
+    inbox.reload()
+    return item
+  }
+
+  private func eventForm(_ review: SharedItemReviewViewModel) throws -> CreateEventViewModel {
+    guard case .event(let form) = review.step else {
+      throw WrongStep("expected the event form, got \(review.step)")
     }
     return form
   }
@@ -415,5 +433,55 @@ final class SharedItemReviewViewModelTests: XCTestCase {
     form.presentUploadForm()
     XCTAssertFalse(form.hasFixedFile)
     XCTAssertEqual(form.uploadTypeChoices, DocumentType.uploadableCases)
+  }
+}
+
+// MARK: Events
+
+extension SharedItemReviewViewModelTests {
+  func test_event_opensFilledInAndCreatesNothingByItself() async throws {
+    await signInParentOfMaya()
+    let review = try review(shareEvent())
+    await review.start()
+    let form = try eventForm(review)
+    XCTAssertEqual(form.formData.name, "Winter Camp")
+    XCTAssertEqual(form.formData.type, .camp)
+    XCTAssertEqual(form.formData.url, "https://example.com/camp")
+    XCTAssertNotNil(form.formData.startDate)
+    XCTAssertEqual(review.athleteName, "Maya Lee")
+    XCTAssertEqual(events.createEventCallCount, 0)
+    XCTAssertEqual(inbox.items.count, 1)
+  }
+
+  func test_eventForAnotherFamily_isSavedToThatFamilyUnderTheUsersOwnId() async throws {
+    await signInParentOfTwoFamilies()
+    let review = try review(shareEvent())
+    await review.start()
+    let alex = try XCTUnwrap(athleteChoices(review).first { $0.userId == "alex" })
+    await review.choose(alex)
+    _ = await (try eventForm(review)).createEvent()
+    XCTAssertEqual(events.lastCreateEventRequest?.familyUnitId, "away")
+    XCTAssertEqual(events.lastCreateEventRequest?.userId, "parent-1")
+    XCTAssertEqual(familyManager.familyUnitId, "home")
+  }
+
+  func test_eventWithNoDate_cannotBeCreatedUntilOneIsChosen() async throws {
+    await signInParentOfMaya()
+    let review = try review(shareEvent(text: "Winter Camp"))
+    await review.start()
+    let form = try eventForm(review)
+    XCTAssertNil(form.formData.startDate)
+    XCTAssertTrue(form.isSubmitDisabled)
+    let id = await form.createEvent()
+    XCTAssertNil(id)
+    XCTAssertEqual(events.createEventCallCount, 0)
+  }
+
+  func test_parentWithNoAthleteYet_canStillReviewAnEvent() async throws {
+    await signInParent(home: [])
+    let review = try review(shareEvent())
+    await review.start()
+    XCTAssertNotNil(try eventForm(review).formData.startDate)
+    XCTAssertNil(review.athleteName)
   }
 }

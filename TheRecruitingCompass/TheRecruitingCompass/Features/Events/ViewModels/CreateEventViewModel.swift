@@ -49,6 +49,17 @@ final class CreateEventViewModel {
   private var filledInEndDate: Date?
   private var filledInEndTime: Date?
 
+  /// What the form opened with, when it came from a shared page or an email.
+  private let draft: EventDraft?
+
+  var isPrefilled: Bool { draft != nil }
+  var dateChoices: [EventDateChoice] { draft?.dateChoices ?? [] }
+
+  var hasUnsavedChanges: Bool {
+    if let draft { return formData != draft.data }
+    return formData.type != nil || !formData.name.isEmpty
+  }
+
   // Modal state
   var showOtherSchoolModal = false
   var showAddSchoolModal = false
@@ -102,10 +113,16 @@ final class CreateEventViewModel {
 
   // MARK: - Init
 
-  nonisolated init(eventsService: any EventsManaging, userId: String, familyUnitId: String) {
+  init(eventsService: any EventsManaging, userId: String, familyUnitId: String, draft: EventDraft? = nil) {
     self.eventsService = eventsService
     self.userId = userId
     self.familyUnitId = familyUnitId
+    self.draft = draft
+    guard let draft else { return }
+    formData = draft.data
+    if draft.data.endDate == draft.data.startDate { filledInEndDate = draft.data.endDate }
+    // Everything filled in has to be visible before it's saved.
+    isShowingMoreDetails = true
   }
 
   // MARK: - School Loading
@@ -204,6 +221,16 @@ final class CreateEventViewModel {
   func handleStartDateChanged(_ date: Date) {
     formData.startDate = date
     onStartDateChanged()
+  }
+
+  func choose(_ choice: EventDateChoice) {
+    formData.startDate = choice.start
+    formData.endDate = choice.end ?? choice.start
+    filledInEndDate = choice.end == nil ? choice.start : nil
+  }
+
+  func isChosen(_ choice: EventDateChoice) -> Bool {
+    formData.startDate == choice.start && formData.endDate == choice.end ?? choice.start
   }
 
   func onStartTimeChanged() {
