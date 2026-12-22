@@ -46,6 +46,21 @@ jobs:
           echo "code=$code" >> "$GITHUB_OUTPUT"
           echo "Code changes: $code" >> "$GITHUB_STEP_SUMMARY"
 
+  # The E2E suite can't run in PR CI, so a copy change that outdates a UI-test selector
+  # would only show up in the nightly (#846). This checks the quoted labels statically.
+  screen-object-labels:
+    name: Screen-object labels
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Self-test label check
+        run: scripts/ci/check-screen-object-labels.test.sh
+
+      - name: Screen-object labels exist in the app
+        run: scripts/ci/check-screen-object-labels.py
+
   # Public repo: a real Supabase/API value in a build-generated config file ships to
   # everyone. Same logic as the pre-commit hook (scripts/ci/check-generated-config.sh).
   generated-config-guard:
