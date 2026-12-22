@@ -74,7 +74,14 @@ final class SharedItemsInbox {
     reload()
   }
 
-  func deleteAll() {
+  /// Only a sign-out the user chose deletes items. When the app signs someone out itself, there is no chance to warn,
+  /// so their items stay on disk, hidden, until they sign back in or someone else does.
+  func signOut(_ action: () async -> Void) async {
+    await action()
+    deleteAll()
+  }
+
+  private func deleteAll() {
     do {
       try store.removeAll()
     } catch {

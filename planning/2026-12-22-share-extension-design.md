@@ -95,7 +95,9 @@ offer today's date as the camp date. Shared events must start with `startDate = 
 - **Shared code:** only the item model and `SharedItemStore`, compiled into both targets.
 - **Storage:** one JSON file per item, plus the PDF copied by file rather than loaded into memory.
 - **Accounts:** the app writes the signed-in user's ID to the App Group and clears it at sign-out. Each item is stamped
-  with that ID, and the app shows only the current user's items. Sign-out deletes them through `UserScopedStateReset`.
+  with that ID, and the app shows only the current user's items. Tapping Sign out deletes them. If the app signs
+  someone out itself (expired session, failed Face ID), they stay hidden until that person signs back in, and are
+  deleted if someone else signs in.
 - **Prefill:** `CreateEventView` and its view model get an optional initial `CreateEventData`. Existing callers don't change.
 - **Read-only plans:** the review forms already use `writeGated`, so items can be captured but not saved as records.
 - **Off switch:** a new `share_inbox` feature key, copied to the App Group so the extension can honor it too.
@@ -130,7 +132,8 @@ or page text go to analytics.
    several.
 
 3. **Shared items get their own row in More**, beside "Coach emails", plus a Home card while any are waiting.
-4. **Signing out warns first**, for example "2 shared items will be deleted", only when there are some.
+4. **Signing out warns first**, for example "2 shared items will be deleted", only when there are some. When the app
+   signs someone out itself it can't warn, so the items stay on the phone, hidden, until they sign in again.
 5. **All of v1 ships together, and the extension target is added last.** Once it ships it shows in the share sheet, and
    the off switch can't hide it.
 6. **List pages leave the name blank** and offer the dates with their nearby text.

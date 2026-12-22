@@ -33,7 +33,7 @@ struct SharedItemStore: Sendable {
   }
 
   /// The app says who is signed in, so the extension can stamp new items. A new owner also deletes everyone else's
-  /// items: a session that failed to restore at launch never ran the sign-out cleanup.
+  /// items: a sign-out the user didn't choose leaves them on disk.
   func setOwner(_ id: String?) {
     guard let ownerFile else { return }
     let id = id?.lowercased()
@@ -108,7 +108,7 @@ struct SharedItemStore: Sendable {
     try removeIfPresent(itemsFolder.appending(path: item.id.uuidString))
   }
 
-  /// Sign-out: nobody owns the folder until the next sign-in.
+  /// A sign-out the user chose: nobody owns the folder until the next sign-in.
   func removeAll() throws {
     guard let itemsFolder else { return }
     setOwner(nil)
