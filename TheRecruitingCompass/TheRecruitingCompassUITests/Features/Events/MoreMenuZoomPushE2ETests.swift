@@ -2,7 +2,7 @@ import XCTest
 
 /// Events, Offers and Documents open their record with a zoom from the tapped row. Right after the tap the bar
 /// must already be the detail's own: no list toolbar button, and (events) the actions menu joins once settled.
-/// Signs in, so run it only against the local stack (scripts/e2e/nightly-local.sh). Each test attaches a burst of
+/// Runs with animations on so the zoom really plays. Signs in, so run it only against the local stack (scripts/e2e/nightly-local.sh). Each test attaches a burst of
 /// screenshots taken straight after the tap, the first frames of the push.
 final class MoreMenuZoomPushE2ETests: XCTestCase {
   private var app: XCUIApplication!
@@ -10,7 +10,7 @@ final class MoreMenuZoomPushE2ETests: XCTestCase {
   override func setUpWithError() throws {
     continueAfterFailure = false
     app = XCUIApplication()
-    E2ETestEnvironment.configure(app)
+    E2ETestEnvironment.configure(app, animated: true)
     app.launch()
   }
 
