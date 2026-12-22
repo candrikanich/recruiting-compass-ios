@@ -86,3 +86,18 @@ SignupScreenObject.swift: Player role
 SignupScreenObject.swift: Student role
 PerformanceDashboardScreenObject.swift: No metrics logged yet
 PreferencesNavigationScreenObject.swift: Notification Preferences
+ActivityFeedScreenObject.swift: Documents,
+ActivityFeedScreenObject.swift: School Status Changes,
+AddSchoolScreenObject.swift: Admission Rate
+AddSchoolScreenObject.swift: Student Size
+DashboardCustomizationScreenObject.swift: Active Conversations
+DashboardCustomizationScreenObject.swift: Recent Interactions
+DashboardCustomizationScreenObject.swift: Recent Notifications
+DashboardCustomizationScreenObject.swift: Recent Offers
+DashboardCustomizationScreenObject.swift: Suggested Actions
+DashboardCustomizationScreenObject.swift: Top Schools
+NotificationsScreenObject.swift: All filter
+NotificationsScreenObject.swift: Deadlines filter
+NotificationsScreenObject.swift: Follow-ups filter
+PerformanceDashboardScreenObject.swift: View All
+SchoolDetailScreenObject.swift: Log Interaction

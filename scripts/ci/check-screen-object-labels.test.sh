@@ -14,7 +14,7 @@ SWIFT
 : > "$work/allow.txt"
 
 write_screen() {
-  printf 'var f: XCUIElement { app.buttons["%s"] }\nvar g: XCUIElement { fieldInput("%s") }\n' "$1" "$2" \
+  printf 'var f: XCUIElement { app.buttons["%s"] }\nvar g: XCUIElement { fieldInput("%s") }\nfunc fieldInput(_ title: String) -> XCUIElement { app.otherElements[title] }\n' "$1" "$2" \
     > "$work/screens/AddSchoolScreenObject.swift"
 }
 
@@ -52,6 +52,31 @@ expect 0 "baselined stale literal is tolerated"
 write_screen "Cancel adding school" "School name, required"
 printf 'AddSchoolScreenObject.swift: School name, required\n' > "$work/allow.txt"
 expect 1 "allowlist entry that now matches the app must be removed"
+
+write_raw() { printf '%s\n' "$1" > "$work/screens/AddSchoolScreenObject.swift"; }
+printf 'Text("Student size")\n' > "$work/app/Scorecard.swift"
+: > "$work/allow.txt"
+
+write_raw 'var s: XCUIElement { app.staticTexts.matching(NSPredicate(format: "label CONTAINS '"'"'Student size'"'"'")).firstMatch }'
+expect 0 "predicate operand present in the app"
+write_raw 'var s: XCUIElement { app.staticTexts.matching(NSPredicate(format: "label CONTAINS '"'"'Student Size'"'"'")).firstMatch }'
+expect 1 "predicate operand renamed in the app is stale"
+
+printf '// Student Size\n/* Student Size */\nText("Student size")\n' > "$work/app/Scorecard.swift"
+expect 1 "a comment in the app must not satisfy a stale selector"
+printf 'let url = "https://example.com//Student Size"\n' > "$work/app/Scorecard.swift"
+expect 0 "text after // inside a string literal is still app text"
+printf 'Text("Student size")\n' > "$work/app/Scorecard.swift"
+
+helper='var a: XCUIElement { picker("Cancel adding school") }
+func picker(_ label: String) -> XCUIElement { app.buttons[label] }'
+write_raw "$helper"
+expect 0 "label passed through a forwarding helper is found"
+write_raw "${helper/Cancel adding school/Cancel adding}"
+expect 1 "stale label passed through a forwarding helper is caught"
+write_raw 'var a: String { note("Not a selector") }
+func note(_ text: String) -> String { text }'
+expect 0 "helper that does not query an element is ignored"
 
 if [ "$failures" -gt 0 ]; then
   echo "$failures screen-object label case(s) failed"

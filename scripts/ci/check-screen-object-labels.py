@@ -20,23 +20,91 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 XCODE = ROOT / "TheRecruitingCompass"
 
-# Literals a screen object uses to find an element: element["x"], fieldInput("x"),
-# and 'x' operands in NSPredicate format strings that match on label/identifier/title.
-SUBSCRIPT = re.compile(r'\["((?:[^"\\]|\\.)*)"\]')
-HELPER_CALL = re.compile(r'\b(?:fieldInput|button|text|element)\("((?:[^"\\]|\\.)*)"')
+# Literals a screen object uses to find an element: element["x"], and 'x' / .contains("x")
+# operands that match on label/identifier/title, plus string arguments to any helper in the
+# UI-test Helpers that forwards that parameter into an element query (see forwarding_helpers).
+STR = r'"((?:[^"\\]|\\.)*)"'
+SUBSCRIPT = re.compile(r"\[" + STR + r"\]")
 PREDICATE = re.compile(r"(?:label|identifier|title|value)\s+(?:CONTAINS|BEGINSWITH|ENDSWITH|==)(?:\[c\])?\s+'([^']*)'")
+FRAGMENT_CALLS = (
+    re.compile(r"\blabel\.contains\(" + STR),
+    re.compile(r"matching\(identifier:\s*" + STR),
+)
 # Shared suffix FormFieldWrapper appends to a required field's title.
 COMPOSED_SUFFIXES = (", required",)
 
 
-def selector_literals(source: str):
-    """Yield (line, literal, exact): exact literals must be a whole string in the app, predicate
-    operands (CONTAINS and friends) only a fragment of one."""
-    for lineno, line in enumerate(source.splitlines(), 1):
-        if line.lstrip().startswith("//"):
+def strip_comments(source: str) -> str:
+    """Drop // and /* */ comments, leaving string literals (and the URLs in them) intact."""
+    out, i, n = [], 0, len(source)
+    while i < n:
+        two = source[i : i + 2]
+        if source[i] == '"':
+            j = i + 1
+            while j < n and source[j] != '"':
+                j += 2 if source[j] == "\\" else 1
+            out.append(source[i : j + 1])
+            i = j + 1
+        elif two == "//":
+            while i < n and source[i] != "\n":
+                i += 1
+        elif two == "/*":
+            end = source.find("*/", i + 2)
+            i = n if end < 0 else end + 2
+        else:
+            out.append(source[i])
+            i += 1
+    return "".join(out)
+
+
+def function_bodies(source: str):
+    """Yield (name, first String parameter, body) for each func whose first parameter is a String."""
+    for match in re.finditer(r"func\s+(\w+)\s*\(([^)]*)\)[^{]*\{", source):
+        first = re.match(r"\s*(?:\w+\s+)?(\w+)\s*:\s*String\b", match.group(2))
+        if not first:
             continue
-        for pattern in (SUBSCRIPT, HELPER_CALL, PREDICATE):
-            exact = pattern is not PREDICATE
+        depth, j = 1, match.end()
+        while j < len(source) and depth:
+            depth += {"{": 1, "}": -1}.get(source[j], 0)
+            j += 1
+        yield match.group(1), first.group(1), source[match.end() : j]
+
+
+def forwarding_helpers(helper_sources):
+    """Map helper name -> exact, for helpers that pass their first String parameter into an
+    element query (subscript or predicate argument), directly or via another such helper."""
+    funcs = [f for src in helper_sources for f in function_bodies(src)]
+    found = {}
+    changed = True
+    while changed:
+        changed = False
+        for name, param, body in funcs:
+            if name in found:
+                continue
+            p = re.escape(param)
+            if re.search(r"\[" + p + r"\]", body):
+                found[name] = True
+            elif re.search(r"format:[\s\S]*?,\s*" + p + r"\b", body):
+                found[name] = False
+            else:
+                via = [h for h in found if re.search(r"\b" + h + r"\(\s*(?:\w+:\s*)?" + p + r"\b", body)]
+                if not via:
+                    continue
+                found[name] = found[via[0]]
+            changed = True
+    return found
+
+
+def selector_literals(source: str, helpers):
+    """Yield (line, literal, exact): exact literals must be a whole string in the app, fragment
+    operands (CONTAINS and friends) only part of one."""
+    patterns = [(SUBSCRIPT, True), (PREDICATE, False)] + [(pat, False) for pat in FRAGMENT_CALLS]
+    for name, exact in helpers.items():
+        patterns.append((re.compile(r"\b" + name + r"\(\s*(?:\w+:\s*)?" + STR), exact))
+    for lineno, line in enumerate(strip_comments(source).splitlines(), 1):
+        if line.lstrip().startswith("func "):
+            continue
+        for pattern, exact in patterns:
             for match in pattern.finditer(line):
                 literal = match.group(1)
                 if "\\(" in literal or "[" in literal or not re.search(r"[A-Za-z]", literal):
@@ -46,8 +114,11 @@ def selector_literals(source: str):
 
 def app_corpus(app_dir: Path) -> str:
     parts = []
-    for pattern in ("*.swift", "*.xcstrings", "*.strings"):
-        parts.extend(p.read_text(errors="ignore") for p in app_dir.rglob(pattern))
+    for file in sorted(app_dir.rglob("*")):
+        if file.suffix == ".swift":
+            parts.append(strip_comments(file.read_text(errors="ignore")))
+        elif file.suffix in (".xcstrings", ".strings"):
+            parts.append(file.read_text(errors="ignore"))
     return "\n".join(parts)
 
 
@@ -79,9 +150,10 @@ def main() -> int:
 
     corpus = app_corpus(args.app)
     allowed = load_allowlist(args.allowlist)
+    helpers = forwarding_helpers(strip_comments(f.read_text()) for f in sorted(args.screens.glob("*.swift")))
     stale, redundant, seen = [], [], set()
     for screen in sorted(args.screens.glob("*ScreenObject.swift")):
-        for lineno, literal, exact in selector_literals(screen.read_text()):
+        for lineno, literal, exact in selector_literals(screen.read_text(), helpers):
             key = f"{screen.name}: {literal}"
             found = is_in_app(literal, exact, corpus)
             if key in allowed:
