@@ -56,16 +56,10 @@ struct FirstRunCopyTests {
   // MARK: - Parent before the athlete joins (web#1540)
 
   @Test func pendingCopyMatchesWeb() {
-    #expect(FirstRunCopy.pendingStepsHeading(athleteFirstName: "Riley") == "Next steps for Riley")
-    #expect(FirstRunCopy.pendingStepsHeading(athleteFirstName: nil) == "Next steps for your athlete")
-    #expect(
-      FirstRunCopy.pendingStepsNote(athleteFirstName: "Riley")
-        == "Riley will see these, and the school you add, when they join. They complete the steps themselves."
-    )
-    #expect(
-      FirstRunCopy.pendingStepsNote(athleteFirstName: nil)
-        == "They will see these, and the school you add, when they join. They complete the steps themselves."
-    )
+    #expect(FirstRunCopy.pendingStepsHeading(athleteFirstName: "Riley", grade: 11) == "Riley's junior year steps")
+    #expect(FirstRunCopy.pendingStepsHeading(athleteFirstName: nil, grade: nil) == "Your athlete's steps")
+    #expect(FirstRunCopy.pendingStepsNote(athleteFirstName: "Riley") == "Riley completes these after joining.")
+    #expect(FirstRunCopy.pendingStepsNote(athleteFirstName: nil) == "Your athlete completes these after joining.")
     #expect(FirstRunCopy.pendingTopSchoolLabel == "Top school so far: ")
   }
 

@@ -10,9 +10,10 @@ struct PendingAthleteViewModelTests {
 
   private func makeSUT(
     service: MockPendingAthleteService = MockPendingAthleteService(),
-    dashboard: MockDashboardService = MockDashboardService()
+    dashboard: MockDashboardService = MockDashboardService(),
+    family: MockFamilyService = MockFamilyService()
   ) -> PendingAthleteViewModel {
-    PendingAthleteViewModel(service: service, dashboardService: dashboard)
+    PendingAthleteViewModel(service: service, dashboardService: dashboard, familyService: family)
   }
 
   private func serviceWithRiley() -> MockPendingAthleteService {
@@ -29,9 +30,9 @@ struct PendingAthleteViewModelTests {
 
     await sut.load(familyUnitId: "family-1", referenceDate: november2026)
 
-    #expect(sut.isVisible)
-    #expect(sut.heading == "Next steps for Riley")
-    #expect(sut.note == "Riley will see these, and the school you add, when they join. They complete the steps themselves.")
+    #expect(sut.isLoaded)
+    #expect(sut.heading == "Riley's junior year steps")
+    #expect(sut.note == "Riley completes these after joining.")
     #expect(sut.steps.map(\.taskId) == ["a"])
     #expect(sut.favoriteSchoolName == "State")
     #expect(dashboard.requestedFirstRunSignalFamilyUnitIds == ["family-1"])
@@ -55,33 +56,33 @@ struct PendingAthleteViewModelTests {
 
     #expect(sut.steps.isEmpty)
     #expect(service.requestedCatalogGrades.isEmpty)
-    #expect(!sut.isVisible)
+    #expect(sut.isLoaded)
   }
 
-  @Test func nothingStagedMeansNoCard() async {
+  @Test func nothingStagedStillLoadsWithNoStepsOrName() async {
     let service = MockPendingAthleteService()
     service.pendingByFamily["family-1"] = .some(nil)
     let sut = makeSUT(service: service)
 
     await sut.load(familyUnitId: "family-1", referenceDate: november2026)
 
-    #expect(!sut.isVisible)
+    #expect(sut.isLoaded)
     #expect(service.requestedCatalogGrades.isEmpty)
   }
 
-  @Test func theSchoolAloneIsEnoughForTheCard() async {
+  @Test func theSchoolShowsWithoutSteps() async {
     let dashboard = MockDashboardService()
     dashboard.stubbedFirstRunSignals = FirstRunSignals(coachCount: 0, conversationCount: 0, favoriteSchoolName: "State")
     let sut = makeSUT(dashboard: dashboard)
 
     await sut.load(familyUnitId: "family-1", referenceDate: november2026)
 
-    #expect(sut.isVisible)
+    #expect(sut.isLoaded)
     #expect(sut.steps.isEmpty)
   }
 
-  @Test func theCardStaysHiddenUntilTheFirstLoadFinishes() {
-    #expect(!makeSUT().isVisible)
+  @Test func nothingIsLoadedUntilTheFirstLoadFinishes() {
+    #expect(!makeSUT().isLoaded)
   }
 
   @Test func noFamilyMeansNoRequests() async {
@@ -93,7 +94,7 @@ struct PendingAthleteViewModelTests {
 
     #expect(service.requestedFamilyIds.isEmpty)
     #expect(dashboard.requestedFirstRunSignalFamilyUnitIds.isEmpty)
-    #expect(!sut.isVisible)
+    #expect(!sut.isLoaded)
   }
 
   @Test func aFailedStepsReadStillShowsTheSchool() async {
@@ -107,7 +108,7 @@ struct PendingAthleteViewModelTests {
 
     #expect(sut.steps.isEmpty)
     #expect(sut.favoriteSchoolName == "State")
-    #expect(sut.isVisible)
+    #expect(sut.isLoaded)
   }
 
   @Test func aFailedCatalogReadShowsNoStepsRatherThanAGuess() async {
@@ -118,7 +119,41 @@ struct PendingAthleteViewModelTests {
     await sut.load(familyUnitId: "family-1", referenceDate: november2026)
 
     #expect(sut.steps.isEmpty)
-    #expect(!sut.isVisible)
+    #expect(sut.athleteFirstName == "Riley")
+    #expect(sut.isLoaded)
+  }
+
+  @Test func aFailedReloadKeepsWhatWasAlreadyShown() async {
+    let service = serviceWithRiley()
+    let dashboard = MockDashboardService()
+    dashboard.stubbedFirstRunSignals = FirstRunSignals(coachCount: 0, conversationCount: 0, favoriteSchoolName: "State")
+    let family = MockFamilyService()
+    family.stubbedPendingInvitations = [invite()]
+    let sut = makeSUT(service: service, dashboard: dashboard, family: family)
+    await sut.load(familyUnitId: "family-1", referenceDate: november2026)
+
+    service.pendingError = URLError(.notConnectedToInternet)
+    dashboard.shouldThrowFetchFirstRunSignals = true
+    family.shouldSucceed = false
+    await sut.load(familyUnitId: "family-1", referenceDate: november2026)
+
+    #expect(sut.athleteFirstName == "Riley")
+    #expect(sut.heading == "Riley's junior year steps")
+    #expect(sut.steps.map(\.taskId) == ["a"])
+    #expect(sut.favoriteSchoolName == "State")
+    #expect(sut.invitation(for: "parent-1")?.id == "inv-1")
+  }
+
+  @Test func aReloadThatFindsNoInviteClearsTheOldOne() async {
+    let family = MockFamilyService()
+    family.stubbedPendingInvitations = [invite()]
+    let sut = makeSUT(family: family)
+    await sut.load(familyUnitId: "family-1", referenceDate: november2026)
+
+    family.stubbedPendingInvitations = []
+    await sut.load(familyUnitId: "family-1", referenceDate: november2026)
+
+    #expect(sut.invitation(for: "parent-1") == nil)
   }
 
   @Test func aFailedSchoolReadStillShowsTheSteps() async {
@@ -130,7 +165,7 @@ struct PendingAthleteViewModelTests {
 
     #expect(sut.steps.map(\.taskId) == ["a"])
     #expect(sut.favoriteSchoolName == nil)
-    #expect(sut.isVisible)
+    #expect(sut.isLoaded)
   }
 
   @Test func switchingFamilyNeverShowsThePreviousFamilysAthlete() async {
@@ -144,17 +179,17 @@ struct PendingAthleteViewModelTests {
 
     #expect(sut.athleteFirstName == nil)
     #expect(sut.steps.isEmpty)
-    #expect(!sut.isVisible)
+    #expect(sut.isLoaded)
   }
 
   @Test func theAthleteJoiningClearsTheCard() async {
     let sut = makeSUT(service: serviceWithRiley())
     await sut.load(familyUnitId: "family-1", referenceDate: november2026)
-    #expect(sut.isVisible)
+    #expect(sut.isLoaded)
 
     await sut.load(familyUnitId: nil, referenceDate: november2026)
 
-    #expect(!sut.isVisible)
+    #expect(!sut.isLoaded)
     #expect(sut.steps.isEmpty)
   }
 
@@ -182,7 +217,85 @@ struct PendingAthleteViewModelTests {
 
     await sut.load(familyUnitId: "family-1", referenceDate: november2026)
 
-    #expect(sut.heading == "Next steps for your athlete")
-    #expect(sut.note.hasPrefix("They will see these"))
+    #expect(sut.heading == "Your athlete's junior year steps")
+    #expect(sut.note.hasPrefix("Your athlete completes"))
+  }
+
+  // MARK: - The invite
+
+  private func invite(
+    id: String = "inv-1", family: String = "family-1", by: String = "parent-1", role: String = "player",
+    expires: String = "2099-01-01T00:00:00.123+00:00"
+  ) -> FamilyInvitation {
+    FamilyInvitation(
+      id: id, familyUnitId: family, invitedBy: by, invitedEmail: "riley@example.com", role: role, token: nil,
+      status: "pending", expiresAt: expires, createdAt: nil, acceptedAt: nil, declinedAt: nil)
+  }
+
+  @Test func findsTheAthletesInviteInThisFamilyOnly() async {
+    let family = MockFamilyService()
+    family.stubbedPendingInvitations = [
+      invite(id: "other-family", family: "family-2"), invite(id: "a-parent", role: "parent"), invite(id: "mine")
+    ]
+    let sut = makeSUT(family: family)
+
+    await sut.load(familyUnitId: "family-1", referenceDate: november2026)
+
+    #expect(sut.invitation(for: "parent-1")?.id == "mine")
+    #expect(sut.invitation(for: "parent-2")?.id == "mine")
+  }
+
+  @Test func anotherParentsExpiredInviteLeavesRoomForANewOne() async {
+    let family = MockFamilyService()
+    family.stubbedPendingInvitations = [invite(expires: "2026-01-01T00:00:00.123+00:00")]
+    let sut = makeSUT(family: family)
+
+    await sut.load(familyUnitId: "family-1", referenceDate: november2026)
+
+    #expect(sut.invitation(for: "parent-1")?.isExpired == true)
+    #expect(sut.invitation(for: "parent-2") == nil)
+  }
+
+  @Test func aFailedInviteReadStillLoadsTheCard() async {
+    let family = MockFamilyService()
+    family.shouldSucceed = false
+    let sut = makeSUT(service: serviceWithRiley(), family: family)
+
+    await sut.load(familyUnitId: "family-1", referenceDate: november2026)
+
+    #expect(sut.isLoaded)
+    #expect(sut.invitation(for: "parent-1") == nil)
+    #expect(sut.athleteFirstName == "Riley")
+  }
+
+  @Test func resendingReportsSuccessAndReloadsTheReplacedInvite() async {
+    let family = MockFamilyService()
+    family.stubbedPendingInvitations = [invite()]
+    let sut = makeSUT(family: family)
+    await sut.load(familyUnitId: "family-1", referenceDate: november2026)
+
+    family.stubbedPendingInvitations = [invite(id: "inv-2")]
+    await sut.resendInvite()
+
+    #expect(family.lastResendId == "inv-1")
+    #expect(sut.resendOutcome == .sent)
+    #expect(sut.invitation(for: "parent-1")?.id == "inv-2")
+  }
+
+  @Test func aFailedResendSaysSoAndKeepsTheInvite() async {
+    let family = MockFamilyService()
+    family.stubbedPendingInvitations = [invite()]
+    let sut = makeSUT(family: family)
+    await sut.load(familyUnitId: "family-1", referenceDate: november2026)
+
+    family.shouldSucceed = false
+    await sut.resendInvite()
+
+    guard case .failed(let message) = sut.resendOutcome else {
+      Issue.record("a failed resend must be reported")
+      return
+    }
+    #expect(!message.isEmpty)
+    #expect(sut.invitation(for: "parent-1")?.id == "inv-1")
   }
 }

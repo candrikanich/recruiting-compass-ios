@@ -114,7 +114,7 @@ extension Color {
   static let strengthOrange = Color.Brand.orange500
   static let amberGold = Color(light: Color(hex: "b45309"), dark: Color(hex: "deb241"))
   static let successGreen = Color(light: Color.Brand.emerald600, dark: Color(hex: "2fb386"))
-  // Warning/success banner text (e.g. ParentOnboardingBanner) — paired with Surface.warningTint/successTint.
+  // Warning/success banner text — paired with Surface.warningTint/successTint.
   static let warningBannerTitle = Color(light: Color(hex: "78350F"), dark: Color(hex: "FDE68A"))
   static let warningBannerBody = Color(light: Color(hex: "92400E"), dark: Color(hex: "FCD34D"))
   static let successBannerIcon = Color(light: Color(hex: "15803D"), dark: Color(hex: "4ADE80"))
@@ -137,7 +137,7 @@ extension Color {
     static let brandTint       = Color(light: Color.Brand.forest50, dark: Color.Brand.forest900)
     static let brandTintBorder = Color(light: Color.Brand.forest200, dark: Color.Brand.forest700)
     static let onBrandTint     = Color(light: Color.Brand.forest700, dark: Color.Brand.forest200)
-    // Tinted status banners (e.g. ParentOnboardingBanner) — light tint on light mode, dark low-luminance tint on dark mode.
+    // Tinted status banners — light tint on light mode, dark low-luminance tint on dark mode.
     static let warningTint   = Color(light: Color(hex: "FFFBEB"), dark: Color(hex: "3A2A0A"))
     static let warningAccent = Color(light: Color(hex: "F59E0B"), dark: Color(hex: "D97706"))
     static let warningCTA    = Color(light: Color(hex: "D97706"), dark: Color(hex: "D99727"))

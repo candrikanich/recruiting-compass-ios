@@ -77,4 +77,27 @@ final class RootTabTests: XCTestCase {
       XCTAssertFalse(section.destinations(flags: nil).compactMap(\.moreSection).contains { $0.rawValue == "interactions" })
     }
   }
+
+  // MARK: - Switching athlete (#892)
+
+  func testSwitchingAthleteOnTimelineStaysOnTimeline() {
+    let phone = RootPlace(selection: .more, morePath: [.section(.timeline)])
+    XCTAssertEqual(phone.afterFamilySwitch(), phone)
+    let sidebar = RootPlace(selection: .destination(.timeline))
+    XCTAssertEqual(sidebar.afterFamilySwitch(), sidebar)
+  }
+
+  func testSwitchingAthleteAnywhereElseStartsOnTheDashboard() {
+    let places = [
+      RootPlace(selection: .more, morePath: [.section(.events), .eventDetail(eventId: "previous-family")]),
+      RootPlace(selection: .more, morePath: [.familyManagement]),
+      RootPlace(selection: .more),
+      RootPlace(selection: .destination(.schools)),
+      // Left open behind another tab.
+      RootPlace(selection: .destination(.schools), morePath: [.section(.timeline)])
+    ]
+    for place in places {
+      XCTAssertEqual(place.afterFamilySwitch(), RootPlace(), "\(place)")
+    }
+  }
 }

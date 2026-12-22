@@ -11,7 +11,9 @@ enum ParentRestriction {
     "Only \(athleteName) can mark tasks complete. You can still add notes and documents."
   }
 
-  static func bannerDetail(athleteName: String) -> String {
-    "Viewing \(athleteName)'s tasks. Edits you make here are shared with the whole family."
+  /// nil for a blank or email-shaped name (signup stores the email when there is no name), as on web.
+  static func firstName(_ fullName: String?) -> String? {
+    guard let fullName, !fullName.contains("@") else { return nil }
+    return fullName.split(whereSeparator: \.isWhitespace).first.map(String.init)
   }
 }

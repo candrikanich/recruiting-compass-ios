@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Single-step parent onboarding: player details, saved directly, straight to dashboard — matches
 /// production web (`pages/onboarding/parent.vue`, single step). Inviting the athlete happens later,
-/// from the dashboard's ParentOnboardingBanner (InviteAthleteView), not as a blocking step here.
+/// from the dashboard's ParentDayOneCard (InviteAthleteView), not as a blocking step here.
 struct ParentOnboardingWizardView: View {
   @Bindable var viewModel: ParentOnboardingWizardViewModel
   var onDismiss: (() -> Void)?

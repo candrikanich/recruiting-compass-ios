@@ -20,6 +20,7 @@ struct DashboardView: View {
   @Environment(\.openMoreSection) private var openMoreSection
   @Environment(\.switchTab) private var switchTab
   @State private var nextUpSheet: NextUpSheet?
+  @State private var dayOneSheet: DayOneSheet?
   @Environment(\.horizontalSizeClass) private var sizeClass
 
   private var nuxProgressManager: NuxProgressManager { .shared }
@@ -51,22 +52,13 @@ struct DashboardView: View {
 
   var body: some View {
     VStack(spacing: 0) {
-        if viewModel.isParentPreviewMode {
-          ParentPreviewBanner(
-            athleteName: viewModel.selectedAthleteName,
-            onDismiss: {
-              viewModel.exitParentPreview()
-            }
+        if viewModel.isViewingAthlete {
+          ViewingAthleteBar(
+            athleteFullName: familyManager.selectedAthlete?.user?.fullName,
+            choices: familyManager.familyChoices,
+            selectedFamilyId: familyManager.familyUnitId,
+            onSwitch: switchFamily
           )
-        }
-
-        if familyManager.currentMember?.isParent == true && !viewModel.isParentPreviewMode
-          && featureFlags.isEnabled(.familyInvites) {
-          ParentOnboardingBanner(onInviteTapped: {
-            showParentWizard = true
-          })
-            .padding(.horizontal)
-            .padding(.top, 8)
         }
 
         if familyManager.currentMember?.isAthlete == true {
@@ -109,19 +101,20 @@ struct DashboardView: View {
           viewModel: parentOnboardingWizardViewModel,
           onDismiss: {
             showParentWizard = false
-            Task { await familyManager.loadFamilyData() }
+            Task {
+              await familyManager.loadFamilyData()
+              await reloadPendingAthleteIfShown()
+            }
           }
         )
-      }
-      .onChange(of: showParentWizard) { _, isShowing in
-        if !isShowing {
-          parentOnboardingWizardViewModel = ParentOnboardingWizardViewModel()
-        }
       }
       .sheet(
         isPresented: $showAddSchool,
         onDismiss: {
-          Task { await refreshTriggers.addSchoolSheetDismissed() }
+          Task {
+            await refreshTriggers.addSchoolSheetDismissed()
+            await reloadPendingAthleteIfShown()
+          }
         },
         content: {
           NewSchoolSheet(
@@ -130,6 +123,24 @@ struct DashboardView: View {
           )
         }
       )
+      // Here rather than on the card, which goes away when the athlete joins and would take a half-filled form with it.
+      .sheet(item: $dayOneSheet, onDismiss: { Task { await reloadDayOne() } }, content: { sheet in
+        switch sheet {
+        case .coach:
+          NewCoachSheet(familyUnitId: viewModel.currentFamilyUnitId, userId: viewModel.actingUserId)
+        case .event:
+          if let familyUnitId = viewModel.currentFamilyUnitId {
+            NavigationStack {
+              CreateEventView(
+                eventsService: EventsServiceImpl(),
+                userId: viewModel.actingUserId,
+                familyUnitId: familyUnitId,
+                onEventCreated: { _ in dayOneSheet = nil }
+              )
+            }
+          }
+        }
+      })
       // Keyed on the athlete: a family reload can select one by itself (an invited player just joined).
       .task(id: viewModel.nextUpOwnerId) {
         viewModel.isSummaryRPCEnabled = { [featureFlags] in featureFlags.isEnabled(.dashboardSummaryRPC) }
@@ -156,7 +167,7 @@ struct DashboardView: View {
         Task {
           await refreshTriggers.screenAppeared()
           // A school added from the Schools tab must show up on return.
-          if showsPendingAthleteCard { await pendingAthleteViewModel.load(familyUnitId: familyManager.familyUnitId) }
+          await reloadPendingAthleteIfShown()
         }
       }
       .task {
@@ -189,6 +200,10 @@ struct DashboardView: View {
   }
 
   private func reloadPendingAthleteIfShown() async {
+    guard showsPendingAthleteCard else { return }
+    // An accepted invite leaves the pending list the moment the athlete joins: look for them first, or the card
+    // would ask for the invite again.
+    await familyManager.loadFamilyData(unlessFresherThan: 10)
     guard showsPendingAthleteCard else { return }
     await pendingAthleteViewModel.load(familyUnitId: familyManager.familyUnitId)
   }
@@ -284,45 +299,25 @@ struct DashboardView: View {
   @ViewBuilder
   private var dashboardTopSection: some View {
     Group {
-      DashboardHeaderSection(
-        isParentPreviewMode: viewModel.isParentPreviewMode,
-        selectedAthleteName: viewModel.selectedAthleteName,
-        isEmpty: viewModel.isEmpty,
-        userFirstName: viewModel.userFirstName
-      )
+      // The bar above already says whose dashboard this is.
+      if !viewModel.isViewingAthlete {
+        DashboardHeaderSection(isEmpty: viewModel.isEmpty, userFirstName: viewModel.userFirstName)
+      }
 
       AwaySummarySection(viewModel: awayViewModel)
 
       if showsPendingAthleteCard {
-        if pendingAthleteViewModel.isVisible {
-          PendingAthleteStepsCard(
-            heading: pendingAthleteViewModel.heading,
-            note: pendingAthleteViewModel.note,
-            favoriteSchoolName: pendingAthleteViewModel.favoriteSchoolName,
-            steps: pendingAthleteViewModel.steps
-          )
-        }
+        parentDayOneCard
       } else {
         nextUpCard
       }
 
-      // A parent with an athlete selected (the default) is always in preview mode, so the family switcher must not
-      // depend on it or a multi-family parent could never reach it.
-      if familyManager.currentMember?.isParent == true {
+      // With an athlete, the bar at the top carries the switcher; a family without one still needs a way back.
+      if familyManager.currentMember?.isParent == true, !viewModel.isViewingAthlete {
         FamilySwitcher(
           choices: familyManager.familyChoices,
           selectedFamilyId: familyManager.familyUnitId,
-          onSelect: { familyId in Task { await familyManager.switchFamily(to: familyId) } }
-        )
-      }
-
-      if familyManager.currentMember?.isParent == true
-        && !viewModel.isParentPreviewMode {
-        DashboardAthleteSelectorSection(
-          athletes: familyManager.athletes,
-          familyLabels: familyManager.familyLabels,
-          selectedAthleteId: familyManager.selectedAthleteId,
-          onSelect: { athleteId in viewModel.selectAthlete(athleteId) }
+          onSelect: switchFamily
         )
       }
 
@@ -330,7 +325,7 @@ struct DashboardView: View {
         DashboardLoadingSection()
       } else if viewModel.isEmpty && !viewModel.statsLoadFailed {
         // Next up already leads with "Add your first school"; asking twice is the clutter it replaced.
-        if showsPendingAthleteCard || !(nextUpContent.isLoading || nextUpContent.asksForFirstSchool) {
+        if !showsPendingAthleteCard, !nextUpContent.isLoading, !nextUpContent.asksForFirstSchool {
           EmptyDashboardState(onAddSchool: { showAddSchool = true })
         }
       } else if let stats = viewModel.stats {
@@ -417,6 +412,73 @@ struct DashboardView: View {
   }
 }
 
+// MARK: - Parent before the athlete joins
+
+extension DashboardView {
+  fileprivate enum DayOneSheet: String, Identifiable {
+    case coach, event
+    var id: String { rawValue }
+  }
+
+  fileprivate func switchFamily(to familyId: String) {
+    Task { await familyManager.switchFamily(to: familyId) }
+  }
+
+  private var dayOnePhase: ParentDayOneCard.Phase {
+    .resolve(
+      stats: viewModel.stats, statsFailed: viewModel.statsLoadFailed,
+      isAthleteLoaded: pendingAthleteViewModel.isLoaded,
+      isInviteSettled: pendingAthleteViewModel.invitation(for: viewModel.actingUserId) != nil
+        || !featureFlags.isEnabled(.familyInvites))
+  }
+
+  @ViewBuilder
+  fileprivate var parentDayOneCard: some View {
+    let pending = pendingAthleteViewModel
+    let invitation = pending.invitation(for: viewModel.actingUserId)
+    ParentDayOneCard(
+      phase: dayOnePhase,
+      athleteFirstName: pending.athleteFirstName,
+      favoriteSchoolName: pending.favoriteSchoolName,
+      invite: invitation.map {
+        .init(
+          email: $0.invitedEmail, isExpired: $0.isExpired, canResend: $0.invitedBy == viewModel.actingUserId,
+          isResending: pending.isResending, outcome: pending.resendOutcome)
+      },
+      athleteSteps: pending.steps,
+      athleteStepsHeading: pending.heading,
+      athleteStepsNote: pending.note,
+      onOpen: openDayOne,
+      onResend: {
+        Task {
+          await pending.resendInvite()
+          // An invite the athlete has just accepted can't be resent.
+          if case .failed = pending.resendOutcome { await familyManager.loadFamilyData(forceFresh: true) }
+        }
+      },
+      onRetry: { Task { await reloadDayOne() } }
+    )
+  }
+
+  private func openDayOne(_ step: ParentDayOne.Step) {
+    switch step {
+    case .school, .anotherSchool: showAddSchool = true
+    case .invite:
+      // A parent can be in several families, and the invite must go to the one on screen.
+      parentOnboardingWizardViewModel = ParentOnboardingWizardViewModel(familyUnitId: familyManager.familyUnitId)
+      showParentWizard = true
+    case .coach: dayOneSheet = .coach
+    case .event: dayOneSheet = .event
+    }
+  }
+
+  private func reloadDayOne() async {
+    async let dashboard: Void = refreshTriggers.actionCompleted()
+    async let pending: Void = reloadPendingAthleteIfShown()
+    _ = await (dashboard, pending)
+  }
+}
+
 // MARK: - Next up
 
 extension DashboardView {
@@ -449,7 +511,7 @@ extension DashboardView {
       queuedCount: viewModel.suggestionsPendingCount,
       isReleasing: viewModel.isReleasingSuggestions,
       releaseFailed: viewModel.releaseSuggestionsFailed,
-      parentViewingAthleteName: viewModel.isParentPreviewMode ? viewModel.selectedAthleteName : nil,
+      parentViewingAthleteName: viewModel.isViewingAthlete ? viewModel.selectedAthleteName : nil,
       isParent: authManager.user?.role == .parent,
       showsIntro: nuxProgressManager.showsYearPlanIntro,
       actions: .init(
@@ -507,44 +569,17 @@ extension DashboardView {
 // MARK: - Dashboard Sub-views
 
 private struct DashboardHeaderSection: View {
-  let isParentPreviewMode: Bool
-  let selectedAthleteName: String
   let isEmpty: Bool
   let userFirstName: String
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      if isParentPreviewMode {
-        Text("\(selectedAthleteName)'s dashboard")
-          .font(.brand(.title2))
-          .bold()
-          .accessibilityAddTraits(.isHeader)
-      } else {
-        Text(isEmpty
-          ? String(localized: "Welcome, \(userFirstName)!")
-          : String(localized: "Welcome back, \(userFirstName)!"))
-          .font(.brand(.title2))
-          .bold()
-          .accessibilityAddTraits(.isHeader)
-      }
-    }
-    .frame(maxWidth: .infinity, alignment: .leading)
-  }
-}
-
-private struct DashboardAthleteSelectorSection: View {
-  let athletes: [FamilyMember]
-  let familyLabels: [String: String]
-  let selectedAthleteId: String?
-  let onSelect: (String) -> Void
-
-  var body: some View {
-    AthleteSelector(
-      athletes: athletes,
-      familyLabels: familyLabels,
-      selectedAthleteId: selectedAthleteId,
-      onSelect: onSelect
-    )
+    Text(isEmpty
+      ? String(localized: "Welcome, \(userFirstName)!")
+      : String(localized: "Welcome back, \(userFirstName)!"))
+      .font(.brand(.title2))
+      .bold()
+      .accessibilityAddTraits(.isHeader)
+      .frame(maxWidth: .infinity, alignment: .leading)
   }
 }
 

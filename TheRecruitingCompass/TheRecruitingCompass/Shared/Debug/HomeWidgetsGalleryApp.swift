@@ -36,6 +36,13 @@ struct HomeWidgetsGalleryView: View {
     case planNoYear = "plan-no-year"
     /// "Since you were away" above Next up: every line, only upcoming dates, and a dismissal that failed.
     case away
+    /// A parent before their athlete joins: nothing yet, one school with an invite waiting, and a failed read.
+    case parentNew = "parent-new"
+    case parentInvited = "parent-invited"
+    case parentFailed = "parent-failed"
+    /// "Viewing Sam's recruiting": one athlete, and two with the task note.
+    case viewingOne = "viewing-one"
+    case viewingTwo = "viewing-two"
     case awayComingUp = "away-coming-up"
     case awayDismissFailed = "away-dismiss-failed"
 
@@ -78,6 +85,15 @@ struct HomeWidgetsGalleryView: View {
       case .nextUpNew, .nextUpEstablished, .nextUpParentFailed, .planIntro, .planIntroParent, .planNoYear:
         ScrollView { Self.nextUpCard(scenario).padding() }
           .background(Color(.systemGroupedBackground))
+      case .parentNew, .parentInvited, .parentFailed:
+        ScrollView { Self.parentCard(scenario).padding() }
+          .background(Color(.systemGroupedBackground))
+      case .viewingOne, .viewingTwo:
+        VStack(spacing: 0) {
+          Self.viewingBar(scenario)
+          ScrollView { Self.nextUpCard(.nextUpEstablished).padding() }
+        }
+        .background(Color(.systemGroupedBackground))
       case .away, .awayComingUp, .awayDismissFailed:
         ScrollView {
           VStack(spacing: 24) {
@@ -107,6 +123,32 @@ struct HomeWidgetsGalleryView: View {
       onlyWidthClasses: onlyWidthClasses,
       recentActivityFeed: feed
     )
+  }
+
+  private static func parentCard(_ scenario: Scenario) -> some View {
+    let invited = scenario == .parentInvited
+    return ParentDayOneCard(
+      phase: scenario == .parentFailed
+        ? .failed
+        : .ready(ParentDayOne.steps(schools: invited ? 1 : 0, coaches: 0, events: 0, invited: invited)),
+      athleteFirstName: "Sam",
+      favoriteSchoolName: invited ? "State University" : nil,
+      invite: invited ? .init(email: "sam@example.com", isExpired: false, canResend: true, outcome: .sent) : nil,
+      athleteSteps: scenario == .parentFailed
+        ? []
+        : [task("1", "Take official SAT or ACT", "Official test scores are required for college eligibility.")],
+      athleteStepsHeading: FirstRunCopy.pendingStepsHeading(athleteFirstName: "Sam", grade: 11),
+      athleteStepsNote: FirstRunCopy.pendingStepsNote(athleteFirstName: "Sam"),
+      onOpen: { _ in }, onResend: {}, onRetry: {}
+    )
+  }
+
+  private static func viewingBar(_ scenario: Scenario) -> some View {
+    let isTwo = scenario == .viewingTwo
+    return ViewingAthleteBar(
+      athleteFullName: "Sam Rivera", showsTaskNote: isTwo,
+      choices: isTwo ? [.init(id: "1", label: "Sam's Family"), .init(id: "2", label: "Alex's Family")] : [],
+      selectedFamilyId: "1")
   }
 
   private static func awayCard(_ scenario: Scenario) -> some View {
@@ -172,7 +214,8 @@ struct HomeWidgetsGalleryView: View {
     let hideable = DashboardWidgetID.hideableWhenEmpty
     switch scenario {
     case .newAccount, .newRegular, .settings, .nextUpNew, .nextUpEstablished, .nextUpParentFailed, .planIntro,
-         .planIntroParent, .planNoYear, .away, .awayComingUp, .awayDismissFailed:
+         .planIntroParent, .planNoYear, .away, .awayComingUp, .awayDismissFailed, .parentNew,
+         .parentInvited, .parentFailed, .viewingOne, .viewingTwo:
       model.stats = stats(0)
       model.widgetLoads = Dictionary(uniqueKeysWithValues: hideable.map { ($0, .loaded) })
     case .established:

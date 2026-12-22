@@ -141,7 +141,7 @@ struct CoachFollowupWidget: View {
       NewSchoolSheet(familyUnitId: familyUnitId, userId: userId)
     }
     .sheet(isPresented: $isShowingAddCoach, onDismiss: { onCoachContacted?() }) {
-      CoachFollowupAddCoachSheet(familyUnitId: familyUnitId, userId: userId)
+      NewCoachSheet(familyUnitId: familyUnitId, userId: userId)
     }
   }
 
@@ -185,10 +185,10 @@ struct CoachFollowupWidget: View {
   }
 }
 
-/// Presents the Add Coach flow for the follow-up widget's empty-state CTA. Saving shows the new
+/// Presents the Add Coach flow from Home. Saving shows the new
 /// coach's detail in place of the form (web opens /coaches/:id); closing the sheet returns to the
 /// dashboard.
-private struct CoachFollowupAddCoachSheet: View {
+struct NewCoachSheet: View {
   let familyUnitId: String?
   let userId: String
 

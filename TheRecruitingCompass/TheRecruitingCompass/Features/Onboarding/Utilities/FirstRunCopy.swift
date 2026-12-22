@@ -49,22 +49,28 @@ enum FirstRunCopy {
 
   // MARK: - Parent before the athlete joins (web#1540)
 
-  static func pendingStepsHeading(athleteFirstName: String?) -> String {
-    "Next steps for \(athleteFirstName ?? "your athlete")"
+  static func pendingStepsHeading(athleteFirstName: String?, grade: Int?) -> String {
+    let year = grade.flatMap { [9: "freshman", 10: "sophomore", 11: "junior", 12: "senior"][$0] }.map { "\($0) year " }
+    return "\(athleteFirstName ?? "Your athlete")'s \(year ?? "")steps"
   }
 
   static func pendingStepsNote(athleteFirstName: String?) -> String {
-    "\(athleteFirstName ?? "They") will see these, and the school you add, when they join. "
-      + "They complete the steps themselves."
+    "\(athleteFirstName ?? "Your athlete") completes these after joining."
   }
 
   static let pendingTopSchoolLabel = "Top school so far: "
 
   static let helpParentBeforeAthlete =
-    "If you sign up before your athlete does, you still get the first steps: the school you pick and the next "
-    + "steps for your athlete's grade appear on your dashboard. You can read them but not complete them, because "
-    + "your athlete does that themselves. When they join, they see the school and the steps too, and anything "
-    + "they entered during their own signup is kept over what you entered."
+    "If you sign up before your athlete does, you can start right away. Your dashboard shows what to do next: add a "
+    + "school, invite your athlete, add a coach you know, or add a camp or showcase. Everything you add is saved, and "
+    + "they see it all when they join. Below that are the steps for their grade. You can read them but not complete "
+    + "them, because your athlete does that themselves. Anything they entered during their own signup is kept over "
+    + "what you entered."
+
+  static let helpViewingAthlete =
+    "Once your athlete joins, Home, Tasks and Timeline say whose recruiting you're viewing. Changes you make are "
+    + "shared with the whole family. If you follow more than one athlete, tap Switch beside that line to change "
+    + "athletes."
 
   /// The pending-athlete card replaces the timeline card for a parent whose family has no athlete yet: that card
   /// reads the signed-in user's own timeline, which for a parent is not the athlete's. Waits for the family read

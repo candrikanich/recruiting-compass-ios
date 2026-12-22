@@ -11,10 +11,12 @@ final class ParentRestrictionTests: XCTestCase {
     XCTAssertFalse(message.lowercased().contains("denied"))
   }
 
-  func testBannerDetail_saysEditsAreSharedAndNotReadOnly() {
-    let detail = ParentRestriction.bannerDetail(athleteName: "Jordan")
-    XCTAssertTrue(detail.contains("shared with the whole family"))
-    XCTAssertFalse(detail.lowercased().contains("read-only"))
+  func testViewingLine_usesTheFirstNameAndNeverTheParentsOrAnEmail() {
+    XCTAssertEqual(ViewingAthleteBar.line(athleteFullName: "Sam Rivera"), "Viewing Sam's recruiting")
+    for name in [nil, "", "  ", "sam@example.com"] {
+      XCTAssertEqual(ViewingAthleteBar.line(athleteFullName: name), "Viewing your athlete's recruiting")
+    }
+    XCTAssertEqual(ViewingAthleteBar.taskNote(athleteFullName: "Sam Rivera"), "Only Sam can mark tasks complete.")
   }
 
   func testTimelineMarkComplete_parent_isRestrictedWithFriendlyNotice() async {

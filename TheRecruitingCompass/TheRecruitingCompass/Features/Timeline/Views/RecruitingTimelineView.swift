@@ -66,25 +66,19 @@ struct RecruitingTimelineView: View {
     ScrollViewReader { proxy in
       ScrollView {
         LazyVStack(spacing: 16) {
-          TimelineParentBanner(
-            isViewingAsParent: viewModel.isViewingAsParent,
-            athleteName: familyManager.selectedAthlete?.user?.fullName ?? "Athlete",
-            onDismiss: { familyManager.clearAthleteSelection() }
-          )
+          if viewModel.isViewingAsParent {
+            ViewingAthleteBar(
+              athleteFullName: familyManager.selectedAthlete?.user?.fullName,
+              showsTaskNote: true,
+              choices: familyManager.familyChoices,
+              selectedFamilyId: familyManager.familyUnitId,
+              onSwitch: { familyId in Task { await familyManager.switchFamily(to: familyId) } }
+            )
+          }
           Text(headerTitle)
             .font(.brand(.title2, weight: .semibold))
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal)
-          TimelineAthleteSwitcher(
-            isViewingAsParent: viewModel.isViewingAsParent,
-            athletes: familyManager.athletes,
-            familyLabels: familyManager.familyLabels,
-            selectedAthleteId: familyManager.selectedAthleteId,
-            onSelect: { athleteId in
-              familyManager.selectAthlete(athleteId)
-              Task { await viewModel.load() }
-            }
-          )
           Picker("View", selection: $selectedTab) {
             ForEach(TimelineTab.allCases) { tab in
               Text(tab.displayLabel).tag(tab)
@@ -190,41 +184,6 @@ struct RecruitingTimelineView: View {
 }
 
 // MARK: - Private Subviews
-
-private struct TimelineParentBanner: View {
-  let isViewingAsParent: Bool
-  let athleteName: String
-  let onDismiss: () -> Void
-
-  var body: some View {
-    if isViewingAsParent {
-      TasksParentBanner(
-        athleteName: athleteName,
-        onDismiss: onDismiss
-      )
-    }
-  }
-}
-
-private struct TimelineAthleteSwitcher: View {
-  let isViewingAsParent: Bool
-  let athletes: [FamilyMember]
-  let familyLabels: [String: String]
-  let selectedAthleteId: String?
-  let onSelect: (String) -> Void
-
-  var body: some View {
-    if isViewingAsParent, !athletes.isEmpty {
-      AthleteSelector(
-        athletes: athletes,
-        familyLabels: familyLabels,
-        selectedAthleteId: selectedAthleteId,
-        onSelect: onSelect
-      )
-      .padding(.horizontal)
-    }
-  }
-}
 
 private struct TimelineMainContent: View {
   let isLoading: Bool

@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// Standalone invite-your-athlete sheet, opened from the dashboard's ParentOnboardingBanner.
+/// Standalone invite-your-athlete sheet, opened from the dashboard's ParentDayOneCard.
 /// Matches web: inviting the athlete is never a blocking onboarding step, only a dashboard nudge.
 struct InviteAthleteView: View {
   @Bindable var viewModel: ParentOnboardingWizardViewModel
