@@ -45,6 +45,8 @@ enum CrashReporting {
   enum DashboardFallbackPath: String, Hashable, Sendable {
     case familyBootstrap = "family bootstrap embed"
     case athleteOverview = "athlete overview"
+    /// No fallback here: the "Since you were away" card is left out.
+    case dashboardVisit = "dashboard visit"
   }
 
   private static let dashboardFallbackReported = OSAllocatedUnfairLock(initialState: Set<DashboardFallbackPath>())

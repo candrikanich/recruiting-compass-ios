@@ -23,4 +23,18 @@ enum RecordAnalytics {
     }
     Analytics.capture("next_up_opened", properties: ["source": source, "item": name, "position": position])
   }
+
+  /// `away_summary_shown` / `_opened` / `_dismissed`, matching web: which lines, never the counts or whose they are.
+  static func awaySummaryShown(_ summary: AwaySummary) {
+    let items = (summary.happened + summary.comingUp).map(\.kind.rawValue)
+    Analytics.capture("away_summary_shown", properties: ["items": items])
+  }
+
+  static func awaySummaryOpened(_ line: AwaySummary.Line) {
+    Analytics.capture("away_summary_opened", properties: ["item": line.kind.rawValue])
+  }
+
+  static func awaySummaryDismissed() {
+    Analytics.capture("away_summary_dismissed")
+  }
 }

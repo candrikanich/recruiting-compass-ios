@@ -30,6 +30,10 @@ struct HomeWidgetsGalleryView: View {
     case nextUpNew = "next-up-new"
     case nextUpEstablished = "next-up-established"
     case nextUpParentFailed = "next-up-parent-failed"
+    /// "Since you were away" above Next up: every line, only upcoming dates, and a dismissal that failed.
+    case away
+    case awayComingUp = "away-coming-up"
+    case awayDismissFailed = "away-dismiss-failed"
 
     static func fromLaunchArguments() -> Scenario {
       LaunchEnvironment.homeWidgetsGalleryScenario(arguments: ProcessInfo.processInfo.arguments)
@@ -70,6 +74,15 @@ struct HomeWidgetsGalleryView: View {
       case .nextUpNew, .nextUpEstablished, .nextUpParentFailed:
         ScrollView { Self.nextUpCard(scenario).padding() }
           .background(Color(.systemGroupedBackground))
+      case .away, .awayComingUp, .awayDismissFailed:
+        ScrollView {
+          VStack(spacing: 24) {
+            Self.awayCard(scenario)
+            Self.nextUpCard(.nextUpEstablished)
+          }
+          .padding()
+        }
+        .background(Color(.systemGroupedBackground))
       default:
         ScrollView { block().padding() }
       }
@@ -89,6 +102,16 @@ struct HomeWidgetsGalleryView: View {
       excludeWidthClasses: excludeWidthClasses,
       onlyWidthClasses: onlyWidthClasses,
       recentActivityFeed: feed
+    )
+  }
+
+  private static func awayCard(_ scenario: Scenario) -> some View {
+    let onlyDates = scenario == .awayComingUp
+    return AwaySummaryCard(
+      summary: AwaySummary(
+        awaySince: "2026-12-02T17:00:00Z", coachEmails: onlyDates ? 0 : 2, familyInteractions: onlyDates ? 0 : 3,
+        events: 1, deadlines: 1, offerDeadlines: 1),
+      dismissFailed: scenario == .awayDismissFailed, onOpen: { _ in }, onDismiss: {}
     )
   }
 
@@ -131,7 +154,8 @@ struct HomeWidgetsGalleryView: View {
   private static func fill(_ model: DashboardViewModel, _ feed: ActivityFeedViewModel, _ scenario: Scenario) {
     let hideable = DashboardWidgetID.hideableWhenEmpty
     switch scenario {
-    case .newAccount, .newRegular, .settings, .nextUpNew, .nextUpEstablished, .nextUpParentFailed:
+    case .newAccount, .newRegular, .settings, .nextUpNew, .nextUpEstablished, .nextUpParentFailed, .away, .awayComingUp,
+         .awayDismissFailed:
       model.stats = stats(0)
       model.widgetLoads = Dictionary(uniqueKeysWithValues: hideable.map { ($0, .loaded) })
     case .established:
