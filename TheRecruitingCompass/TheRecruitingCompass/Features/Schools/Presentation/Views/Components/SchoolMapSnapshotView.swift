@@ -6,6 +6,7 @@ struct SchoolMapSnapshotView: View {
   let school: School
   let latitude: Double
   let longitude: Double
+  var loader: SchoolMapSnapshotLoader = .shared
 
   @Environment(\.colorScheme) private var colorScheme
   @Environment(\.openURL) private var openURL
@@ -20,6 +21,39 @@ struct SchoolMapSnapshotView: View {
   }
 
   var body: some View {
+    mapButton
+      .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+      .task(id: key) {
+        guard let key else { return }
+        if let cached = loader.cachedImage(for: key) {
+          state = .loaded(cached)
+          return
+        }
+        state = .loading
+        let result = await loader.load(key)
+        // A scheme flip cancels this task; the replacement owns `state` from here.
+        guard !Task.isCancelled else { return }
+        state = result
+      }
+  }
+
+  /// Failed state keeps the card's own text as its accessibility label so what VoiceOver reads is what is shown.
+  @ViewBuilder
+  private var mapButton: some View {
+    if case .failed = state {
+      card
+    } else {
+      card
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(SchoolMapText.accessibilityLabel(schoolName: school.name, location: school.displayLocation))
+        .accessibilityHint("Opens this location in Maps")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("school-map-snapshot")
+    }
+  }
+
+  @ViewBuilder
+  private var card: some View {
     Button(action: openInMaps) {
       content
         .frame(height: SchoolMapSnapshotLoader.height)
@@ -28,21 +62,6 @@ struct SchoolMapSnapshotView: View {
         .clipShape(.rect(cornerRadius: 12))
     }
     .buttonStyle(.plain)
-    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-    .task(id: key) {
-      guard let key else { return }
-      if let cached = SchoolMapSnapshotLoader.shared.cachedImage(for: key) {
-        state = .loaded(cached)
-        return
-      }
-      state = .loading
-      state = await SchoolMapSnapshotLoader.shared.load(key)
-    }
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel(SchoolMapText.accessibilityLabel(schoolName: school.name, location: school.displayLocation))
-    .accessibilityHint("Opens this location in Maps")
-    .accessibilityAddTraits(.isButton)
-    .accessibilityIdentifier("school-map-snapshot")
   }
 
   @ViewBuilder
@@ -59,6 +78,9 @@ struct SchoolMapSnapshotView: View {
         Image(systemName: "map")
           .font(.brand(.largeTitle))
           .foregroundStyle(.secondary)
+          .accessibilityHidden(true)
+        Text(school.name)
+          .font(.brand(.headline))
         Text("Map preview unavailable")
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)

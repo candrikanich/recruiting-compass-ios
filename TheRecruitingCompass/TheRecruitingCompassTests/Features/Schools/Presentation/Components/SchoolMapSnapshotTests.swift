@@ -29,6 +29,7 @@ final class SchoolMapSnapshotTests: XCTestCase {
   func testKey_differsBySchoolAndCoordinate() {
     XCTAssertNotEqual(key(id: "a"), key(id: "b"))
     XCTAssertNotEqual(key(lat: 36.13), key(lat: 37.0))
+    XCTAssertNotEqual(key(width: 340), key(width: 390), "a wider card needs a wider render")
     XCTAssertEqual(key(), key())
   }
 
@@ -77,5 +78,62 @@ final class SchoolMapSnapshotTests: XCTestCase {
     XCTAssertEqual(url.host, "maps.apple.com")
     XCTAssertTrue(url.absoluteString.contains("ll=36.133,-80.277"))
     XCTAssertTrue(url.absoluteString.contains("q=Wake%20Forest"))
+  }
+
+  // MARK: - On-screen fallback
+
+  private func school() -> School {
+    School(
+      id: "1", userId: "u1", name: "Wake Forest", location: "Winston-Salem, NC", city: nil, state: nil,
+      division: nil, conference: nil, ranking: nil, isFavorite: false, website: nil, faviconUrl: nil,
+      twitterHandle: nil, instagramHandle: nil, ncaaId: nil, status: "interested", statusChangedAt: nil,
+      notes: nil, pros: [], cons: [], offerDetails: nil, academicInfo: nil, amenities: nil,
+      coachingPhilosophy: nil, coachingStyle: nil, recruitingApproach: nil, communicationStyle: nil,
+      successMetrics: nil, familyUnitId: "f1", createdBy: nil, updatedBy: nil,
+      createdAt: "2025-01-01T00:00:00Z", updatedAt: "2025-01-01T00:00:00Z"
+    )
+  }
+
+  private func labels(afterRendering render: @escaping SchoolMapSnapshotLoader.Renderer) -> [String] {
+    AccessibilityAutomation.require()
+    let view = SchoolMapSnapshotView(
+      school: school(), latitude: 36.13, longitude: -80.27, loader: SchoolMapSnapshotLoader(render: render)
+    )
+    let host = UIHostingController(rootView: view.padding())
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+    window.rootViewController = host
+    window.makeKeyAndVisible()
+    host.view.layoutIfNeeded()
+    RunLoop.main.run(until: Date().addingTimeInterval(0.8))
+    var found: [String] = []
+    collect(host.view, into: &found)
+    window.isHidden = true
+    return found
+  }
+
+  private func collect(_ node: Any, into labels: inout [String]) {
+    guard let object = node as? NSObject else { return }
+    if let label = object.accessibilityLabel, !label.isEmpty { labels.append(label) }
+    let count = object.accessibilityElementCount()
+    if count != NSNotFound, count > 0 {
+      for index in 0..<count {
+        if let child = object.accessibilityElement(at: index) { collect(child, into: &labels) }
+      }
+    }
+    object.accessibilityElements?.forEach { collect($0, into: &labels) }
+    (object as? UIView)?.subviews.forEach { collect($0, into: &labels) }
+  }
+
+  func testView_showsUnavailableMessage_whenSnapshotFails() {
+    struct Boom: Error {}
+    let found = labels { _, _ in throw Boom() }
+    XCTAssertTrue(found.contains { $0.contains("Map preview unavailable") }, "Got \(found)")
+    XCTAssertTrue(found.contains { $0.contains("Wake Forest") }, "Fallback still names the school, got \(found)")
+  }
+
+  func testView_readsLocation_whenSnapshotSucceeds() {
+    let found = labels { _, _ in UIGraphicsImageRenderer(size: CGSize(width: 2, height: 2)).image { _ in } }
+    XCTAssertTrue(found.contains { $0.contains("Wake Forest") && $0.contains("Winston-Salem, NC") }, "Got \(found)")
+    XCTAssertFalse(found.contains { $0.contains("Map preview unavailable") }, "Got \(found)")
   }
 }
