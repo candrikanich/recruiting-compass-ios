@@ -82,6 +82,8 @@ final class DocumentsListViewModel {
   var uploadError: String?
   /// The form was opened for one particular file, so it offers no file picker and only the types that accept it.
   private(set) var hasFixedFile = false
+  /// Cancelling doesn't stop an upload, so a shared file would still be waiting in its list, ready to be saved twice.
+  var canCancelUpload: Bool { !(isUploading && hasFixedFile) }
   /// Runs once the document is saved, not when the form is cancelled.
   @ObservationIgnored var onUploaded: @MainActor () -> Void = {}
 

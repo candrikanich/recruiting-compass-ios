@@ -12,6 +12,8 @@ final class SharedItemReviewViewModel: Identifiable {
     case loading
     case failed
     case noAthlete
+    /// Another family's plan. The Plan screen only knows the family the app is showing, so it isn't offered here.
+    case readOnlyPlan(athleteName: String)
     case chooseAthlete([AthleteRecipient])
     case videoLinksFull(limit: Int)
     case fileMissing
@@ -22,6 +24,8 @@ final class SharedItemReviewViewModel: Identifiable {
   let item: SharedItem
   private(set) var step: Step = .loading
   private var chosen: AthleteRecipient?
+  /// The plan of the family being saved to, when the app is showing a different one.
+  private(set) var otherFamilyPlan: EntitlementStore?
 
   private let inbox: SharedItemsInbox
   private let familyManager: FamilyManager
@@ -29,6 +33,7 @@ final class SharedItemReviewViewModel: Identifiable {
   private let videoLinksService: any VideoLinksManaging
   private let documentsService: (any DocumentsManaging)?
   private let schoolsService: (any SchoolsManaging)?
+  private let entitlementService: any EntitlementManaging
 
   nonisolated deinit {}
 
@@ -39,7 +44,8 @@ final class SharedItemReviewViewModel: Identifiable {
     authManager: (any AuthManaging)? = nil,
     videoLinksService: any VideoLinksManaging = VideoLinksServiceImpl(),
     documentsService: (any DocumentsManaging)? = nil,
-    schoolsService: (any SchoolsManaging)? = nil
+    schoolsService: (any SchoolsManaging)? = nil,
+    entitlementService: any EntitlementManaging = EntitlementServiceImpl(supabaseManager: .shared)
   ) {
     self.item = item
     self.inbox = inbox
@@ -48,6 +54,7 @@ final class SharedItemReviewViewModel: Identifiable {
     self.videoLinksService = videoLinksService
     self.documentsService = documentsService
     self.schoolsService = schoolsService
+    self.entitlementService = entitlementService
   }
 
   /// Who it will be saved for, or nil when that is the signed-in user.
@@ -75,6 +82,15 @@ final class SharedItemReviewViewModel: Identifiable {
 
   func choose(_ recipient: AthleteRecipient) async {
     chosen = recipient
+    step = .loading
+    let plan = await plan(for: recipient)
+    // A later tap chose someone else: only that one may open a form.
+    guard chosen == recipient else { return }
+    otherFamilyPlan = plan
+    if let plan, plan.isReadOnly {
+      step = .readOnlyPlan(athleteName: recipient.name)
+      return
+    }
     switch item.kind {
     case .video: await openVideoForm(for: recipient)
     case .document: await openDocumentForm(for: recipient)
@@ -86,13 +102,21 @@ final class SharedItemReviewViewModel: Identifiable {
     inbox.removeSaved(item)
   }
 
+  /// Nil for the family the app is showing, whose plan the app already tracks.
+  private func plan(for recipient: AthleteRecipient) async -> EntitlementStore? {
+    guard recipient.familyUnitId != familyManager.familyUnitId else { return nil }
+    let store = EntitlementStore(service: entitlementService)
+    await store.load(familyUnitId: recipient.familyUnitId)
+    return store
+  }
+
   private func openVideoForm(for recipient: AthleteRecipient) async {
-    step = .loading
     let editor = VideoLinksEditorViewModel(
       service: videoLinksService, athleteUserId: recipient.userId,
       familyUnitId: recipient.familyUnitId, isReadOnly: false)
     // The limit and the new link's position both come from the links already there.
     await editor.load()
+    guard chosen == recipient else { return }
     if editor.errorMessage != nil {
       step = .failed
     } else if !editor.canAddLink {
@@ -110,8 +134,8 @@ final class SharedItemReviewViewModel: Identifiable {
     let documents = DocumentsListViewModel(
       documentsService: documentsService, schoolsService: schoolsService, authManager: authManager,
       familyManager: familyManager, recipient: recipient)
-    // Held by the upload itself, so the item is removed even if the form closes before the upload finishes.
-    documents.onUploaded = { [self] in saved() }
+    // Doesn't depend on this review still being open: the upload can outlast the form.
+    documents.onUploaded = { [inbox, item] in inbox.removeSaved(item) }
     documents.presentUploadForm(title: item.title, file: file)
     step = .document(documents)
     await documents.loadSchools()

@@ -115,6 +115,7 @@ struct DocumentUploadSheet: View {
           Button("Cancel") {
             viewModel.dismissUploadForm()
           }
+          .disabled(!viewModel.canCancelUpload)
         }
         ToolbarItem(placement: .confirmationAction) {
           Button("Upload") {

@@ -3,10 +3,12 @@ import SwiftUI
 /// Reviews one shared item: picks the athlete when there is a choice, then shows the usual form with the item filled in.
 struct SharedItemReviewSheet: View {
   let viewModel: SharedItemReviewViewModel
+  @Environment(EntitlementStore.self) private var appPlan: EntitlementStore?
   @Environment(\.dismiss) private var dismiss
 
   var body: some View {
     content
+      .environment(viewModel.otherFamilyPlan ?? appPlan)
       .task { await viewModel.start() }
   }
 
@@ -65,6 +67,10 @@ struct SharedItemReviewSheet: View {
       ContentUnavailableView(
         "No athlete in your family yet", systemImage: "person.crop.circle.badge.questionmark",
         description: Text("Once your athlete joins, you can save this for them. It's still in your shared items."))
+    case .readOnlyPlan(let athleteName):
+      ContentUnavailableView(
+        "Read-only plan", systemImage: "lock",
+        description: Text("\(athleteName)'s family is on a read-only plan. Switch to that family on Home to see its plan."))
     case .videoLinksFull(let limit):
       ContentUnavailableView(
         "Video links are full", systemImage: "play.rectangle",

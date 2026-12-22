@@ -17,6 +17,7 @@ final class SharedItemReviewViewModelTests: XCTestCase {
   private var videoLinks: MockVideoLinksService!
   private var documents: MockDocumentsService!
   private var schools: MockSchoolsService!
+  private var plans: MockEntitlementService!
 
   nonisolated deinit {}
 
@@ -31,6 +32,7 @@ final class SharedItemReviewViewModelTests: XCTestCase {
     videoLinks = MockVideoLinksService()
     documents = MockDocumentsService()
     schools = MockSchoolsService()
+    plans = MockEntitlementService()
   }
 
   override func tearDown() async throws {
@@ -94,7 +96,8 @@ final class SharedItemReviewViewModelTests: XCTestCase {
   private func review(_ item: SharedItem) -> SharedItemReviewViewModel {
     SharedItemReviewViewModel(
       item: item, inbox: inbox, familyManager: familyManager, authManager: auth,
-      videoLinksService: videoLinks, documentsService: documents, schoolsService: schools)
+      videoLinksService: videoLinks, documentsService: documents, schoolsService: schools,
+      entitlementService: plans)
   }
 
   private func videoForm(_ review: SharedItemReviewViewModel) throws -> (VideoLinksEditorViewModel, VideoLinkDraft) {
@@ -198,6 +201,66 @@ final class SharedItemReviewViewModelTests: XCTestCase {
     guard case .noAthlete = review.step else { return XCTFail("got \(review.step)") }
   }
 
+  // MARK: The plan of the family being saved to
+
+  private func plan(_ family: String, _ status: SubscriptionStatus) -> FamilySubscription {
+    FamilySubscription(familyUnitId: family, status: status, source: "test", trialEndsAt: nil, currentPeriodEnd: nil)
+  }
+
+  func test_otherFamilyOnAReadOnlyPlan_isExplained_insteadOfOpeningAFormThatCannotSave() async throws {
+    await signInParentOfTwoFamilies()
+    plans.subscriptionsByFamilyId = ["away": plan("away", .readOnly)]
+    for item in [try shareVideo(), try sharePDF()] {
+      let review = review(item)
+      await review.start()
+      await review.choose(try XCTUnwrap(athleteChoices(review).first { $0.userId == "alex" }))
+      guard case .readOnlyPlan(athleteName: "Alex Lee") = review.step else { return XCTFail("got \(review.step)") }
+    }
+    XCTAssertEqual(inbox.items.count, 2)
+  }
+
+  func test_otherFamilyOnAPaidPlan_opensTheForm_judgedByThatPlan() async throws {
+    await signInParentOfTwoFamilies()
+    plans.subscriptionsByFamilyId = ["home": plan("home", .readOnly), "away": plan("away", .active)]
+    let review = try review(shareVideo())
+    await review.start()
+    await review.choose(try XCTUnwrap(athleteChoices(review).first { $0.userId == "alex" }))
+    _ = try videoForm(review)
+    XCTAssertEqual(review.otherFamilyPlan?.canWrite, true)
+  }
+
+  func test_familyTheAppIsShowing_usesTheAppsOwnPlan() async throws {
+    await signInParentOfMaya()
+    let review = try review(shareVideo())
+    await review.start()
+    XCTAssertNil(review.otherFamilyPlan)
+    XCTAssertEqual(plans.requestedFamilyIds, [])
+  }
+
+  func test_twoQuickTaps_openTheFormForTheLastOneOnly() async throws {
+    await signInParent(home: [
+      member("maya", family: "home", role: "player", name: "Maya Lee"),
+      member("sam", family: "home", role: "player", name: "Sam Lee")
+    ])
+    let review = try review(shareVideo())
+    await review.start()
+    let athletes = try athleteChoices(review)
+    let gate = AsyncGate()
+    videoLinks.fetchGate = gate
+    let first = Task { await review.choose(athletes[0]) }
+    while await gate.enteredCount == 0 { await Task.yield() }
+    videoLinks.fetchGate = nil
+    await review.choose(athletes[1])
+    await gate.open()
+    await first.value
+
+    let (editor, draft) = try videoForm(review)
+    XCTAssertEqual(review.athleteName, "Sam Lee")
+    let saved = await editor.addLink(platform: draft.platform, url: draft.url, title: draft.title)
+    XCTAssertTrue(saved)
+    XCTAssertEqual(videoLinks.links.map(\.userId), ["sam"])
+  }
+
   // MARK: Video links
 
   func test_videoForm_isFilledIn_andSavesNothingByItself() async throws {
@@ -298,6 +361,34 @@ final class SharedItemReviewViewModelTests: XCTestCase {
     try documentForm(review).dismissUploadForm()
     XCTAssertEqual(inbox.items, [item])
     XCTAssertEqual(documents.uploadDocumentCallCount, 0)
+  }
+
+  func test_pdf_cannotBeCancelledMidUpload_butTheOrdinaryFormStillCan() async throws {
+    await signInParentOfMaya()
+    let review = try review(sharePDF())
+    await review.start()
+    let form = try documentForm(review)
+    XCTAssertTrue(form.canCancelUpload)
+    form.isUploading = true
+    XCTAssertFalse(form.canCancelUpload)
+
+    let ordinary = DocumentsListViewModel(
+      documentsService: documents, schoolsService: schools, authManager: auth, familyManager: familyManager)
+    ordinary.isUploading = true
+    XCTAssertTrue(ordinary.canCancelUpload)
+  }
+
+  func test_pdf_closedReview_isReleased() async throws {
+    await signInParentOfMaya()
+    weak var released: SharedItemReviewViewModel?
+    let item = try sharePDF()
+    do {
+      let review = review(item)
+      await review.start()
+      _ = try documentForm(review)
+      released = review
+    }
+    XCTAssertNil(released)
   }
 
   func test_pdf_offersOnlyTypesThatAcceptAPDF_andChoosesNone() async throws {

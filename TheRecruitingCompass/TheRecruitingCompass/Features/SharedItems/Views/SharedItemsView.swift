@@ -90,8 +90,9 @@ private struct SharedItemCard: View {
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding(16)
-    .background(Color(.secondarySystemGroupedBackground))
+    .background(Color.Surface.card)
     .clipShape(.rect(cornerRadius: 12))
+    .brandShadowSm()
   }
 
   @ViewBuilder
