@@ -146,15 +146,17 @@ test version to `main`.
 
 ## iPhone test: results
 
-Gate: at least 8 of the 10 Ryzer pages give a readable name and event date. **So far: 3 of 3 passed, 7 to go.**
+Gate: at least 8 of the 10 Ryzer pages give a readable name and event date. **So far: 5 of 5 passed, 5 to go.**
 
 | # | Page | Name readable | Event date readable | Notes |
 |---|---|---|---|---|
 | 1 | Ryzer 344806, GVSU baseball | Yes: "January Prospect Camp" | Yes: Jan 30, 2027 | Register-by date (Jan 29) is labeled separately. Three prices. |
 | 2 | Ryzer 335141, Cal State Monterey Bay baseball | Yes: "Prospect Showcase Camp \| January 9th" | Yes: Jan 9, 2027 | Same labels as page 1. One price, written with a fee breakdown. |
 | 3 | Ryzer 346606, Oregon baseball | Yes: "Winter Prospect Camp" | Yes: Jan 23-24, 2027, only as "Date: January 23rd - 24th, 2027" in the description | **No `EVENT DATE(S)` label.** The only date in Ryzer's own header is the register-by date (Jan 22). |
+| 4 | Ryzer 341521, Ashley Chastain softball | Yes: "MLK Elite Prospect Camp" | Yes: Jan 18, 2027 | Same labels as page 1. The host is a coach's company, and the school is never named outright. |
+| 5 | Ryzer 340518, GVSU softball | Yes: "Winter Camp \| January 17th" | Yes: Jan 17, 2027 | The description lists the whole series ("January 10th, 17th, 24th") and a Dec 18 early-price date. |
 
-**What the parser has to handle (from pages 1-3)**
+**What the parser has to handle (from pages 1-5)**
 - Ryzer's labels run into the value before them: `Allendale, MIEVENT DATE(S)`, then `Jan 30, 2027GRADES`. Match the
   label text itself (`EVENT DATE(S)`, `REGISTER BY`) and don't expect it to start a line.
 - The page title is "View January Prospect Camp Details", so use the heading for the name. The heading leaves out the
@@ -168,3 +170,8 @@ Gate: at least 8 of the 10 Ryzer pages give a readable name and event date. **So
 - Trim a date from the end of the name ("| January 9th").
 - Ignore the bracketed breakdown in "$180 ($175 + $5 Fees)" when counting prices, or the "one amount" rule never fires.
   With several real prices, as on pages 1 and 3, cost stays blank.
+- **When `EVENT DATE(S)` is present, it wins over dates in the description.** Page 5's description lists sister sessions
+  on other days, which are separate Ryzer pages.
+- Skip "registered before" dates as well as "register by" ones.
+- Optional add-ons ("$50 Pitcher Data Add-On") and per-session prices ("$50 per Hour session") are not the camp's cost.
+- Prefer a labeled venue or address in the description over the header's city.
