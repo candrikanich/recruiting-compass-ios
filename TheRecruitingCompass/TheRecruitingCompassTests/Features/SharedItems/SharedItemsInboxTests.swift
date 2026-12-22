@@ -1,3 +1,4 @@
+import Helpers
 import XCTest
 @testable import TheRecruitingCompass
 

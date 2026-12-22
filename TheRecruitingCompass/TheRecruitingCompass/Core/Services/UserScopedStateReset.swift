@@ -6,10 +6,10 @@ enum UserScopedStateReset {
   /// `reset` runs only when the account really changed. A user saved by an older build can carry the same ID in
   /// uppercase, and resetting for that would delete shared items their owner never reviewed.
   @MainActor
-  static func userChanged(from previousId: String?, to id: String?, sharedItems: SharedItemsInbox = .shared, reset: () -> Void) {
+  static func userChanged(from previousId: String?, to id: String?, sharedItems: SharedItemsInbox? = nil, reset: () -> Void) {
     if let previousId, previousId.lowercased() != id?.lowercased() { reset() }
     // After the reset, which forgets the owner.
-    sharedItems.userChanged(to: id)
+    (sharedItems ?? .shared).userChanged(to: id)
   }
 
   @MainActor
@@ -19,11 +19,11 @@ enum UserScopedStateReset {
     onboardingManager: OnboardingManager,
     entitlementStore: EntitlementStore,
     recentSearches: RecentSearchesStore = .shared,
-    sharedItems: SharedItemsInbox = .shared
+    sharedItems: SharedItemsInbox? = nil
   ) {
     familyManager.reset()
     recentSearches.clearAll()
-    sharedItems.deleteAll()
+    (sharedItems ?? .shared).deleteAll()
     nuxProgressManager.reset()
     onboardingManager.reset()
     entitlementStore.reset()
