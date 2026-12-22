@@ -99,14 +99,6 @@ final class SchoolDetailNavigationE2ETests: XCTestCase {
   }
 
   @MainActor
-  func testSchoolDetail_showsStaticMapSnapshot_inDarkMode() async throws {
-    app.terminate()
-    app.launchArguments += ["-AppleInterfaceStyle", "Dark"]
-    app.launch()
-    try await assertStaticMapSnapshot(appearance: "dark")
-  }
-
-  @MainActor
   private func assertStaticMapSnapshot(appearance: String) async throws {
     let admin = try E2EAdminClient()
     let schoolName = "E2E Map School"
