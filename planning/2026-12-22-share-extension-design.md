@@ -1,6 +1,6 @@
 # Share to TRC: v1 design
 
-Status: draft for Chris to review · 2026-12-22 · Platform: iOS only, no server changes
+Status: draft for Chris to review · 2026-12-22 · Platform: iOS only, no server changes expected (see decision 3)
 
 ## Why
 
@@ -126,5 +126,7 @@ or page text go to analytics.
    endpoints, and sharing the login with the extension if items should appear right away. I'd start per-phone and add
    the family inbox if athletes share things that parents end up finishing.
 2. **Where should Shared items live?** My pick is beside "Coach emails" for v1, merging the two lists later.
-3. **Whose profile gets a video link shared by a parent?** I assumed the athlete's, as the dashboard's video link sheet
-   already has a separate acting user for this. Confirm how that should work with more than one athlete.
+3. **Whose profile gets a video link shared by a parent?** The dashboard's video link sheet saves under the signed-in
+   user (`DashboardViewModel.actingUserId`), so a parent's shared link would land under the parent. My pick is to save
+   it to the athlete, asking which one if there are several. First check that the `video_links` access rules allow a
+   parent to do that; if they don't, this needs a server change or v1 limits video links to athletes.
