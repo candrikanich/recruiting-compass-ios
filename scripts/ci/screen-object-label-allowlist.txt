@@ -1,0 +1,88 @@
+# Baseline for check-screen-object-labels.py: screen-object literals not found verbatim in the
+# app sources or string catalogs as of #865. Each is either stale (fix the selector and delete
+# the line) or assembled at runtime (e.g. "\(title), required"). Triage them in a follow-up;
+# do not add new lines here, fix the selector instead. Format: File.swift: literal
+ActivityFeedScreenObject.swift: Activity Type
+ActivityFeedScreenObject.swift: All Activities
+ActivityFeedScreenObject.swift: Loading activities...
+ActivityFeedScreenObject.swift: No recent activity
+ActivityFeedScreenObject.swift: Status Changes
+ActivityFeedScreenObject.swift: View All Activity
+AddSchoolScreenObject.swift: autocomplete-dropdown
+AddSchoolScreenObject.swift: autocomplete-result
+AddSchoolScreenObject.swift: college-scorecard-section
+AddSchoolScreenObject.swift: error-summary-banner
+AddSchoolScreenObject.swift: Name Match
+AddSchoolScreenObject.swift: selected-college-card
+AddSchoolScreenObject.swift: Tuition (In-State)
+AddSchoolScreenObject.swift: Website Domain
+AnalyticsDashboardScreenObject.swift: ActivityListView
+AnalyticsDashboardScreenObject.swift: Export as CSV
+AnalyticsDashboardScreenObject.swift: Export as Excel
+AnalyticsDashboardScreenObject.swift: Export as PDF
+AnalyticsDashboardScreenObject.swift: Filter by Last 30 Days
+AnalyticsDashboardScreenObject.swift: Filter by Last 7 Days
+AnalyticsDashboardScreenObject.swift: Filter by Last 90 Days
+AnalyticsDashboardScreenObject.swift: Interaction Types pie chart
+AnalyticsDashboardScreenObject.swift: Performance Correlation scatter plot
+AnalyticsDashboardScreenObject.swift: Recruiting Pipeline funnel chart
+AnalyticsDashboardScreenObject.swift: Sentiment Breakdown pie chart
+AnalyticsDashboardScreenObject.swift: Unable to Load
+AnalyticsDashboardScreenObject.swift: View Analytics
+CommunicationTemplatesScreenObject.swift: templateCard.
+CommunicationTemplatesScreenObject.swift: typeFilter.email
+CommunicationTemplatesScreenObject.swift: typeFilter.text
+CommunicationTemplatesScreenObject.swift: typeFilter.twitter
+EventDetailScreenObject.swift: Loading event...
+EventDetailScreenObject.swift: Mark Attended
+HomeLocationScreenObject.swift: Clear Location
+InteractionDetailScreenObject.swift: Interaction content
+InteractionDetailScreenObject.swift: Logged By:
+NotificationPreferencesScreenObject.swift: Weekly Digest
+NotificationsScreenObject.swift: Clear text
+NotificationsScreenObject.swift: Loading notifications...
+OfferDetailScreenObject.swift: Offer not found
+OfferDetailScreenObject.swift: Return to offers
+OfferDetailScreenObject.swift: Save to Offer
+OffersListScreenObject.swift: Declined offer
+OffersListScreenObject.swift: No offers match your filters
+OffersListScreenObject.swift: Pending offer
+OffersListScreenObject.swift: validation_error
+PerformanceDashboardScreenObject.swift: Add Metric
+PerformanceDashboardScreenObject.swift: Log Metric
+PerformanceDashboardScreenObject.swift: Save Metric
+PerformanceDashboardScreenObject.swift: See All Metrics
+PerformanceDashboardScreenObject.swift: Start tracking your performance by logging your first metric.
+PlayerDetailsScreenObject.swift: ACT Score (1-36)
+PlayerDetailsScreenObject.swift: Allow coaches to see email
+PlayerDetailsScreenObject.swift: Allow coaches to see phone
+PlayerDetailsScreenObject.swift: Club Team
+PlayerDetailsScreenObject.swift: GPA (0.0-5.0)
+PlayerDetailsScreenObject.swift: Height (ft)
+PlayerDetailsScreenObject.swift: Height (in)
+PlayerDetailsScreenObject.swift: Instagram (@username)
+PlayerDetailsScreenObject.swift: Perfect Game ID
+PlayerDetailsScreenObject.swift: Prep Baseball ID
+PlayerDetailsScreenObject.swift: Primary Position
+PlayerDetailsScreenObject.swift: Read-Only Mode: Only players can edit their profile
+PlayerDetailsScreenObject.swift: SAT Score (400-1600)
+PlayerDetailsScreenObject.swift: Team Name
+PlayerDetailsScreenObject.swift: TikTok (@username)
+PlayerDetailsScreenObject.swift: Twitter (@username)
+SchoolDetailScreenObject.swift: Edit school information
+SchoolDetailScreenObject.swift: Fit Score
+SchoolDetailScreenObject.swift: notes-cancel-button
+SchoolDetailScreenObject.swift: notes-edit-button
+SchoolDetailScreenObject.swift: notes-save-button
+SchoolDetailScreenObject.swift: notes-text-editor
+SchoolDetailScreenObject.swift: See All
+SchoolDetailScreenObject.swift: Send Email
+SchoolDetailScreenObject.swift: status-picker-button
+SignupScreenObject.swift: Parent role
+SignupScreenObject.swift: Password strength: Fair
+SignupScreenObject.swift: Password strength: Strong
+SignupScreenObject.swift: Password strength: Weak
+SignupScreenObject.swift: Player role
+SignupScreenObject.swift: Student role
+PerformanceDashboardScreenObject.swift: No metrics logged yet
+PreferencesNavigationScreenObject.swift: Notification Preferences
