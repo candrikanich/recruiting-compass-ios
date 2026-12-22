@@ -52,11 +52,16 @@ extension DashboardViewModel {
     _ = await (eventsTask, metricsTask, trendsTask, coachesTask)
   }
 
+  static func names(of schools: [School]) -> [String: String] {
+    Dictionary(schools.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+  }
+
   /// Hidden widgets get the same empty state the per-table path gives them.
   private func applyBody(_ body: DashboardBody) {
     for id in [DashboardWidgetID.upcomingEvents, .performance, .interactionTrends, .coachFollowup] {
       widgetLoads[id] = widgetVisibility.widgets[keyPath: id.visibilityKeyPath] ? .loaded : nil
     }
+    schoolNames = Self.names(of: body.schools)
     let widgets = widgetVisibility.widgets
     events = widgets.eventsSummary ? body.events : []
     metrics = widgets.performanceSummary ? body.metrics : []

@@ -40,6 +40,8 @@ final class DashboardViewModel {
   /// distinguish "no coaches yet" from "caught up" in the follow-up widget's empty state.
   var allCoaches: [Coach] = []
   var allSchools: [School] = []
+  /// By id, for the Home Screen widget. Unlike `allSchools`, kept when the coach follow-up card is hidden.
+  var schoolNames: [String: String] = [:]
   var metrics: [PerformanceMetric] = []
   var interactionTrends: [InteractionTrend] = []
   /// Most recent interaction of any age; drives the "Last one" line when the 30-day window is empty.
@@ -86,7 +88,7 @@ final class DashboardViewModel {
   private var loadTaskKey: String?
   /// Who and what the last completed load was for; a different athlete or family is never "fresh".
   private var lastLoadedKey: String?
-  private var lastLoadedAt: Date?
+  private(set) var lastLoadedAt: Date?
   private var lastFetchStartedAt: Date?
   /// When the oldest realtime event not yet answered by a refresh arrived.
   private var pendingRealtimeEventAt: Date?
@@ -693,6 +695,7 @@ final class DashboardViewModel {
     do {
       let schools = try await dashboardService.fetchSchools(familyUnitId: familyUnitId)
       allSchools = schools
+      schoolNames = Self.names(of: schools)
       let schoolIds = schools.map(\.id)
       guard !schoolIds.isEmpty else {
         coachesNeedingFollowup = []

@@ -118,6 +118,7 @@ final class DashboardViewModelSummaryRPCTests: XCTestCase {
     XCTAssertNil(sut.interactionTrendsLastDate)
     XCTAssertTrue(sut.coachesNeedingFollowup.isEmpty)
     XCTAssertTrue(sut.allSchools.isEmpty)
+    XCTAssertEqual(sut.schoolNames, ["s1": "Alpha U", "s2": "Beta College"])
     XCTAssertNil(sut.coachFollowupTotal)
     XCTAssertEqual(sut.stats?.schoolCount, 2)
   }

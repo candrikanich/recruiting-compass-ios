@@ -20,6 +20,7 @@ struct DashboardView: View {
   @Environment(\.openMoreSection) private var openMoreSection
   @Environment(\.openCalendar) private var openCalendar
   @Environment(\.switchTab) private var switchTab
+  @Binding private var pendingNextUp: NextUpDestination?
   @State private var nextUpSheet: NextUpSheet?
   @State private var dayOneSheet: DayOneSheet?
   @Environment(\.horizontalSizeClass) private var sizeClass
@@ -42,7 +43,11 @@ struct DashboardView: View {
     )
   }
 
-  init(viewModel: DashboardViewModel? = nil, emailVerificationBannerViewModel: EmailVerificationBannerViewModel? = nil) {
+  init(
+    viewModel: DashboardViewModel? = nil, emailVerificationBannerViewModel: EmailVerificationBannerViewModel? = nil,
+    pendingNextUp: Binding<NextUpDestination?> = .constant(nil)
+  ) {
+    _pendingNextUp = pendingNextUp
     if let viewModel {
       _viewModel = State(initialValue: viewModel)
     }
@@ -180,6 +185,14 @@ struct DashboardView: View {
       }
       .task(id: setupCreditKey) {
         autoEvaluateChecklist()
+      }
+      .onChange(of: widgetPublication, initial: true) { _, publication in
+        publication.update.apply(to: .shared, isSignedIn: authManager.isAuthenticated)
+      }
+      .onChange(of: pendingNextUp, initial: true) { _, destination in
+        guard let destination else { return }
+        pendingNextUp = nil
+        openNextUp(destination)
       }
       .onChange(of: familyManager.familyUnitId) { _, _ in
         let service = realtimeService
@@ -505,6 +518,25 @@ extension DashboardView {
     ))
   }
 
+  /// `loadedAt` makes an unchanged list count as fresh again after each load.
+  fileprivate struct WidgetPublication: Equatable {
+    let update: NextUpWidgetUpdate
+    let loadedAt: Date?
+  }
+
+  fileprivate var widgetPublication: WidgetPublication {
+    WidgetPublication(
+      update: NextUpWidgetUpdate(
+        content: nextUpContent,
+        isShown: !showsPendingAthleteCard,
+        isSetupUnread: nuxProgressManager.didLoadFail || (viewModel.statsLoadFailed && viewModel.stats == nil),
+        queuedCount: viewModel.suggestionsPendingCount,
+        isParent: familyManager.currentMember?.isParent == true,
+        athleteFullName: familyManager.selectedAthlete?.user?.fullName,
+        schoolName: { viewModel.schoolNames[$0] }),
+      loadedAt: viewModel.lastLoadedAt)
+  }
+
   @ViewBuilder
   fileprivate var nextUpCard: some View {
     NextUpCard(
@@ -562,8 +594,9 @@ extension DashboardView {
     case .settings: openMoreSection(.settings)
     case .timeline: openMoreSection(.timeline)
     case .events: openCalendar(.events)
-    case .logInteraction: nextUpSheet = .logInteraction
-    case .videoLinks: nextUpSheet = .videoLinks
+    // Both sheets hang on the Next up card, which a parent doesn't have until the athlete joins.
+    case .logInteraction: if !showsPendingAthleteCard { nextUpSheet = .logInteraction }
+    case .videoLinks: if !showsPendingAthleteCard { nextUpSheet = .videoLinks }
     }
   }
 }

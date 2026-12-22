@@ -140,8 +140,15 @@ struct NextUpItem: Identifiable {
 }
 
 /// Where an item's button leads.
-enum NextUpDestination: Equatable {
-  case addSchool, coaches, settings, timeline, events, logInteraction, videoLinks
+/// Raw values are part of the widget's links, and a link saved by an older version can still be tapped.
+enum NextUpDestination: String, CaseIterable, Equatable {
+  case addSchool = "add-school"
+  case coaches
+  case settings
+  case timeline
+  case events
+  case logInteraction = "log-interaction"
+  case videoLinks = "video-links"
 
   init(_ suggestion: Suggestion) {
     // The rule engine files these under "log_interaction", but logging a conversation isn't how either gets done.
