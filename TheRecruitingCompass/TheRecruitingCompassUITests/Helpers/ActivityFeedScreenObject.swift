@@ -163,7 +163,7 @@ final class ActivityFeedScreenObject {
   func navigateToActivityFromDashboard() {
     // If there's a NavigationLink to Activity on dashboard
     let activityLink = app.buttons.matching(NSPredicate(
-      format: "label CONTAINS 'View All Activity' OR label CONTAINS 'Activity history'"
+      format: "label CONTAINS[c] 'View all activity' OR label CONTAINS 'Activity history'"
     )).firstMatch
     if activityLink.waitForExistence(timeout: 5) {
       activityLink.tap()

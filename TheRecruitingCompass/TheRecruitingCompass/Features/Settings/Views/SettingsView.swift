@@ -150,13 +150,13 @@ struct SettingsView: View {
           NavigationLink(value: SettingsDestination.dashboardCustomization) {
             SettingsRow(
               icon: "slider.horizontal.3",
-              title: String(localized: "Dashboard customization"),
-              description: String(localized: "Show or hide dashboard widgets"),
+              title: String(localized: "Customize Home"),
+              description: String(localized: "Choose what shows on Home"),
               color: Color.accentPrimary
             )
           }
         } header: {
-          Text("Dashboard")
+          Text("Home screen")
         }
 
         // Communication & Social Section

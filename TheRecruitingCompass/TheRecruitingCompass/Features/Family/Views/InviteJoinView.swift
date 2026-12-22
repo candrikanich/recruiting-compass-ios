@@ -114,7 +114,7 @@ private struct InviteJoinErrorView: View {
         .padding(.horizontal, 24)
 
       if error == .alreadyAccepted {
-        Button("Go to dashboard") { dismiss() }
+        Button("Go to Home") { dismiss() }
           .buttonStyle(.borderedProminent)
           .padding(.top, 8)
       }

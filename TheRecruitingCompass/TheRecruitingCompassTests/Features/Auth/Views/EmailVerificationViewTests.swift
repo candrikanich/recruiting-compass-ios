@@ -113,7 +113,7 @@ final class EmailVerificationViewTests: XCTestCase {
     mockAuthManager.setMockUser(verifiedUser)
     let vm = EmailVerificationViewModel(authManager: mockAuthManager)
 
-    XCTAssertEqual(vm.actionButtonText, "Continue to dashboard")
+    XCTAssertEqual(vm.actionButtonText, "Continue to Home")
   }
 
   func testActionButtonTextWhenCanResend() {
@@ -171,7 +171,7 @@ final class EmailVerificationViewTests: XCTestCase {
     mockAuthManager.setMockUser(verifiedUser)
     let vm = EmailVerificationViewModel(authManager: mockAuthManager)
 
-    XCTAssertEqual(vm.accessibilityLabelForButton, "Continue to dashboard")
+    XCTAssertEqual(vm.accessibilityLabelForButton, "Continue to Home")
   }
 
   func testAccessibilityLabelWhenPending() {
@@ -185,7 +185,7 @@ final class EmailVerificationViewTests: XCTestCase {
     mockAuthManager.setMockUser(verifiedUser)
     let vm = EmailVerificationViewModel(authManager: mockAuthManager)
 
-    XCTAssertEqual(vm.accessibilityHintForButton, "Navigate to dashboard")
+    XCTAssertEqual(vm.accessibilityHintForButton, "Opens Home")
   }
 
   func testAccessibilityHintDuringCooldown() async {

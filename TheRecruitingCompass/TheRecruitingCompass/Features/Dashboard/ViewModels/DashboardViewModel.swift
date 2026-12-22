@@ -435,7 +435,7 @@ final class DashboardViewModel {
       }
 
       statsLoadFailed = true
-      errorMessage = "Failed to load dashboard. Pull to refresh."
+      errorMessage = "Couldn't load Home. Pull to refresh."
 
       #if DEBUG
       logger.warning("Using empty stats for development")

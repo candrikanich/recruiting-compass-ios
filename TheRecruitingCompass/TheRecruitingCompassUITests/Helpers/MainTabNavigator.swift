@@ -1,7 +1,7 @@
 import XCTest
 
 /// Centralized navigation for the compact tab bar of `AdaptiveRootView`
-/// (Dashboard / Schools / Coaches / Interactions / More). Search opens from the Dashboard header.
+/// (Home / Schools / Coaches / Interactions / More). Search opens from the Home header.
 ///
 /// Tab-bar buttons report `isHittable == false` while a tall scroll view (e.g.
 /// the Dashboard) is on screen, so a plain `.tap()` silently no-ops. Every tap
@@ -12,7 +12,7 @@ struct MainTabNavigator {
   let app: XCUIApplication
 
   enum Tab: String {
-    case dashboard = "Dashboard"
+    case dashboard = "Home"
     case schools = "Schools"
     case coaches = "Coaches"
     case interactions = "Interactions"

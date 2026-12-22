@@ -246,7 +246,7 @@ final class SchoolDetailScreenObject {
 
   func navigateToSchoolDetailFromDashboard(schoolName: String) {
     // 1. Wait for dashboard to load
-    let dashboard = app.navigationBars["Dashboard"]
+    let dashboard = app.navigationBars["Home"]
     _ = dashboard.waitForExistence(timeout: 10)
 
     // 2. Tap "Schools" stat card

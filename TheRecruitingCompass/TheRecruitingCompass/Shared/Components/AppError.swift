@@ -58,7 +58,7 @@ enum AppError: Equatable, Identifiable {
                 iconName: "magnifyingglass",
                 iconBackground: Color(hex: "F3F7F1"),
                 iconForeground: Color(hex: "4A7D3F"),
-                primaryButtonLabel: String(localized: "Go to dashboard"),
+                primaryButtonLabel: String(localized: "Go to Home"),
                 secondaryButtonLabel: String(localized: "Search schools"),
                 statusCode: nil
             )
@@ -80,7 +80,7 @@ enum AppError: Equatable, Identifiable {
                 iconName: "shield.slash.fill",
                 iconBackground: Color(hex: "FEF2F2"),
                 iconForeground: Color(hex: "EF4444"),
-                primaryButtonLabel: String(localized: "Go to dashboard"),
+                primaryButtonLabel: String(localized: "Go to Home"),
                 secondaryButtonLabel: nil,
                 statusCode: nil
             )

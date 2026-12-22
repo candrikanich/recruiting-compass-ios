@@ -51,7 +51,7 @@ struct HelpStepCard: View {
 
 #Preview {
   VStack(spacing: 12) {
-    HelpStepCard(step: 1, title: "Navigate to Settings", bodyText: "From the dashboard, go to Settings → Athlete Profile.")
+    HelpStepCard(step: 1, title: "Navigate to Settings", bodyText: "Go to More → Settings → Athlete Profile.")
     HelpStepCard(
       step: 2,
       title: "Fill in your details",
