@@ -490,19 +490,11 @@ extension DashboardView {
   }
 
   fileprivate var nextUpContent: NextUpContent {
-    NextUpContent(.init(
-      suggestions: viewModel.suggestions,
-      suggestionsLoad: viewModel.suggestionsLoad,
-      tasks: timelineViewModel.nextSteps,
-      tasksLoad: timelineViewModel.nextStepsLoad,
-      progress: nuxProgressManager.progress,
-      isProgressLoaded: nuxProgressManager.isLoaded,
-      schoolCount: viewModel.stats?.schoolCount,
-      coachCount: viewModel.stats?.coachCount,
-      countsFailed: viewModel.statsLoadFailed,
+    viewModel.nextUpContent(
+      timeline: timelineViewModel,
+      progress: nuxProgressManager,
       isParent: familyManager.currentMember?.isParent == true,
-      athleteFullName: familyManager.selectedAthlete?.user?.fullName
-    ))
+      athleteFullName: familyManager.selectedAthlete?.user?.fullName)
   }
 
   @ViewBuilder
@@ -522,10 +514,11 @@ extension DashboardView {
         complete: { suggestion in Task { await viewModel.completeSuggestion(suggestion.id) } },
         releaseQueued: { Task { await viewModel.releaseQueuedSuggestions() } },
         retry: {
+          let content = nextUpContent
           Task {
-            async let suggestions: Void = viewModel.fetchSuggestions()
-            async let timeline: Void = loadTimelineSummaryIfShown()
-            _ = await (suggestions, timeline)
+            await viewModel.retryNextUp(
+              content, progress: nuxProgressManager, userId: authManager.user?.id,
+              reloadTimeline: loadTimelineSummaryIfShown)
           }
         },
         hideSetup: { nuxProgressManager.dismissChecklist() },

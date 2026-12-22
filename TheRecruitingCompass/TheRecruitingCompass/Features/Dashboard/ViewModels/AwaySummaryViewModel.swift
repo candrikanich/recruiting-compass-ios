@@ -60,7 +60,14 @@ final class AwaySummaryViewModel {
         athleteId: athleteId, today: LocalDateString.today(now: now()))
       if request == latest { summary = answer }
     } catch {
-      if !ViewModelHelpers.isCancellation(error) { reportFailure(error) }
+      // A cancelled call is not a failed one: nothing was learned, so the card stays as it was.
+      guard !Task.isCancelled, !ViewModelHelpers.isCancellation(error) else { return }
+      reportFailure(error)
+      // The old counts may be days out of date by now.
+      if request == latest {
+        summary = nil
+        dismissFailed = false
+      }
     }
   }
 

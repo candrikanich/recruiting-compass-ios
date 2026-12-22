@@ -30,6 +30,11 @@ struct HomeWidgetsGalleryView: View {
     case nextUpNew = "next-up-new"
     case nextUpEstablished = "next-up-established"
     case nextUpParentFailed = "next-up-parent-failed"
+    /// Saved setup progress unreadable with nothing else to show, and school / coach counts unreadable.
+    case nextUpSetupFailed = "next-up-setup-failed"
+    case nextUpCountsFailed = "next-up-counts-failed"
+    /// Help's "Phases & letters" page, which explains the pace.
+    case helpPhases = "help-phases"
     /// How the plan works, still to be read: with a pace, for a parent, and with no graduation year on file.
     case planIntro = "plan-intro"
     case planIntroParent = "plan-intro-parent"
@@ -82,7 +87,10 @@ struct HomeWidgetsGalleryView: View {
           .environment(\.horizontalSizeClass, .regular)
           .padding()
         }
-      case .nextUpNew, .nextUpEstablished, .nextUpParentFailed, .planIntro, .planIntroParent, .planNoYear:
+      case .helpPhases:
+        HelpSectionDetailView(section: .phases)
+      case .nextUpNew, .nextUpEstablished, .nextUpParentFailed, .nextUpSetupFailed, .nextUpCountsFailed, .planIntro,
+        .planIntroParent, .planNoYear:
         ScrollView { Self.nextUpCard(scenario).padding() }
           .background(Color(.systemGroupedBackground))
       case .parentNew, .parentInvited, .parentFailed:
@@ -183,6 +191,17 @@ struct HomeWidgetsGalleryView: View {
       input.isParent = true
       input.athleteFullName = "Sam Rivera"
     }
+    if scenario == .nextUpSetupFailed {
+      input.progress = .empty
+      input.progressFailed = true
+      input.suggestions = []
+      input.tasks = []
+    }
+    if scenario == .nextUpCountsFailed {
+      input.schoolCount = 0
+      input.coachCount = 0
+      input.countsFailed = true
+    }
     return NextUpCard(
       summary: .init(
         phase: scenario == .planNoYear ? nil : .junior,
@@ -213,7 +232,8 @@ struct HomeWidgetsGalleryView: View {
   private static func fill(_ model: DashboardViewModel, _ feed: ActivityFeedViewModel, _ scenario: Scenario) {
     let hideable = DashboardWidgetID.hideableWhenEmpty
     switch scenario {
-    case .newAccount, .newRegular, .settings, .nextUpNew, .nextUpEstablished, .nextUpParentFailed, .planIntro,
+    case .newAccount, .newRegular, .settings, .helpPhases, .nextUpNew, .nextUpEstablished, .nextUpParentFailed,
+         .nextUpSetupFailed, .nextUpCountsFailed, .planIntro,
          .planIntroParent, .planNoYear, .away, .awayComingUp, .awayDismissFailed, .parentNew,
          .parentInvited, .parentFailed, .viewingOne, .viewingTwo:
       model.stats = stats(0)
