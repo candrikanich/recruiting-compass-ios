@@ -138,4 +138,22 @@ final class AuthManagerLaunchLockTests: XCTestCase {
     XCTAssertEqual(BiometricError(.userFallback), .failed)
     XCTAssertEqual(BiometricError(.biometryLockout), .lockout)
   }
+
+  func test_phoneWithNoPasscode_saysFaceIDIsNotAvailable() {
+    XCTAssertEqual(BiometricError(.passcodeNotSet), .notAvailable)
+  }
+
+  /// iOS refuses to start a check once Face ID is locked out, which must not read as "not set up".
+  func test_reasonACheckCouldNotStart_isKept() {
+    XCTAssertEqual(BiometricError(cannotStart: LAError(.biometryLockout) as NSError), .lockout)
+    XCTAssertEqual(BiometricError(cannotStart: LAError(.biometryNotAvailable) as NSError), .notAvailable)
+    XCTAssertEqual(BiometricError(cannotStart: nil), .notAvailable)
+  }
+
+  func test_everyFailureExceptCancelling_isExplainedOnTheLock() {
+    XCTAssertNil(BiometricError.cancelled.errorDescription)
+    for error in [BiometricError.failed, .lockout, .notAvailable] {
+      XCTAssertTrue(error.errorDescription?.contains("password") == true, "\(error)")
+    }
+  }
 }

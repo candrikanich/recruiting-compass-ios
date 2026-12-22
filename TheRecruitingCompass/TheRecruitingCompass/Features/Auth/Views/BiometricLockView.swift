@@ -3,6 +3,7 @@ import SwiftUI
 struct BiometricLockView: View {
   let authManager: AuthManager
   @State private var isSigningOut = false
+  @State private var failure: BiometricError?
 
   @ScaledMetric private var iconSize: CGFloat = 56
   @Environment(\.horizontalSizeClass) private var sizeClass
@@ -12,72 +13,91 @@ struct BiometricLockView: View {
       Color.Brand.forest600
         .ignoresSafeArea()
 
-      VStack(spacing: 32) {
-        Image("AppLogo")
-          .resizable()
-          .scaledToFit()
-          .frame(width: 160)
-          .accessibilityHidden(true)
-
-        VStack(spacing: 16) {
-          Image(systemName: "faceid")
-            .font(.system(size: iconSize))
-            .foregroundStyle(.white)
-            .accessibilityHidden(true)
-
-          Text("Sign in with Face ID")
-            .font(.brand(.title3, weight: .semibold))
-            .foregroundStyle(.white)
-        }
-
-        VStack(spacing: 12) {
-          Button(action: { Task { await authenticate() } }) {
-            Text("Use Face ID")
-              .font(.brand(.callout, weight: .semibold))
-              .frame(maxWidth: .infinity)
-              .frame(minHeight: 48)
-              .foregroundStyle(.white)
-              .background(Color.white.opacity(0.25))
-              .clipShape(.rect(cornerRadius: 8))
-          }
-          .accessibilityLabel(String(localized: "Sign in with Face ID"))
-
-          Button {
-            Task { await signOut() }
-          } label: {
-            Text("Use password instead")
-              .font(.brand(.footnote))
-              .foregroundStyle(Color.Brand.forest100)
-              .frame(minHeight: 44)
-          }
-          .accessibilityLabel(String(localized: "Sign in with password"))
-          .accessibilityHint("Returns to the login form")
-        }
-        .padding(.horizontal, 40)
-        .disabled(isSigningOut)
-        .opacity(isSigningOut ? 0 : 1)
-        .overlay {
-          if isSigningOut {
-            ProgressView()
-              .tint(.white)
-              .accessibilityLabel(String(localized: "Signing out"))
-          }
-        }
+      ViewThatFits(in: .vertical) {
+        content
+        ScrollView { content }
       }
       .frame(maxWidth: sizeClass == .regular ? 672 : .infinity)
     }
     .task { await authenticate() }
   }
 
+  @ViewBuilder
+  private var content: some View {
+    VStack(spacing: 32) {
+      Image("AppLogo")
+        .resizable()
+        .scaledToFit()
+        .frame(width: 160)
+        .accessibilityHidden(true)
+
+      VStack(spacing: 16) {
+        Image(systemName: "faceid")
+          .font(.system(size: iconSize))
+          .foregroundStyle(.white)
+          .accessibilityHidden(true)
+
+        Text("Sign in with Face ID")
+          .font(.brand(.title3, weight: .semibold))
+          .foregroundStyle(.white)
+
+        if let message = failure?.errorDescription {
+          Text(message)
+            .font(.brand(.callout))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 40)
+        }
+      }
+      .multilineTextAlignment(.center)
+
+      VStack(spacing: 12) {
+        Button {
+          Task { await authenticate() }
+        } label: {
+          Text(failure == nil ? "Use Face ID" : "Try again")
+            .font(.brand(.callout, weight: .semibold))
+            .frame(maxWidth: .infinity)
+            .frame(minHeight: 48)
+            .foregroundStyle(.white)
+            .background(Color.white.opacity(0.25))
+            .clipShape(.rect(cornerRadius: 8))
+        }
+
+        Button {
+          Task { await signOut() }
+        } label: {
+          Text("Use password instead")
+            .font(.brand(.footnote))
+            .foregroundStyle(Color.Brand.forest100)
+            .frame(minHeight: 44)
+        }
+        .accessibilityLabel(String(localized: "Sign in with password"))
+        .accessibilityHint("Returns to the login form")
+      }
+      .padding(.horizontal, 40)
+      .disabled(isSigningOut)
+      .opacity(isSigningOut ? 0 : 1)
+      .overlay {
+        if isSigningOut {
+          ProgressView()
+            .tint(.white)
+            .accessibilityLabel(String(localized: "Signing out"))
+        }
+      }
+    }
+  }
+
+  /// Only "Use password instead" signs out. A lockout or a denied permission stays here with the reason.
   private func authenticate() async {
     do {
       try await authManager.authenticateWithBiometrics()
-    } catch BiometricError.cancelled {
-      // User cancelled — stay on lock screen so they can retry
     } catch {
       // Another iPad window may have unlocked the app while this one's prompt was failing.
       guard authManager.isLocked else { return }
-      await signOut()
+      failure = error as? BiometricError ?? .failed
+      if failure == .cancelled { failure = nil }
+      guard let message = failure?.errorDescription else { return }
+      AccessibilityNotification.Announcement(message).post()
     }
   }
 
