@@ -22,13 +22,28 @@ enum UserRole: String, Codable, CaseIterable, Sendable {
     }
   }
 
+  /// Signup wording, the same as web's `utils/signupRoles.ts`; change both together.
+  var signupTitle: String {
+    switch self {
+    case .parent:
+      return String(localized: "I'm a parent")
+    case .player:
+      return String(localized: "I'm the athlete")
+    }
+  }
+
   var description: String {
     switch self {
     case .parent:
-      return String(localized: "Manage your family's recruiting profile")
+      return String(localized: "You set things up, then invite your athlete.")
     case .player:
-      return String(localized: "Track your athletic performance and recruiting status")
+      return String(localized: "You run your own list, and a parent can join you.")
     }
+  }
+
+  /// One label rather than a hint, because people can turn VoiceOver hints off.
+  var signupAccessibilityLabel: String {
+    "\(signupTitle). \(description)"
   }
 
   /// Both roles create their own family at signup; neither requires a family code at signup.

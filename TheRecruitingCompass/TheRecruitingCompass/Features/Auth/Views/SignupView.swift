@@ -107,15 +107,11 @@ private struct SignupRoleSelectionView: View {
         .scaleEffect(sizeCategory >= .extraLarge ? 1.08 : 1.0)
         .accessibilityHidden(true)
 
-      VStack(alignment: .leading, spacing: 12) {
-        Text("Select your role")
-          .font(.brand(.title3, weight: .semibold))
-          .foregroundStyle(Color.darkSlate)
-
-        Text("Choose the account type that best fits your needs")
-          .font(.brand(.footnote))
-          .foregroundStyle(Color.secondaryText)
-      }
+      Text("Who's signing up?")
+        .font(.brand(.title3, weight: .semibold))
+        .foregroundStyle(Color.darkSlate)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityAddTraits(.isHeader)
 
       ForEach(UserRole.allCases, id: \.self) { role in
         RoleSelectionCard(
