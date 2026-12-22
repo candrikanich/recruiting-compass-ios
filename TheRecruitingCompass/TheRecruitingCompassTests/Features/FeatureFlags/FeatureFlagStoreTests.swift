@@ -280,7 +280,7 @@ final class FeatureFlagStoreTests: XCTestCase {
       Set(FeatureKey.allCases.map(\.rawValue)),
       [
         "inbound_drafts", "guardian_claim", "family_invites", "athlete_messages", "paywall", "dashboard_summary_rpc",
-        "dashboard_bootstrap_embed", "athlete_overview"
+        "dashboard_bootstrap_embed", "athlete_overview", "share_inbox"
       ]
     )
   }

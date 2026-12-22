@@ -51,6 +51,8 @@ struct MoreSectionDestination: View {
         .activityNavigation()
     case .inboundDrafts:
       InboundDraftsView()
+    case .sharedItems:
+      SharedItemsView()
     case .helpCenter:
       HelpCenterView()
     case .publicProfile:

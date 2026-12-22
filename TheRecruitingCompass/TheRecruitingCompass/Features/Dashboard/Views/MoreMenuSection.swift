@@ -9,6 +9,7 @@ enum MoreMenuSection: String, CaseIterable, Identifiable {
   case analytics
   case activity
   case inboundDrafts
+  case sharedItems
   case helpCenter
   case publicProfile
   case notifications
@@ -26,6 +27,7 @@ enum MoreMenuSection: String, CaseIterable, Identifiable {
     case .analytics: return String(localized: "Analytics")
     case .activity: return String(localized: "Activity history")
     case .inboundDrafts: return String(localized: "Coach emails")
+    case .sharedItems: return String(localized: "Shared items")
     case .helpCenter: return String(localized: "Help center")
     case .publicProfile: return String(localized: "Public profile")
     case .notifications: return String(localized: "Notifications")
@@ -43,6 +45,7 @@ enum MoreMenuSection: String, CaseIterable, Identifiable {
     case .analytics: return String(localized: "Charts and recruiting insights")
     case .activity: return String(localized: "History of your recruiting activity")
     case .inboundDrafts: return String(localized: "Forwarded coach emails awaiting review")
+    case .sharedItems: return String(localized: "Camps, videos, and PDFs you shared from other apps")
     case .helpCenter: return String(localized: "Guides and FAQs for using the app")
     case .publicProfile: return String(localized: "Your shareable coach-facing profile")
     case .notifications: return String(localized: "Alerts and follow-up reminders")
@@ -60,6 +63,7 @@ enum MoreMenuSection: String, CaseIterable, Identifiable {
     case .analytics: return "chart.pie"
     case .activity: return "list.bullet.rectangle"
     case .inboundDrafts: return "tray.and.arrow.down"
+    case .sharedItems: return "square.and.arrow.down"
     case .helpCenter: return "questionmark.circle"
     case .publicProfile: return "person.crop.circle.badge.checkmark"
     case .notifications: return "bell"
@@ -77,6 +81,7 @@ enum MoreMenuSection: String, CaseIterable, Identifiable {
     case .analytics: return Color.Category.gold
     case .activity: return .accentPrimary
     case .inboundDrafts: return .accentPrimary
+    case .sharedItems: return .accentPrimary
     case .helpCenter: return .accentPrimary
     case .publicProfile: return Color.Category.clay
     case .notifications: return .orange

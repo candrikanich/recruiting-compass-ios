@@ -9,10 +9,12 @@ enum UserScopedStateReset {
     nuxProgressManager: NuxProgressManager,
     onboardingManager: OnboardingManager,
     entitlementStore: EntitlementStore,
-    recentSearches: RecentSearchesStore = .shared
+    recentSearches: RecentSearchesStore = .shared,
+    sharedItems: SharedItemsInbox = .shared
   ) {
     familyManager.reset()
     recentSearches.clearAll()
+    sharedItems.deleteAll()
     nuxProgressManager.reset()
     onboardingManager.reset()
     entitlementStore.reset()
