@@ -1,6 +1,6 @@
 # Share to TRC: v1 design
 
-Status: draft for Chris to review · 2026-12-22 · Platform: iOS only, no server changes expected (see decision 3)
+Status: direction agreed with Chris, waiting on the iPhone test · 2026-12-22 · Platform: iOS only, no server changes
 
 ## Why
 
@@ -120,13 +120,26 @@ Every step needs Xcode and step 1 needs an iPhone, so none of it can be verified
 Count items shared, reviewed and discarded, by type, and which event fields were edited before saving. No URLs, titles
 or page text go to analytics.
 
-## Decisions for Chris
+## Decided by Chris (2026-12-22)
 
-1. **Is a per-phone list OK for v1?** I recommended a shared family inbox earlier. That needs a server table and
-   endpoints, and sharing the login with the extension if items should appear right away. I'd start per-phone and add
-   the family inbox if athletes share things that parents end up finishing.
-2. **Where should Shared items live?** My pick is beside "Coach emails" for v1, merging the two lists later.
-3. **Whose profile gets a video link shared by a parent?** The dashboard's video link sheet saves under the signed-in
-   user (`DashboardViewModel.actingUserId`), so a parent's shared link would land under the parent. My pick is to save
-   it to the athlete, asking which one if there are several. First check that the `video_links` access rules allow a
-   parent to do that; if they don't, this needs a server change or v1 limits video links to athletes.
+1. **Shared items stay on the phone that shared them for v1.** A shared family inbox can come later if athletes share
+   things that parents end up finishing.
+2. **A video link shared by a parent goes on the athlete's profile.** Production access rules on `video_links` already
+   allow this: a parent can add a link for a player in the same family, and can't add one under their own ID. Use
+   `familyManager.selectedAthlete?.userId`, as `ActionItemVideoLinksSheet` does, and ask which athlete if there are
+   several.
+
+**Still open:** where Shared items live. The working assumption is beside "Coach emails", merging the lists later.
+
+## iPhone test: state of the code
+
+A throwaway test extension is on `claude/beautiful-turing-5i89dc`. It shows what Safari hands over and has a "Copy
+report" button. It saves nothing, sends nothing and needs no App Group.
+
+- `TheRecruitingCompass/TheRecruitingCompassShare/`: Swift code
+- `TheRecruitingCompass/Config/SharePageCapture.js`: reads the page
+- `TheRecruitingCompass/Config/Share-Info.plist`: extension settings
+- `project.pbxproj`: the new `TheRecruitingCompassShare` target, edited by hand
+
+**It was written on Linux and has never been compiled or run on a phone.** The project file parses, and the page
+script ran correctly on real pages in Chromium. Don't merge the test version to `main`.
