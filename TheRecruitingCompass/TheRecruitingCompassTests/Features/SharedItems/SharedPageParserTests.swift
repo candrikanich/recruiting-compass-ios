@@ -327,6 +327,13 @@ final class SharedPageParserTests: XCTestCase {
     XCTAssertLessThan(Date().timeIntervalSince(start), 2)
   }
 
+  /// Short on purpose: an ambiguous pattern takes about seven times longer for every two repeats added.
+  func test_repeatedWeekdays_areReadQuickly() {
+    let start = Date()
+    _ = parse("Winter Camp\nDate: \(String(repeating: "mon", count: 18))! January 10, 2027")
+    XCTAssertLessThan(Date().timeIntervalSince(start), 2)
+  }
+
   func test_labeledPastDate_isNotReplacedByAnother() {
     XCTAssertNil(parse("Winter Camp\nDate: December 12, 2026\nRain date: January 9, 2027").data.startDate)
     XCTAssertNil(parse("Winter Camp\nDate: December 12, 2026\nJanuary 9, 2027").data.startDate)

@@ -22,7 +22,7 @@ struct PageDateReader {
     namedMonthDates(in: line) + numericDates(in: line) + weekdayDates(in: line)
   }
 
-  private static let leadIn = regex(#"^(?:[\s,&/•–—-]|and\b|to\b|(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?)*$"#)
+  private static let leadIn = regex(#"^(?:[\s,&/•–—-]|and\b|to\b|(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*+\.?)*$"#)
 
   /// Nothing comes before the date but its weekday. Any other words may say it's something else, such as "Prices go up
   /// January 10, 2027".
