@@ -115,6 +115,49 @@ final class SharedItemsInboxTests: XCTestCase {
     }
   }
 
+  // MARK: Checking for an account deletion
+
+  func test_checkAccountDeletion_nothingToDeleteOrCorrect_doesNotAskTheServer() async {
+    let inbox = SharedItemsInbox(store: store, isShipped: true)
+    inbox.userChanged(to: "user-a")
+    await inbox.checkAccountDeletion { XCTFail("asked"); return nil }
+  }
+
+  func test_checkAccountDeletion_failure_keepsTheDate() async {
+    let inbox = SharedItemsInbox(store: store, isShipped: true)
+    inbox.userChanged(to: "user-a")
+    inbox.accountDeletionChanged(to: .now, for: "user-a")
+    await inbox.checkAccountDeletion { throw URLError(.notConnectedToInternet) }
+    XCTAssertTrue(store.hasAccountDeletionDate)
+  }
+
+  func test_checkAccountDeletion_requestedInTheAppMeanwhile_keepsTheNewerDate() async throws {
+    let inbox = SharedItemsInbox(store: store, isShipped: true)
+    inbox.userChanged(to: "user-a")
+    try store.add(kind: .event, title: "Camp")
+    inbox.reload()
+    await inbox.checkAccountDeletion {
+      inbox.accountDeletionChanged(to: .now, for: "user-a")
+      return nil
+    }
+    XCTAssertTrue(store.hasAccountDeletionDate)
+  }
+
+  func test_checkAccountDeletion_someoneElseSignsInMeanwhile_isCheckedToo() async throws {
+    let inbox = SharedItemsInbox(store: store, isShipped: true)
+    inbox.userChanged(to: "user-a")
+    inbox.accountDeletionChanged(to: .now, for: "user-a")
+    await inbox.checkAccountDeletion {
+      inbox.userChanged(to: "user-b")
+      try store.add(kind: .event, title: "Camp")
+      inbox.reload()
+      await inbox.checkAccountDeletion { .now }
+      XCTAssertTrue(store.hasAccountDeletionDate)
+      return nil
+    }
+    XCTAssertTrue(store.hasAccountDeletionDate, "the first person's answer isn't about the second")
+  }
+
   // MARK: Account changes, as the app root reports them
 
   func test_switchingAccounts_resetsThenRecordsTheNewOwner() throws {

@@ -66,6 +66,44 @@ final class ProfileAccountDeletionSharedItemsTests: XCTestCase {
     XCTAssertEqual(left, 1)
   }
 
+  /// The answer is about whoever asked, not whoever is signed in when it arrives.
+  func testAccountSwitchedDuringTheCall_neverTouchesTheNextPersonsItems() async throws {
+    let steps: [String: (ProfileViewModel) async -> Void] = [
+      "confirm": { await $0.confirmDeletion() }, "load": { await $0.loadDeletionStatus() }
+    ]
+    mockProfileService.stubbedDeletionRequestedAt = .now
+    for (name, step) in steps {
+      let directory = FileManager.default.temporaryDirectory.appending(path: "ProfileViewModelTests-\(UUID().uuidString)")
+      addTeardownBlock { try? FileManager.default.removeItem(at: directory) }
+      let store = SharedItemStore(directory: directory)
+      let inbox = SharedItemsInbox(store: store, isShipped: true)
+      inbox.userChanged(to: "user-a")
+      mockProfileService.duringDeletionCall = { inbox.userChanged(to: "user-b") }
+      await step(ProfileViewModel(
+        profileService: mockProfileService, photoService: MockProfilePhotoService(), sharedItems: inbox))
+      let theirs = try store.add(kind: .event, title: "Camp")
+      store.setOwner(nil, now: .now.addingTimeInterval(31 * 24 * 60 * 60))
+      store.setOwner("user-b")
+      XCTAssertEqual(store.items(), [theirs], name)
+    }
+  }
+
+  func testCancelDeletionRequest_accountSwitchedDuringTheCall_keepsTheNextPersonsDate() async throws {
+    let directory = FileManager.default.temporaryDirectory.appending(path: "ProfileViewModelTests-\(UUID().uuidString)")
+    addTeardownBlock { try? FileManager.default.removeItem(at: directory) }
+    let store = SharedItemStore(directory: directory)
+    let inbox = SharedItemsInbox(store: store, isShipped: true)
+    inbox.userChanged(to: "user-a")
+    mockProfileService.duringDeletionCall = {
+      inbox.userChanged(to: "user-b")
+      inbox.accountDeletionChanged(to: .now, for: "user-b")
+    }
+    await ProfileViewModel(
+      profileService: mockProfileService, photoService: MockProfilePhotoService(), sharedItems: inbox
+    ).cancelDeletionRequest()
+    XCTAssertTrue(store.hasAccountDeletionDate)
+  }
+
   func testLoadDeletionStatus_failure_isNotTakenForACancellation() async throws {
     mockProfileService.shouldThrowOnGetDeletionStatus = true
     let left = try await itemsLeft(signedOutAfter: 31) {

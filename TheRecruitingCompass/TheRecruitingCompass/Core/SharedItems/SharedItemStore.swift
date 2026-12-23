@@ -37,7 +37,7 @@ struct SharedItemStore: Sendable {
   /// The app says who is signed in, so the extension can stamp new items. A new owner also deletes everyone else's
   /// items: a sign-out the user didn't choose leaves them on disk.
   func setOwner(_ id: String?, now: Date = .now) {
-    guard let ownerFile else { return }
+    guard let ownerFile, let accountDeletionFile else { return }
     let id = id?.lowercased()
     if ownerId != id {
       do {
@@ -53,7 +53,7 @@ struct SharedItemStore: Sendable {
     }
     if let id {
       deleteItems { $0 != id }
-      forgetOutdatedAccountDeletion(signedInAs: id, now: now)
+      if let deletion = accountDeletion(), deletion.ownerId != id { try? removeIfPresent(accountDeletionFile) }
     } else {
       deleteItemsOfDeletedAccount(now: now)
     }
@@ -68,8 +68,9 @@ struct SharedItemStore: Sendable {
 
   /// The server deletes an account 30 days after it's asked to, and all this device ever sees is a sign-out like any
   /// other. The date is what tells the two apart. Nil when nothing is scheduled.
-  func setAccountDeletionDate(_ date: Date?) {
-    guard let accountDeletionFile, let ownerId else { return }
+  /// Ignored unless `userId` is still the owner: the answer may arrive after someone else has signed in.
+  func setAccountDeletionDate(_ date: Date?, for userId: String) {
+    guard let accountDeletionFile, let ownerId, ownerId == userId.lowercased() else { return }
     do {
       if let date {
         try JSONEncoder().encode(AccountDeletion(ownerId: ownerId, date: date)).write(
@@ -81,6 +82,8 @@ struct SharedItemStore: Sendable {
       logger.error("Couldn't record the account deletion date: \(error.localizedDescription)")
     }
   }
+
+  var hasAccountDeletionDate: Bool { accountDeletion() != nil }
 
   private func accountDeletion() -> AccountDeletion? {
     guard let accountDeletionFile, let data = try? Data(contentsOf: accountDeletionFile) else { return nil }
@@ -94,22 +97,12 @@ struct SharedItemStore: Sendable {
     try? removeIfPresent(accountDeletionFile)
   }
 
-  /// Someone else signed in, or the account outlived its date because the request was canceled on another device.
-  /// The server's deletion runs nightly, so an account can still be there for a day after its date.
-  private func forgetOutdatedAccountDeletion(signedInAs id: String, now: Date) {
-    guard let accountDeletionFile, let deletion = accountDeletion() else { return }
-    let twoDays: TimeInterval = 2 * 24 * 60 * 60
-    if deletion.ownerId != id || deletion.date.addingTimeInterval(twoDays) < now {
-      try? removeIfPresent(accountDeletionFile)
-    }
-  }
-
   // MARK: Items
 
   /// The signed-in user's items, newest first.
   func items() -> [SharedItem] {
     guard let ownerId else { return [] }
-    return itemFolders()
+    return ((try? itemFolders()) ?? [])
       .compactMap { try? read($0) }
       .filter { $0.ownerId == ownerId }
       .sorted { $0.createdAt > $1.createdAt }
@@ -172,9 +165,13 @@ struct SharedItemStore: Sendable {
   private static let itemFile = "item.json"
   private static let pageFile = "page.json"
 
-  private func itemFolders() -> [URL] {
+  private func itemFolders() throws -> [URL] {
     guard let itemsFolder else { return [] }
-    return (try? FileManager.default.contentsOfDirectory(at: itemsFolder, includingPropertiesForKeys: nil)) ?? []
+    do {
+      return try FileManager.default.contentsOfDirectory(at: itemsFolder, includingPropertiesForKeys: nil)
+    } catch CocoaError.fileReadNoSuchFile {
+      return []
+    }
   }
 
   private func read(_ folder: URL) throws -> SharedItem {
@@ -184,8 +181,9 @@ struct SharedItemStore: Sendable {
   /// False when an item that might match is still on disk.
   @discardableResult
   private func deleteItems(where shouldDelete: (_ ownerId: String) -> Bool) -> Bool {
+    guard let folders = try? itemFolders() else { return false }
     var isComplete = true
-    for folder in itemFolders() {
+    for folder in folders {
       do {
         if try !shouldDelete(read(folder).ownerId) { continue }
       } catch is DecodingError {

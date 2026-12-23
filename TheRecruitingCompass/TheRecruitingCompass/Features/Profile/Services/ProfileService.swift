@@ -54,6 +54,13 @@ protocol ProfileManaging: Sendable {
     func requestDataExport() async throws -> URL
 }
 
+/// The server deletes an account 30 days after it's asked to. Until then the request can be canceled.
+enum AccountDeletion {
+    static func date(requestedAt: Date) -> Date {
+        Calendar.current.date(byAdding: .day, value: 30, to: requestedAt) ?? requestedAt
+    }
+}
+
 // MARK: - Implementation
 
 final class ProfileServiceImpl: ProfileManaging, Sendable {

@@ -25,7 +25,7 @@ struct SharedItemsGalleryApp: App {
       NavigationStack {
         content.safeAreaInset(edge: .bottom) { accountBar }
       }
-      .tracksSharedItemsOwner(userId: userId, isCheckingSession: false, inbox: inbox, reset: {})
+      .tracksSharedItemsOwner(userId: userId, isCheckingSession: false, inbox: inbox, deletionRequestedAt: { nil }, reset: {})
     }
   }
 
