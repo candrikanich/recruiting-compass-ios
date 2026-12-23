@@ -198,7 +198,7 @@ final class FamilyManagementViewModelTests: XCTestCase {
   func testInviteCardTitle_dependsOnWhetherFamilyHasPlayer() {
     mockAuthManager.setMockUser(makeUser(role: .parent))
     XCTAssertEqual(sut.inviteCardTitle, "Invite a Family Member")
-    XCTAssertNotEqual(sut.inviteCardTitle, "Invite Player by Email")
+    XCTAssertNotEqual(sut.inviteCardTitle, "Invite Athlete by Email")
 
     var family = ParentFamilyData(
       familyId: "family-1", familyCode: "FAM-ABC123", familyName: "Smith Family", codeGeneratedAt: "x"

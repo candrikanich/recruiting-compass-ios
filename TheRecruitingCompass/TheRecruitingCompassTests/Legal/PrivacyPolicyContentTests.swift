@@ -43,10 +43,10 @@ final class PrivacyPolicyContentTests: XCTestCase {
     XCTAssertEqual(PrivacyPolicyContent.sections.map(\.heading), expectedHeadings)
   }
 
-  func testLastUpdatedIsDecember20_2026() {
+  func testLastUpdatedIsDecember23_2026() {
     let parts = Calendar(identifier: .gregorian).dateComponents(
       [.year, .month, .day], from: LegalRevision.lastUpdated)
-    XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 12, 20])
+    XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 12, 23])
   }
 
   /// Mirrors web's "Address Suggestions" item in Section 5 (web#2115).
