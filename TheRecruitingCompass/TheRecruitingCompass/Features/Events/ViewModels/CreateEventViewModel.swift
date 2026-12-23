@@ -60,6 +60,22 @@ final class CreateEventViewModel {
     return formData.type != nil || !formData.name.isEmpty
   }
 
+  /// The filled-in fields the user changed, by name, for usage counts. An end date that only followed the start isn't one.
+  var editedFields: [String] {
+    guard let before = draft?.data else { return [] }
+    let now = formData
+    let changes: [(name: String, isChanged: Bool)] = [
+      ("type", now.type != before.type),
+      ("name", now.name != before.name),
+      ("start_date", now.startDate != before.startDate),
+      ("end_date", now.endDate != before.endDate && now.endDate != filledInEndDate),
+      ("place", [now.address, now.city, now.state] != [before.address, before.city, before.state]),
+      ("cost", now.cost != before.cost),
+      ("url", now.url != before.url)
+    ]
+    return changes.filter(\.isChanged).map(\.name)
+  }
+
   // Modal state
   var showOtherSchoolModal = false
   var showAddSchoolModal = false

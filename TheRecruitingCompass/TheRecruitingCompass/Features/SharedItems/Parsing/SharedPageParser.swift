@@ -11,6 +11,9 @@ struct SharedPageParser {
     data.url = url?.absoluteString ?? ""
     data.eventSource = .webSearch
 
+    // An untitled link is listed under its web address, which isn't an event's name.
+    let page = page.map { $0.title == url?.host() ? SharedPage(title: "", headings: $0.headings, text: $0.text) : $0 }
+    let title = title == url?.host() ? "" : title
     let parser = SharedPageParser(page: page ?? SharedPage(title: title, headings: [], text: ""), sharedAt: sharedAt)
     let userTitle = page.map { $0.title != title } ?? false ? title : nil
     let clearDate = parser.clearDate

@@ -182,6 +182,9 @@ struct TheRecruitingCompassApp: App {
       .tracksSharedItemsOwner(
         userId: authManager.user?.id, isCheckingSession: authManager.isCheckingSession,
         deletionRequestedAt: ProfileServiceImpl().getDeletionStatus, reset: resetUserScopedState)
+      .onChange(of: featureFlagStore.isEnabled(.shareInbox), initial: true) { _, isEnabled in
+        SharedItemStore.shared.setAcceptsItems(isEnabled)
+      }
       // The store already reads as "not loaded" for a family it hasn't fetched; this makes it fetch.
       .onChange(of: familyManager.familyUnitId) { _, selected in
         guard authManager.isAuthenticated else { return }

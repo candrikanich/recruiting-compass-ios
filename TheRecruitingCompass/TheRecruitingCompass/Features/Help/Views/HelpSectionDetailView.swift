@@ -124,6 +124,8 @@ private struct HelpGettingStartedContent: View {
           .foregroundStyle(.secondary)
       }
 
+      sectionBlock { HelpSharingSteps() }
+
       sectionBlock {
         HelpSectionHeader(title: "Signing up before your athlete")
         Text(FirstRunCopy.helpParentBeforeAthlete)

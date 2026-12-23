@@ -15,6 +15,7 @@
 		98C72ABF3047649C005939FA /* PostHog in Frameworks */ = {isa = PBXBuildFile; productRef = A1B2C3D62F90000100000001 /* PostHog */; };
 		A1B2C3D92F90000100000001 /* Sentry in Frameworks */ = {isa = PBXBuildFile; productRef = A1B2C3D82F90000100000001 /* Sentry */; };
 		A1B2C3DA2F90000100000001 /* RevenueCat in Frameworks */ = {isa = PBXBuildFile; productRef = A1B2C3DB2F90000100000001 /* RevenueCat */; };
+		5A2E100A30DC000100000001 /* TheRecruitingCompassShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5A2E100130DC000100000001 /* TheRecruitingCompassShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -39,6 +40,13 @@
 			remoteGlobalIDString = 988EFDA92F35489B009C60F5;
 			remoteInfo = TheRecruitingCompass;
 		};
+		5A2E100B30DC000100000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 988EFDA22F35489B009C60F5 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5A2E100630DC000100000001;
+			remoteInfo = TheRecruitingCompassShare;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -49,6 +57,7 @@
 			dstSubfolderSpec = 13;
 			files = (
 				98787D1030DB55E2000125D4 /* RecruitingCompassWidgetsExtension.appex in Embed Foundation Extensions */,
+				5A2E100A30DC000100000001 /* TheRecruitingCompassShare.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -64,6 +73,8 @@
 		988EFDB72F35489C009C60F5 /* TheRecruitingCompassTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TheRecruitingCompassTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		988EFDC12F35489C009C60F5 /* TheRecruitingCompassUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TheRecruitingCompassUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		98A1B2C32F35489B009C60F5 /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
+		5A2E100130DC000100000001 /* TheRecruitingCompassShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TheRecruitingCompassShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		5A2E100D30DC000100000001 /* TheRecruitingCompassShare.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TheRecruitingCompassShare.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -89,6 +100,28 @@
 			);
 			target = 98787D0030DB55DF000125D4 /* RecruitingCompassWidgetsExtension */;
 		};
+		5A2E100E30DC000100000001 /* Exceptions for "TheRecruitingCompassShare" folder in "TheRecruitingCompassShare" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 5A2E100630DC000100000001 /* TheRecruitingCompassShare */;
+		};
+		5A2E100F30DC000100000001 /* Exceptions for "TheRecruitingCompass" folder in "TheRecruitingCompassShare" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Core/SharedItems/SharedContent.swift,
+				Core/SharedItems/SharedItem.swift,
+				Core/SharedItems/SharedItemStore.swift,
+				Core/SharedItems/SharedPage.swift,
+				Core/SharedItems/ShareFormModel.swift,
+				Core/Theme/AppColors.swift,
+				Core/Utilities/AppGroup.swift,
+				Features/VideoLinks/Models/VideoLink.swift,
+				Features/VideoLinks/Models/VideoLinkDraft.swift,
+			);
+			target = 5A2E100630DC000100000001 /* TheRecruitingCompassShare */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -104,6 +137,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				98787D1730DB5700000125D4 /* Exceptions for "TheRecruitingCompass" folder in "RecruitingCompassWidgetsExtension" target */,
+				5A2E100F30DC000100000001 /* Exceptions for "TheRecruitingCompass" folder in "TheRecruitingCompassShare" target */,
 			);
 			path = TheRecruitingCompass;
 			sourceTree = "<group>";
@@ -116,6 +150,14 @@
 		988EFDC42F35489C009C60F5 /* TheRecruitingCompassUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = TheRecruitingCompassUITests;
+			sourceTree = "<group>";
+		};
+		5A2E100230DC000100000001 /* TheRecruitingCompassShare */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				5A2E100E30DC000100000001 /* Exceptions for "TheRecruitingCompassShare" folder in "TheRecruitingCompassShare" target */,
+			);
+			path = TheRecruitingCompassShare;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -156,6 +198,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5A2E100330DC000100000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -185,11 +234,13 @@
 			isa = PBXGroup;
 			children = (
 				98787D1630DB5629000125D4 /* RecruitingCompassWidgetsExtension.entitlements */,
+				5A2E100D30DC000100000001 /* TheRecruitingCompassShare.entitlements */,
 				98A1B2C32F35489B009C60F5 /* Release.xcconfig */,
 				988EFDAC2F35489B009C60F5 /* TheRecruitingCompass */,
 				988EFDBA2F35489C009C60F5 /* TheRecruitingCompassTests */,
 				988EFDC42F35489C009C60F5 /* TheRecruitingCompassUITests */,
 				98787D0630DB55E0000125D4 /* RecruitingCompassWidgets */,
+				5A2E100230DC000100000001 /* TheRecruitingCompassShare */,
 				988EFDAB2F35489B009C60F5 /* Products */,
 				93D0D1ABA787F2444D850255 /* Features */,
 				A070F1818337D3A4B88609FC /* Shared */,
@@ -204,6 +255,7 @@
 				988EFDB72F35489C009C60F5 /* TheRecruitingCompassTests.xctest */,
 				988EFDC12F35489C009C60F5 /* TheRecruitingCompassUITests.xctest */,
 				98787D0130DB55DF000125D4 /* RecruitingCompassWidgetsExtension.appex */,
+				5A2E100130DC000100000001 /* TheRecruitingCompassShare.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -288,6 +340,7 @@
 			);
 			dependencies = (
 				98787D0F30DB55E2000125D4 /* PBXTargetDependency */,
+				5A2E100C30DC000100000001 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				988EFDAC2F35489B009C60F5 /* TheRecruitingCompass */,
@@ -345,6 +398,28 @@
 			productReference = 988EFDC12F35489C009C60F5 /* TheRecruitingCompassUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		5A2E100630DC000100000001 /* TheRecruitingCompassShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5A2E100930DC000100000001 /* Build configuration list for PBXNativeTarget "TheRecruitingCompassShare" */;
+			buildPhases = (
+				5A2E100530DC000100000001 /* Sources */,
+				5A2E100330DC000100000001 /* Frameworks */,
+				5A2E100430DC000100000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				5A2E100230DC000100000001 /* TheRecruitingCompassShare */,
+			);
+			name = TheRecruitingCompassShare;
+			packageProductDependencies = (
+			);
+			productName = TheRecruitingCompassShare;
+			productReference = 5A2E100130DC000100000001 /* TheRecruitingCompassShare.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -356,6 +431,9 @@
 				LastUpgradeCheck = 2630;
 				TargetAttributes = {
 					98787D0030DB55DF000125D4 = {
+						CreatedOnToolsVersion = 27.1;
+					};
+					5A2E100630DC000100000001 = {
 						CreatedOnToolsVersion = 27.1;
 					};
 					988EFDA92F35489B009C60F5 = {
@@ -395,6 +473,7 @@
 				988EFDB62F35489C009C60F5 /* TheRecruitingCompassTests */,
 				988EFDC02F35489C009C60F5 /* TheRecruitingCompassUITests */,
 				98787D0030DB55DF000125D4 /* RecruitingCompassWidgetsExtension */,
+				5A2E100630DC000100000001 /* TheRecruitingCompassShare */,
 			);
 		};
 /* End PBXProject section */
@@ -422,6 +501,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		988EFDBF2F35489C009C60F5 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A2E100430DC000100000001 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -486,6 +572,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5A2E100530DC000100000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -503,6 +596,11 @@
 			isa = PBXTargetDependency;
 			target = 988EFDA92F35489B009C60F5 /* TheRecruitingCompass */;
 			targetProxy = 988EFDC22F35489C009C60F5 /* PBXContainerItemProxy */;
+		};
+		5A2E100C30DC000100000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5A2E100630DC000100000001 /* TheRecruitingCompassShare */;
+			targetProxy = 5A2E100B30DC000100000001 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -862,6 +960,68 @@
 			};
 			name = Release;
 		};
+		5A2E100730DC000100000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = TheRecruitingCompassShare.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = G374A783RH;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = TheRecruitingCompassShare/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = myCompass;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.12;
+				PRODUCT_BUNDLE_IDENTIFIER = com.chrisandrikanich.TheRecruitingCompass.Share;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SKIP_INSTALL = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		5A2E100830DC000100000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = TheRecruitingCompassShare.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = G374A783RH;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = TheRecruitingCompassShare/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = myCompass;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.12;
+				PRODUCT_BUNDLE_IDENTIFIER = com.chrisandrikanich.TheRecruitingCompass.Share;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SKIP_INSTALL = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -906,6 +1066,15 @@
 			buildConfigurations = (
 				988EFDD22F35489C009C60F5 /* Debug */,
 				988EFDD32F35489C009C60F5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5A2E100930DC000100000001 /* Build configuration list for PBXNativeTarget "TheRecruitingCompassShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5A2E100730DC000100000001 /* Debug */,
+				5A2E100830DC000100000001 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
