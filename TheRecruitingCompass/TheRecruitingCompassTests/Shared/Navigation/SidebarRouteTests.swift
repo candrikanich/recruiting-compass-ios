@@ -34,6 +34,12 @@ final class SidebarRouteTests: XCTestCase {
       SidebarRoute(destination: .settings, morePath: [.playerDetailsInbox]))
   }
 
+  func testLetterReminderOpensRecommendationLetters() {
+    XCTAssertEqual(
+      SidebarRoute.route(for: .recommendationLetters),
+      SidebarRoute(destination: .documents, morePath: [.recommendationLetters]))
+  }
+
   func testInboundDraftsPushOpensCoachEmails() {
     XCTAssertEqual(SidebarRoute.route(for: .inboundDraftsList), SidebarRoute(destination: .inboundDrafts))
   }

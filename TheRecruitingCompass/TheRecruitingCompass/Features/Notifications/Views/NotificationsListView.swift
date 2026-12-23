@@ -116,12 +116,7 @@ struct NotificationsListView: View {
       SchoolDetailView(schoolId: id)
 
     case .interactionDetail(let id):
-      if let familyUnitId = familyManager.familyUnitId {
-        InteractionDetailView(interactionId: id, familyUnitId: familyUnitId)
-      } else {
-        Text("Unable to load interaction details")
-          .foregroundStyle(.secondary)
-      }
+      interactionDetail(id: id)
 
     case .offerDetail(let id):
       OfferDetailView(offerId: id)
@@ -138,8 +133,21 @@ struct NotificationsListView: View {
     case .profileContacts:
       PlayerDetailsInboxDestination()
 
+    case .recommendationLetters:
+      RecommendationLettersView()
+
     case .notificationsList:
       EmptyView()
+    }
+  }
+
+  @ViewBuilder
+  private func interactionDetail(id: String) -> some View {
+    if let familyUnitId = familyManager.familyUnitId {
+      InteractionDetailView(interactionId: id, familyUnitId: familyUnitId)
+    } else {
+      Text("Unable to load interaction details")
+        .foregroundStyle(.secondary)
     }
   }
 }

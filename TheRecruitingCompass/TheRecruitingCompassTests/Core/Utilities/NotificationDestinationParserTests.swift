@@ -117,6 +117,15 @@ struct NotificationDestinationParserTests {
         #expect(NotificationDestinationParser.destination(from: n) == nil)
     }
 
+    @Test func letterReminderOpensRecommendationLetters() {
+        let row = makeNotification(entityType: "recommendation", entityId: "l-1")
+        #expect(NotificationDestinationParser.destination(from: row) == .recommendationLetters)
+        let push: [AnyHashable: Any] = ["related_entity_type": "recommendation", "related_entity_id": "l-1"]
+        #expect(NotificationDestinationParser.destination(fromPayload: push) == .recommendationLetters)
+        let link = makeNotification(actionUrl: "/recommendations")
+        #expect(NotificationDestinationParser.destination(from: link) == .recommendationLetters)
+    }
+
     @Test func profileContactPayloadReturnsProfileContacts() {
         let p: [AnyHashable: Any] = ["related_entity_type": "profile_contact", "related_entity_id": "pc-1"]
         #expect(NotificationDestinationParser.destination(fromPayload: p) == .profileContacts)

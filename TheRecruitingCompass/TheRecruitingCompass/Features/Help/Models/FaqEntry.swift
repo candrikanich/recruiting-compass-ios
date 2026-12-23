@@ -43,8 +43,7 @@ enum FaqEntries {
       question: "What's the difference between the web app and the iOS app?",
       answer: """
         Same account, same data, synced automatically — use whichever is handy. The iOS app covers everyday \
-        recruiting work; a few tools (reports, advanced search, recommendation letters) are web-only for \
-        now.
+        recruiting work; the Reports page is web-only.
         """
     ),
     FaqEntry(

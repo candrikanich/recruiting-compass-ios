@@ -111,6 +111,18 @@ struct DocumentsListView: View {
   private var mainContent: some View {
     ScrollView {
       VStack(spacing: 16) {
+        NavigationLink(value: MorePath.recommendationLetters) {
+          HStack {
+            Label("Recommendation letters", systemImage: "envelope")
+            Spacer()
+            Image(systemName: "chevron.right").foregroundStyle(.secondary).accessibilityHidden(true)
+          }
+          .font(.brand(.body, weight: .medium))
+          .frame(minHeight: 44)
+          .contentShape(Rectangle())
+        }
+        .accessibilityIdentifier("recommendation_letters_link")
+
         DocumentStatisticsCardsRow(statistics: viewModel.statistics)
           .padding(.vertical, 8)
 

@@ -20,6 +20,8 @@ struct MorePathDestination: View {
       FamilyManagementView()
     case .playerDetailsInbox:
       PlayerDetailsInboxDestination()
+    case .recommendationLetters:
+      RecommendationLettersView()
     case .helpSection(let slug):
       HelpSectionDetailView(section: HelpSection(slug: slug) ?? .gettingStarted)
     }
