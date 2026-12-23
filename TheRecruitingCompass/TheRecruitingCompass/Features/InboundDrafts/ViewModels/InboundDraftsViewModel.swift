@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import OSLog
+import UIKit
 
 private let logger = Logger(subsystem: "com.chrisandrikanich.TheRecruitingCompass", category: "InboundDraftsViewModel")
 
@@ -21,8 +22,11 @@ final class InboundDraftsViewModel {
   var pendingActionDraftIds: Set<String> = []
 
   let writeGate = WriteGate()
-  var showErrorToast = false
+  var showToast = false
   var toastMessage: String?
+  private(set) var toastType: ToastType = .error
+
+  private(set) var forwardingAddresses: [InboundFamilyAddress] = []
 
   private let apiService: any InboundDraftsAPIManaging
   private let authManager: any AuthManaging
@@ -38,6 +42,32 @@ final class InboundDraftsViewModel {
   private var accessToken: String? { authManager.session?.accessToken }
 
   var currentUserId: String? { authManager.user?.id }
+
+  var emptyMessage: String {
+    forwardingAddresses.isEmpty
+      ? String(localized: "Forward a coach's email to your family's forwarding address in Settings and it'll show up here.")
+      : String(localized: "Forward a coach's email to the address above and it'll show up here.")
+  }
+
+  func load() async {
+    async let drafts: Void = loadDrafts()
+    async let addresses: Void = loadForwardingAddresses()
+    _ = await (drafts, addresses)
+  }
+
+  /// Best-effort, as in Settings: without an address the screen still lists the drafts.
+  private func loadForwardingAddresses() async {
+    do {
+      forwardingAddresses = try await apiService.fetchForwardingAddress(accessToken: accessToken)
+    } catch {
+      logger.error("fetchForwardingAddress failed: \(error.localizedDescription)")
+    }
+  }
+
+  func copyForwardingAddress(_ address: String) {
+    UIPasteboard.general.string = address
+    presentToast(String(localized: "Address copied to clipboard"), type: .success)
+  }
 
   func loadDrafts() async {
     isLoading = true
@@ -76,7 +106,7 @@ final class InboundDraftsViewModel {
       removeFromList(draft.id)
     } catch {
       logger.error("discard \(draft.id) failed: \(error.localizedDescription)")
-      showToast(String(localized: "Failed to discard this draft. Please try again."))
+      presentToast(String(localized: "Failed to discard this draft. Please try again."), type: .error)
     }
   }
 
@@ -85,8 +115,9 @@ final class InboundDraftsViewModel {
     if draftToReview?.id == id { draftToReview = nil }
   }
 
-  private func showToast(_ message: String) {
+  private func presentToast(_ message: String, type: ToastType) {
     toastMessage = message
-    showErrorToast = true
+    toastType = type
+    showToast = true
   }
 }

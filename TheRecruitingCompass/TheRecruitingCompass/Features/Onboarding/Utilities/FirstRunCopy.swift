@@ -32,7 +32,7 @@ enum FirstRunCopy {
     + "grade. Tap Show more to see the rest, or Hide setup steps if you only want reminders and tasks."
 
   static let helpAwaySummary =
-    "Back after 3 or more days? Since you were away shows above Next up with new coach emails, interactions your "
+    "Back after 3 or more days? Since you were away shows above Next up with new forwarded emails, interactions your "
     + "family logged, and what's coming up in the next 14 days. It goes away after a day, or when you dismiss it."
 
   static let helpPaceMeaning =

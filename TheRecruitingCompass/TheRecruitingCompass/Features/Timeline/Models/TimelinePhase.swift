@@ -39,7 +39,7 @@ enum TimelinePhase: String, Codable, CaseIterable, Sendable {
     case .sophomore: return String(localized: "Sophomore year")
     case .junior: return String(localized: "Junior year")
     case .senior: return String(localized: "Senior year")
-    case .committed: return String(localized: "Committed")
+    case .committed: return String(localized: "After committing")
     case .unknown: return String(localized: "Unknown")
     }
   }
@@ -51,7 +51,7 @@ enum TimelinePhase: String, Codable, CaseIterable, Sendable {
     case .sophomore: return String(localized: "Sophomore")
     case .junior: return String(localized: "Junior")
     case .senior: return String(localized: "Senior")
-    case .committed: return String(localized: "Committed")
+    case .committed: return String(localized: "After committing")
     case .unknown: return String(localized: "Unknown")
     }
   }

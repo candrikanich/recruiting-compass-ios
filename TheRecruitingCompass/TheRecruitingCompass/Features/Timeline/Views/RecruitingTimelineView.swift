@@ -222,7 +222,7 @@ private struct TimelineMainContent: View {
       ContentUnavailableView(
         "No timeline tasks",
         systemImage: "calendar",
-        description: Text("Tasks for your recruiting phases will appear here.")
+        description: Text("The steps in your plan will appear here, year by year.")
       )
     } else {
       if needsGraduationYear {

@@ -12,7 +12,7 @@ final class PlayerDetailsScreenObject {
   // MARK: - Navigation Elements
 
   var navigationTitle: XCUIElement {
-    app.navigationBars["Player details"]
+    app.navigationBars["Athlete profile"]
   }
 
   var saveButton: XCUIElement {

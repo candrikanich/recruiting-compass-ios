@@ -14,9 +14,81 @@ struct GlossaryTerm: Identifiable, Hashable {
 }
 
 enum GlossaryTerms {
-  static let all: [GlossaryTerm] = rawTerms.sorted { $0.term.localizedStandardCompare($1.term) == .orderedAscending }
+  /// The app's own words, kept apart from the recruiting terms.
+  static let app = sorted(appTerms)
+  static let recruiting = sorted(recruitingTerms)
 
-  private static let rawTerms: [GlossaryTerm] = [
+  private static func sorted(_ terms: [GlossaryTerm]) -> [GlossaryTerm] {
+    terms.sorted { $0.term.localizedStandardCompare($1.term) == .orderedAscending }
+  }
+
+  private static let appTerms: [GlossaryTerm] = [
+    GlossaryTerm(
+      id: "away-summary",
+      term: "Since you were away",
+      definition: "A short summary on Home of what changed while you were gone. It appears when you come back after 3 "
+        + "or more days."
+    ),
+    GlossaryTerm(
+      id: "family-code",
+      term: "Family Code",
+      definition: "The code that connects a parent and an athlete to the same family, so they share one recruiting "
+        + "plan."
+    ),
+    GlossaryTerm(
+      id: "favorite",
+      term: "Favorite",
+      definition: "A school you've starred. Use the star to keep the schools you like most easy to find."
+    ),
+    GlossaryTerm(
+      id: "forwarded-emails",
+      term: "Forwarded emails",
+      definition: "Coach emails you've sent to your family's forwarding address. Review each one, then log it as an "
+        + "interaction."
+    ),
+    GlossaryTerm(
+      id: "interaction",
+      term: "Interaction",
+      definition: "Any contact with a coach: an email, text, call, visit, or conversation at a camp. Log each one to "
+        + "keep your history in one place."
+    ),
+    GlossaryTerm(
+      id: "next-up",
+      term: "Next up",
+      definition: "The list on Home of the most useful things to do now, most important first."
+    ),
+    GlossaryTerm(
+      id: "pace",
+      term: "Pace",
+      definition: "How this year is going, based on your finished tasks, how recently you've talked with coaches, and "
+        + "how many of your schools you've contacted."
+    ),
+    GlossaryTerm(
+      id: "plan",
+      term: "Plan",
+      definition: "Your recruiting steps for each school year, from freshman year until after committing. It moves up "
+        + "a year by itself every July 1."
+    ),
+    GlossaryTerm(
+      id: "public-profile",
+      term: "Public profile",
+      definition: "A page about the athlete that coaches can open from a link. It only exists if you publish it."
+    ),
+    GlossaryTerm(
+      id: "read-only-plan",
+      term: "Read-only plan",
+      definition: "What an account becomes when a trial or subscription ends. You can still see and export everything, "
+        + "but adding and editing pause until a parent chooses a plan."
+    ),
+    GlossaryTerm(
+      id: "school-status",
+      term: "School status",
+      definition: "Where you stand with a school: Researching, Contacted, Visiting, Offer received, or Committed. Use "
+        + "Not pursuing for a school you've dropped."
+    )
+  ]
+
+  private static let recruitingTerms: [GlossaryTerm] = [
     GlossaryTerm(
       id: "committable",
       term: "Committable Offer",

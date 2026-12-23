@@ -46,8 +46,8 @@ final class ProfileContactNotificationE2ETests: XCTestCase {
     screen.tapNotification(atIndex: 0)
 
     XCTAssertTrue(
-      app.navigationBars["Player profile"].waitForExistence(timeout: 10),
-      "Tapping a profile_contact notification should open Player details"
+      app.navigationBars["Athlete profile"].waitForExistence(timeout: 10),
+      "Tapping a profile_contact notification should open the athlete profile"
     )
     let lead = app.descendants(matching: .any).matching(
       NSPredicate(format: "identifier BEGINSWITH 'inbox-summary-'")).firstMatch

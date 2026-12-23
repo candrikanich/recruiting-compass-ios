@@ -21,13 +21,6 @@ struct DocumentStatisticsCardsRow: View {
           value: statistics.mostCommonType,
           color: Color.Category.gold
         )
-        DocumentStatCard(
-          label: "Total storage",
-          value: statistics.totalStorageMB > 0
-            ? "\(statistics.totalStorageMB.formatted(.number.precision(.fractionLength(1)))) MB"
-            : "Phase 5",
-          color: .orange
-        )
       }
       .padding(.horizontal)
     }

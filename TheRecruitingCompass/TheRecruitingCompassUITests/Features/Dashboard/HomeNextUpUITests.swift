@@ -64,7 +64,7 @@ final class HomeNextUpUITests: XCTestCase {
     let app = launch("away", showing: "Since you were away")
 
     XCTAssertEqual(app.otherElements["away-summary"].label, "Since you were away")
-    XCTAssertEqual(app.buttons["away-coachEmails"].label, "2 new coach emails to review")
+    XCTAssertEqual(app.buttons["away-coachEmails"].label, "2 new forwarded emails to review")
     XCTAssertEqual(app.buttons["away-familyInteractions"].label, "3 interactions logged by your family")
     XCTAssertEqual(app.buttons["away-events"].label, "1 event")
     XCTAssertTrue(app.buttons["Dismiss summary"].exists)

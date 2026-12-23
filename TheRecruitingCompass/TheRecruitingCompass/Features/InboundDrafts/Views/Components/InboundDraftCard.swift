@@ -64,7 +64,7 @@ struct InboundDraftCard: View {
         if isPending {
           ProgressView()
         } else {
-          Text("Confirm")
+          Text("Review and log")
         }
       }
       .buttonStyle(.borderedProminent)
