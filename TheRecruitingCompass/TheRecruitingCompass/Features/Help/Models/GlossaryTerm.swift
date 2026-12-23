@@ -14,7 +14,7 @@ struct GlossaryTerm: Identifiable, Hashable {
 }
 
 enum GlossaryTerms {
-  /// The app's own words, kept apart from the recruiting terms.
+  /// The app's own words. Web shows the same terms and definitions (appTerms.ts); change both or neither.
   static let app = sorted(appTerms)
   static let recruiting = sorted(recruitingTerms)
 
@@ -24,67 +24,72 @@ enum GlossaryTerms {
 
   private static let appTerms: [GlossaryTerm] = [
     GlossaryTerm(
-      id: "away-summary",
-      term: "Since you were away",
-      definition: "A short summary on Home of what changed while you were gone. It appears when you come back after 3 "
-        + "or more days."
-    ),
-    GlossaryTerm(
-      id: "family-code",
+      id: "app-family-code",
       term: "Family Code",
-      definition: "The code that connects a parent and an athlete to the same family, so they share one recruiting "
-        + "plan."
+      definition: "The code that lets someone join your family without an email invite. It's in Settings, under Family "
+        + "management."
     ),
     GlossaryTerm(
-      id: "favorite",
+      id: "app-favorite",
       term: "Favorite",
-      definition: "A school you've starred. Use the star to keep the schools you like most easy to find."
+      definition: "A school you've starred. You can filter your school list to favorites. Starring a school doesn't "
+        + "change its status."
     ),
     GlossaryTerm(
-      id: "forwarded-emails",
+      id: "app-forwarded-emails",
       term: "Forwarded emails",
-      definition: "Coach emails you've sent to your family's forwarding address. Review each one, then log it as an "
-        + "interaction."
+      definition: "Emails from coaches that your family forwarded to its own address in the app. Each one waits for "
+        + "you to review it, then you log it as an interaction or discard it."
     ),
     GlossaryTerm(
-      id: "interaction",
+      id: "app-interaction",
       term: "Interaction",
-      definition: "Any contact with a coach: an email, text, call, visit, or conversation at a camp. Log each one to "
-        + "keep your history in one place."
+      definition: "One contact between your family and a school or coach, such as an email, a call, a text or a visit. "
+        + "Log each one to keep the history in one place."
     ),
     GlossaryTerm(
-      id: "next-up",
+      id: "app-next-up",
       term: "Next up",
-      definition: "The list on Home of the most useful things to do now, most important first."
+      definition: "The list at the top of Home that shows what to do now, most important first."
     ),
     GlossaryTerm(
-      id: "pace",
+      id: "app-pace",
       term: "Pace",
-      definition: "How this year is going, based on your finished tasks, how recently you've talked with coaches, and "
-        + "how many of your schools you've contacted."
+      definition: "How this year is going, based on finished tasks, how recently you talked with coaches, and how many "
+        + "of your schools you've contacted. It appears once you've added a coach and logged an interaction."
     ),
     GlossaryTerm(
-      id: "plan",
-      term: "Plan",
-      definition: "Your recruiting steps for each school year, from freshman year until after committing. It moves up "
-        + "a year by itself every July 1."
+      id: "app-plan",
+      term: "Plan (recruiting)",
+      definition: "The steps for each school year, from freshman to senior. Your year comes from your graduation year "
+        + "and moves up every July 1. After committing is the last stage. Timeline shows the whole plan."
     ),
     GlossaryTerm(
-      id: "public-profile",
+      id: "app-public-profile",
       term: "Public profile",
-      definition: "A page about the athlete that coaches can open from a link. It only exists if you publish it."
+      definition: "A page about the athlete that coaches can open from a link, without an account. It exists only if "
+        + "your family publishes it."
     ),
     GlossaryTerm(
-      id: "read-only-plan",
+      id: "app-read-only-plan",
       term: "Read-only plan",
-      definition: "What an account becomes when a trial or subscription ends. You can still see and export everything, "
-        + "but adding and editing pause until a parent chooses a plan."
+      definition: "What an account has when its free trial or subscription ends. You can view and export your data and "
+        + "mark tasks complete, but you can't add or change your other recruiting information until a parent "
+        + "chooses a plan."
     ),
     GlossaryTerm(
-      id: "school-status",
+      id: "app-school-status",
       term: "School status",
-      definition: "Where you stand with a school: Researching, Contacted, Visiting, Offer received, or Committed. Use "
-        + "Not pursuing for a school you've dropped."
+      definition: "Where you are with a school. Researching: you're still learning about it. Contacted: an interaction "
+        + "has been logged. Visiting: visits or camps are planned or done. Offer received: the school made an "
+        + "offer. Committed: this is the school you chose. Not pursuing: you've stopped considering it. Only "
+        + "the move to Contacted happens by itself; you set the others."
+    ),
+    GlossaryTerm(
+      id: "app-since-you-were-away",
+      term: "Since you were away",
+      definition: "A short summary on Home when you come back after 3 or more days. It shows what's new and what's "
+        + "coming up in the next 14 days."
     )
   ]
 

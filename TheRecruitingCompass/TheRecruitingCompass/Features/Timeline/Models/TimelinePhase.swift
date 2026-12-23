@@ -44,6 +44,9 @@ enum TimelinePhase: String, Codable, CaseIterable, Sendable {
     }
   }
 
+  /// For "<label> year" copy. The last stage is not a school year, so it has none.
+  var yearLabel: String? { self == .committed ? nil : gradeLabel }
+
   /// Bare grade-year name (no "Year" suffix) — matches web's `getPhaseDisplayName`.
   var gradeLabel: String {
     switch self {
