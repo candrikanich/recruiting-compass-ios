@@ -187,6 +187,7 @@ struct TheRecruitingCompassApp: App {
         Task { await entitlementStore.load(familyUnitId: selected) }
       }
       .onChange(of: authManager.isCheckingSession) { _, isChecking in
+        if !isChecking { UserScopedStateReset.sessionCheckFinished(isAuthenticated: authManager.isAuthenticated) }
         if !isChecking, !authManager.isAuthenticated, pendingResetPasswordFromDeepLink {
           pendingResetPasswordFromDeepLink = false
           showResetPassword = true

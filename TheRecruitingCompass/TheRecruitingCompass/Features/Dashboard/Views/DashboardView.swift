@@ -150,7 +150,7 @@ struct DashboardView: View {
       // Keyed on the athlete: a family reload can select one by itself (an invited player just joined).
       .writeGated(by: viewModel.writeGate)
       .task(id: viewModel.nextUpOwnerId) {
-        viewModel.isSummaryRPCEnabled = { [featureFlags] in featureFlags.isEnabled(.dashboardSummaryRPC) }
+        viewModel.useFeatureFlags(featureFlags)
         await viewModel.loadIfStale()
       }
       .recordsHomeVisits(
@@ -202,7 +202,7 @@ struct DashboardView: View {
 
   private func loadTimelineSummaryIfShown() async {
     guard !showsPendingAthleteCard else { return }
-    timelineViewModel.isOverviewEnabled = { [featureFlags] in featureFlags.isEnabled(.athleteOverview) }
+    timelineViewModel.useFeatureFlags(featureFlags)
     await timelineViewModel.loadSummary()
   }
 
@@ -310,6 +310,8 @@ struct DashboardView: View {
       if !viewModel.isViewingAthlete {
         DashboardHeaderSection(isEmpty: viewModel.isEmpty, userFirstName: viewModel.userFirstName)
       }
+
+      DashboardCacheNoteView(note: viewModel.cacheNote)
 
       AwaySummarySection(viewModel: awayViewModel)
 

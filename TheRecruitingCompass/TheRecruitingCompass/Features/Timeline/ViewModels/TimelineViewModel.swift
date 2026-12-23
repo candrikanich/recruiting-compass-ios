@@ -144,6 +144,12 @@ final class TimelineViewModel {
   /// Decides per load whether phase, status and steps come from one overview request. Off until a view wires the
   /// feature flag, so every other owner of a view model keeps the three routes.
   var isOverviewEnabled: @MainActor () -> Bool = { false }
+  /// Off until a view wires the feature flag, as `isOverviewEnabled`.
+  var isCacheEnabled: @MainActor () -> Bool = { false }
+  private let dashboardCache: DashboardCache
+  private let now: @Sendable () -> Date
+  /// The steps on screen came from the device and no newer answer has replaced them.
+  private var isShowingCachedOverview = false
   private let overviewErrorReporter: @MainActor (Error) -> Void
   private let tasksService: any TasksManaging
   private let apiService: any TimelineAPIManaging
@@ -151,6 +157,11 @@ final class TimelineViewModel {
   private let authManager: any AuthManaging
   private let familyManager: FamilyManager
   private let dashboardService: any DashboardManaging
+
+  func useFeatureFlags(_ flags: FeatureFlagStore?) {
+    isOverviewEnabled = { flags.isEnabled(.athleteOverview) }
+    isCacheEnabled = { flags.isEnabled(.dashboardCache) }
+  }
 
   var allTasks: [TaskWithStatus] {
     tasksByGrade.values.flatMap { $0 }
@@ -184,8 +195,12 @@ final class TimelineViewModel {
     dashboardService: (any DashboardManaging)? = nil,
     overviewErrorReporter: @escaping @MainActor (Error) -> Void = {
       CrashReporting.reportDashboardFallback(.athleteOverview, $0)
-    }
+    },
+    dashboardCache: DashboardCache = .live,
+    now: @escaping @Sendable () -> Date = { .now }
   ) {
+    self.dashboardCache = dashboardCache
+    self.now = now
     self.overviewErrorReporter = overviewErrorReporter
     self.tasksService = tasksService ?? TasksServiceImpl(supabaseManager: .shared)
     self.apiService = apiService ?? TimelineAPIService()
@@ -281,6 +296,7 @@ final class TimelineViewModel {
     whatMattersItems = []
     stepsFailed = false
     firstRunSignals = nil
+    isShowingCachedOverview = false
   }
 
   /// A load only writes while the athlete it started for is still the one on screen. `coalescing` runs it in an
@@ -330,10 +346,12 @@ final class TimelineViewModel {
   private func fetchSummary() async throws {
     let requestedAthleteId = currentAthleteId
     resetSummaryIfAthleteChanged()
+    restoreCachedOverview()
     do {
       try await fetchSummaryUnchecked(for: requestedAthleteId)
     } catch {
-      if isCurrent(requestedAthleteId) {
+      // The saved steps beat a blank card.
+      if isCurrent(requestedAthleteId), !isShowingCachedOverview {
         isPhaseResolved = false
         hasSettledOnce = true
         // An old pace beside "couldn't load your steps" would read as current.
@@ -347,14 +365,17 @@ final class TimelineViewModel {
     let token = authManager.session?.accessToken
 
     let athleteId = familyManager.selectedAthlete?.userId
+    let scope = cacheScope
     async let signalsResult: Void = fetchFirstRunSignals(for: requestedAthleteId)
 
     let overview = await fetchOverview(token: token, athleteId: athleteId)
     guard isCurrent(requestedAthleteId) else { return }
     if let overview {
-      apply(phase: overview.phase)
-      apply(status: overview.status)
-      applySteps(overview.whatMattersNow, failed: false)
+      show(overview)
+      isShowingCachedOverview = false
+      if let scope, scope == cacheScope {
+        dashboardCache.save(overview, .overview, scope: scope, savedAt: now())
+      }
       await signalsResult
       logger.info("Timeline loaded (overview): phase=\(overview.phase.phase.rawValue)")
       return
@@ -378,17 +399,46 @@ final class TimelineViewModel {
     var failed = false
     do {
       items = try await whatMattersResult
+      isShowingCachedOverview = false
     } catch {
       logger.error("what-matters-now failed (non-fatal): \(error.localizedDescription)")
       items = []
       failed = true
     }
     guard isCurrent(requestedAthleteId) else { return }
-    applySteps(items, failed: failed)
+    if !(failed && isShowingCachedOverview) { applySteps(items, failed: failed) }
 
     await signalsResult
 
     logger.info("Timeline loaded: phase=\(phaseData.phase.rawValue), status=\(status.score)/100")
+  }
+
+  private var cacheScope: DashboardCacheScope? {
+    guard isCacheEnabled() else { return nil }
+    return familyManager.dashboardCacheScope(userId: authManager.user?.id)
+  }
+
+  /// The last steps for this athlete, painted while the request runs. Nothing to do once any answer is on screen.
+  private func restoreCachedOverview() {
+    guard !isPhaseResolved, isOverviewEnabled(), let scope = cacheScope,
+          let entry = dashboardCache.load(AthleteOverviewResponse.self, .overview, scope: scope)
+    else { return }
+    show(entry.value)
+    isShowingCachedOverview = true
+  }
+
+  private func show(_ overview: AthleteOverviewResponse) {
+    apply(phase: overview.phase)
+    apply(status: overview.status)
+    applySteps(overview.whatMattersNow, failed: false)
+  }
+
+  /// Access to this athlete was withdrawn: neither the screen nor the device keeps their steps.
+  private func dropCachedOverview() {
+    if let scope = cacheScope { dashboardCache.discard(.overview, scope: scope) }
+    guard isShowingCachedOverview else { return }
+    loadedAthleteId = nil
+    resetSummaryIfAthleteChanged()
   }
 
   private func apply(phase phaseData: AthletePhaseResponse) {
@@ -417,6 +467,7 @@ final class TimelineViewModel {
     do {
       return try await apiService.fetchOverview(accessToken: token, athleteId: athleteId)
     } catch {
+      if case TimelineAPIError.http(403) = error { dropCachedOverview() }
       if !ViewModelHelpers.isCancellation(error) { overviewErrorReporter(error) }
       return nil
     }
