@@ -15,6 +15,8 @@ enum FeatureKey: String, CaseIterable, Sendable {
   case dashboardBootstrapEmbed = "dashboard_bootstrap_embed"
   /// Reads the timeline card from `/api/dashboard/athlete-overview`. Off falls back to the three athlete routes.
   case athleteOverview = "athlete_overview"
+  /// Items shared from other apps. Off hides the list; it can't remove the app from the system share sheet.
+  case shareInbox = "share_inbox"
   /// Shows the last dashboard from the device while the refresh runs. Off reads and writes no cache.
   case dashboardCache = "dashboard_cache"
 

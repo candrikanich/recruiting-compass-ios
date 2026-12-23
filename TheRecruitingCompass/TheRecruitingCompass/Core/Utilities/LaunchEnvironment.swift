@@ -62,6 +62,16 @@ enum LaunchEnvironment {
     #endif
   }
 
+  /// Debug-only: `--shared-items-gallery` launches the shared items list and sign-out button on a temporary folder.
+  /// False in Release.
+  static func showsSharedItemsGallery(arguments: [String]) -> Bool {
+    #if DEBUG
+    arguments.contains("--shared-items-gallery")
+    #else
+    false
+    #endif
+  }
+
   /// Debug-only: `--forms-gallery` launches the add event, school and coach forms, no backend. False in Release.
   static func showsFormsGallery(arguments: [String]) -> Bool {
     #if DEBUG

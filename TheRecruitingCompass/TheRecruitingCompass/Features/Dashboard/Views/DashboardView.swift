@@ -315,6 +315,8 @@ struct DashboardView: View {
 
       AwaySummarySection(viewModel: awayViewModel)
 
+      SharedItemsCard()
+
       if showsPendingAthleteCard {
         parentDayOneCard
       } else {
@@ -567,8 +569,8 @@ private struct DashboardLogoutButton: View {
   let onLogout: () async -> Void
 
   var body: some View {
-    Button(
-      action: { Task { await onLogout() } },
+    SignOutButton(
+      action: onLogout,
       label: {
         HStack {
           Image(systemName: "rectangle.portrait.and.arrow.right")

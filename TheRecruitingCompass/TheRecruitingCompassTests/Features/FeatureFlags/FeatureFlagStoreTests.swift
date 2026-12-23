@@ -281,7 +281,7 @@ final class FeatureFlagStoreTests: XCTestCase {
       [
         "inbound_drafts", "guardian_claim", "family_invites", "athlete_messages", "paywall", "dashboard_summary_rpc",
         "dashboard_bootstrap_embed", "athlete_overview",
-        "dashboard_cache"
+        "dashboard_cache", "share_inbox"
       ]
     )
   }
