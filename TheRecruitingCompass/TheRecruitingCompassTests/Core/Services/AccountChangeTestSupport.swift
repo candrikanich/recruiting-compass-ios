@@ -174,7 +174,7 @@ final class MemoryAuthStorage: AuthLocalStorage, @unchecked Sendable {
 /// The few GoTrue and PostgREST behaviours these tests depend on. A held answer is built from the state at
 /// the time the request arrived.
 final class FakeAccountBackend: @unchecked Sendable {
-  enum Endpoint: Hashable { case profileRow, tokenCheck, signOut }
+  enum Endpoint: Hashable { case profileRow, tokenCheck, signOut, tokenRefresh }
 
   private struct Account { var email: String; var name: String; var verified = false }
 
@@ -189,6 +189,7 @@ final class FakeAccountBackend: @unchecked Sendable {
   var offline = false
   var signOutFails = false
   var tokenLifetime = 3600
+  var tokenRefreshFails = false
   var failingRows: Set<String> = []
   var failingTokenChecks: Set<String> = []
   var metadataHasRole = true
@@ -221,7 +222,7 @@ final class FakeAccountBackend: @unchecked Sendable {
   func handle(_ request: URLRequest, respond: @escaping (Int, Any) -> Void, fail: @escaping (URLError) -> Void) {
     guard !offline else { return fail(URLError(.notConnectedToInternet)) }
     switch request.url?.path ?? "" {
-    case "/auth/v1/token": token(request, respond)
+    case "/auth/v1/token": token(request, respond, fail)
     case "/auth/v1/user": tokenCheck(request, respond)
     case "/auth/v1/logout": signOut(request, respond)
     case "/rest/v1/users" where request.httpMethod == "GET": profileRow(request, respond)
@@ -229,13 +230,16 @@ final class FakeAccountBackend: @unchecked Sendable {
     }
   }
 
-  private func token(_ request: URLRequest, _ respond: @escaping (Int, Any) -> Void) {
+  private func token(
+    _ request: URLRequest, _ respond: @escaping (Int, Any) -> Void, _ fail: @escaping (URLError) -> Void
+  ) {
     let body = Self.body(of: request)
     if let email = body["email"] as? String {
       let id = lock.withLock { accounts.first { $0.value.email == email }?.key }
       guard let id else { return respond(400, [:]) }
       return respond(200, newSession(for: id))
     }
+    if tokenRefreshFails { return answer(.tokenRefresh) { fail(URLError(.notConnectedToInternet)) } }
     let sid = Int((body["refresh_token"] as? String ?? "").dropFirst("refresh-".count)) ?? 0
     guard let id = lock.withLock({ revoked.contains(sid) ? nil : sessions[sid] }) else {
       return respond(400, ["code": "refresh_token_not_found", "msg": "revoked"])
