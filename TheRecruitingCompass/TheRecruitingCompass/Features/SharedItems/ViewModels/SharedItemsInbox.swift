@@ -34,6 +34,11 @@ final class SharedItemsInbox {
     reload()
   }
 
+  /// Once the account is gone its shared items go too. Nil when no deletion is scheduled.
+  func accountDeletionChanged(to date: Date?) {
+    store.setAccountDeletionDate(date)
+  }
+
   /// The extension writes while the app is in the background, so the app rereads when it comes forward.
   func reload() {
     items = store.items()

@@ -91,15 +91,18 @@ final class ProfileViewModel {
     private let profileService: ProfileManaging
     private let photoService: ProfilePhotoManaging
     private let authManager: AuthManager
+    private let sharedItems: SharedItemsInbox
 
     init(
         profileService: ProfileManaging? = nil,
         photoService: ProfilePhotoManaging? = nil,
-        authManager: AuthManager? = nil
+        authManager: AuthManager? = nil,
+        sharedItems: SharedItemsInbox? = nil
     ) {
         self.profileService = profileService ?? ProfileServiceImpl()
         self.photoService = photoService ?? ProfilePhotoServiceImpl()
         self.authManager = authManager ?? .shared
+        self.sharedItems = sharedItems ?? .shared
     }
 
     // MARK: - Load
@@ -118,8 +121,10 @@ final class ProfileViewModel {
             if let date = requestedAt {
                 let scheduledFor = Calendar.current.date(byAdding: .day, value: 30, to: date) ?? date
                 deletionState = .pending(scheduledFor: scheduledFor)
+                sharedItems.accountDeletionChanged(to: scheduledFor)
             } else {
                 deletionState = .noRequest
+                sharedItems.accountDeletionChanged(to: nil)
             }
         } catch {
             // intentionally silent to the user: worst case the UI offers the
@@ -277,6 +282,7 @@ final class ProfileViewModel {
             try await profileService.requestDeletion()
             let scheduledFor = Calendar.current.date(byAdding: .day, value: 30, to: Date.now) ?? Date.now
             deletionState = .pending(scheduledFor: scheduledFor)
+            sharedItems.accountDeletionChanged(to: scheduledFor)
         } catch {
             logger.error("Deletion request failed: \(error.localizedDescription)")
             deletionError = error.localizedDescription
@@ -292,6 +298,7 @@ final class ProfileViewModel {
         do {
             try await profileService.cancelDeletion()
             deletionState = .noRequest
+            sharedItems.accountDeletionChanged(to: nil)
         } catch {
             logger.error("Cancel deletion failed: \(error.localizedDescription)")
             deletionError = error.localizedDescription
