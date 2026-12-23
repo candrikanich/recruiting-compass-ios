@@ -101,6 +101,7 @@ extension AddSchoolViewModel {
     // Reset division and conference so NCAA lookup always runs for the new selection
     formState.division = nil
     formState.conference = ""
+    ncaaAutoFill = nil
 
     // Clear search results
     searchResults = []
@@ -112,8 +113,7 @@ extension AddSchoolViewModel {
     announcer.announce(announcement)
 
     // Run NCAA lookup and College Scorecard enrichment in parallel.
-    // Use college ID for exact lookup when available (avoids wrong match e.g. Ohio U vs Ohio State).
-    async let ncaaTask: () = performNcaaLookup(for: college.name)
+    async let ncaaTask: () = performNcaaLookup(for: college.name, collegeId: college.id)
     async let enrichmentTask: () = performScorecardEnrichment(for: college)
     _ = await (ncaaTask, enrichmentTask)
   }
@@ -135,6 +135,7 @@ extension AddSchoolViewModel {
     formState.website = ""
     formState.division = nil
     formState.conference = ""
+    ncaaAutoFill = nil
 
     // Phase 3: Clear enrichment data
     clearEnrichment()

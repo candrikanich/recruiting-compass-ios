@@ -47,6 +47,9 @@ final class AddSchoolViewModel {
   var isEnrichmentLoading: Bool = false
   var enrichmentError: String?
 
+  /// What the NCAA lookup put in the form, so a changed name can take it back out.
+  var ncaaAutoFill: NcaaLookupResult?
+
   // Duplicate detection state (moved from extension)
   var showDuplicateDialog = false
   var duplicateResult: DuplicateResult?
@@ -126,14 +129,6 @@ final class AddSchoolViewModel {
       if !Task.isCancelled {
         await performAutocompleteSearch(query: text)
       }
-    }
-  }
-
-  /// Handles school name changes, triggering NCAA lookup when appropriate.
-  func handleNameChanged(_ newName: String) {
-    guard !newName.isEmpty, formState.division == nil else { return }
-    Task {
-      await performNcaaLookup(for: newName)
     }
   }
 

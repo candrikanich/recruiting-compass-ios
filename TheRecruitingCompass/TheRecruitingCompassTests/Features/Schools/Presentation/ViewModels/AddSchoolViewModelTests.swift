@@ -16,9 +16,11 @@ private final class MockNcaaDatabase: NcaaDatabaseManaging, @unchecked Sendable 
   var mockResult: NcaaLookupResult?
   var lookupCallCount = 0
   var lastLookedUpName: String?
+  var lastCollegeId: String?
 
-  func lookup(schoolName: String) async -> NcaaLookupResult? {
+  func lookup(schoolName: String, collegeId: String?) async -> NcaaLookupResult? {
     lookupCallCount += 1
+    lastCollegeId = collegeId
     lastLookedUpName = schoolName
     return mockResult
   }
@@ -711,6 +713,18 @@ final class AddSchoolViewModelTests: XCTestCase {
     // Then - NCAA lookup must be called with the college name
     XCTAssertGreaterThan(mockNcaa.lookupCallCount, 0)
     XCTAssertEqual(mockNcaa.lastLookedUpName, "University of Michigan")
+    XCTAssertEqual(mockNcaa.lastCollegeId, "134130", "the ID is what tells same-named schools apart")
+  }
+
+  func testNameSetByPickingASchool_isNotLookedUpAgainByName() async {
+    let (vm, mockNcaa) = makeViewModelWithMockNcaa(result: NcaaLookupResult(division: .d1, conference: "SEC"))
+    await vm.selectCollege(makeCollegeSearchResult())
+
+    vm.handleNameChanged(vm.formState.name)
+
+    XCTAssertEqual(vm.formState.division, .d1)
+    XCTAssertEqual(vm.formState.conference, "SEC")
+    XCTAssertEqual(mockNcaa.lookupCallCount, 1)
   }
 
   func testSelectCollege_withNoNcaaMatch_leavesDivisionNil() async {
