@@ -115,6 +115,7 @@ struct SidebarRoute: Equatable {
     case .inboundDraftsList: return SidebarRoute(destination: .inboundDrafts)
     case .familyManagement: return SidebarRoute(destination: .settings, morePath: [.familyManagement])
     case .profileContacts: return SidebarRoute(destination: .settings, morePath: [.playerDetailsInbox])
+    case .recommendationLetters: return SidebarRoute(destination: .documents, morePath: [.recommendationLetters])
     case .notificationsList: return SidebarRoute(destination: .notifications)
     }
   }

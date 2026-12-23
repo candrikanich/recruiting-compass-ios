@@ -268,9 +268,9 @@ private struct HelpPhasesContent: View {
         Text("Recommendation letters from coaches, teachers, or counselors strengthen your recruiting profile. Track all your requests in one place.")
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
-        HelpStepCard(step: 1, title: "Go to Documents", bodyText: "Navigate to Documents and select the Recommendation Letters tab.")
-        HelpStepCard(step: 2, title: "Add a new request", bodyText: "Tap Request letter and enter the recommender's name, relationship, and the school or program the letter is for.")
-        HelpStepCard(step: 3, title: "Set a deadline", bodyText: "Add the submission deadline so you receive a reminder before it's due.", isLast: true)
+        HelpStepCard(step: 1, title: "Go to recommendation letters", bodyText: "Open Documents and tap Recommendation letters at the top.")
+        HelpStepCard(step: 2, title: "Add a new request", bodyText: "Tap + and enter the writer's name. You can add their title, relationship, email and notes.")
+        HelpStepCard(step: 3, title: "Set a deadline", bodyText: "Add the submission deadline and keep the status on Requested, so you receive a reminder before it's due.", isLast: true)
         HelpCallout(type: .tip, text: "Ask for recommendation letters at least 4–6 weeks before the deadline. Give your recommenders plenty of context about the school and what makes you a strong candidate.")
       }
 
@@ -279,14 +279,10 @@ private struct HelpPhasesContent: View {
         Text("Each letter request moves through these states:")
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
-        letterStatusRow(label: "Requested", color: .orange, text: "You've submitted the request. Waiting for the recommender to confirm.")
-        letterStatusRow(
-          label: "In progress", color: Color.accentPrimary,
-          text: "The recommender has confirmed they'll write it."
-        )
-        letterStatusRow(
-          label: "Received", color: Color.successGreen,
-          text: "The letter has been submitted to the school or delivered to you.")
+        letterStatusRow(label: "Not requested", color: .secondary, text: "You haven't asked for the letter yet.")
+        letterStatusRow(label: "Requested", color: Color.accentPrimary, text: "You've asked the writer for a letter.")
+        letterStatusRow(label: "Received", color: Color.successGreen, text: "You have the letter.")
+        letterStatusRow(label: "Submitted", color: .orange, text: "The letter has gone to the school.")
       }
     }
   }

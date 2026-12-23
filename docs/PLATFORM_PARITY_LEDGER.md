@@ -27,17 +27,14 @@ Issue numbers are `ios#` for `recruiting-compass-ios` and `web#` for `recruiting
 | Admin tools | Web | Built for a desktop, and only staff use them | None | web repo: `docs/superpowers/specs/2026-08-16-admin-subdomain-design.md` |
 | The public athlete profile that coaches open (`/p/...`) | Web | Coaches open it from a link, without the app | iOS edits, publishes and shares it | `docs/superpowers/specs/2026-08-10-ios-public-profile-design.md` |
 | Where saved searches live | Both, differently | iOS saves them per list | Web saves them on its Search page | ios#751 |
+| Reports page: one date range across schools, coaches and interactions | Web | iOS already exports each list | iOS exports from each list | Chris, 2026-12-23 |
+| School map on the dashboard | Web | Not worth building unless people ask | iOS has a map on each school | Chris, 2026-12-23 |
+| Contact frequency on the dashboard | Web | Not worth building unless people ask | None | Chris, 2026-12-23 |
+| Public profile as a PDF | iOS | Not worth building unless people ask | Web shares the profile link | Chris, 2026-12-23 |
 
 ## Not decided
 
-Missing on one platform, with no open issue. They were in the August parity plan (ios#79), which was closed because
-separate issues would replace it; these never got one. Checked in the code of both apps on 2026-12-23. For each: build
-it (file an issue and delete the row), or leave it out (move it up, with the reason).
+Missing on one platform, with no open issue and no decision. For each: build it (file an issue and delete the row), or
+leave it out (move it up, with the reason).
 
-| Feature | On | Missing from |
-|---|---|---|
-| Recommendation letters: tracking requests, status and deadlines | Web | iOS |
-| Reports page: one date range across schools, coaches and interactions | Web | iOS, which exports each list separately |
-| School map on the dashboard | Web | iOS, which only has a map on each school |
-| Contact frequency on the dashboard | Web | iOS |
-| Public profile as a PDF | iOS | Web |
+Nothing right now.

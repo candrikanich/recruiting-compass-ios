@@ -10,6 +10,8 @@ enum MorePath: Hashable {
   case familyManagement
   /// Settings > Player details, opened on its Inbox tab (a `profile_contact` notification).
   case playerDetailsInbox
+  /// Opened from Documents, or from a letter reminder.
+  case recommendationLetters
 }
 
 extension MorePath {
@@ -21,6 +23,7 @@ extension MorePath {
     case .calendar: return MoreMenuSection.calendar.rawValue
     case .familyManagement: return "familyManagement"
     case .playerDetailsInbox: return "playerDetailsInbox"
+    case .recommendationLetters: return "recommendationLetters"
     case .eventDetail, .offerDetail, .helpSection: return nil
     }
   }
