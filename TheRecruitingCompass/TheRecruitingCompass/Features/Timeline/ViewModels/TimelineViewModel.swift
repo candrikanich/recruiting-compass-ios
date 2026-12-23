@@ -345,11 +345,14 @@ final class TimelineViewModel {
 
   private func fetchSummary() async throws {
     let requestedAthleteId = currentAthleteId
+    // Captured now, and not behind the cache switch: a 403 removes this entry, whoever is on screen by then.
+    let requestedScope = familyManager.dashboardCacheScope(userId: authManager.user?.id)
     resetSummaryIfAthleteChanged()
     restoreCachedOverview()
     do {
-      try await fetchSummaryUnchecked(for: requestedAthleteId)
+      try await fetchSummaryUnchecked(for: requestedAthleteId, requestedScope: requestedScope)
     } catch {
+      if isForbidden(error) { dropCachedOverview(scope: requestedScope, athleteId: requestedAthleteId) }
       // The saved steps beat a blank card.
       if isCurrent(requestedAthleteId), !isShowingCachedOverview {
         isPhaseResolved = false
@@ -361,14 +364,17 @@ final class TimelineViewModel {
     }
   }
 
-  private func fetchSummaryUnchecked(for requestedAthleteId: String?) async throws {
+  private func fetchSummaryUnchecked(
+    for requestedAthleteId: String?, requestedScope: DashboardCacheScope?
+  ) async throws {
     let token = authManager.session?.accessToken
 
     let athleteId = familyManager.selectedAthlete?.userId
     let scope = cacheScope
     async let signalsResult: Void = fetchFirstRunSignals(for: requestedAthleteId)
 
-    let overview = await fetchOverview(token: token, athleteId: athleteId)
+    let overview = await fetchOverview(
+      token: token, athleteId: athleteId, requestedScope: requestedScope, requestedAthleteId: requestedAthleteId)
     guard isCurrent(requestedAthleteId) else { return }
     if let overview {
       show(overview)
@@ -401,6 +407,8 @@ final class TimelineViewModel {
       items = try await whatMattersResult
       isShowingCachedOverview = false
     } catch {
+      // A refusal is not a missing list: it takes the same path as one from the other routes.
+      if isForbidden(error) { throw error }
       logger.error("what-matters-now failed (non-fatal): \(error.localizedDescription)")
       items = []
       failed = true
@@ -433,10 +441,15 @@ final class TimelineViewModel {
     applySteps(overview.whatMattersNow, failed: false)
   }
 
+  private func isForbidden(_ error: Error) -> Bool {
+    if case TimelineAPIError.http(403) = error { return true }
+    return false
+  }
+
   /// Access to this athlete was withdrawn: neither the screen nor the device keeps their steps.
-  private func dropCachedOverview() {
-    if let scope = cacheScope { dashboardCache.discard(.overview, scope: scope) }
-    guard isShowingCachedOverview else { return }
+  private func dropCachedOverview(scope: DashboardCacheScope?, athleteId: String?) {
+    if let scope { dashboardCache.discard(.overview, scope: scope) }
+    guard isCurrent(athleteId) else { return }
     loadedAthleteId = nil
     resetSummaryIfAthleteChanged()
   }
@@ -462,12 +475,14 @@ final class TimelineViewModel {
 
   /// The overview, or nil when the switch is off or the request failed: the caller then reads the three routes. A
   /// cancelled load says nothing about the server and reports nothing.
-  private func fetchOverview(token: String?, athleteId: String?) async -> AthleteOverviewResponse? {
+  private func fetchOverview(
+    token: String?, athleteId: String?, requestedScope: DashboardCacheScope?, requestedAthleteId: String?
+  ) async -> AthleteOverviewResponse? {
     guard isOverviewEnabled() else { return nil }
     do {
       return try await apiService.fetchOverview(accessToken: token, athleteId: athleteId)
     } catch {
-      if case TimelineAPIError.http(403) = error { dropCachedOverview() }
+      if isForbidden(error) { dropCachedOverview(scope: requestedScope, athleteId: requestedAthleteId) }
       if !ViewModelHelpers.isCancellation(error) { overviewErrorReporter(error) }
       return nil
     }

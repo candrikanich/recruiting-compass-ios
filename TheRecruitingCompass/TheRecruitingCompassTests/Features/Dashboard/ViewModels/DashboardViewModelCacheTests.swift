@@ -1,3 +1,5 @@
+import Helpers
+import Supabase
 import XCTest
 @testable import TheRecruitingCompass
 
@@ -29,7 +31,8 @@ final class DashboardViewModelCacheTests: XCTestCase {
     preferences = MockPreferenceService()
     announcer = MockAccessibilityAnnouncer()
     familyManager = FamilyManager(
-      familyService: familyService, authManager: auth, inboundDraftsService: MockInboundDraftsAPIService()
+      familyService: familyService, authManager: auth, inboundDraftsService: MockInboundDraftsAPIService(),
+      dashboardCache: cache
     )
     sut = makeViewModel()
     signIn(userId: "user-1")
@@ -292,6 +295,280 @@ final class DashboardViewModelCacheTests: XCTestCase {
     XCTAssertNil(sut.errorMessage)
     XCTAssertFalse(sut.statsLoadFailed)
     XCTAssertEqual(announcer.announcedMessages, ["Updated 2 hours ago", "Couldn't refresh. Showing your last view."])
+    XCTAssertEqual(storedSchoolCount(), 9)
+  }
+
+  func testAServerErrorKeepsTheSavedDashboard() async {
+    seed()
+    summary.result = .failure(httpError(500))
+    dashboard.fetchStatsError = httpError(503)
+
+    await sut.fetchDashboardData()
+
+    XCTAssertEqual(sut.stats?.schoolCount, 9)
+    XCTAssertEqual(sut.cacheNote?.refreshFailed, true)
+    XCTAssertEqual(storedSchoolCount(), 9)
+  }
+
+  // MARK: - Access revoked
+
+  private var denied: PostgrestError { PostgrestError(code: "42501", message: "not a member of this family") }
+
+  private func httpError(_ status: Int) -> HTTPError {
+    HTTPError(
+      data: Data(),
+      response: HTTPURLResponse(
+        url: URL(string: "https://example.test")!, statusCode: status, httpVersion: nil, headerFields: nil)!)
+  }
+
+  private var seededOverview: String? { cache.load(String.self, .overview, scope: mine)?.value }
+
+  private func failPerTableReads() {
+    dashboard.shouldThrowFetchSchools = true
+    dashboard.shouldThrowFetchEvents = true
+    dashboard.shouldThrowFetchMetrics = true
+    dashboard.shouldThrowFetchInteractions = true
+  }
+
+  private func assertNothingSavedIsLeft(file: StaticString = #filePath, line: UInt = #line) {
+    XCTAssertNil(sut.cacheNote, file: file, line: line)
+    XCTAssertNotEqual(sut.stats?.schoolCount, 9, file: file, line: line)
+    XCTAssertNil(sut.coachFollowupTotal, file: file, line: line)
+    XCTAssertNil(sut.coachTotal, file: file, line: line)
+    XCTAssertTrue(sut.allSchools.isEmpty, file: file, line: line)
+    XCTAssertTrue(sut.coachesNeedingFollowup.isEmpty, file: file, line: line)
+    XCTAssertTrue(sut.events.isEmpty, file: file, line: line)
+    XCTAssertTrue(sut.metrics.isEmpty, file: file, line: line)
+    XCTAssertTrue(sut.interactionTrends.isEmpty, file: file, line: line)
+    XCTAssertNil(sut.interactionTrendsLastDate, file: file, line: line)
+    XCTAssertNil(storedSchoolCount(), file: file, line: line)
+    XCTAssertNil(seededOverview, file: file, line: line)
+  }
+
+  func testAPermissionDeniedRefreshDropsTheSavedDashboardAndShowsTheError() async {
+    seed()
+    cache.save("steps", .overview, scope: mine, savedAt: now)
+    summary.result = .failure(denied)
+    dashboard.fetchStatsError = denied
+    failPerTableReads()
+
+    await sut.fetchDashboardData()
+
+    assertNothingSavedIsLeft()
+    XCTAssertEqual(sut.errorMessage, "Couldn't load Home. Pull to refresh.")
+    XCTAssertTrue(sut.statsLoadFailed)
+  }
+
+  func testADeniedSummaryDropsTheSavedCopyEvenWhenTheNextReadIsOffline() async {
+    seed()
+    cache.save("steps", .overview, scope: mine, savedAt: now)
+    summary.result = .failure(denied)
+    dashboard.fetchStatsError = URLError(.notConnectedToInternet)
+    failPerTableReads()
+
+    await sut.fetchDashboardData()
+
+    assertNothingSavedIsLeft()
+    XCTAssertEqual(sut.errorMessage, "Couldn't load Home. Pull to refresh.")
+  }
+
+  func testADeniedPerTableReadDropsTheSavedCopyWhenTheSummaryWasOnlyUnreachable() async {
+    seed()
+    cache.save("steps", .overview, scope: mine, savedAt: now)
+    summary.result = .failure(URLError(.timedOut))
+    dashboard.fetchStatsError = httpError(403)
+    failPerTableReads()
+
+    await sut.fetchDashboardData()
+
+    assertNothingSavedIsLeft()
+    XCTAssertEqual(sut.errorMessage, "Couldn't load Home. Pull to refresh.")
+  }
+
+  func testADeniedRefreshAfterAFreshLoadClearsWhatIsOnScreen() async {
+    await sut.fetchDashboardData()
+    XCTAssertEqual(sut.stats?.schoolCount, 2)
+    summary.result = .failure(denied)
+    dashboard.fetchStatsError = denied
+    failPerTableReads()
+
+    await sut.fetchDashboardData()
+
+    XCTAssertNotEqual(sut.stats?.schoolCount, 2)
+    XCTAssertTrue(sut.allSchools.isEmpty)
+    XCTAssertNil(storedSchoolCount())
+  }
+
+  func testADeniedSummaryWithTheCacheSwitchOffStillRemovesTheFile() async {
+    seed()
+    sut.isCacheEnabled = { false }
+    summary.result = .failure(denied)
+
+    await sut.fetchDashboardData()
+
+    XCTAssertNil(storedSchoolCount())
+  }
+
+  func testADenialThatLandsAfterAnAthleteSwitchDropsTheRequestedAthletesCopy() async {
+    let theirs = DashboardCacheScope(userId: "user-1", familyUnitId: "family-1", athleteId: "athlete-2", role: "player")
+    seed()
+    seed(theirs)
+    familyManager.familyMembers.append(
+      FamilyMember(
+        id: "member-2", userId: "athlete-2", familyUnitId: "family-1", role: "player", addedAt: nil, user: nil))
+    summary.result = .failure(denied)
+    summary.gate = { [unowned self] in familyManager.selectAthlete("member-2") }
+
+    await sut.fetchDashboardData()
+
+    XCTAssertNil(storedSchoolCount())
+    XCTAssertEqual(storedSchoolCount(theirs), 9)
+  }
+
+  func testAStatsRefusalThatLandsAfterAnAthleteSwitchDropsTheRequestedAthletesCopy() async {
+    let theirs = DashboardCacheScope(userId: "user-1", familyUnitId: "family-1", athleteId: "athlete-2", role: "player")
+    seed()
+    seed(theirs)
+    familyManager.familyMembers.append(
+      FamilyMember(
+        id: "member-2", userId: "athlete-2", familyUnitId: "family-1", role: "player", addedAt: nil, user: nil))
+    summary.result = .failure(URLError(.timedOut))
+    dashboard.fetchStatsError = denied
+    let gate = AsyncGate(timeout: .seconds(30))
+    dashboard.fetchStatsGate = gate
+    let load = Task { await sut.fetchDashboardData() }
+    let entered = await gate.untilEntered()
+    XCTAssertTrue(entered)
+
+    familyManager.selectAthlete("member-2")
+    gate.open()
+    await load.value
+
+    XCTAssertNil(storedSchoolCount())
+    XCTAssertEqual(storedSchoolCount(theirs), 9)
+  }
+
+  func testAStatsRefusalFromAReplacedLoadLeavesTheNewerLoadOnScreen() async {
+    sut.isSummaryRPCEnabled = { false }
+    let gate = AsyncGate(blockedEntries: 1, timeout: .seconds(30))
+    dashboard.fetchStatsGate = gate
+    let replaced = Task { await sut.fetchDashboardData() }
+    let entered = await gate.untilEntered()
+    XCTAssertTrue(entered)
+    await sut.fetchDashboardData()
+
+    dashboard.fetchStatsError = denied
+    gate.open()
+    await replaced.value
+
+    XCTAssertEqual(sut.stats?.schoolCount, 10)
+    XCTAssertNil(sut.errorMessage)
+  }
+
+  // Two athletes, so the newer load has its own cache entry: a refusal always removes the refused scope's file.
+  func testASummaryRefusalFromAReplacedLoadLeavesTheNewerLoadOnScreen() async {
+    let theirs = DashboardCacheScope(userId: "user-1", familyUnitId: "family-1", athleteId: "athlete-2", role: "player")
+    familyManager.familyMembers.append(FamilyMember(
+      id: "member-2", userId: "athlete-2", familyUnitId: "family-1", role: "player", addedAt: nil, user: nil))
+    let gate = AsyncGate(blockedEntries: 1, timeout: .seconds(30))
+    summary.gate = { await gate.wait() }
+    let replaced = Task { await sut.fetchDashboardData() }
+    let entered = await gate.untilEntered()
+    XCTAssertTrue(entered)
+    familyManager.selectAthlete("member-2")
+    await sut.fetchDashboardData()
+
+    summary.result = .failure(denied)
+    // The replaced load is cancelled, so its per-table stats read ends that way too and cannot touch the screen.
+    dashboard.fetchStatsError = CancellationError()
+    gate.open()
+    await replaced.value
+
+    XCTAssertEqual(sut.stats?.schoolCount, 2)
+    XCTAssertEqual(sut.allSchools.count, 2)
+    XCTAssertEqual(sut.coachTotal, 7)
+    XCTAssertNil(sut.errorMessage)
+    XCTAssertEqual(storedSchoolCount(theirs), 2)
+    XCTAssertNil(storedSchoolCount())
+  }
+
+  func testADeniedSummaryClearsAFreshDashboardWhenTheStatsReadIsOffline() async {
+    await sut.fetchDashboardData()
+    XCTAssertFalse(sut.allSchools.isEmpty)
+    summary.result = .failure(denied)
+    dashboard.fetchStatsError = URLError(.notConnectedToInternet)
+    failPerTableReads()
+
+    await sut.fetchDashboardData()
+
+    XCTAssertTrue(sut.allSchools.isEmpty)
+    XCTAssertEqual(sut.stats?.schoolCount, 0, "the DEBUG placeholder for a failed load, not the old count")
+  }
+
+  func testADeniedStatsReadClearsAFreshDashboardWhenTheSummaryIsOffline() async {
+    await sut.fetchDashboardData()
+    XCTAssertFalse(sut.allSchools.isEmpty)
+    summary.result = .failure(URLError(.timedOut))
+    dashboard.fetchStatsError = denied
+    failPerTableReads()
+
+    await sut.fetchDashboardData()
+
+    XCTAssertTrue(sut.allSchools.isEmpty)
+    XCTAssertEqual(sut.stats?.schoolCount, 0, "the DEBUG placeholder for a failed load, not the old count")
+  }
+
+  // A generation older than the newest load's: the refusal answers a request that was since replaced.
+  func testARefusalFromAReplacedLoadLeavesNewerDataAloneButRemovesTheFile() async {
+    await sut.fetchDashboardData()
+
+    sut.dropDashboardIfAccessDenied(denied, requestedFor: mine, generation: 0)
+
+    XCTAssertEqual(sut.stats?.schoolCount, 2)
+    XCTAssertFalse(sut.allSchools.isEmpty)
+    XCTAssertNil(storedSchoolCount())
+  }
+
+  func testARefusalFromAReplacedLoadStillClearsItsOwnSavedCopyFromTheScreen() {
+    sut.showCached(saved().body(familyUnitId: "family-1"), savedAt: now, scope: mine)
+    XCTAssertEqual(sut.stats?.schoolCount, 9)
+    XCTAssertFalse(sut.allSchools.isEmpty)
+    XCTAssertEqual(sut.widgetLoads[.upcomingEvents], .loaded)
+
+    sut.dropDashboardIfAccessDenied(denied, requestedFor: mine, generation: -1)
+
+    XCTAssertNil(sut.cacheNote)
+    XCTAssertNil(sut.stats)
+    XCTAssertNil(sut.lastUpdated)
+    XCTAssertTrue(sut.allSchools.isEmpty)
+    for id in [DashboardWidgetID.upcomingEvents, .performance, .interactionTrends, .coachFollowup] {
+      XCTAssertEqual(sut.widgetLoads[id], .failed, "\(id)")
+    }
+  }
+
+  func testARefusalForAnotherScopeFromAReplacedLoadLeavesTheSavedCopyOnScreen() async {
+    let theirs = DashboardCacheScope(userId: "user-1", familyUnitId: "family-1", athleteId: "athlete-2", role: "player")
+    seed()
+    summary.result = .failure(URLError(.notConnectedToInternet))
+    dashboard.shouldThrowFetchStats = true
+    await sut.fetchDashboardData()
+
+    sut.dropDashboardIfAccessDenied(denied, requestedFor: theirs, generation: 0)
+
+    XCTAssertNotNil(sut.cacheNote)
+    XCTAssertEqual(sut.stats?.schoolCount, 9)
+    XCTAssertEqual(storedSchoolCount(), 9)
+  }
+
+  func testAMembershipReadWithTheSwitchesOffStillRemovesALostFamily() async {
+    let lost = DashboardCacheScope(userId: "user-1", familyUnitId: "family-lost", athleteId: "user-1", role: "player")
+    seed(lost)
+    sut.isCacheEnabled = { false }
+    sut.isSummaryRPCEnabled = { false }
+
+    await familyManager.loadFamilyData(forceFresh: true)
+
+    XCTAssertNil(storedSchoolCount(lost))
   }
 
   func testARetryThatFailsAgainAnnouncesNothingMoreAndASuccessClearsTheNote() async {

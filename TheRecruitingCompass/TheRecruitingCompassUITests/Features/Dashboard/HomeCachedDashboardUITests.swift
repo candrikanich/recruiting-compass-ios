@@ -31,6 +31,18 @@ final class HomeCachedDashboardUITests: XCTestCase {
   }
 
   @MainActor
+  func test_refusedRefreshRemovesTheSavedDashboard() {
+    let app = launch("cached-denied")
+    XCTAssertTrue(app.buttons["View all schools, 9 total"].waitForExistence(timeout: 5))
+    XCTAssertTrue(note(app).exists)
+
+    app.buttons["Finish refresh"].tap()
+
+    XCTAssertTrue(note(app).waitForNonExistence(timeout: 5))
+    XCTAssertFalse(app.buttons["View all schools, 9 total"].exists)
+  }
+
+  @MainActor
   func test_failedRefreshKeepsTheSavedDashboardAndSaysSo() {
     let app = launch("cached-failed")
 
