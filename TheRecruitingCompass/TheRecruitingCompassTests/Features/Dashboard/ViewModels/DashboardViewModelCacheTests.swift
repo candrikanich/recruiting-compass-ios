@@ -465,6 +465,33 @@ final class DashboardViewModelCacheTests: XCTestCase {
     XCTAssertNil(sut.errorMessage)
   }
 
+  // Two athletes, so the newer load has its own cache entry: a refusal always removes the refused scope's file.
+  func testASummaryRefusalFromAReplacedLoadLeavesTheNewerLoadOnScreen() async {
+    let theirs = DashboardCacheScope(userId: "user-1", familyUnitId: "family-1", athleteId: "athlete-2", role: "player")
+    familyManager.familyMembers.append(FamilyMember(
+      id: "member-2", userId: "athlete-2", familyUnitId: "family-1", role: "player", addedAt: nil, user: nil))
+    let gate = AsyncGate(blockedEntries: 1, timeout: .seconds(30))
+    summary.gate = { await gate.wait() }
+    let replaced = Task { await sut.fetchDashboardData() }
+    let entered = await gate.untilEntered()
+    XCTAssertTrue(entered)
+    familyManager.selectAthlete("member-2")
+    await sut.fetchDashboardData()
+
+    summary.result = .failure(denied)
+    // The replaced load is cancelled, so its per-table stats read ends that way too and cannot touch the screen.
+    dashboard.fetchStatsError = CancellationError()
+    gate.open()
+    await replaced.value
+
+    XCTAssertEqual(sut.stats?.schoolCount, 2)
+    XCTAssertEqual(sut.allSchools.count, 2)
+    XCTAssertEqual(sut.coachTotal, 7)
+    XCTAssertNil(sut.errorMessage)
+    XCTAssertEqual(storedSchoolCount(theirs), 2)
+    XCTAssertNil(storedSchoolCount())
+  }
+
   func testADeniedSummaryClearsAFreshDashboardWhenTheStatsReadIsOffline() async {
     await sut.fetchDashboardData()
     XCTAssertFalse(sut.allSchools.isEmpty)
@@ -475,7 +502,7 @@ final class DashboardViewModelCacheTests: XCTestCase {
     await sut.fetchDashboardData()
 
     XCTAssertTrue(sut.allSchools.isEmpty)
-    XCTAssertNotEqual(sut.stats?.schoolCount, 2)
+    XCTAssertEqual(sut.stats?.schoolCount, 0, "the DEBUG placeholder for a failed load, not the old count")
   }
 
   func testADeniedStatsReadClearsAFreshDashboardWhenTheSummaryIsOffline() async {
@@ -488,7 +515,7 @@ final class DashboardViewModelCacheTests: XCTestCase {
     await sut.fetchDashboardData()
 
     XCTAssertTrue(sut.allSchools.isEmpty)
-    XCTAssertNotEqual(sut.stats?.schoolCount, 2)
+    XCTAssertEqual(sut.stats?.schoolCount, 0, "the DEBUG placeholder for a failed load, not the old count")
   }
 
   // A generation older than the newest load's: the refusal answers a request that was since replaced.
