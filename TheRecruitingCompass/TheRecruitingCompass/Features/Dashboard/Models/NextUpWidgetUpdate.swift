@@ -10,16 +10,17 @@ enum NextUpWidgetUpdate: Equatable {
 
   /// - Parameters:
   ///   - isShown: false while a parent's athlete hasn't joined and Home shows other steps instead.
+  ///   - isSavedCopy: Home shows the device's last copy, which can be days old. Publishing it would date it today.
   ///   - queuedCount: steps the server still holds back; with an empty list, "all caught up" would be wrong.
   init(
-    content: NextUpContent, isShown: Bool, queuedCount: Int, isParent: Bool,
+    content: NextUpContent, isShown: Bool, isSavedCopy: Bool, queuedCount: Int, isParent: Bool,
     athleteFullName: String?, schoolName: (String) -> String?
   ) {
     guard isShown else {
       self = .clear
       return
     }
-    guard !content.isLoading, !content.hasFailure else {
+    guard !isSavedCopy, !content.isLoading, !content.hasFailure else {
       self = .keep
       return
     }

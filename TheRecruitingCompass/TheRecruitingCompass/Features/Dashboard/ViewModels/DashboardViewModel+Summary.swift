@@ -13,9 +13,11 @@ extension DashboardViewModel {
     guard isSummaryRPCEnabled() else { return nil }
     let service = summaryService
     let timeZone = TimeZone.current.identifier
+    let scope = cacheScope
     return Task {
       do {
         let summary = try await service.fetchSummary(familyUnitId: familyUnitId, timeZone: timeZone)
+        storeSummary(summary, requestedFor: scope)
         return summary.body(familyUnitId: familyUnitId, now: Date.now)
       } catch {
         // A superseded load cancels its request; that is not an outage.
@@ -57,7 +59,7 @@ extension DashboardViewModel {
   }
 
   /// Hidden widgets get the same empty state the per-table path gives them.
-  private func applyBody(_ body: DashboardBody) {
+  func applyBody(_ body: DashboardBody) {
     for id in [DashboardWidgetID.upcomingEvents, .performance, .interactionTrends, .coachFollowup] {
       widgetLoads[id] = widgetVisibility.widgets[keyPath: id.visibilityKeyPath] ? .loaded : nil
     }

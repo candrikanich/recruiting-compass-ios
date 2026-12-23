@@ -3,7 +3,14 @@ import Foundation
 /// Wire shape of `dashboard_summary_v1` (contract 1, additive-only). Everything the contract may add later is
 /// optional and unknown keys are ignored, so a newer server never breaks an older build. Timestamps stay strings:
 /// the RPC returns whatever Postgres serialised, and `DashboardSummary+Body` parses them with the app's tolerant parsers.
-struct DashboardSummary: Decodable, Equatable, Sendable {
+struct DashboardSummary: Codable, Equatable, Sendable {
+  /// The contract version this build was written against; anything else is shown but never cached.
+  static let supportedContract = 1
+
+  func isCacheable(familyUnitId: String) -> Bool {
+    contract == Self.supportedContract && self.familyUnitId == familyUnitId
+  }
+
   let contract: Int?
   let generatedAt: String?
   let familyUnitId: String?
@@ -49,7 +56,7 @@ struct DashboardSummary: Decodable, Equatable, Sendable {
     case metricsRecent = "metrics_recent"
   }
 
-  struct Counts: Decodable, Equatable, Sendable {
+  struct Counts: Codable, Equatable, Sendable {
     let schools: Int?
     let coaches: Int?
     let interactions: Int?
@@ -73,7 +80,7 @@ struct DashboardSummary: Decodable, Equatable, Sendable {
     }
   }
 
-  struct EventRow: Decodable, Equatable, Sendable {
+  struct EventRow: Codable, Equatable, Sendable {
     let id: String
     let name: String?
     let type: String?
@@ -91,7 +98,7 @@ struct DashboardSummary: Decodable, Equatable, Sendable {
     }
   }
 
-  struct SchoolRow: Decodable, Equatable, Sendable {
+  struct SchoolRow: Codable, Equatable, Sendable {
     let id: String
     let name: String?
     let city: String?
@@ -136,7 +143,7 @@ struct DashboardSummary: Decodable, Equatable, Sendable {
     }
   }
 
-  struct InteractionRow: Decodable, Equatable, Sendable {
+  struct InteractionRow: Codable, Equatable, Sendable {
     let id: String
     let schoolId: String?
     let type: String?
@@ -152,7 +159,7 @@ struct DashboardSummary: Decodable, Equatable, Sendable {
     }
   }
 
-  struct CoachFollowupSection: Decodable, Equatable, Sendable {
+  struct CoachFollowupSection: Codable, Equatable, Sendable {
     let thresholdDays: Int?
     /// Every coach who needs follow-up, not just the `items` page.
     let total: Int?
@@ -171,7 +178,7 @@ struct DashboardSummary: Decodable, Equatable, Sendable {
     }
   }
 
-  struct CoachRow: Decodable, Equatable, Sendable {
+  struct CoachRow: Codable, Equatable, Sendable {
     let id: String
     let firstName: String?
     let lastName: String?
@@ -190,7 +197,7 @@ struct DashboardSummary: Decodable, Equatable, Sendable {
     }
   }
 
-  struct MetricRow: Decodable, Equatable, Sendable {
+  struct MetricRow: Codable, Equatable, Sendable {
     let id: String
     let metricType: String?
     let value: Double?

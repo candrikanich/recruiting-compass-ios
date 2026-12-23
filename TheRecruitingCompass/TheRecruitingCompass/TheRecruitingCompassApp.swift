@@ -190,6 +190,7 @@ struct TheRecruitingCompassApp: App {
       }
       .onChange(of: authManager.isCheckingSession) { _, isChecking in
         if !isChecking { pendingNextUpLink.sessionCheckEnded(isAuthenticated: authManager.isAuthenticated) }
+        if !isChecking { UserScopedStateReset.sessionCheckFinished(isAuthenticated: authManager.isAuthenticated) }
         if !isChecking, !authManager.isAuthenticated, pendingResetPasswordFromDeepLink {
           pendingResetPasswordFromDeepLink = false
           showResetPassword = true

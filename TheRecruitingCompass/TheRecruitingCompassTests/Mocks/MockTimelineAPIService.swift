@@ -32,6 +32,9 @@ final class MockTimelineAPIService: TimelineAPIManaging, @unchecked Sendable {
   /// A decode error carrying a field path, to prove only the path reaches Sentry.
   var overviewError: Error?
 
+  /// Awaited inside `fetchOverview` so tests can look at the screen while the refresh is still running.
+  var fetchOverviewGate: (@Sendable () async -> Void)?
+
   /// Awaited inside `fetchPhase` so tests can hold a load in flight.
   var fetchPhaseGate: (@Sendable () async -> Void)?
 
@@ -96,6 +99,7 @@ final class MockTimelineAPIService: TimelineAPIManaging, @unchecked Sendable {
 
   func fetchOverview(accessToken: String?, athleteId: String?) async throws -> AthleteOverviewResponse {
     record(\.overviewCallCount, accessToken: accessToken, athleteId: athleteId)
+    await fetchOverviewGate?()
     if let overviewError { throw overviewError }
     if shouldThrowOverview { throw NSError(domain: "MockError", code: 3) }
     try throwIfNeeded()

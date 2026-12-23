@@ -5,11 +5,11 @@ final class NextUpWidgetUpdateTests: XCTestCase {
   nonisolated deinit {}
 
   private func update(
-    _ input: NextUpContent.Input, isShown: Bool = true, queuedCount: Int = 0,
+    _ input: NextUpContent.Input, isShown: Bool = true, isSavedCopy: Bool = false, queuedCount: Int = 0,
     isParent: Bool = false, athlete: String? = nil
   ) -> NextUpWidgetUpdate {
     NextUpWidgetUpdate(
-      content: NextUpContent(input), isShown: isShown, queuedCount: queuedCount,
+      content: NextUpContent(input), isShown: isShown, isSavedCopy: isSavedCopy, queuedCount: queuedCount,
       isParent: isParent, athleteFullName: athlete, schoolName: { ["school-1": "Ridgeline State"][$0] })
   }
 
@@ -94,6 +94,11 @@ final class NextUpWidgetUpdateTests: XCTestCase {
   func test_stepsHeldBackByTheServer_areNotCalledCaughtUp() {
     XCTAssertEqual(update(doneSetup, queuedCount: 2), .clear)
     XCTAssertEqual(update(doneSetup, queuedCount: 0), .show(step: nil, then: nil, viewer: .player))
+  }
+
+  func test_theDevicesSavedCopy_isNotPublishedAsNew() {
+    XCTAssertEqual(update(doneSetup, isSavedCopy: true), .keep)
+    XCTAssertEqual(update(doneSetup, isSavedCopy: true, queuedCount: 2), .keep)
   }
 
   func test_beforeTheAthleteJoins_nothingIsShown() {

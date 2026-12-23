@@ -153,7 +153,7 @@ struct DashboardView: View {
       // Keyed on the athlete: a family reload can select one by itself (an invited player just joined).
       .writeGated(by: viewModel.writeGate)
       .task(id: viewModel.nextUpOwnerId) {
-        viewModel.isSummaryRPCEnabled = { [featureFlags] in featureFlags.isEnabled(.dashboardSummaryRPC) }
+        viewModel.useFeatureFlags(featureFlags)
         await viewModel.loadIfStale()
       }
       .recordsHomeVisits(
@@ -216,7 +216,7 @@ struct DashboardView: View {
 
   private func loadTimelineSummaryIfShown() async {
     guard !showsPendingAthleteCard else { return }
-    timelineViewModel.isOverviewEnabled = { [featureFlags] in featureFlags.isEnabled(.athleteOverview) }
+    timelineViewModel.useFeatureFlags(featureFlags)
     await timelineViewModel.loadSummary()
   }
 
@@ -324,6 +324,8 @@ struct DashboardView: View {
       if !viewModel.isViewingAthlete {
         DashboardHeaderSection(isEmpty: viewModel.isEmpty, userFirstName: viewModel.userFirstName)
       }
+
+      DashboardCacheNoteView(note: viewModel.cacheNote)
 
       AwaySummarySection(viewModel: awayViewModel)
 
@@ -483,22 +485,13 @@ extension DashboardView {
       athleteFullName: familyManager.selectedAthlete?.user?.fullName)
   }
 
-  /// `loadedAt` makes an unchanged list count as fresh again after each load.
-  fileprivate struct WidgetPublication: Equatable {
-    let update: NextUpWidgetUpdate
-    let loadedAt: Date?
-  }
-
-  fileprivate var widgetPublication: WidgetPublication {
-    WidgetPublication(
-      update: NextUpWidgetUpdate(
-        content: nextUpContent,
-        isShown: !showsPendingAthleteCard,
-        queuedCount: viewModel.suggestionsPendingCount,
-        isParent: familyManager.currentMember?.isParent == true,
-        athleteFullName: familyManager.selectedAthlete?.user?.fullName,
-        schoolName: { viewModel.schoolNames[$0] }),
-      loadedAt: viewModel.lastLoadedAt)
+  fileprivate var widgetPublication: NextUpWidgetPublication {
+    viewModel.widgetPublication(
+      content: nextUpContent,
+      timeline: timelineViewModel,
+      isShown: !showsPendingAthleteCard,
+      isParent: familyManager.currentMember?.isParent == true,
+      athleteFullName: familyManager.selectedAthlete?.user?.fullName)
   }
 
   @ViewBuilder
