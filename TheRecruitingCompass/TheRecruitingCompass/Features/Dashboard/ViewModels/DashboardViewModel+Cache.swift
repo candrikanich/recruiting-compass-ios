@@ -48,9 +48,20 @@ extension DashboardViewModel {
     announceCacheNote()
   }
 
-  /// A load that succeeded replaced the saved copy.
-  func clearCacheNote() {
+  /// True while the server refuses the family or athlete on screen; another one starts clean.
+  var isAccessRefused: Bool {
+    guard let accessRefusal else { return false }
+    return accessRefusal.scope == requestedCacheScope
+  }
+
+  /// The newest load succeeded: it replaced the saved copy, and ends a refusal from an earlier load. Per-table reads
+  /// must return one of the family's schools to count: row security answers a removed member with no rows, so there
+  /// "it loaded" doesn't mean access is back.
+  func noteFreshLoad(fromSummary: Bool) {
     cacheNote = nil
+    guard let accessRefusal, !isCurrentFetch(accessRefusal.generation),
+          fromSummary || (stats?.schoolCount ?? 0) > 0 else { return }
+    self.accessRefusal = nil
   }
 
   /// The server refused this read, so neither the device nor the screen keeps what was saved for it. `scope` is the
@@ -63,6 +74,7 @@ extension DashboardViewModel {
     }
     // A newer load owns the screen, unless the refused saved copy is still what it shows.
     guard isCurrentFetch(generation) || (cacheNote != nil && cacheNoteScope == scope) else { return }
+    if let scope { accessRefusal = (scope, generation) }
     clearShownDashboard()
   }
 

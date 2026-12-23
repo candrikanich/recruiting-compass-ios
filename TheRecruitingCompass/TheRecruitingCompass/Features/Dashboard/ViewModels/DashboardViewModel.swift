@@ -127,6 +127,8 @@ final class DashboardViewModel {
   /// Set while the dashboard on screen is the saved one.
   var cacheNote: DashboardCacheNote?
   var cacheNoteScope: DashboardCacheScope?
+  /// Who the server last refused, and in which load.
+  var accessRefusal: (scope: DashboardCacheScope, generation: Int)?
   let dashboardCache: DashboardCache
   let announcer: any AccessibilityAnnouncing
   var currentDate: Date { now() }
@@ -403,7 +405,8 @@ final class DashboardViewModel {
     // leaves the widgets alone.
     async let widgets: Void = loadWidgets(familyUnitId: familyUnitId, summary: summary)
     var statsLoaded = false
-    if let body = await summaryBody(summary, generation: myGeneration) {
+    let body = await summaryBody(summary, generation: myGeneration)
+    if let body {
       stats = body.stats
       lastUpdated = Date.now
       statsLoaded = true
@@ -411,7 +414,7 @@ final class DashboardViewModel {
       statsLoaded = await loadStats(
         familyUnitId: familyUnitId, userId: targetUserId, requestScope: requestScope, generation: myGeneration)
     }
-    if statsLoaded, fetchGeneration == myGeneration { clearCacheNote() }
+    if statsLoaded, fetchGeneration == myGeneration { noteFreshLoad(fromSummary: body != nil) }
     await widgets
 
     if statsLoaded, !Task.isCancelled, fetchGeneration == myGeneration {
