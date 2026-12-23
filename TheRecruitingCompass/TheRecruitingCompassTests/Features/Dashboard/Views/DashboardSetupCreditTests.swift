@@ -22,14 +22,18 @@ final class DashboardSetupCreditTests: XCTestCase {
   private lazy var progress = NuxProgressManager(
     service: progressService, roleProvider: { .parent }, errorReporter: { _ in })
   private var window: UIWindow?
+  /// Home loads progress for whoever the test host has signed in. Loading for anyone else would read as an account
+  /// switch and clear what Home already credited (ios#935).
+  private var homeUserId = ""
 
   private struct NoRecommendations: SchoolRecommendationManaging {
     func fetchRecommendations(athleteId: String, limit: Int) async throws -> [SchoolRecommendation] { [] }
     func dismissRecommendation(catalogKey: String, athleteId: String) async throws {}
   }
 
-  override func setUp() {
-    super.setUp()
+  override func setUp() async throws {
+    while AuthManager.shared.isCheckingSession { await Task.yield() }
+    homeUserId = AuthManager.shared.user?.id ?? "parent-user-1"
     service.stubbedStats = DashboardStats(
       coachCount: 0, schoolCount: 0, interactionCount: 0, totalOffers: 0, acceptedOffers: 0, acceptanceRate: nil)
   }
@@ -43,7 +47,7 @@ final class DashboardSetupCreditTests: XCTestCase {
   // MARK: - Harness
 
   private func showHome(loadingProgress: Bool = true) async throws {
-    if loadingProgress { await progress.load(userId: "parent-user-1") }
+    if loadingProgress { await progress.load(userId: homeUserId) }
     let view = DashboardView(viewModel: sut, nuxProgressManager: progress)
       .environment(screenFamily)
       .environment(AuthManager.shared)
@@ -129,7 +133,7 @@ final class DashboardSetupCreditTests: XCTestCase {
     XCTAssertEqual(progressService.saveCallCount, 0)
 
     progressService.shouldThrowOnFetch = false
-    await progress.load(userId: "parent-user-1")
+    await progress.load(userId: homeUserId)
 
     try await expectCredit(.sport)
     await progress.waitForPendingSaves()
@@ -150,9 +154,17 @@ final class DashboardSetupCreditTests: XCTestCase {
 
   func test_progressArrivingLast_creditsWhatIsAlreadyKnown() async throws {
     preferences.stubbedPlayerDetails = PlayerDetails(primarySport: "Baseball")
+    // Held until Home has everything else, including any load Home starts itself.
+    let gate = AsyncGate(timeout: .seconds(30))
+    progressService.fetchGate = { await gate.wait() }
+    let load = Task { await progress.load(userId: homeUserId) }
+    let isHeld = await gate.untilEntered()
+    XCTAssertTrue(isHeld)
     try await showHome(loadingProgress: false)
+    XCTAssertFalse(progress.isLoaded)
 
-    await progress.load(userId: "parent-user-1")
+    gate.open()
+    await load.value
 
     try await expectCredit(.sport)
   }

@@ -10,6 +10,7 @@ private let logger = Logger(subsystem: "com.chrisandrikanich.TheRecruitingCompas
 /// read, since a save built on a blank copy would erase what the server has; changes wait until then.
 /// `confirmed` is the last state the server is known to hold: a failed save falls back to it (plus any saves
 /// still waiting), never over a later success, and analytics fire only after the save they describe succeeded.
+/// A repeat load that a save succeeded during may have read the row before it, so its result is set aside.
 /// Mirrors web's `persistProgress`.
 ///
 /// A save belongs to the user and session that requested it. Sign-out or an account switch ends that session:
@@ -42,6 +43,8 @@ final class NuxProgressManager {
   @ObservationIgnored private var inFlightLoad: (userId: String, task: Task<Void, Never>)?
   /// nil until this user's progress has been read.
   @ObservationIgnored private var confirmed: NuxProgress?
+  /// Saves the server has accepted. Counted because `confirmed` can change and change back.
+  @ObservationIgnored private var acceptedSaveCount = 0
   @ObservationIgnored private var pending: [PendingSave] = []
   @ObservationIgnored private var saveQueue: Task<Void, Never>?
 
@@ -74,10 +77,11 @@ final class NuxProgressManager {
     if currentUserId != userId { endSession() }
     currentUserId = userId
     let loadSession = session
+    let acceptedAtStart = acceptedSaveCount
     do {
       let fetched = try await service.fetchNuxProgress(userId: userId)
       guard loadSession == session, currentUserId == userId else { return }
-      confirmed = fetched
+      if acceptedSaveCount == acceptedAtStart { confirmed = fetched }
       progress = replayPending()
       didLoadFail = false
       isLoaded = true
@@ -217,6 +221,7 @@ final class NuxProgressManager {
     }
     guard isCurrent(save) else { return }
     confirmed = draft
+    acceptedSaveCount += 1
     pending.removeAll { $0.id == save.id }
     save.onSaved?()
   }
