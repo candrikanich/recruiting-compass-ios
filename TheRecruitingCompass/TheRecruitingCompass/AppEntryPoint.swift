@@ -57,6 +57,12 @@ enum AppEntryPoint {
       return
     }
     #endif
+    #if DEBUG
+    if LaunchEnvironment.showsSharedItemsGallery(arguments: ProcessInfo.processInfo.arguments) {
+      SharedItemsGalleryApp.main()
+      return
+    }
+    #endif
     if launchedAsUnitTestHost {
       UnitTestHostApp.main()
     } else {
