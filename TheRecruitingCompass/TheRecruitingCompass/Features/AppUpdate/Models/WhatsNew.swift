@@ -81,12 +81,12 @@ enum WhatsNewCatalog {
         WhatsNewHighlight(
           systemImage: "list.bullet",
           title: "Next up",
-          detail: "Home now starts with one short list of your most useful next steps."
+          detail: "Home starts with your most useful next steps, and a new widget puts the first one on your Home Screen."
         ),
         WhatsNewHighlight(
-          systemImage: "square.grid.2x2",
-          title: "Home Screen widget",
-          detail: "Add the Next up widget to see your next step without opening the app."
+          systemImage: "square.and.arrow.up",
+          title: "Share it here",
+          detail: "On a camp page, a video or a PDF in Files, tap Share, then myCompass. Review it in the app to add it."
         ),
         WhatsNewHighlight(
           systemImage: "calendar",
