@@ -57,7 +57,7 @@ private struct HelpGettingStartedContent: View {
     VStack(alignment: .leading, spacing: 24) {
       sectionBlock {
         HelpSectionHeader(title: "What is The Recruiting Compass?")
-        Text("The Recruiting Compass is a recruiting management tool built for student athletes and their families. It helps you organize your college search, track schools and coaches, manage the phases of the recruiting process, and stay on top of every interaction along the way.")
+        Text("The Recruiting Compass is a recruiting management tool built for student athletes and their families. It helps you organize your college search, track schools and coaches, follow a plan for each school year, and stay on top of every interaction along the way.")
           .font(.brand(.subheadline))
           .foregroundStyle(.primary)
         HelpCallout(type: .tip, text: "You're in charge of your recruiting journey. The Recruiting Compass keeps everything organized so you can focus on making the right connections.")
@@ -186,7 +186,7 @@ private struct HelpSchoolsContent: View {
 
       sectionBlock {
         HelpSectionHeader(title: "Managing your school list", badge: .required)
-        Text("Your school list drives everything else in the app — phases, interactions, and recommendation letters are all tied to specific schools.")
+        Text("Your school list drives everything else in the app — your plan, interactions, and recommendation letters are all tied to specific schools.")
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
         bulletList(items: [
@@ -249,7 +249,7 @@ private struct HelpPhasesContent: View {
         Text("Your year comes from your graduation year and moves up by itself every July 1. There's nothing to press, and unfinished tasks don't hold you back.")
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
-        HelpCallout(type: .tip, text: "Wrong year? Check your graduation year in Settings → Player details.")
+        HelpCallout(type: .tip, text: "Wrong year? Check your graduation year in Settings → Athlete profile.")
       }
 
       sectionBlock {
@@ -394,12 +394,16 @@ private struct HelpAccountContent: View {
 
 private struct HelpGlossaryContent: View {
   private var groupedTerms: [(letter: String, terms: [GlossaryTerm])] {
-    let groups = Dictionary(grouping: GlossaryTerms.all) { String($0.term.prefix(1)).uppercased() }
+    let groups = Dictionary(grouping: GlossaryTerms.recruiting) { String($0.term.prefix(1)).uppercased() }
     return groups.keys.sorted().map { letter in (letter, groups[letter] ?? []) }
   }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 20) {
+      HelpSectionHeader(title: "Words in this app")
+      ForEach(GlossaryTerms.app) { termRow($0) }
+
+      HelpSectionHeader(title: "Recruiting terms")
       ForEach(groupedTerms, id: \.letter) { group in
         VStack(alignment: .leading, spacing: 10) {
           Text(group.letter)
@@ -408,23 +412,26 @@ private struct HelpGlossaryContent: View {
             .foregroundStyle(.secondary)
             .textCase(.uppercase)
 
-          ForEach(group.terms) { entry in
-            VStack(alignment: .leading, spacing: 2) {
-              Text(entry.term)
-                .font(.brand(.subheadline))
-                .fontWeight(.medium)
-                .foregroundStyle(.primary)
-              Text(entry.definition)
-                .font(.brand(.subheadline))
-                .foregroundStyle(.secondary)
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel(String(localized: "\(entry.term): \(entry.definition)"))
-          }
+          ForEach(group.terms) { termRow($0) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
       }
     }
+  }
+
+  private func termRow(_ entry: GlossaryTerm) -> some View {
+    VStack(alignment: .leading, spacing: 2) {
+      Text(entry.term)
+        .font(.brand(.subheadline))
+        .fontWeight(.medium)
+        .foregroundStyle(.primary)
+      Text(entry.definition)
+        .font(.brand(.subheadline))
+        .foregroundStyle(.secondary)
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .accessibilityElement(children: .combine)
+    .accessibilityLabel(String(localized: "\(entry.term): \(entry.definition)"))
   }
 }
 

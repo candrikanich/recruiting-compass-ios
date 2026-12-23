@@ -161,8 +161,7 @@ final class DocumentsListViewModel {
     return DocumentStatistics(
       total: documents.count,
       shared: sharedCount,
-      mostCommonType: mostCommonLabel,
-      totalStorageMB: 0  // Phase 5 placeholder
+      mostCommonType: mostCommonLabel
     )
   }
 

@@ -67,7 +67,7 @@ final class AddInteractionViewModel {
   }
 
   var pageTitle: String {
-    draftToConfirm != nil ? String(localized: "Review coach email") : String(localized: "Log interaction")
+    draftToConfirm != nil ? String(localized: "Review forwarded email") : String(localized: "Log interaction")
   }
 
   /// Website to prefill the add-school sheet with, derived from the draft

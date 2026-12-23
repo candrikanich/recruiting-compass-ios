@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Review queue for coach emails forwarded to the family's inbound address.
-/// Reached from the More menu's "Coach emails" row and from a notification tap
+/// Reached from the More menu's "Forwarded emails" row and from a notification tap
 /// with `relatedEntityType == "inbound_email_draft"`.
 struct InboundDraftsView: View {
   @State private var viewModel = InboundDraftsViewModel()
@@ -13,15 +13,15 @@ struct InboundDraftsView: View {
   @ViewBuilder
   private var draftsBody: some View {
     contentView
-      .navigationTitle("Coach emails")
+      .navigationTitle("Forwarded emails")
       .navigationBarTitleDisplayMode(.inline)
       .writeGated(by: viewModel.writeGate)
-      .refreshable { await viewModel.loadDrafts() }
-      .task { await viewModel.loadDrafts() }
+      .refreshable { await viewModel.load() }
+      .task { await viewModel.load() }
       .toast(
-        isShowing: $viewModel.showErrorToast,
+        isShowing: $viewModel.showToast,
         message: $viewModel.toastMessage,
-        type: .error,
+        type: viewModel.toastType,
         duration: 4.0
       )
       .sheet(item: $viewModel.draftToReview) { draft in
@@ -53,13 +53,36 @@ struct InboundDraftsView: View {
         Button("Retry") { Task { await viewModel.loadDrafts() } }
       }
     } else if viewModel.drafts.isEmpty {
-      ContentUnavailableView {
-        Label("No emails to review", systemImage: "tray")
-      } description: {
-        Text("Forward a coach's email to your family's forwarding address in Settings and it'll show up here.")
-      }
+      emptyState
     } else {
       draftList
+    }
+  }
+
+  @ViewBuilder
+  private var emptyState: some View {
+    ScrollView {
+      VStack(spacing: 24) {
+        addressCards
+        ContentUnavailableView {
+          Label("No emails to review", systemImage: "tray")
+        } description: {
+          Text(viewModel.emptyMessage)
+        }
+      }
+      .padding(16)
+    }
+  }
+
+  @ViewBuilder
+  private var addressCards: some View {
+    ForEach(viewModel.forwardingAddresses) { entry in
+      ForwardCoachEmailsCard(
+        address: entry.address,
+        familyName: viewModel.forwardingAddresses.count > 1 ? entry.displayLabel : nil,
+        linksToDrafts: false,
+        onCopy: { viewModel.copyForwardingAddress(entry.address) }
+      )
     }
   }
 
@@ -67,6 +90,7 @@ struct InboundDraftsView: View {
   private var draftList: some View {
     ScrollView {
       LazyVStack(spacing: 12) {
+        addressCards
         ForEach(viewModel.drafts) { draft in
           InboundDraftCard(
             draft: draft,

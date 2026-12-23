@@ -99,14 +99,14 @@ final class MarketingClipRecorderTests: XCTestCase {
     pause(2.5)
   }
 
-  /// V2: Coach emails → review a forwarded email → save as interaction → coach detail shows it.
+  /// V2: Forwarded emails → review a forwarded email → save as interaction → coach detail shows it.
   private func recordForwardedEmail() {
-    openMoreRow("Coach emails")
+    openMoreRow("Forwarded emails")
     pause(3)
-    let confirm = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Confirm")).firstMatch
+    let confirm = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Review and log")).firstMatch
     XCTAssertTrue(confirm.waitForExistence(timeout: 10), "No pending forwarded-email draft (reseed?)")
     confirm.tap()
-    XCTAssertTrue(app.navigationBars["Review coach email"].waitForExistence(timeout: 10), "Review sheet did not open")
+    XCTAssertTrue(app.navigationBars["Review forwarded email"].waitForExistence(timeout: 10), "Review sheet did not open")
     pause(2.5)
     // The draft pre-fills the Log Interaction form; its submit button sits at the bottom.
     let save = app.buttons["Log interaction"]
@@ -117,7 +117,7 @@ final class MarketingClipRecorderTests: XCTestCase {
     XCTAssertTrue(save.exists, "Log Interaction button not found")
     pause(1)
     save.tap()
-    XCTAssertTrue(app.navigationBars["Review coach email"].waitForNonExistence(timeout: 15), "Draft was not saved")
+    XCTAssertTrue(app.navigationBars["Review forwarded email"].waitForNonExistence(timeout: 15), "Draft was not saved")
     pause(2.5)
     tapTab("Coaches")
     pause(1)

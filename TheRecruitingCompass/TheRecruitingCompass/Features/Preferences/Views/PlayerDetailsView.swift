@@ -47,7 +47,7 @@ struct PlayerDetailsView: View {
             tabContent
         }
         .background(Color(.secondarySystemBackground))
-        .navigationTitle("Player profile")
+        .navigationTitle("Athlete profile")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) {

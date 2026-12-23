@@ -18,9 +18,9 @@ struct AwaySummaryTests {
 
   @Test("words one and many as web does")
   func wording() {
-    #expect(summary(1).happened.map(\.text) == ["1 new coach email to review", "1 interaction logged by your family"])
+    #expect(summary(1).happened.map(\.text) == ["1 new forwarded email to review", "1 interaction logged by your family"])
     #expect(summary(1).comingUp.map(\.text) == ["1 event", "1 deadline", "1 offer to answer"])
-    #expect(summary(3).happened.map(\.text) == ["3 new coach emails to review", "3 interactions logged by your family"])
+    #expect(summary(3).happened.map(\.text) == ["3 new forwarded emails to review", "3 interactions logged by your family"])
     #expect(summary(3).comingUp.map(\.text) == ["3 events", "3 deadlines", "3 offers to answer"])
   }
 

@@ -26,7 +26,7 @@ enum MoreMenuSection: String, CaseIterable, Identifiable {
     case .performance: return String(localized: "Performance")
     case .analytics: return String(localized: "Analytics")
     case .activity: return String(localized: "Activity history")
-    case .inboundDrafts: return String(localized: "Coach emails")
+    case .inboundDrafts: return String(localized: "Forwarded emails")
     case .sharedItems: return String(localized: "Shared items")
     case .helpCenter: return String(localized: "Help center")
     case .publicProfile: return String(localized: "Public profile")
@@ -44,12 +44,12 @@ enum MoreMenuSection: String, CaseIterable, Identifiable {
     case .performance: return String(localized: "Stats, metrics, and progress")
     case .analytics: return String(localized: "Charts and recruiting insights")
     case .activity: return String(localized: "History of your recruiting activity")
-    case .inboundDrafts: return String(localized: "Forwarded coach emails awaiting review")
+    case .inboundDrafts: return String(localized: "Coach emails you forwarded, ready to review")
     case .sharedItems: return String(localized: "Camps, videos, and PDFs you shared from other apps")
     case .helpCenter: return String(localized: "Guides and FAQs for using the app")
     case .publicProfile: return String(localized: "Your shareable coach-facing profile")
     case .notifications: return String(localized: "Alerts and follow-up reminders")
-    case .settings: return String(localized: "Account, plan, family, and player details")
+    case .settings: return String(localized: "Account, plan, family, and athlete profile")
     }
   }
 

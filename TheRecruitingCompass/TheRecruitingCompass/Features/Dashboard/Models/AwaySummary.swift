@@ -43,7 +43,7 @@ struct AwaySummary: Decodable, Equatable, Sendable {
   /// What happened while they were away. A count of zero has no line.
   var happened: [Line] {
     [
-      Self.line(coachEmails, .coachEmails, one: "1 new coach email to review", many: "\(coachEmails) new coach emails to review"),
+      Self.line(coachEmails, .coachEmails, one: "1 new forwarded email to review", many: "\(coachEmails) new forwarded emails to review"),
       Self.line(
         familyInteractions, .familyInteractions,
         one: "1 interaction logged by your family", many: "\(familyInteractions) interactions logged by your family")

@@ -16,7 +16,7 @@ final class AppDestinationTests: XCTestCase {
     XCTAssertEqual(labels(.main), ["Home", "Schools", "Coaches", "Interactions"])
     XCTAssertEqual(
       labels(.recruiting),
-      ["Timeline", "Calendar", "Offers", "Documents", "Performance", "Coach emails", "Shared items", "Analytics"])
+      ["Timeline", "Calendar", "Offers", "Documents", "Performance", "Forwarded emails", "Shared items", "Analytics"])
   }
 
   func testMenuRowsUseTheSameNameOnBothLayouts() {

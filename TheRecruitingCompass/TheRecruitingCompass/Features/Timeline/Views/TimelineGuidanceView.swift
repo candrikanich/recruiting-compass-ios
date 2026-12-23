@@ -29,7 +29,7 @@ struct TimelineGuidanceView: View {
         ) {
           WhatMattersNowWidget(
             items: viewModel.whatMattersItems,
-            phaseLabel: viewModel.shownPhase?.gradeLabel,
+            phaseLabel: viewModel.shownPhase?.yearLabel,
             onSelectTask: onSelectTask
           )
         }

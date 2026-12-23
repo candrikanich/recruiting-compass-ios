@@ -45,7 +45,7 @@ enum HelpSection: String, CaseIterable, Identifiable, Hashable {
     switch self {
     case .gettingStarted: return String(localized: "Getting Started")
     case .schools: return String(localized: "Schools & Coaches")
-    case .phases: return String(localized: "Phases & Letters")
+    case .phases: return String(localized: "Your plan & letters")
     case .account: return String(localized: "Account & Settings")
     case .glossary: return String(localized: "Glossary")
     case .faq: return String(localized: "FAQ")
