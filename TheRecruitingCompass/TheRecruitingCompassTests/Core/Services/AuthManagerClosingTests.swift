@@ -21,6 +21,26 @@ final class AuthManagerClosingTests: AccountChangeTestCase {
     }
   }
 
+  func testRestore_startedWhileClosingAndAnsweredAfter_isIgnored() async throws {
+    for step in ClosingStep.allCases {
+      let closing = try await heldClosing(at: step)
+      let gate = AsyncGate()
+      closing.supabase.currentSessionGate = gate
+      let restore = Task { await closing.auth.restoreSession() }
+      let entered = await gate.untilEntered()
+      XCTAssertTrue(entered)
+      try await closing.finishClosing()
+
+      gate.open()
+      await restore.value
+
+      XCTAssertFalse(closing.auth.isAuthenticated, "\(step)")
+      XCTAssertNil(closing.auth.user, "\(step)")
+      XCTAssertNil(closing.auth.session, "\(step)")
+      XCTAssertNil(savedSession, "\(step)")
+    }
+  }
+
   func testRefresh_startedBeforeClosingAndAnsweredDuring_isIgnored() async throws {
     for step in ClosingStep.allCases {
       var pending: (AsyncGate, Task<User, Error>)?
