@@ -101,6 +101,26 @@ final class TimelineViewModelFirstRunFollowUpTests: XCTestCase {
     XCTAssertNil(sut.summaryCard.pace)
   }
 
+  func testUnknownPhase_isNeverShownAsAYear() async {
+    api.stubbedPhase = .unknown
+
+    await sut.loadSummary()
+
+    XCTAssertNil(sut.summaryCard.phase)
+  }
+
+  /// The "no year on file" answer belongs to the athlete it was loaded for.
+  func testAnotherAthlete_isNotAskedForAYearBeforeTheirPhaseLoads() async {
+    api.stubbedPhase = .freshman
+    api.stubbedGraduationYearOnFile = false
+    await sut.loadSummary()
+    XCTAssertTrue(sut.needsGraduationYear)
+
+    ParentViewingAthleteFixture.selectSecondAthlete(in: family)
+
+    XCTAssertFalse(sut.needsGraduationYear)
+  }
+
   func testPhaseResponse_decodesWithoutTheNewField() throws {
     let json = #"{"phase":"junior","canAdvance":false,"milestoneProgress":{"phase":"junior","required":[],"#
       + #""completed":[],"remaining":[],"percentComplete":0}}"#

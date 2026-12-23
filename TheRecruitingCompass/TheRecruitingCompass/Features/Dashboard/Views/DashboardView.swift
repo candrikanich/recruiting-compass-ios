@@ -24,7 +24,7 @@ struct DashboardView: View {
   @State private var dayOneSheet: DayOneSheet?
   @Environment(\.horizontalSizeClass) private var sizeClass
 
-  private var nuxProgressManager: NuxProgressManager { .shared }
+  private let nuxProgressManager: NuxProgressManager
 
   private var showsPendingAthleteCard: Bool {
     FirstRunCopy.showsPendingAthleteCard(
@@ -42,7 +42,11 @@ struct DashboardView: View {
     )
   }
 
-  init(viewModel: DashboardViewModel? = nil, emailVerificationBannerViewModel: EmailVerificationBannerViewModel? = nil) {
+  init(
+    viewModel: DashboardViewModel? = nil, emailVerificationBannerViewModel: EmailVerificationBannerViewModel? = nil,
+    nuxProgressManager: NuxProgressManager? = nil
+  ) {
+    self.nuxProgressManager = nuxProgressManager ?? .shared
     if let viewModel {
       _viewModel = State(initialValue: viewModel)
     }
@@ -178,8 +182,8 @@ struct DashboardView: View {
           await nuxProgressManager.load(userId: userId)
         }
       }
-      .task(id: setupCreditKey) {
-        autoEvaluateChecklist()
+      .task(id: setupEvidence) { [setupEvidence, nuxProgressManager] in
+        nuxProgressManager.credit(setupEvidence)
       }
       .onChange(of: familyManager.familyUnitId) { _, _ in
         let service = realtimeService
@@ -364,40 +368,8 @@ struct DashboardView: View {
     }
   }
 
-  /// What crediting finished setup steps depends on; it runs again when any of these land.
-  private struct SetupCreditKey: Hashable {
-    let isLoaded: Bool
-    let completeness: Double?
-    let hasSchool: Bool
-    let hasCoach: Bool
-  }
-
-  private var setupCreditKey: SetupCreditKey {
-    SetupCreditKey(
-      isLoaded: nuxProgressManager.isLoaded,
-      completeness: viewModel.settledProfileCompleteness,
-      hasSchool: (viewModel.stats?.schoolCount ?? 0) > 0,
-      hasCoach: (viewModel.stats?.coachCount ?? 0) > 0
-    )
-  }
-
-  private func autoEvaluateChecklist() {
-    guard nuxProgressManager.isLoaded else { return }
-    let schoolCount = viewModel.stats?.schoolCount ?? 0
-    let coachCount = viewModel.stats?.coachCount ?? 0
-    let completeness = viewModel.settledProfileCompleteness
-
-    if schoolCount > 0 { nuxProgressManager.completeItem(.firstSchool) }
-    if coachCount > 0 { nuxProgressManager.completeItem(.firstCoach) }
-    if let completeness, completeness >= 0.80 { nuxProgressManager.completeItem(.profile80) }
-    if viewModel.athleteSport != nil { nuxProgressManager.completeItem(.sport) }
-    if viewModel.playerDetails?.gpa != nil ||
-       viewModel.playerDetails?.satScore != nil ||
-       viewModel.playerDetails?.actScore != nil {
-      nuxProgressManager.completeItem(.academics)
-    }
-    if familyManager.familyMembers.count > 1 { nuxProgressManager.completeItem(.inviteFamily) }
-    if let completeness { nuxProgressManager.updateProfileCompletion(percentage: completeness) }
+  private var setupEvidence: SetupEvidence {
+    viewModel.setupEvidence(progress: nuxProgressManager, familyMemberCount: familyManager.familyMembers.count)
   }
 
   @ViewBuilder
@@ -490,19 +462,11 @@ extension DashboardView {
   }
 
   fileprivate var nextUpContent: NextUpContent {
-    NextUpContent(.init(
-      suggestions: viewModel.suggestions,
-      suggestionsLoad: viewModel.suggestionsLoad,
-      tasks: timelineViewModel.nextSteps,
-      tasksLoad: timelineViewModel.nextStepsLoad,
-      progress: nuxProgressManager.progress,
-      isProgressLoaded: nuxProgressManager.isLoaded,
-      schoolCount: viewModel.stats?.schoolCount,
-      coachCount: viewModel.stats?.coachCount,
-      countsFailed: viewModel.statsLoadFailed,
+    viewModel.nextUpContent(
+      timeline: timelineViewModel,
+      progress: nuxProgressManager,
       isParent: familyManager.currentMember?.isParent == true,
-      athleteFullName: familyManager.selectedAthlete?.user?.fullName
-    ))
+      athleteFullName: familyManager.selectedAthlete?.user?.fullName)
   }
 
   @ViewBuilder
@@ -522,10 +486,11 @@ extension DashboardView {
         complete: { suggestion in Task { await viewModel.completeSuggestion(suggestion.id) } },
         releaseQueued: { Task { await viewModel.releaseQueuedSuggestions() } },
         retry: {
+          let content = nextUpContent
           Task {
-            async let suggestions: Void = viewModel.fetchSuggestions()
-            async let timeline: Void = loadTimelineSummaryIfShown()
-            _ = await (suggestions, timeline)
+            await viewModel.retryNextUp(
+              content, progress: nuxProgressManager, userId: authManager.user?.id,
+              reloadTimeline: loadTimelineSummaryIfShown)
           }
         },
         hideSetup: { nuxProgressManager.dismissChecklist() },

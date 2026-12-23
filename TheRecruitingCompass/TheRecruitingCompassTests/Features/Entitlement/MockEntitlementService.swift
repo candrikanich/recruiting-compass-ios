@@ -20,6 +20,8 @@ final class MockEntitlementService: EntitlementManaging, @unchecked Sendable {
   /// Errors thrown by the Nth `fetchSubscription` call (0-based), overriding `error`.
   var errorsByCallIndex: [Int: Error] = [:]
 
+  /// On the main actor because two refreshes can overlap, and appending from both at once corrupts the array.
+  @MainActor
   func fetchSubscription(familyUnitId: String) async throws -> FamilySubscription? {
     let callIndex = requestedFamilyIds.count
     requestedFamilyIds.append(familyUnitId)

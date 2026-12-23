@@ -24,13 +24,16 @@ enum ParentViewingAthleteFixture {
   /// Builds a FamilyManager whose current member is a parent with the athlete selected,
   /// and points `authManager` at the parent user.
   @MainActor
-  static func makeFamilyManager(authManager: MockAuthManager) -> FamilyManager {
+  static func makeFamilyManager(
+    authManager: MockAuthManager, familyService: MockFamilyService = MockFamilyService()
+  ) -> FamilyManager {
     let parent = member(id: "member-parent-1", userId: parentUserId, role: "parent")
     let athlete = member(id: "member-athlete-1", userId: athleteUserId, role: "player")
 
     authManager.setMockUser(parentUser())
 
-    let familyManager = FamilyManager(familyService: MockFamilyService(), authManager: authManager)
+    let familyManager = FamilyManager(
+      familyService: familyService, authManager: authManager, inboundDraftsService: MockInboundDraftsAPIService())
     familyManager.currentMember = parent
     familyManager.familyMembers = [parent, athlete]
     familyManager.selectedAthleteId = athlete.id
