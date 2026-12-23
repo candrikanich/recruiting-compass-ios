@@ -209,7 +209,7 @@ final class InteractionDetailViewModel {
   // MARK: - Delete
 
   func deleteInteraction() async -> Bool {
-    guard !writeGate.blocksWrite() else { return false }
+    guard await !writeGate.blocksWrite() else { return false }
     guard let interaction = interaction else {
       logger.warning("No interaction to delete")
       return false

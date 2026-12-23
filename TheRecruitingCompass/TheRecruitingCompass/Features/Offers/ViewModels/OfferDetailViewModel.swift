@@ -155,7 +155,7 @@ final class OfferDetailViewModel {
   }
 
   func saveChanges() async {
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     await ViewModelHelpers.withLoading(set: { self.isUpdating = $0 }) {
       do {
         let request = OfferUpdateRequest(from: editData)
@@ -182,7 +182,7 @@ final class OfferDetailViewModel {
 
   @discardableResult
   func deleteOffer() async -> Bool {
-    guard !writeGate.blocksWrite() else { return false }
+    guard await !writeGate.blocksWrite() else { return false }
     return await ViewModelHelpers.withLoading(set: { self.isDeleting = $0 }) {
       do {
         try await offersService.deleteOffer(id: offerId)

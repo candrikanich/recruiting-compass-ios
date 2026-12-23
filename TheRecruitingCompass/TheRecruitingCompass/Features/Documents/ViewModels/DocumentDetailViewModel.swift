@@ -288,7 +288,7 @@ final class DocumentDetailViewModel {
 
   func removeShare(schoolId: String) async {
     // Tapped inside the share sheet, which would hide the notice behind it.
-    guard !writeGate.isReadOnly() else {
+    guard await !writeGate.isStillReadOnly() else {
       errorMessage = writeGate.noticeMessage
       return
     }
@@ -332,7 +332,7 @@ final class DocumentDetailViewModel {
   }
 
   func restoreVersion() async {
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     guard let version = versionToRestore, document != nil else {
       showRestoreConfirmation = false
       versionToRestore = nil
@@ -461,7 +461,7 @@ final class DocumentDetailViewModel {
   }
 
   func deleteDocument() async {
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     guard let userId else { return }
     let idToDelete = document?.id ?? self.documentId
 

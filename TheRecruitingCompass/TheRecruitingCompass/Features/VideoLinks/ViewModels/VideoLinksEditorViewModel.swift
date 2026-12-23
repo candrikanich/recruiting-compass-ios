@@ -91,7 +91,7 @@ final class VideoLinksEditorViewModel {
 
   func deleteLink(id: String) async -> Bool {
     guard !isReadOnly else { return false }
-    guard !writeGate.blocksWrite() else { return false }
+    guard await !writeGate.blocksWrite() else { return false }
     isSubmitting = true; defer { isSubmitting = false }
     do {
       try await service.deleteVideoLink(id: id, userId: athleteUserId)

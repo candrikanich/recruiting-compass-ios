@@ -205,7 +205,7 @@ final class OffersListViewModel {
 
   func createOffer() async {
     guard formState.isValid else { return }
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     guard let userId = targetUserId else { return }
     guard let familyUnitId = FamilyUnitID.normalized(familyUnitId) else {
       errorMessage = FamilyUnitID.MissingError.missing.errorDescription
@@ -242,7 +242,7 @@ final class OffersListViewModel {
 
   func deleteOffer() async {
     guard let offer = offerToDelete else { return }
-    guard !writeGate.blocksWrite() else {
+    guard await !writeGate.blocksWrite() else {
       offerToDelete = nil
       showDeleteConfirmation = false
       return

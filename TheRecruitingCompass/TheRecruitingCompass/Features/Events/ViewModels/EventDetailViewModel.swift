@@ -256,7 +256,7 @@ final class EventDetailViewModel {
 
   func markAsAttended() async {
     guard event?.attended != true else { return }
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     await ViewModelHelpers.withLoading(set: { self.isSaving = $0 }) {
       do {
         let request = EventUpdateRequest(attended: true)
@@ -310,7 +310,7 @@ final class EventDetailViewModel {
   }
 
   func deleteEvent() async {
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     await ViewModelHelpers.withLoading(set: { self.isDeleting = $0 }) {
       do {
         try await eventsService.deleteEvent(id: eventId)
@@ -377,7 +377,7 @@ final class EventDetailViewModel {
     guard let selectedCoachId, let event else { return }
     var currentCoaches = event.coachesPresent ?? []
     guard !currentCoaches.contains(selectedCoachId) else { return }
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
 
     isUpdatingCoaches = true
     defer {
@@ -403,7 +403,7 @@ final class EventDetailViewModel {
   }
 
   func removeCoach(id coachId: String) async {
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     guard let event else { return }
     let currentCoaches = (event.coachesPresent ?? []).filter { $0 != coachId }
 
@@ -437,7 +437,7 @@ final class EventDetailViewModel {
 
   func addMetric() async {
     guard let userId, let value = newMetricData.parsedValue else { return }
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     guard let familyUnitId = familyManager.resolvedFamilyUnitId else {
       errorMessage = FamilyUnitID.MissingError.missing.errorDescription
       return
@@ -473,7 +473,7 @@ final class EventDetailViewModel {
   }
 
   func deleteMetric(id metricId: String) async {
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     do {
       try await eventsService.deleteMetric(id: metricId)
       metrics.removeAll { $0.id == metricId }

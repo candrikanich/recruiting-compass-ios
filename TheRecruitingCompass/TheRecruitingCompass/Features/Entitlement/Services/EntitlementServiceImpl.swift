@@ -25,6 +25,13 @@ final class EntitlementServiceImpl: EntitlementManaging, Sendable {
     return rows.first
   }
 
+  func fetchCanWrite(familyUnitId: String) async throws -> Bool {
+    try await supabaseManager.client
+      .rpc("family_can_write", params: ["p_family_unit_id": familyUnitId])
+      .execute()
+      .value
+  }
+
   func fetchTrialCountdownVisible() async throws -> Bool {
     try await supabaseManager.client
       .rpc("trial_countdown_visible")

@@ -94,7 +94,7 @@ final class CommunicationTemplatesViewModel {
   }
 
   func saveTemplate() async {
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     guard canSave else { return }
 
     errorMessage = nil
@@ -128,7 +128,7 @@ final class CommunicationTemplatesViewModel {
   }
 
   func executeDelete() async {
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     guard let id = templateToDeleteId else { return }
 
     do {
