@@ -7,17 +7,19 @@ enum BiometricError: LocalizedError {
   case cancelled
   case failed
 
-  var errorDescription: String? {
+  var errorDescription: String? { message(for: .current) }
+
+  func message(for biometry: LABiometryType) -> String? {
     switch self {
     case .notAvailable:
-      return String(localized: "Face ID isn’t available. Turn it on in Settings, or use your password.")
+      return String(localized: "\(biometry.displayName) isn’t available. Turn it on in Settings, or use your password.")
     case .lockout:
       return String(
         localized: "Too many tries. Lock your device, unlock it with your passcode, then try again. Or use your password.")
     case .cancelled:
       return nil
     case .failed:
-      return String(localized: "Face ID didn’t recognize you. Try again, or use your password.")
+      return String(localized: "\(biometry.displayName) didn’t recognize you. Try again, or use your password.")
     }
   }
 }

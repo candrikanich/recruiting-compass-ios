@@ -1,3 +1,4 @@
+import LocalAuthentication
 import SwiftUI
 import XCTest
 @testable import TheRecruitingCompass
@@ -22,6 +23,34 @@ final class BiometricLockViewTests: XCTestCase {
         try await assertMessageShownInFull(failure, on: screen)
       }
     }
+  }
+
+  /// Phones without Face ID were told to use it.
+  func test_lockNamesTheSensorTheDeviceHas() async throws {
+    AccessibilityAutomation.require()
+    for (biometry, name) in [(LABiometryType.touchID, "Touch ID"), (.faceID, "Face ID"), (.opticID, "Optic ID")] {
+      let message = try XCTUnwrap(BiometricError.failed.message(for: biometry))
+      XCTAssertTrue(message.hasPrefix(name), message)
+      XCTAssertNotNil(UIImage(systemName: biometry.systemImage), "no icon for \(name)")
+
+      let manager = try await lockedManager(failingWith: .failed)
+      let host = UIHostingController(rootView: BiometricLockView(authManager: manager, biometry: biometry))
+      let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+      let window = UIWindow(windowScene: scene)
+      window.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+      window.rootViewController = host
+      window.makeKeyAndVisible()
+      defer { window.isHidden = true }
+      try await Task.sleep(for: .seconds(0.5))
+      host.view.layoutIfNeeded()
+      XCTAssertNotNil(element(labelled: "Sign in with \(name)", in: host.view), "heading doesn't say \(name)")
+      XCTAssertNotNil(element(labelled: message, in: host.view), "message doesn't say \(name)")
+    }
+  }
+
+  func test_unknownSensor_fallsBackToFaceID() {
+    XCTAssertEqual(LABiometryType.none.displayName, "Face ID")
+    XCTAssertEqual(LABiometryType.none.systemImage, "faceid")
   }
 
   // MARK: - Helpers
