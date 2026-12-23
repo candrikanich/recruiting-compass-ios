@@ -425,6 +425,50 @@ final class DashboardViewModelCacheTests: XCTestCase {
     XCTAssertEqual(storedSchoolCount(theirs), 9)
   }
 
+  // A generation older than the newest load's: the refusal answers a request that was since replaced.
+  func testARefusalFromAReplacedLoadLeavesNewerDataAloneButRemovesTheFile() async {
+    await sut.fetchDashboardData()
+
+    sut.dropDashboardIfAccessDenied(denied, requestedFor: mine, generation: 0)
+
+    XCTAssertEqual(sut.stats?.schoolCount, 2)
+    XCTAssertFalse(sut.allSchools.isEmpty)
+    XCTAssertNil(storedSchoolCount())
+  }
+
+  func testARefusalFromAReplacedLoadStillClearsItsOwnSavedCopyFromTheScreen() async {
+    seed()
+    summary.result = .failure(URLError(.notConnectedToInternet))
+    dashboard.shouldThrowFetchStats = true
+    failPerTableReads()
+    await sut.fetchDashboardData()
+    XCTAssertEqual(sut.stats?.schoolCount, 9)
+
+    sut.dropDashboardIfAccessDenied(denied, requestedFor: mine, generation: 0)
+
+    XCTAssertNil(sut.cacheNote)
+    XCTAssertNil(sut.stats)
+    XCTAssertNil(sut.lastUpdated)
+    XCTAssertTrue(sut.allSchools.isEmpty)
+    for id in [DashboardWidgetID.upcomingEvents, .performance, .interactionTrends, .coachFollowup] {
+      XCTAssertEqual(sut.widgetLoads[id], .failed, "\(id)")
+    }
+  }
+
+  func testARefusalForAnotherScopeFromAReplacedLoadLeavesTheSavedCopyOnScreen() async {
+    let theirs = DashboardCacheScope(userId: "user-1", familyUnitId: "family-1", athleteId: "athlete-2", role: "player")
+    seed()
+    summary.result = .failure(URLError(.notConnectedToInternet))
+    dashboard.shouldThrowFetchStats = true
+    await sut.fetchDashboardData()
+
+    sut.dropDashboardIfAccessDenied(denied, requestedFor: theirs, generation: 0)
+
+    XCTAssertNotNil(sut.cacheNote)
+    XCTAssertEqual(sut.stats?.schoolCount, 9)
+    XCTAssertEqual(storedSchoolCount(), 9)
+  }
+
   func testAMembershipReadWithTheSwitchesOffStillRemovesALostFamily() async {
     let lost = DashboardCacheScope(userId: "user-1", familyUnitId: "family-lost", athleteId: "user-1", role: "player")
     seed(lost)

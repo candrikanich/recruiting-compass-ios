@@ -162,7 +162,9 @@ final class TimelineViewModelCacheTests: XCTestCase {
 
     await sut.loadSummary()
 
-    XCTAssertEqual(sut.nextSteps.map(\.taskId), [])
+    // The Timeline screen lists these directly, resolved phase or not.
+    XCTAssertEqual(sut.whatMattersItems.map(\.taskId), [])
+    XCTAssertNil(sut.currentTask)
     XCTAssertNil(storedSteps)
   }
 
