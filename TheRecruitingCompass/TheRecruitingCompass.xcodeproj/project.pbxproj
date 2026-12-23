@@ -79,6 +79,7 @@
 			membershipExceptions = (
 				Core/Theme/AppColors.swift,
 				Core/Theme/AppFonts.swift,
+				Core/Utilities/AppGroup.swift,
 				Core/Widgets/NextUpWidgetState.swift,
 				Core/Widgets/WidgetSnapshot.swift,
 				Core/Widgets/WidgetSnapshotStore.swift,

@@ -179,10 +179,8 @@ struct TheRecruitingCompassApp: App {
       }
       // AuthManager clears the user from several paths (logout, failed session restore,
       // aborted signup), so key off the user id itself rather than any one of them.
-      .onChange(of: authManager.user?.id) { previousUserId, _ in
-        guard previousUserId != nil else { return }
-        resetUserScopedState()
-      }
+      .tracksSharedItemsOwner(
+        userId: authManager.user?.id, isCheckingSession: authManager.isCheckingSession, reset: resetUserScopedState)
       // The store already reads as "not loaded" for a family it hasn't fetched; this makes it fetch.
       .onChange(of: familyManager.familyUnitId) { _, selected in
         guard authManager.isAuthenticated else { return }

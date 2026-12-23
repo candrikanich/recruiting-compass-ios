@@ -116,8 +116,10 @@ struct OnboardingContainerView: View {
   @ViewBuilder private var signOutHeader: some View {
     HStack {
       Spacer()
-      Button("Sign out") {
-        Task { try? await authManager.logout() }
+      SignOutButton {
+        try? await authManager.logout()
+      } label: {
+        Text("Sign out")
       }
       .font(.brand(.footnote))
       .foregroundStyle(.secondary)

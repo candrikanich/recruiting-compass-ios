@@ -7,9 +7,8 @@ private let logger = Logger(subsystem: "com.chrisandrikanich.TheRecruitingCompas
 /// The one file the app and its widgets share. Without the App Group entitlement there is no shared folder, and
 /// every call does nothing.
 struct WidgetSnapshotStore {
-  static let appGroup = "group.com.chrisandrikanich.TheRecruitingCompass"
   static let shared = WidgetSnapshotStore(
-    directory: FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup),
+    directory: AppGroup.directory,
     reloadWidgets: { WidgetCenter.shared.reloadAllTimelines() })
 
   private let file: URL?

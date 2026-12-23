@@ -1,0 +1,106 @@
+import SwiftUI
+
+/// What was shared from other apps and is waiting for review. Reached from the More row and the Home card.
+struct SharedItemsView: View {
+  var inbox: SharedItemsInbox = .shared
+  @State private var itemToDiscard: SharedItem?
+  @State private var showDiscardError = false
+  @State private var errorText: String? = String(localized: "Couldn't discard that. Please try again.")
+
+  var body: some View {
+    content
+      .navigationTitle("Shared items")
+      .navigationBarTitleDisplayMode(.inline)
+      .onAppear { inbox.reload() }
+      .refreshable { inbox.reload() }
+      .confirmationDialog(
+        "Discard this item?", isPresented: isConfirmingDiscard, titleVisibility: .visible, presenting: itemToDiscard
+      ) { item in
+        Button("Discard", role: .destructive) { showDiscardError = !inbox.discard(item) }
+        Button("Cancel", role: .cancel) {}
+      } message: { item in
+        Text("\(item.title) will be deleted from this device.")
+      }
+      .toast(isShowing: $showDiscardError, message: $errorText, type: .error, duration: 4.0)
+      .accessibilityIdentifier("shared_items_list")
+      .featureGated(.shareInbox)
+  }
+
+  private var isConfirmingDiscard: Binding<Bool> {
+    Binding(get: { itemToDiscard != nil }, set: { if !$0 { itemToDiscard = nil } })
+  }
+
+  @ViewBuilder
+  private var content: some View {
+    if inbox.items.isEmpty {
+      ContentUnavailableView {
+        Label("Nothing to review", systemImage: "square.and.arrow.down")
+      } description: {
+        Text("In Safari or another app, tap Share and choose Recruiting Compass. Camp pages, video links, and PDFs show up here.")
+      }
+    } else {
+      ScrollView {
+        LazyVStack(spacing: 12) {
+          ForEach(inbox.items) { item in
+            SharedItemCard(item: item) { itemToDiscard = item }
+          }
+        }
+        .padding(16)
+      }
+    }
+  }
+}
+
+private struct SharedItemCard: View {
+  let item: SharedItem
+  let onDiscard: () -> Void
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      VStack(alignment: .leading, spacing: 2) {
+        Label(item.kind.label, systemImage: item.kind.icon)
+          .font(.brand(.caption, weight: .medium))
+          .foregroundStyle(.secondary)
+        Text(item.title)
+          .font(.brand(.subheadline, weight: .semibold))
+        if let host = item.url?.host() {
+          Text(host)
+            .font(.brand(.caption))
+            .foregroundStyle(.secondary)
+        }
+        Text("Shared \(item.createdAt, format: .dateTime.month().day())")
+          .font(.brand(.caption))
+          .foregroundStyle(.secondary)
+      }
+      .accessibilityElement(children: .combine)
+
+      Button("Discard", action: onDiscard)
+        .buttonStyle(.bordered)
+        // A frame outside the button adds space, not tap area.
+        .controlSize(.large)
+        .accessibilityLabel("Discard \(item.title)")
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .padding(16)
+    .background(Color(.secondarySystemGroupedBackground))
+    .clipShape(.rect(cornerRadius: 12))
+  }
+}
+
+extension SharedItem.Kind {
+  var label: String {
+    switch self {
+    case .event: return String(localized: "Event")
+    case .video: return String(localized: "Video link")
+    case .document: return String(localized: "Document")
+    }
+  }
+
+  var icon: String {
+    switch self {
+    case .event: return "calendar"
+    case .video: return "play.rectangle"
+    case .document: return "doc"
+    }
+  }
+}

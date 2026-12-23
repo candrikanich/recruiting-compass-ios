@@ -73,7 +73,7 @@ struct GuardianClaimView: View {
         Text("You're signed in with a different account than \(details.guardianEmail). Sign out to confirm with the right one.")
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
-        Button("Sign out", role: .destructive) { Task { await viewModel.signOutToSwitchAccount() } }
+        SignOutButton(role: .destructive, action: viewModel.signOutToSwitchAccount) { Text("Sign out") }
           .buttonStyle(.bordered)
       } else if viewModel.isAuthenticated {
         Button(action: { Task { await viewModel.confirm() } }) {

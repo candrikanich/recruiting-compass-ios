@@ -4,7 +4,7 @@ enum AppDestination: String, CaseIterable, Identifiable {
   // Main: the tab bar on compact widths
   case dashboard, schools, coaches, interactions
   // Recruiting
-  case timeline, calendar, offers, documents, performance, inboundDrafts, analytics, activity
+  case timeline, calendar, offers, documents, performance, inboundDrafts, sharedItems, analytics, activity
   // Account
   case notifications, publicProfile, settings
   // Support
@@ -16,7 +16,7 @@ enum AppDestination: String, CaseIterable, Identifiable {
     switch self {
     case .dashboard, .schools, .coaches, .interactions:
       return .main
-    case .timeline, .calendar, .documents, .offers, .performance, .analytics, .activity, .inboundDrafts:
+    case .timeline, .calendar, .documents, .offers, .performance, .analytics, .activity, .inboundDrafts, .sharedItems:
       return .recruiting
     case .notifications, .publicProfile, .settings:
       return .account
@@ -53,6 +53,7 @@ enum AppDestination: String, CaseIterable, Identifiable {
     case .documents: return "doc.text"
     case .activity: return "list.bullet.rectangle"
     case .inboundDrafts: return "tray.and.arrow.down"
+    case .sharedItems: return "square.and.arrow.down"
     case .notifications: return "bell"
     case .publicProfile: return "person.crop.circle.badge.checkmark"
     case .settings: return "gear"
@@ -83,8 +84,15 @@ enum AppDestination: String, CaseIterable, Identifiable {
 
     /// The destinations in this group, with flag-gated items removed.
     @MainActor
-    func destinations(flags: FeatureFlagStore?) -> [AppDestination] {
-      destinationsIgnoringFlags.filter { $0 != .inboundDrafts || flags.isEnabled(.inboundDrafts) }
+    func destinations(flags: FeatureFlagStore?, sharesItems: Bool? = nil) -> [AppDestination] {
+      let sharesItems = sharesItems ?? SharedItemsInbox.shared.isShipped
+      return destinationsIgnoringFlags.filter {
+        switch $0 {
+        case .inboundDrafts: flags.isEnabled(.inboundDrafts)
+        case .sharedItems: sharesItems && flags.isEnabled(.shareInbox)
+        default: true
+        }
+      }
     }
   }
 }

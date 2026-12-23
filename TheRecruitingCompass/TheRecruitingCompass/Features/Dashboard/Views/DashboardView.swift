@@ -329,6 +329,8 @@ struct DashboardView: View {
 
       AwaySummarySection(viewModel: awayViewModel)
 
+      SharedItemsCard()
+
       if showsPendingAthleteCard {
         parentDayOneCard
       } else {
