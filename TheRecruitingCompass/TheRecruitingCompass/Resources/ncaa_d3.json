@@ -856,14 +856,6 @@
     "state": "NY"
   },
   {
-    "name": "Ferrum College",
-    "unitIds": ["232089"],
-    "conference": "Conference Carolinas",
-    "website": "www.ferrum.edu",
-    "athleticWebsite": "www.ferrumpanthers.com",
-    "state": "VA"
-  },
-  {
     "name": "Fitchburg State University",
     "unitIds": ["165820"],
     "conference": "Massachusetts State Collegiate Athletic Conference",
@@ -1538,7 +1530,7 @@
   {
     "name": "Maryville College (Tennessee)",
     "unitIds": ["220710"],
-    "conference": "Collegiate Conference of the South",
+    "conference": "Southern Athletic Association",
     "website": "www.maryvillecollege.edu",
     "athleticWebsite": "www.mcscots.com/landing/index",
     "state": "TN"
@@ -2576,14 +2568,6 @@
     "state": "MA"
   },
   {
-    "name": "Sul Ross State University",
-    "unitIds": ["228501"],
-    "conference": "Lone Star Conference",
-    "website": "www.sulross.edu",
-    "athleticWebsite": "www.srlobos.com",
-    "state": "TX"
-  },
-  {
     "name": "Susquehanna University",
     "unitIds": ["216278"],
     "conference": "Landmark Conference",
@@ -2965,14 +2949,6 @@
     "conference": "Southern Collegiate Athletic Conference",
     "website": "www.stthom.edu",
     "athleticWebsite": "www.ustcelts.com",
-    "state": "TX"
-  },
-  {
-    "name": "University of Texas at Dallas",
-    "unitIds": ["228787"],
-    "conference": "Lone Star Conference",
-    "website": "www.utdallas.edu",
-    "athleticWebsite": "utdcomets.com",
     "state": "TX"
   },
   {

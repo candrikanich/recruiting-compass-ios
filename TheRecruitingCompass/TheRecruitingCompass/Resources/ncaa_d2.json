@@ -680,6 +680,14 @@
     "state": "MI"
   },
   {
+    "name": "Ferrum College",
+    "unitIds": ["232089"],
+    "conference": "Conference Carolinas",
+    "website": "www.ferrum.edu",
+    "athleticWebsite": "www.ferrumpanthers.com",
+    "state": "VA"
+  },
+  {
     "name": "Flagler College",
     "unitIds": ["133711"],
     "conference": "Peach Belt Conference",
@@ -944,14 +952,6 @@
     "state": "TN"
   },
   {
-    "name": "Le Moyne College",
-    "unitIds": ["192323"],
-    "conference": "Northeast Conference",
-    "website": "www.lemoyne.edu",
-    "athleticWebsite": "www.lemoynedolphins.com",
-    "state": "NY"
-  },
-  {
     "name": "Lee University",
     "unitIds": ["220613"],
     "conference": "Gulf South Conference",
@@ -1102,14 +1102,6 @@
     "website": "www.mercy.edu",
     "athleticWebsite": "www.mercyathletics.com",
     "state": "NY"
-  },
-  {
-    "name": "Mercyhurst University",
-    "unitIds": ["213987"],
-    "conference": "Northeast Conference",
-    "website": "mercyhurst.edu",
-    "athleticWebsite": "www.hurstathletics.com",
-    "state": "PA"
   },
   {
     "name": "Metropolitan State University of Denver",
@@ -1765,6 +1757,14 @@
     "state": "NY"
   },
   {
+    "name": "Sul Ross State University",
+    "unitIds": ["228501"],
+    "conference": "Lone Star Conference",
+    "website": "www.sulross.edu",
+    "athleticWebsite": "www.srlobos.com",
+    "state": "TX"
+  },
+  {
     "name": "Texas A&M International University",
     "unitIds": ["226152"],
     "conference": "Lone Star Conference",
@@ -2061,14 +2061,6 @@
     "state": "NE"
   },
   {
-    "name": "University of New Haven",
-    "unitIds": ["129941"],
-    "conference": "Northeast Conference",
-    "website": "www.newhaven.edu",
-    "athleticWebsite": "www.newhavenchargers.com",
-    "state": "CT"
-  },
-  {
     "name": "University of North Carolina at Pembroke",
     "unitIds": ["199281"],
     "conference": "Conference Carolinas",
@@ -2149,6 +2141,14 @@
     "state": "FL"
   },
   {
+    "name": "University of Texas at Dallas",
+    "unitIds": ["228787"],
+    "conference": "Lone Star Conference",
+    "website": "www.utdallas.edu",
+    "athleticWebsite": "utdcomets.com",
+    "state": "TX"
+  },
+  {
     "name": "University of the District of Columbia",
     "unitIds": ["131399"],
     "conference": "East Coast Conference",
@@ -2171,14 +2171,6 @@
     "website": "www.uwf.edu",
     "athleticWebsite": "www.goargos.com",
     "state": "FL"
-  },
-  {
-    "name": "University of West Georgia",
-    "unitIds": ["141334"],
-    "conference": "Atlantic Sun Conference",
-    "website": "www.westga.edu",
-    "athleticWebsite": "www.uwgathletics.com",
-    "state": "GA"
   },
   {
     "name": "University of Wisconsin-Parkside",
