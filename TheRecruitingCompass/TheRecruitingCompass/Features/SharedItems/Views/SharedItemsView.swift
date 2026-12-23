@@ -100,13 +100,11 @@ private struct SharedItemCard: View {
 
   @ViewBuilder
   private var buttons: some View {
-    if item.kind.isReviewable {
-      Button("Review", action: onReview)
-        .buttonStyle(.borderedProminent)
-        // A frame outside the button adds space, not tap area.
-        .controlSize(.large)
-        .accessibilityLabel("Review \(item.title)")
-    }
+    Button("Review", action: onReview)
+      .buttonStyle(.borderedProminent)
+      // A frame outside the button adds space, not tap area.
+      .controlSize(.large)
+      .accessibilityLabel("Review \(item.title)")
     Button("Discard", action: onDiscard)
       .buttonStyle(.bordered)
       .controlSize(.large)
@@ -115,9 +113,6 @@ private struct SharedItemCard: View {
 }
 
 extension SharedItem.Kind {
-  /// Events get their form in the next step of the plan (planning/2026-12-22-share-extension-plan.md).
-  var isReviewable: Bool { self != .event }
-
   var label: String {
     switch self {
     case .event: return String(localized: "Event")

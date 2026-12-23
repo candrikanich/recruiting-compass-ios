@@ -57,27 +57,62 @@ final class SharedItemsInboxTests: XCTestCase {
     XCTAssertEqual(store.items(), [])
   }
 
-  func test_signOutReset_deletesSharedItems() throws {
+  func test_choosingToSignOut_deletesSharedItems() async throws {
     let inbox = SharedItemsInbox(store: store, isShipped: true)
     inbox.userChanged(to: "user-a")
     try store.add(kind: .event, title: "Camp")
     inbox.reload()
+
+    var itemsDuringSignOut = 0
+    await inbox.signOut { itemsDuringSignOut = store.items().count }
+
+    XCTAssertEqual(itemsDuringSignOut, 1)
+    XCTAssertEqual(inbox.items, [])
+    inbox.userChanged(to: "user-a")
+    XCTAssertEqual(inbox.items, [])
+  }
+
+  /// An expired session or a failed Face ID check signs out without the button that warns.
+  func test_signedOutByTheApp_hidesItemsUntilTheSamePersonSignsIn() throws {
+    let inbox = SharedItemsInbox(store: store, isShipped: true)
+    inbox.userChanged(to: "user-a")
+    let item = try store.add(kind: .event, title: "Camp")
+    inbox.reload()
+
+    signOutByTheApp(inbox, from: "user-a")
+    XCTAssertEqual(inbox.items, [])
+    XCTAssertThrowsError(try store.add(kind: .event, title: "Shared while signed out"))
+
+    UserScopedStateReset.userChanged(from: nil, to: "user-a", sharedItems: inbox) { XCTFail("nothing to reset") }
+    XCTAssertEqual(inbox.items, [item])
+  }
+
+  func test_signedOutByTheApp_thenSomeoneElseSignsIn_deletesItems() throws {
+    let inbox = SharedItemsInbox(store: store, isShipped: true)
+    inbox.userChanged(to: "user-a")
+    try store.add(kind: .event, title: "Camp")
+    signOutByTheApp(inbox, from: "user-a")
+
+    inbox.userChanged(to: "user-b")
+    XCTAssertEqual(inbox.items, [])
+    inbox.userChanged(to: "user-a")
+    XCTAssertEqual(inbox.items, [])
+  }
+
+  /// What the app root runs when the user goes away, with the real reset.
+  private func signOutByTheApp(_ inbox: SharedItemsInbox, from id: String) {
     let suite = "SharedItemsInboxTests-\(UUID().uuidString)"
     let defaults = UserDefaults(suiteName: suite)!
     defer { defaults.removePersistentDomain(forName: suite) }
-
-    UserScopedStateReset.run(
-      familyManager: FamilyManager(familyService: MockFamilyService(), authManager: MockAuthManager()),
-      nuxProgressManager: NuxProgressManager(service: MockNuxProgressService()),
-      onboardingManager: OnboardingManager(),
-      entitlementStore: EntitlementStore(service: MockEntitlementService()),
-      recentSearches: RecentSearchesStore(defaults: defaults),
-      sharedItems: inbox
-    )
-
-    XCTAssertEqual(inbox.items, [])
-    store.setOwner("user-a")
-    XCTAssertEqual(store.items(), [])
+    UserScopedStateReset.userChanged(from: id, to: nil, sharedItems: inbox) {
+      UserScopedStateReset.run(
+        familyManager: FamilyManager(familyService: MockFamilyService(), authManager: MockAuthManager()),
+        nuxProgressManager: NuxProgressManager(service: MockNuxProgressService()),
+        onboardingManager: OnboardingManager(),
+        entitlementStore: EntitlementStore(service: MockEntitlementService()),
+        recentSearches: RecentSearchesStore(defaults: defaults)
+      )
+    }
   }
 
   // MARK: Account changes, as the app root reports them
@@ -86,7 +121,7 @@ final class SharedItemsInboxTests: XCTestCase {
     let inbox = SharedItemsInbox(store: store, isShipped: true)
     inbox.userChanged(to: "user-a")
     try store.add(kind: .event, title: "Camp")
-    UserScopedStateReset.userChanged(from: "user-a", to: "user-b", sharedItems: inbox, reset: inbox.deleteAll)
+    UserScopedStateReset.userChanged(from: "user-a", to: "user-b", sharedItems: inbox) {}
     XCTAssertEqual(store.ownerId, "user-b")
     XCTAssertEqual(inbox.items, [])
   }
@@ -110,7 +145,7 @@ final class SharedItemsInboxTests: XCTestCase {
     let inbox = SharedItemsInbox(store: store, isShipped: true)
     inbox.userChanged(to: "abc-1")
     let item = try store.add(kind: .event, title: "Camp")
-    UserScopedStateReset.userChanged(from: "abc-1", to: "ABC-1", sharedItems: inbox, reset: inbox.deleteAll)
+    UserScopedStateReset.userChanged(from: "abc-1", to: "ABC-1", sharedItems: inbox) { XCTFail("same user") }
     XCTAssertEqual(inbox.items, [item])
   }
 

@@ -1,6 +1,6 @@
 import Foundation
 
-struct CreateEventData {
+struct CreateEventData: Equatable {
   var type: EventType?
   var name: String = ""
   /// Defaults to today so the form's Start Date picker reflects a real model

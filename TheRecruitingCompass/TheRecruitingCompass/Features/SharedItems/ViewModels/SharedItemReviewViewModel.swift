@@ -19,6 +19,7 @@ final class SharedItemReviewViewModel: Identifiable {
     case fileMissing
     case video(VideoLinksEditorViewModel, VideoLinkDraft)
     case document(DocumentsListViewModel)
+    case event(CreateEventViewModel)
   }
 
   let item: SharedItem
@@ -33,6 +34,7 @@ final class SharedItemReviewViewModel: Identifiable {
   private let videoLinksService: any VideoLinksManaging
   private let documentsService: (any DocumentsManaging)?
   private let schoolsService: (any SchoolsManaging)?
+  private let eventsService: any EventsManaging
   private let entitlementService: any EntitlementManaging
 
   nonisolated deinit {}
@@ -45,6 +47,7 @@ final class SharedItemReviewViewModel: Identifiable {
     videoLinksService: any VideoLinksManaging = VideoLinksServiceImpl(),
     documentsService: (any DocumentsManaging)? = nil,
     schoolsService: (any SchoolsManaging)? = nil,
+    eventsService: any EventsManaging = EventsServiceImpl(),
     entitlementService: any EntitlementManaging = EntitlementServiceImpl(supabaseManager: .shared)
   ) {
     self.item = item
@@ -54,6 +57,7 @@ final class SharedItemReviewViewModel: Identifiable {
     self.videoLinksService = videoLinksService
     self.documentsService = documentsService
     self.schoolsService = schoolsService
+    self.eventsService = eventsService
     self.entitlementService = entitlementService
   }
 
@@ -70,7 +74,9 @@ final class SharedItemReviewViewModel: Identifiable {
     do {
       let recipients = try await familyManager.athleteRecipients()
       switch recipients.count {
-      case 0: step = .noAthlete
+      case 0:
+        guard let me = eventRecipientWithoutAthlete else { return step = .noAthlete }
+        await choose(me)
       case 1: await choose(recipients[0])
       default: step = .chooseAthlete(recipients)
       }
@@ -94,7 +100,7 @@ final class SharedItemReviewViewModel: Identifiable {
     switch item.kind {
     case .video: await openVideoForm(for: recipient)
     case .document: await openDocumentForm(for: recipient)
-    case .event: step = .failed
+    case .event: openEventForm(for: recipient)
     }
   }
 
@@ -108,6 +114,25 @@ final class SharedItemReviewViewModel: Identifiable {
     let store = EntitlementStore(service: entitlementService)
     await store.load(familyUnitId: recipient.familyUnitId)
     return store
+  }
+
+  /// Events belong to the family, so a parent can add one before their athlete joins.
+  private var eventRecipientWithoutAthlete: AthleteRecipient? {
+    guard item.kind == .event, let user = authManager.user, let family = FamilyUnitID.normalized(familyManager.familyUnitId)
+    else { return nil }
+    return AthleteRecipient(userId: user.id, familyUnitId: family, name: user.fullName ?? "", familyLabel: nil)
+  }
+
+  /// The access rules only accept an event under the signed-in user's own ID; the family is the athlete's.
+  private func openEventForm(for recipient: AthleteRecipient) {
+    guard let userId = authManager.user?.id else {
+      step = .failed
+      return
+    }
+    let draft = SharedPageParser.draft(
+      page: inbox.page(for: item), title: item.title, url: item.url, sharedAt: item.createdAt)
+    step = .event(CreateEventViewModel(
+      eventsService: eventsService, userId: userId, familyUnitId: recipient.familyUnitId, draft: draft))
   }
 
   private func openVideoForm(for recipient: AthleteRecipient) async {

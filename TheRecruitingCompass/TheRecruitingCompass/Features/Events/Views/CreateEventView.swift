@@ -7,22 +7,20 @@ struct CreateEventView: View {
   @FocusState private var isURLFocused: Bool
   @AccessibilityFocusState private var accessibilityField: CreateEventViewModel.FoldedField?
 
+  private let athleteName: String?
   let onEventCreated: (String) -> Void
 
   init(eventsService: EventsManaging, userId: String, familyUnitId: String, onEventCreated: @escaping (String) -> Void) {
-    _viewModel = State(initialValue: CreateEventViewModel(
-      eventsService: eventsService,
-      userId: userId,
-      familyUnitId: familyUnitId
-    ))
-    self.onEventCreated = onEventCreated
+    self.init(
+      viewModel: CreateEventViewModel(eventsService: eventsService, userId: userId, familyUnitId: familyUnitId),
+      onEventCreated: onEventCreated)
   }
 
-  // MARK: - Computed
-
-  private var hasUnsavedChanges: Bool {
-    viewModel.formData.type != nil ||
-    !viewModel.formData.name.isEmpty
+  /// `athleteName` says whose event it is when that isn't the user.
+  init(viewModel: CreateEventViewModel, athleteName: String? = nil, onEventCreated: @escaping (String) -> Void) {
+    _viewModel = State(initialValue: viewModel)
+    self.athleteName = athleteName
+    self.onEventCreated = onEventCreated
   }
 
   // MARK: - Body
@@ -31,7 +29,9 @@ struct CreateEventView: View {
     ScrollViewReader { proxy in
       VStack(spacing: 0) {
         Form {
+          if viewModel.isPrefilled { PrefilledEventNote(athleteName: athleteName) }
           eventInfoSection
+          if !viewModel.dateChoices.isEmpty { EventDateChoicesSection(viewModel: viewModel) }
           dateTimeSection
           Section {
             MoreDetailsToggle(
@@ -58,7 +58,7 @@ struct CreateEventView: View {
     .toolbar {
       ToolbarItem(placement: .topBarLeading) {
         Button {
-          if hasUnsavedChanges {
+          if viewModel.hasUnsavedChanges {
             showDiscardAlert = true
           } else {
             dismiss()
@@ -66,7 +66,7 @@ struct CreateEventView: View {
         } label: {
           Label("Back", systemImage: "chevron.left")
         }
-        .accessibilityLabel(String(localized: "Back to events list"))
+        .accessibilityLabel(viewModel.isPrefilled ? String(localized: "Back") : String(localized: "Back to events list"))
       }
     }
     .alert("Error", isPresented: $viewModel.isShowingError) {
@@ -169,18 +169,19 @@ struct CreateEventView: View {
   @ViewBuilder
   private var dateTimeSection: some View {
     Section {
-      DatePicker(
-        "Start date *",
-        selection: Binding(
-          get: { viewModel.formData.startDate ?? .now },
-          set: { viewModel.handleStartDateChanged($0) }
-        ),
-        displayedComponents: .date
-      )
-      .accessibilityLabel(String(localized: "Start date, required field"))
-      .accessibilityIdentifier("start-date-picker")
-      .overlay(alignment: .bottom) {
-        validationMessage(for: "startDate")
+      if let startDate = viewModel.formData.startDate {
+        DatePicker(
+          "Start date *",
+          selection: Binding(get: { startDate }, set: { viewModel.handleStartDateChanged($0) }),
+          displayedComponents: .date
+        )
+        .accessibilityLabel(String(localized: "Start date, required field"))
+        .accessibilityIdentifier("start-date-picker")
+        .overlay(alignment: .bottom) {
+          validationMessage(for: "startDate")
+        }
+      } else {
+        EmptyStartDateRow(onChoose: viewModel.handleStartDateChanged)
       }
 
       Toggle("Start time", isOn: Binding(
@@ -419,7 +420,7 @@ struct CreateEventView: View {
       }
 
       Button {
-        if hasUnsavedChanges {
+        if viewModel.hasUnsavedChanges {
           showDiscardAlert = true
         } else {
           dismiss()
@@ -430,7 +431,7 @@ struct CreateEventView: View {
           .padding(.vertical, 12)
       }
       .buttonStyle(.bordered)
-      .accessibilityLabel(String(localized: "Cancel and return to events"))
+      .accessibilityLabel(viewModel.isPrefilled ? String(localized: "Cancel") : String(localized: "Cancel and return to events"))
       .accessibilityIdentifier("cancel-button")
     }
     .padding()

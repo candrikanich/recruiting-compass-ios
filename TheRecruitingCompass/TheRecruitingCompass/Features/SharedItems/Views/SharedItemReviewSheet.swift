@@ -32,6 +32,14 @@ struct SharedItemReviewSheet: View {
         .onChange(of: documents.isUploadFormPresented) { _, isPresented in
           if !isPresented { dismiss() }
         }
+    case .event(let form):
+      NavigationStack {
+        CreateEventView(viewModel: form, athleteName: viewModel.athleteName) { _ in
+          viewModel.saved()
+          dismiss()
+        }
+      }
+      .interactiveDismissDisabled(form.isSaving || form.hasUnsavedChanges)
     default:
       NavigationStack {
         beforeForm
@@ -49,7 +57,7 @@ struct SharedItemReviewSheet: View {
   @ViewBuilder
   private var beforeForm: some View {
     switch viewModel.step {
-    case .loading, .video, .document:
+    case .loading, .video, .document, .event:
       ProgressView("Loading")
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     case .chooseAthlete(let athletes):

@@ -54,6 +54,16 @@ final class SharedItemsInbox {
     return url
   }
 
+  /// An unreadable page is treated as a bare link: the user can still fill in the form.
+  func page(for item: SharedItem) -> SharedPage? {
+    do {
+      return try store.page(for: item)
+    } catch {
+      logger.error("Couldn't read a shared page: \(error.localizedDescription)")
+      return nil
+    }
+  }
+
   private func remove(_ item: SharedItem, onFailure message: String) {
     do {
       try store.remove(item)
@@ -66,7 +76,14 @@ final class SharedItemsInbox {
     }
   }
 
-  func deleteAll() {
+  /// Only a sign-out the user chose deletes items. When the app signs someone out itself, there is no chance to warn,
+  /// so their items stay on disk, hidden, until they sign back in or someone else does.
+  func signOut(_ action: () async -> Void) async {
+    await action()
+    deleteAll()
+  }
+
+  private func deleteAll() {
     do {
       try store.removeAll()
     } catch {

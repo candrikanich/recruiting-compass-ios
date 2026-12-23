@@ -4,7 +4,8 @@ import SwiftUI
 /// Debug-only launch target (`--shared-items-gallery`): the real shared items list and sign-out button over a temporary
 /// folder seeded with three items, so UI tests reach them without the share extension, a backend or a sign-in.
 /// Reviewing saves to stand-ins for a parent of one athlete. `--shared-items-slow-save` holds each save for a few seconds,
-/// and `--shared-items-empty` seeds nothing. `--shared-items-arriving` also seeds nothing and swaps the list for a button
+/// `--shared-items-two-dates` shares a camp page that doesn't say which of its dates is the camp's, and
+/// `--shared-items-empty` seeds nothing. `--shared-items-arriving` also seeds nothing and swaps the list for a button
 /// that saves an item without telling the app, as sharing from Safari in Split View does. Compiled out of Release.
 struct SharedItemsGalleryApp: App {
   private let store: SharedItemStore
@@ -24,7 +25,7 @@ struct SharedItemsGalleryApp: App {
       NavigationStack {
         content.safeAreaInset(edge: .bottom) { accountBar }
       }
-      .tracksSharedItemsOwner(userId: userId, isCheckingSession: false, inbox: inbox, reset: inbox.deleteAll)
+      .tracksSharedItemsOwner(userId: userId, isCheckingSession: false, inbox: inbox, reset: {})
     }
   }
 
@@ -62,7 +63,9 @@ private enum SharedItemsGallery {
     let store = SharedItemStore(
       directory: FileManager.default.temporaryDirectory.appending(path: "SharedItemsGallery-\(UUID().uuidString)"))
     store.setOwner(userId)
-    if arguments.allSatisfy({ !["--shared-items-empty", "--shared-items-arriving"].contains($0) }) { seed(store) }
+    if arguments.allSatisfy({ !["--shared-items-empty", "--shared-items-arriving"].contains($0) }) {
+      seed(store, campDates: arguments.contains("--shared-items-two-dates") ? twoDates : oneDate)
+    }
     return store
   }
 
@@ -84,7 +87,8 @@ private enum SharedItemsGallery {
     let delay: Duration = ProcessInfo.processInfo.arguments.contains("--shared-items-slow-save") ? .seconds(8) : .zero
     return SharedItemReviewViewModel(
       item: item, inbox: inbox, familyManager: family, authManager: auth,
-      videoLinksService: GalleryVideoLinksService(delay: delay), documentsService: GalleryDocumentsService(delay: delay))
+      videoLinksService: GalleryVideoLinksService(delay: delay), documentsService: GalleryDocumentsService(delay: delay),
+      eventsService: GalleryEventsService(delay: delay))
   }
 
   private static func member(_ id: String, role: String, name: String) -> FamilyMember {
@@ -93,9 +97,15 @@ private enum SharedItemsGallery {
       user: FamilyMemberUser(id: id, email: "\(id)@example.com", fullName: name, role: role))
   }
 
-  private static func seed(_ store: SharedItemStore) {
+  private static let oneDate = "Date: January 23, 2100"
+  private static let twoDates = "Date: January 10, 2100\nThis camp runs January 10-11, 2100"
+
+  private static func seed(_ store: SharedItemStore, campDates: String) {
+    let camp = "Winter Prospect Camp"
     do {
-      try store.add(kind: .event, title: "Winter Prospect Camp", url: URL(string: "https://register.example.com/camp"))
+      try store.add(
+        kind: .event, title: camp, url: URL(string: "https://register.example.com/camp"),
+        page: SharedPage(title: camp, headings: [camp], text: "\(camp)\n\(campDates)"))
       try store.add(kind: .video, title: "Fall highlights", url: URL(string: "https://youtu.be/example"))
       let pdf = FileManager.default.temporaryDirectory.appending(path: "transcript.pdf")
       try Data("%PDF".utf8).write(to: pdf)
@@ -149,5 +159,36 @@ private struct GalleryDocumentsService: DocumentsManaging {
   func shareDocument(documentId: String, schoolId: String) async throws { throw NotInGalleryError() }
   func revokeShare(documentId: String, schoolId: String) async throws { throw NotInGalleryError() }
   func deleteDocument(id: String, userId: String) async throws { throw NotInGalleryError() }
+}
+
+private struct GalleryEventsService: EventsManaging {
+  let delay: Duration
+
+  func createEvent(_ request: CreateEventRequest) async throws -> FullEvent {
+    try await Task.sleep(for: delay)
+    return FullEvent(
+      id: UUID().uuidString, name: request.name, type: request.type, schoolId: request.schoolId,
+      location: request.location, address: request.address, city: request.city, state: request.state,
+      startDate: request.startDate, startTime: request.startTime, endDate: request.endDate, endTime: request.endTime,
+      checkinTime: request.checkinTime, url: request.url, description: request.description,
+      eventSource: request.eventSource, cost: request.cost, registered: request.registered, attended: request.attended,
+      performanceNotes: request.performanceNotes, userId: request.userId, createdAt: "", coachesPresent: nil,
+      updatedAt: "")
+  }
+  func fetchSchools(familyUnitId: String) async throws -> [SchoolSummary] { [] }
+  func fetchEvent(id: String, userId: String) async throws -> FullEvent { throw NotInGalleryError() }
+  func fetchEvents(userId: String) async throws -> [FullEvent] { throw NotInGalleryError() }
+  func fetchVisitEvents(userId: String) async throws -> [SchoolVisitEvent] { throw NotInGalleryError() }
+  func updateEvent(id: String, request: EventUpdateRequest) async throws -> FullEvent { throw NotInGalleryError() }
+  func deleteEvent(id: String) async throws { throw NotInGalleryError() }
+  func createSchool(
+    name: String, location: String?, userId: String, familyUnitId: String?
+  ) async throws -> SchoolSummary { throw NotInGalleryError() }
+  func fetchSchoolName(schoolId: String) async throws -> String? { throw NotInGalleryError() }
+  func fetchCoaches(schoolId: String, userId: String) async throws -> [Coach] { throw NotInGalleryError() }
+  func fetchMetrics(eventId: String, userId: String) async throws -> [PerformanceMetric] { throw NotInGalleryError() }
+  func createMetric(_ request: CreateMetricRequest) async throws -> PerformanceMetric { throw NotInGalleryError() }
+  func deleteMetric(id: String) async throws { throw NotInGalleryError() }
+  func createInteraction(_ request: CreateInteractionRequest) async throws { throw NotInGalleryError() }
 }
 #endif

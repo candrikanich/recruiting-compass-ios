@@ -4,11 +4,10 @@ import Foundation
 /// Mirrors web's `resetAppState()`. Lives here, not in the app view, so a test can run it.
 enum UserScopedStateReset {
   /// `reset` runs only when the account really changed. A user saved by an older build can carry the same ID in
-  /// uppercase, and resetting for that would delete shared items their owner never reviewed.
+  /// uppercase, and that is not a new user.
   @MainActor
   static func userChanged(from previousId: String?, to id: String?, sharedItems: SharedItemsInbox? = nil, reset: () -> Void) {
     if let previousId, previousId.lowercased() != id?.lowercased() { reset() }
-    // After the reset, which forgets the owner.
     (sharedItems ?? .shared).userChanged(to: id)
   }
 
@@ -19,13 +18,11 @@ enum UserScopedStateReset {
     onboardingManager: OnboardingManager,
     entitlementStore: EntitlementStore,
     recentSearches: RecentSearchesStore = .shared,
-    sharedItems: SharedItemsInbox? = nil,
     dashboardCache: DashboardCache = .live
   ) {
     dashboardCache.purgeAll()
     familyManager.reset()
     recentSearches.clearAll()
-    (sharedItems ?? .shared).deleteAll()
     nuxProgressManager.reset()
     onboardingManager.reset()
     entitlementStore.reset()
