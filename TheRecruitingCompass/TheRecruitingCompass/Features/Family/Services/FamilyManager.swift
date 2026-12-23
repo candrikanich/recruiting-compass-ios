@@ -17,6 +17,8 @@ final class FamilyManager {
   var familyUnit: FamilyUnit?
   /// Drives the family-required gate. Stays `unknown` until the first read finishes (loading is not "no family").
   private(set) var membership: FamilyMembershipStatus = .unknown
+  /// The newest family read failed, so the members on screen may be out of date.
+  private(set) var didLastReadFail = false
   /// Server-resolved family labels by family unit id (from `/api/family/inbound-address`); empty on API versions
   /// without `familyLabel`, in which case the athlete switcher shows no family text.
   var familyLabels: [String: String] = [:]
@@ -93,6 +95,20 @@ final class FamilyManager {
   /// One entry per family, labelled by its player; the switcher only shows when there are two or more.
   var familyChoices: [FamilySelection.Choice] {
     FamilySelection.choices(memberships: memberships, labels: familyLabels)
+  }
+
+  var membershipFamilyIds: Set<String> {
+    Set(memberships.map(\.familyUnitId) + [familyUnitId].compactMap(\.self))
+  }
+
+  /// Whose cached dashboard may be shown to `userId` right now.
+  func dashboardCacheScope(userId: String?) -> DashboardCacheScope? {
+    guard let userId, let familyUnitId = resolvedFamilyUnitId, let currentMember,
+          currentMember.userId == userId else { return nil }
+    return DashboardCacheScope(
+      userId: userId, familyUnitId: familyUnitId, athleteId: selectedAthlete?.userId ?? userId,
+      role: currentMember.role
+    )
   }
 
   /// `familyUnitId` normalized for inserts: nil (never "") when no family is loaded yet.
@@ -179,6 +195,7 @@ final class FamilyManager {
         membership = FamilyGate.status(afterReading: nil)
       }
       guard isCurrent(userId, loadSession) else { return }
+      didLastReadFail = false
       lastLoadedAt = now()
       lastLoadedUserId = userId
       // Display-only and a separate web request: it must not hold the family gate open.
@@ -189,6 +206,7 @@ final class FamilyManager {
     } catch {
       logger.error("Failed to load family data: \(error.localizedDescription)")
       if isCurrent(userId, loadSession) {
+        if !ViewModelHelpers.isCancellation(error) { didLastReadFail = true }
         membership = FamilyGate.status(afterFailedReadFrom: membership)
       }
     }
@@ -314,6 +332,7 @@ final class FamilyManager {
     lastLoadedAt = nil
     lastLoadedUserId = nil
     membership = .unknown
+    didLastReadFail = false
   }
 
   /// A load that outlives its session (sign-out or account switch mid-request) must not

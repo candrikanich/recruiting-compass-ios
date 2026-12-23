@@ -165,4 +165,41 @@ final class E2EAdminClient {
       .from("users").select("phase_milestone_data").eq("id", value: userId).execute().value
     return rows.first?.phaseMilestoneData?.onboardingComplete ?? false
   }
+
+  private struct SchoolWithCoordinateInsert: Encodable {
+    let id: String
+    let userId: String
+    let familyUnitId: String
+    let name: String
+    let location: String
+    let status = "interested"
+    let isFavorite = false
+    let pros: [String] = []
+    let cons: [String] = []
+    let academicInfo: [String: Double]
+
+    enum CodingKeys: String, CodingKey {
+      case id, name, location, status, pros, cons
+      case userId = "user_id"
+      case familyUnitId = "family_unit_id"
+      case isFavorite = "is_favorite"
+      case academicInfo = "academic_info"
+    }
+  }
+
+  /// Seeds a school with map coordinates in an existing family; returns its id for cleanup.
+  func insertSchoolWithCoordinate(
+    userId: String, familyUnitId: String, name: String, location: String, latitude: Double, longitude: Double
+  ) async throws -> String {
+    let id = UUID().uuidString
+    let row = SchoolWithCoordinateInsert(
+      id: id, userId: userId, familyUnitId: familyUnitId, name: name, location: location,
+      academicInfo: ["latitude": latitude, "longitude": longitude])
+    try await client.from("schools").insert(row).execute()
+    return id
+  }
+
+  func deleteSchool(id: String) async throws {
+    try await client.from("schools").delete().eq("id", value: id).execute()
+  }
 }

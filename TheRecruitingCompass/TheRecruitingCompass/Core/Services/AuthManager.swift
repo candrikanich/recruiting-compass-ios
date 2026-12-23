@@ -13,6 +13,8 @@ final class AuthManager: AuthManaging {
 
   var isAuthenticated = false
   var isCheckingSession = true
+  /// A session restored at launch waits for Face ID. Signing in with a password never locks.
+  private(set) var isLocked = false
   var user: User?
   var session: Session?
   var pendingBiometricEnrollmentOffer: Bool = false
@@ -299,6 +301,7 @@ final class AuthManager: AuthManaging {
 
   func authenticateWithBiometrics() async throws {
     try await biometricService.authenticate(reason: "Sign in to The Recruiting Compass")
+    isLocked = false
   }
 
   func logout() async throws {
@@ -316,6 +319,7 @@ final class AuthManager: AuthManaging {
     self.parentSignupThisSession = nil
     self.session = nil
     self.isAuthenticated = false
+    self.isLocked = false
 
     // Clear session from Keychain
     try? keychain.delete(forKey: sessionKey)
@@ -329,6 +333,9 @@ final class AuthManager: AuthManaging {
 
     do {
       let savedSession: Session = try keychain.load(Session.self, forKey: sessionKey)
+      // Decided before the network call: if the phone locks during it, the Keychain can't be read and
+      // the app would open unlocked.
+      isLocked = biometricEnabled
       let now = Int(Date.now.timeIntervalSince1970)
 
       if savedSession.expiresAt > now {
@@ -417,5 +424,6 @@ final class AuthManager: AuthManaging {
     self.user = nil
     self.parentSignupThisSession = nil
     self.isAuthenticated = false
+    self.isLocked = false
   }
 }

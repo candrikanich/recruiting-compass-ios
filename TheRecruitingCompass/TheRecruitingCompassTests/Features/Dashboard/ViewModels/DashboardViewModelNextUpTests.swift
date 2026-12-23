@@ -77,4 +77,48 @@ final class DashboardViewModelNextUpTests: XCTestCase {
     XCTAssertEqual(sut.suggestionsLoad, .loaded)
     XCTAssertEqual(service.lastSuggestionsAthleteId, ParentViewingAthleteFixture.secondAthleteUserId)
   }
+
+  // MARK: - Action items switch
+
+  /// "Try again" and a release reach the same fetch.
+  func test_actionItemsTurnedOff_areNeverFetchedOrListed() async {
+    service.stubbedSuggestions = [.next("off")]
+    sut.widgetVisibility.widgets.actionItems = false
+
+    await sut.fetchSuggestions()
+    await sut.releaseQueuedSuggestions()
+
+    XCTAssertEqual(service.fetchSuggestionsCallCount, 0)
+    XCTAssertTrue(sut.suggestions.isEmpty)
+  }
+
+  // MARK: - Guards
+
+  func test_anAnswerThatArrivesAfterTheAthleteChanged_isDropped() async {
+    let gate = AsyncGate()
+    service.fetchGate = gate
+    service.stubbedSuggestions = [.next("a")]
+    let fetch = Task { await sut.fetchSuggestions() }
+    let entered = await gate.untilEntered()
+    XCTAssertTrue(entered)
+
+    ParentViewingAthleteFixture.selectSecondAthlete(in: family)
+    gate.open()
+    await fetch.value
+
+    XCTAssertTrue(sut.suggestions.isEmpty)
+  }
+
+  func test_aSecondTapWhileReleasing_doesNothing() async {
+    let gate = AsyncGate(blockedEntries: 1)
+    service.releaseGate = gate
+    let first = Task { await sut.releaseQueuedSuggestions() }
+    let entered = await gate.untilEntered()
+    XCTAssertTrue(entered)
+
+    await sut.releaseQueuedSuggestions()
+    XCTAssertEqual(service.releaseQueuedCallCount, 1)
+    gate.open()
+    await first.value
+  }
 }

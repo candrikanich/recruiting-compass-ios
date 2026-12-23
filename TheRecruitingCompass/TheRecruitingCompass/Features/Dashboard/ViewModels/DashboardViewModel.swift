@@ -57,6 +57,21 @@ final class DashboardViewModel {
   var hasHighlightVideo = false
   /// True only after the last `fetchPlayerProfile()` loaded every completeness input without error.
   private var isProfileCompletenessSettled = false
+  /// The setup steps the last profile read couldn't check, and whose profile that was.
+  private var profileReadFailure: (ownerId: String, steps: Set<NuxChecklistKey>)?
+
+  var unreadableSetupSteps: Set<NuxChecklistKey> {
+    var steps: Set<NuxChecklistKey> = isFamilyUnreadable ? [.inviteFamily] : []
+    if let profileReadFailure, profileReadFailure.ownerId == targetUserId { steps.formUnion(profileReadFailure.steps) }
+    return steps
+  }
+
+  var isProfileUnreadable: Bool { profileReadFailure.map { $0.ownerId == targetUserId } ?? false }
+
+  /// A family read failed and the members on hand don't already answer the invite step.
+  var isFamilyUnreadable: Bool { familyManager.didLastReadFail && familyManager.familyMembers.count <= 1 }
+
+  func reloadFamily() async { await familyManager.loadFamilyData(forceFresh: true) }
   var recommendations: [SchoolRecommendation] = []
   /// Catalog keys added from the recommendations widget, with when they were added. The web API caches
   /// recommendations per athlete for 2 minutes and iOS inserts schools straight into Supabase (no cache
@@ -91,7 +106,7 @@ final class DashboardViewModel {
   /// When the oldest realtime event not yet answered by a refresh arrived.
   private var pendingRealtimeEventAt: Date?
   /// Stats failed to load. Only the stat cards depend on them, so the widgets still render.
-  private(set) var statsLoadFailed = false
+  var statsLoadFailed = false
   /// Coaches needing follow-up / all coaches, when the summary RPC supplied only a page of them. nil = count `coaches`.
   var coachFollowupTotal: Int?
   var coachTotal: Int?
@@ -102,6 +117,14 @@ final class DashboardViewModel {
   var hasReportedSummaryFailure = false
   let summaryService: any DashboardSummaryFetching
   let summaryErrorReporter: @MainActor (Error) -> Void
+  /// Off until the view wires the feature flag, so no other owner of a view model reads or writes the device cache.
+  var isCacheEnabled: @MainActor () -> Bool = { false }
+  /// Set while the dashboard on screen is the saved one.
+  var cacheNote: DashboardCacheNote?
+  var cacheNoteScope: DashboardCacheScope?
+  let dashboardCache: DashboardCache
+  let announcer: any AccessibilityAnnouncing
+  var currentDate: Date { now() }
 
   func dismissError() {
     errorMessage = nil
@@ -109,10 +132,10 @@ final class DashboardViewModel {
   var logoutErrorMessage: String?
   var lastUpdated: Date?
 
-  private let authManager: any AuthManaging
+  let authManager: any AuthManaging
   private let dashboardService: any DashboardManaging
   private let taskStorage: QuickTaskStorage
-  private let familyManager: FamilyManager
+  let familyManager: FamilyManager
   private let preferenceService: any PreferenceManaging
   private let recommendationService: any SchoolRecommendationManaging
   private let deadlinesService: any DeadlinesManaging
@@ -193,34 +216,6 @@ final class DashboardViewModel {
     widgetEmptiness.hiddenForEmpty(visibility: widgetVisibility.widgets)
   }
 
-  // MARK: - At-a-Glance Computed Properties
-
-  var schoolsWithOffers: Int {
-    guard let stats = stats else { return 0 }
-    // Clamp to schoolCount so orphan offers (offer without a tracked school) can't exceed 100%.
-    return min(stats.schoolsWithOffers, stats.schoolCount)
-  }
-
-  var schoolsWithOffersPercentage: String {
-    guard let stats = stats, stats.schoolCount > 0 else { return "0%" }
-    let percentage = Double(schoolsWithOffers) / Double(stats.schoolCount)
-    return percentage.formatted(.percent.precision(.fractionLength(0)))
-  }
-
-  var interactionsThisMonth: Int {
-    stats?.interactionsThisMonth ?? 0
-  }
-
-  var daysUntilGraduation: Int? {
-    guard let year = graduationYear else { return nil }
-    return GradeLevelHelper.daysUntilGraduation(graduationYear: year)
-  }
-
-  var daysUntilGraduationFormatted: String {
-    guard let days = daysUntilGraduation else { return "--" }
-    return "\(days)"
-  }
-
   var isViewingAthlete: Bool {
     familyManager.isParentViewingAthlete
   }
@@ -273,6 +268,8 @@ final class DashboardViewModel {
     schoolsService: (any SchoolsManaging)? = nil,
     summaryService: (any DashboardSummaryFetching)? = nil,
     summaryErrorReporter: @escaping @MainActor (Error) -> Void = { CrashReporting.reportDashboardSummaryFailure($0) },
+    dashboardCache: DashboardCache = .live,
+    announcer: (any AccessibilityAnnouncing)? = nil,
     now: @escaping @Sendable () -> Date = { .now }
   ) {
     self.authManager = authManager ?? AuthManager.shared
@@ -286,6 +283,8 @@ final class DashboardViewModel {
     self.schoolsService = schoolsService ?? SchoolsFactory.makeRepository()
     self.summaryService = summaryService ?? DashboardSummaryServiceImpl(supabaseManager: .shared)
     self.summaryErrorReporter = summaryErrorReporter
+    self.dashboardCache = dashboardCache
+    self.announcer = announcer ?? AccessibilityAnnouncer()
     self.now = now
   }
 
@@ -382,6 +381,7 @@ final class DashboardViewModel {
     isLoading = true
     errorMessage = nil
     statsLoadFailed = false
+    restoreCachedSummary(isAlreadyShown: key == lastLoadedKey)
 
     defer {
       // A superseded fetch's defer must not clear isLoading for a newer, still-running fetch.
@@ -404,6 +404,7 @@ final class DashboardViewModel {
     } else {
       statsLoaded = await loadStats(familyUnitId: familyUnitId, userId: targetUserId, generation: myGeneration)
     }
+    if statsLoaded, fetchGeneration == myGeneration { clearCacheNote() }
     await widgets
 
     if statsLoaded, !Task.isCancelled, fetchGeneration == myGeneration {
@@ -435,6 +436,9 @@ final class DashboardViewModel {
         // A newer fetch superseded this one; don't clobber its in-progress or completed state.
         return false
       }
+
+      // A failed refresh must not replace the saved dashboard with an error or zeros.
+      if keepCachedDashboardAfterFailure() { return false }
 
       statsLoadFailed = true
       errorMessage = "Couldn't load Home. Pull to refresh."
@@ -582,6 +586,8 @@ final class DashboardViewModel {
   }
 
   func fetchSuggestions() async {
+    // "Try again" and a release reach here too, and neither may bring back what was turned off.
+    guard widgetVisibility.widgets.actionItems else { return }
     let ownerId = targetUserId
     if suggestionsOwnerId != ownerId {
       suggestions = []
@@ -680,10 +686,15 @@ final class DashboardViewModel {
     }
   }
 
-  func fetchCoachesFollowup() async {
+  /// The summary's totals go only once these reads have rows to count instead, so a failed refresh keeps them.
+  private func clearCoachTotals() {
     coachFollowupTotal = nil
     coachTotal = nil
+  }
+
+  func fetchCoachesFollowup() async {
     guard let familyUnitId = familyManager.familyUnitId else {
+      clearCoachTotals()
       coachesNeedingFollowup = []
       allCoaches = []
       allSchools = []
@@ -695,12 +706,14 @@ final class DashboardViewModel {
       allSchools = schools
       let schoolIds = schools.map(\.id)
       guard !schoolIds.isEmpty else {
+        clearCoachTotals()
         coachesNeedingFollowup = []
         allCoaches = []
         markWidget(.coachFollowup, .loaded)
         return
       }
       let coaches = try await dashboardService.fetchCoaches(schoolIds: schoolIds)
+      clearCoachTotals()
       allCoaches = coaches
       coachesNeedingFollowup = CoachFollowup.stale(coaches, asOf: Date.now)
       markWidget(.coachFollowup, .loaded)
@@ -774,6 +787,12 @@ final class DashboardViewModel {
     hasHomeLocation = location ?? false
     hasHighlightVideo = hasVideo ?? false
     isProfileCompletenessSettled = details != nil && location != nil && hasVideo != nil
+    // A cancelled read says nothing about the data.
+    guard !Task.isCancelled else { return }
+    var unreadable: Set<NuxChecklistKey> = []
+    if details == nil { unreadable.formUnion([.sport, .academics]) }
+    if !isProfileCompletenessSettled { unreadable.insert(.profile80) }
+    profileReadFailure = unreadable.isEmpty ? nil : (userId, unreadable)
   }
 
   /// The three completeness reads are independent; each returns nil on failure (logged, tolerated).

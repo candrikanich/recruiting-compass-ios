@@ -178,10 +178,13 @@ final class MockDashboardService: DashboardManaging, @unchecked Sendable {
   private(set) var releaseQueuedCallCount = 0
   private(set) var lastReleaseAthleteId: String?
   var shouldThrowReleaseQueued = false
+  /// Awaited inside `releaseQueuedSuggestions` so a test can tap twice while the first is in flight.
+  var releaseGate: AsyncGate?
 
   func releaseQueuedSuggestions(athleteId: String?, accessToken: String?) async throws {
     releaseQueuedCallCount += 1
     lastReleaseAthleteId = athleteId
+    await releaseGate?.wait()
     if shouldThrowReleaseQueued {
       throw NSError(domain: "MockDashboard", code: 9, userInfo: [NSLocalizedDescriptionKey: "Mock release error"])
     }

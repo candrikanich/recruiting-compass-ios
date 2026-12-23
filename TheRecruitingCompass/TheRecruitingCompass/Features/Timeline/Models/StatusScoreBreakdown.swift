@@ -1,6 +1,6 @@
 import Foundation
 
-struct StatusScoreBreakdown: Decodable, Sendable {
+struct StatusScoreBreakdown: Codable, Sendable {
   let taskCompletionRate: Double
   let interactionFrequencyScore: Double
   let coachInterestScore: Double
