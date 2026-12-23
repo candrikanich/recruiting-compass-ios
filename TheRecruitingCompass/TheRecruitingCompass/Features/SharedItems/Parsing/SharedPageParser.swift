@@ -139,8 +139,11 @@ struct SharedPageParser {
       guard !Self.isUnderDeadlineLabel(index, in: lines, reader: reader) else { return false }
       let wording = Self.deadline.firstRange(in: line)?.lowerBound ?? line.endIndex
       let beforeWording = String(line[..<wording])
+      let dates = reader.dates(in: beforeWording)
+      // Without a year, "January 10th, 17th, 24th" is this event's series as long as it names this date.
+      let isSeries = dates.contains { $0.overlaps(date) }
       // "Session 2: January 20 (no refunds)" isn't a deadline: those come before the event.
-      return reader.hasUnreadDate(beforeWording) || reader.dates(in: beforeWording).contains { $0.start > date.end && $0.hasYear }
+      return reader.hasUnreadDate(beforeWording) || dates.contains { $0.start > date.end && ($0.hasYear || !isSeries) }
     }
   }
 

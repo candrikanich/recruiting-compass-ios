@@ -320,7 +320,8 @@ final class SharedPageParserTests: XCTestCase {
     for text in [
       "OR 6/14", "Camp 2: 14 June 2027", "Camp 2: 14th of June", "Session 2: 2027-06-14", "Saturday, 6/14",
       "Overnight option 6/14, no refunds", "Camp 2: 6.14.27", "Camp 2: 6-14-2027", "Again on Tuesday the 14th",
-      "Session 2 June 14, 2027 (no refunds)"
+      "Session 2 June 14, 2027 (no refunds)", "Session 2: June 14 (no refunds)", "Moved to Monday, June 14 due to weather",
+      "Camp 2: 14 May 2028", "Camp 2: 14-Jun-2027", "Camp 2: Jun-14", "Camp 2: June14", "Camp 2: June the 14th", "Camp 2: May-14"
     ] {
       let draft = parse("Winter Camp\nDate: June 7, 2027\n\(text)")
       XCTAssertNil(draft.data.startDate, text)
@@ -334,7 +335,7 @@ final class SharedPageParserTests: XCTestCase {
   func test_numbersThatAreNotDates_doNotBlockTheLabeledOne() {
     for text in [
       "Open 24/7", "1/2 day option", "Up to 5 may attend", "Register by 1/10", "REGISTER BY\n1/10", "Lunch at 12:15",
-      "Call 555-12-3456", "January 9, 2027 is the last day to register"
+      "Call 555-12-3456", "3 separate sessions", "10 marked fields", "January 9, 2027 is the last day to register"
     ] {
       XCTAssertEqual(parse("Winter Camp\nDate: January 16, 2027\n\(text)").data.startDate, day("2027-01-16"), text)
     }
@@ -356,12 +357,19 @@ final class SharedPageParserTests: XCTestCase {
     for text in [
       "Event Date\nApplications open January 10, 2027", "Date: January 10, 2027 - last chance to register",
       "Date: January 10, 2027 cutoff", "Date: January 10, 2027 POSTPONED", "Dates\nJanuary 10, 2027: Applications open",
-      "Date: January 10, 2027\nPostponed, new date soon"
+      "Date: January 10, 2027\nThis camp is postponed", "Date: January 10, 2027\nThis camp will be rescheduled",
+      "Date: January 10, 2027\nNew date to be announced"
     ] {
       let draft = parse("Winter Camp\n\(text)")
       XCTAssertNil(draft.data.startDate, text)
       XCTAssertEqual(ranges(draft), ["2027-01-10"], text)
     }
+  }
+
+  func test_dateLabelUnderDeadlineWording_withItsOwnDeadline_isOnlyOffered() {
+    let draft = parse("Winter Camp\nRegistration deadline\nDate: January 16, 2027, register by January 10, 2027")
+    XCTAssertNil(draft.data.startDate)
+    XCTAssertEqual(ranges(draft), ["2027-01-16"])
   }
 
   func test_labelsThatDisagree_offerBoth() {
@@ -374,6 +382,7 @@ final class SharedPageParserTests: XCTestCase {
     let label = "Winter Camp\nDate: January 17, 2027"
     XCTAssertEqual(parse("\(label)\nDates: January 10th, 17th, 24th").data.startDate, day("2027-01-17"))
     XCTAssertNil(parse("\(label)\nJanuary 17th: Check-in\nJanuary 24th: Session 2").data.startDate)
+    XCTAssertNil(parse("\(label)\nJanuary 17th: Session 2\nJanuary 3rd: Session 1").data.startDate)
   }
 
   func test_datesThatAreNotForTheEvent_areNotOffered() {

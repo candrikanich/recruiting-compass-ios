@@ -39,13 +39,19 @@ struct PageDateReader {
 
   // MARK: Dates in a form this doesn't read
 
+  /// "may" is left out because it's also an ordinary word.
+  private static let monthExceptMay = #"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|june?|july?|aug(?:ust)?"#
+    + #"|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"#
+
   private static let readDate = "◊"
   private static let unread = regex([
     #"\b\d{4}-\d{1,2}-\d{1,2}\b|(?<![\d.-])\d{1,2}([.-])\d{1,2}\1(?:\d{4}|\d{2})(?![\d-])"#,
     #"\b(?:mon|tues|wednes|thurs|fri|satur|sun)day,? (?:the )?\d{1,2}(?:st|nd|rd|th)\b"#,
     // "24/7" and "1/2 day" aren't dates.
     #"(?<![\d/$.,])(?:0?[1-9]|1[0-2])/(?:0?[1-9]|[12]\d|3[01])(?![\d/]|[\s-]*(?:days?|off|price)\b)"#,
-    #"\b\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?(?:jan|feb|mar|apr|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b"#,
+    #"\b\d{1,2}(?:st|nd|rd|th)?[\s-]+(?:of\s+)?"# + monthExceptMay + #"\b"#,
+    // "Jun-14", "June14", "June the 14th"
+    #"\b(?:"# + monthExceptMay + #"|may)(?:-|\s+the\s+)?\d{1,2}(?!\d)"#,
     // "5 may attend" isn't a date, "5 May 2027" is.
     #"\b\d{1,2}(?:(?:st|nd|rd|th)\s+(?:of\s+)?may\b|\s+may,?\s+\d{4})"#,
     // "June 7-10, 2027 & 14-17"
@@ -60,8 +66,7 @@ struct PageDateReader {
 
   // MARK: January 16-17, 2027
 
-  private static let month = #"(?<![a-z])(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?"#
-    + #"|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+"#
+  private static let month = "(?<![a-z])(" + monthExceptMay + #"|may)\.?\s+"#
   /// Not the start of a longer number, a clock time, an hour or an age group ("14U").
   private static let day = #"(\d{1,2})(?!\d|:\d|\s*(?:[ap]\.?m\b|noon))(?:st|nd|rd|th)?(?![a-z])"#
   private static let year = #"(?:,?\s+(\d{4})(?!\d))?"#
