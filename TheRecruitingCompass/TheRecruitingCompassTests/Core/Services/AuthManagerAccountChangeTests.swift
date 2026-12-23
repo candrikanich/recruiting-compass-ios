@@ -131,6 +131,26 @@ final class AuthManagerAccountChangeTests: AccountChangeTestCase {
     }
   }
 
+  func testRefresh_overtakenByAFailedLinkSignIn_isIgnored() async throws {
+    let supabase = MockSupabaseManager()
+    let auth = AuthManager(supabaseManager: supabase, accountProvisioning: MockAccountProvisioning())
+    await finishedChecking(auth)
+    supabase.currentSessionResult = session(for: Self.userA)
+    let gate = AsyncGate()
+    supabase.currentSessionGate = gate
+    let refresh = Task { try await auth.refreshSession() }
+    let entered = await gate.untilEntered()
+    XCTAssertTrue(entered)
+
+    try? await auth.establishSession(fromTokenHash: "hash")
+    gate.open()
+    let outcome = await refresh.result
+
+    XCTAssertThrowsError(try outcome.get())
+    XCTAssertNil(auth.user)
+    XCTAssertNil(savedSession)
+  }
+
   // MARK: - Putting the client's session back
 
   func testReplaceSession_leavesANewerClientSessionAlone() async throws {

@@ -131,6 +131,7 @@ final class AuthManager: AuthManaging {
       // our own published state (both never set, or already reset here if a
       // later step failed) stay consistent.
       try? await supabaseManager.signOut()
+      accountGeneration += 1
       self.user = nil
       self.session = nil
       self.isAuthenticated = false
