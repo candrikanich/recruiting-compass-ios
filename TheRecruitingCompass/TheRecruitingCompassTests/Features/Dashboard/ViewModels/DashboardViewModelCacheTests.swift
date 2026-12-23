@@ -672,6 +672,7 @@ final class DashboardViewModelCacheTests: XCTestCase {
 
     sut.dropDashboardIfAccessDenied(denied, requestedFor: mine, generation: -1)
 
+    XCTAssertEqual(widgetUpdate(), .clear)
     XCTAssertNil(sut.cacheNote)
     XCTAssertNil(sut.stats)
     XCTAssertNil(sut.lastUpdated)
