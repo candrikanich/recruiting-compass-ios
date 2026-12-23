@@ -133,12 +133,21 @@ struct SharedPageParser {
   }
 
   private static let changedDate = regex(#"\b(?:postponed|rescheduled|new dates?)\b"#)
+  private static let cancelled = regex(#"\bcancell?ed\b"#)
+  /// "Refunded if camp is cancelled" and "Registrations cancelled by May 1" are policies, not news about this event.
+  private static let cancellationPolicy = regex(
+    #"\b(?:if|unless|when|once|should|in case|in the event|may be|can be|can ?not|can't|must be|will be|not|never|policy)\b"#
+      + #"|refund|registration|\border|\bcredit"#)
 
-  /// Something here may give the event another date than this one.
+  private static func saysCancelled(_ line: String) -> Bool {
+    cancelled.matches(line) && !cancellationPolicy.matches(line)
+  }
+
+  /// Something here may give the event another date than this one, or none at all.
   private func mayHaveAnotherDate(than date: PageDate) -> Bool {
     lines.indices.contains { index in
       let line = lines[index]
-      if Self.changedDate.matches(line) { return true }
+      if Self.changedDate.matches(line) || Self.saysCancelled(line) { return true }
       guard !Self.isUnderDeadlineLabel(index, in: lines, reader: reader) else { return false }
       let wording = Self.deadline.firstRange(in: line)?.lowerBound ?? line.endIndex
       let beforeWording = String(line[..<wording])

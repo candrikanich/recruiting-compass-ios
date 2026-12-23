@@ -61,3 +61,10 @@ The Shared items row, card and sign-out warning stay hidden until the app contai
 
 - **Sign-outs the user didn't choose** (expired session, failed Face ID) keep waiting items on the phone, hidden, until
   the same person signs back in. They are deleted if someone else signs in. Decided by Chris on 2026-12-22.
+- **Apple registration:** `com.chrisandrikanich.TheRecruitingCompass.Share` is registered with App Groups turned on (Chris
+  approved it on 2026-12-23). Apple's API can't show which group is linked, so a signed build still has to prove that.
+- **Release:** step 5 merges after 1.0.12 is cut, so sharing ships in the release after it. Decided by Chris on 2026-12-23.
+- **Cancelled camps:** the date is left blank and only offered. Refund-policy wording such as "refunded if camp is
+  cancelled" doesn't count. Decided by Chris on 2026-12-23.
+- **`January 10: Session 1. January 20: Session 2` beside a label for January 10** still fills in January 10. Decided by
+  Chris on 2026-12-23.
