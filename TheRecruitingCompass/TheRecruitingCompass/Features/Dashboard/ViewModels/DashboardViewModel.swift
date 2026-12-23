@@ -859,7 +859,7 @@ final class DashboardViewModel {
   }
 
   func addRecommendedSchool(_ recommendation: SchoolRecommendation) async {
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     guard let userId = authManager.user?.id else { return }
     do {
       let request = try SchoolCreateRequest.from(
@@ -879,7 +879,7 @@ final class DashboardViewModel {
   }
 
   func dismissRecommendation(_ recommendation: SchoolRecommendation) async {
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     guard let userId = targetUserId else { return }
     recommendations.removeAll { $0.id == recommendation.id }
     do {

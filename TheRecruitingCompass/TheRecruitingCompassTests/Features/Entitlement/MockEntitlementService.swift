@@ -32,6 +32,20 @@ final class MockEntitlementService: EntitlementManaging, @unchecked Sendable {
     return subscriptionsByFamilyId[familyUnitId] ?? subscription
   }
 
+  /// The server's answer for a trial. Nil works it out from the trial's end, as a server with the right time would.
+  var canWriteAnswer: Bool?
+  var canWriteError: Error?
+  private(set) var canWriteCallCount = 0
+
+  @MainActor
+  func fetchCanWrite(familyUnitId: String) async throws -> Bool {
+    canWriteCallCount += 1
+    if let canWriteError { throw canWriteError }
+    if let canWriteAnswer { return canWriteAnswer }
+    let plan = subscriptionsByFamilyId[familyUnitId] ?? subscription
+    return (plan?.trialEndsAt ?? .distantPast) > .now
+  }
+
   func fetchTrialCountdownVisible() async throws -> Bool {
     if let countdownError { throw countdownError }
     return countdownVisible

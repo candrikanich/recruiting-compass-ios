@@ -71,7 +71,7 @@ extension AddSchoolViewModel {
 
   /// Proceed with creating school despite duplicate warning
   func proceedDespiteDuplicate() async -> School? {
-    guard !writeGate.blocksWrite() else { return nil }
+    guard await !writeGate.blocksWrite() else { return nil }
     duplicateLogger.debug("User chose to proceed despite duplicate")
 
     if let duplicateResult, !duplicateResult.allowsCreatingAnyway {

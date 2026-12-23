@@ -447,7 +447,7 @@ final class QuickCommunicationViewModel {
   /// handled either way so the ensuing send proceeds.
   func confirmQuestionnaireCompleted() async {
     questionnairePromptHandled = true
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     do {
       try await schoolsService.updateQuestionnaireCompleted(id: coach.schoolId, completed: true)
       await loadResolverInputs()

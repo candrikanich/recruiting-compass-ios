@@ -41,6 +41,7 @@ final class WriteGate {
   /// Re-reads the plan, which may have changed since the app last looked.
   @ObservationIgnored var refresh: @MainActor () async -> Void = {}
   var isShowingNotice = false
+  @ObservationIgnored private var isCheckingPlan = false
 
   /// Only a parent can choose a plan, so only a parent is offered the way there.
   var offersPlan: Bool { role() == .parent }
@@ -56,7 +57,26 @@ final class WriteGate {
     self.role = role
   }
 
-  /// True when the write must not go ahead; shows the subscription notice.
+  /// For a save: a plan that looks read-only is read again first, because it may have been paid for on another
+  /// device. True, with the notice showing, when it still is or can't be read. A second tap during the check is
+  /// refused quietly, so one save never becomes two.
+  func blocksWrite() async -> Bool {
+    guard !isCheckingPlan else { return true }
+    isCheckingPlan = true
+    defer { isCheckingPlan = false }
+    guard await isStillReadOnly() else { return false }
+    isShowingNotice = true
+    return true
+  }
+
+  /// Re-reads a plan that looks read-only, for a save that shows its own message instead of the notice.
+  func isStillReadOnly() async -> Bool {
+    guard isReadOnly() else { return false }
+    await refresh()
+    return (cannotWrite ?? isReadOnly)()
+  }
+
+  /// For opening a form or asking to confirm, before anything is typed: answers at once from the last known plan.
   func blocksWrite() -> Bool {
     guard isReadOnly() else { return false }
     isShowingNotice = true

@@ -250,7 +250,7 @@ final class SchoolDetailViewModel {
 
     let previousStatus = SchoolStatus(rawValue: school.status) ?? .unknown
     guard newStatus != previousStatus else { return }
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
 
     isUpdatingStatus = true
     defer { isUpdatingStatus = false }
@@ -291,7 +291,7 @@ final class SchoolDetailViewModel {
 
   func toggleFavorite() async {
     guard let school, !isSavingFavorite else { return }
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     isSavingFavorite = true
     defer { isSavingFavorite = false }
 
@@ -316,7 +316,7 @@ final class SchoolDetailViewModel {
 
   func setQuestionnaireCompleted(_ completed: Bool) async {
     guard let school, school.questionnaireCompleted != completed else { return }
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
 
     // Optimistic update
     self.school = school.with(questionnaireCompleted: completed)
@@ -364,7 +364,7 @@ final class SchoolDetailViewModel {
     }
     let updated = SchoolOutreachNotes(whyProgram: clean(editedWhyProgram), fitReason: clean(editedFitReason))
     guard updated != savedOutreach else { return }
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     saveStatus = .saving
     do {
       try await schoolsService.updateOutreachNotes(
@@ -382,7 +382,7 @@ final class SchoolDetailViewModel {
     let sanitized = DataSanitizer.stripHtmlTags(editedNotes.trimmingCharacters(in: .whitespacesAndNewlines))
     // Runs whenever the field loses focus, so an untouched note must not bring up the read-only notice.
     guard sanitized != (school?.notes ?? "") else { return }
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     saveStatus = .saving
     do {
       let updated = try await schoolsService.updateNotes(id: schoolId, notes: sanitized)
@@ -401,7 +401,7 @@ final class SchoolDetailViewModel {
 
   func addPro() async {
     guard !newPro.trimmingCharacters(in: .whitespaces).isEmpty else { return }
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     guard let familyId = familyManager.familyUnitId else {
       errorMessage = String(localized: "No active family")
       return
@@ -425,7 +425,7 @@ final class SchoolDetailViewModel {
   }
 
   func removePro(at index: Int) async {
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     guard let familyId = familyManager.familyUnitId else {
       errorMessage = String(localized: "No active family")
       return
@@ -444,7 +444,7 @@ final class SchoolDetailViewModel {
 
   func addCon() async {
     guard !newCon.trimmingCharacters(in: .whitespaces).isEmpty else { return }
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     guard let familyId = familyManager.familyUnitId else {
       errorMessage = String(localized: "No active family")
       return
@@ -468,7 +468,7 @@ final class SchoolDetailViewModel {
   }
 
   func removeCon(at index: Int) async {
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     guard let familyId = familyManager.familyUnitId else {
       errorMessage = String(localized: "No active family")
       return
@@ -538,7 +538,7 @@ final class SchoolDetailViewModel {
   private var accessToken: String? { authManager.session?.accessToken }
 
   func lookupAcademicData() async {
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     guard let schoolName = school?.name else { return }
     isEnriching = true
     enrichError = nil
@@ -565,7 +565,7 @@ final class SchoolDetailViewModel {
   }
 
   func confirmEnrich(_ match: ScorecardMatch) async {
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     isEnriching = true
     enrichError = nil
     enrichMatches = []
@@ -585,7 +585,7 @@ final class SchoolDetailViewModel {
   // MARK: - College Scorecard Lookup
 
   func lookupCollegeData() async {
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     guard let schoolName = school?.name else { return }
 
     isLookingUpCollegeData = true
@@ -674,7 +674,7 @@ final class SchoolDetailViewModel {
 
   @discardableResult
   func deleteSchool() async -> Bool {
-    guard !writeGate.blocksWrite() else { return false }
+    guard await !writeGate.blocksWrite() else { return false }
     isDeleting = true
     deleteErrorMessage = nil
     defer {

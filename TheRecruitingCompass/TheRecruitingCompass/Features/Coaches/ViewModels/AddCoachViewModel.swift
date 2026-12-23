@@ -189,7 +189,7 @@ final class AddCoachViewModel {
   /// Submits the coach form after full validation
   /// - Returns: The newly created Coach on success, nil on failure
   func submitCoach() async -> Coach? {
-    guard !writeGate.blocksWrite() else { return nil }
+    guard await !writeGate.blocksWrite() else { return nil }
     logger.debug("Submitting coach form")
 
     // 1. Full validation

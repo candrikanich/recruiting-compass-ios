@@ -120,7 +120,7 @@ final class EventsListViewModel {
   }
 
   func deleteEvent(id: String) async {
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     do {
       try await eventsService.deleteEvent(id: id)
       events.removeAll { $0.id == id }

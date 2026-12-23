@@ -12,6 +12,8 @@ final class EntitlementStore {
   /// The last fetched row. Read through `subscription`, which hides it once it belongs to a family other than the
   /// one last asked for, so a switch never shows (or grants writes from) the previous family's plan.
   private var fetchedSubscription: FamilySubscription?
+  /// The server's word on a trial; nil for other plans, or when it didn't say.
+  private var trialRunning: Bool?
   private(set) var isLoading = false
   private(set) var errorMessage: String?
 
@@ -63,10 +65,12 @@ final class EntitlementStore {
   private let logger = Logger(subsystem: "com.chrisandrikanich.TheRecruitingCompass", category: "EntitlementStore")
 
   /// `false` while the plan is unknown (loading or failed), so never block on this: use `isReadOnly`.
-  var canWrite: Bool { subscription?.canWrite() ?? false }
+  var canWrite: Bool { writeAccess == true }
+  /// nil while the plan, or the server's word on a trial, is unknown.
+  var writeAccess: Bool? { subscription?.canWrite(trialRunning: trialRunning) }
   /// "Your free trial ends {date}." for the Plan screen, or nil outside a visible, running trial.
   var trialEndsMessage: String? {
-    subscription?.trialEndsMessage(countdownVisible: trialCountdownVisible)
+    isReadOnly ? nil : subscription?.trialEndsMessage(countdownVisible: trialCountdownVisible)
   }
 
   /// The Plan screen's trial line, or nil to hide it. Like web's Plan page: parents only (only a parent can buy),
@@ -78,11 +82,13 @@ final class EntitlementStore {
 
   /// Days to show in the slim trial banner, or nil to keep it hidden.
   var trialBannerDays: Int? {
-    subscription?.trialBannerDays(countdownVisible: trialCountdownVisible)
+    isReadOnly ? nil : subscription?.trialBannerDays(countdownVisible: trialCountdownVisible)
   }
 
   func planLabel(for role: UserRole?) -> String {
-    if let subscription { return subscription.planLabel(role: role, countdownVisible: trialCountdownVisible) }
+    if let subscription {
+      return subscription.planLabel(role: role, countdownVisible: trialCountdownVisible, trialRunning: trialRunning)
+    }
     return loadedWithoutFamily && hasLoaded ? PlanLabel.noFamily : PlanLabel.unavailable
   }
 
@@ -98,6 +104,7 @@ final class EntitlementStore {
   func reset() {
     session += 1
     fetchedSubscription = nil
+    trialRunning = nil
     trialCountdownVisible = true
     errorMessage = nil
     isLoading = false
@@ -136,9 +143,9 @@ final class EntitlementStore {
     loadsInFlight += 1
     let loadSession = session
     async let countdownVisible = fetchCountdownVisible()
-    let result: Result<FamilySubscription?, Error>
+    let result: Result<FetchedPlan, Error>
     do {
-      result = .success(try await service.fetchSubscription(familyUnitId: familyUnitId))
+      result = .success(try await fetchPlan(familyUnitId: familyUnitId))
     } catch {
       result = .failure(error)
     }
@@ -167,10 +174,15 @@ final class EntitlementStore {
     apply(outcome)
   }
 
+  private struct FetchedPlan {
+    let subscription: FamilySubscription?
+    let trialRunning: Bool?
+  }
+
   private struct Outcome {
     let familyUnitId: String
     let epoch: Int
-    let result: Result<FamilySubscription?, Error>
+    let result: Result<FetchedPlan, Error>
     let countdownVisible: Bool
   }
 
@@ -183,7 +195,8 @@ final class EntitlementStore {
     trialCountdownVisible = outcome.countdownVisible
     switch outcome.result {
     case .success(let fetched):
-      fetchedSubscription = fetched
+      fetchedSubscription = fetched.subscription
+      trialRunning = fetched.trialRunning
       errorMessage = nil
     case .failure(let error):
       fetchedSubscription = nil
@@ -202,6 +215,20 @@ final class EntitlementStore {
     suppressedFailure = nil
     guard failure.familyUnitId == requestedFamilyUnitId else { return }
     apply(failure)
+  }
+
+  private func fetchPlan(familyUnitId: String) async throws -> FetchedPlan {
+    let subscription = try await service.fetchSubscription(familyUnitId: familyUnitId)
+    guard subscription?.status == .trialing else { return FetchedPlan(subscription: subscription, trialRunning: nil) }
+    do {
+      let running = try await service.fetchCanWrite(familyUnitId: familyUnitId)
+      return FetchedPlan(subscription: subscription, trialRunning: running)
+    } catch {
+      if Self.isCancellation(error) { throw error }
+      // Unknown blocks nothing: the server still decides when the change is sent.
+      logger.info("Trial check unavailable: \(error.localizedDescription)")
+      return FetchedPlan(subscription: subscription, trialRunning: nil)
+    }
   }
 
   private func fetchCountdownVisible() async -> Bool {

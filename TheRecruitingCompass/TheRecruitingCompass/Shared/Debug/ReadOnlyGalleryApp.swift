@@ -67,6 +67,7 @@ private actor GalleryPlanService: EntitlementManaging {
       familyUnitId: familyUnitId, status: current, source: "gallery", trialEndsAt: nil, currentPeriodEnd: nil)
   }
 
+  func fetchCanWrite(familyUnitId: String) async throws -> Bool { true }
   func fetchTrialCountdownVisible() async throws -> Bool { true }
 }
 

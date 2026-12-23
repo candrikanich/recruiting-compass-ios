@@ -328,7 +328,7 @@ final class DocumentsListViewModel {
 
   func uploadDocument() async {
     // The file is stored before the document is saved, so a refused save would leave it behind.
-    guard !writeGate.isReadOnly() else {
+    guard await !writeGate.isStillReadOnly() else {
       uploadError = writeGate.noticeMessage
       return
     }
@@ -428,7 +428,7 @@ final class DocumentsListViewModel {
   // MARK: - Delete
 
   func deleteDocument(id: String) async {
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     guard let userId = targetUserId else { return }
 
     do {
@@ -444,7 +444,7 @@ final class DocumentsListViewModel {
   /// Revokes this school's share (school-scoped view only). The document is
   /// preserved in the library; only the link to `schoolScopeId` is removed.
   func unshareFromScope(id: String) async {
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     guard let scope = schoolScopeId else { return }
 
     do {
