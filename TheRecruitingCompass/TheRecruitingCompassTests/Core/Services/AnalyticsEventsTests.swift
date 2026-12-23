@@ -334,6 +334,27 @@ final class AnalyticsEventsTests: XCTestCase {
     XCTAssertTrue(transport.events(named: "checklist_item_completed").isEmpty)
   }
 
+  func testChecklistEvents_waitForAHeldSaveToSucceed() async {
+    let service = MockNuxProgressService()
+    service.shouldThrowOnFetch = true
+    let manager = NuxProgressManager(service: service, roleProvider: { .parent })
+    await manager.load(userId: "user-1")
+
+    manager.completeItem(.sport)
+    manager.dismissChecklist()
+    await manager.waitForPendingSaves()
+
+    XCTAssertTrue(transport.events(named: "checklist_item_completed").isEmpty)
+    XCTAssertTrue(transport.events(named: "checklist_dismissed").isEmpty)
+
+    service.shouldThrowOnFetch = false
+    await manager.load(userId: "user-1")
+    await manager.waitForPendingSaves()
+
+    XCTAssertEqual(transport.events(named: "checklist_item_completed").count, 1)
+    XCTAssertEqual(transport.events(named: "checklist_dismissed").count, 1)
+  }
+
   func testWizardView_appearingReportsParentOnboardingStarted() throws {
     let auth = MockAuthManager()
     auth.setMockUser(userMock())
