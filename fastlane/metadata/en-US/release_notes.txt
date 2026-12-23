@@ -6,7 +6,7 @@ Home now shows you what to do next, and you can put it on your Home Screen.
 • Track recommendation letters under Documents.
 • Been away a few days? Home shows what changed.
 • Parents get steps to work on before their athlete joins.
-• See and answer coach interest in the new Inbox tab in Player details.
+• See and answer coach interest in the new Inbox tab in Athlete profile.
 • Shorter forms for adding schools, coaches and events.
 • Home opens faster, with simpler menu names throughout.
 • Fixed Face ID not asking when you open the app fresh.
