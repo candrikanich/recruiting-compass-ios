@@ -177,7 +177,7 @@ final class ShareFormModelTests: XCTestCase {
     try Data().write(to: directory.appending(path: "SharedItems"))
     let model = model(sharing: try page())
     XCTAssertFalse(model.save())
-    XCTAssertEqual(model.errorText, "Couldn't save that. Please try again.")
+    XCTAssertEqual(model.errorText, "That didn't save. Check that your device has free space, then try again.")
     XCTAssertEqual(model.stage, .ready, "The user can try again")
   }
 

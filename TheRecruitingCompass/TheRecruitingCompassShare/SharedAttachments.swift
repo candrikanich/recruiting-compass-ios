@@ -21,8 +21,12 @@ final class SharedAttachments {
        let page = await page(from: provider) {
       return page
     }
-    guard let provider = providers.first(where: { $0.hasItemConformingToTypeIdentifier(UTType.url.identifier) }),
-          let url = await link(from: provider) else { return nil }
+    // A file's own address is a URL too, and may come before the link.
+    let links = providers.filter {
+      $0.hasItemConformingToTypeIdentifier(UTType.url.identifier)
+        && !$0.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier)
+    }
+    guard let provider = links.first, let url = await link(from: provider) else { return nil }
     return SharedContent(link: url, title: items.first?.attributedContentText?.string ?? "")
   }
 

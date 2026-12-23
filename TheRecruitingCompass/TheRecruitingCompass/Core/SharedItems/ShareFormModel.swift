@@ -67,7 +67,7 @@ final class ShareFormModel {
       stage = .blocked(.signedOut)
     } catch {
       logger.error("Couldn't save a shared item: \(error.localizedDescription)")
-      errorText = String(localized: "Couldn't save that. Please try again.")
+      errorText = String(localized: "That didn't save. Check that your device has free space, then try again.")
     }
     return false
   }

@@ -22,7 +22,7 @@ final class ShareActivationRuleTests: XCTestCase {
   }
 
   func test_onePageOrLink_isOffered() throws {
-    for items in [[[link]], [[link, page]], [[link, text]], [[photo, link]]] {
+    for items in [[[link]], [[link, page]], [[link, text]], [[photo, link]], [[photoFile, link]]] {
       XCTAssertTrue(try isOffered(items), "\(items)")
     }
   }
