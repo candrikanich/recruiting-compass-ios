@@ -1,6 +1,7 @@
 [
   {
     "name": "Abilene Christian University",
+    "unitIds": ["222178"],
     "conference": "Western Athletic Conference",
     "website": "www.acu.edu",
     "athleticWebsite": "www.acusports.com",
@@ -8,6 +9,7 @@
   },
   {
     "name": "Alabama A&M University",
+    "unitIds": ["100654"],
     "conference": "Southwestern Athletic Conf.",
     "website": "www.aamu.edu",
     "athleticWebsite": "www.aamusports.com",
@@ -15,6 +17,7 @@
   },
   {
     "name": "Alabama State University",
+    "unitIds": ["100724"],
     "conference": "Southwestern Athletic Conf.",
     "website": "www.alasu.edu",
     "athleticWebsite": "www.bamastatesports.com",
@@ -22,6 +25,7 @@
   },
   {
     "name": "Alcorn State University",
+    "unitIds": ["175342"],
     "conference": "Southwestern Athletic Conf.",
     "website": "www.alcorn.edu",
     "athleticWebsite": "www.alcornsports.com",
@@ -29,6 +33,7 @@
   },
   {
     "name": "American University",
+    "unitIds": ["131159"],
     "conference": "Patriot League",
     "website": "american.edu",
     "athleticWebsite": "www.aueagles.com",
@@ -36,6 +41,7 @@
   },
   {
     "name": "Appalachian State University",
+    "unitIds": ["197869"],
     "conference": "Sun Belt Conference",
     "website": "www.appstate.edu",
     "athleticWebsite": "appstatesports.com",
@@ -43,6 +49,7 @@
   },
   {
     "name": "Arizona State University",
+    "unitIds": ["104151"],
     "conference": "Big 12 Conference",
     "website": "asu.edu",
     "athleticWebsite": "sundevils.com",
@@ -50,6 +57,7 @@
   },
   {
     "name": "Arkansas State University",
+    "unitIds": ["106458"],
     "conference": "Sun Belt Conference",
     "website": "www.astate.edu",
     "athleticWebsite": "www.astateredwolves.com",
@@ -57,6 +65,7 @@
   },
   {
     "name": "Auburn University",
+    "unitIds": ["100858"],
     "conference": "Southeastern Conference",
     "website": "www.auburn.edu",
     "athleticWebsite": "www.auburntigers.com",
@@ -64,6 +73,7 @@
   },
   {
     "name": "Austin Peay State University",
+    "unitIds": ["219602"],
     "conference": "Atlantic Sun Conference",
     "website": "www.apsu.edu",
     "athleticWebsite": "www.letsgopeay.com",
@@ -71,6 +81,7 @@
   },
   {
     "name": "Ball State University",
+    "unitIds": ["150136"],
     "conference": "Mid-American Conference",
     "website": "www.bsu.edu",
     "athleticWebsite": "www.ballstatesports.com",
@@ -78,6 +89,7 @@
   },
   {
     "name": "Baylor University",
+    "unitIds": ["223232"],
     "conference": "Big 12 Conference",
     "website": "www.baylor.edu",
     "athleticWebsite": "www.baylorbears.com",
@@ -85,6 +97,7 @@
   },
   {
     "name": "Bellarmine University",
+    "unitIds": ["156286"],
     "conference": "Atlantic Sun Conference",
     "website": "www.bellarmine.edu",
     "athleticWebsite": "athletics.bellarmine.edu",
@@ -92,6 +105,7 @@
   },
   {
     "name": "Belmont University",
+    "unitIds": ["219709"],
     "conference": "Missouri Valley Conference",
     "website": "www.belmont.edu",
     "athleticWebsite": "www.belmontbruins.com",
@@ -99,6 +113,7 @@
   },
   {
     "name": "Bethune-Cookman University",
+    "unitIds": ["132602"],
     "conference": "Southwestern Athletic Conf.",
     "website": "www.cookman.edu",
     "athleticWebsite": "www.bcuathletics.com",
@@ -106,6 +121,7 @@
   },
   {
     "name": "Binghamton University",
+    "unitIds": ["196079"],
     "conference": "America East Conference",
     "website": "www.binghamton.edu",
     "athleticWebsite": "www.bubearcats.com",
@@ -113,6 +129,7 @@
   },
   {
     "name": "Boise State University",
+    "unitIds": ["142115"],
     "conference": "Mountain West Conference",
     "website": "www.boisestate.edu",
     "athleticWebsite": "www.broncosports.com",
@@ -120,6 +137,7 @@
   },
   {
     "name": "Boston College",
+    "unitIds": ["164924"],
     "conference": "Atlantic Coast Conference",
     "website": "www.bc.edu",
     "athleticWebsite": "www.bceagles.com",
@@ -127,6 +145,7 @@
   },
   {
     "name": "Boston University",
+    "unitIds": ["164988"],
     "conference": "Patriot League",
     "website": "www.bu.edu",
     "athleticWebsite": "www.goterriers.com",
@@ -134,6 +153,7 @@
   },
   {
     "name": "Bowling Green State University",
+    "unitIds": ["201441"],
     "conference": "Mid-American Conference",
     "website": "www.bgsu.edu",
     "athleticWebsite": "www.bgsufalcons.com",
@@ -141,6 +161,7 @@
   },
   {
     "name": "Bradley University",
+    "unitIds": ["143358"],
     "conference": "Missouri Valley Conference",
     "website": "www.bradley.edu",
     "athleticWebsite": "www.bradleybraves.com",
@@ -148,6 +169,7 @@
   },
   {
     "name": "Brigham Young University",
+    "unitIds": ["230038"],
     "conference": "Big 12 Conference",
     "website": "www.byu.edu",
     "athleticWebsite": "byucougars.com",
@@ -155,6 +177,7 @@
   },
   {
     "name": "Brown University",
+    "unitIds": ["217156"],
     "conference": "The Ivy League",
     "website": "www.brown.edu",
     "athleticWebsite": "www.brownbears.com",
@@ -162,6 +185,7 @@
   },
   {
     "name": "Bryant University",
+    "unitIds": ["217165"],
     "conference": "America East Conference",
     "website": "www.bryant.edu",
     "athleticWebsite": "www.bryantbulldogs.com",
@@ -169,6 +193,7 @@
   },
   {
     "name": "Bucknell University",
+    "unitIds": ["211291"],
     "conference": "Patriot League",
     "website": "bucknell.edu",
     "athleticWebsite": "bucknellbison.com",
@@ -176,6 +201,7 @@
   },
   {
     "name": "Butler University",
+    "unitIds": ["150163"],
     "conference": "BIG EAST Conference",
     "website": "www.butler.edu",
     "athleticWebsite": "www.butlersports.com",
@@ -183,6 +209,7 @@
   },
   {
     "name": "California Baptist University",
+    "unitIds": ["110361"],
     "conference": "Western Athletic Conference",
     "website": "www.calbaptist.edu",
     "athleticWebsite": "www.cbulancers.com",
@@ -190,6 +217,7 @@
   },
   {
     "name": "California Polytechnic State University",
+    "unitIds": ["110422"],
     "conference": "Big West Conference",
     "website": "calpoly.edu",
     "athleticWebsite": "gopoly.com",
@@ -197,6 +225,7 @@
   },
   {
     "name": "California State University, Bakersfield",
+    "unitIds": ["110486"],
     "conference": "Big West Conference",
     "website": "www.csub.edu",
     "athleticWebsite": "www.gorunners.com",
@@ -204,6 +233,7 @@
   },
   {
     "name": "California State University, Fresno",
+    "unitIds": ["110556"],
     "conference": "Mountain West Conference",
     "website": "www.fresnostate.edu",
     "athleticWebsite": "www.gobulldogs.com",
@@ -211,6 +241,7 @@
   },
   {
     "name": "California State University, Fullerton",
+    "unitIds": ["110565"],
     "conference": "Big West Conference",
     "website": "www.fullerton.edu",
     "athleticWebsite": "www.fullertontitans.com",
@@ -218,6 +249,7 @@
   },
   {
     "name": "California State University, Northridge",
+    "unitIds": ["110608"],
     "conference": "Big West Conference",
     "website": "www.csun.edu",
     "athleticWebsite": "www.gomatadors.com",
@@ -225,6 +257,7 @@
   },
   {
     "name": "California State University, Sacramento",
+    "unitIds": ["110617"],
     "conference": "Big Sky Conference",
     "website": "www.csus.edu",
     "athleticWebsite": "www.hornetsports.com",
@@ -232,6 +265,7 @@
   },
   {
     "name": "Campbell University",
+    "unitIds": ["198136"],
     "conference": "Coastal Athletic Association",
     "website": "www.campbell.edu",
     "athleticWebsite": "www.gocamels.com",
@@ -239,6 +273,7 @@
   },
   {
     "name": "Canisius University",
+    "unitIds": ["189705"],
     "conference": "Metro Atlantic Athletic Conference",
     "website": "www.canisius.edu",
     "athleticWebsite": "www.gogriffs.com",
@@ -246,6 +281,7 @@
   },
   {
     "name": "Central Connecticut State University",
+    "unitIds": ["128771"],
     "conference": "Northeast Conference",
     "website": "www.ccsu.edu",
     "athleticWebsite": "www.ccsubluedevils.com",
@@ -253,6 +289,7 @@
   },
   {
     "name": "Central Michigan University",
+    "unitIds": ["169248"],
     "conference": "Mid-American Conference",
     "website": "www.cmich.edu",
     "athleticWebsite": "www.cmuchippewas.com",
@@ -260,6 +297,7 @@
   },
   {
     "name": "Charleston Southern University",
+    "unitIds": ["217688"],
     "conference": "Big South Conference",
     "website": "charlestonsouthern.edu",
     "athleticWebsite": "csusports.com",
@@ -267,6 +305,7 @@
   },
   {
     "name": "Chicago State University",
+    "unitIds": ["144005"],
     "conference": "Northeast Conference",
     "website": "www.csu.edu",
     "athleticWebsite": "www.gocsucougars.com",
@@ -274,6 +313,7 @@
   },
   {
     "name": "Clemson University",
+    "unitIds": ["217882"],
     "conference": "Atlantic Coast Conference",
     "website": "clemson.edu",
     "athleticWebsite": "clemsontigers.com",
@@ -281,6 +321,7 @@
   },
   {
     "name": "Cleveland State University",
+    "unitIds": ["202134"],
     "conference": "Horizon League",
     "website": "www.csuohio.edu",
     "athleticWebsite": "www.csuvikings.com",
@@ -288,6 +329,7 @@
   },
   {
     "name": "Coastal Carolina University",
+    "unitIds": ["218724"],
     "conference": "Sun Belt Conference",
     "website": "www.coastal.edu",
     "athleticWebsite": "www.goccusports.com",
@@ -295,6 +337,7 @@
   },
   {
     "name": "Colgate University",
+    "unitIds": ["190099"],
     "conference": "Patriot League",
     "website": "www.colgate.edu",
     "athleticWebsite": "gocolgateraiders.com",
@@ -302,6 +345,7 @@
   },
   {
     "name": "College of Charleston (South Carolina)",
+    "unitIds": ["217819"],
     "conference": "Coastal Athletic Association",
     "website": "www.cofc.edu",
     "athleticWebsite": "www.cofcsports.com",
@@ -309,6 +353,7 @@
   },
   {
     "name": "College of the Holy Cross",
+    "unitIds": ["166124"],
     "conference": "Patriot League",
     "website": "www.holycross.edu",
     "athleticWebsite": "goholycross.com",
@@ -316,6 +361,7 @@
   },
   {
     "name": "Colorado State University",
+    "unitIds": ["126818"],
     "conference": "Mountain West Conference",
     "website": "www.colostate.edu",
     "athleticWebsite": "www.csurams.com",
@@ -323,6 +369,7 @@
   },
   {
     "name": "Columbia University-Barnard College",
+    "unitIds": ["190150", "189097"],
     "conference": "The Ivy League",
     "website": "www.columbia.edu",
     "athleticWebsite": "www.gocolumbialions.com",
@@ -330,6 +377,7 @@
   },
   {
     "name": "Coppin State University",
+    "unitIds": ["162283"],
     "conference": "Mid-Eastern Athletic Conf.",
     "website": "www.coppin.edu",
     "athleticWebsite": "www.coppinstatesports.com",
@@ -337,6 +385,7 @@
   },
   {
     "name": "Cornell University",
+    "unitIds": ["190415"],
     "conference": "The Ivy League",
     "website": "www.cornell.edu",
     "athleticWebsite": "www.cornellbigred.com",
@@ -344,6 +393,7 @@
   },
   {
     "name": "Creighton University",
+    "unitIds": ["181002"],
     "conference": "BIG EAST Conference",
     "website": "www.creighton.edu/node/165768",
     "athleticWebsite": "gocreighton.com",
@@ -351,6 +401,7 @@
   },
   {
     "name": "Dartmouth College",
+    "unitIds": ["182670"],
     "conference": "The Ivy League",
     "website": "www.dartmouth.edu",
     "athleticWebsite": "www.dartmouthsports.com",
@@ -358,6 +409,7 @@
   },
   {
     "name": "Davidson College",
+    "unitIds": ["198385"],
     "conference": "Atlantic 10 Conference",
     "website": "www.davidson.edu",
     "athleticWebsite": "www.davidsonwildcats.com",
@@ -365,6 +417,7 @@
   },
   {
     "name": "Delaware State University",
+    "unitIds": ["130934"],
     "conference": "Mid-Eastern Athletic Conf.",
     "website": "www.desu.edu",
     "athleticWebsite": "www.dsuhornets.com",
@@ -372,6 +425,7 @@
   },
   {
     "name": "DePaul University",
+    "unitIds": ["144740"],
     "conference": "BIG EAST Conference",
     "website": "www.depaul.edu",
     "athleticWebsite": "www.depaulbluedemons.com",
@@ -379,6 +433,7 @@
   },
   {
     "name": "Drake University",
+    "unitIds": ["153269"],
     "conference": "Missouri Valley Conference",
     "website": "drake.edu",
     "athleticWebsite": "godrakebulldogs.com",
@@ -386,6 +441,7 @@
   },
   {
     "name": "Drexel University",
+    "unitIds": ["212054"],
     "conference": "Coastal Athletic Association",
     "website": "www.drexel.edu",
     "athleticWebsite": "www.drexeldragons.com",
@@ -393,6 +449,7 @@
   },
   {
     "name": "Duke University",
+    "unitIds": ["198419"],
     "conference": "Atlantic Coast Conference",
     "website": "www.duke.edu",
     "athleticWebsite": "www.goduke.com",
@@ -400,6 +457,7 @@
   },
   {
     "name": "Duquesne University",
+    "unitIds": ["212106"],
     "conference": "Atlantic 10 Conference",
     "website": "www.duq.edu",
     "athleticWebsite": "www.goduquesne.com",
@@ -407,6 +465,7 @@
   },
   {
     "name": "East Carolina University",
+    "unitIds": ["198464"],
     "conference": "American Conference",
     "website": "www.ecu.edu",
     "athleticWebsite": "www.ecupirates.com",
@@ -414,6 +473,7 @@
   },
   {
     "name": "East Tennessee State University",
+    "unitIds": ["220075"],
     "conference": "Southern Conference",
     "website": "www.etsu.edu",
     "athleticWebsite": "www.etsubucs.com",
@@ -421,6 +481,7 @@
   },
   {
     "name": "East Texas A&M University",
+    "unitIds": ["224554"],
     "conference": "Southland Conference",
     "website": "www.etamu.edu",
     "athleticWebsite": "www.lionathletics.com",
@@ -428,6 +489,7 @@
   },
   {
     "name": "Eastern Illinois University",
+    "unitIds": ["144892"],
     "conference": "Ohio Valley Conference",
     "website": "www.eiu.edu",
     "athleticWebsite": "www.eiupanthers.com",
@@ -435,6 +497,7 @@
   },
   {
     "name": "Eastern Kentucky University",
+    "unitIds": ["156620"],
     "conference": "Atlantic Sun Conference",
     "website": "www.eku.edu",
     "athleticWebsite": "www.ekusports.com",
@@ -442,6 +505,7 @@
   },
   {
     "name": "Eastern Michigan University",
+    "unitIds": ["169798"],
     "conference": "Mid-American Conference",
     "website": "www.emich.edu",
     "athleticWebsite": "www.emueagles.com",
@@ -449,6 +513,7 @@
   },
   {
     "name": "Eastern Washington University",
+    "unitIds": ["235097"],
     "conference": "Big Sky Conference",
     "website": "www.ewu.edu",
     "athleticWebsite": "goeags.com",
@@ -461,6 +526,7 @@
   },
   {
     "name": "Elon University",
+    "unitIds": ["198516"],
     "conference": "Coastal Athletic Association",
     "website": "www.elon.edu",
     "athleticWebsite": "www.elonphoenix.com",
@@ -468,6 +534,7 @@
   },
   {
     "name": "Fairfield University",
+    "unitIds": ["129242"],
     "conference": "Metro Atlantic Athletic Conference",
     "website": "fairfield.edu",
     "athleticWebsite": "fairfieldstags.com",
@@ -475,6 +542,7 @@
   },
   {
     "name": "Fairleigh Dickinson University, Metropolitan Campus",
+    "unitIds": ["184603"],
     "conference": "Northeast Conference",
     "website": "www.fdu.edu",
     "athleticWebsite": "www.fduknights.com",
@@ -482,6 +550,7 @@
   },
   {
     "name": "Florida A&M University",
+    "unitIds": ["133650"],
     "conference": "Southwestern Athletic Conf.",
     "website": "www.famu.edu",
     "athleticWebsite": "www.famuathletics.com",
@@ -489,6 +558,7 @@
   },
   {
     "name": "Florida Atlantic University",
+    "unitIds": ["133669"],
     "conference": "American Conference",
     "website": "www.fau.edu",
     "athleticWebsite": "www.fausports.com",
@@ -496,6 +566,7 @@
   },
   {
     "name": "Florida Gulf Coast University",
+    "unitIds": ["433660"],
     "conference": "Atlantic Sun Conference",
     "website": "fgcu.edu",
     "athleticWebsite": "fgcuathletics.com",
@@ -503,6 +574,7 @@
   },
   {
     "name": "Florida International University",
+    "unitIds": ["133951"],
     "conference": "Conference USA",
     "website": "www.fiu.edu",
     "athleticWebsite": "www.fiusports.com",
@@ -510,6 +582,7 @@
   },
   {
     "name": "Florida State University",
+    "unitIds": ["134097"],
     "conference": "Atlantic Coast Conference",
     "website": "www.fsu.edu",
     "athleticWebsite": "www.seminoles.com",
@@ -517,6 +590,7 @@
   },
   {
     "name": "Fordham University",
+    "unitIds": ["191241"],
     "conference": "Atlantic 10 Conference",
     "website": "www.fordham.edu",
     "athleticWebsite": "www.fordhamsports.com",
@@ -524,6 +598,7 @@
   },
   {
     "name": "Furman University",
+    "unitIds": ["218070"],
     "conference": "Southern Conference",
     "website": "www.furman.edu",
     "athleticWebsite": "www.furmanpaladins.com",
@@ -531,6 +606,7 @@
   },
   {
     "name": "Gardner-Webb University",
+    "unitIds": ["198561"],
     "conference": "Big South Conference",
     "website": "gardner-webb.edu",
     "athleticWebsite": "gwusports.com",
@@ -538,6 +614,7 @@
   },
   {
     "name": "George Mason University",
+    "unitIds": ["232186"],
     "conference": "Atlantic 10 Conference",
     "website": "www.gmu.edu",
     "athleticWebsite": "www.gomason.com",
@@ -545,6 +622,7 @@
   },
   {
     "name": "George Washington University",
+    "unitIds": ["131469"],
     "conference": "Atlantic 10 Conference",
     "website": "www.gwu.edu",
     "athleticWebsite": "www.gwsports.com/index.html",
@@ -552,6 +630,7 @@
   },
   {
     "name": "Georgetown University",
+    "unitIds": ["131496"],
     "conference": "BIG EAST Conference",
     "website": "georgetown.edu",
     "athleticWebsite": "guhoyas.com",
@@ -559,6 +638,7 @@
   },
   {
     "name": "Georgia Institute of Technology",
+    "unitIds": ["139755"],
     "conference": "Atlantic Coast Conference",
     "website": "www.gatech.edu",
     "athleticWebsite": "www.ramblinwreck.com",
@@ -566,6 +646,7 @@
   },
   {
     "name": "Georgia Southern University",
+    "unitIds": ["139931"],
     "conference": "Sun Belt Conference",
     "website": "georgiasouthern.edu",
     "athleticWebsite": "gseagles.com",
@@ -573,6 +654,7 @@
   },
   {
     "name": "Georgia State University",
+    "unitIds": ["139940"],
     "conference": "Sun Belt Conference",
     "website": "gsu.edu",
     "athleticWebsite": "georgiastatesports.com",
@@ -580,6 +662,7 @@
   },
   {
     "name": "Gonzaga University",
+    "unitIds": ["235316"],
     "conference": "West Coast Conference",
     "website": "www.gonzaga.edu",
     "athleticWebsite": "www.gozags.com",
@@ -587,6 +670,7 @@
   },
   {
     "name": "Grambling State University",
+    "unitIds": ["159009"],
     "conference": "Southwestern Athletic Conf.",
     "website": "www.gram.edu",
     "athleticWebsite": "www.gsutigers.com",
@@ -594,6 +678,7 @@
   },
   {
     "name": "Grand Canyon University",
+    "unitIds": ["104717"],
     "conference": "Mountain West Conference",
     "website": "www.gcu.edu",
     "athleticWebsite": "www.gculopes.com",
@@ -601,6 +686,7 @@
   },
   {
     "name": "Hampton University",
+    "unitIds": ["232265"],
     "conference": "Coastal Athletic Association",
     "website": "hamptonu.edu",
     "athleticWebsite": "hamptonpirates.com",
@@ -608,6 +694,7 @@
   },
   {
     "name": "Harvard University",
+    "unitIds": ["166027"],
     "conference": "The Ivy League",
     "website": "harvard.edu",
     "athleticWebsite": "gocrimson.com",
@@ -615,6 +702,7 @@
   },
   {
     "name": "High Point University",
+    "unitIds": ["198695"],
     "conference": "Big South Conference",
     "website": "www.highpoint.edu",
     "athleticWebsite": "www.highpointpanthers.com",
@@ -622,6 +710,7 @@
   },
   {
     "name": "Hofstra University",
+    "unitIds": ["191649"],
     "conference": "Coastal Athletic Association",
     "website": "www.hofstra.edu",
     "athleticWebsite": "www.gohofstra.com",
@@ -629,6 +718,7 @@
   },
   {
     "name": "Houston Christian University",
+    "unitIds": ["225399"],
     "conference": "Southland Conference",
     "website": "www.hc.edu",
     "athleticWebsite": "www.hcuhuskies.com",
@@ -636,6 +726,7 @@
   },
   {
     "name": "Howard University",
+    "unitIds": ["131520"],
     "conference": "Mid-Eastern Athletic Conf.",
     "website": "www.howard.edu",
     "athleticWebsite": "www.hubison.com",
@@ -643,6 +734,7 @@
   },
   {
     "name": "Idaho State University",
+    "unitIds": ["142276"],
     "conference": "Big Sky Conference",
     "website": "www.isu.edu",
     "athleticWebsite": "www.isubengals.com",
@@ -650,6 +742,7 @@
   },
   {
     "name": "Illinois State University",
+    "unitIds": ["145813"],
     "conference": "Missouri Valley Conference",
     "website": "illinoisstate.edu",
     "athleticWebsite": "goredbirds.com",
@@ -657,6 +750,7 @@
   },
   {
     "name": "Indiana State University",
+    "unitIds": ["151324"],
     "conference": "Missouri Valley Conference",
     "website": "www.indstate.edu",
     "athleticWebsite": "www.gosycamores.com",
@@ -664,6 +758,7 @@
   },
   {
     "name": "Indiana University Indianapolis",
+    "unitIds": ["151111"],
     "conference": "Horizon League",
     "website": "indianapolis.iu.edu",
     "athleticWebsite": "iuindyjags.com",
@@ -671,6 +766,7 @@
   },
   {
     "name": "Indiana University, Bloomington",
+    "unitIds": ["151351"],
     "conference": "Big Ten Conference",
     "website": "www.iub.edu",
     "athleticWebsite": "www.iuhoosiers.com",
@@ -678,6 +774,7 @@
   },
   {
     "name": "Iona University",
+    "unitIds": ["191931"],
     "conference": "Metro Atlantic Athletic Conference",
     "website": "www.iona.edu",
     "athleticWebsite": "www.ionagaels.com",
@@ -685,6 +782,7 @@
   },
   {
     "name": "Iowa State University",
+    "unitIds": ["153603"],
     "conference": "Big 12 Conference",
     "website": "www.iastate.edu",
     "athleticWebsite": "www.cyclones.com",
@@ -692,6 +790,7 @@
   },
   {
     "name": "Jackson State University",
+    "unitIds": ["175856"],
     "conference": "Southwestern Athletic Conf.",
     "website": "www.jsums.edu",
     "athleticWebsite": "www.gojsutigers.com",
@@ -699,6 +798,7 @@
   },
   {
     "name": "Jacksonville State University",
+    "unitIds": ["101480"],
     "conference": "Conference USA",
     "website": "www.jsu.edu",
     "athleticWebsite": "www.jaxstatesports.com",
@@ -706,6 +806,7 @@
   },
   {
     "name": "Jacksonville University",
+    "unitIds": ["134945"],
     "conference": "Atlantic Sun Conference",
     "website": "www.ju.edu",
     "athleticWebsite": "www.judolphins.com",
@@ -713,6 +814,7 @@
   },
   {
     "name": "James Madison University",
+    "unitIds": ["232423"],
     "conference": "Sun Belt Conference",
     "website": "www.jmu.edu",
     "athleticWebsite": "www.jmusports.com",
@@ -720,6 +822,7 @@
   },
   {
     "name": "Kansas State University",
+    "unitIds": ["155399"],
     "conference": "Big 12 Conference",
     "website": "www.k-state.edu",
     "athleticWebsite": "www.kstatesports.com",
@@ -727,6 +830,7 @@
   },
   {
     "name": "Kennesaw State University",
+    "unitIds": ["486840"],
     "conference": "Conference USA",
     "website": "www.kennesaw.edu",
     "athleticWebsite": "www.ksuowls.com",
@@ -734,6 +838,7 @@
   },
   {
     "name": "Kent State University",
+    "unitIds": ["203517"],
     "conference": "Mid-American Conference",
     "website": "www.kent.edu",
     "athleticWebsite": "www.kentstatesports.com",
@@ -741,6 +846,7 @@
   },
   {
     "name": "La Salle University",
+    "unitIds": ["213367"],
     "conference": "Atlantic 10 Conference",
     "website": "www.lasalle.edu",
     "athleticWebsite": "www.goexplorers.com",
@@ -748,6 +854,7 @@
   },
   {
     "name": "Lafayette College",
+    "unitIds": ["213385"],
     "conference": "Patriot League",
     "website": "www.lafayette.edu",
     "athleticWebsite": "www.goleopards.com",
@@ -755,6 +862,7 @@
   },
   {
     "name": "Lamar University",
+    "unitIds": ["226091"],
     "conference": "Southland Conference",
     "website": "www.lamar.edu",
     "athleticWebsite": "www.lamarcardinals.com",
@@ -762,6 +870,7 @@
   },
   {
     "name": "Lehigh University",
+    "unitIds": ["213543"],
     "conference": "Patriot League",
     "website": "www.lehigh.edu",
     "athleticWebsite": "www.lehighsports.com",
@@ -769,6 +878,7 @@
   },
   {
     "name": "Liberty University",
+    "unitIds": ["232557"],
     "conference": "Conference USA",
     "website": "www.liberty.edu",
     "athleticWebsite": "www.libertyflames.com",
@@ -776,6 +886,7 @@
   },
   {
     "name": "Lindenwood University",
+    "unitIds": ["177968"],
     "conference": "Ohio Valley Conference",
     "website": "www.lindenwood.edu",
     "athleticWebsite": "lindenwoodlions.com",
@@ -783,6 +894,7 @@
   },
   {
     "name": "Lipscomb University",
+    "unitIds": ["219976"],
     "conference": "Atlantic Sun Conference",
     "website": "www.lipscomb.edu",
     "athleticWebsite": "www.lipscombsports.com",
@@ -790,6 +902,7 @@
   },
   {
     "name": "Long Beach State University",
+    "unitIds": ["110583"],
     "conference": "Big West Conference",
     "website": "www.csulb.edu",
     "athleticWebsite": "longbeachstate.com",
@@ -797,6 +910,7 @@
   },
   {
     "name": "Long Island University",
+    "unitIds": ["192448"],
     "conference": "Northeast Conference",
     "website": "liu.edu",
     "athleticWebsite": "www.liuathletics.com",
@@ -804,6 +918,7 @@
   },
   {
     "name": "Longwood University",
+    "unitIds": ["232566"],
     "conference": "Big South Conference",
     "website": "www.longwood.edu",
     "athleticWebsite": "longwoodlancers.com",
@@ -811,6 +926,7 @@
   },
   {
     "name": "Louisiana State University",
+    "unitIds": ["159391"],
     "conference": "Southeastern Conference",
     "website": "www.lsu.edu",
     "athleticWebsite": "www.lsusports.net",
@@ -818,6 +934,7 @@
   },
   {
     "name": "Louisiana Tech University",
+    "unitIds": ["159647"],
     "conference": "Conference USA",
     "website": "www.latech.edu",
     "athleticWebsite": "www.latechsports.com",
@@ -825,6 +942,7 @@
   },
   {
     "name": "Loyola Marymount University",
+    "unitIds": ["117946"],
     "conference": "West Coast Conference",
     "website": "www.lmu.edu",
     "athleticWebsite": "www.lmulions.com",
@@ -832,6 +950,7 @@
   },
   {
     "name": "Loyola University Chicago",
+    "unitIds": ["146719"],
     "conference": "Atlantic 10 Conference",
     "website": "www.luc.edu",
     "athleticWebsite": "www.loyolaramblers.com",
@@ -839,6 +958,7 @@
   },
   {
     "name": "Loyola University Maryland",
+    "unitIds": ["163046"],
     "conference": "Patriot League",
     "website": "www.loyola.edu",
     "athleticWebsite": "www.loyolagreyhounds.com",
@@ -846,6 +966,7 @@
   },
   {
     "name": "Manhattan University",
+    "unitIds": ["192703"],
     "conference": "Metro Atlantic Athletic Conference",
     "website": "www.manhattan.edu",
     "athleticWebsite": "www.gojaspers.com",
@@ -853,6 +974,7 @@
   },
   {
     "name": "Marist University",
+    "unitIds": ["192819"],
     "conference": "Metro Atlantic Athletic Conference",
     "website": "marist.edu",
     "athleticWebsite": "goredfoxes.com",
@@ -860,6 +982,7 @@
   },
   {
     "name": "Marquette University",
+    "unitIds": ["239105"],
     "conference": "BIG EAST Conference",
     "website": "www.marquette.edu",
     "athleticWebsite": "www.gomarquette.com",
@@ -867,6 +990,7 @@
   },
   {
     "name": "Marshall University",
+    "unitIds": ["237525"],
     "conference": "Sun Belt Conference",
     "website": "www.marshall.edu",
     "athleticWebsite": "www.herdzone.com",
@@ -874,6 +998,7 @@
   },
   {
     "name": "McNeese State University",
+    "unitIds": ["159717"],
     "conference": "Southland Conference",
     "website": "www.mcneese.edu",
     "athleticWebsite": "www.mcneesesports.com",
@@ -881,6 +1006,7 @@
   },
   {
     "name": "Mercer University",
+    "unitIds": ["140447"],
     "conference": "Southern Conference",
     "website": "www2.mercer.edu/default.htm",
     "athleticWebsite": "www.mercerbears.com",
@@ -888,6 +1014,7 @@
   },
   {
     "name": "Merrimack College",
+    "unitIds": ["166850"],
     "conference": "Metro Atlantic Athletic Conference",
     "website": "www.merrimack.edu",
     "athleticWebsite": "www.merrimackathletics.com",
@@ -895,6 +1022,7 @@
   },
   {
     "name": "Miami University (Ohio)",
+    "unitIds": ["204024"],
     "conference": "Mid-American Conference",
     "website": "www.miamioh.edu",
     "athleticWebsite": "www.miamiredhawks.com",
@@ -902,6 +1030,7 @@
   },
   {
     "name": "Michigan State University",
+    "unitIds": ["171100"],
     "conference": "Big Ten Conference",
     "website": "www.msu.edu",
     "athleticWebsite": "msuspartans.com",
@@ -909,6 +1038,7 @@
   },
   {
     "name": "Middle Tennessee State University",
+    "unitIds": ["220978"],
     "conference": "Conference USA",
     "website": "www.mtsu.edu",
     "athleticWebsite": "www.goblueraiders.com",
@@ -916,6 +1046,7 @@
   },
   {
     "name": "Mississippi State University",
+    "unitIds": ["176080"],
     "conference": "Southeastern Conference",
     "website": "www.msstate.edu",
     "athleticWebsite": "www.hailstate.com",
@@ -923,6 +1054,7 @@
   },
   {
     "name": "Mississippi Valley State University",
+    "unitIds": ["176044"],
     "conference": "Southwestern Athletic Conf.",
     "website": "www.mvsu.edu",
     "athleticWebsite": "www.mvsusports.com",
@@ -930,6 +1062,7 @@
   },
   {
     "name": "Missouri State University",
+    "unitIds": ["179566"],
     "conference": "Conference USA",
     "website": "www.missouristate.edu",
     "athleticWebsite": "www.missouristatebears.com",
@@ -937,6 +1070,7 @@
   },
   {
     "name": "Monmouth University",
+    "unitIds": ["185572"],
     "conference": "Coastal Athletic Association",
     "website": "www.monmouth.edu",
     "athleticWebsite": "www.monmouthhawks.com",
@@ -944,6 +1078,7 @@
   },
   {
     "name": "Montana State University-Bozeman",
+    "unitIds": ["180461"],
     "conference": "Big Sky Conference",
     "website": "www.montana.edu",
     "athleticWebsite": "www.msubobcats.com",
@@ -951,6 +1086,7 @@
   },
   {
     "name": "Morehead State University",
+    "unitIds": ["157386"],
     "conference": "Ohio Valley Conference",
     "website": "www.moreheadstate.edu",
     "athleticWebsite": "www.msueagles.com",
@@ -958,6 +1094,7 @@
   },
   {
     "name": "Morgan State University",
+    "unitIds": ["163453"],
     "conference": "Mid-Eastern Athletic Conf.",
     "website": "www.morgan.edu",
     "athleticWebsite": "www.morganstatebears.com",
@@ -965,6 +1102,7 @@
   },
   {
     "name": "Mount St. Mary's University",
+    "unitIds": ["163462"],
     "conference": "Metro Atlantic Athletic Conference",
     "website": "www.msmary.edu",
     "athleticWebsite": "www.mountathletics.com",
@@ -972,6 +1110,7 @@
   },
   {
     "name": "Murray State University",
+    "unitIds": ["157401"],
     "conference": "Missouri Valley Conference",
     "website": "www.murraystate.edu",
     "athleticWebsite": "www.goracers.com",
@@ -979,6 +1118,7 @@
   },
   {
     "name": "New Jersey Institute of Technology",
+    "unitIds": ["185828"],
     "conference": "America East Conference",
     "website": "www.njit.edu",
     "athleticWebsite": "www.njithighlanders.com",
@@ -986,6 +1126,7 @@
   },
   {
     "name": "New Mexico State University",
+    "unitIds": ["188030"],
     "conference": "Conference USA",
     "website": "www.nmsu.edu",
     "athleticWebsite": "www.nmstatesports.com",
@@ -993,6 +1134,7 @@
   },
   {
     "name": "Niagara University",
+    "unitIds": ["193973"],
     "conference": "Metro Atlantic Athletic Conference",
     "website": "www.niagara.edu",
     "athleticWebsite": "www.purpleeagles.com",
@@ -1000,6 +1142,7 @@
   },
   {
     "name": "Nicholls State University",
+    "unitIds": ["159966"],
     "conference": "Southland Conference",
     "website": "www.nicholls.edu",
     "athleticWebsite": "www.geauxcolonels.com",
@@ -1007,6 +1150,7 @@
   },
   {
     "name": "Norfolk State University",
+    "unitIds": ["232937"],
     "conference": "Mid-Eastern Athletic Conf.",
     "website": "www.nsu.edu",
     "athleticWebsite": "www.nsuspartans.com",
@@ -1014,6 +1158,7 @@
   },
   {
     "name": "North Carolina A&T State University",
+    "unitIds": ["199102"],
     "conference": "Coastal Athletic Association",
     "website": "www.ncat.edu",
     "athleticWebsite": "www.ncataggies.com",
@@ -1021,6 +1166,7 @@
   },
   {
     "name": "North Carolina Central University",
+    "unitIds": ["199157"],
     "conference": "Mid-Eastern Athletic Conf.",
     "website": "www.nccu.edu",
     "athleticWebsite": "www.nccueaglepride.com",
@@ -1028,6 +1174,7 @@
   },
   {
     "name": "North Carolina State University",
+    "unitIds": ["199193"],
     "conference": "Atlantic Coast Conference",
     "website": "www.ncsu.edu",
     "athleticWebsite": "www.gopack.com",
@@ -1035,6 +1182,7 @@
   },
   {
     "name": "North Dakota State University",
+    "unitIds": ["200332"],
     "conference": "The Summit League",
     "website": "www.ndsu.edu",
     "athleticWebsite": "www.gobison.com",
@@ -1042,6 +1190,7 @@
   },
   {
     "name": "Northeastern University",
+    "unitIds": ["167358"],
     "conference": "Coastal Athletic Association",
     "website": "www.northeastern.edu",
     "athleticWebsite": "www.nuhuskies.com",
@@ -1049,6 +1198,7 @@
   },
   {
     "name": "Northern Arizona University",
+    "unitIds": ["105330"],
     "conference": "Big Sky Conference",
     "website": "www.nau.edu",
     "athleticWebsite": "www.nauathletics.com",
@@ -1056,6 +1206,7 @@
   },
   {
     "name": "Northern Illinois University",
+    "unitIds": ["147703"],
     "conference": "Mid-American Conference",
     "website": "www.niu.edu",
     "athleticWebsite": "www.niuhuskies.com",
@@ -1063,6 +1214,7 @@
   },
   {
     "name": "Northern Kentucky University",
+    "unitIds": ["157447"],
     "conference": "Horizon League",
     "website": "www.nku.edu",
     "athleticWebsite": "www.nkunorse.com",
@@ -1070,6 +1222,7 @@
   },
   {
     "name": "Northwestern State University",
+    "unitIds": ["160038"],
     "conference": "Southland Conference",
     "website": "www.nsula.edu",
     "athleticWebsite": "www.nsudemons.com",
@@ -1077,6 +1230,7 @@
   },
   {
     "name": "Northwestern University",
+    "unitIds": ["147767"],
     "conference": "Big Ten Conference",
     "website": "www.northwestern.edu",
     "athleticWebsite": "www.nusports.com",
@@ -1084,6 +1238,7 @@
   },
   {
     "name": "Oakland University",
+    "unitIds": ["171571"],
     "conference": "Horizon League",
     "website": "www.oakland.edu",
     "athleticWebsite": "goldengrizzlies.com",
@@ -1091,6 +1246,7 @@
   },
   {
     "name": "Ohio University",
+    "unitIds": ["204857"],
     "conference": "Mid-American Conference",
     "website": "www.ohio.edu",
     "athleticWebsite": "www.ohiobobcats.com",
@@ -1098,6 +1254,7 @@
   },
   {
     "name": "Oklahoma State University",
+    "unitIds": ["207388"],
     "conference": "Big 12 Conference",
     "website": "www.okstate.edu",
     "athleticWebsite": "www.okstate.com",
@@ -1105,6 +1262,7 @@
   },
   {
     "name": "Old Dominion University",
+    "unitIds": ["232982"],
     "conference": "Sun Belt Conference",
     "website": "www.odu.edu",
     "athleticWebsite": "www.odusports.com",
@@ -1112,6 +1270,7 @@
   },
   {
     "name": "Oral Roberts University",
+    "unitIds": ["207582"],
     "conference": "The Summit League",
     "website": "www.oru.edu",
     "athleticWebsite": "www.oruathletics.com",
@@ -1119,6 +1278,7 @@
   },
   {
     "name": "Oregon State University",
+    "unitIds": ["209542"],
     "conference": "Pac-12 Conference",
     "website": "oregonstate.edu",
     "athleticWebsite": "osubeavers.com",
@@ -1126,6 +1286,7 @@
   },
   {
     "name": "Pennsylvania State University",
+    "unitIds": ["214777"],
     "conference": "Big Ten Conference",
     "website": "www.psu.edu",
     "athleticWebsite": "gopsusports.com",
@@ -1133,6 +1294,7 @@
   },
   {
     "name": "Pepperdine University",
+    "unitIds": ["121150"],
     "conference": "West Coast Conference",
     "website": "www.pepperdine.edu",
     "athleticWebsite": "www.pepperdinewaves.com",
@@ -1140,6 +1302,7 @@
   },
   {
     "name": "Portland State University",
+    "unitIds": ["209807"],
     "conference": "Big Sky Conference",
     "website": "pdx.edu",
     "athleticWebsite": "goviks.com",
@@ -1147,6 +1310,7 @@
   },
   {
     "name": "Prairie View A&M University",
+    "unitIds": ["227526"],
     "conference": "Southwestern Athletic Conf.",
     "website": "www.pvamu.edu",
     "athleticWebsite": "www.pvpanthers.com",
@@ -1154,6 +1318,7 @@
   },
   {
     "name": "Presbyterian College",
+    "unitIds": ["218539"],
     "conference": "Big South Conference",
     "website": "presby.edu",
     "athleticWebsite": "gobluehose.com",
@@ -1161,6 +1326,7 @@
   },
   {
     "name": "Princeton University",
+    "unitIds": ["186131"],
     "conference": "The Ivy League",
     "website": "www.princeton.edu",
     "athleticWebsite": "www.goprincetontigers.com",
@@ -1168,6 +1334,7 @@
   },
   {
     "name": "Providence College",
+    "unitIds": ["217402"],
     "conference": "BIG EAST Conference",
     "website": "www.providence.edu",
     "athleticWebsite": "www.friars.com",
@@ -1175,6 +1342,7 @@
   },
   {
     "name": "Purdue University",
+    "unitIds": ["243780"],
     "conference": "Big Ten Conference",
     "website": "www.purdue.edu",
     "athleticWebsite": "purduesports.com",
@@ -1182,6 +1350,7 @@
   },
   {
     "name": "Purdue University Fort Wayne",
+    "unitIds": ["151102"],
     "conference": "Horizon League",
     "website": "www.pfw.edu",
     "athleticWebsite": "www.gomastodons.com",
@@ -1189,6 +1358,7 @@
   },
   {
     "name": "Queens University of Charlotte",
+    "unitIds": ["199412"],
     "conference": "Atlantic Sun Conference",
     "website": "www.queens.edu",
     "athleticWebsite": "www.queensathletics.com",
@@ -1196,6 +1366,7 @@
   },
   {
     "name": "Quinnipiac University",
+    "unitIds": ["130226"],
     "conference": "Metro Atlantic Athletic Conference",
     "website": "www.quinnipiac.edu",
     "athleticWebsite": "www.gobobcats.com",
@@ -1203,6 +1374,7 @@
   },
   {
     "name": "Radford University",
+    "unitIds": ["233277"],
     "conference": "Big South Conference",
     "website": "www.radford.edu",
     "athleticWebsite": "www.radfordathletics.com",
@@ -1210,6 +1382,7 @@
   },
   {
     "name": "Rice University",
+    "unitIds": ["227757"],
     "conference": "American Conference",
     "website": "www.rice.edu",
     "athleticWebsite": "www.riceowls.com",
@@ -1217,6 +1390,7 @@
   },
   {
     "name": "Rider University",
+    "unitIds": ["186283"],
     "conference": "Metro Atlantic Athletic Conference",
     "website": "www.rider.edu",
     "athleticWebsite": "www.gobroncs.com",
@@ -1224,6 +1398,7 @@
   },
   {
     "name": "Robert Morris University",
+    "unitIds": ["215655"],
     "conference": "Horizon League",
     "website": "www.rmu.edu",
     "athleticWebsite": "www.rmucolonials.com",
@@ -1231,6 +1406,7 @@
   },
   {
     "name": "Rutgers, The State University of New Jersey, New Brunswick",
+    "unitIds": ["186380"],
     "conference": "Big Ten Conference",
     "website": "www.rutgers.edu",
     "athleticWebsite": "www.scarletknights.com",
@@ -1238,6 +1414,7 @@
   },
   {
     "name": "Sacred Heart University",
+    "unitIds": ["130253"],
     "conference": "Metro Atlantic Athletic Conference",
     "website": "www.sacredheart.edu",
     "athleticWebsite": "sacredheartpioneers.com",
@@ -1245,6 +1422,7 @@
   },
   {
     "name": "Saint Francis University ",
+    "unitIds": ["215743"],
     "conference": "Northeast Conference",
     "website": "www.francis.edu",
     "athleticWebsite": "www.sfuathletics.com",
@@ -1252,6 +1430,7 @@
   },
   {
     "name": "Saint Joseph's University",
+    "unitIds": ["215770"],
     "conference": "Atlantic 10 Conference",
     "website": "www.sju.edu",
     "athleticWebsite": "sjuhawks.com",
@@ -1259,6 +1438,7 @@
   },
   {
     "name": "Saint Louis University",
+    "unitIds": ["179159"],
     "conference": "Atlantic 10 Conference",
     "website": "www.slu.edu",
     "athleticWebsite": "www.slubillikens.com",
@@ -1266,6 +1446,7 @@
   },
   {
     "name": "Saint Mary's College of California",
+    "unitIds": ["123554"],
     "conference": "West Coast Conference",
     "website": "www.stmarys-ca.edu",
     "athleticWebsite": "www.smcgaels.com",
@@ -1273,6 +1454,7 @@
   },
   {
     "name": "Saint Peter's University",
+    "unitIds": ["186432"],
     "conference": "Metro Atlantic Athletic Conference",
     "website": "www.saintpeters.edu.",
     "athleticWebsite": "www.saintpeterspeacocks.com",
@@ -1280,6 +1462,7 @@
   },
   {
     "name": "Sam Houston State University",
+    "unitIds": ["227881"],
     "conference": "Conference USA",
     "website": "www.shsu.edu",
     "athleticWebsite": "www.gobearkats.com",
@@ -1287,6 +1470,7 @@
   },
   {
     "name": "Samford University",
+    "unitIds": ["102049"],
     "conference": "Southern Conference",
     "website": "www.samford.edu",
     "athleticWebsite": "samfordsports.com",
@@ -1294,6 +1478,7 @@
   },
   {
     "name": "San Diego State University",
+    "unitIds": ["122409"],
     "conference": "Mountain West Conference",
     "website": "www.sdsu.edu",
     "athleticWebsite": "goaztecs.com",
@@ -1301,6 +1486,7 @@
   },
   {
     "name": "San Jose State University",
+    "unitIds": ["122755"],
     "conference": "Mountain West Conference",
     "website": "www.sjsu.edu",
     "athleticWebsite": "www.sjsuspartans.com",
@@ -1308,6 +1494,7 @@
   },
   {
     "name": "Santa Clara University",
+    "unitIds": ["122931"],
     "conference": "West Coast Conference",
     "website": "scu.edu",
     "athleticWebsite": "santaclarabroncos.com",
@@ -1315,6 +1502,7 @@
   },
   {
     "name": "Seattle University",
+    "unitIds": ["236595"],
     "conference": "West Coast Conference",
     "website": "seattleu.edu",
     "athleticWebsite": "goseattleu.com",
@@ -1322,6 +1510,7 @@
   },
   {
     "name": "Seton Hall University",
+    "unitIds": ["186584"],
     "conference": "BIG EAST Conference",
     "website": "www.shu.edu",
     "athleticWebsite": "www.shupirates.com",
@@ -1329,6 +1518,7 @@
   },
   {
     "name": "Siena University",
+    "unitIds": ["195474"],
     "conference": "Metro Atlantic Athletic Conference",
     "website": "www.siena.edu",
     "athleticWebsite": "www.sienasaints.com",
@@ -1336,6 +1526,7 @@
   },
   {
     "name": "South Carolina State University",
+    "unitIds": ["218733"],
     "conference": "Mid-Eastern Athletic Conf.",
     "website": "www.scsu.edu",
     "athleticWebsite": "www.scsuathletics.com/index.aspx",
@@ -1343,6 +1534,7 @@
   },
   {
     "name": "South Dakota State University",
+    "unitIds": ["219356"],
     "conference": "The Summit League",
     "website": "www.sdstate.edu",
     "athleticWebsite": "www.gojacks.com",
@@ -1350,6 +1542,7 @@
   },
   {
     "name": "Southeast Missouri State University",
+    "unitIds": ["179557"],
     "conference": "Ohio Valley Conference",
     "website": "www.semo.edu",
     "athleticWebsite": "www.semoredhawks.com",
@@ -1357,6 +1550,7 @@
   },
   {
     "name": "Southeastern Louisiana University",
+    "unitIds": ["160612"],
     "conference": "Southland Conference",
     "website": "www.southeastern.edu",
     "athleticWebsite": "www.lionsports.net",
@@ -1364,6 +1558,7 @@
   },
   {
     "name": "Southern Illinois University at Carbondale",
+    "unitIds": ["149222"],
     "conference": "Missouri Valley Conference",
     "website": "www.siuc.edu",
     "athleticWebsite": "www.siusalukis.com",
@@ -1371,6 +1566,7 @@
   },
   {
     "name": "Southern Illinois University Edwardsville",
+    "unitIds": ["149231"],
     "conference": "Ohio Valley Conference",
     "website": "www.siue.edu",
     "athleticWebsite": "www.siuecougars.com",
@@ -1378,6 +1574,7 @@
   },
   {
     "name": "Southern Methodist University",
+    "unitIds": ["228246"],
     "conference": "Atlantic Coast Conference",
     "website": "www.smu.edu",
     "athleticWebsite": "www.smumustangs.com",
@@ -1385,6 +1582,7 @@
   },
   {
     "name": "Southern University, Baton Rouge",
+    "unitIds": ["160621"],
     "conference": "Southwestern Athletic Conf.",
     "website": "www.subr.edu",
     "athleticWebsite": "www.gojagsports.com",
@@ -1392,6 +1590,7 @@
   },
   {
     "name": "Southern Utah University",
+    "unitIds": ["230603"],
     "conference": "Western Athletic Conference",
     "website": "www.suu.edu",
     "athleticWebsite": "www.suutbirds.com",
@@ -1399,6 +1598,7 @@
   },
   {
     "name": "St. Bonaventure University",
+    "unitIds": ["195164"],
     "conference": "Atlantic 10 Conference",
     "website": "www.sbu.edu",
     "athleticWebsite": "www.gobonnies.com",
@@ -1406,6 +1606,7 @@
   },
   {
     "name": "St. John's University (New York)",
+    "unitIds": ["195809"],
     "conference": "BIG EAST Conference",
     "website": "www.stjohns.edu",
     "athleticWebsite": "www.redstormsports.com",
@@ -1413,6 +1614,7 @@
   },
   {
     "name": "Stanford University",
+    "unitIds": ["243744"],
     "conference": "Atlantic Coast Conference",
     "website": "www.stanford.edu",
     "athleticWebsite": "gostanford.com",
@@ -1420,6 +1622,7 @@
   },
   {
     "name": "Stephen F. Austin State University",
+    "unitIds": ["228431"],
     "conference": "Southland Conference",
     "website": "www.sfasu.edu",
     "athleticWebsite": "sfajacks.com",
@@ -1427,6 +1630,7 @@
   },
   {
     "name": "Stetson University",
+    "unitIds": ["137546"],
     "conference": "Atlantic Sun Conference",
     "website": "www.stetson.edu",
     "athleticWebsite": "www.gohatters.com",
@@ -1434,6 +1638,7 @@
   },
   {
     "name": "Stonehill College",
+    "unitIds": ["167996"],
     "conference": "Northeast Conference",
     "website": "www.stonehill.edu",
     "athleticWebsite": "www.stonehillskyhawks.com",
@@ -1441,6 +1646,7 @@
   },
   {
     "name": "Stony Brook University",
+    "unitIds": ["196097"],
     "conference": "Coastal Athletic Association",
     "website": "stonybrook.edu",
     "athleticWebsite": "stonybrookathletics.com",
@@ -1448,6 +1654,7 @@
   },
   {
     "name": "Syracuse University",
+    "unitIds": ["196413"],
     "conference": "Atlantic Coast Conference",
     "website": "syracuse.edu",
     "athleticWebsite": "cuse.com",
@@ -1455,6 +1662,7 @@
   },
   {
     "name": "Tarleton State University",
+    "unitIds": ["228529"],
     "conference": "Western Athletic Conference",
     "website": "www.tarleton.edu",
     "athleticWebsite": "tarletonsports.com",
@@ -1462,6 +1670,7 @@
   },
   {
     "name": "Temple University",
+    "unitIds": ["216339"],
     "conference": "American Conference",
     "website": "www.temple.edu",
     "athleticWebsite": "www.owlsports.com",
@@ -1469,6 +1678,7 @@
   },
   {
     "name": "Tennessee State University",
+    "unitIds": ["221838"],
     "conference": "Ohio Valley Conference",
     "website": "www.tnstate.edu",
     "athleticWebsite": "www.tsutigers.com",
@@ -1476,6 +1686,7 @@
   },
   {
     "name": "Tennessee Technological University",
+    "unitIds": ["221847"],
     "conference": "Ohio Valley Conference",
     "website": "www.tntech.edu",
     "athleticWebsite": "www.ttusports.com",
@@ -1483,6 +1694,7 @@
   },
   {
     "name": "Texas A&M University-Corpus Christi",
+    "unitIds": ["224147"],
     "conference": "Southland Conference",
     "website": "www.tamucc.edu",
     "athleticWebsite": "www.goislanders.com",
@@ -1490,6 +1702,7 @@
   },
   {
     "name": "Texas A&M University, College Station",
+    "unitIds": ["228723"],
     "conference": "Southeastern Conference",
     "website": "www.tamu.edu",
     "athleticWebsite": "www.12thman.com",
@@ -1497,6 +1710,7 @@
   },
   {
     "name": "Texas Christian University",
+    "unitIds": ["228875"],
     "conference": "Big 12 Conference",
     "website": "www.tcu.edu",
     "athleticWebsite": "www.gofrogs.com",
@@ -1504,6 +1718,7 @@
   },
   {
     "name": "Texas Southern University",
+    "unitIds": ["229063"],
     "conference": "Southwestern Athletic Conf.",
     "website": "www.tsu.edu",
     "athleticWebsite": "www.tsusports.com",
@@ -1511,6 +1726,7 @@
   },
   {
     "name": "Texas State University",
+    "unitIds": ["228459"],
     "conference": "Sun Belt Conference",
     "website": "www.txstate.edu",
     "athleticWebsite": "txstatebobcats.com",
@@ -1518,6 +1734,7 @@
   },
   {
     "name": "Texas Tech University",
+    "unitIds": ["229115"],
     "conference": "Big 12 Conference",
     "website": "www.ttu.edu",
     "athleticWebsite": "www.texastech.com",
@@ -1525,6 +1742,7 @@
   },
   {
     "name": "The Citadel",
+    "unitIds": ["217864"],
     "conference": "Southern Conference",
     "website": "www.citadel.edu",
     "athleticWebsite": "www.citadelsports.com",
@@ -1532,6 +1750,7 @@
   },
   {
     "name": "The Ohio State University",
+    "unitIds": ["204796"],
     "conference": "Big Ten Conference",
     "website": "osu.edu",
     "athleticWebsite": "ohiostatebuckeyes.com",
@@ -1539,6 +1758,7 @@
   },
   {
     "name": "The University of North Carolina at Charlotte",
+    "unitIds": ["199139"],
     "conference": "American Conference",
     "website": "www.charlotte.edu",
     "athleticWebsite": "www.charlotte49ers.com",
@@ -1546,6 +1766,7 @@
   },
   {
     "name": "The University of North Carolina at Greensboro",
+    "unitIds": ["199148"],
     "conference": "Southern Conference",
     "website": "www.uncg.edu",
     "athleticWebsite": "www.uncgspartans.com",
@@ -1553,6 +1774,7 @@
   },
   {
     "name": "The University of Southern Mississippi",
+    "unitIds": ["176372"],
     "conference": "Sun Belt Conference",
     "website": "www.usm.edu",
     "athleticWebsite": "www.southernmiss.com",
@@ -1560,6 +1782,7 @@
   },
   {
     "name": "The University of Texas Rio Grande Valley",
+    "unitIds": ["227368"],
     "conference": "Southland Conference",
     "website": "www.utrgv.edu",
     "athleticWebsite": "goutrgv.com",
@@ -1567,6 +1790,7 @@
   },
   {
     "name": "The University of Tulsa",
+    "unitIds": ["207971"],
     "conference": "American Conference",
     "website": "www.utulsa.edu",
     "athleticWebsite": "www.tulsahurricane.com",
@@ -1574,6 +1798,7 @@
   },
   {
     "name": "Towson University",
+    "unitIds": ["164076"],
     "conference": "Coastal Athletic Association",
     "website": "www.towson.edu",
     "athleticWebsite": "www.towsontigers.com",
@@ -1581,6 +1806,7 @@
   },
   {
     "name": "Troy University",
+    "unitIds": ["102368"],
     "conference": "Sun Belt Conference",
     "website": "troy.edu",
     "athleticWebsite": "troytrojans.com",
@@ -1588,6 +1814,7 @@
   },
   {
     "name": "Tulane University",
+    "unitIds": ["160755"],
     "conference": "American Conference",
     "website": "www.tulane.edu",
     "athleticWebsite": "www.tulanegreenwave.com",
@@ -1595,6 +1822,7 @@
   },
   {
     "name": "U.S. Air Force Academy",
+    "unitIds": ["128328"],
     "conference": "Mountain West Conference",
     "website": "usafa.edu",
     "athleticWebsite": "www.goairforcefalcons.com",
@@ -1602,6 +1830,7 @@
   },
   {
     "name": "U.S. Military Academy",
+    "unitIds": ["197036"],
     "conference": "Patriot League",
     "website": "www.westpoint.edu",
     "athleticWebsite": "goarmywestpoint.com/index.aspx",
@@ -1609,6 +1838,7 @@
   },
   {
     "name": "U.S. Naval Academy",
+    "unitIds": ["164155"],
     "conference": "Patriot League",
     "website": "www.usna.edu",
     "athleticWebsite": "www.navysports.com",
@@ -1616,6 +1846,7 @@
   },
   {
     "name": "University at Albany",
+    "unitIds": ["196060"],
     "conference": "America East Conference",
     "website": "www.albany.edu",
     "athleticWebsite": "www.ualbanysports.com",
@@ -1623,6 +1854,7 @@
   },
   {
     "name": "University at Buffalo, the State University of New York",
+    "unitIds": ["196088"],
     "conference": "Mid-American Conference",
     "website": "www.buffalo.edu",
     "athleticWebsite": "www.ubbulls.com",
@@ -1630,6 +1862,7 @@
   },
   {
     "name": "University of Akron",
+    "unitIds": ["200800"],
     "conference": "Mid-American Conference",
     "website": "uakron.edu",
     "athleticWebsite": "gozips.com",
@@ -1637,6 +1870,7 @@
   },
   {
     "name": "University of Alabama",
+    "unitIds": ["100751"],
     "conference": "Southeastern Conference",
     "website": "www.ua.edu",
     "athleticWebsite": "www.rolltide.com",
@@ -1644,6 +1878,7 @@
   },
   {
     "name": "University of Alabama at Birmingham",
+    "unitIds": ["100663"],
     "conference": "American Conference",
     "website": "www.uab.edu",
     "athleticWebsite": "www.uabsports.com",
@@ -1651,6 +1886,7 @@
   },
   {
     "name": "University of Arizona",
+    "unitIds": ["104179"],
     "conference": "Big 12 Conference",
     "website": "www.arizona.edu",
     "athleticWebsite": "www.arizonawildcats.com",
@@ -1658,6 +1894,7 @@
   },
   {
     "name": "University of Arkansas at Little Rock",
+    "unitIds": ["106245"],
     "conference": "Ohio Valley Conference",
     "website": "www.ualr.edu",
     "athleticWebsite": "//lrtrojans.com",
@@ -1665,6 +1902,7 @@
   },
   {
     "name": "University of Arkansas, Fayetteville",
+    "unitIds": ["106397"],
     "conference": "Southeastern Conference",
     "website": "www.uark.edu",
     "athleticWebsite": "arkansasrazorbacks.com",
@@ -1672,6 +1910,7 @@
   },
   {
     "name": "University of Arkansas, Pine Bluff",
+    "unitIds": ["106412"],
     "conference": "Southwestern Athletic Conf.",
     "website": "www.uapb.edu",
     "athleticWebsite": "uapblionsroar.com",
@@ -1679,6 +1918,7 @@
   },
   {
     "name": "University of California, Berkeley",
+    "unitIds": ["110635"],
     "conference": "Atlantic Coast Conference",
     "website": "www.berkeley.edu",
     "athleticWebsite": "www.calbears.com",
@@ -1686,6 +1926,7 @@
   },
   {
     "name": "University of California, Davis",
+    "unitIds": ["110644"],
     "conference": "Big West Conference",
     "website": "www.ucdavis.edu",
     "athleticWebsite": "www.ucdavisaggies.com",
@@ -1693,6 +1934,7 @@
   },
   {
     "name": "University of California, Irvine",
+    "unitIds": ["110653"],
     "conference": "Big West Conference",
     "website": "www.uci.edu",
     "athleticWebsite": "ucirvinesports.com",
@@ -1700,6 +1942,7 @@
   },
   {
     "name": "University of California, Los Angeles",
+    "unitIds": ["110662"],
     "conference": "Big Ten Conference",
     "website": "www.ucla.edu",
     "athleticWebsite": "www.uclabruins.com",
@@ -1707,6 +1950,7 @@
   },
   {
     "name": "University of California, Riverside",
+    "unitIds": ["110671"],
     "conference": "Big West Conference",
     "website": "www.ucr.edu",
     "athleticWebsite": "www.gohighlanders.com",
@@ -1714,6 +1958,7 @@
   },
   {
     "name": "University of California, San Diego",
+    "unitIds": ["110680"],
     "conference": "Big West Conference",
     "website": "www.ucsd.edu",
     "athleticWebsite": "www.ucsdtritons.com",
@@ -1721,6 +1966,7 @@
   },
   {
     "name": "University of California, Santa Barbara",
+    "unitIds": ["110705"],
     "conference": "Big West Conference",
     "website": "www.ucsb.edu",
     "athleticWebsite": "ucsbgauchos.com",
@@ -1728,6 +1974,7 @@
   },
   {
     "name": "University of Central Arkansas",
+    "unitIds": ["106704"],
     "conference": "Atlantic Sun Conference",
     "website": "www.uca.edu",
     "athleticWebsite": "www.ucasports.com",
@@ -1735,6 +1982,7 @@
   },
   {
     "name": "University of Central Florida",
+    "unitIds": ["132903"],
     "conference": "Big 12 Conference",
     "website": "www.ucf.edu",
     "athleticWebsite": "www.ucfknights.com",
@@ -1742,6 +1990,7 @@
   },
   {
     "name": "University of Cincinnati",
+    "unitIds": ["201885"],
     "conference": "Big 12 Conference",
     "website": "uc.edu",
     "athleticWebsite": "gobearcats.com",
@@ -1749,6 +1998,7 @@
   },
   {
     "name": "University of Colorado Boulder",
+    "unitIds": ["126614"],
     "conference": "Big 12 Conference",
     "website": "www.colorado.edu",
     "athleticWebsite": "www.cubuffs.com",
@@ -1756,6 +2006,7 @@
   },
   {
     "name": "University of Connecticut",
+    "unitIds": ["129020"],
     "conference": "BIG EAST Conference",
     "website": "www.uconn.edu",
     "athleticWebsite": "www.uconnhuskies.com",
@@ -1763,6 +2014,7 @@
   },
   {
     "name": "University of Dayton",
+    "unitIds": ["202480"],
     "conference": "Atlantic 10 Conference",
     "website": "www.udayton.edu",
     "athleticWebsite": "www.daytonflyers.com",
@@ -1770,6 +2022,7 @@
   },
   {
     "name": "University of Delaware",
+    "unitIds": ["130943"],
     "conference": "Conference USA",
     "website": "www.udel.edu",
     "athleticWebsite": "www.bluehens.com",
@@ -1777,6 +2030,7 @@
   },
   {
     "name": "University of Denver",
+    "unitIds": ["127060"],
     "conference": "The Summit League",
     "website": "www.du.edu",
     "athleticWebsite": "denverpioneers.com",
@@ -1784,6 +2038,7 @@
   },
   {
     "name": "University of Detroit Mercy",
+    "unitIds": ["169716"],
     "conference": "Horizon League",
     "website": "www.udmercy.edu",
     "athleticWebsite": "www.detroittitans.com",
@@ -1791,6 +2046,7 @@
   },
   {
     "name": "University of Evansville",
+    "unitIds": ["150534"],
     "conference": "Missouri Valley Conference",
     "website": "www.evansville.edu",
     "athleticWebsite": "www.gopurpleaces.com",
@@ -1798,6 +2054,7 @@
   },
   {
     "name": "University of Florida",
+    "unitIds": ["134130"],
     "conference": "Southeastern Conference",
     "website": "www.ufl.edu",
     "athleticWebsite": "www.floridagators.com",
@@ -1805,6 +2062,7 @@
   },
   {
     "name": "University of Georgia",
+    "unitIds": ["139959"],
     "conference": "Southeastern Conference",
     "website": "www.uga.edu",
     "athleticWebsite": "www.georgiadogs.com",
@@ -1812,6 +2070,7 @@
   },
   {
     "name": "University of Hawaii, Manoa",
+    "unitIds": ["141574"],
     "conference": "Big West Conference",
     "website": "manoa.hawaii.edu",
     "athleticWebsite": "hawaiiathletics.com",
@@ -1819,6 +2078,7 @@
   },
   {
     "name": "University of Houston",
+    "unitIds": ["225511"],
     "conference": "Big 12 Conference",
     "website": "www.uh.edu",
     "athleticWebsite": "www.uhcougars.com",
@@ -1826,6 +2086,7 @@
   },
   {
     "name": "University of Idaho",
+    "unitIds": ["142285"],
     "conference": "Big Sky Conference",
     "website": "www.uidaho.edu",
     "athleticWebsite": "www.govandals.com",
@@ -1833,6 +2094,7 @@
   },
   {
     "name": "University of Illinois Chicago",
+    "unitIds": ["145600"],
     "conference": "Missouri Valley Conference",
     "website": "www.uic.edu",
     "athleticWebsite": "www.uicflames.com",
@@ -1840,6 +2102,7 @@
   },
   {
     "name": "University of Illinois Urbana-Champaign",
+    "unitIds": ["145637"],
     "conference": "Big Ten Conference",
     "website": "illinois.edu",
     "athleticWebsite": "www.fightingillini.com",
@@ -1847,6 +2110,7 @@
   },
   {
     "name": "University of Iowa",
+    "unitIds": ["153658"],
     "conference": "Big Ten Conference",
     "website": "www.uiowa.edu",
     "athleticWebsite": "www.hawkeyesports.com",
@@ -1854,6 +2118,7 @@
   },
   {
     "name": "University of Kansas",
+    "unitIds": ["155317"],
     "conference": "Big 12 Conference",
     "website": "ku.edu",
     "athleticWebsite": "kuathletics.com",
@@ -1861,6 +2126,7 @@
   },
   {
     "name": "University of Kentucky",
+    "unitIds": ["157085"],
     "conference": "Southeastern Conference",
     "website": "www.uky.edu",
     "athleticWebsite": "www.ukathletics.com",
@@ -1868,6 +2134,7 @@
   },
   {
     "name": "University of Louisiana at Lafayette",
+    "unitIds": ["160658"],
     "conference": "Sun Belt Conference",
     "website": "www.louisiana.edu",
     "athleticWebsite": "www.ragincajuns.com",
@@ -1875,6 +2142,7 @@
   },
   {
     "name": "University of Louisiana Monroe",
+    "unitIds": ["159993"],
     "conference": "Sun Belt Conference",
     "website": "www.ulm.edu",
     "athleticWebsite": "www.ulmwarhawks.com",
@@ -1882,6 +2150,7 @@
   },
   {
     "name": "University of Louisville",
+    "unitIds": ["157289"],
     "conference": "Atlantic Coast Conference",
     "website": "www.louisville.edu",
     "athleticWebsite": "www.gocards.com",
@@ -1889,6 +2158,7 @@
   },
   {
     "name": "University of Maine",
+    "unitIds": ["161253"],
     "conference": "America East Conference",
     "website": "umaine.edu",
     "athleticWebsite": "goblackbears.com",
@@ -1896,6 +2166,7 @@
   },
   {
     "name": "University of Maryland Eastern Shore",
+    "unitIds": ["163338"],
     "conference": "Mid-Eastern Athletic Conf.",
     "website": "wwwcp.umes.edu",
     "athleticWebsite": "umeshawksports.com",
@@ -1903,6 +2174,7 @@
   },
   {
     "name": "University of Maryland, Baltimore County",
+    "unitIds": ["163268"],
     "conference": "America East Conference",
     "website": "www.umbc.edu",
     "athleticWebsite": "umbcretrievers.com",
@@ -1910,6 +2182,7 @@
   },
   {
     "name": "University of Maryland, College Park",
+    "unitIds": ["163286"],
     "conference": "Big Ten Conference",
     "website": "www.umd.edu",
     "athleticWebsite": "www.umterps.com",
@@ -1917,6 +2190,7 @@
   },
   {
     "name": "University of Massachusetts Lowell",
+    "unitIds": ["166513"],
     "conference": "America East Conference",
     "website": "www.uml.edu",
     "athleticWebsite": "www.goriverhawks.com",
@@ -1924,6 +2198,7 @@
   },
   {
     "name": "University of Massachusetts, Amherst",
+    "unitIds": ["166629"],
     "conference": "Mid-American Conference",
     "website": "www.umass.edu",
     "athleticWebsite": "www.umassathletics.com",
@@ -1931,6 +2206,7 @@
   },
   {
     "name": "University of Memphis",
+    "unitIds": ["220862"],
     "conference": "American Conference",
     "website": "www.memphis.edu",
     "athleticWebsite": "www.gotigersgo.com",
@@ -1938,6 +2214,7 @@
   },
   {
     "name": "University of Miami (Florida)",
+    "unitIds": ["135726"],
     "conference": "Atlantic Coast Conference",
     "website": "www.miami.edu",
     "athleticWebsite": "miamihurricanes.com",
@@ -1945,6 +2222,7 @@
   },
   {
     "name": "University of Michigan",
+    "unitIds": ["170976"],
     "conference": "Big Ten Conference",
     "website": "www.umich.edu",
     "athleticWebsite": "www.mgoblue.com",
@@ -1952,6 +2230,7 @@
   },
   {
     "name": "University of Minnesota, Twin Cities",
+    "unitIds": ["174066"],
     "conference": "Big Ten Conference",
     "website": "www.umn.edu",
     "athleticWebsite": "www.gophersports.com",
@@ -1959,6 +2238,7 @@
   },
   {
     "name": "University of Mississippi",
+    "unitIds": ["176017"],
     "conference": "Southeastern Conference",
     "website": "www.olemiss.edu",
     "athleticWebsite": "www.olemisssports.com",
@@ -1966,6 +2246,7 @@
   },
   {
     "name": "University of Missouri-Kansas City",
+    "unitIds": ["178402"],
     "conference": "The Summit League",
     "website": "www.umkc.edu",
     "athleticWebsite": "www.kcroos.com",
@@ -1973,6 +2254,7 @@
   },
   {
     "name": "University of Missouri, Columbia",
+    "unitIds": ["178396"],
     "conference": "Southeastern Conference",
     "website": "www.missouri.edu",
     "athleticWebsite": "www.mutigers.com",
@@ -1980,6 +2262,7 @@
   },
   {
     "name": "University of Montana",
+    "unitIds": ["180489"],
     "conference": "Big Sky Conference",
     "website": "www.umt.edu",
     "athleticWebsite": "www.gogriz.com",
@@ -1987,6 +2270,7 @@
   },
   {
     "name": "University of Nebraska at Omaha",
+    "unitIds": ["181394"],
     "conference": "The Summit League",
     "website": "www.unomaha.edu",
     "athleticWebsite": "www.omavs.com",
@@ -1994,6 +2278,7 @@
   },
   {
     "name": "University of Nebraska-Lincoln",
+    "unitIds": ["181464"],
     "conference": "Big Ten Conference",
     "website": "www.unl.edu",
     "athleticWebsite": "www.huskers.com",
@@ -2001,6 +2286,7 @@
   },
   {
     "name": "University of Nevada, Las Vegas",
+    "unitIds": ["182281"],
     "conference": "Mountain West Conference",
     "website": "www.unlv.edu",
     "athleticWebsite": "unlvrebels.com",
@@ -2008,6 +2294,7 @@
   },
   {
     "name": "University of Nevada, Reno",
+    "unitIds": ["182290"],
     "conference": "Mountain West Conference",
     "website": "www.unr.edu",
     "athleticWebsite": "nevadawolfpack.com",
@@ -2015,6 +2302,7 @@
   },
   {
     "name": "University of New Hampshire",
+    "unitIds": ["183044"],
     "conference": "America East Conference",
     "website": "www.unh.edu",
     "athleticWebsite": "www.unhwildcats.com",
@@ -2022,6 +2310,7 @@
   },
   {
     "name": "University of New Mexico",
+    "unitIds": ["187985"],
     "conference": "Mountain West Conference",
     "website": "www.unm.edu",
     "athleticWebsite": "www.golobos.com",
@@ -2029,6 +2318,7 @@
   },
   {
     "name": "University of New Orleans",
+    "unitIds": ["159939"],
     "conference": "Southland Conference",
     "website": "www.uno.edu",
     "athleticWebsite": "www.unoprivateers.com",
@@ -2036,6 +2326,7 @@
   },
   {
     "name": "University of North Alabama",
+    "unitIds": ["101879"],
     "conference": "Atlantic Sun Conference",
     "website": "www.una.edu",
     "athleticWebsite": "www.roarlions.com",
@@ -2043,6 +2334,7 @@
   },
   {
     "name": "University of North Carolina Asheville",
+    "unitIds": ["199111"],
     "conference": "Big South Conference",
     "website": "www.unca.edu",
     "athleticWebsite": "www.uncabulldogs.com",
@@ -2050,6 +2342,7 @@
   },
   {
     "name": "University of North Carolina Wilmington",
+    "unitIds": ["199218"],
     "conference": "Coastal Athletic Association",
     "website": "www.uncw.edu",
     "athleticWebsite": "www.uncwsports.com",
@@ -2057,6 +2350,7 @@
   },
   {
     "name": "University of North Carolina, Chapel Hill",
+    "unitIds": ["199120"],
     "conference": "Atlantic Coast Conference",
     "website": "www.unc.edu",
     "athleticWebsite": "www.goheels.com",
@@ -2064,6 +2358,7 @@
   },
   {
     "name": "University of North Dakota",
+    "unitIds": ["200280"],
     "conference": "The Summit League",
     "website": "www.und.edu",
     "athleticWebsite": "www.fightinghawks.com",
@@ -2071,6 +2366,7 @@
   },
   {
     "name": "University of North Florida",
+    "unitIds": ["136172"],
     "conference": "Atlantic Sun Conference",
     "website": "www.unf.edu",
     "athleticWebsite": "www.unfospreys.com",
@@ -2078,6 +2374,7 @@
   },
   {
     "name": "University of North Texas",
+    "unitIds": ["227216"],
     "conference": "American Conference",
     "website": "www.unt.edu",
     "athleticWebsite": "www.meangreensports.com",
@@ -2085,6 +2382,7 @@
   },
   {
     "name": "University of Northern Colorado",
+    "unitIds": ["127741"],
     "conference": "Big Sky Conference",
     "website": "unco.edu",
     "athleticWebsite": "uncbears.com",
@@ -2092,6 +2390,7 @@
   },
   {
     "name": "University of Northern Iowa",
+    "unitIds": ["154095"],
     "conference": "Missouri Valley Conference",
     "website": "uni.edu",
     "athleticWebsite": "unipanthers.com",
@@ -2099,6 +2398,7 @@
   },
   {
     "name": "University of Notre Dame",
+    "unitIds": ["152080"],
     "conference": "Atlantic Coast Conference",
     "website": "www.nd.edu",
     "athleticWebsite": "www.fightingirish.com",
@@ -2106,6 +2406,7 @@
   },
   {
     "name": "University of Oklahoma",
+    "unitIds": ["207500"],
     "conference": "Southeastern Conference",
     "website": "www.ou.edu",
     "athleticWebsite": "soonersports.com",
@@ -2113,6 +2414,7 @@
   },
   {
     "name": "University of Oregon",
+    "unitIds": ["209551"],
     "conference": "Big Ten Conference",
     "website": "www.uoregon.edu",
     "athleticWebsite": "www.goducks.com",
@@ -2120,6 +2422,7 @@
   },
   {
     "name": "University of Pennsylvania",
+    "unitIds": ["215062"],
     "conference": "The Ivy League",
     "website": "www.upenn.edu",
     "athleticWebsite": "www.pennathletics.com",
@@ -2127,6 +2430,7 @@
   },
   {
     "name": "University of Pittsburgh",
+    "unitIds": ["215293"],
     "conference": "Atlantic Coast Conference",
     "website": "www.pitt.edu",
     "athleticWebsite": "www.pittsburghpanthers.com",
@@ -2134,6 +2438,7 @@
   },
   {
     "name": "University of Portland",
+    "unitIds": ["209825"],
     "conference": "West Coast Conference",
     "website": "www.up.edu",
     "athleticWebsite": "www.portlandpilots.com",
@@ -2141,6 +2446,7 @@
   },
   {
     "name": "University of Rhode Island",
+    "unitIds": ["217484"],
     "conference": "Atlantic 10 Conference",
     "website": "www.uri.edu",
     "athleticWebsite": "www.gorhody.com",
@@ -2148,6 +2454,7 @@
   },
   {
     "name": "University of Richmond",
+    "unitIds": ["233374"],
     "conference": "Atlantic 10 Conference",
     "website": "www.richmond.edu",
     "athleticWebsite": "richmondspiders.com",
@@ -2155,6 +2462,7 @@
   },
   {
     "name": "University of San Diego",
+    "unitIds": ["122436"],
     "conference": "West Coast Conference",
     "website": "www.sandiego.edu",
     "athleticWebsite": "www.usdtoreros.com",
@@ -2162,6 +2470,7 @@
   },
   {
     "name": "University of San Francisco",
+    "unitIds": ["122612"],
     "conference": "West Coast Conference",
     "website": "www.usfca.edu",
     "athleticWebsite": "usfdons.com/index.aspx",
@@ -2169,6 +2478,7 @@
   },
   {
     "name": "University of South Alabama",
+    "unitIds": ["102094"],
     "conference": "Sun Belt Conference",
     "website": "www.southalabama.edu",
     "athleticWebsite": "www.usajaguars.com",
@@ -2176,6 +2486,7 @@
   },
   {
     "name": "University of South Carolina Upstate",
+    "unitIds": ["218742"],
     "conference": "Big South Conference",
     "website": "www.uscupstate.edu",
     "athleticWebsite": "www.upstatespartans.com",
@@ -2183,6 +2494,7 @@
   },
   {
     "name": "University of South Carolina, Columbia",
+    "unitIds": ["218663"],
     "conference": "Southeastern Conference",
     "website": "www.sc.edu",
     "athleticWebsite": "gamecocksonline.com",
@@ -2190,6 +2502,7 @@
   },
   {
     "name": "University of South Dakota",
+    "unitIds": ["219471"],
     "conference": "The Summit League",
     "website": "www.usd.edu",
     "athleticWebsite": "www.goyotes.com",
@@ -2197,6 +2510,7 @@
   },
   {
     "name": "University of South Florida",
+    "unitIds": ["137351"],
     "conference": "American Conference",
     "website": "www.usf.edu",
     "athleticWebsite": "www.gousfbulls.com",
@@ -2204,6 +2518,7 @@
   },
   {
     "name": "University of Southern California",
+    "unitIds": ["123961"],
     "conference": "Big Ten Conference",
     "website": "usc.edu",
     "athleticWebsite": "usctrojans.com",
@@ -2211,6 +2526,7 @@
   },
   {
     "name": "University of Southern Indiana",
+    "unitIds": ["151306"],
     "conference": "Ohio Valley Conference",
     "website": "www.usi.edu",
     "athleticWebsite": "www.usiscreamingeagles.com",
@@ -2218,6 +2534,7 @@
   },
   {
     "name": "University of St. Thomas (Minnesota)",
+    "unitIds": ["174914"],
     "conference": "The Summit League",
     "website": "www.stthomas.edu",
     "athleticWebsite": "www.tommiesports.com",
@@ -2225,6 +2542,7 @@
   },
   {
     "name": "University of Tennessee at Chattanooga",
+    "unitIds": ["221740"],
     "conference": "Southern Conference",
     "website": "www.utc.edu",
     "athleticWebsite": "www.gomocs.com",
@@ -2232,6 +2550,7 @@
   },
   {
     "name": "University of Tennessee at Martin",
+    "unitIds": ["221768"],
     "conference": "Ohio Valley Conference",
     "website": "www.utm.edu",
     "athleticWebsite": "www.utmsports.com",
@@ -2239,6 +2558,7 @@
   },
   {
     "name": "University of Tennessee, Knoxville",
+    "unitIds": ["221759"],
     "conference": "Southeastern Conference",
     "website": "www.utk.edu",
     "athleticWebsite": "www.utsports.com",
@@ -2246,6 +2566,7 @@
   },
   {
     "name": "University of Texas at Arlington",
+    "unitIds": ["228769"],
     "conference": "Western Athletic Conference",
     "website": "www.uta.edu",
     "athleticWebsite": "www.utamavs.com",
@@ -2253,6 +2574,7 @@
   },
   {
     "name": "University of Texas at Austin",
+    "unitIds": ["228778"],
     "conference": "Southeastern Conference",
     "website": "www.utexas.edu",
     "athleticWebsite": "www.texaslonghorns.com",
@@ -2260,6 +2582,7 @@
   },
   {
     "name": "University of Texas at El Paso",
+    "unitIds": ["228796"],
     "conference": "Conference USA",
     "website": "www.utep.edu",
     "athleticWebsite": "www.utepminers.com",
@@ -2267,6 +2590,7 @@
   },
   {
     "name": "University of Texas at San Antonio",
+    "unitIds": ["229027"],
     "conference": "American Conference",
     "website": "www.utsa.edu",
     "athleticWebsite": "www.goutsa.com",
@@ -2274,6 +2598,7 @@
   },
   {
     "name": "University of the Incarnate Word",
+    "unitIds": ["225627"],
     "conference": "Southland Conference",
     "website": "www.uiw.edu",
     "athleticWebsite": "uiwcardinals.com",
@@ -2281,6 +2606,7 @@
   },
   {
     "name": "University of the Pacific",
+    "unitIds": ["120883"],
     "conference": "West Coast Conference",
     "website": "www.pacific.edu",
     "athleticWebsite": "www.pacifictigers.com",
@@ -2288,6 +2614,7 @@
   },
   {
     "name": "University of Toledo",
+    "unitIds": ["206084"],
     "conference": "Mid-American Conference",
     "website": "www.utoledo.edu",
     "athleticWebsite": "www.utrockets.com",
@@ -2295,6 +2622,7 @@
   },
   {
     "name": "University of Utah",
+    "unitIds": ["230764"],
     "conference": "Big 12 Conference",
     "website": "www.utah.edu",
     "athleticWebsite": "utahutes.com",
@@ -2302,6 +2630,7 @@
   },
   {
     "name": "University of Vermont",
+    "unitIds": ["231174"],
     "conference": "America East Conference",
     "website": "www.uvm.edu",
     "athleticWebsite": "www.uvmathletics.com",
@@ -2309,6 +2638,7 @@
   },
   {
     "name": "University of Virginia",
+    "unitIds": ["234076"],
     "conference": "Atlantic Coast Conference",
     "website": "www.virginia.edu",
     "athleticWebsite": "www.virginiasports.com",
@@ -2316,6 +2646,7 @@
   },
   {
     "name": "University of Washington",
+    "unitIds": ["236948"],
     "conference": "Big Ten Conference",
     "website": "www.washington.edu",
     "athleticWebsite": "www.gohuskies.com",
@@ -2323,6 +2654,7 @@
   },
   {
     "name": "University of Wisconsin-Green Bay",
+    "unitIds": ["240277"],
     "conference": "Horizon League",
     "website": "www.uwgb.edu",
     "athleticWebsite": "greenbayphoenix.com",
@@ -2330,6 +2662,7 @@
   },
   {
     "name": "University of Wisconsin-Madison",
+    "unitIds": ["240444"],
     "conference": "Big Ten Conference",
     "website": "www.wisc.edu",
     "athleticWebsite": "www.uwbadgers.com",
@@ -2337,6 +2670,7 @@
   },
   {
     "name": "University of Wisconsin-Milwaukee",
+    "unitIds": ["240453"],
     "conference": "Horizon League",
     "website": "www.uwm.edu",
     "athleticWebsite": "www.mkepanthers.com",
@@ -2344,6 +2678,7 @@
   },
   {
     "name": "University of Wyoming",
+    "unitIds": ["240727"],
     "conference": "Mountain West Conference",
     "website": "www.uwyo.edu",
     "athleticWebsite": "www.gowyo.com",
@@ -2351,6 +2686,7 @@
   },
   {
     "name": "Utah State University",
+    "unitIds": ["230728"],
     "conference": "Mountain West Conference",
     "website": "www.usu.edu",
     "athleticWebsite": "www.utahstateaggies.com",
@@ -2358,6 +2694,7 @@
   },
   {
     "name": "Utah Tech University",
+    "unitIds": ["230171"],
     "conference": "Western Athletic Conference",
     "website": "utahtech.edu",
     "athleticWebsite": "utahtechtrailblazers.com",
@@ -2365,6 +2702,7 @@
   },
   {
     "name": "Utah Valley University",
+    "unitIds": ["230737"],
     "conference": "Western Athletic Conference",
     "website": "www.uvu.edu",
     "athleticWebsite": "www.gouvu.com",
@@ -2372,6 +2710,7 @@
   },
   {
     "name": "Valparaiso University",
+    "unitIds": ["152600"],
     "conference": "Missouri Valley Conference",
     "website": "www.valpo.edu",
     "athleticWebsite": "www.valpoathletics.com",
@@ -2379,6 +2718,7 @@
   },
   {
     "name": "Vanderbilt University",
+    "unitIds": ["221999"],
     "conference": "Southeastern Conference",
     "website": "vanderbilt.edu",
     "athleticWebsite": "vucommodores.com",
@@ -2386,6 +2726,7 @@
   },
   {
     "name": "Villanova University",
+    "unitIds": ["216597"],
     "conference": "BIG EAST Conference",
     "website": "www.villanova.edu",
     "athleticWebsite": "www.villanova.com",
@@ -2393,6 +2734,7 @@
   },
   {
     "name": "Virginia Commonwealth University",
+    "unitIds": ["234030"],
     "conference": "Atlantic 10 Conference",
     "website": "www.vcu.edu",
     "athleticWebsite": "www.vcuathletics.com",
@@ -2400,6 +2742,7 @@
   },
   {
     "name": "Virginia Military Institute",
+    "unitIds": ["234085"],
     "conference": "Southern Conference",
     "website": "www.vmi.edu",
     "athleticWebsite": "www.vmikeydets.com",
@@ -2407,6 +2750,7 @@
   },
   {
     "name": "Virginia Polytechnic Institute and State University",
+    "unitIds": ["233921"],
     "conference": "Atlantic Coast Conference",
     "website": "www.vt.edu",
     "athleticWebsite": "www.hokiesports.com",
@@ -2414,6 +2758,7 @@
   },
   {
     "name": "Wagner College",
+    "unitIds": ["197197"],
     "conference": "Northeast Conference",
     "website": "www.wagner.edu",
     "athleticWebsite": "www.wagnerathletics.com",
@@ -2421,6 +2766,7 @@
   },
   {
     "name": "Wake Forest University",
+    "unitIds": ["199847"],
     "conference": "Atlantic Coast Conference",
     "website": "www.wfu.edu",
     "athleticWebsite": "www.godeacs.com",
@@ -2428,6 +2774,7 @@
   },
   {
     "name": "Washington State University",
+    "unitIds": ["236939"],
     "conference": "Pac-12 Conference",
     "website": "www.wsu.edu",
     "athleticWebsite": "www.wsucougars.com",
@@ -2435,6 +2782,7 @@
   },
   {
     "name": "Weber State University",
+    "unitIds": ["230782"],
     "conference": "Big Sky Conference",
     "website": "www.weber.edu",
     "athleticWebsite": "www.weberstatesports.com",
@@ -2442,6 +2790,7 @@
   },
   {
     "name": "West Virginia University",
+    "unitIds": ["238032"],
     "conference": "Big 12 Conference",
     "website": "www.wvu.edu",
     "athleticWebsite": "www.wvusports.com",
@@ -2449,6 +2798,7 @@
   },
   {
     "name": "Western Carolina University",
+    "unitIds": ["200004"],
     "conference": "Southern Conference",
     "website": "www.wcu.edu",
     "athleticWebsite": "www.catamountsports.com",
@@ -2456,6 +2806,7 @@
   },
   {
     "name": "Western Illinois University",
+    "unitIds": ["149772"],
     "conference": "Ohio Valley Conference",
     "website": "www.wiu.edu",
     "athleticWebsite": "www.goleathernecks.com",
@@ -2463,6 +2814,7 @@
   },
   {
     "name": "Western Kentucky University",
+    "unitIds": ["157951"],
     "conference": "Conference USA",
     "website": "www.wku.edu",
     "athleticWebsite": "www.wkusports.com",
@@ -2470,6 +2822,7 @@
   },
   {
     "name": "Western Michigan University",
+    "unitIds": ["172699"],
     "conference": "Mid-American Conference",
     "website": "www.wmich.edu",
     "athleticWebsite": "www.wmubroncos.com",
@@ -2477,6 +2830,7 @@
   },
   {
     "name": "Wichita State University",
+    "unitIds": ["156125"],
     "conference": "American Conference",
     "website": "www.wichita.edu",
     "athleticWebsite": "www.goshockers.com",
@@ -2484,6 +2838,7 @@
   },
   {
     "name": "William & Mary",
+    "unitIds": ["231624"],
     "conference": "Coastal Athletic Association",
     "website": "www.wm.edu",
     "athleticWebsite": "www.tribeathletics.com",
@@ -2491,6 +2846,7 @@
   },
   {
     "name": "Winthrop University",
+    "unitIds": ["218964"],
     "conference": "Big South Conference",
     "website": "www.winthrop.edu",
     "athleticWebsite": "www.winthropeagles.com",
@@ -2498,6 +2854,7 @@
   },
   {
     "name": "Wofford College",
+    "unitIds": ["218973"],
     "conference": "Southern Conference",
     "website": "www.wofford.edu",
     "athleticWebsite": "www.wofford.edu/athletics",
@@ -2505,6 +2862,7 @@
   },
   {
     "name": "Wright State University",
+    "unitIds": ["206604"],
     "conference": "Horizon League",
     "website": "www.wright.edu",
     "athleticWebsite": "www.wsuraiders.com",
@@ -2512,6 +2870,7 @@
   },
   {
     "name": "Xavier University",
+    "unitIds": ["206622"],
     "conference": "BIG EAST Conference",
     "website": "www.xavier.edu",
     "athleticWebsite": "www.goxavier.com",
@@ -2519,6 +2878,7 @@
   },
   {
     "name": "Yale University",
+    "unitIds": ["130794"],
     "conference": "The Ivy League",
     "website": "www.yale.edu",
     "athleticWebsite": "www.yalebulldogs.com",
@@ -2526,6 +2886,7 @@
   },
   {
     "name": "Youngstown State University",
+    "unitIds": ["206695"],
     "conference": "Horizon League",
     "website": "www.ysu.edu",
     "athleticWebsite": "www.ysusports.com",

@@ -498,9 +498,11 @@ final class StubFamilyService: FamilyManaging, @unchecked Sendable {
 final class StubNcaaDatabase: NcaaDatabaseManaging, @unchecked Sendable {
   var stubbedResult: NcaaLookupResult?
   private(set) var lookupCallCount = 0
+  private(set) var lastCollegeId: String?
 
-  func lookup(schoolName: String) async -> NcaaLookupResult? {
+  func lookup(schoolName: String, collegeId: String?) async -> NcaaLookupResult? {
     lookupCallCount += 1
+    lastCollegeId = collegeId
     return stubbedResult
   }
 }
