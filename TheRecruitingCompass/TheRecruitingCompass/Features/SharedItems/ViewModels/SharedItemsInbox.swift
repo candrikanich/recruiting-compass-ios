@@ -16,6 +16,8 @@ final class SharedItemsInbox {
   /// Every entry point stays hidden in a build without the share extension, where nothing could ever arrive.
   let isShipped: Bool
   private let store: SharedItemStore
+  private var checkingDeletionOf: String?
+  private var deletionChanges = 0
 
   init(store: SharedItemStore, isShipped: Bool) {
     self.store = store
@@ -32,6 +34,33 @@ final class SharedItemsInbox {
   func userChanged(to userId: String?) {
     store.setOwner(userId)
     reload()
+  }
+
+  /// Read before asking the server about the account, and handed back with the answer.
+  var ownerId: String? { store.ownerId }
+
+  /// Once the account is gone its shared items go too. Nil when no deletion is scheduled.
+  func accountDeletionChanged(to date: Date?, for userId: String?) {
+    guard let userId else { return }
+    deletionChanges += 1
+    store.setAccountDeletionDate(date, for: userId)
+  }
+
+  /// A deletion can be requested or canceled on the web, so a stored date is only as good as the last answer.
+  /// Skipped when there is nothing to delete and no date to correct.
+  func checkAccountDeletion(requestedAt: () async throws -> Date?) async {
+    guard let userId = store.ownerId, checkingDeletionOf != userId,
+          !items.isEmpty || store.hasAccountDeletionDate else { return }
+    checkingDeletionOf = userId
+    defer { if checkingDeletionOf == userId { checkingDeletionOf = nil } }
+    let changesBefore = deletionChanges
+    do {
+      let date = try await requestedAt().map(AccountDeletion.date(requestedAt:))
+      // A request or cancellation made in the app meanwhile is newer than this answer.
+      if deletionChanges == changesBefore { accountDeletionChanged(to: date, for: userId) }
+    } catch {
+      logger.warning("Couldn't check for an account deletion: \(error.localizedDescription)")
+    }
   }
 
   /// The extension writes while the app is in the background, so the app rereads when it comes forward.

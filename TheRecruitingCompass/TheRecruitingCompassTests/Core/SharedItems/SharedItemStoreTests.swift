@@ -165,11 +165,22 @@ final class SharedItemStoreTests: XCTestCase {
     XCTAssertEqual(store.items(), [item])
   }
 
+  /// A locked phone refuses to open the file, as a file without read permission does.
   func test_signIn_keepsAnItemItCannotReadRightNow() throws {
+    store.setOwner("user-a")
+    let item = try store.add(kind: .event, title: "Camp")
+    let json = directory.appending(path: "SharedItems/\(item.id.uuidString)/item.json").path
+    try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: json)
+    store.setOwner("user-b")
+    XCTAssertTrue(FileManager.default.fileExists(atPath: json))
+  }
+
+  func test_signIn_deletesWhatAFailedDeleteLeftBehind() throws {
     let folder = directory.appending(path: "SharedItems/\(UUID().uuidString)")
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    try Data("pdf".utf8).write(to: folder.appending(path: "transcript.pdf"))
     store.setOwner("user-a")
-    XCTAssertTrue(FileManager.default.fileExists(atPath: folder.path))
+    XCTAssertFalse(FileManager.default.fileExists(atPath: folder.path))
   }
 
   func test_signIn_deletesACorruptItem_whichCouldBeAnyones() throws {
@@ -186,6 +197,133 @@ final class SharedItemStoreTests: XCTestCase {
     try store.removeAll()
     XCTAssertEqual(try storedFolderCount(), 0)
     XCTAssertNil(store.ownerId)
+  }
+
+  // MARK: Account deletion
+
+  private let deletionDate = Date(timeIntervalSince1970: 1_800_000_000)
+
+  private var deletionFile: URL { directory.appending(path: "shared-items-account-deletion.json") }
+
+  private func addScheduledForDeletion() throws -> SharedItem {
+    store.setOwner("user-a", now: deletionDate)
+    let item = try store.add(kind: .document, title: "Transcript", file: makePDF())
+    store.setAccountDeletionDate(deletionDate, for: "USER-A")
+    return item
+  }
+
+  func test_signedOutAfterTheDeletionDate_deletesTheirItemsAndFiles() throws {
+    _ = try addScheduledForDeletion()
+    store.setOwner(nil, now: deletionDate)
+    XCTAssertEqual(try storedFolderCount(), 0)
+  }
+
+  /// An expired session signs the user out first, and the date passes while nobody is signed in.
+  func test_signedOutBeforeTheDeletionDate_keepsItemsUntilThatDate() throws {
+    let item = try addScheduledForDeletion()
+    store.setOwner(nil, now: deletionDate.addingTimeInterval(-1))
+    XCTAssertEqual(try storedFolderCount(), 1)
+
+    store.setOwner("user-a", now: deletionDate.addingTimeInterval(-1))
+    XCTAssertEqual(store.items(), [item])
+    store.setOwner(nil, now: deletionDate.addingTimeInterval(-1))
+
+    store.setOwner(nil, now: deletionDate)
+    XCTAssertEqual(try storedFolderCount(), 0)
+  }
+
+  func test_canceledDeletion_keepsItems() throws {
+    let item = try addScheduledForDeletion()
+    store.setAccountDeletionDate(nil, for: "user-a")
+    store.setOwner(nil, now: deletionDate.addingTimeInterval(1))
+    store.setOwner("user-a")
+    XCTAssertEqual(store.items(), [item])
+  }
+
+  /// The server's nightly deletion retries for as long as a step of it fails.
+  func test_openedLongAfterTheDeletionDate_stillDeletesOnceSignedOut() throws {
+    let item = try addScheduledForDeletion()
+    let weekOn = deletionDate.addingTimeInterval(7 * 24 * 60 * 60)
+    store.setOwner("user-a", now: weekOn)
+    XCTAssertEqual(store.items(), [item])
+    store.setOwner(nil, now: weekOn)
+    XCTAssertEqual(try storedFolderCount(), 0)
+  }
+
+  func test_answerAboutSomeoneNoLongerSignedIn_isIgnored() throws {
+    store.setOwner("user-b", now: deletionDate)
+    let theirs = try store.add(kind: .event, title: "Camp")
+    store.setAccountDeletionDate(deletionDate, for: "user-a")
+    store.setOwner(nil, now: deletionDate)
+    store.setOwner("user-b", now: deletionDate)
+    XCTAssertEqual(store.items(), [theirs])
+  }
+
+  func test_itemsFolderUnreadableWhenDue_isDeletedOnALaterLaunch() throws {
+    _ = try addScheduledForDeletion()
+    let folder = directory.appending(path: "SharedItems").path
+    try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: folder)
+    store.setOwner(nil, now: deletionDate)
+    try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder)
+    XCTAssertEqual(try storedFolderCount(), 1)
+
+    store.setOwner(nil, now: deletionDate)
+    XCTAssertEqual(try storedFolderCount(), 0)
+  }
+
+  func test_someoneElseSigningIn_forgetsTheLastPersonsDeletion() throws {
+    _ = try addScheduledForDeletion()
+    store.setOwner("user-b", now: deletionDate)
+    XCTAssertFalse(FileManager.default.fileExists(atPath: deletionFile.path))
+  }
+
+  /// Even if the last person's date couldn't be removed when the next one signed in.
+  func test_deletionDate_neverAppliesToTheNextPersonsItems() throws {
+    _ = try addScheduledForDeletion()
+    let leftover = try Data(contentsOf: deletionFile)
+    store.setOwner("user-b", now: deletionDate)
+    let theirs = try store.add(kind: .event, title: "Camp")
+    try leftover.write(to: deletionFile)
+    store.setOwner(nil, now: deletionDate)
+    store.setOwner("user-b", now: deletionDate)
+    XCTAssertEqual(store.items(), [theirs])
+  }
+
+  func test_itemUnreadableWhenDue_isDeletedOnALaterLaunch() throws {
+    let item = try addScheduledForDeletion()
+    let json = directory.appending(path: "SharedItems/\(item.id.uuidString)/item.json").path
+    try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: json)
+    store.setOwner(nil, now: deletionDate)
+    XCTAssertEqual(try storedFolderCount(), 1)
+
+    try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: json)
+    store.setOwner(nil, now: deletionDate)
+    XCTAssertEqual(try storedFolderCount(), 0)
+  }
+
+  func test_failedDelete_isTriedAgainOnALaterLaunch() throws {
+    _ = try addScheduledForDeletion()
+    let folder = directory.appending(path: "SharedItems").path
+    try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: folder)
+    store.setOwner(nil, now: deletionDate)
+    try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder)
+    XCTAssertEqual(try storedFolderCount(), 1)
+
+    store.setOwner(nil, now: deletionDate)
+    XCTAssertEqual(try storedFolderCount(), 0)
+  }
+
+  func test_afterDeleting_theAccountIDIsNotKept() throws {
+    _ = try addScheduledForDeletion()
+    store.setOwner(nil, now: deletionDate)
+    XCTAssertFalse(FileManager.default.fileExists(atPath: deletionFile.path))
+  }
+
+  func test_accountDeletedWithNothingEverShared_theAccountIDIsNotKept() {
+    store.setOwner("user-a", now: deletionDate)
+    store.setAccountDeletionDate(deletionDate, for: "user-a")
+    store.setOwner(nil, now: deletionDate)
+    XCTAssertFalse(FileManager.default.fileExists(atPath: deletionFile.path))
   }
 
   func test_unreadableItem_doesNotHideTheOthers() throws {

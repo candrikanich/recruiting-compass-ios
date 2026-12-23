@@ -20,10 +20,12 @@ final class SharedItemsOwnerTrackingTests: XCTestCase {
   private struct Root: View {
     let account: Account
     let inbox: SharedItemsInbox
+    let service: MockProfileService
 
     var body: some View {
       Color.clear.tracksSharedItemsOwner(
-        userId: account.userId, isCheckingSession: account.isCheckingSession, inbox: inbox) { account.resets += 1 }
+        userId: account.userId, isCheckingSession: account.isCheckingSession, inbox: inbox,
+        deletionRequestedAt: service.getDeletionStatus) { account.resets += 1 }
     }
   }
 
@@ -31,6 +33,7 @@ final class SharedItemsOwnerTrackingTests: XCTestCase {
   private var store: SharedItemStore!
   private var inbox: SharedItemsInbox!
   private var window: UIWindow?
+  private let service = MockProfileService()
 
   nonisolated deinit {}
 
@@ -48,7 +51,7 @@ final class SharedItemsOwnerTrackingTests: XCTestCase {
 
   private func show(_ account: Account) {
     let window = UIWindow(frame: UIScreen.main.bounds)
-    window.rootViewController = UIHostingController(rootView: Root(account: account, inbox: inbox))
+    window.rootViewController = UIHostingController(rootView: Root(account: account, inbox: inbox, service: service))
     window.makeKeyAndVisible()
     window.layoutIfNeeded()
     self.window = window
@@ -103,6 +106,75 @@ final class SharedItemsOwnerTrackingTests: XCTestCase {
     try await waitUntil("the new item is listed") { inbox.items == [item] }
   }
 
+  // MARK: Deletion requested or canceled on the web
+
+  private let month: TimeInterval = 30 * 24 * 60 * 60
+
+  private func shareItem(as userId: String) throws -> SharedItem {
+    store.setOwner(userId)
+    return try store.add(kind: .event, title: "Camp")
+  }
+
+  func test_launch_learnsOfADeletionRequestedOnTheWeb() async throws {
+    _ = try shareItem(as: "user-a")
+    service.stubbedDeletionRequestedAt = .now.addingTimeInterval(-month - 86_400)
+    let account = Account(userId: nil, isCheckingSession: true)
+    show(account)
+
+    // As a restored session does: both change together.
+    account.userId = "user-a"
+    account.isCheckingSession = false
+
+    try await waitUntil("the date is recorded") { store.hasAccountDeletionDate }
+    XCTAssertEqual(service.getDeletionStatusCallCount, 1)
+    account.userId = nil
+    try await waitUntil("signed out") { store.ownerId == nil }
+    store.setOwner("user-a")
+    XCTAssertEqual(store.items(), [])
+  }
+
+  /// The request was made here, canceled on the web, and the app is next opened without signal, which signs it out.
+  func test_launch_learnsOfACancellationOnTheWeb() async throws {
+    let item = try shareItem(as: "user-a")
+    store.setAccountDeletionDate(.distantPast, for: "user-a")
+    let account = Account(userId: "user-a")
+    show(account)
+
+    try await waitUntil("the date is cleared") { !store.hasAccountDeletionDate }
+    account.userId = nil
+    try await waitUntil("signed out") { store.ownerId == nil }
+    store.setOwner("user-a")
+    XCTAssertEqual(store.items(), [item])
+  }
+
+  func test_signingIn_checksForADeletion() async throws {
+    let account = Account(userId: nil)
+    show(account)
+    try await Task.sleep(for: .milliseconds(100))
+    store.setOwner("user-a")
+    store.setAccountDeletionDate(.distantFuture, for: "user-a")
+    store.setOwner(nil)
+
+    account.userId = "user-a"
+
+    try await waitUntil("the date is cleared") { service.getDeletionStatusCallCount == 1 && !store.hasAccountDeletionDate }
+  }
+
+  /// Waits for the launch check to finish first, or that check would record the date and hide a missing one here.
+  func test_returningToTheForeground_checksForADeletionAgain() async throws {
+    _ = try shareItem(as: "user-a")
+    store.setAccountDeletionDate(.distantFuture, for: "user-a")
+    show(Account(userId: "user-a"))
+    try await waitUntil("the launch check finished") { !store.hasAccountDeletionDate }
+    XCTAssertEqual(service.getDeletionStatusCallCount, 1)
+    service.stubbedDeletionRequestedAt = .now
+
+    NotificationCenter.default.post(name: UIApplication.willEnterForegroundNotification, object: nil)
+
+    try await waitUntil("the date is recorded") { store.hasAccountDeletionDate }
+    XCTAssertEqual(service.getDeletionStatusCallCount, 2)
+  }
+
   /// Nothing can run the app root in a unit test, so this pins the one line that attaches the wiring above.
   func test_appRoot_tracksTheSignedInUser() throws {
     let app = URL(fileURLWithPath: #filePath)
@@ -112,6 +184,6 @@ final class SharedItemsOwnerTrackingTests: XCTestCase {
       .split(whereSeparator: \.isWhitespace).joined(separator: " ")
     XCTAssertTrue(code.contains(
       ".tracksSharedItemsOwner( userId: authManager.user?.id, isCheckingSession: authManager.isCheckingSession, "
-        + "reset: resetUserScopedState)"))
+        + "deletionRequestedAt: ProfileServiceImpl().getDeletionStatus, reset: resetUserScopedState)"))
   }
 }

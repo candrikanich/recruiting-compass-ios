@@ -91,15 +91,18 @@ final class ProfileViewModel {
     private let profileService: ProfileManaging
     private let photoService: ProfilePhotoManaging
     private let authManager: AuthManager
+    private let sharedItems: SharedItemsInbox
 
     init(
         profileService: ProfileManaging? = nil,
         photoService: ProfilePhotoManaging? = nil,
-        authManager: AuthManager? = nil
+        authManager: AuthManager? = nil,
+        sharedItems: SharedItemsInbox? = nil
     ) {
         self.profileService = profileService ?? ProfileServiceImpl()
         self.photoService = photoService ?? ProfilePhotoServiceImpl()
         self.authManager = authManager ?? .shared
+        self.sharedItems = sharedItems ?? .shared
     }
 
     // MARK: - Load
@@ -113,17 +116,20 @@ final class ProfileViewModel {
     func loadDeletionStatus() async {
         isLoadingDeletion = true
         defer { isLoadingDeletion = false }
+        let userId = sharedItems.ownerId
         do {
             let requestedAt = try await profileService.getDeletionStatus()
             if let date = requestedAt {
-                let scheduledFor = Calendar.current.date(byAdding: .day, value: 30, to: date) ?? date
+                let scheduledFor = AccountDeletion.date(requestedAt: date)
                 deletionState = .pending(scheduledFor: scheduledFor)
+                sharedItems.accountDeletionChanged(to: scheduledFor, for: userId)
             } else {
                 deletionState = .noRequest
+                sharedItems.accountDeletionChanged(to: nil, for: userId)
             }
         } catch {
             // intentionally silent to the user: worst case the UI offers the
-            // deletion request flow again, and the server rejects duplicates.
+            // deletion request flow again, and a second request restarts the 30 days.
             logger.warning("Could not fetch deletion status: \(error.localizedDescription)")
             deletionState = .noRequest
         }
@@ -272,11 +278,12 @@ final class ProfileViewModel {
         isLoadingDeletion = true
         deletionError = nil
         defer { isLoadingDeletion = false }
-
+        let userId = sharedItems.ownerId
         do {
             try await profileService.requestDeletion()
-            let scheduledFor = Calendar.current.date(byAdding: .day, value: 30, to: Date.now) ?? Date.now
+            let scheduledFor = AccountDeletion.date(requestedAt: .now)
             deletionState = .pending(scheduledFor: scheduledFor)
+            sharedItems.accountDeletionChanged(to: scheduledFor, for: userId)
         } catch {
             logger.error("Deletion request failed: \(error.localizedDescription)")
             deletionError = error.localizedDescription
@@ -288,10 +295,11 @@ final class ProfileViewModel {
         isLoadingDeletion = true
         deletionError = nil
         defer { isLoadingDeletion = false }
-
+        let userId = sharedItems.ownerId
         do {
             try await profileService.cancelDeletion()
             deletionState = .noRequest
+            sharedItems.accountDeletionChanged(to: nil, for: userId)
         } catch {
             logger.error("Cancel deletion failed: \(error.localizedDescription)")
             deletionError = error.localizedDescription

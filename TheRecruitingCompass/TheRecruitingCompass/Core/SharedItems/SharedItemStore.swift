@@ -19,10 +19,12 @@ struct SharedItemStore: Sendable {
 
   private let itemsFolder: URL?
   private let ownerFile: URL?
+  private let accountDeletionFile: URL?
 
   init(directory: URL?) {
     itemsFolder = directory?.appending(path: "SharedItems", directoryHint: .isDirectory)
     ownerFile = directory?.appending(path: "shared-items-owner")
+    accountDeletionFile = directory?.appending(path: "shared-items-account-deletion.json")
   }
 
   // MARK: Owner
@@ -34,8 +36,8 @@ struct SharedItemStore: Sendable {
 
   /// The app says who is signed in, so the extension can stamp new items. A new owner also deletes everyone else's
   /// items: a sign-out the user didn't choose leaves them on disk.
-  func setOwner(_ id: String?) {
-    guard let ownerFile else { return }
+  func setOwner(_ id: String?, now: Date = .now) {
+    guard let ownerFile, let accountDeletionFile else { return }
     let id = id?.lowercased()
     if ownerId != id {
       do {
@@ -49,7 +51,50 @@ struct SharedItemStore: Sendable {
         logger.error("Couldn't update the shared items owner: \(error.localizedDescription)")
       }
     }
-    if let id { deleteItems(notOwnedBy: id) }
+    if let id {
+      deleteItems { $0 != id }
+      if let deletion = accountDeletion(), deletion.ownerId != id { try? removeIfPresent(accountDeletionFile) }
+    } else {
+      deleteItemsOfDeletedAccount(now: now)
+    }
+  }
+
+  // MARK: Account deletion
+
+  private struct AccountDeletion: Codable {
+    let ownerId: String
+    let date: Date
+  }
+
+  /// The server deletes an account 30 days after it's asked to, and all this device ever sees is a sign-out like any
+  /// other. The date is what tells the two apart. Nil when nothing is scheduled.
+  /// Ignored unless `userId` is still the owner: the answer may arrive after someone else has signed in.
+  func setAccountDeletionDate(_ date: Date?, for userId: String) {
+    guard let accountDeletionFile, let ownerId, ownerId == userId.lowercased() else { return }
+    do {
+      if let date {
+        try JSONEncoder().encode(AccountDeletion(ownerId: ownerId, date: date)).write(
+          to: accountDeletionFile, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+      } else {
+        try removeIfPresent(accountDeletionFile)
+      }
+    } catch {
+      logger.error("Couldn't record the account deletion date: \(error.localizedDescription)")
+    }
+  }
+
+  var hasAccountDeletionDate: Bool { accountDeletion() != nil }
+
+  private func accountDeletion() -> AccountDeletion? {
+    guard let accountDeletionFile, let data = try? Data(contentsOf: accountDeletionFile) else { return nil }
+    return try? JSONDecoder().decode(AccountDeletion.self, from: data)
+  }
+
+  /// The date stays on disk unless every item went, so the next launch tries again.
+  private func deleteItemsOfDeletedAccount(now: Date) {
+    guard let accountDeletionFile, let deletion = accountDeletion(), deletion.date <= now else { return }
+    guard deleteItems(where: { $0 == deletion.ownerId }) else { return }
+    try? removeIfPresent(accountDeletionFile)
   }
 
   // MARK: Items
@@ -57,7 +102,7 @@ struct SharedItemStore: Sendable {
   /// The signed-in user's items, newest first.
   func items() -> [SharedItem] {
     guard let ownerId else { return [] }
-    return itemFolders()
+    return ((try? itemFolders()) ?? [])
       .compactMap { try? read($0) }
       .filter { $0.ownerId == ownerId }
       .sorted { $0.createdAt > $1.createdAt }
@@ -120,31 +165,44 @@ struct SharedItemStore: Sendable {
   private static let itemFile = "item.json"
   private static let pageFile = "page.json"
 
-  private func itemFolders() -> [URL] {
+  private func itemFolders() throws -> [URL] {
     guard let itemsFolder else { return [] }
-    return (try? FileManager.default.contentsOfDirectory(at: itemsFolder, includingPropertiesForKeys: nil)) ?? []
+    do {
+      return try FileManager.default.contentsOfDirectory(at: itemsFolder, includingPropertiesForKeys: nil)
+    } catch CocoaError.fileReadNoSuchFile {
+      return []
+    }
   }
 
   private func read(_ folder: URL) throws -> SharedItem {
     try JSONDecoder().decode(SharedItem.self, from: Data(contentsOf: folder.appending(path: Self.itemFile)))
   }
 
-  private func deleteItems(notOwnedBy id: String) {
-    for folder in itemFolders() {
+  /// False when an item that might match is still on disk.
+  @discardableResult
+  private func deleteItems(where shouldDelete: (_ ownerId: String) -> Bool) -> Bool {
+    guard let folders = try? itemFolders() else { return false }
+    var isComplete = true
+    for folder in folders {
       do {
-        if try read(folder).ownerId == id { continue }
+        if try !shouldDelete(read(folder).ownerId) { continue }
       } catch is DecodingError {
         // Unreadable for good, and it may be someone else's.
+      } catch CocoaError.fileReadNoSuchFile {
+        // Items are moved in whole, so this is what a delete that failed partway left. Its file may still be there.
       } catch {
-        // Can't be read right now, for example before the first unlock. It stays hidden; a later sign-in retries.
+        // Can't be read right now, for example before the first unlock. It stays hidden; a later launch retries.
+        isComplete = false
         continue
       }
       do {
         try removeIfPresent(folder)
       } catch {
-        logger.error("Couldn't delete another user's shared item: \(error.localizedDescription)")
+        logger.error("Couldn't delete a shared item: \(error.localizedDescription)")
+        isComplete = false
       }
     }
+    return isComplete
   }
 
   private func removeIfPresent(_ url: URL) throws {

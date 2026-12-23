@@ -54,6 +54,13 @@ protocol ProfileManaging: Sendable {
     func requestDataExport() async throws -> URL
 }
 
+/// The server deletes an account 30 days after it's asked to. Until then the request can be canceled.
+enum AccountDeletion {
+    static func date(requestedAt: Date) -> Date {
+        Calendar.current.date(byAdding: .day, value: 30, to: requestedAt) ?? requestedAt
+    }
+}
+
 // MARK: - Implementation
 
 final class ProfileServiceImpl: ProfileManaging, Sendable {
@@ -111,13 +118,14 @@ final class ProfileServiceImpl: ProfileManaging, Sendable {
         )
     }
 
+    /// Nil only when the server says nothing is pending. A failure throws, so it can't pass for a canceled request.
     func getDeletionStatus() async throws -> Date? {
-        guard let baseURL = SupabaseConfig.apiBaseURL else {
+        guard let baseURL = baseURLOverride ?? SupabaseConfig.apiBaseURL else {
             logger.error("apiBaseURL not configured")
             throw ProfileServiceError.notConfigured
         }
         let url = baseURL.appendingPathComponent("api/account/deletion-status")
-        let token = try await supabaseManager.client.auth.session.accessToken
+        let token = try await accessToken()
         var request = URLRequest(url: url)
         request.addClientHeaders()
         request.httpMethod = "GET"
@@ -126,7 +134,7 @@ final class ProfileServiceImpl: ProfileManaging, Sendable {
         let data: Data
         let response: URLResponse
         do {
-            (data, response) = try await URLSession.shared.data(for: request)
+            (data, response) = try await session.data(for: request)
         } catch {
             logger.error("getDeletionStatus network error: \(error.localizedDescription)")
             throw ProfileServiceError.networkError(error)
@@ -134,19 +142,19 @@ final class ProfileServiceImpl: ProfileManaging, Sendable {
 
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
             logger.error("getDeletionStatus server error")
-            return nil
+            throw ProfileServiceError.serverError("Request failed. Please try again.")
         }
 
         struct StatusResponse: Decodable {
             let deletion_requested_at: String?
         }
-        guard let decoded = try? JSONDecoder().decode(StatusResponse.self, from: data),
-              let raw = decoded.deletion_requested_at else {
-            return nil
-        }
+        guard let raw = try JSONDecoder().decode(StatusResponse.self, from: data).deletion_requested_at else { return nil }
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return formatter.date(from: raw) ?? ISO8601DateFormatter().date(from: raw)
+        guard let date = formatter.date(from: raw) ?? ISO8601DateFormatter().date(from: raw) else {
+            throw ProfileServiceError.serverError("Invalid response.")
+        }
+        return date
     }
 
     func requestDeletion() async throws {
