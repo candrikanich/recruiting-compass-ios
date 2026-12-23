@@ -268,7 +268,7 @@ final class CoachDetailViewModel {
       pendingSocialDM = nil
       return
     }
-    guard !writeGate.blocksWrite() else {
+    guard await !writeGate.blocksWrite() else {
       pendingSocialDM = nil
       return
     }
@@ -297,7 +297,7 @@ final class CoachDetailViewModel {
 
   /// Persist coach tags (sanitized to the 20/40 caps), updating the loaded coach.
   func saveTags(_ tags: [String]) async {
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     guard let coachId = coach?.id else { return }
     let sanitized = CoachTagsValidator.sanitize(tags)
     do {
@@ -448,7 +448,7 @@ final class CoachDetailViewModel {
     let sanitized = DataSanitizer.stripHtmlTags(editedSharedNotes.trimmingCharacters(in: .whitespacesAndNewlines))
     // Runs whenever the field loses focus, so an untouched note must not bring up the read-only notice.
     guard sanitized != (coach?.notes ?? "") else { return }
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     saveStatus = .saving
 
     do {
@@ -483,7 +483,7 @@ final class CoachDetailViewModel {
   }
 
   func deleteInteraction() async {
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     guard let interaction = interactionToDelete else { return }
 
     isDeletingInteraction = true
@@ -532,7 +532,7 @@ final class CoachDetailViewModel {
   }
 
   func deleteCoach() async {
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     guard let coach else { return }
 
     isDeleting = true

@@ -185,7 +185,7 @@ final class CoachesListViewModel {
   }
 
   func deleteCoach() async {
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     guard let coach = coachToDelete else { return }
     let coachName = coach.fullName
 

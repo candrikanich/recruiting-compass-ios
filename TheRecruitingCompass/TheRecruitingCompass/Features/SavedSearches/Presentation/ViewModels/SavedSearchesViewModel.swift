@@ -103,7 +103,7 @@ final class SavedSearchesViewModel {
   func toggleFavorite(_ search: SavedSearch) async {
     actionError = nil
     // Tapped inside a sheet, which has its own place for errors and would hide the notice behind it.
-    guard !writeGate.isReadOnly() else {
+    guard await !writeGate.isStillReadOnly() else {
       actionError = writeGate.noticeMessage
       return
     }

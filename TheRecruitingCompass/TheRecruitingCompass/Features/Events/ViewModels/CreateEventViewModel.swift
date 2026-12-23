@@ -298,7 +298,7 @@ final class CreateEventViewModel {
 
   func createEvent() async -> String? {
     guard !isLoading, !isSaving else { return nil }
-    guard !writeGate.blocksWrite() else { return nil }
+    guard await !writeGate.blocksWrite() else { return nil }
     guard validateForm() else { return nil }
     guard let familyUnitId = resolvedFamilyUnitId else {
       errorMessage = Self.familyNotLoadedMessage

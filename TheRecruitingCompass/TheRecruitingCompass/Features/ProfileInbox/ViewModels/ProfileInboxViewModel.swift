@@ -85,7 +85,7 @@ final class ProfileInboxViewModel {
 
   /// Dismisses a pending lead. The row stays pending until the server accepts, so a failure leaves it as it was.
   func dismiss(_ lead: ProfileLead) async {
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     guard lead.status == .pending, let familyUnitId = FamilyUnitID.normalized(familyUnitId),
       !busyLeadIds.contains(lead.id)
     else { return }

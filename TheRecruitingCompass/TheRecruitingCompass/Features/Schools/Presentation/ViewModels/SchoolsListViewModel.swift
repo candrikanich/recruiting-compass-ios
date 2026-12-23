@@ -311,7 +311,7 @@ final class SchoolsListViewModel {
   }
 
   func deleteSchool() async {
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     guard let school = schoolToDelete else { return }
 
     isDeleting = true
@@ -350,7 +350,7 @@ final class SchoolsListViewModel {
   @ObservationIgnored private var savingFavoriteIds: Set<String> = []
 
   func toggleFavorite(school: School) async {
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     guard !savingFavoriteIds.contains(school.id) else { return }
     savingFavoriteIds.insert(school.id)
     defer { savingFavoriteIds.remove(school.id) }

@@ -101,7 +101,7 @@ final class AssignCoachViewModel {
   /// Runs the three writes in order. Each one that lands is remembered, so a failure part-way and a retry never
   /// leaves two coaches or two interactions behind.
   func confirm() async {
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     guard canConfirm, let familyUnitId = FamilyUnitID.normalized(familyUnitId), let userId else { return }
     isSubmitting = true
     submitError = nil

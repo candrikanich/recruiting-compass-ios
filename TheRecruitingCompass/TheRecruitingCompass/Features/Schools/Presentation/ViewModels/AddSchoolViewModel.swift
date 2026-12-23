@@ -177,7 +177,7 @@ final class AddSchoolViewModel {
   /// Submits the school form after full validation
   /// - Returns: The newly created School on success, nil on failure
   func submitSchool() async -> School? {
-    guard !writeGate.blocksWrite() else { return nil }
+    guard await !writeGate.blocksWrite() else { return nil }
     logger.debug("Submitting school form")
 
     // 1. Full validation

@@ -300,7 +300,7 @@ final class AddInteractionViewModel {
   // MARK: - Submission
 
   func submitInteraction() async -> Bool {
-    guard !writeGate.blocksWrite() else { return false }
+    guard await !writeGate.blocksWrite() else { return false }
     guard formState.isValid else {
       logger.warning("Form is invalid, cannot submit")
       return false

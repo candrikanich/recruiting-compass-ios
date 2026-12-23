@@ -301,7 +301,7 @@ final class PerformanceDashboardViewModel {
   /// Promotion goes through the `set_primary_metric` RPC so the prior primary is
   /// cleared atomically; the local `metrics` array mirrors that in one pass.
   func togglePrimary(_ metric: PerformanceMetric) async {
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     do {
       if metric.isPrimary {
         let updated = try await performanceService.updateMetric(
@@ -333,7 +333,7 @@ final class PerformanceDashboardViewModel {
   }
 
   func deleteMetric() async {
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     guard let metric = metricToDelete else { return }
     guard !isDeleting else { return }
 

@@ -70,14 +70,14 @@ struct FamilySubscription: Codable, Sendable, Equatable {
     case currentPeriodEnd = "current_period_end"
   }
 
-  /// Mirrors SQL `family_can_write` exactly. Keep in lockstep with the migration.
-  func canWrite(now: Date = .now) -> Bool {
+  /// Mirrors SQL `family_can_write`, or nil while unknown. Whether a trial is still running is the server's answer,
+  /// never this device's clock: a wrong clock would block a family the server lets write (#931).
+  func canWrite(trialRunning: Bool?) -> Bool? {
     switch status {
     case .founding, .active, .comp:
       return true
     case .trialing:
-      guard let trialEndsAt else { return false }
-      return trialEndsAt > now
+      return trialRunning
     case .readOnly, .unknown:
       return false
     }
@@ -109,7 +109,7 @@ struct FamilySubscription: Codable, Sendable, Equatable {
 
   /// Only a parent can buy (Chris, 2026-11-24), so an athlete, or a missing role, never reads a prompt to
   /// subscribe or a renewal date they cannot act on.
-  func planLabel(role: UserRole?, now: Date = .now, countdownVisible: Bool = true) -> String {
+  func planLabel(role: UserRole?, now: Date = .now, countdownVisible: Bool = true, trialRunning: Bool? = nil) -> String {
     let isParent = role == .parent
     switch status {
     case .founding:
@@ -122,7 +122,11 @@ struct FamilySubscription: Codable, Sendable, Equatable {
         : String(localized: "Your plan is read-only right now. A parent can choose a plan for your family.")
     case .trialing:
       guard countdownVisible else { return String(localized: "Free trial") }
-      guard let days = trialDaysLeft(now: now) else { return String(localized: "Free trial ended") }
+      let ended = String(localized: "Free trial ended")
+      if trialRunning == false { return ended }
+      guard let days = trialDaysLeft(now: now) else {
+        return trialRunning == true ? String(localized: "Free trial") : ended
+      }
       return String(localized: "Free trial — \(TrialCopy.daysLeftPhrase(days))")
     case .active:
       guard isParent, let currentPeriodEnd else { return String(localized: "Active") }

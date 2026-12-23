@@ -221,7 +221,7 @@ final class InteractionsListViewModel {
   }
 
   func deleteInteraction() async {
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     guard let interaction = interactionToDelete else { return }
     let interactionSubject = interaction.subject ?? interaction.type.displayName
 

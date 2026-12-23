@@ -78,6 +78,10 @@ final class EntitlementReadOnlyTests: XCTestCase {
 final class WriteGateTests: XCTestCase {
   nonisolated deinit {}
 
+  /// The check for opening a form. Inside an async test a bare `blocksWrite()` would pick the save check instead,
+  /// which TrialClockTests covers.
+  private func blocksOpening(_ gate: WriteGate) -> Bool { gate.blocksWrite() }
+
   private func assertExplanation(
     _ error: Error, on gate: WriteGate, is expected: String?, line: UInt = #line
   ) async {
@@ -87,7 +91,7 @@ final class WriteGateTests: XCTestCase {
 
   func testDefaultGate_failsOpen() async {
     let gate = WriteGate()
-    XCTAssertFalse(gate.blocksWrite())
+    XCTAssertFalse(blocksOpening(gate))
     XCTAssertFalse(gate.isShowingNotice)
     await assertExplanation(rlsDenied, on: gate, is: nil)
   }
@@ -96,7 +100,7 @@ final class WriteGateTests: XCTestCase {
     let gate = WriteGate()
     gate.isReadOnly = { true }
     gate.role = { .parent }
-    XCTAssertTrue(gate.blocksWrite())
+    XCTAssertTrue(blocksOpening(gate))
     XCTAssertTrue(gate.isShowingNotice)
   }
 
@@ -104,7 +108,7 @@ final class WriteGateTests: XCTestCase {
     let gate = WriteGate()
     gate.isReadOnly = { false }
     gate.role = { .parent }
-    XCTAssertFalse(gate.blocksWrite())
+    XCTAssertFalse(blocksOpening(gate))
     XCTAssertFalse(gate.isShowingNotice)
   }
 
@@ -151,7 +155,7 @@ final class WriteGateTests: XCTestCase {
     gate.isReadOnly = { false }
     gate.role = { .parent }
     gate.cannotWrite = { true }
-    XCTAssertFalse(gate.blocksWrite())
+    XCTAssertFalse(blocksOpening(gate))
     await assertExplanation(rlsDenied, on: gate, is: subscriptionMessage)
     await assertExplanation(httpError(status: 403), on: gate, is: subscriptionMessage)
     await assertExplanation(httpError(status: 500), on: gate, is: nil)
@@ -159,7 +163,7 @@ final class WriteGateTests: XCTestCase {
     gate.isReadOnly = { true }
     gate.role = { .parent }
     gate.cannotWrite = { false }
-    XCTAssertTrue(gate.blocksWrite())
+    XCTAssertTrue(blocksOpening(gate))
     await assertExplanation(rlsDenied, on: gate, is: nil)
   }
 
@@ -171,14 +175,14 @@ final class WriteGateTests: XCTestCase {
     await store.load(familyUnitId: "fam-1")
     let gate = WriteGate()
     gate.attach(to: store, role: { .parent })
-    XCTAssertFalse(gate.blocksWrite())
+    XCTAssertFalse(blocksOpening(gate))
     await assertExplanation(rlsDenied, on: gate, is: subscriptionMessage)
   }
 
   func testAttach_planStillLoading_mapsButNeverBlocks() async {
     let gate = WriteGate()
     gate.attach(to: EntitlementStore(service: MockEntitlementService()), role: { .parent })
-    XCTAssertFalse(gate.blocksWrite())
+    XCTAssertFalse(blocksOpening(gate))
     await assertExplanation(rlsDenied, on: gate, is: subscriptionMessage)
   }
 
@@ -191,7 +195,7 @@ final class WriteGateTests: XCTestCase {
     await store.load(familyUnitId: "fam-1")
     let gate = WriteGate()
     gate.attach(to: store, role: { .parent })
-    XCTAssertFalse(gate.blocksWrite())
+    XCTAssertFalse(blocksOpening(gate))
     await assertExplanation(rlsDenied, on: gate, is: nil)
   }
 
@@ -204,7 +208,7 @@ final class WriteGateTests: XCTestCase {
     await store.load(familyUnitId: "fam-1")
     let gate = WriteGate()
     gate.attach(to: store, role: { .parent })
-    XCTAssertTrue(gate.blocksWrite())
+    XCTAssertTrue(blocksOpening(gate))
     await assertExplanation(rlsDenied, on: gate, is: subscriptionMessage)
   }
 
@@ -226,25 +230,25 @@ final class WriteGateTests: XCTestCase {
 
   func testPlanEndedMidSession_refusedWriteIsExplainedAndTheNextOneBlocked() async {
     let (gate, service) = await attachedGate(.active)
-    XCTAssertFalse(gate.blocksWrite())
+    XCTAssertFalse(blocksOpening(gate))
     service.subscription = plan(.readOnly)
     await assertExplanation(NothingChangedError(), on: gate, is: subscriptionMessage)
-    XCTAssertTrue(gate.blocksWrite())
+    XCTAssertTrue(blocksOpening(gate))
   }
 
   func testPlanPaidForOnAnotherDevice_closesTheNoticeAndUnblocks() async {
     let (gate, service) = await attachedGate(.readOnly)
-    XCTAssertTrue(gate.blocksWrite())
+    XCTAssertTrue(blocksOpening(gate))
     service.subscription = plan(.active)
     await gate.closeNoticeIfRenewed()
     XCTAssertFalse(gate.isShowingNotice)
-    XCTAssertFalse(gate.blocksWrite())
+    XCTAssertFalse(blocksOpening(gate))
   }
 
   func testStillReadOnlyOrUnknownAfterReRead_keepsTheNotice() async {
     struct Offline: Error {}
     let (gate, service) = await attachedGate(.readOnly)
-    XCTAssertTrue(gate.blocksWrite())
+    XCTAssertTrue(blocksOpening(gate))
     await gate.closeNoticeIfRenewed()
     XCTAssertTrue(gate.isShowingNotice)
     service.error = Offline()
