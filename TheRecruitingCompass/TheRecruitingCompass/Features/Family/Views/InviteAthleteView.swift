@@ -12,7 +12,7 @@ struct InviteAthleteView: View {
       ScrollView {
         VStack(alignment: .leading, spacing: FamilyConstants.Spacing.medium) {
           VStack(alignment: .leading, spacing: 4) {
-            Text("Invite your player")
+            Text("Invite your athlete")
               .font(.brand(.headline))
             Text("Send them an email invite or share your Family Code.")
               .font(.brand(.subheadline))
@@ -20,13 +20,13 @@ struct InviteAthleteView: View {
           }
 
           VStack(alignment: .leading, spacing: FamilyConstants.Spacing.small) {
-            Text("Player's email address")
+            Text("Athlete's email address")
               .font(.brand(.subheadline, weight: .medium))
-            TextField("player@example.com", text: $viewModel.inviteEmail)
+            TextField("athlete@example.com", text: $viewModel.inviteEmail)
               .keyboardType(.emailAddress)
               .textContentType(.emailAddress)
               .autocapitalization(.none)
-              .accessibilityLabel(String(localized: "Player email for invite"))
+              .accessibilityLabel(String(localized: "Athlete email for invite"))
               .formFieldStyle()
           }
 
@@ -92,7 +92,7 @@ struct InviteAthleteView: View {
               }
               .buttonStyle(.bordered)
               .accessibilityLabel(String(localized: "Copy Family Code"))
-              Text("Your player enters this code during their signup.")
+              Text("Your athlete enters this code during their signup.")
                 .font(.brand(.caption))
                 .foregroundStyle(.secondary)
             }
@@ -115,7 +115,7 @@ struct InviteAthleteView: View {
         }
         .padding(FamilyConstants.Spacing.medium)
       }
-      .navigationTitle("Invite player")
+      .navigationTitle("Invite athlete")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {

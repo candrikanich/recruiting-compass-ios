@@ -35,7 +35,7 @@ final class RoleSelectionCardTests: XCTestCase {
 
   func testUserRoleDisplayNames() {
     XCTAssertEqual(UserRole.parent.displayName, "Parent")
-    XCTAssertEqual(UserRole.player.displayName, "Player")
+    XCTAssertEqual(UserRole.player.displayName, "Athlete")
   }
 
   func testUserRoleIcons() {

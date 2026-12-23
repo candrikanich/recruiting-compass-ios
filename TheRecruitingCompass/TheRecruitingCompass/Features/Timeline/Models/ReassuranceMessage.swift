@@ -30,7 +30,7 @@ struct ReassuranceMessage: Identifiable {
         ReassuranceMessage(
             id: "junior-late-bloomers",
             title: String(localized: "Late bloomers are very common"),
-            message: String(localized: "Athletes develop at different rates. Many elite players weren't heavily recruited until late junior or even senior year. Your athlete still has plenty of time."),
+            message: String(localized: "Athletes develop at different rates. Many elite athletes weren't heavily recruited until late junior or even senior year. Your athlete still has plenty of time."),
             phases: [.junior],
             systemImage: "chart.line.uptrend.xyaxis"
         ),

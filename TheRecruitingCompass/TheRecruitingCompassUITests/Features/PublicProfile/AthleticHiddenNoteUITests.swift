@@ -7,7 +7,7 @@ import XCTest
 /// service, so no backend or sign-in is needed. Copy is asserted verbatim against web.
 final class AthleticHiddenNoteUITests: XCTestCase {
   private static let webCopy =
-    "Athletic details and social links are now hidden by default on public profiles for players under 18, " +
+    "Athletic details and social links are now hidden by default on public profiles for athletes under 18, " +
     "and this has been applied to this profile. To show them again, turn on “Athletic details and social " +
     "links” under Section Configuration."
 

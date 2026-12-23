@@ -215,7 +215,7 @@ final class InviteJoinViewModelTests: XCTestCase {
 
     await viewModel.signupAndConnect()
 
-    XCTAssertEqual(viewModel.signupError, "Players must be 13 or older")
+    XCTAssertEqual(viewModel.signupError, "Athletes must be 13 or older")
     XCTAssertEqual(mockAuthManager.signupCallCount, 0)
   }
 

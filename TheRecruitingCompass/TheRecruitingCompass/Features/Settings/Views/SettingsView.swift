@@ -127,7 +127,7 @@ struct SettingsView: View {
             )
           }
         } header: {
-          Text("Player info")
+          Text("Athlete info")
         }
 
         // School Preferences Section
