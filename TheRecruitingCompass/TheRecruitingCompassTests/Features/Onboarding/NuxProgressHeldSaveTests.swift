@@ -260,7 +260,7 @@ struct NuxProgressHeldSaveTests {
     #expect(rig.service.savedUserIds == ["user-a", "user-b"])
   }
 
-  @Test func theNextAccountStartsBlankAndUnreadAfterASwitchWithoutAReset() async {
+  @Test func theLastAccountsCopyDoesNotCountAsReadForTheNextOne() async {
     let rig = makeHarness()
     await succeedLoad(rig)
     let gate = AsyncGate(blockedEntries: 1)
@@ -268,11 +268,9 @@ struct NuxProgressHeldSaveTests {
     let load = Task { await rig.sut.load(userId: "user-b") }
     #expect(await gate.untilEntered())
 
-    #expect(rig.sut.progress == .empty)
-    #expect(!rig.sut.isLoaded)
-    rig.sut.completeItem(.firstCoach)
+    rig.sut.completeItem(.sport)
     await rig.sut.waitForPendingSaves()
-    #expect(rig.service.saveCallCount == 0, "the previous account's copy is not the new account's")
+    #expect(rig.service.saveCallCount == 0)
 
     rig.service.stubbedProgress = .empty
     gate.open()

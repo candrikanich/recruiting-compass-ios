@@ -71,7 +71,7 @@ final class NuxProgressManager {
   }
 
   private func performLoad(userId: String) async {
-    if let currentUserId, currentUserId != userId { endSession() }
+    if currentUserId != userId { endSession() }
     currentUserId = userId
     let loadSession = session
     do {
@@ -147,6 +147,9 @@ final class NuxProgressManager {
     inFlightLoad = nil
     currentUserId = nil
     endSession()
+    progress = .empty
+    isLoaded = false
+    didLoadFail = false
   }
 
   /// Resolves once every save that can be sent has finished (succeeded, failed or been dropped). Saves still
@@ -160,9 +163,6 @@ final class NuxProgressManager {
     pending = []
     saveQueue = nil
     confirmed = nil
-    progress = .empty
-    isLoaded = false
-    didLoadFail = false
   }
 
   private func replayPending() -> NuxProgress {
