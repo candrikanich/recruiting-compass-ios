@@ -73,7 +73,6 @@ struct EmptyStartDateRow: View {
         Text("Choose a date")
           .foregroundStyle(.tint)
       }
-      .frame(minHeight: 44)
       .contentShape(.rect)
     }
     .buttonStyle(.plain)
