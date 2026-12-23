@@ -66,14 +66,18 @@ final class SharedItemsInbox {
   /// The extension writes while the app is in the background, so the app rereads when it comes forward.
   func reload() {
     items = store.items()
+    for item in items where store.markCounted(item) { RecordAnalytics.sharedItemReceived(item.kind) }
   }
 
   func discard(_ item: SharedItem) {
     remove(item, onFailure: String(localized: "Couldn't discard that. Please try again."))
+    if !items.contains(item) { RecordAnalytics.sharedItemDiscarded(item.kind) }
   }
 
   /// The item is a real record now. If its copy here can't be deleted, saying so stops it being saved twice.
-  func removeSaved(_ item: SharedItem) {
+  /// `editedFields` are the names of the event fields the user changed first.
+  func removeSaved(_ item: SharedItem, editedFields: [String] = []) {
+    RecordAnalytics.sharedItemSaved(item.kind, editedFields: editedFields)
     remove(item, onFailure: String(localized: "It was saved, but it's still in this list. Discard it here."))
   }
 
