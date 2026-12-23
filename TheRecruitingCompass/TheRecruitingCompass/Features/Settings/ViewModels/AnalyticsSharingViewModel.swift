@@ -49,8 +49,7 @@ final class AnalyticsSharingViewModel {
 
     do {
       try await service.setOptOut(!newValue, userId: user.id)
-      authManager.updateUser(user.withAnalyticsOptOut(!newValue))
-      Analytics.applyConsent(optOut: !newValue)
+      apply(optOut: !newValue, savedFor: user.id)
     } catch {
       logger.error("Analytics setting update failed: \(error.localizedDescription)")
       isSharing = previous
@@ -58,5 +57,17 @@ final class AnalyticsSharingViewModel {
         localized: "Couldn't update your analytics setting. Check your connection and try again."
       )
     }
+  }
+
+  /// The save can answer after the account changed. It then touches no account, but with nobody signed in
+  /// an opt-out still quiets this device.
+  private func apply(optOut: Bool, savedFor userId: String) {
+    if let current = authManager.user {
+      guard current.id == userId else { return }
+      authManager.updateUser(current.withAnalyticsOptOut(optOut))
+    } else if !optOut {
+      return
+    }
+    Analytics.applyConsent(optOut: optOut)
   }
 }

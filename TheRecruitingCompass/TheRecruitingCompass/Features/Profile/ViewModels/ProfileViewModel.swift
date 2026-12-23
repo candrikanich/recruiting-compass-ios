@@ -145,7 +145,7 @@ final class ProfileViewModel {
 
         do {
             let url = try await photoService.upload(image: image, userId: userId)
-            updateCachedUser { user in
+            updateCachedUser(for: userId) { user in
                 user.withProfile(fullName: user.fullName, dateOfBirth: user.dateOfBirth, profilePhotoUrl: url)
             }
         } catch {
@@ -162,7 +162,7 @@ final class ProfileViewModel {
 
         do {
             try await photoService.delete(userId: user.id, currentPhotoURL: url)
-            updateCachedUser { user in
+            updateCachedUser(for: user.id) { user in
                 user.withProfile(fullName: user.fullName, dateOfBirth: user.dateOfBirth, profilePhotoUrl: nil)
             }
         } catch {
@@ -183,6 +183,7 @@ final class ProfileViewModel {
         personalInfoMessage = nil
         dateOfBirthError = nil
         defer { isSavingPersonalInfo = false }
+        let requester = authManager.user?.id
 
         let trimmedName = fullName.trimmingCharacters(in: .whitespacesAndNewlines)
         let dobVal = dateOfBirth.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -192,7 +193,7 @@ final class ProfileViewModel {
                 fullName: trimmedName,
                 dateOfBirth: dobVal.isEmpty ? nil : dobVal
             )
-            updateCachedUser { user in
+            updateCachedUser(for: requester) { user in
                 user.withProfile(
                     fullName: trimmedName,
                     dateOfBirth: dobVal.isEmpty ? nil : dobVal,
@@ -324,8 +325,9 @@ final class ProfileViewModel {
 
     // MARK: - Private
 
-    private func updateCachedUser(_ transform: (User) -> User) {
-        guard let user = authManager.user else { return }
+    /// Drops the edit when the account has changed since the save was sent.
+    private func updateCachedUser(for userId: String?, _ transform: (User) -> User) {
+        guard let user = authManager.user, user.id == userId else { return }
         authManager.updateUser(transform(user))
     }
 }

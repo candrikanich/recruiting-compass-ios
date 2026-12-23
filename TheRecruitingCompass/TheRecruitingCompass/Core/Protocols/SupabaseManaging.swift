@@ -4,7 +4,12 @@ import Helpers
 /// Protocol for Supabase auth operations. Enables dependency injection and testing (e.g. MockSupabaseManager).
 protocol SupabaseManaging: Sendable {
   /// Restores the Supabase client session from stored tokens. Call before getCurrentSession when restoring from Keychain.
-  func setSession(accessToken: String, refreshToken: String) async throws
+  /// Returns the refresh token the client now holds.
+  @discardableResult
+  func setSession(accessToken: String, refreshToken: String) async throws -> String
+  /// Undoes a `setSession` that a newer account change overtook. Does nothing unless the client still holds
+  /// `stale`; then it takes `current`'s tokens, or else drops the session on this device.
+  func replaceSession(holding stale: String, with current: Session?) async
   /// Authenticates with email and password and returns the resolved user and session.
   func signIn(email: String, password: String, captchaToken: String) async throws -> (user: User, session: Session)
   /// Creates a new Supabase user. The session may be `nil` if email confirmation is required before sign-in.
