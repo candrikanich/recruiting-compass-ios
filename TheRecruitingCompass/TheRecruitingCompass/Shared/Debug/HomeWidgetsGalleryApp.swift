@@ -51,6 +51,10 @@ struct HomeWidgetsGalleryView: View {
     case awayComingUp = "away-coming-up"
     case awayDismissFailed = "away-dismiss-failed"
 
+    /// Home painted from the saved dashboard: while the refresh runs, and after it failed.
+    case cached
+    case cachedFailed = "cached-failed"
+
     static func fromLaunchArguments() -> Scenario {
       LaunchEnvironment.homeWidgetsGalleryScenario(arguments: ProcessInfo.processInfo.arguments)
         .flatMap(Scenario.init(rawValue:)) ?? .newAccount
@@ -87,6 +91,8 @@ struct HomeWidgetsGalleryView: View {
           .environment(\.horizontalSizeClass, .regular)
           .padding()
         }
+      case .cached, .cachedFailed:
+        ScrollView { cachedHome.padding() }
       case .helpPhases:
         HelpSectionDetailView(section: .phases)
       case .nextUpNew, .nextUpEstablished, .nextUpParentFailed, .nextUpSetupFailed, .nextUpCountsFailed, .planIntro,
@@ -117,6 +123,20 @@ struct HomeWidgetsGalleryView: View {
     }
     .environment(FamilyManager.shared)
     .environment(AuthManager.shared)
+  }
+
+  /// The note and stat cards `DashboardView` shows, plus a stand-in for the refresh landing.
+  @ViewBuilder private var cachedHome: some View {
+    VStack(spacing: 24) {
+      DashboardCacheNoteView(note: viewModel.cacheNote)
+      if let stats = viewModel.stats {
+        DashboardStatsCardsSection(stats: stats, visibility: viewModel.widgetVisibility.statsCards)
+      }
+      Button("Finish refresh") {
+        viewModel.stats = Self.stats(3)
+        viewModel.clearCacheNote()
+      }
+    }
   }
 
   private func block(
@@ -238,6 +258,14 @@ struct HomeWidgetsGalleryView: View {
          .parentInvited, .parentFailed, .viewingOne, .viewingTwo:
       model.stats = stats(0)
       model.widgetLoads = Dictionary(uniqueKeysWithValues: hideable.map { ($0, .loaded) })
+    case .cached, .cachedFailed:
+      model.showCached(
+        DashboardBody(
+          stats: stats(9), events: [], schools: [], coachesNeedingFollowup: [], followupTotal: 0, coachTotal: 9,
+          interactionTrends: [], interactionTrendsLastDate: nil, metrics: []),
+        savedAt: Date.now.addingTimeInterval(-7200),
+        scope: DashboardCacheScope(userId: "gallery", familyUnitId: "gallery", athleteId: "gallery", role: "player"))
+      if scenario == .cachedFailed { _ = model.keepCachedDashboardAfterFailure() }
     case .established:
       model.stats = stats(3)
       model.widgetLoads = Dictionary(uniqueKeysWithValues: hideable.map { ($0, .loaded) })

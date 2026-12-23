@@ -97,6 +97,20 @@ final class FamilyManager {
     FamilySelection.choices(memberships: memberships, labels: familyLabels)
   }
 
+  var membershipFamilyIds: Set<String> {
+    Set(memberships.map(\.familyUnitId) + [familyUnitId].compactMap(\.self))
+  }
+
+  /// Whose cached dashboard may be shown to `userId` right now.
+  func dashboardCacheScope(userId: String?) -> DashboardCacheScope? {
+    guard let userId, let familyUnitId = resolvedFamilyUnitId, let currentMember,
+          currentMember.userId == userId else { return nil }
+    return DashboardCacheScope(
+      userId: userId, familyUnitId: familyUnitId, athleteId: selectedAthlete?.userId ?? userId,
+      role: currentMember.role
+    )
+  }
+
   /// `familyUnitId` normalized for inserts: nil (never "") when no family is loaded yet.
   var resolvedFamilyUnitId: String? { FamilyUnitID.normalized(familyUnitId) }
 
