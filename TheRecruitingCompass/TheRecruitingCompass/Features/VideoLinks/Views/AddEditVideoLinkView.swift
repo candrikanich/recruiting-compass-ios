@@ -3,18 +3,26 @@ import SwiftUI
 struct AddEditVideoLinkView: View {
   private let viewModel: VideoLinksEditorViewModel
   private let editingLink: VideoLink?
+  private let athleteName: String?
+  private let onSaved: () -> Void
 
   @State private var platform: VideoLinkPlatform
   @State private var url: String
   @State private var title: String
   @Environment(\.dismiss) private var dismiss
 
-  init(viewModel: VideoLinksEditorViewModel, editingLink: VideoLink?) {
+  /// `draft` fills in a new link; `athleteName` says whose profile it goes on when that isn't the user's own.
+  init(
+    viewModel: VideoLinksEditorViewModel, editingLink: VideoLink?, draft: VideoLinkDraft? = nil,
+    athleteName: String? = nil, onSaved: @escaping () -> Void = {}
+  ) {
     self.viewModel = viewModel
     self.editingLink = editingLink
-    _platform = State(initialValue: editingLink?.platform ?? .hudl)
-    _url = State(initialValue: editingLink?.url ?? "")
-    _title = State(initialValue: editingLink?.title ?? "")
+    self.athleteName = athleteName
+    self.onSaved = onSaved
+    _platform = State(initialValue: editingLink?.platform ?? draft?.platform ?? .hudl)
+    _url = State(initialValue: editingLink?.url ?? draft?.url ?? "")
+    _title = State(initialValue: editingLink?.title ?? draft?.title ?? "")
   }
 
   private var feedback: VideoLinkURLFeedback { VideoLinkURLFeedback(input: url) }
@@ -22,6 +30,10 @@ struct AddEditVideoLinkView: View {
   var body: some View {
     Form {
       Section {
+        if let athleteName {
+          LabeledContent("Athlete", value: athleteName)
+        }
+
         Picker("Platform", selection: $platform) {
           ForEach(VideoLinkPlatform.selectable, id: \.self) { platform in
             Text(platform.displayName).tag(platform)
@@ -66,7 +78,10 @@ struct AddEditVideoLinkView: View {
         Button {
           Task {
             let success = await save()
-            if success { dismiss() }
+            if success {
+              onSaved()
+              dismiss()
+            }
           }
         } label: {
           if viewModel.isSubmitting {

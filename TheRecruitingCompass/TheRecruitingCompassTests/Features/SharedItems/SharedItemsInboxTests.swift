@@ -51,7 +51,8 @@ final class SharedItemsInboxTests: XCTestCase {
     inbox.userChanged(to: "user-a")
     let item = try store.add(kind: .event, title: "Camp")
     inbox.reload()
-    XCTAssertTrue(inbox.discard(item))
+    inbox.discard(item)
+    XCTAssertNil(inbox.errorText)
     XCTAssertEqual(inbox.items, [])
     XCTAssertEqual(store.items(), [])
   }

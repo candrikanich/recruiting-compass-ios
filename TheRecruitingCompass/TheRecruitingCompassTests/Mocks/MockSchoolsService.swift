@@ -5,6 +5,7 @@ final class MockSchoolsService: SchoolsManaging, @unchecked Sendable {
   // Call counters
   var createSchoolCallCount = 0
   var fetchSchoolsCallCount = 0
+  var lastFetchSchoolsFamilyUnitId: String?
   var fetchSchoolCallCount = 0
   var deleteSchoolCallCount = 0
   var cascadeDeleteSchoolCallCount = 0
@@ -66,6 +67,7 @@ final class MockSchoolsService: SchoolsManaging, @unchecked Sendable {
 
   func fetchSchools(familyUnitId: String) async throws -> [School] {
     fetchSchoolsCallCount += 1
+    lastFetchSchoolsFamilyUnitId = familyUnitId
     if shouldThrowError {
       throw errorToThrow
     }

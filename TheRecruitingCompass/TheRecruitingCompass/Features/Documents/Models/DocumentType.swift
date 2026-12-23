@@ -62,4 +62,8 @@ enum DocumentType: String, Codable, CaseIterable, Sendable {
     case .other: return [".pdf", ".doc", ".docx", ".txt"]
     }
   }
+
+  func accepts(_ file: URL) -> Bool {
+    allowedExtensions.contains(".\(file.pathExtension.lowercased())")
+  }
 }

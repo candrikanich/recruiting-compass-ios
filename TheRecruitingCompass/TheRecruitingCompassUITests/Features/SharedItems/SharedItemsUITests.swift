@@ -1,7 +1,7 @@
 import XCTest
 
 /// The shared items list and the sign-out warning, driven through the Debug-only `--shared-items-gallery`: the real
-/// views over a temporary folder with three items, so no share extension, backend or sign-in is needed.
+/// views over a temporary folder with three items and stand-ins for saving, so no share extension, backend or sign-in.
 final class SharedItemsUITests: XCTestCase {
   private var app: XCUIApplication!
 
@@ -78,5 +78,75 @@ final class SharedItemsUITests: XCTestCase {
 
     XCTAssertTrue(discard.waitForNonExistence(timeout: 5))
     XCTAssertTrue(app.buttons["Discard Transcript"].exists)
+  }
+
+  // MARK: Reviewing
+
+  @MainActor
+  func testSavedVideoLeavesTheListAndTheFormStaysOpenMeanwhile() {
+    launch("--shared-items-slow-save")
+
+    let review = app.buttons["Review Fall highlights"]
+    XCTAssertTrue(review.waitForExistence(timeout: 5))
+    XCTAssertGreaterThanOrEqual(review.frame.height, 44)
+    review.tap()
+    let form = app.navigationBars["Add video link"]
+    XCTAssertTrue(form.waitForExistence(timeout: 5))
+    XCTAssertTrue(app.staticTexts["Athlete, Maya Lee"].exists, "The form says whose profile it goes on")
+    form.buttons["Save"].tap()
+
+    dragToClose(form)
+    XCTAssertFalse(form.waitForNonExistence(timeout: 2), "Closing mid-save would leave the item to be saved twice")
+
+    XCTAssertTrue(form.waitForNonExistence(timeout: 20))
+    XCTAssertTrue(app.buttons["Review Transcript"].waitForExistence(timeout: 5))
+    XCTAssertFalse(app.buttons["Discard Fall highlights"].exists, "A saved item leaves the list")
+  }
+
+  @MainActor
+  func testUploadedPDFLeavesTheListAndCannotBeCancelledMeanwhile() {
+    launch("--shared-items-slow-save")
+    let form = openTranscript()
+    XCTAssertTrue(app.staticTexts["Athlete, Maya Lee"].exists, "The form says whose documents it goes to")
+    app.buttons["Document type, Document type"].tap()
+    app.buttons["Transcript"].firstMatch.tap()
+    form.buttons["Upload"].tap()
+
+    XCTAssertFalse(form.buttons["Cancel"].isEnabled, "Cancelling doesn't stop the upload")
+    dragToClose(form)
+    XCTAssertFalse(form.waitForNonExistence(timeout: 2), "Closing mid-upload would leave the item to be saved twice")
+
+    XCTAssertTrue(form.waitForNonExistence(timeout: 20))
+    XCTAssertTrue(app.buttons["Review Fall highlights"].waitForExistence(timeout: 5))
+    XCTAssertFalse(app.buttons["Discard Transcript"].exists, "An uploaded item leaves the list")
+  }
+
+  @MainActor
+  func testCancellingAReviewKeepsTheItem() {
+    launch()
+    let form = openTranscript()
+
+    form.buttons["Cancel"].tap()
+
+    XCTAssertTrue(form.waitForNonExistence(timeout: 5))
+    XCTAssertTrue(app.buttons["Review Transcript"].exists)
+  }
+
+  /// The whole height of the screen: a swipe over the bar alone is too short to close any sheet.
+  @MainActor
+  private func dragToClose(_ form: XCUIElement) {
+    form.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(
+      forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)),
+      withVelocity: .fast, thenHoldForDuration: 0)
+  }
+
+  @MainActor
+  private func openTranscript() -> XCUIElement {
+    let review = app.buttons["Review Transcript"]
+    XCTAssertTrue(review.waitForExistence(timeout: 5))
+    review.tap()
+    let form = app.navigationBars["Upload document"]
+    XCTAssertTrue(form.waitForExistence(timeout: 5))
+    return form
   }
 }
