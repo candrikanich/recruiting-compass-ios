@@ -2,6 +2,7 @@ Home now shows you what to do next, and you can put it on your Home Screen.
 
 • Next up: one short list of your most useful next steps, right at the top of Home.
 • New Home Screen widget with your next step. Parents see their athlete's.
+• Share camp pages, videos and PDFs from other apps: tap Share, then myCompass, and review them in the app.
 • Calendar puts events and deadlines in one place, with a month view.
 • Track recommendation letters under Documents.
 • Been away a few days? Home shows what changed.
