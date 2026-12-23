@@ -54,13 +54,13 @@ extension DashboardViewModel {
     return accessRefusal.scope == requestedCacheScope
   }
 
-  /// The newest load succeeded: it replaced the saved copy, and ends a refusal from an earlier load. The per-table
-  /// reads only end one with the summary off: row security answers a removed member with no rows, so there "it
-  /// loaded" doesn't mean access is back.
+  /// The newest load succeeded: it replaced the saved copy, and ends a refusal from an earlier load. Per-table reads
+  /// must return one of the family's schools to count: row security answers a removed member with no rows, so there
+  /// "it loaded" doesn't mean access is back.
   func noteFreshLoad(fromSummary: Bool) {
     cacheNote = nil
     guard let accessRefusal, !isCurrentFetch(accessRefusal.generation),
-          fromSummary || !isSummaryRPCEnabled() else { return }
+          fromSummary || (stats?.schoolCount ?? 0) > 0 else { return }
     self.accessRefusal = nil
   }
 

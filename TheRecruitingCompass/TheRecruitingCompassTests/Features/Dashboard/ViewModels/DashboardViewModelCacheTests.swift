@@ -200,27 +200,37 @@ final class DashboardViewModelCacheTests: XCTestCase {
     XCTAssertEqual(widgetUpdate(), .clear)
   }
 
-  func testAnUnreachableSummaryAfterARefusalDoesNotCountAsAccess() async {
+  /// The athlete's own events and offers stay readable to them, so only the family's schools count.
+  func testTablesWithoutTheFamilysSchoolsDoNotEndARefusal() async {
     summary.result = .failure(denied)
     await sut.fetchDashboardData()
+    summary.result = .failure(URLError(.timedOut))
+    dashboard.stubbedStats = tableStats(schools: 0)
+
+    await sut.fetchDashboardData()
+    XCTAssertEqual(widgetUpdate(), .clear)
+
+    sut.isSummaryRPCEnabled = { false }
+    await sut.fetchDashboardData()
+    XCTAssertEqual(widgetUpdate(), .clear)
+  }
+
+  func testTablesWithTheFamilysSchoolsEndAnEarlierRefusal() async {
+    summary.result = .failure(denied)
+    dashboard.stubbedStats = tableStats(schools: 1)
+    await sut.fetchDashboardData()
+    XCTAssertEqual(widgetUpdate(), .clear, "the load that was refused can't end its own refusal")
     summary.result = .failure(URLError(.timedOut))
 
     await sut.fetchDashboardData()
 
-    XCTAssertNotNil(sut.stats)
-    XCTAssertEqual(widgetUpdate(), .clear)
+    XCTAssertNotEqual(widgetUpdate(), .clear)
   }
 
-  func testWithTheSummaryOffALaterTableLoadEndsARefusal() async {
-    sut.isSummaryRPCEnabled = { false }
-    dashboard.fetchStatsError = denied
-    await sut.fetchDashboardData()
-    XCTAssertEqual(widgetUpdate(), .clear)
-    dashboard.fetchStatsError = nil
-
-    await sut.fetchDashboardData()
-
-    XCTAssertNotEqual(widgetUpdate(), .clear)
+  private func tableStats(schools: Int) -> DashboardStats {
+    DashboardStats(
+      coachCount: 0, schoolCount: schools, interactionCount: 0, upcomingEventCount: 2, totalOffers: 1,
+      acceptedOffers: 0, acceptanceRate: 0)
   }
 
   func testARefusalForOneAthleteLeavesTheNextAthletesWidgetAlone() async {
