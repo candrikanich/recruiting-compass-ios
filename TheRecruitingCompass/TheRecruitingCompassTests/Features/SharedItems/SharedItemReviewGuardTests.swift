@@ -73,6 +73,14 @@ final class SharedItemReviewGuardTests: XCTestCase {
       documentsService: documents, schoolsService: schools, entitlementService: plans)
   }
 
+  private func show(_ review: SharedItemReviewViewModel, appPlan: EntitlementStore) {
+    let window = UIWindow(frame: UIScreen.main.bounds)
+    window.rootViewController = UIHostingController(
+      rootView: SharedItemReviewSheet(viewModel: review).environment(appPlan).environment(AuthManager.shared))
+    window.makeKeyAndVisible()
+    self.window = window
+  }
+
   func test_pdf_offersTheSchoolsOfTheFamilyItIsSavedTo() async throws {
     try await reviewPDF().choose(recipient("alex"))
     XCTAssertEqual(schools.lastFetchSchoolsFamilyUnitId, "away")
@@ -165,11 +173,7 @@ final class SharedItemReviewGuardTests: XCTestCase {
     let review = review(try store.add(kind: .video, title: "Highlights", url: URL(string: "https://youtu.be/example")))
     await review.choose(try await recipient("alex"))
 
-    let window = UIWindow(frame: UIScreen.main.bounds)
-    window.rootViewController = UIHostingController(
-      rootView: SharedItemReviewSheet(viewModel: review).environment(appPlan).environment(AuthManager.shared))
-    window.makeKeyAndVisible()
-    self.window = window
+    show(review, appPlan: appPlan)
 
     for _ in 0..<100 {
       if case .video(let editor, _) = review.step, let cannotWrite = editor.writeGate.cannotWrite {
@@ -180,5 +184,31 @@ final class SharedItemReviewGuardTests: XCTestCase {
       try await Task.sleep(for: .milliseconds(50))
     }
     XCTFail("the form never read a plan")
+  }
+
+  /// The file is stored before the document is saved, so a read-only family has to be stopped before the upload.
+  func test_pdfForm_readOnlyFamily_saysSoAndUploadsNothing() async throws {
+    plans.subscriptionsByFamilyId = ["home": plan("home", .readOnly)]
+    let appPlan = EntitlementStore(service: plans)
+    await appPlan.load(familyUnitId: "home")
+    let review = try reviewPDF()
+    show(review, appPlan: appPlan)
+
+    // The sheet loads the athletes itself as it opens, which would replace a form chosen any earlier.
+    var isOffered = false
+    for _ in 0..<100 where !isOffered {
+      if case .chooseAthlete = review.step { isOffered = true } else { try await Task.sleep(for: .milliseconds(50)) }
+    }
+    XCTAssertTrue(isOffered, "got \(review.step)")
+    await review.choose(try await recipient("maya"))
+    guard case .document(let form) = review.step else { return XCTFail("got \(review.step)") }
+    for _ in 0..<100 where !form.writeGate.isShowingNotice {
+      try await Task.sleep(for: .milliseconds(50))
+    }
+
+    XCTAssertTrue(form.writeGate.isShowingNotice)
+    form.uploadType = .transcript
+    await form.uploadDocument()
+    XCTAssertEqual(documents.uploadDocumentCallCount, 0)
   }
 }
