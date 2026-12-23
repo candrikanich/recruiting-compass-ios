@@ -11,9 +11,11 @@ final class BiometricService: BiometricServiceProtocol {
 
   func authenticate(reason: String) async throws {
     let context = LAContext()
+    // Hides the prompt's own password button; the lock screen has one that signs out.
+    context.localizedFallbackTitle = ""
     var error: NSError?
     guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) else {
-      throw BiometricError.notAvailable
+      throw BiometricError(cannotStart: error)
     }
     do {
       let success = try await context.evaluatePolicy(
@@ -22,16 +24,7 @@ final class BiometricService: BiometricServiceProtocol {
       )
       if !success { throw BiometricError.failed }
     } catch let laError as LAError {
-      switch laError.code {
-      case .biometryLockout:
-        throw BiometricError.lockout
-      case .userCancel, .appCancel, .systemCancel:
-        throw BiometricError.cancelled
-      case .biometryNotAvailable, .biometryNotEnrolled:
-        throw BiometricError.notAvailable
-      default:
-        throw BiometricError.failed
-      }
+      throw BiometricError(laError.code)
     }
   }
 }
