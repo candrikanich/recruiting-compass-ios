@@ -104,19 +104,43 @@ struct SharedPageParser {
       let line = lines[index]
       let above = index > 0 ? lines[index - 1] : ""
       let hasLabel = dateLabelBeforeValue.matches(line) || dateLabelAlone.matches(above)
-      let isUnderDeadlineLabel = !hasLabel && above.count <= maxLabelLength && deadline.matches(above)
-        && reader.dates(in: above).isEmpty
-      guard !isUnderDeadlineLabel else { return [] }
+      let isUnderDeadline = isUnderDeadlineLabel(index, in: lines, reader: reader)
+      guard hasLabel || !isUnderDeadline else { return [] }
       guard let wording = deadline.firstRange(in: line) else {
-        return reader.dates(in: line).map { Mention(line: index, date: $0) }
+        return reader.dates(in: line).map { Mention(line: index, date: $0, mayBeDeadline: isUnderDeadline) }
       }
       let before = reader.dates(in: String(line[..<wording.lowerBound]))
       let after = reader.dates(in: String(line[wording.lowerBound...]))
       guard let eventStart = before.map(\.start).min() else { return [] }
       if !after.isEmpty, after.allSatisfy({ $0.end <= eventStart }) {
-        return before.map { Mention(line: index, date: $0) }
+        return before.map { Mention(line: index, date: $0, mayBeDeadline: isUnderDeadline) }
       }
       return hasLabel ? (before + after).map { Mention(line: index, date: $0, mayBeDeadline: true) } : []
+    }
+  }
+
+  private static let refundPolicy = regex(#"^no refunds?\W*$"#)
+
+  /// "Registration deadline" on its own line, with or without a date label between it and this one.
+  private static func isUnderDeadlineLabel(_ index: Int, in lines: [String], reader: PageDateReader) -> Bool {
+    let isUnderDateLabel = index > 0 && dateLabelAlone.matches(lines[index - 1])
+    let label = isUnderDateLabel ? index - 2 : index - 1
+    guard lines.indices.contains(label), lines[label].count <= maxLabelLength else { return false }
+    return deadline.matches(lines[label]) && !refundPolicy.matches(lines[label]) && reader.dates(in: lines[label]).isEmpty
+  }
+
+  private static let changedDate = regex(#"\b(?:postponed|rescheduled|new dates?)\b"#)
+
+  /// Something here may give the event another date than this one.
+  private func mayHaveAnotherDate(than date: PageDate) -> Bool {
+    lines.indices.contains { index in
+      let line = lines[index]
+      if Self.changedDate.matches(line) { return true }
+      guard !Self.isUnderDeadlineLabel(index, in: lines, reader: reader) else { return false }
+      let wording = Self.deadline.firstRange(in: line)?.lowerBound ?? line.endIndex
+      let beforeWording = String(line[..<wording])
+      // "Session 2: January 20 (no refunds)" isn't a deadline: those come before the event.
+      return reader.hasUnreadDate(beforeWording) || reader.dates(in: beforeWording).contains { $0.start > date.end && $0.hasYear }
     }
   }
 
@@ -128,7 +152,8 @@ struct SharedPageParser {
     guard let first = labeled.first,
           labeled.allSatisfy({ $0.date == first.date && !$0.mayBeDeadline }),
           first.date.start >= today,
-          first.date.end.timeIntervalSince(first.date.start) <= Self.longestEvent else { return nil }
+          first.date.end.timeIntervalSince(first.date.start) <= Self.longestEvent,
+          !mayHaveAnotherDate(than: first.date) else { return nil }
 
     let others = mentions.filter { !Self.startOrEndDate.matches(lines[$0.line]) }
     // Another full date means a list of events, a schedule or a longer event than the label says.
@@ -137,8 +162,10 @@ struct SharedPageParser {
           !others.contains(where: { runsLonger($0, than: first.date) }) else { return nil }
     // Below, a series may list its other days ("January 10th, 17th, 24th"), as long as this one is among them.
     let below = others.filter { $0.line > first.line }
-    guard below.isEmpty || below.contains(where: { $0.date.overlaps(first.date) }) else { return nil }
-    return first.date
+    let isInSeries = below.allSatisfy { other in
+      below.contains { $0.line == other.line && $0.date.overlaps(first.date) }
+    }
+    return isInSeries ? first.date : nil
   }
 
   private static let laterDay = regex(#"^day (?:[2-9]|two|three)\b"#)
@@ -149,13 +176,13 @@ struct SharedPageParser {
     return mention.date.overlaps(date) || Self.laterDay.matches(lines[mention.line])
   }
 
-  /// The label's value has to open with the date, so "Date: Applications open January 10, 2027" doesn't count.
+  /// The label's value has to be the date, so "Date: Applications open January 10, 2027" doesn't count.
   private func isLabeled(_ mention: Mention) -> Bool {
     let line = lines[mention.line]
     if Self.dateLabelBeforeValue.matches(line) {
-      return reader.startsWithDate(Self.dateLabelBeforeValue.removingMatches(from: line))
+      return reader.isOnlyAboutDate(Self.dateLabelBeforeValue.removingMatches(from: line))
     }
-    return mention.line > 0 && Self.dateLabelAlone.matches(lines[mention.line - 1]) && reader.startsWithDate(line)
+    return mention.line > 0 && Self.dateLabelAlone.matches(lines[mention.line - 1]) && reader.isOnlyAboutDate(line)
   }
 
   /// Dates that don't touch each other. One day of a longer event isn't an event of its own.

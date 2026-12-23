@@ -140,10 +140,7 @@ final class SharedItemsUITests: XCTestCase {
     let create = app.buttons["create-event-button"]
     XCTAssertFalse(create.isEnabled, "No date may be guessed")
     let chooseDate = app.buttons["choose-start-date-button"]
-    // The row starts below the fold, and a list doesn't build rows that are off screen.
-    app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).press(
-      forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)),
-      withVelocity: .slow, thenHoldForDuration: 0.1)
+    scrollForm(by: 0.25)
     XCTAssertTrue(chooseDate.waitForExistence(timeout: 5))
     XCTAssertEqual(chooseDate.value as? String, "Not chosen")
     XCTAssertGreaterThanOrEqual(chooseDate.frame.height, 44)
@@ -164,6 +161,27 @@ final class SharedItemsUITests: XCTestCase {
     XCTAssertTrue(form.waitForNonExistence(timeout: 5))
     XCTAssertTrue(app.buttons["Review Transcript"].waitForExistence(timeout: 5))
     XCTAssertFalse(app.buttons["Discard Winter Prospect Camp"].exists, "A created event leaves the list")
+  }
+
+  /// The calendar is the only way to set a date when a page has none.
+  @MainActor
+  func testPickingADayInTheCalendarSetsTheStartDate() {
+    launch("--shared-items-two-dates")
+    _ = openCamp()
+    let create = app.buttons["create-event-button"]
+    XCTAssertFalse(create.isEnabled)
+    scrollForm(by: 0.25)
+    let chooseDate = app.buttons["choose-start-date-button"]
+    XCTAssertTrue(chooseDate.waitForExistence(timeout: 5))
+    chooseDate.tap()
+    let calendar = app.descendants(matching: .any)["start-date-calendar"].firstMatch
+    XCTAssertTrue(calendar.waitForExistence(timeout: 5))
+    scrollForm(by: 0.3)
+
+    calendar.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS ' 15'")).firstMatch.tap()
+
+    XCTAssertTrue(chooseDate.waitForNonExistence(timeout: 5), "The empty row gives way to the chosen date")
+    XCTAssertTrue(create.isEnabled)
   }
 
   @MainActor
@@ -187,6 +205,14 @@ final class SharedItemsUITests: XCTestCase {
 
     XCTAssertTrue(form.waitForNonExistence(timeout: 5))
     XCTAssertTrue(app.buttons["Review Winter Prospect Camp"].exists)
+  }
+
+  /// The date row starts below the fold, and a list doesn't build rows that are off screen.
+  @MainActor
+  private func scrollForm(by distance: CGFloat) {
+    app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).press(
+      forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7 - distance)),
+      withVelocity: .slow, thenHoldForDuration: 0.1)
   }
 
   @MainActor

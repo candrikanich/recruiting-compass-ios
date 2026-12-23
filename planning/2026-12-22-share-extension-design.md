@@ -77,7 +77,7 @@ For the 11 that loaded:
 |---|---|
 | Name | Main heading, else page title with the site name removed |
 | Link | The shared URL |
-| Date | Filled only if a label such as "Date" or "When" points to exactly one full date (or range), today or later, and nothing else on the page disagrees. A date without a label, even under the main heading, is only offered. Dates near "deadline", "posted", "refund" or "born" are skipped. A conflicting range is never filled. |
+| Date | Filled only if a label such as "Date" or "When" points to exactly one full date (or range), today or later, and nothing else on the page disagrees. A date without a label, even under the main heading, is only offered. Anything on the page that looks like a date but can't be read (such as "6/14" or "14 June 2027") also counts as disagreeing. Dates near "deadline", "posted", "refund" or "born" are skipped; one with its own date label under such wording, or with other words after it, is only offered. A conflicting range is never filled. |
 | Several dates | Shown as "Dates on this page" buttons, and the user picks one |
 | Cost | Filled only beside "Cost", "Fee" or "Price", when there is one amount |
 | Location | Filled only from a clear label or a full street address |

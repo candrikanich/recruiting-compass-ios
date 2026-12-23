@@ -24,12 +24,38 @@ struct PageDateReader {
 
   private static let leadIn = regex(#"^(?:[\s,&/•–—-]|and\b|to\b|(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*+\.?)*$"#)
 
-  /// Nothing comes before the date but its weekday. Any other words may say it's something else, such as "Prices go up
-  /// January 10, 2027".
-  func startsWithDate(_ line: String) -> Bool {
-    let starts = [Self.named, Self.numeric].compactMap { $0.firstRange(in: line)?.lowerBound }
-    guard let first = starts.min() else { return false }
-    return Self.leadIn.matches(String(line[..<first]))
+  /// A time, a place or a count may follow the date. Any other word may say it's something else.
+  private static let otherWord = regex(
+    #"^[^a-z0-9]*(?!(?:at|from|start(?:s|ing)?|time|noon|location|where|venue|check|early|register|by|spots?"#
+      + #"|(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)(?:day)?)\b)[a-z]"#)
+
+  /// Nothing but its weekday comes before the date, and nothing after it says it's something else, such as "Prices go up
+  /// January 10, 2027" or "January 10, 2027: Applications open".
+  func isOnlyAboutDate(_ line: String) -> Bool {
+    let ranges = [Self.named, Self.numeric].compactMap { $0.firstRange(in: line) }
+    guard let first = ranges.min(by: { $0.lowerBound < $1.lowerBound }) else { return false }
+    return Self.leadIn.matches(String(line[..<first.lowerBound])) && !Self.otherWord.matches(String(line[first.upperBound...]))
+  }
+
+  // MARK: Dates in a form this doesn't read
+
+  private static let readDate = "◊"
+  private static let unread = regex([
+    #"\b\d{4}-\d{1,2}-\d{1,2}\b|(?<![\d.-])\d{1,2}([.-])\d{1,2}\1(?:\d{4}|\d{2})(?![\d-])"#,
+    #"\b(?:mon|tues|wednes|thurs|fri|satur|sun)day,? (?:the )?\d{1,2}(?:st|nd|rd|th)\b"#,
+    // "24/7" and "1/2 day" aren't dates.
+    #"(?<![\d/$.,])(?:0?[1-9]|1[0-2])/(?:0?[1-9]|[12]\d|3[01])(?![\d/]|[\s-]*(?:days?|off|price)\b)"#,
+    #"\b\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?(?:jan|feb|mar|apr|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b"#,
+    // "5 may attend" isn't a date, "5 May 2027" is.
+    #"\b\d{1,2}(?:(?:st|nd|rd|th)\s+(?:of\s+)?may\b|\s+may,?\s+\d{4})"#,
+    // "June 7-10, 2027 & 14-17"
+    readDate + #"\s*(?:,|&|\+|/|\band\b|\bor\b)\s*\d{1,2}(?:st|nd|rd|th)?(?!\d|:|\s*(?:[ap]\.?m\b|noon)|[a-z])"#
+  ].joined(separator: "|"))
+
+  /// It may be a second date for the event, so it counts against the ones that can be read.
+  func hasUnreadDate(_ line: String) -> Bool {
+    let rest = [Self.named, Self.numeric, Self.weekday].reduce(line) { $1.replacingMatches(in: $0, with: " \(Self.readDate) ") }
+    return Self.unread.matches(rest)
   }
 
   // MARK: January 16-17, 2027
@@ -37,7 +63,7 @@ struct PageDateReader {
   private static let month = #"(?<![a-z])(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?"#
     + #"|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+"#
   /// Not the start of a longer number, a clock time, an hour or an age group ("14U").
-  private static let day = #"(\d{1,2})(?!\d|:|\s*(?:[ap]\.?m\b|noon))(?:st|nd|rd|th)?(?![a-z])"#
+  private static let day = #"(\d{1,2})(?!\d|:\d|\s*(?:[ap]\.?m\b|noon))(?:st|nd|rd|th)?(?![a-z])"#
   private static let year = #"(?:,?\s+(\d{4})(?!\d))?"#
   private static let separator = #"\s*(-|–|—|to|through|thru|&|and)\s*"#
 
@@ -175,7 +201,9 @@ extension NSRegularExpression {
     }
   }
 
-  func removingMatches(from text: String) -> String {
-    stringByReplacingMatches(in: text, range: NSRange(text.startIndex..., in: text), withTemplate: "")
+  func removingMatches(from text: String) -> String { replacingMatches(in: text, with: "") }
+
+  func replacingMatches(in text: String, with template: String) -> String {
+    stringByReplacingMatches(in: text, range: NSRange(text.startIndex..., in: text), withTemplate: template)
   }
 }

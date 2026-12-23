@@ -808,4 +808,12 @@ final class CreateEventViewModelTests: XCTestCase {
     form.handleStartDateChanged(date("2027-01-30"))
     XCTAssertEqual(form.formData.endDate, date("2027-01-30"))
   }
+
+  func testChooseDate_singleDay_endMovesWithTheStart() {
+    let single = EventDateChoice(start: date("2027-01-16"), end: nil, context: "")
+    let form = prefilled(choices: [single])
+    form.choose(single)
+    form.handleStartDateChanged(date("2027-01-30"))
+    XCTAssertEqual(form.formData.endDate, date("2027-01-30"))
+  }
 }
