@@ -77,7 +77,7 @@ For the 11 that loaded:
 |---|---|
 | Name | Main heading, else page title with the site name removed |
 | Link | The shared URL |
-| Date | Filled only if exactly one future date (or range) sits by a heading or a label such as "Date" or "When". Dates near "deadline", "posted", "refund" or "born" are skipped. A conflicting range is never filled. |
+| Date | Filled only if a label such as "Date" or "When" points to exactly one full date (or range), today or later, and nothing else on the page disagrees. A date without a label, even under the main heading, is only offered. Anything on the page that looks like a date but can't be read (such as "6/14" or "14 June 2027") also counts as disagreeing. Dates near "deadline", "posted", "refund" or "born" are skipped; one with its own date label under such wording, or with other words after it, is only offered. A conflicting range is never filled. |
 | Several dates | Shown as "Dates on this page" buttons, and the user picks one |
 | Cost | Filled only beside "Cost", "Fee" or "Price", when there is one amount |
 | Location | Filled only from a clear label or a full street address |
@@ -95,7 +95,9 @@ offer today's date as the camp date. Shared events must start with `startDate = 
 - **Shared code:** only the item model and `SharedItemStore`, compiled into both targets.
 - **Storage:** one JSON file per item, plus the PDF copied by file rather than loaded into memory.
 - **Accounts:** the app writes the signed-in user's ID to the App Group and clears it at sign-out. Each item is stamped
-  with that ID, and the app shows only the current user's items. Sign-out deletes them through `UserScopedStateReset`.
+  with that ID, and the app shows only the current user's items. Tapping Sign out deletes them. If the app signs
+  someone out itself (expired session, failed Face ID), they stay hidden until that person signs back in, and are
+  deleted if someone else signs in.
 - **Prefill:** `CreateEventView` and its view model get an optional initial `CreateEventData`. Existing callers don't change.
 - **Read-only plans:** the review forms already use `writeGated`, so items can be captured but not saved as records.
 - **Off switch:** a new `share_inbox` feature key, copied to the App Group so the extension can honor it too.
@@ -130,7 +132,8 @@ or page text go to analytics.
    several.
 
 3. **Shared items get their own row in More**, beside "Coach emails", plus a Home card while any are waiting.
-4. **Signing out warns first**, for example "2 shared items will be deleted", only when there are some.
+4. **Signing out warns first**, for example "2 shared items will be deleted", only when there are some. When the app
+   signs someone out itself it can't warn, so the items stay on the phone, hidden, until they sign in again.
 5. **All of v1 ships together, and the extension target is added last.** Once it ships it shows in the share sheet, and
    the off switch can't hide it.
 6. **List pages leave the name blank** and offer the dates with their nearby text.
@@ -202,7 +205,9 @@ tenth is readable, but the page gives two different dates.
   Decided for v1: leave the name blank and show each date with its nearby text, so the user picks the date and types
   the name. Pairing names with dates would be guesswork, because some sites put the name first and others the date.
 - **A clear label can belong to something else.** Page 15's "Start Date" and "End Date" are hotel dates, and its only
-  prices are hotel rates and parking. A date directly under the main heading should beat a generic label further down.
+  prices are hotel rates and parking. "Start Date" and "End Date" are therefore never proof.
+  Changed in step 4: a date under the main heading is offered, not filled in. In review it was too often a publish,
+  payment or sale date. Page 15 is the only one of the 15 this costs: its name is filled in and its date is one tap.
 - Date formats to read: "January 16–17, 2027" (en dash), "Jan. 16-18, 2027", "01/16/27 - 01/17/27", "01/10/2027".
 - Skip "Registration Ends" and "Last Day to Book" dates.
 - Pages 12 and 13 have a structured data block. The test reports only the count, so what's in them is unknown.

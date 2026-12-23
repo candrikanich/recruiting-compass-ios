@@ -52,6 +52,7 @@ final class FamilyManager {
   private let familyService: any FamilyManaging
   private let authManager: any AuthManaging
   private let inboundDraftsService: any InboundDraftsAPIManaging
+  private let dashboardCache: DashboardCache
   private let defaults: UserDefaults
   private let now: @Sendable () -> Date
   /// When the last family read finished for `lastLoadedUserId`; the foreground trigger skips a reload inside its window.
@@ -123,11 +124,13 @@ final class FamilyManager {
       CrashReporting.reportDashboardFallback(.familyBootstrap, $0)
     },
     defaults: UserDefaults = .standard,
+    dashboardCache: DashboardCache = .live,
     now: @escaping @Sendable () -> Date = { .now }
   ) {
     self.bootstrapService = bootstrapService ?? FamilyBootstrapService()
     self.bootstrapErrorReporter = bootstrapErrorReporter
     self.defaults = defaults
+    self.dashboardCache = dashboardCache
     self.now = now
     self.inboundDraftsService = inboundDraftsService ?? InboundDraftsAPIService()
     self.familyService = familyService ?? FamilyServiceImpl(supabaseManager: .shared)
@@ -169,9 +172,12 @@ final class FamilyManager {
       let all = try await loadMemberships(userId: userId, bootstrap: bootstrap)
       guard isCurrent(userId, loadSession) else { return }
       memberships = all
+      // Here, not when Home is drawn: access lost is access lost, whatever the flags say or which screen is up.
+      dashboardCache.retain(userId: userId, familyUnitIds: Set(all.map(\.familyUnitId)))
 
       let players = try await loadPlayers(among: all, bootstrap: bootstrap)
       guard isCurrent(userId, loadSession), epoch == selectionEpoch else { return }
+      retainCachedAthletes(in: all, players: players, userId: userId)
 
       // No client auto-create: the server creates the family at signup and the family-required gate is the
       // backstop for anyone left without one.
@@ -251,6 +257,7 @@ final class FamilyManager {
     }
     guard isCurrent(userId, loadSession), epoch == selectionEpoch else { return false }
 
+    retainCachedAthletes(members.filter(\.isAthlete).map(\.userId), userId: userId, familyUnitId: familyId)
     let previousFamilyId = familyUnitId
     currentMember = memberships.first { $0.familyUnitId == familyId }
     familyUnit = unit
@@ -266,6 +273,20 @@ final class FamilyManager {
     }
     if let previousFamilyId, previousFamilyId != familyId { familySwitchCount += 1 }
     return true
+  }
+
+  /// `players` covers every family only when there are several; `activate` reads the selected one's roster.
+  private func retainCachedAthletes(in all: [FamilyMember], players: [FamilyPlayer], userId: String) {
+    guard all.count > 1 else { return }
+    for familyId in all.map(\.familyUnitId) {
+      let athletes = players.filter { $0.familyUnitId == familyId }.compactMap(\.userId)
+      retainCachedAthletes(athletes, userId: userId, familyUnitId: familyId)
+    }
+  }
+
+  /// The user's own id stays: it is what their dashboard is saved under when no athlete is selected.
+  private func retainCachedAthletes(_ athleteUserIds: [String], userId: String, familyUnitId: String) {
+    dashboardCache.retain(athleteIds: Set(athleteUserIds + [userId]), userId: userId, familyUnitId: familyUnitId)
   }
 
   /// Switches a multi-family parent to another family they belong to and remembers the choice per user.
@@ -306,6 +327,36 @@ final class FamilyManager {
     } catch {
       logger.error("Failed to load family labels: \(error.localizedDescription)")
     }
+  }
+
+  /// Everyone the signed-in user can save for. A player gets only themselves; a parent gets every athlete in every
+  /// family they belong to. Throws when a family can't be read, so a missing athlete is never mistaken for none.
+  func athleteRecipients() async throws -> [AthleteRecipient] {
+    guard let userId = authManager.user?.id else { return [] }
+    let startedSession = session
+    let families = memberships.isEmpty ? [currentMember].compactMap(\.self) : memberships
+    let labels = Dictionary(familyChoices.map { ($0.id, $0.label) }, uniquingKeysWith: { first, _ in first })
+    var recipients: [AthleteRecipient] = []
+    for membership in families {
+      let familyId = membership.familyUnitId
+      let athletes: [FamilyMember]
+      if !membership.isParent {
+        athletes = [membership]
+      } else if familyId == familyUnitId {
+        athletes = self.athletes
+      } else {
+        athletes = try await familyService.fetchFamilyMembers(familyUnitId: familyId).filter(\.isAthlete)
+        guard isCurrent(userId, startedSession) else { throw CancellationError() }
+      }
+      recipients += athletes.map { athlete in
+        let name = athlete.user?.fullName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return AthleteRecipient(
+          userId: athlete.userId, familyUnitId: familyId,
+          name: name.isEmpty ? labels[familyId] ?? String(localized: "Your athlete") : name,
+          familyLabel: labels.count > 1 ? labels[familyId] : nil)
+      }
+    }
+    return recipients
   }
 
   func selectAthlete(_ athleteId: String?) {

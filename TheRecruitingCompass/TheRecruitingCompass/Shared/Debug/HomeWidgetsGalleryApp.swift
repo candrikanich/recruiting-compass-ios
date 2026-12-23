@@ -1,4 +1,5 @@
 #if DEBUG
+import Supabase
 import SwiftUI
 
 /// Debug-only launch target (`--home-widgets-gallery <scenario>`): the real `DashboardWidgetsBlock` (the same view
@@ -54,6 +55,7 @@ struct HomeWidgetsGalleryView: View {
     /// Home painted from the saved dashboard: while the refresh runs, and after it failed.
     case cached
     case cachedFailed = "cached-failed"
+    case cachedDenied = "cached-denied"
 
     static func fromLaunchArguments() -> Scenario {
       LaunchEnvironment.homeWidgetsGalleryScenario(arguments: ProcessInfo.processInfo.arguments)
@@ -91,7 +93,7 @@ struct HomeWidgetsGalleryView: View {
           .environment(\.horizontalSizeClass, .regular)
           .padding()
         }
-      case .cached, .cachedFailed:
+      case .cached, .cachedFailed, .cachedDenied:
         ScrollView { cachedHome.padding() }
       case .helpPhases:
         HelpSectionDetailView(section: .phases)
@@ -133,8 +135,13 @@ struct HomeWidgetsGalleryView: View {
         DashboardStatsCardsSection(stats: stats, visibility: viewModel.widgetVisibility.statsCards)
       }
       Button("Finish refresh") {
-        viewModel.stats = Self.stats(3)
-        viewModel.clearCacheNote()
+        if scenario == .cachedDenied {
+          viewModel.dropDashboardIfAccessDenied(
+            PostgrestError(code: "42501", message: "gallery"), requestedFor: Self.cacheScope, generation: 0)
+        } else {
+          viewModel.stats = Self.stats(3)
+          viewModel.clearCacheNote()
+        }
       }
     }
   }
@@ -258,13 +265,13 @@ struct HomeWidgetsGalleryView: View {
          .parentInvited, .parentFailed, .viewingOne, .viewingTwo:
       model.stats = stats(0)
       model.widgetLoads = Dictionary(uniqueKeysWithValues: hideable.map { ($0, .loaded) })
-    case .cached, .cachedFailed:
+    case .cached, .cachedFailed, .cachedDenied:
       model.showCached(
         DashboardBody(
           stats: stats(9), events: [], schools: [], coachesNeedingFollowup: [], followupTotal: 0, coachTotal: 9,
           interactionTrends: [], interactionTrendsLastDate: nil, metrics: []),
         savedAt: Date.now.addingTimeInterval(-7200),
-        scope: DashboardCacheScope(userId: "gallery", familyUnitId: "gallery", athleteId: "gallery", role: "player"))
+        scope: cacheScope)
       if scenario == .cachedFailed { _ = model.keepCachedDashboardAfterFailure() }
     case .established:
       model.stats = stats(3)
@@ -287,6 +294,9 @@ struct HomeWidgetsGalleryView: View {
       feed.errorMessage = "Couldn't load recent activity."
     }
   }
+
+  private static let cacheScope = DashboardCacheScope(
+    userId: "gallery", familyUnitId: "gallery", athleteId: "gallery", role: "player")
 
   private static func stats(_ count: Int) -> DashboardStats {
     DashboardStats(

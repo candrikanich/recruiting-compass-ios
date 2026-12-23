@@ -3,9 +3,11 @@ import SwiftUI
 /// What was shared from other apps and is waiting for review. Reached from the More row and the Home card.
 struct SharedItemsView: View {
   var inbox: SharedItemsInbox = .shared
+  var makeReview: @MainActor (SharedItem, SharedItemsInbox) -> SharedItemReviewViewModel = {
+    SharedItemReviewViewModel(item: $0, inbox: $1)
+  }
   @State private var itemToDiscard: SharedItem?
-  @State private var showDiscardError = false
-  @State private var errorText: String? = String(localized: "Couldn't discard that. Please try again.")
+  @State private var reviewing: SharedItemReviewViewModel?
 
   var body: some View {
     content
@@ -16,18 +18,23 @@ struct SharedItemsView: View {
       .confirmationDialog(
         "Discard this item?", isPresented: isConfirmingDiscard, titleVisibility: .visible, presenting: itemToDiscard
       ) { item in
-        Button("Discard", role: .destructive) { showDiscardError = !inbox.discard(item) }
+        Button("Discard", role: .destructive) { inbox.discard(item) }
         Button("Cancel", role: .cancel) {}
       } message: { item in
         Text("\(item.title) will be deleted from this device.")
       }
-      .toast(isShowing: $showDiscardError, message: $errorText, type: .error, duration: 4.0)
+      .sheet(item: $reviewing) { SharedItemReviewSheet(viewModel: $0) }
+      .toast(isShowing: isShowingError, message: Bindable(inbox).errorText, type: .error, duration: 4.0)
       .accessibilityIdentifier("shared_items_list")
       .featureGated(.shareInbox)
   }
 
   private var isConfirmingDiscard: Binding<Bool> {
     Binding(get: { itemToDiscard != nil }, set: { if !$0 { itemToDiscard = nil } })
+  }
+
+  private var isShowingError: Binding<Bool> {
+    Binding(get: { inbox.errorText != nil }, set: { if !$0 { inbox.errorText = nil } })
   }
 
   @ViewBuilder
@@ -42,7 +49,11 @@ struct SharedItemsView: View {
       ScrollView {
         LazyVStack(spacing: 12) {
           ForEach(inbox.items) { item in
-            SharedItemCard(item: item) { itemToDiscard = item }
+            SharedItemCard(
+              item: item,
+              onReview: { reviewing = makeReview(item, inbox) },
+              onDiscard: { itemToDiscard = item }
+            )
           }
         }
         .padding(16)
@@ -53,6 +64,7 @@ struct SharedItemsView: View {
 
 private struct SharedItemCard: View {
   let item: SharedItem
+  let onReview: () -> Void
   let onDiscard: () -> Void
 
   var body: some View {
@@ -74,16 +86,29 @@ private struct SharedItemCard: View {
       }
       .accessibilityElement(children: .combine)
 
-      Button("Discard", action: onDiscard)
-        .buttonStyle(.bordered)
-        // A frame outside the button adds space, not tap area.
-        .controlSize(.large)
-        .accessibilityLabel("Discard \(item.title)")
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: 12) { buttons }
+        VStack(alignment: .leading, spacing: 8) { buttons }
+      }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding(16)
-    .background(Color(.secondarySystemGroupedBackground))
+    .background(Color.Surface.card)
     .clipShape(.rect(cornerRadius: 12))
+    .brandShadowSm()
+  }
+
+  @ViewBuilder
+  private var buttons: some View {
+    Button("Review", action: onReview)
+      .buttonStyle(.borderedProminent)
+      // A frame outside the button adds space, not tap area.
+      .controlSize(.large)
+      .accessibilityLabel("Review \(item.title)")
+    Button("Discard", action: onDiscard)
+      .buttonStyle(.bordered)
+      .controlSize(.large)
+      .accessibilityLabel("Discard \(item.title)")
   }
 }
 

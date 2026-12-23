@@ -3,6 +3,8 @@ import UniformTypeIdentifiers
 
 struct DocumentUploadSheet: View {
   @Bindable var viewModel: DocumentsListViewModel
+  /// Whose documents this goes to, when that isn't the user's own.
+  var athleteName: String?
   @State private var showFilePicker = false
 
   private static let allowedTypes: [UTType] = [
@@ -14,12 +16,16 @@ struct DocumentUploadSheet: View {
     NavigationStack {
       Form {
         Section {
+          if let athleteName {
+            LabeledContent("Athlete", value: athleteName)
+          }
+
           Picker("Document type", selection: Binding(
             get: { viewModel.uploadType },
             set: { viewModel.uploadType = $0 }
           )) {
             Text("Select type").tag(nil as DocumentType?)
-            ForEach(DocumentType.uploadableCases, id: \.self) { type in
+            ForEach(viewModel.uploadTypeChoices, id: \.self) { type in
               Label(type.label, systemImage: type.systemImage).tag(type as DocumentType?)
             }
           }
@@ -54,20 +60,24 @@ struct DocumentUploadSheet: View {
         }
 
         Section {
-          Button {
-            showFilePicker = true
-          } label: {
-            HStack {
-              Image(systemName: "doc.badge.plus")
-              Text(viewModel.selectedFileName ?? String(localized: "Select file"))
-                .foregroundStyle(viewModel.selectedFileURL == nil ? .secondary : .primary)
+          if viewModel.hasFixedFile {
+            Label(viewModel.selectedFileName ?? "", systemImage: "doc")
+          } else {
+            Button {
+              showFilePicker = true
+            } label: {
+              HStack {
+                Image(systemName: "doc.badge.plus")
+                Text(viewModel.selectedFileName ?? String(localized: "Select file"))
+                  .foregroundStyle(viewModel.selectedFileURL == nil ? .secondary : .primary)
+              }
             }
+            .disabled(viewModel.uploadType == nil)
+            .accessibilityLabel(String(localized: "Select file"))
+            .accessibilityHint(viewModel.uploadType == nil ? "Select document type first" : "Opens file picker")
           }
-          .disabled(viewModel.uploadType == nil)
-          .accessibilityLabel(String(localized: "Select file"))
-          .accessibilityHint(viewModel.uploadType == nil ? "Select document type first" : "Opens file picker")
 
-          if let type = viewModel.uploadType {
+          if let type = viewModel.uploadType, !viewModel.hasFixedFile {
             Text("Allowed: \(type.allowedExtensions.joined(separator: ", "))")
               .font(.brand(.caption))
               .foregroundStyle(.secondary)
@@ -105,6 +115,7 @@ struct DocumentUploadSheet: View {
           Button("Cancel") {
             viewModel.dismissUploadForm()
           }
+          .disabled(!viewModel.canCancelUpload)
         }
         ToolbarItem(placement: .confirmationAction) {
           Button("Upload") {

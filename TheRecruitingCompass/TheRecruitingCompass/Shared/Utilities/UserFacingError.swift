@@ -98,3 +98,14 @@ func isPermissionDenied(_ error: Error) -> Bool {
   }
   return false
 }
+
+/// PostgREST's codes for a token it would not accept, all sent with HTTP 401.
+private let rejectedTokenCodes: Set<String> = ["PGRST301", "PGRST302", "PGRST303"]
+
+/// True when the server refused the caller (`isPermissionDenied`, or any 401), as opposed to failing to answer:
+/// offline, a timeout or a 5xx says nothing about access, so saved data may still be shown.
+func isAccessDenied(_ error: Error) -> Bool {
+  if let code = (error as? PostgrestError)?.code, rejectedTokenCodes.contains(code) { return true }
+  if (error as? HTTPError)?.response.statusCode == 401 { return true }
+  return isPermissionDenied(error)
+}

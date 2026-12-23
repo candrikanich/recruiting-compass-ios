@@ -381,6 +381,7 @@ final class DashboardViewModel {
     isLoading = true
     errorMessage = nil
     statsLoadFailed = false
+    let requestScope = requestedCacheScope
     restoreCachedSummary(isAlreadyShown: key == lastLoadedKey)
 
     defer {
@@ -390,7 +391,7 @@ final class DashboardViewModel {
       }
     }
 
-    let summary = startSummaryLoad(familyUnitId: familyUnitId)
+    let summary = startSummaryLoad(familyUnitId: familyUnitId, requestScope: requestScope, generation: myGeneration)
     defer { summary?.cancel() }
 
     // Widgets only need the visibility preferences, not the stats, so both run at once and a stats failure
@@ -402,7 +403,8 @@ final class DashboardViewModel {
       lastUpdated = Date.now
       statsLoaded = true
     } else {
-      statsLoaded = await loadStats(familyUnitId: familyUnitId, userId: targetUserId, generation: myGeneration)
+      statsLoaded = await loadStats(
+        familyUnitId: familyUnitId, userId: targetUserId, requestScope: requestScope, generation: myGeneration)
     }
     if statsLoaded, fetchGeneration == myGeneration { clearCacheNote() }
     await widgets
@@ -419,7 +421,9 @@ final class DashboardViewModel {
     await fetchVisibleWidgets(familyUnitId: familyUnitId, summary: summary)
   }
 
-  private func loadStats(familyUnitId: String, userId: String, generation: Int) async -> Bool {
+  private func loadStats(
+    familyUnitId: String, userId: String, requestScope: DashboardCacheScope?, generation: Int
+  ) async -> Bool {
     do {
       stats = try await dashboardService.fetchStats(familyUnitId: familyUnitId, userId: userId)
       lastUpdated = Date.now
@@ -431,6 +435,8 @@ final class DashboardViewModel {
       return false
     } catch {
       logger.error("Failed to load dashboard data: \(error.localizedDescription)")
+      // Before the generation check: a superseded request's refusal still removes its saved copy.
+      dropDashboardIfAccessDenied(error, requestedFor: requestScope, generation: generation)
 
       guard fetchGeneration == generation else {
         // A newer fetch superseded this one; don't clobber its in-progress or completed state.

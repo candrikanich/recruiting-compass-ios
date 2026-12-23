@@ -24,6 +24,7 @@ struct OnboardingV2ViewModelFirstRunTests {
     onboarding: MockOnboardingService = MockOnboardingService(),
     familyService: StubFamilyService = StubFamilyService(),
     recommendations: RecordingRecommendationService = RecordingRecommendationService(),
+    ncaaDatabase: any NcaaDatabaseManaging = StubNcaaDatabase(),
     role: UserRole = .player
   ) -> OnboardingV2ViewModel {
     OnboardingV2ViewModel(
@@ -33,7 +34,7 @@ struct OnboardingV2ViewModelFirstRunTests {
       schoolsRepository: repo,
       recommendationService: recommendations,
       familyService: familyService,
-      ncaaDatabase: StubNcaaDatabase(),
+      ncaaDatabase: ncaaDatabase,
       collegeScorecardService: scorecard,
       faviconService: SpyFaviconService()
     )
@@ -54,6 +55,15 @@ struct OnboardingV2ViewModelFirstRunTests {
     #expect(repo.lastCreateRequest?.isFavorite == true)
     #expect(vm.schoolsAdded == 1)
     #expect(vm.pickedSchoolName == "Ohio State University")
+  }
+
+  @Test func aPickedSchoolIsLookedUpByItsCollegeId() async {
+    let ncaaDatabase = StubNcaaDatabase()
+    let vm = makeSUT(ncaaDatabase: ncaaDatabase)
+
+    _ = await vm.pickSchool(ohioState)
+
+    #expect(ncaaDatabase.lastCollegeId == "204796")
   }
 
   @Test func pickingASchoolAlreadyOnTheListStarsItInsteadOfDuplicating() async {

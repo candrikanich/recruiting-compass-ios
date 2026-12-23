@@ -7,10 +7,10 @@ The app side is built first and the share extension last, so nobody sees a share
 | Step | What gets built | How it's checked |
 |---|---|---|
 | 2a. App Group | `group.com.chrisandrikanich.TheRecruitingCompass`: Apple registration, entitlement, a signed Xcode Cloud archive. **Owned by #916**, which needs the same setup. | Cloud archive succeeds |
-| 2b. Storage and list | `SharedItemStore`, the Shared items list, More row, Home card, `share_inbox` switch, deletion at sign-out with a warning | Unit tests for sign-out, account switching and the switch |
-| 3. Videos and PDFs | Prefilled `AddEditVideoLinkView` and `DocumentUploadSheet`; ask which athlete if there are several | Save one of each as a parent and as an athlete |
-| 4. Events | `SharedPageParser`, prefilled `CreateEventView`, a visible "Choose a date" state. Builds on PR #919 (merged), which rewrote the form. | Tests based on all 15 page reports |
-| 5. Extension and launch | Real extension target, tip, Help article, What's New, usage counts, privacy manifest and App Store metadata check | Full run on an iPhone |
+| 2b. Storage and list | `SharedItemStore`, the Shared items list, More row, Home card, `share_inbox` switch, deletion with a warning when the user signs out | Unit tests for sign-out, account switching and the switch |
+| 3. Videos and PDFs | Prefilled `AddEditVideoLinkView` and `DocumentUploadSheet`; ask which athlete if there are several | Unit and UI tests with stand-in services; the real save moved to step 5 (Chris, 2026-12-22) |
+| 4. Events | `SharedPageParser`, prefilled `CreateEventView`, a visible "Choose a date" state. Builds on PR #919 (merged), which rewrote the form. | Tests based on all 15 page reports; the real save moved to step 5 (Chris, 2026-12-22) |
+| 5. Extension and launch | Real extension target, tip, Help article, What's New, usage counts, privacy manifest and App Store metadata check | Full run on an iPhone, including saving a video link, a PDF and a camp event to a real account as a parent and as an athlete. Must pass before anything ships. |
 
 ## Rules for every step
 
@@ -36,6 +36,10 @@ The Shared items row, card and sign-out warning stay hidden until the app contai
 ## Unresolved
 
 - 2b and #916 each declare the App Group name. Whichever merges second should use the first one's constant.
-- A forced sign-out (expired session, failed Face ID) also deletes waiting items, with no chance to warn. Decide before
-  step 5 whether `DocumentDetailViewModel.handleAuthErrorIfNeeded` should count: it signs out on any document error
-  whose text contains "401", "jwt" or "unauthorized".
+- `DocumentDetailViewModel.handleAuthErrorIfNeeded` signs out on any document error whose text contains "401", "jwt" or
+  "unauthorized". Shared items now survive that, but the sign-out itself may still be a surprise.
+
+## Settled since
+
+- **Sign-outs the user didn't choose** (expired session, failed Face ID) keep waiting items on the phone, hidden, until
+  the same person signs back in. They are deleted if someone else signs in. Decided by Chris on 2026-12-22.

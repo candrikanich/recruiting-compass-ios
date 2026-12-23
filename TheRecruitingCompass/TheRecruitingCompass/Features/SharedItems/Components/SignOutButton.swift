@@ -6,8 +6,8 @@ enum SignOutWarning {
   }
 }
 
-/// Every button that signs out. Shared items live only on this device and signing out deletes them, so it asks first
-/// when some are waiting.
+/// Every button that signs out. Shared items live only on this device and choosing to sign out deletes them, so it asks
+/// first when some are waiting.
 struct SignOutButton<Label: View>: View {
   var role: ButtonRole?
   var inbox: SharedItemsInbox = .shared
@@ -20,7 +20,7 @@ struct SignOutButton<Label: View>: View {
       // Something may have been shared since the app last looked.
       inbox.reload()
       if inbox.items.isEmpty {
-        Task { await action() }
+        Task { await inbox.signOut(action) }
       } else {
         isWarning = true
       }
@@ -28,7 +28,7 @@ struct SignOutButton<Label: View>: View {
       label()
     }
     .alert(SignOutWarning.title(count: inbox.items.count), isPresented: $isWarning) {
-      Button("Sign out", role: .destructive) { Task { await action() } }
+      Button("Sign out", role: .destructive) { Task { await inbox.signOut(action) } }
       Button("Cancel", role: .cancel) {}
     } message: {
       Text("You haven't reviewed them yet. They're saved only on this device, and signing out removes them.")
