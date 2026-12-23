@@ -227,6 +227,19 @@ final class DashboardViewModelCacheTests: XCTestCase {
     XCTAssertNotEqual(widgetUpdate(), .clear)
   }
 
+  func testASummaryWithNoSchoolsStillEndsARefusal() async {
+    summary.result = .failure(denied)
+    await sut.fetchDashboardData()
+    XCTAssertEqual(widgetUpdate(), .clear)
+    summary.result = .success(DashboardSummaryFixtures.decode(
+      DashboardSummaryFixtures.fullJSON.replacingOccurrences(of: "\"schools\": 2,", with: "\"schools\": 0,")))
+
+    await sut.fetchDashboardData()
+
+    XCTAssertEqual(sut.stats?.schoolCount, 0)
+    XCTAssertNotEqual(widgetUpdate(), .clear)
+  }
+
   private func tableStats(schools: Int) -> DashboardStats {
     DashboardStats(
       coachCount: 0, schoolCount: schools, interactionCount: 0, upcomingEventCount: 2, totalOffers: 1,
