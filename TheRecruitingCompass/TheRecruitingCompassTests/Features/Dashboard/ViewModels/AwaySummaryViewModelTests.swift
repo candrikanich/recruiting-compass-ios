@@ -10,18 +10,24 @@ final class AwaySummaryViewModelTests: XCTestCase {
     var gates: [String: AsyncGate] = [:]
     var visitError: Error?
     var dismissError: Error?
+    var dismissGate: AsyncGate?
+    /// Errors for particular 1-based visit calls, so an older request can fail while a newer one succeeds.
+    var errorsByCall: [Int: Error] = [:]
     private(set) var visits: [(athleteId: String, today: String)] = []
     private(set) var dismissCount = 0
 
     func recordVisit(athleteId: String, today: String) async throws -> AwaySummary? {
       visits.append((athleteId, today))
+      let call = visits.count
       await gates[athleteId]?.wait()
+      if let error = errorsByCall[call] { throw error }
       if let visitError { throw visitError }
       return summaries[athleteId]
     }
 
     func dismissSummary() async throws {
       dismissCount += 1
+      await dismissGate?.wait()
       if let dismissError { throw dismissError }
     }
   }
@@ -115,5 +121,105 @@ final class AwaySummaryViewModelTests: XCTestCase {
     XCTAssertNil(sut.summary)
     XCTAssertFalse(sut.dismissFailed)
     XCTAssertEqual(visits.dismissCount, 2)
+  }
+
+  func test_aFailedRecheck_clearsTheOldSummary() async {
+    visits.summaries["a"] = summary(1)
+    await sut.homeAppeared(athleteId: "a")
+    visits.visitError = DashboardVisitError.server(500)
+    clock.now += 5 * 86_400
+    await sut.appBecameActive()
+    XCTAssertNil(sut.summary)
+  }
+
+  func test_aFailedRecheck_alsoForgetsAFailedDismissal() async {
+    visits.summaries["a"] = summary(1)
+    await sut.homeAppeared(athleteId: "a")
+    visits.dismissError = DashboardVisitError.server(500)
+    await sut.dismiss()
+    visits.visitError = DashboardVisitError.server(500)
+    await sut.homeAppeared(athleteId: "a")
+    XCTAssertFalse(sut.dismissFailed)
+  }
+
+  func test_aCancelledRecheck_keepsTheSummary() async {
+    visits.summaries["a"] = summary(1)
+    await sut.homeAppeared(athleteId: "a")
+    visits.visitError = URLError(.cancelled)
+    await sut.homeAppeared(athleteId: "a")
+    XCTAssertEqual(sut.summary, summary(1))
+    XCTAssertEqual(failures, 0)
+  }
+
+  /// Leaving Home cancels the view's task; whatever the cancelled call throws says nothing about the server.
+  func test_aCallThatFailsAfterItsTaskWasCancelled_keepsTheSummary() async {
+    visits.summaries["a"] = summary(1)
+    await sut.homeAppeared(athleteId: "a")
+    let gate = AsyncGate()
+    visits.gates["a"] = gate
+    visits.visitError = DashboardVisitError.invalidResponse
+    let visit = Task { await sut.homeAppeared(athleteId: "a") }
+    let entered = await gate.untilEntered()
+    XCTAssertTrue(entered)
+    visit.cancel()
+    gate.open()
+    await visit.value
+    XCTAssertEqual(sut.summary, summary(1))
+    XCTAssertEqual(failures, 0)
+  }
+
+  func test_anOlderRequestsFailure_leavesTheNewerAnswer() async {
+    let gate = AsyncGate(blockedEntries: 1)
+    visits.gates["a"] = gate
+    visits.errorsByCall = [1: DashboardVisitError.server(500)]
+    let older = Task { await sut.homeAppeared(athleteId: "a") }
+    let entered = await gate.untilEntered()
+    XCTAssertTrue(entered)
+    visits.summaries["a"] = summary(2)
+    await sut.homeAppeared(athleteId: "a")
+    gate.open()
+    await older.value
+    XCTAssertEqual(sut.summary, summary(2))
+  }
+
+  func test_dismissingWhileAVisitIsInFlight_staysDismissed() async {
+    visits.summaries["a"] = summary(1)
+    await sut.homeAppeared(athleteId: "a")
+    let gate = AsyncGate()
+    visits.gates["a"] = gate
+    let visit = Task { await sut.homeAppeared(athleteId: "a") }
+    let entered = await gate.untilEntered()
+    XCTAssertTrue(entered)
+    await sut.dismiss()
+    gate.open()
+    await visit.value
+    XCTAssertNil(sut.summary)
+  }
+
+  func test_aDismissalThatFailsAfterANewerVisit_doesNotBringBackTheOldCounts() async {
+    visits.summaries["a"] = summary(1)
+    await sut.homeAppeared(athleteId: "a")
+    let gate = AsyncGate()
+    visits.dismissGate = gate
+    visits.dismissError = DashboardVisitError.server(500)
+    let dismissal = Task { await sut.dismiss() }
+    let entered = await gate.untilEntered()
+    XCTAssertTrue(entered)
+    visits.summaries["a"] = summary(2)
+    await sut.homeAppeared(athleteId: "a")
+    gate.open()
+    await dismissal.value
+    XCTAssertEqual(sut.summary, summary(2))
+    XCTAssertFalse(sut.dismissFailed)
+  }
+
+  func test_changingAthlete_forgetsAFailedDismissal() async {
+    visits.summaries["a"] = summary(1)
+    await sut.homeAppeared(athleteId: "a")
+    visits.dismissError = DashboardVisitError.server(500)
+    await sut.dismiss()
+    XCTAssertTrue(sut.dismissFailed)
+    await sut.homeAppeared(athleteId: "b")
+    XCTAssertFalse(sut.dismissFailed)
   }
 }
