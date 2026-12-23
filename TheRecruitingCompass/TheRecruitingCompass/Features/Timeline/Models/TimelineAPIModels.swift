@@ -5,7 +5,7 @@ import Foundation
 /// locally. See `planning/iOS_SPEC_timeline-sync-shared-endpoints-2026-08-11.md`.
 
 /// `GET /api/athlete/phase`
-struct AthletePhaseResponse: Decodable, Sendable {
+struct AthletePhaseResponse: Codable, Sendable {
   let phase: TimelinePhase
   /// False when `phase` is only a placeholder for a missing graduation year. `nil` from a server without the field.
   var graduationYearOnFile: Bool?
@@ -14,7 +14,7 @@ struct AthletePhaseResponse: Decodable, Sendable {
 }
 
 /// `GET /api/athlete/status` — the authoritative 4-factor composite score.
-struct AthleteStatusResponse: Decodable, Sendable {
+struct AthleteStatusResponse: Codable, Sendable {
   let score: Int
   let label: StatusLabel
   let color: String
@@ -23,7 +23,7 @@ struct AthleteStatusResponse: Decodable, Sendable {
 
 /// One item from `GET /api/athlete/what-matters-now` (prioritized, highest first).
 /// The timeline card uses `[0]`.
-struct WhatMattersItem: Decodable, Sendable, Identifiable {
+struct WhatMattersItem: Codable, Sendable, Identifiable {
   let taskId: String
   let title: String
   let whyItMatters: String
@@ -36,7 +36,7 @@ struct WhatMattersItem: Decodable, Sendable, Identifiable {
 
 /// `GET /api/dashboard/athlete-overview`: the three bodies above in one response, each field the same shape as the
 /// route it replaces (pinned by web's `ios-response-bodies.spec.ts`).
-struct AthleteOverviewResponse: Decodable, Sendable {
+struct AthleteOverviewResponse: Codable, Sendable {
   let phase: AthletePhaseResponse
   let status: AthleteStatusResponse
   let whatMattersNow: [WhatMattersItem]

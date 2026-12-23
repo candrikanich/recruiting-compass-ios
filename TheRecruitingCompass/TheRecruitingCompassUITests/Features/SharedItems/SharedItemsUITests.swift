@@ -53,6 +53,19 @@ final class SharedItemsUITests: XCTestCase {
     XCTAssertFalse(app.alerts.firstMatch.exists)
   }
 
+  /// The app only rereads when it comes forward, and in Split View it never left.
+  @MainActor
+  func testSignOutWarnsAboutAnItemSharedWhileTheAppStayedOpen() {
+    launch("--shared-items-arriving")
+    app.buttons["Share from another app"].tap()
+
+    app.buttons["gallery-sign-out"].tap()
+
+    XCTAssertTrue(
+      app.alerts["1 shared item will be deleted"].waitForExistence(timeout: 5), "An item the app hasn't listed yet still counts")
+    XCTAssertTrue(app.staticTexts["Signed in"].exists)
+  }
+
   @MainActor
   func testDiscardIsLargeEnoughAndAsksBeforeDeleting() {
     launch()

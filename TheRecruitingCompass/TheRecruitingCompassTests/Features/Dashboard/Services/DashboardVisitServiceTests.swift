@@ -77,6 +77,7 @@ final class DashboardVisitServiceTests: XCTestCase {
 
   func test_noToken_failsWithoutARequest() async throws {
     let service = try makeService(tokenProvider: { throw URLError(.userAuthenticationRequired) })
+    answer(#"{"success":true}"#)
     do {
       try await service.dismissSummary()
       XCTFail("expected a failure")

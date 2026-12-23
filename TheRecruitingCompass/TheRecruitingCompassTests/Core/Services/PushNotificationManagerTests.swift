@@ -5,12 +5,13 @@ import Foundation
 @Suite("PushNotificationManager", .serialized)
 @MainActor
 struct PushNotificationManagerTests {
+    private let defaults = UserDefaults(suiteName: "push-token-\(UUID().uuidString)")!
 
     @Test func registerDeviceTokenFormatsHexString() async {
         let authManager = MockAuthManager()
         authManager.mockUserToReturn = makeTestUser(id: "user-abc")
         authManager.user = authManager.mockUserToReturn
-        let manager = PushNotificationManager(authManager: authManager, isRunningOnSimulator: false)
+        let manager = PushNotificationManager(authManager: authManager, defaults: defaults, isRunningOnSimulator: false)
 
         let tokenData = Data([0xAB, 0xCD, 0xEF])
         await manager.registerDeviceToken(tokenData)
@@ -22,7 +23,7 @@ struct PushNotificationManagerTests {
         let authManager = MockAuthManager()
         authManager.mockUserToReturn = makeTestUser(id: "user-abc")
         authManager.user = authManager.mockUserToReturn
-        let manager = PushNotificationManager(authManager: authManager, isRunningOnSimulator: true)
+        let manager = PushNotificationManager(authManager: authManager, defaults: defaults, isRunningOnSimulator: true)
 
         await manager.registerDeviceToken(Data([0xAB, 0xCD, 0xEF]))
 
@@ -33,7 +34,7 @@ struct PushNotificationManagerTests {
         let authManager = MockAuthManager()
         authManager.mockUserToReturn = nil
         authManager.user = nil
-        let manager = PushNotificationManager(authManager: authManager)
+        let manager = PushNotificationManager(authManager: authManager, defaults: defaults)
 
         await manager.registerDeviceToken(Data([0x01, 0x02]))
 
@@ -44,7 +45,7 @@ struct PushNotificationManagerTests {
         let authManager = MockAuthManager()
         authManager.mockUserToReturn = makeTestUser(id: "user-abc")
         authManager.user = authManager.mockUserToReturn
-        let manager = PushNotificationManager(authManager: authManager, isRunningOnSimulator: false)
+        let manager = PushNotificationManager(authManager: authManager, defaults: defaults, isRunningOnSimulator: false)
         await manager.registerDeviceToken(Data([0xAA]))
 
         await manager.deleteDeviceToken()
@@ -52,21 +53,35 @@ struct PushNotificationManagerTests {
         #expect(manager.currentTokenStringForTesting == nil)
     }
 
+    /// Signing out from the Face ID lock runs before this launch has registered for push.
+    @Test func aTokenFromAnEarlierLaunchIsStillRemovedAtSignOut() async {
+        let authManager = MockAuthManager()
+        authManager.user = makeTestUser(id: "user-abc")
+        let earlier = PushNotificationManager(authManager: authManager, defaults: defaults, isRunningOnSimulator: false)
+        await earlier.registerDeviceToken(Data([0xAA]))
+
+        let relaunched = PushNotificationManager(authManager: authManager, defaults: defaults, isRunningOnSimulator: false)
+        #expect(relaunched.currentTokenStringForTesting == "aa")
+        await relaunched.deleteDeviceToken()
+
+        #expect(relaunched.currentTokenStringForTesting == nil)
+    }
+
     @Test func clearBadgeCallsUNCenter() async {
-        let manager = PushNotificationManager(authManager: MockAuthManager())
+        let manager = PushNotificationManager(authManager: MockAuthManager(), defaults: defaults)
         // Should not throw — exercise the path
         manager.clearBadge()
     }
 
     @Test func handleTapDelegatesToParser() async {
-        let manager = PushNotificationManager(authManager: MockAuthManager())
+        let manager = PushNotificationManager(authManager: MockAuthManager(), defaults: defaults)
         let payload: [AnyHashable: Any] = ["related_entity_type": "school", "related_entity_id": "s1"]
         let dest = manager.handleNotificationTap(payload: payload)
         #expect(dest == .schoolDetail(id: "s1"))
     }
 
     @Test func handleTapUnknownPayloadReturnsNil() async {
-        let manager = PushNotificationManager(authManager: MockAuthManager())
+        let manager = PushNotificationManager(authManager: MockAuthManager(), defaults: defaults)
         let dest = manager.handleNotificationTap(payload: [:])
         #expect(dest == nil)
     }

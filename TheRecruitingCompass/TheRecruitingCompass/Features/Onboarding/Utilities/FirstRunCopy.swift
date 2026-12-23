@@ -35,6 +35,12 @@ enum FirstRunCopy {
     "Back after 3 or more days? Since you were away shows above Next up with new coach emails, interactions your "
     + "family logged, and what's coming up in the next 14 days. It goes away after a day, or when you dismiss it."
 
+  static let helpPaceMeaning =
+    "Pace comes from three things: how your finished tasks for this year compare with how far into the school "
+    + "year you are, how recently you've talked with coaches, and how many of your schools you've contacted. The "
+    + "school year runs July 1 to June 30, so no task is behind on July 1. Pace shows up once you've added a "
+    + "coach and logged a conversation, always with one thing you can do about it."
+
   static let helpPace =
     "Your pace appears once you've added a coach and logged a conversation. Until then there's "
     + "nothing to measure, so we don't show one."
