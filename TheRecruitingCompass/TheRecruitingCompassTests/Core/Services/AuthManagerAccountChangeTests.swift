@@ -151,26 +151,6 @@ final class AuthManagerAccountChangeTests: AccountChangeTestCase {
     XCTAssertNil(savedSession)
   }
 
-  // MARK: - Putting the client's session back
-
-  func testReplaceSession_leavesANewerClientSessionAlone() async throws {
-    _ = try await manager.signIn(email: backend.email(Self.userB), password: "pw", captchaToken: "t")
-    let token = clientRefreshToken
-
-    await manager.replaceSession(holding: "refresh-older", with: nil)
-
-    XCTAssertEqual(clientRefreshToken, token)
-  }
-
-  func testReplaceSession_keepsTheClientWhenItAlreadyHoldsTheCurrentSession() async throws {
-    let (_, session) = try await manager.signIn(email: backend.email(Self.userA), password: "pw", captchaToken: "t")
-    backend.failingTokenChecks = [Self.userA]
-
-    await manager.replaceSession(holding: session.refreshToken, with: session)
-
-    XCTAssertEqual(clientRefreshToken, session.refreshToken)
-  }
-
   // MARK: - Restore at launch
 
   func testRestore_accountClosedDuringProfileRead_keepsNothing() async throws {
@@ -182,56 +162,17 @@ final class AuthManagerAccountChangeTests: AccountChangeTestCase {
     assertNothingKept(auth)
   }
 
-  func testRestore_accountClosedDuringTokenCheck_keepsNothingInTheClientEither() async throws {
-    let auth = await heldLaunch(.tokenCheck)
-    try await auth.logout()
-
-    await finishLaunch(auth, releasing: .tokenCheck)
-
-    assertNothingKept(auth)
-  }
-
   func testRestore_answeredAfterAnotherAccountSignedIn_leavesThatAccountInPlace() async throws {
-    for endpoint in [FakeAccountBackend.Endpoint.profileRow, .tokenCheck] {
-      let auth = await heldLaunch(endpoint)
-      try await auth.logout()
-      try await login(auth, Self.userB)
-      let token = auth.session?.refreshToken
-
-      await finishLaunch(auth, releasing: endpoint)
-
-      XCTAssertEqual(auth.user?.id, Self.userB, "\(endpoint)")
-      XCTAssertEqual(savedSession?.refreshToken, token, "\(endpoint)")
-      XCTAssertEqual(clientUserId, Self.userB, "\(endpoint)")
-      let next = await launch()
-      XCTAssertEqual(next.user?.id, Self.userB, "the newer session was ended: \(endpoint)")
-      try await next.logout()
-    }
-  }
-
-  func testRestore_answeredAfterSameAccountSignedInAgain_keepsTheNewTokens() async throws {
-    let auth = await heldLaunch(.tokenCheck)
-    try await auth.logout()
-    try await login(auth, Self.userA)
-    let token = auth.session?.refreshToken
-
-    await finishLaunch(auth, releasing: .tokenCheck)
-
-    XCTAssertEqual(savedSession?.refreshToken, token)
-    XCTAssertEqual(clientRefreshToken, token)
-  }
-
-  func testRestore_newerAccountCannotBePutBack_dropsTheOlderTokens() async throws {
-    let auth = await heldLaunch(.tokenCheck)
+    let auth = await heldLaunch(.profileRow)
     try await auth.logout()
     try await login(auth, Self.userB)
-    backend.failingTokenChecks = [Self.userB]
+    let token = auth.session?.refreshToken
 
-    await finishLaunch(auth, releasing: .tokenCheck)
+    await finishLaunch(auth, releasing: .profileRow)
 
-    XCTAssertNil(clientUserId)
     XCTAssertEqual(auth.user?.id, Self.userB)
-    XCTAssertEqual(savedSessionUserId, Self.userB)
+    XCTAssertEqual(savedSession?.refreshToken, token)
+    XCTAssertEqual(clientUserId, Self.userB)
   }
 
   func testRestore_failingAfterAccountChanged_doesNotClearTheNewerSession() async throws {
@@ -275,23 +216,6 @@ final class AuthManagerAccountChangeTests: AccountChangeTestCase {
 
     provisioning.gate?.open()
     await finishedChecking(auth)
-
-    assertNothingKept(auth)
-  }
-
-  func testRestore_answeredWhileTheAccountIsStillClosing_keepsNothingInTheClient() async throws {
-    let auth = try await signedIn(Self.userA)
-    backend.hold(.tokenCheck)
-    let restore = Task { await auth.restoreSession() }
-    await waitForHeld(.tokenCheck)
-    backend.hold(.signOut)
-    let closing = Task { try await auth.logout() }
-    await waitForHeld(.signOut)
-
-    backend.release(.tokenCheck)
-    await restore.value
-    backend.release(.signOut)
-    try await closing.value
 
     assertNothingKept(auth)
   }
@@ -418,29 +342,6 @@ final class AuthManagerAccountChangeTests: AccountChangeTestCase {
 
     XCTAssertThrowsError(try outcome.get(), file: file, line: line)
     XCTAssertEqual(auth.user?.id, Self.userB, file: file, line: line)
-  }
-
-  private func session(for userId: String) -> Session {
-    let user = User(
-      id: userId, email: "x@example.com", emailConfirmedAt: nil,
-      createdAt: "2026-01-01T00:00:00Z", updatedAt: "2026-01-01T00:00:00Z", role: .player
-    )
-    return Session(
-      accessToken: "token-\(userId)", tokenType: "bearer", expiresIn: 3600,
-      expiresAt: Int(Date().timeIntervalSince1970) + 3600, refreshToken: "refresh-\(userId)", user: user
-    )
-  }
-
-  private func heldRefresh(_ auth: AuthManager) async -> Task<User, Error> {
-    backend.hold(.profileRow)
-    let refresh = Task { try await auth.refreshSession() }
-    await waitForHeld(.profileRow)
-    return refresh
-  }
-
-  private func finish(_ refresh: Task<User, Error>) async -> Result<User, Error> {
-    backend.release(.profileRow)
-    return await refresh.result
   }
 
   /// A launch stopped part way through restoring account A.

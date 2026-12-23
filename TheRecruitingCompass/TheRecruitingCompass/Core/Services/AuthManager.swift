@@ -22,7 +22,6 @@ final class AuthManager: AuthManaging {
 
   /// Changes whenever the signed-in account does, so a request still in flight can tell its answer is late.
   private var accountGeneration = 0
-  private var isSigningOut = false
 
   private let keychain = KeychainHelper.shared
   /// Saves a new signup's session to the Keychain; a seam so a test can make it fail.
@@ -34,6 +33,8 @@ final class AuthManager: AuthManaging {
   private let biometricService: any BiometricServiceProtocol
   private let accountProvisioning: any AccountProvisioning
   private let widgetSnapshots: WidgetSnapshotStore
+  /// nil uses the shared manager, resolved at sign-out: it reads `AuthManager.shared` when created.
+  private let pushNotifications: (any PushNotificationManaging)?
 
   var biometricEnabled: Bool {
     (try? keychain.load(Bool.self, forKey: biometricEnabledKey)) ?? false
@@ -44,9 +45,11 @@ final class AuthManager: AuthManaging {
     biometricService: (any BiometricServiceProtocol)? = nil,
     accountProvisioning: (any AccountProvisioning)? = nil,
     persistSession: ((Session) throws -> Void)? = nil,
-    widgetSnapshots: WidgetSnapshotStore = .shared
+    widgetSnapshots: WidgetSnapshotStore = .shared,
+    pushNotifications: (any PushNotificationManaging)? = nil
   ) {
     self.widgetSnapshots = widgetSnapshots
+    self.pushNotifications = pushNotifications
     self.persistSession = persistSession ?? { try KeychainHelper.shared.save($0, forKey: AuthManager.sessionKeyName) }
     self.supabaseManager = supabaseManager ?? SupabaseManager.shared
     self.biometricService = biometricService ?? BiometricService()
@@ -322,10 +325,8 @@ final class AuthManager: AuthManaging {
 
   func logout() async throws {
     accountGeneration += 1
-    isSigningOut = true
-    defer { isSigningOut = false }
     // Delete device token before clearing user identity
-    await PushNotificationManager.shared.deleteDeviceToken()
+    await (pushNotifications ?? PushNotificationManager.shared).deleteDeviceToken()
     do {
       try await supabaseManager.signOut()
     } catch {
@@ -333,6 +334,8 @@ final class AuthManager: AuthManaging {
       logger.warning("Sign-out from Supabase failed, local session will be cleared: \(error.localizedDescription)")
     }
 
+    // Again, with the clear below: a request started during the awaits above read the earlier value.
+    accountGeneration += 1
     Analytics.reset()
     self.user = nil
     self.parentSignupThisSession = nil
@@ -376,10 +379,25 @@ final class AuthManager: AuthManaging {
   private func refreshAndSaveSession(fallback: Session?) async {
     let savedSession = try? keychain.load(Session.self, forKey: sessionKey)
     let generation = accountGeneration
-    let (restoredToken, result) = await readSession(restoring: savedSession)
+    let mgr = supabaseManager
+    let log = logger
+
+    // Run all Supabase network calls off the main actor so a slow/timed-out
+    // refresh (can take up to ~157s on iOS) doesn't block UI input.
+    let result = await Task.detached {
+      if let saved = savedSession {
+        do {
+          try await mgr.setSession(accessToken: saved.accessToken, refreshToken: saved.refreshToken)
+        } catch {
+          log.error("Failed to set saved session: \(error.localizedDescription)")
+        }
+      }
+      // Reads the user's profile row along with the session — one fetch covers both.
+      return try await mgr.getCurrentSession()
+    }.result
 
     // Checked before every outcome: a late failure must not clear a newer account's session either.
-    guard await keepsRestore(since: generation, restoredToken: restoredToken) else { return }
+    guard generation == accountGeneration else { return }
 
     switch result {
     case .success(let newSession):
@@ -391,7 +409,7 @@ final class AuthManager: AuthManaging {
         // pending_* metadata flushed (e.g. app was killed before login()'s own flush
         // ran), and is only now completing that on relaunch.
         await accountProvisioning.flushPendingOnboardingStep1()
-        guard await keepsRestore(since: generation, restoredToken: restoredToken) else { return }
+        guard generation == accountGeneration else { return }
         self.session = newSession
         self.user = updatedUser
         self.isAuthenticated = true
@@ -415,7 +433,7 @@ final class AuthManager: AuthManaging {
         // Refresh failed but cached session is still valid — use it
         logger.warning("Session refresh failed, using cached session: \(error.localizedDescription)")
         await accountProvisioning.flushPendingOnboardingStep1()
-        guard await keepsRestore(since: generation, restoredToken: restoredToken) else { return }
+        guard generation == accountGeneration else { return }
         self.session = fallback
         self.user = fallback.user
         self.isAuthenticated = true
@@ -427,42 +445,6 @@ final class AuthManager: AuthManaging {
         try? keychain.delete(forKey: sessionKey)
       }
     }
-  }
-
-  /// Hands the client the saved tokens, then reads the session. Returns the refresh token it was handed, if any.
-  private func readSession(restoring savedSession: Session?) async -> (String?, Result<Session?, Error>) {
-    // Capture Sendable references before hopping off the main actor
-    let mgr = supabaseManager
-    let log = logger
-
-    // Run all Supabase network calls off the main actor so a slow/timed-out
-    // refresh (can take up to ~157s on iOS) doesn't block UI input.
-    return await Task.detached { () -> (String?, Result<Session?, Error>) in
-      var restoredToken: String?
-      if let saved = savedSession {
-        do {
-          restoredToken = try await mgr.setSession(accessToken: saved.accessToken, refreshToken: saved.refreshToken)
-        } catch {
-          log.error("Failed to set saved session: \(error.localizedDescription)")
-        }
-      }
-      // Reads the user's profile row along with the session — one fetch covers both.
-      do {
-        return (restoredToken, .success(try await mgr.getCurrentSession()))
-      } catch {
-        return (restoredToken, .failure(error))
-      }
-    }.value
-  }
-
-  /// False once the account has changed since `generation`. The restore's write to the Supabase client is
-  /// then undone, and the caller keeps nothing else from it.
-  private func keepsRestore(since generation: Int, restoredToken: String?) async -> Bool {
-    guard generation != accountGeneration else { return true }
-    if let restoredToken {
-      await supabaseManager.replaceSession(holding: restoredToken, with: isSigningOut ? nil : session)
-    }
-    return false
   }
 
   private func clearSession() {

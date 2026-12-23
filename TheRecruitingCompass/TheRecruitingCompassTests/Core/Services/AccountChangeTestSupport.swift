@@ -78,20 +78,23 @@ class AccountChangeTestCase: XCTestCase {
   /// A new SDK client over the same stored tokens and a new `AuthManager`, whose `init` starts a restore.
   func startLaunch(
     provisioning: any AccountProvisioning = MockAccountProvisioning(),
-    biometrics: (any BiometricServiceProtocol)? = nil
+    biometrics: (any BiometricServiceProtocol)? = nil,
+    pushNotifications: (any PushNotificationManaging)? = nil
   ) -> AuthManager {
     manager = makeManager()
     return AuthManager(
       supabaseManager: manager, biometricService: biometrics, accountProvisioning: provisioning,
-      widgetSnapshots: WidgetSnapshotStore(directory: widgetDirectory, reloadWidgets: {})
+      widgetSnapshots: WidgetSnapshotStore(directory: widgetDirectory, reloadWidgets: {}),
+      pushNotifications: pushNotifications
     )
   }
 
   func launch(
     provisioning: any AccountProvisioning = MockAccountProvisioning(),
-    biometrics: (any BiometricServiceProtocol)? = nil
+    biometrics: (any BiometricServiceProtocol)? = nil,
+    pushNotifications: (any PushNotificationManaging)? = nil
   ) async -> AuthManager {
-    let auth = startLaunch(provisioning: provisioning, biometrics: biometrics)
+    let auth = startLaunch(provisioning: provisioning, biometrics: biometrics, pushNotifications: pushNotifications)
     await finishedChecking(auth)
     return auth
   }
@@ -120,7 +123,31 @@ class AccountChangeTestCase: XCTestCase {
 
   /// Whose tokens the Supabase client itself holds.
   var clientUserId: String? { manager.client.auth.currentSession?.user.id.uuidString.lowercased() }
-  var clientRefreshToken: String? { manager.client.auth.currentSession?.refreshToken }
+
+  func session(for userId: String, _ tokenPrefix: String = "refresh") -> TheRecruitingCompass.Session {
+    let user = User(
+      id: userId, email: "x@example.com", emailConfirmedAt: nil,
+      createdAt: "2026-01-01T00:00:00Z", updatedAt: "2026-01-01T00:00:00Z", role: .player
+    )
+    return Session(
+      accessToken: "token-\(userId)", tokenType: "bearer", expiresIn: 3600,
+      expiresAt: Int(Date().timeIntervalSince1970) + 3600, refreshToken: "\(tokenPrefix)-\(userId)", user: user
+    )
+  }
+
+  func heldRefresh(_ auth: AuthManager) async -> Task<TheRecruitingCompass.User, Error> {
+    backend.hold(.profileRow)
+    let refresh = Task { try await auth.refreshSession() }
+    await waitForHeld(.profileRow)
+    return refresh
+  }
+
+  func finish(
+    _ refresh: Task<TheRecruitingCompass.User, Error>
+  ) async -> Result<TheRecruitingCompass.User, Error> {
+    backend.release(.profileRow)
+    return await refresh.result
+  }
 
   func waitForHeld(_ endpoint: FakeAccountBackend.Endpoint) async {
     await waitUntil { self.backend.isHolding(endpoint) }
@@ -205,7 +232,8 @@ final class FakeAccountBackend: @unchecked Sendable {
   private func token(_ request: URLRequest, _ respond: @escaping (Int, Any) -> Void) {
     let body = Self.body(of: request)
     if let email = body["email"] as? String {
-      guard let id = lock.withLock({ accounts.first { $0.value.email == email }?.key }) else { return respond(400, [:]) }
+      let id = lock.withLock { accounts.first { $0.value.email == email }?.key }
+      guard let id else { return respond(400, [:]) }
       return respond(200, newSession(for: id))
     }
     let sid = Int((body["refresh_token"] as? String ?? "").dropFirst("refresh-".count)) ?? 0
@@ -269,12 +297,17 @@ final class FakeAccountBackend: @unchecked Sendable {
     }
     let expiresAt = Int(Date().timeIntervalSince1970) + tokenLifetime
     let claims = try! JSONSerialization.data(withJSONObject: ["sub": id, "sid": sid, "exp": expiresAt])
-    let payload = claims.base64EncodedString().replacingOccurrences(of: "=", with: "")
-      .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_")
+    let payload = Self.base64URL(claims)
+    let header = Self.base64URL(Data(#"{"alg":"HS256"}"#.utf8))
     return [
-      "access_token": "eyJhbGciOiJIUzI1NiJ9.\(payload).sig", "token_type": "bearer", "expires_in": tokenLifetime,
+      "access_token": "\(header).\(payload).sig", "token_type": "bearer", "expires_in": tokenLifetime,
       "expires_at": expiresAt, "refresh_token": "refresh-\(sid)", "user": userJSON(id)
     ]
+  }
+
+  private static func base64URL(_ data: Data) -> String {
+    data.base64EncodedString().replacingOccurrences(of: "=", with: "")
+      .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_")
   }
 
   private static func claims(of request: URLRequest) -> (sub: String, sid: Int)? {

@@ -133,26 +133,8 @@ final class SupabaseManager: SupabaseManaging, @unchecked Sendable {
 
   // MARK: - Authentication
 
-  @discardableResult
-  func setSession(accessToken: String, refreshToken: String) async throws -> String {
-    try await client.auth.setSession(accessToken: accessToken, refreshToken: refreshToken).refreshToken
-  }
-
-  func replaceSession(holding stale: String, with current: Session?) async {
-    guard client.auth.currentSession?.refreshToken == stale, current?.refreshToken != stale else { return }
-    do {
-      if let current {
-        try await setSession(accessToken: current.accessToken, refreshToken: current.refreshToken)
-        return
-      }
-    } catch {
-      logger.error("Couldn't put the current session back: \(error.localizedDescription)")
-    }
-    do {
-      try await client.auth.signOut(scope: .local)
-    } catch {
-      logger.warning("Couldn't end the replaced session: \(error.localizedDescription)")
-    }
+  func setSession(accessToken: String, refreshToken: String) async throws {
+    _ = try await client.auth.setSession(accessToken: accessToken, refreshToken: refreshToken)
   }
 
   func signIn(email: String, password: String, captchaToken: String) async throws -> (user: User, session: Session) {
