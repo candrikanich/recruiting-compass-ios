@@ -1,5 +1,7 @@
 # Platform Parity Plan — The Recruiting Compass
 
+> **Superseded 2026-12-23** by `docs/PLATFORM_PARITY_LEDGER.md`. Most gaps below have shipped.
+
 **Created:** 2026-08-29
 **Scope:** Web (Nuxt/Vue) <-> iOS (SwiftUI) feature gaps in both directions
 **Excludes:** Admin Panel (web-only by design), Biometrics/Haptics (iOS-only by design), Weekly Email Digest (server-side cron, iOS has toggle)
