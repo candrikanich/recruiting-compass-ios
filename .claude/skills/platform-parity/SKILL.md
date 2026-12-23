@@ -23,6 +23,12 @@ When a field, data pill, section, action, template list, or option set changes o
 
 Don't ask whether to also do the other platform. Do it, then report both.
 
+## Deliberate differences
+
+`docs/PLATFORM_PARITY_LEDGER.md` in `recruiting-compass-ios` lists what is on one platform on purpose, for both repos.
+Read it before calling something a gap or removing a one-platform feature. A feature that stays on one platform needs a
+row there with the decision behind it; without a decision from Chris, treat it as a gap and file an issue.
+
 ## What must match
 
 - **Capability set**: the *full* set of actions, not a working subset. If web can share **and unshare**, iOS does both. If the web modal offers every message template, the iOS sheet offers every template - an empty or trimmed list is a parity bug, not a smaller feature.
@@ -51,4 +57,5 @@ Matching UX does not mean matching chrome. iOS uses a native sheet where web use
 - [ ] Sections web omits are gone from iOS; iOS-only elements ported to web
 - [ ] Assembled/composite values render in full on both
 - [ ] Build verified per platform (`npx tsc --noEmit` for web, `xcodebuild build -quiet` for iOS)
+- [ ] Anything left on one platform on purpose has a row in the parity ledger
 - [ ] Report states what shipped on web, what shipped on iOS, and what is left
