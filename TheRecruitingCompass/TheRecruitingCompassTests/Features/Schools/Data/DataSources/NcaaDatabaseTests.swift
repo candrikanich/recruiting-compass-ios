@@ -45,6 +45,14 @@ struct NcaaDatabaseBundledListTests {
     #expect(wrong.isEmpty)
   }
 
+  /// A school that moved up shows up here first: its new conference, its old division.
+  @Test func eachConferenceIsListedInOneDivisionOnly() {
+    let listed = schools.filter { $0.info.conference != nil && $0.info.conference != "Independent" }
+    let split = Dictionary(grouping: listed) { $0.info.conference }
+      .filter { Set($0.value.map(\.division)).count > 1 }
+    #expect(split.isEmpty)
+  }
+
   /// A refreshed list must not quietly lose IDs: those schools would go blank.
   @Test func everySchoolThatHasACollegeIdIsListedWithIt() {
     let missing = schools.map(\.info).filter { ($0.unitIds ?? []).isEmpty }.map(\.name)

@@ -869,6 +869,14 @@
     "state": "TX"
   },
   {
+    "name": "Le Moyne College",
+    "unitIds": ["192323"],
+    "conference": "Northeast Conference",
+    "website": "www.lemoyne.edu",
+    "athleticWebsite": "www.lemoynedolphins.com",
+    "state": "NY"
+  },
+  {
     "name": "Lehigh University",
     "unitIds": ["213543"],
     "conference": "Patriot League",
@@ -1011,6 +1019,14 @@
     "website": "www2.mercer.edu/default.htm",
     "athleticWebsite": "www.mercerbears.com",
     "state": "GA"
+  },
+  {
+    "name": "Mercyhurst University",
+    "unitIds": ["213987"],
+    "conference": "Northeast Conference",
+    "website": "mercyhurst.edu",
+    "athleticWebsite": "www.hurstathletics.com",
+    "state": "PA"
   },
   {
     "name": "Merrimack College",
@@ -2309,6 +2325,14 @@
     "state": "NH"
   },
   {
+    "name": "University of New Haven",
+    "unitIds": ["129941"],
+    "conference": "Northeast Conference",
+    "website": "www.newhaven.edu",
+    "athleticWebsite": "www.newhavenchargers.com",
+    "state": "CT"
+  },
+  {
     "name": "University of New Mexico",
     "unitIds": ["187985"],
     "conference": "Mountain West Conference",
@@ -2651,6 +2675,14 @@
     "website": "www.washington.edu",
     "athleticWebsite": "www.gohuskies.com",
     "state": "WA"
+  },
+  {
+    "name": "University of West Georgia",
+    "unitIds": ["141334"],
+    "conference": "Atlantic Sun Conference",
+    "website": "www.westga.edu",
+    "athleticWebsite": "www.uwgathletics.com",
+    "state": "GA"
   },
   {
     "name": "University of Wisconsin-Green Bay",
