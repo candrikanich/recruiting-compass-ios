@@ -164,6 +164,7 @@ final class AuthManagerAccountChangeTests: AccountChangeTestCase {
 
   func testReplaceSession_keepsTheClientWhenItAlreadyHoldsTheCurrentSession() async throws {
     let (_, session) = try await manager.signIn(email: backend.email(Self.userA), password: "pw", captchaToken: "t")
+    backend.failingTokenChecks = [Self.userA]
 
     await manager.replaceSession(holding: session.refreshToken, with: session)
 
