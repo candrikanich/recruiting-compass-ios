@@ -31,6 +31,10 @@ final class MockTimelineAPIService: TimelineAPIManaging, @unchecked Sendable {
   var shouldThrowOverview = false
   /// A decode error carrying a field path, to prove only the path reaches Sentry.
   var overviewError: Error?
+  /// Thrown by the three routes when set.
+  var routeError: Error?
+  /// Thrown by what-matters-now only.
+  var whatMattersError: Error?
 
   /// Awaited inside `fetchOverview` so tests can look at the screen while the refresh is still running.
   var fetchOverviewGate: (@Sendable () async -> Void)?
@@ -91,6 +95,7 @@ final class MockTimelineAPIService: TimelineAPIManaging, @unchecked Sendable {
   func fetchWhatMattersNow(accessToken: String?, athleteId: String?) async throws -> [WhatMattersItem] {
     record(\.whatMattersCallCount, accessToken: accessToken, athleteId: athleteId)
     try throwIfNeeded()
+    if let whatMattersError { throw whatMattersError }
     if shouldThrowWhatMatters {
       throw NSError(domain: "MockError", code: 2, userInfo: [NSLocalizedDescriptionKey: "Steps failed"])
     }
@@ -102,7 +107,7 @@ final class MockTimelineAPIService: TimelineAPIManaging, @unchecked Sendable {
     await fetchOverviewGate?()
     if let overviewError { throw overviewError }
     if shouldThrowOverview { throw NSError(domain: "MockError", code: 3) }
-    try throwIfNeeded()
+    if shouldThrowError { try throwIfNeeded() }
     return AthleteOverviewResponse(
       phase: AthletePhaseResponse(
         phase: stubbedPhase, graduationYearOnFile: stubbedGraduationYearOnFile,
@@ -116,6 +121,7 @@ final class MockTimelineAPIService: TimelineAPIManaging, @unchecked Sendable {
   }
 
   private func throwIfNeeded() throws {
+    if let routeError { throw routeError }
     if shouldThrowError {
       throw NSError(domain: "MockError", code: 1, userInfo: [NSLocalizedDescriptionKey: "Fetch failed"])
     }

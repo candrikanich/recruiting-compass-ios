@@ -134,6 +134,81 @@ final class TimelineViewModelCacheTests: XCTestCase {
     XCTAssertNil(storedSteps)
   }
 
+  private func switchToSecondAthleteAndLoadThem() async {
+    api.fetchOverviewGate = nil
+    ParentViewingAthleteFixture.selectSecondAthlete(in: family)
+    await sut.loadSummary()
+    api.overviewError = TimelineAPIError.http(403)
+  }
+
+  func testAForbiddenResponseThatLandsAfterAnAthleteSwitchDropsOnlyTheRequestedAthletesSteps() async {
+    let requested = scope
+    seed()
+    api.fetchOverviewGate = { [unowned self] in await switchToSecondAthleteAndLoadThem() }
+
+    await sut.loadSummary()
+
+    XCTAssertNil(cache.load(AthleteOverviewResponse.self, .overview, scope: requested))
+    XCTAssertEqual(storedSteps, ["fresh"], "the athlete now on screen keeps their copy")
+    XCTAssertEqual(sut.nextSteps.map(\.taskId), ["fresh"])
+    XCTAssertTrue(sut.isPhaseResolved)
+  }
+
+  func testAForbiddenAthleteLosesStepsThatWereAlreadyOnScreen() async {
+    await sut.loadSummary()
+    XCTAssertEqual(sut.nextSteps.map(\.taskId), ["fresh"])
+    api.overviewError = TimelineAPIError.http(403)
+    api.routeError = TimelineAPIError.http(403)
+
+    await sut.loadSummary()
+
+    XCTAssertEqual(sut.nextSteps.map(\.taskId), [])
+    XCTAssertNil(storedSteps)
+  }
+
+  func testAForbiddenRouteDropsTheSavedStepsWhenTheOverviewWasOnlyUnreachable() async {
+    seed()
+    api.shouldThrowOverview = true
+    api.routeError = TimelineAPIError.http(403)
+
+    await sut.loadSummary()
+
+    XCTAssertEqual(sut.nextSteps.map(\.taskId), [])
+    XCTAssertNil(storedSteps)
+  }
+
+  func testAForbiddenStepsRouteDropsTheSavedSteps() async {
+    seed()
+    api.shouldThrowOverview = true
+    api.whatMattersError = TimelineAPIError.http(403)
+
+    await sut.loadSummary()
+
+    XCTAssertEqual(sut.nextSteps.map(\.taskId), [])
+    XCTAssertNil(storedSteps)
+  }
+
+  func testAServerErrorOnEveryRouteKeepsTheSavedSteps() async {
+    seed()
+    api.overviewError = TimelineAPIError.http(500)
+    api.routeError = TimelineAPIError.http(500)
+
+    await sut.loadSummary()
+
+    XCTAssertEqual(sut.nextSteps.map(\.taskId), ["saved"])
+    XCTAssertEqual(storedSteps, ["saved"])
+  }
+
+  func testAForbiddenResponseWithTheCacheSwitchOffStillRemovesTheFile() async {
+    seed()
+    sut.isCacheEnabled = { false }
+    api.overviewError = TimelineAPIError.http(403)
+
+    await sut.loadSummary()
+
+    XCTAssertNil(storedSteps)
+  }
+
   func testAResponseThatLandsAfterTheAccountChangedIsNotSaved() async {
     let mine = scope
     let auth = auth!

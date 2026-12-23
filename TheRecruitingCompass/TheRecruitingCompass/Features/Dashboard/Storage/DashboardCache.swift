@@ -102,6 +102,18 @@ struct DashboardCache: Sendable {
     }
   }
 
+  /// Drops the entries of athletes this family no longer has.
+  func retain(athleteIds: Set<String>, userId: String, familyUnitId: String) {
+    let family = directory
+      .appending(path: userId, directoryHint: .isDirectory)
+      .appending(path: familyUnitId, directoryHint: .isDirectory)
+    for entry in children(of: family) {
+      // "<athlete>.<kind>.json"
+      let athleteId = entry.deletingPathExtension().deletingPathExtension().lastPathComponent
+      if !athleteIds.contains(athleteId) { remove(entry) }
+    }
+  }
+
   private func file(_ kind: DashboardCacheKind, _ scope: DashboardCacheScope) -> URL {
     directory
       .appending(path: scope.userId, directoryHint: .isDirectory)

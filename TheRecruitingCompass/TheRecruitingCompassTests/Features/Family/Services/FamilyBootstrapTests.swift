@@ -257,7 +257,7 @@ final class FamilyBootstrapTests: XCTestCase {
 
     XCTAssertEqual(result.memberships.map(\.familyUnitId), ["fam-new", "fam-old"])
     XCTAssertEqual(result.memberships.first?.user?.email, "u@example.com")
-    XCTAssertEqual(result.players, [FamilyPlayer(familyUnitId: "fam-new", graduationYear: 2029)])
+    XCTAssertEqual(result.players, [FamilyPlayer(familyUnitId: "fam-new", graduationYear: 2029, userId: "player-1")])
     let family = try XCTUnwrap(result.family(id: "fam-new"))
     XCTAssertEqual(family.unit?.familyCode, "N-1")
     XCTAssertNil(family.unit?.homeLatitude)

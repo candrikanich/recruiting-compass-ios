@@ -9,7 +9,9 @@ extension DashboardViewModel {
   typealias SummaryLoad = Task<DashboardBody?, Never>
 
   /// nil when the kill switch is off: the load is exactly the per-table path.
-  func startSummaryLoad(familyUnitId: String) -> SummaryLoad? {
+  func startSummaryLoad(
+    familyUnitId: String, requestScope: DashboardCacheScope?, generation: Int
+  ) -> SummaryLoad? {
     guard isSummaryRPCEnabled() else { return nil }
     let service = summaryService
     let timeZone = TimeZone.current.identifier
@@ -20,6 +22,8 @@ extension DashboardViewModel {
         storeSummary(summary, requestedFor: scope)
         return summary.body(familyUnitId: familyUnitId, now: Date.now)
       } catch {
+        // The per-table reads that follow are the authority on what is still visible.
+        dropDashboardIfAccessDenied(error, requestedFor: requestScope, generation: generation)
         // A superseded load cancels its request; that is not an outage.
         if !ViewModelHelpers.isCancellation(error) { reportSummaryFailure(error) }
         return nil

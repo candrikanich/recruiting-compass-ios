@@ -125,7 +125,7 @@ extension FamilyBootstrap {
       }
       let coMembers = unit.familyMembers ?? []
       players += coMembers.filter { $0.role == UserRole.player.rawValue }
-        .map { FamilyPlayer(familyUnitId: unit.id, graduationYear: $0.users?.graduationYear) }
+        .map { FamilyPlayer(familyUnitId: unit.id, graduationYear: $0.users?.graduationYear, userId: $0.userId) }
       families[membership.familyUnitId] = Family(
         unit: FamilyUnit(
           id: unit.id, createdByUserId: unit.createdByUserId, familyName: unit.familyName,

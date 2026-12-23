@@ -11,8 +11,12 @@ extension DashboardViewModel {
   /// Whose entry may be read or written right now; nil with the switch off or before a family is loaded. Asked again
   /// when a response lands, so an account or athlete that changed meanwhile gets nothing stored.
   var cacheScope: DashboardCacheScope? {
-    guard isCacheEnabled() else { return nil }
-    return familyManager.dashboardCacheScope(userId: authManager.user?.id)
+    isCacheEnabled() ? requestedCacheScope : nil
+  }
+
+  /// Whose entry a request is about. Not behind the switch: a refused copy is removed with the cache off too.
+  var requestedCacheScope: DashboardCacheScope? {
+    familyManager.dashboardCacheScope(userId: authManager.user?.id)
   }
 
   /// Puts the saved summary on screen, unless this athlete's dashboard is already there.
@@ -47,6 +51,38 @@ extension DashboardViewModel {
   /// A load that succeeded replaced the saved copy.
   func clearCacheNote() {
     cacheNote = nil
+  }
+
+  /// The server refused this read, so neither the device nor the screen keeps what was saved for it. `scope` is the
+  /// one captured when the request was sent: the athlete or account on screen may have changed since.
+  func dropDashboardIfAccessDenied(_ error: Error, requestedFor scope: DashboardCacheScope?, generation: Int) {
+    guard isAccessDenied(error) else { return }
+    if let scope {
+      dashboardCache.discard(.summary, scope: scope)
+      dashboardCache.discard(.overview, scope: scope)
+    }
+    // A newer load owns the screen, unless the refused saved copy is still what it shows.
+    guard isCurrentFetch(generation) || (cacheNote != nil && cacheNoteScope == scope) else { return }
+    clearShownDashboard()
+  }
+
+  /// Everything the saved summary paints.
+  private func clearShownDashboard() {
+    cacheNote = nil
+    lastUpdated = nil
+    stats = nil
+    events = []
+    metrics = []
+    interactionTrends = []
+    interactionTrendsLastDate = nil
+    coachesNeedingFollowup = []
+    coachFollowupTotal = nil
+    coachTotal = nil
+    allCoaches = []
+    allSchools = []
+    for id in [DashboardWidgetID.upcomingEvents, .performance, .interactionTrends, .coachFollowup] {
+      markWidget(id, .failed)
+    }
   }
 
   /// True when the saved dashboard is on screen and stays there: the caller then shows no error of its own.
