@@ -4,6 +4,9 @@ struct CreateEventView: View {
   @State private var viewModel: CreateEventViewModel
   @Environment(\.dismiss) private var dismiss
   @State private var showDiscardAlert = false
+  /// Set while the sharing tip is up; the screen closes once it's read.
+  @State private var eventBehindShareTip: String?
+  @Environment(FeatureFlagStore.self) private var flags: FeatureFlagStore?
   @FocusState private var isURLFocused: Bool
   @AccessibilityFocusState private var accessibilityField: CreateEventViewModel.FoldedField?
 
@@ -72,6 +75,11 @@ struct CreateEventView: View {
     .alert("Error", isPresented: $viewModel.isShowingError) {
     } message: {
       Text(viewModel.errorMessage ?? "")
+    }
+    .alert("Event created", isPresented: isShowingShareTip, presenting: eventBehindShareTip) { eventId in
+      Button("Got it") { onEventCreated(eventId) }
+    } message: { _ in
+      Text(ShareTip.message)
     }
     .alert("Discard changes?", isPresented: $showDiscardAlert) {
       Button("Discard", role: .destructive) { dismiss() }
@@ -384,7 +392,7 @@ struct CreateEventView: View {
       Button {
         Task {
           if let eventId = await viewModel.createEvent() {
-            onEventCreated(eventId)
+            finish(eventId)
           } else {
             moveToFoldedError(proxy)
           }
@@ -442,6 +450,19 @@ struct CreateEventView: View {
 // MARK: - Helpers
 
 private extension CreateEventView {
+  var isShowingShareTip: Binding<Bool> {
+    Binding(get: { eventBehindShareTip != nil }, set: { if !$0 { eventBehindShareTip = nil } })
+  }
+
+  func finish(_ eventId: String) {
+    let canShare = SharedItemsInbox.shared.isShipped && flags.isEnabled(.shareInbox)
+    if canShare, !viewModel.isPrefilled, ShareTip.claim(eventLink: viewModel.formData.url) {
+      eventBehindShareTip = eventId
+    } else {
+      onEventCreated(eventId)
+    }
+  }
+
   func moveToFoldedError(_ proxy: ScrollViewProxy) {
     guard let field = viewModel.firstFoldedError else { return }
     MoreDetailsToggle.afterUnfolding {

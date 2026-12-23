@@ -5,12 +5,13 @@ final class NextUpWidgetUpdateTests: XCTestCase {
   nonisolated deinit {}
 
   private func update(
-    _ input: NextUpContent.Input, isShown: Bool = true, isSavedCopy: Bool = false, queuedCount: Int = 0,
-    isParent: Bool = false, athlete: String? = nil
+    _ input: NextUpContent.Input, isShown: Bool = true, isSavedCopy: Bool = false, isAccessRefused: Bool = false,
+    queuedCount: Int = 0, isParent: Bool = false, athlete: String? = nil
   ) -> NextUpWidgetUpdate {
     NextUpWidgetUpdate(
-      content: NextUpContent(input), isShown: isShown, isSavedCopy: isSavedCopy, queuedCount: queuedCount,
-      isParent: isParent, athleteFullName: athlete, schoolName: { ["school-1": "Ridgeline State"][$0] })
+      content: NextUpContent(input), isShown: isShown, isSavedCopy: isSavedCopy,
+      isAccessRefused: isAccessRefused, queuedCount: queuedCount, isParent: isParent, athleteFullName: athlete,
+      schoolName: { ["school-1": "Ridgeline State"][$0] })
   }
 
   private var doneSetup: NextUpContent.Input {
@@ -99,6 +100,18 @@ final class NextUpWidgetUpdateTests: XCTestCase {
   func test_theDevicesSavedCopy_isNotPublishedAsNew() {
     XCTAssertEqual(update(doneSetup, isSavedCopy: true), .keep)
     XCTAssertEqual(update(doneSetup, isSavedCopy: true, queuedCount: 2), .keep)
+  }
+
+  func test_aRefusal_clearsWhateverElseIsGoingOn() {
+    var failed = doneSetup
+    failed.suggestionsLoad = .failed
+    var loading = doneSetup
+    loading.tasksLoad = .loading
+
+    XCTAssertEqual(update(doneSetup, isAccessRefused: true), .clear)
+    XCTAssertEqual(update(doneSetup, isSavedCopy: true, isAccessRefused: true), .clear)
+    XCTAssertEqual(update(failed, isAccessRefused: true), .clear)
+    XCTAssertEqual(update(loading, isAccessRefused: true), .clear)
   }
 
   func test_beforeTheAthleteJoins_nothingIsShown() {

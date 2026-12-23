@@ -68,7 +68,8 @@ For the 11 that loaded:
 - Items stay on that phone until reviewed. Once saved, the event, video or document is visible as usual.
 
 ### Reading a page
-- The extension only captures: URL, page title, headings, visible text (size-capped), links and any JSON-LD.
+- The extension only captures: URL, page title, headings and visible text (size-capped). Links and JSON-LD were dropped
+  in step 5, because nothing reads them.
 - The app does the parsing, in a pure `SharedPageParser` that can be tested with saved text.
 - Safari can pass page content to the extension. Other browsers usually pass only a link, which still gets saved, with
   the name and URL filled in when available.

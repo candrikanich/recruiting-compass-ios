@@ -42,4 +42,20 @@ enum RecordAnalytics {
   static func awaySummaryDismissed() {
     Analytics.capture("away_summary_dismissed")
   }
+
+  /// `shared_item_received` / `_saved` / `_discarded`: the type, and which event fields were changed by name. Never the
+  /// link, the title or anything from the page.
+  static func sharedItemReceived(_ kind: SharedItem.Kind) {
+    Analytics.capture("shared_item_received", properties: ["type": kind.rawValue])
+  }
+
+  static func sharedItemSaved(_ kind: SharedItem.Kind, editedFields: [String]) {
+    var properties: [String: Any] = ["type": kind.rawValue]
+    if kind == .event { properties["edited_fields"] = editedFields }
+    Analytics.capture("shared_item_saved", properties: properties)
+  }
+
+  static func sharedItemDiscarded(_ kind: SharedItem.Kind) {
+    Analytics.capture("shared_item_discarded", properties: ["type": kind.rawValue])
+  }
 }

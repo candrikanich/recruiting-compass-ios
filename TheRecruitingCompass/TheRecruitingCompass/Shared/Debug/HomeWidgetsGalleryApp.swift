@@ -140,7 +140,7 @@ struct HomeWidgetsGalleryView: View {
             PostgrestError(code: "42501", message: "gallery"), requestedFor: Self.cacheScope, generation: 0)
         } else {
           viewModel.stats = Self.stats(3)
-          viewModel.clearCacheNote()
+          viewModel.cacheNote = nil
         }
       }
     }

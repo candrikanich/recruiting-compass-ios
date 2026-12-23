@@ -166,6 +166,108 @@ final class DashboardViewModelCacheTests: XCTestCase {
     XCTAssertEqual(widgetUpdate(), .show(step: nil, then: nil, viewer: .player))
   }
 
+  func testARefusedDashboardClearsTheWidgetUntilAccessIsBack() async {
+    await sut.fetchDashboardData()
+    XCTAssertEqual(widgetUpdate(), .show(step: nil, then: nil, viewer: .player))
+    summary.result = .failure(denied)
+    dashboard.fetchStatsError = denied
+
+    await sut.fetchDashboardData()
+    XCTAssertEqual(widgetUpdate(), .clear)
+
+    summary.result = .success(DashboardSummaryFixtures.full)
+    dashboard.fetchStatsError = nil
+    await sut.fetchDashboardData()
+    XCTAssertEqual(widgetUpdate(), .show(step: nil, then: nil, viewer: .player))
+  }
+
+  func testARefusedStatsReadClearsTheWidgetWhenTheSummaryWasOnlyUnreachable() async {
+    summary.result = .failure(URLError(.timedOut))
+    dashboard.fetchStatsError = denied
+
+    await sut.fetchDashboardData()
+
+    XCTAssertEqual(widgetUpdate(), .clear)
+  }
+
+  /// Row security answers a removed member's per-table reads with no rows, not with an error.
+  func testTablesThatStillAnswerDoNotUndoARefusedSummary() async {
+    summary.result = .failure(denied)
+
+    await sut.fetchDashboardData()
+
+    XCTAssertNotNil(sut.stats)
+    XCTAssertEqual(widgetUpdate(), .clear)
+  }
+
+  /// The athlete's own events and offers stay readable to them, so only the family's schools count.
+  func testTablesWithoutTheFamilysSchoolsDoNotEndARefusal() async {
+    summary.result = .failure(denied)
+    await sut.fetchDashboardData()
+    summary.result = .failure(URLError(.timedOut))
+    dashboard.stubbedStats = tableStats(schools: 0)
+
+    await sut.fetchDashboardData()
+    XCTAssertEqual(widgetUpdate(), .clear)
+
+    sut.isSummaryRPCEnabled = { false }
+    await sut.fetchDashboardData()
+    XCTAssertEqual(widgetUpdate(), .clear)
+  }
+
+  func testTablesWithTheFamilysSchoolsEndAnEarlierRefusal() async {
+    summary.result = .failure(denied)
+    dashboard.stubbedStats = tableStats(schools: 1)
+    await sut.fetchDashboardData()
+    XCTAssertEqual(widgetUpdate(), .clear, "the load that was refused can't end its own refusal")
+    summary.result = .failure(URLError(.timedOut))
+
+    await sut.fetchDashboardData()
+
+    XCTAssertNotEqual(widgetUpdate(), .clear)
+  }
+
+  func testASummaryWithNoSchoolsStillEndsARefusal() async {
+    summary.result = .failure(denied)
+    await sut.fetchDashboardData()
+    XCTAssertEqual(widgetUpdate(), .clear)
+    summary.result = .success(DashboardSummaryFixtures.decode(
+      DashboardSummaryFixtures.fullJSON.replacingOccurrences(of: "\"schools\": 2,", with: "\"schools\": 0,")))
+
+    await sut.fetchDashboardData()
+
+    XCTAssertEqual(sut.stats?.schoolCount, 0)
+    XCTAssertNotEqual(widgetUpdate(), .clear)
+  }
+
+  private func tableStats(schools: Int) -> DashboardStats {
+    DashboardStats(
+      coachCount: 0, schoolCount: schools, interactionCount: 0, upcomingEventCount: 2, totalOffers: 1,
+      acceptedOffers: 0, acceptanceRate: 0)
+  }
+
+  func testARefusalForOneAthleteLeavesTheNextAthletesWidgetAlone() async {
+    summary.result = .failure(denied)
+    dashboard.fetchStatsError = denied
+    await sut.fetchDashboardData()
+    XCTAssertEqual(widgetUpdate(), .clear)
+    familyManager.familyMembers.append(
+      FamilyMember(
+        id: "member-2", userId: "athlete-2", familyUnitId: "family-1", role: "player", addedAt: nil, user: nil))
+
+    familyManager.selectAthlete("member-2")
+
+    XCTAssertNotEqual(widgetUpdate(), .clear)
+  }
+
+  func testARefusalFromAReplacedLoadLeavesTheWidgetAlone() async {
+    await sut.fetchDashboardData()
+
+    sut.dropDashboardIfAccessDenied(denied, requestedFor: mine, generation: 0)
+
+    XCTAssertNotEqual(widgetUpdate(), .clear)
+  }
+
   func testAFailedRefreshLeavesTheWidgetAlone() async {
     seed()
     summary.result = .failure(URLError(.notConnectedToInternet))
@@ -570,6 +672,7 @@ final class DashboardViewModelCacheTests: XCTestCase {
 
     sut.dropDashboardIfAccessDenied(denied, requestedFor: mine, generation: -1)
 
+    XCTAssertEqual(widgetUpdate(), .clear)
     XCTAssertNil(sut.cacheNote)
     XCTAssertNil(sut.stats)
     XCTAssertNil(sut.lastUpdated)

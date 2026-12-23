@@ -217,9 +217,10 @@ final class SharedItemsInboxTests: XCTestCase {
     XCTAssertTrue(recruiting.destinations(flags: off, sharesItems: false).contains(.inboundDrafts))
   }
 
-  func test_thisBuildHasNoShareExtensionYet_soTheRowIsHidden() {
-    XCTAssertFalse(SharedItemsInbox.isExtensionInstalled(in: .main))
-    XCTAssertFalse(AppDestination.SidebarSection.recruiting.destinations(flags: nil).contains(.sharedItems))
+  /// Every entry point hides when this is false, so a renamed or dropped extension would hide them all.
+  func test_thisBuildContainsTheShareExtension() {
+    XCTAssertTrue(SharedItemsInbox.isExtensionInstalled(in: .main))
+    XCTAssertTrue(AppDestination.SidebarSection.recruiting.destinations(flags: nil).contains(.sharedItems))
   }
 
   func test_homeCard_onlyWhileItemsWait() async {

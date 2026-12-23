@@ -43,7 +43,7 @@ struct SharedItemsView: View {
       ContentUnavailableView {
         Label("Nothing to review", systemImage: "square.and.arrow.down")
       } description: {
-        Text("In Safari or another app, tap Share and choose Recruiting Compass. Camp pages, video links, and PDFs show up here.")
+        Text("In Safari or another app, tap Share and choose myCompass. Camp pages, video links, and PDFs show up here.")
       }
     } else {
       ScrollView {
@@ -109,23 +109,5 @@ private struct SharedItemCard: View {
       .buttonStyle(.bordered)
       .controlSize(.large)
       .accessibilityLabel("Discard \(item.title)")
-  }
-}
-
-extension SharedItem.Kind {
-  var label: String {
-    switch self {
-    case .event: return String(localized: "Event")
-    case .video: return String(localized: "Video link")
-    case .document: return String(localized: "Document")
-    }
-  }
-
-  var icon: String {
-    switch self {
-    case .event: return "calendar"
-    case .video: return "play.rectangle"
-    case .document: return "doc"
-    }
   }
 }

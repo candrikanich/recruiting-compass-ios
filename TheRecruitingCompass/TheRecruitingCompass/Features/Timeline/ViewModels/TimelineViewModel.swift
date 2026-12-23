@@ -150,6 +150,7 @@ final class TimelineViewModel {
   private let now: @Sendable () -> Date
   /// The steps on screen came from the device and no newer answer has replaced them.
   private(set) var isShowingCachedOverview = false
+  private var refusedScope: DashboardCacheScope?
   private let overviewErrorReporter: @MainActor (Error) -> Void
   private let tasksService: any TasksManaging
   private let apiService: any TimelineAPIManaging
@@ -379,6 +380,7 @@ final class TimelineViewModel {
     if let overview {
       show(overview)
       isShowingCachedOverview = false
+      refusedScope = nil
       if let scope, scope == cacheScope {
         dashboardCache.save(overview, .overview, scope: scope, savedAt: now())
       }
@@ -414,6 +416,7 @@ final class TimelineViewModel {
       failed = true
     }
     guard isCurrent(requestedAthleteId) else { return }
+    if !failed { refusedScope = nil }
     if !(failed && isShowingCachedOverview) { applySteps(items, failed: failed) }
 
     await signalsResult
@@ -450,6 +453,7 @@ final class TimelineViewModel {
   private func dropCachedOverview(scope: DashboardCacheScope?, athleteId: String?) {
     if let scope { dashboardCache.discard(.overview, scope: scope) }
     guard isCurrent(athleteId) else { return }
+    refusedScope = scope
     loadedAthleteId = nil
     resetSummaryIfAthleteChanged()
   }
@@ -546,4 +550,12 @@ final class TimelineViewModel {
     showSuccessMessage = false
   }
 
+}
+
+extension TimelineViewModel {
+  /// True while the server refuses the athlete on screen; another one starts clean.
+  var isAccessRefused: Bool {
+    guard let refusedScope else { return false }
+    return refusedScope == familyManager.dashboardCacheScope(userId: authManager.user?.id)
+  }
 }

@@ -105,7 +105,11 @@ final class SharedItemReviewViewModel: Identifiable {
   }
 
   func saved() {
-    inbox.removeSaved(item)
+    if case .event(let form) = step {
+      inbox.removeSaved(item, editedFields: form.editedFields)
+    } else {
+      inbox.removeSaved(item)
+    }
   }
 
   /// Nil for the family the app is showing, whose plan the app already tracks.
