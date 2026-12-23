@@ -1,5 +1,6 @@
 included:
   - TheRecruitingCompass/TheRecruitingCompass
+  - TheRecruitingCompass/RecruitingCompassWidgets
 
 excluded:
   - TheRecruitingCompass/.build
