@@ -9,7 +9,7 @@ enum UserRole: String, Codable, CaseIterable, Sendable {
     case .parent:
       return String(localized: "Parent")
     case .player:
-      return String(localized: "Player")
+      return String(localized: "Athlete")
     }
   }
 

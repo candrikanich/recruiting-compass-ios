@@ -36,7 +36,7 @@ struct FamilyManagementPlayerView: View {
   /// Players own the family and never get a Leave action; the server refuses it too.
   @ViewBuilder
   private var leaveGuidance: some View {
-    Text("Players can't leave a family. To stop using the app, request account deletion from Profile.")
+    Text("Athletes can't leave a family. To stop using the app, request account deletion from Profile.")
       .font(.brand(.caption))
       .foregroundStyle(.secondary)
       .frame(maxWidth: .infinity, alignment: .leading)

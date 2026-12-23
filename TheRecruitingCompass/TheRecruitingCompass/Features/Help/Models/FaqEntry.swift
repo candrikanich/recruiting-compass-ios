@@ -24,8 +24,8 @@ enum FaqEntries {
         It's free right now. Every family that signs up by January 31, 2027 keeps full access free for \
         life — no card, no catch. Sibling families added to a founding family by January 31, 2027 are free for \
         life too. After the founding window closes, new families get a 30-day free trial, then pricing is per \
-        player: $99/year or $12.99/month for one player, and $147.99/year or $19.49/month for two players. \
-        These are US prices. For three or more players, email support@therecruitingcompass.com.
+        athlete: $99/year or $12.99/month for one athlete, and $147.99/year or $19.49/month for two athletes. \
+        These are US prices. For three or more athletes, email support@therecruitingcompass.com.
         """
     ),
     FaqEntry(
@@ -124,7 +124,7 @@ enum FaqEntries {
       category: "account",
       question: "Is my data private?",
       answer: """
-        Your recruiting data is private to your family, and we don't sell it. A public player profile only \
+        Your recruiting data is private to your family, and we don't sell it. A public athlete profile only \
         exists if you publish one, and you choose who gets the link. You can export your data or delete your \
         account anytime — deletion is final after 30 days, and you can cancel it before then.
         """

@@ -180,6 +180,7 @@ final class SharedPageParserTests: XCTestCase {
     let formats = [
       Dated("Jan 9, 2027", "2027-01-09", "2027-01-09"),
       Dated("JANUARY 9TH, 2027", "2027-01-09", "2027-01-09"),
+      Dated("May 7, 2027", "2027-05-07", "2027-05-07"),
       Dated("January 16–17, 2027", "2027-01-16", "2027-01-17"),
       Dated("Jan. 16-18, 2027", "2027-01-16", "2027-01-18"),
       Dated("January 30 - February 1, 2027", "2027-01-30", "2027-02-01"),
@@ -279,11 +280,14 @@ final class SharedPageParserTests: XCTestCase {
     }
   }
 
-  func test_labeledDateBesideADeadline_isFilledIn() {
+  func test_labeledDateBesideADeadlineOrPolicy_isFilledIn() {
     for text in [
       "Registration Now Open!\nDate: January 16, 2027", "No refunds\nWhen: January 16, 2027",
       "Date: January 16, 2027. Register by January 10, 2027.", "Date: January 16, 2027 (early bird ends Jan 2)",
-      "December 10, 2026\nLSU hosts a camp.\nMore\nDate: January 16, 2027"
+      "December 10, 2026\nLSU hosts a camp.\nMore\nDate: January 16, 2027",
+      "Date: January 16, 2027\nDeposit will be refunded if camp is cancelled or in case of injury",
+      "Date: January 16, 2027\nRegistrations cancelled by January 2 get a credit",
+      "Date: January 16, 2027\nOrders cannot be canceled", "Date: January 16, 2027\nCancellation policy: no refunds"
     ] {
       let draft = parse("Winter Camp\n\(text)")
       XCTAssertEqual(draft.data.startDate, day("2027-01-16"), text)
@@ -358,7 +362,9 @@ final class SharedPageParserTests: XCTestCase {
       "Event Date\nApplications open January 10, 2027", "Date: January 10, 2027 - last chance to register",
       "Date: January 10, 2027 cutoff", "Date: January 10, 2027 POSTPONED", "Dates\nJanuary 10, 2027: Applications open",
       "Date: January 10, 2027\nThis camp is postponed", "Date: January 10, 2027\nThis camp will be rescheduled",
-      "Date: January 10, 2027\nNew date to be announced"
+      "Date: January 10, 2027\nNew date to be announced", "Date: January 10, 2027\nThis camp has been cancelled",
+      "Camp cancelled\nLocation: Boise, ID\nDate: January 10, 2027", "CANCELED\nDate: January 10, 2027",
+      "Date: January 10, 2027 CANCELLED", "Date: January 10, 2027\nCancelled due to weather"
     ] {
       let draft = parse("Winter Camp\n\(text)")
       XCTAssertNil(draft.data.startDate, text)
@@ -383,6 +389,16 @@ final class SharedPageParserTests: XCTestCase {
     XCTAssertEqual(parse("\(label)\nDates: January 10th, 17th, 24th").data.startDate, day("2027-01-17"))
     XCTAssertNil(parse("\(label)\nJanuary 17th: Check-in\nJanuary 24th: Session 2").data.startDate)
     XCTAssertNil(parse("\(label)\nJanuary 17th: Session 2\nJanuary 3rd: Session 1").data.startDate)
+  }
+
+  func test_laterFullDateOnTheLineThatNamesTheLabeledDay_blocksIt() {
+    let text = "Winter Camp\nDate: January 10, 2027\nJanuary 10 and January 20, 2027 (no refunds)"
+    XCTAssertNil(parse(text).data.startDate)
+  }
+
+  func test_wordEndingInAMonth_isNotADate() {
+    XCTAssertEqual(
+      parse("Winter Camp\nDate: January 17, 2027\nGrammar 10, 2028 edition").data.startDate, day("2027-01-17"))
   }
 
   func test_datesThatAreNotForTheEvent_areNotOffered() {

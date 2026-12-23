@@ -249,7 +249,7 @@ final class InviteJoinViewModel {
 
   private func signupValidationError(first: String, last: String, role: UserRole, dobString: String) -> String? {
     if first.isEmpty || last.isEmpty { return "Please enter your first and last name" }
-    if role == .player && COPPAHelper.isUnderAge(dobString) { return "Players must be 13 or older" }
+    if role == .player && COPPAHelper.isUnderAge(dobString) { return "Athletes must be 13 or older" }
     if signupPassword != signupConfirmPassword { return "Passwords don't match" }
     if signupPassword.count < 8 { return "Password must be at least 8 characters" }
     if !signupAgreeToTerms { return "Please agree to the Terms and Privacy Policy" }
@@ -292,7 +292,7 @@ final class InviteJoinViewModel {
     let dobString = Self.dateOnlyFormatter.string(from: confirmedDateOfBirth)
 
     if COPPAHelper.isUnderAge(dobString) {
-      birthdayConfirmError = "Players must be 13 or older"
+      birthdayConfirmError = "Athletes must be 13 or older"
       return
     }
 

@@ -13,7 +13,7 @@ MEASURE YOUR PROGRESS
 Log and track sport-specific performance metrics with formatted displays that match your sport's conventions. See your improvement over time and share your best numbers with coaches.
 
 BUILT FOR FAMILIES
-Parents can create a family account and invite their athlete. Both parent and player see the same data — schools, coaches, events, and progress — so the whole family stays aligned.
+Parents can create a family account and invite their athlete. Both parent and athlete see the same data — schools, coaches, events, and progress — so the whole family stays aligned.
 
 19 SPORTS SUPPORTED
 Football, Baseball, Softball, Basketball, Soccer, Volleyball, Beach Volleyball, Tennis, Golf, Swimming & Diving, Track & Field, Cross Country, Lacrosse, Field Hockey, Wrestling, Gymnastics, Rowing, Ice Hockey, and Water Polo.
@@ -21,7 +21,7 @@ Football, Baseball, Softball, Basketball, Soccer, Volleyball, Beach Volleyball, 
 FEATURES
 • Interactive school pipeline (Researching → Contacted → Visiting → Offer → Committed)
 • Coach contact management with interaction logging
-• Smart outreach templates with auto-filled player data
+• Smart outreach templates with auto-filled athlete data
 • NCAA recruiting calendar by sport, gender, and division
 • Sport-specific performance metric tracking
 • Timeline with actionable recruiting tasks and guidance

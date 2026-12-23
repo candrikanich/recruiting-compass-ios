@@ -98,7 +98,7 @@ final class FamilyManagementScreenObject {
   }
 
   var joinFamilyInstructions: XCUIElement {
-    app.staticTexts["Enter a Family Code shared by a player"]
+    app.staticTexts["Enter a Family Code shared by an athlete"]
   }
 
   var familyCodeInput: XCUIElement {

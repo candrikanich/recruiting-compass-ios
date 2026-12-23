@@ -45,6 +45,8 @@ struct BiometricLockView: View {
           Text(message)
             .font(.brand(.callout))
             .foregroundStyle(.white)
+            // Without this the stacks can squeeze the message and cut off its last line.
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 40)
         }
       }

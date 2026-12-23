@@ -15,3 +15,21 @@ struct SharedItem: Codable, Identifiable, Equatable, Sendable {
   let url: URL?
   let fileName: String?
 }
+
+extension SharedItem.Kind {
+  var label: String {
+    switch self {
+    case .event: return String(localized: "Event")
+    case .video: return String(localized: "Video link")
+    case .document: return String(localized: "Document")
+    }
+  }
+
+  var icon: String {
+    switch self {
+    case .event: return "calendar"
+    case .video: return "play.rectangle"
+    case .document: return "doc"
+    }
+  }
+}

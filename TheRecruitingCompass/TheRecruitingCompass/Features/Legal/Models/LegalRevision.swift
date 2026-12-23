@@ -5,14 +5,15 @@ import Foundation
 /// (utils/legal.ts) and the "Last Updated" date shown on the web legal pages. Bump all
 /// three in lockstep whenever the legal documents materially change.
 enum LegalRevision {
-  /// December 20, 2026 — "Other Emails We Send" says each non-transactional email has an unsubscribe link (web#2268).
+  /// December 23, 2026 — says "athlete" instead of "player" throughout; no rule changed.
+  /// Dec 20: "Other Emails We Send" says each non-transactional email has an unsubscribe link (web#2268).
   /// Dec 15: unpublish and deletion wording, "Other Emails We Send",
   /// RevenueCat subscription status and Apple payment entries (web#2211, web#2213, ios#811). Dec 11 changed the
   /// analytics wording, minors defaults, analytics opt-out and named Stripe (ios#785). Dec 10 added Address
   /// Suggestions / Nominatim (web#2115). Dec 6 added the public profile, visitor data, height and weight (web#2042).
-  static let lastUpdated: Date = makeDate(year: 2026, month: 12, day: 20)
+  static let lastUpdated: Date = makeDate(year: 2026, month: 12, day: 23)
 
-  /// December 23, 2026 — §22(g) says you can still mark tasks complete on a read-only account (web#1234).
+  /// December 23, 2026 — says "athlete" instead of "player" throughout; §22(g) says you can still mark tasks complete on a read-only account (web#1234).
   /// Dec 20: §17 says each non-transactional email has an unsubscribe link (web#2268).
   /// Dec 16: §22(g) says the public athlete profile is hidden while the subscription is inactive and
   /// can be unpublished at any time (web#2214, ios#821). Dec 15: Terms round 2 (web#2209, web#2211, web#2213, ios#811): the exact US plan prices in §22(c),

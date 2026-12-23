@@ -266,7 +266,7 @@ struct PublicProfileCard: View {
     @ViewBuilder
     private var heroActions: some View {
         HStack(spacing: 12) {
-            Label(String(localized: "Contact player"), systemImage: "envelope")
+            Label(String(localized: "Contact athlete"), systemImage: "envelope")
                 .font(.brand(.footnote, weight: .medium))
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)

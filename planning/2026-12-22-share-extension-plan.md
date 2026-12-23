@@ -28,18 +28,43 @@ The Shared items row, card and sign-out warning stay hidden until the app contai
 
 ## Depends on other work
 
-- **App Group (2a):** not started in #916. It waits for Chris to add the widget target in Xcode, so it has no date.
-  Steps 2b-4 can be built and unit tested without it; step 5 can't.
+- **App Group (2a): done.** #920 merged on 2026-12-23, and Xcode Cloud archived and signed it (`bd058a5d`).
 - **Face ID lock (`fix/face-id-lock-cold-start`):** `authManager.user` is already set while the app is locked. Recording
   the owner then is fine, but anything that opens or shows a shared item from the app root must wait for unlock.
 
 ## Unresolved
 
-- 2b and #916 each declare the App Group name. Whichever merges second should use the first one's constant.
 - `DocumentDetailViewModel.handleAuthErrorIfNeeded` signs out on any document error whose text contains "401", "jwt" or
   "unauthorized". Shared items now survive that, but the sign-out itself may still be a surprise.
+
+## Step 5 notes
+
+- **Tests:** what the extension saves and refuses is in `Core/SharedItems/ShareFormModel.swift`, compiled into both
+  targets so the app's unit tests reach it. The extension folder holds only the screen and the reading of attachments.
+- **Which things can be shared:** a custom rule in the extension's `Info.plist`, because Apple's simple keys can't say
+  "PDFs but no other files".
+- **Its name in the share sheet is "myCompass"**, the app's Home Screen name, whatever the extension calls itself. Help,
+  the tip and the empty list say that, and What's New should too.
+- **PDFs open in Safari can't be saved directly.** With a page script in the extension, Safari sends only the script's
+  result, never the file (checked in the iOS 18.6 simulator). The extension says to save the PDF to Files and share it
+  from there. Downloading it ourselves would need a network call and fail behind a login.
+- **What's New and release notes** are written with the release that carries this. Draft: "Share it here: on a camp page
+  or video, or a PDF in Files or Mail, tap Share, then myCompass. Review it in the app to add it."
+- **Off switch:** the app writes the last `share_inbox` answer to the App Group. The extension then says it's
+  unavailable; it still appears in the share sheet.
+- **Usage counts:** `shared_item_received`, `_saved` and `_discarded` send the type, plus the names of the event fields
+  the user changed. The extension sends nothing, so an item is counted when the app first lists it.
+- **Privacy manifest and App Privacy label:** no change. The extension makes no network calls and uses none of the APIs
+  that need a declared reason. What a user saves is already covered by the existing entries.
 
 ## Settled since
 
 - **Sign-outs the user didn't choose** (expired session, failed Face ID) keep waiting items on the phone, hidden, until
   the same person signs back in. They are deleted if someone else signs in. Decided by Chris on 2026-12-22.
+- **Apple registration:** `com.chrisandrikanich.TheRecruitingCompass.Share` is registered with App Groups turned on (Chris
+  approved it on 2026-12-23). Apple's API can't show which group is linked, so a signed build still has to prove that.
+- **Release:** sharing ships in 1.0.12. Decided by Chris on 2026-12-23, after #954 merged ahead of the cut.
+- **Cancelled camps:** the date is left blank and only offered. Refund-policy wording such as "refunded if camp is
+  cancelled" doesn't count. Decided by Chris on 2026-12-23.
+- **`January 10: Session 1. January 20: Session 2` beside a label for January 10** still fills in January 10. Decided by
+  Chris on 2026-12-23.

@@ -18,11 +18,36 @@ struct SharedItemStore: Sendable {
   private let itemsFolder: URL?
   private let ownerFile: URL?
   private let accountDeletionFile: URL?
+  private let switchedOffFile: URL?
 
   init(directory: URL?) {
     itemsFolder = directory?.appending(path: "SharedItems", directoryHint: .isDirectory)
     ownerFile = directory?.appending(path: "shared-items-owner")
     accountDeletionFile = directory?.appending(path: "shared-items-account-deletion.json")
+    switchedOffFile = directory?.appending(path: "shared-items-switched-off")
+  }
+
+  // MARK: Off switch
+
+  /// The extension can't ask the server, so the app leaves it the last answer about `share_inbox`.
+  var acceptsItems: Bool {
+    guard let switchedOffFile else { return true }
+    return !FileManager.default.fileExists(atPath: switchedOffFile.path)
+  }
+
+  func setAcceptsItems(_ accepts: Bool) {
+    guard let switchedOffFile, accepts != acceptsItems else { return }
+    do {
+      if accepts {
+        try removeIfPresent(switchedOffFile)
+      } else {
+        try FileManager.default.createDirectory(
+          at: switchedOffFile.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data().write(to: switchedOffFile)
+      }
+    } catch {
+      logger.error("Couldn't update the shared items switch: \(error.localizedDescription)")
+    }
   }
 
   // MARK: Owner
@@ -133,6 +158,13 @@ struct SharedItemStore: Sendable {
     return item
   }
 
+  /// True once per item. The extension can't send usage counts, so the app counts an item when it first sees it.
+  func markCounted(_ item: SharedItem) -> Bool {
+    guard let itemsFolder else { return false }
+    let mark = itemsFolder.appending(path: item.id.uuidString).appending(path: Self.countedFile)
+    return (try? Data().write(to: mark, options: .withoutOverwriting)) != nil
+  }
+
   func fileURL(for item: SharedItem) -> URL? {
     guard let itemsFolder, let fileName = item.fileName else { return nil }
     return itemsFolder.appending(path: item.id.uuidString).appending(path: fileName)
@@ -162,6 +194,7 @@ struct SharedItemStore: Sendable {
 
   private static let itemFile = "item.json"
   private static let pageFile = "page.json"
+  private static let countedFile = "counted"
 
   private func itemFolders() throws -> [URL] {
     guard let itemsFolder else { return [] }
