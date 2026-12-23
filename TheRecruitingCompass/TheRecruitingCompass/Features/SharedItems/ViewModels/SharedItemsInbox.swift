@@ -57,11 +57,13 @@ final class SharedItemsInbox {
   private func remove(_ item: SharedItem, onFailure message: String) {
     do {
       try store.remove(item)
+      reload()
     } catch {
       logger.error("Couldn't delete a shared item: \(error.localizedDescription)")
-      errorText = message
+      reload()
+      // A delete that failed partway can still have taken the item off the list.
+      if items.contains(item) { errorText = message }
     }
-    reload()
   }
 
   func deleteAll() {

@@ -161,7 +161,6 @@ struct TheRecruitingCompassApp: App {
         pendingGuardianClaim = nil
       }
       .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
-        SharedItemsInbox.shared.reload()
         Task { await appUpdateManager.checkIfStale() }
         Task { await featureFlagStore.refresh() }
         // A plan can be paid for on another device, or lapse, while the app is in the background.
@@ -193,17 +192,14 @@ struct TheRecruitingCompassApp: App {
       }
       // AuthManager clears the user from several paths (logout, failed session restore,
       // aborted signup), so key off the user id itself rather than any one of them.
-      .onChange(of: authManager.user?.id) { previousUserId, userId in
-        UserScopedStateReset.userChanged(from: previousUserId, to: userId, reset: resetUserScopedState)
-      }
+      .tracksSharedItemsOwner(
+        userId: authManager.user?.id, isCheckingSession: authManager.isCheckingSession, reset: resetUserScopedState)
       // The store already reads as "not loaded" for a family it hasn't fetched; this makes it fetch.
       .onChange(of: familyManager.familyUnitId) { _, selected in
         guard authManager.isAuthenticated else { return }
         Task { await entitlementStore.load(familyUnitId: selected) }
       }
-      .onChange(of: authManager.isCheckingSession, initial: true) { _, isChecking in
-        // A session that failed to restore never had a user to change from, so new items would keep the last owner.
-        if !isChecking { SharedItemsInbox.shared.userChanged(to: authManager.user?.id) }
+      .onChange(of: authManager.isCheckingSession) { _, isChecking in
         if !isChecking, !authManager.isAuthenticated, pendingResetPasswordFromDeepLink {
           pendingResetPasswordFromDeepLink = false
           showResetPassword = true
