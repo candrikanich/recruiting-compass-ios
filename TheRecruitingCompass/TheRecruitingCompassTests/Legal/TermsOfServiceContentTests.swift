@@ -32,10 +32,10 @@ final class TermsOfServiceContentTests: XCTestCase {
     "buy one."
 
   private static let expectedSection22C =
-    "(c) Plans and prices. A subscription is priced by the number of players it covers. One player costs $99/year " +
-    "or $12.99/month. Two players cost $147.99/year or $19.49/month. These are US prices. For three or more " +
-    "players, email support@therecruitingcompass.com and we will work out a plan with you. A Founding Family, as " +
-    "described in (a), stays free, including any players added to it. The plan, price, and billing period are " +
+    "(c) Plans and prices. A subscription is priced by the number of athletes it covers. One athlete costs $99/year " +
+    "or $12.99/month. Two athletes cost $147.99/year or $19.49/month. These are US prices. For three or more " +
+    "athletes, email support@therecruitingcompass.com and we will work out a plan with you. A Founding Family, as " +
+    "described in (a), stays free, including any athletes added to it. The plan, price, and billing period are " +
     "shown before you confirm, and that is the price you pay."
 
   private static let expectedSection22D =
@@ -137,8 +137,8 @@ final class TermsOfServiceContentTests: XCTestCase {
 
   func testRetiredPricingIsGone() {
     for phrase in [
-      "$49", "$6.49", "$6.50", "sibling's family", "each added player costs less", "added-player price",
-      "4 or more players", "rounded to the nearest App Store price", "at least 30 days' notice before a price change"
+      "$49", "$6.49", "$6.50", "sibling's family", "each added athlete costs less", "added-player price",
+      "4 or more athletes", "rounded to the nearest App Store price", "at least 30 days' notice before a price change"
     ] {
       XCTAssertFalse(allContentText.contains(phrase), phrase)
     }
@@ -231,13 +231,13 @@ final class TermsOfServiceContentTests: XCTestCase {
   func testSection14PublicProfileAndContactForm() {
     let text = TermsOfServiceContent.userContentClauses.joined(separator: " ")
     XCTAssertTrue(text.contains(
-      "Public player profile. If your family publishes a player profile, anyone who has its link can see it, " +
-        "without an account. Publish only what you are comfortable sharing. A parent or the player can unpublish " +
-        "the profile in the app while your family account can make changes. Deleting the player's account also " +
+      "Public athlete profile. If your family publishes an athlete profile, anyone who has its link can see it, " +
+        "without an account. Publish only what you are comfortable sharing. A parent or the athlete can unpublish " +
+        "the profile in the app while your family account can make changes. Deleting the athlete's account also " +
         "takes it down."))
     XCTAssertTrue(text.contains(
-      "Contact form. A coach or other visitor can send a message through the contact form on a public player " +
-        "profile. We receive and store that message, and pass it to the player's family through the Service."))
+      "Contact form. A coach or other visitor can send a message through the contact form on a public athlete " +
+        "profile. We receive and store that message, and pass it to the athlete's family through the Service."))
   }
 
   func testSection17PromotionalEmailIsAdultOptInAndReminderSwitch() {
@@ -345,11 +345,11 @@ final class TermsOfServiceContentTests: XCTestCase {
   // MARK: - Plans and prices (mirrors web termsCopy.spec.ts D4, D5; web#2042, web#2213)
 
   func testPricesByPlayerCountMatchTheTwoPlans() {
-    XCTAssertTrue(subscriptionText.contains("One player costs $99/year or $12.99/month."))
-    XCTAssertTrue(subscriptionText.contains("Two players cost $147.99/year or $19.49/month."))
+    XCTAssertTrue(subscriptionText.contains("One athlete costs $99/year or $12.99/month."))
+    XCTAssertTrue(subscriptionText.contains("Two athletes cost $147.99/year or $19.49/month."))
     XCTAssertTrue(subscriptionText.contains("These are US prices."))
     XCTAssertTrue(subscriptionText.contains(
-      "For three or more players, email support@therecruitingcompass.com and we will work out a plan with you."))
+      "For three or more athletes, email support@therecruitingcompass.com and we will work out a plan with you."))
     XCTAssertTrue(subscriptionText.contains("Only a parent or guardian who is 18 or older can buy a subscription."))
     XCTAssertTrue(subscriptionText.contains(
       "To avoid being charged for the next period, cancel at least 24 hours before the current period ends."))
@@ -357,7 +357,7 @@ final class TermsOfServiceContentTests: XCTestCase {
       "A trial needs no payment details and does not turn into a paid subscription by itself."))
     let denied = [
       "billed per family", "every member", "whole family",
-      "sibling player", "first player", "additional sibling"
+      "sibling athlete", "first athlete", "additional sibling"
     ]
     for old in denied {
       XCTAssertNil(subscriptionText.range(of: old, options: .caseInsensitive), old)

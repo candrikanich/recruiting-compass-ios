@@ -33,14 +33,14 @@ final class HelpFamilyGuardianClauseE2ETests: XCTestCase {
     accountRow.tap()
 
     let clause = app.staticTexts.matching(
-      NSPredicate(format: "label CONTAINS %@", "joins that player's family the same way")
+      NSPredicate(format: "label CONTAINS %@", "joins that athlete's family the same way")
     ).firstMatch
     var attempts = 0
     while !clause.exists && attempts < 12 {
       app.swipeUp()
       attempts += 1
     }
-    XCTAssertTrue(clause.exists, "Help should say a guardian confirming from the consent link joins the player's family")
+    XCTAssertTrue(clause.exists, "Help should say a guardian confirming from the consent link joins the athlete's family")
     add(app.takeScreenshot(name: "help-family-guardian-clause"))
   }
 }

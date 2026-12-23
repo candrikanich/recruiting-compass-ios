@@ -423,7 +423,7 @@ struct NextUpActionButton: View {
 }
 
 #if DEBUG
-#Preview("New player") {
+#Preview("New athlete") {
   ScrollView {
     NextUpCard(
       summary: .init(phase: .junior, pace: nil, favoriteSchoolName: nil, nextSteps: [], stepsUnavailable: false),

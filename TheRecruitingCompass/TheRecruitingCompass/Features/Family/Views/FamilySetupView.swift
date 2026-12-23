@@ -45,7 +45,7 @@ struct FamilySetupView: View {
       Text("Create or join your family")
         .font(.brand(.title2, weight: .bold))
         .accessibilityAddTraits(.isHeader)
-      Text("Every Recruiting Compass account belongs to a family, so players and parents share one recruiting plan.")
+      Text("Every Recruiting Compass account belongs to a family, so athletes and parents share one recruiting plan.")
         .font(.brand(.subheadline))
         .foregroundStyle(.secondary)
     }

@@ -7,19 +7,19 @@ final class PlanViewCopyTests: XCTestCase {
   func testParentFooterMatchesWebPlanWording() {
     XCTAssertEqual(
       PlanView.footerCopy(for: .parent),
-      "Your plan covers one or two players. For three or more players, email support@therecruitingcompass.com."
+      "Your plan covers one or two athletes. For three or more athletes, email support@therecruitingcompass.com."
     )
   }
 
   func testNonParentFooterIsOnlyTheCoverageSentence() {
     for role in [UserRole.player, nil] {
-      XCTAssertEqual(PlanView.footerCopy(for: role), "Your plan covers one or two players.")
+      XCTAssertEqual(PlanView.footerCopy(for: role), "Your plan covers one or two athletes.")
     }
   }
 
   func testFooterDropsSiblingAndFamilyWording() {
     let denied = [
-      "sibling", "whole family", "every parent and athlete", "one player's family", "gets their own family"
+      "sibling", "whole family", "every parent and athlete", "one athlete's family", "gets their own family"
     ]
     for role in [UserRole.parent, .player, nil] {
       for old in denied {
