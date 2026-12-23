@@ -154,6 +154,42 @@ final class TimelineViewModelCacheTests: XCTestCase {
     XCTAssertTrue(sut.isPhaseResolved)
   }
 
+  private func switchToSecondAthleteThenForbidTheRoutes() async {
+    api.fetchPhaseGate = nil
+    api.shouldThrowOverview = false
+    ParentViewingAthleteFixture.selectSecondAthlete(in: family)
+    await sut.loadSummary()
+    api.routeError = TimelineAPIError.http(403)
+  }
+
+  func testAForbiddenRouteThatLandsAfterAnAthleteSwitchDropsOnlyTheRequestedAthletesSteps() async {
+    let requested = scope
+    seed()
+    api.shouldThrowOverview = true
+    api.fetchPhaseGate = { [unowned self] in await switchToSecondAthleteThenForbidTheRoutes() }
+
+    await sut.loadSummary()
+
+    XCTAssertNil(cache.load(AthleteOverviewResponse.self, .overview, scope: requested))
+    XCTAssertEqual(storedSteps, ["fresh"], "the athlete now on screen keeps their copy")
+    XCTAssertEqual(sut.nextSteps.map(\.taskId), ["fresh"])
+  }
+
+  // Deliberately unlike Home, which treats a 401 as a refusal: here it can be a stale token, and 403 is how this
+  // API says the athlete is off limits.
+  func testAnUnauthorizedTimelineKeepsTheSavedSteps() async {
+    for error in [TimelineAPIError.unauthorized, .http(401)] {
+      seed()
+      api.overviewError = error
+      api.routeError = error
+
+      await sut.loadSummary()
+
+      XCTAssertEqual(sut.nextSteps.map(\.taskId), ["saved"], "\(error)")
+      XCTAssertEqual(storedSteps, ["saved"], "\(error)")
+    }
+  }
+
   func testAForbiddenAthleteLosesStepsThatWereAlreadyOnScreen() async {
     await sut.loadSummary()
     XCTAssertEqual(sut.nextSteps.map(\.taskId), ["fresh"])

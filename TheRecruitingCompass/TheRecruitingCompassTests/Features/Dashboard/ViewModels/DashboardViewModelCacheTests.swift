@@ -425,6 +425,72 @@ final class DashboardViewModelCacheTests: XCTestCase {
     XCTAssertEqual(storedSchoolCount(theirs), 9)
   }
 
+  func testAStatsRefusalThatLandsAfterAnAthleteSwitchDropsTheRequestedAthletesCopy() async {
+    let theirs = DashboardCacheScope(userId: "user-1", familyUnitId: "family-1", athleteId: "athlete-2", role: "player")
+    seed()
+    seed(theirs)
+    familyManager.familyMembers.append(
+      FamilyMember(
+        id: "member-2", userId: "athlete-2", familyUnitId: "family-1", role: "player", addedAt: nil, user: nil))
+    summary.result = .failure(URLError(.timedOut))
+    dashboard.fetchStatsError = denied
+    let gate = AsyncGate(timeout: .seconds(30))
+    dashboard.fetchStatsGate = gate
+    let load = Task { await sut.fetchDashboardData() }
+    let entered = await gate.untilEntered()
+    XCTAssertTrue(entered)
+
+    familyManager.selectAthlete("member-2")
+    gate.open()
+    await load.value
+
+    XCTAssertNil(storedSchoolCount())
+    XCTAssertEqual(storedSchoolCount(theirs), 9)
+  }
+
+  func testAStatsRefusalFromAReplacedLoadLeavesTheNewerLoadOnScreen() async {
+    sut.isSummaryRPCEnabled = { false }
+    let gate = AsyncGate(blockedEntries: 1, timeout: .seconds(30))
+    dashboard.fetchStatsGate = gate
+    let replaced = Task { await sut.fetchDashboardData() }
+    let entered = await gate.untilEntered()
+    XCTAssertTrue(entered)
+    await sut.fetchDashboardData()
+
+    dashboard.fetchStatsError = denied
+    gate.open()
+    await replaced.value
+
+    XCTAssertEqual(sut.stats?.schoolCount, 10)
+    XCTAssertNil(sut.errorMessage)
+  }
+
+  func testADeniedSummaryClearsAFreshDashboardWhenTheStatsReadIsOffline() async {
+    await sut.fetchDashboardData()
+    XCTAssertFalse(sut.allSchools.isEmpty)
+    summary.result = .failure(denied)
+    dashboard.fetchStatsError = URLError(.notConnectedToInternet)
+    failPerTableReads()
+
+    await sut.fetchDashboardData()
+
+    XCTAssertTrue(sut.allSchools.isEmpty)
+    XCTAssertNotEqual(sut.stats?.schoolCount, 2)
+  }
+
+  func testADeniedStatsReadClearsAFreshDashboardWhenTheSummaryIsOffline() async {
+    await sut.fetchDashboardData()
+    XCTAssertFalse(sut.allSchools.isEmpty)
+    summary.result = .failure(URLError(.timedOut))
+    dashboard.fetchStatsError = denied
+    failPerTableReads()
+
+    await sut.fetchDashboardData()
+
+    XCTAssertTrue(sut.allSchools.isEmpty)
+    XCTAssertNotEqual(sut.stats?.schoolCount, 2)
+  }
+
   // A generation older than the newest load's: the refusal answers a request that was since replaced.
   func testARefusalFromAReplacedLoadLeavesNewerDataAloneButRemovesTheFile() async {
     await sut.fetchDashboardData()
