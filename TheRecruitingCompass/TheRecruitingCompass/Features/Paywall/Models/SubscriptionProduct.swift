@@ -37,20 +37,20 @@ struct SubscriptionProduct: Equatable, Hashable, Sendable {
 
   var tierTitle: String {
     switch (kind, isTopTier) {
-    case (.players, true): String(localized: "\(seats) or more players")
+    case (.players, true): String(localized: "\(seats) or more athletes")
     case (.players, false): playersTitle
-    case (.addl, true): String(localized: "\(seats) or more additional players")
+    case (.addl, true): String(localized: "\(seats) or more additional athletes")
     case (.addl, false): additionalTitle
     }
   }
 
   private var playersTitle: String {
-    if seats == 1 { return String(localized: "1 player") }
-    return String(localized: "\(seats) players")
+    if seats == 1 { return String(localized: "1 athlete") }
+    return String(localized: "\(seats) athletes")
   }
 
   private var additionalTitle: String {
-    if seats == 1 { return String(localized: "1 additional player") }
-    return String(localized: "\(seats) additional players")
+    if seats == 1 { return String(localized: "1 additional athlete") }
+    return String(localized: "\(seats) additional athletes")
   }
 }

@@ -57,7 +57,7 @@ struct ParentOnboardingWizardView: View {
       VStack(alignment: .leading, spacing: 4) {
         Text("Welcome to The Recruiting Compass")
           .font(.brand(.title2, weight: .semibold))
-        Text("Tell us about your player")
+        Text("Tell us about your athlete")
           .font(.brand(.headline))
         Text("We'll pre-fill their profile so they can hit the ground running. Name, sport, and graduation year are optional.")
           .font(.brand(.subheadline))
@@ -65,14 +65,14 @@ struct ParentOnboardingWizardView: View {
       }
 
       VStack(alignment: .leading, spacing: FamilyConstants.Spacing.small) {
-        Text("Player's first name")
+        Text("Athlete's first name")
           .font(.brand(.subheadline, weight: .medium))
         TextField("First name", text: $viewModel.playerFirstName)
           .textContentType(.givenName)
           .accessibilityLabel(String(localized: "Athlete first name"))
           .formFieldStyle()
 
-        Text("Player's date of birth")
+        Text("Athlete's date of birth")
           .font(.brand(.subheadline, weight: .medium))
         DatePicker(
           "mm/dd/yyyy",
@@ -81,12 +81,12 @@ struct ParentOnboardingWizardView: View {
         )
         .labelsHidden()
         .datePickerStyle(.compact)
-        .accessibilityLabel(String(localized: "Player date of birth"))
+        .accessibilityLabel(String(localized: "Athlete date of birth"))
         .onChange(of: viewModel.playerDateOfBirth) { _, _ in
           viewModel.onDateOfBirthChange()
         }
 
-        Text("Recruiting Compass is for ages 13 and up. By entering a date of birth, you confirm the player is 13 or older.")
+        Text("Recruiting Compass is for ages 13 and up. By entering a date of birth, you confirm the athlete is 13 or older.")
           .font(.brand(.caption))
           .foregroundStyle(
             viewModel.hasConfirmedDateOfBirth && viewModel.isPlayerUnderAge

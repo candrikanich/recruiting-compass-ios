@@ -41,7 +41,7 @@ struct SuggestionHelpContent {
     ),
     "showcase-attendance": SuggestionHelpContent(
       title: String(localized: "Attend summer showcases"),
-      whyItMatters: String(localized: "Showcases are primary recruiting events where coaches evaluate players in person. Attending 2-3 quality showcases per summer significantly increases your exposure and gives coaches the chance to see you play against top competition."),
+      whyItMatters: String(localized: "Showcases are primary recruiting events where coaches evaluate athletes in person. Attending 2-3 quality showcases per summer significantly increases your exposure and gives coaches the chance to see you play against top competition."),
       howToComplete: [
         String(localized: "Research showcase dates and locations for summer (April-August)"),
         String(localized: "Prioritize showcases where your target schools have coaches attending"),

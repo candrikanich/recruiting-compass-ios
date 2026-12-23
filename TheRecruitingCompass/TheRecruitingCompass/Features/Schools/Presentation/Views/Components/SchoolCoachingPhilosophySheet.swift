@@ -23,7 +23,7 @@ struct SchoolCoachingPhilosophySheet: View {
           PhilosophyField(
             title: String(localized: "Coaching style"),
             text: $philosophy.coachingStyle,
-            placeholder: "How does the coach interact with players?"
+            placeholder: "How does the coach interact with athletes?"
           )
         }
 
@@ -31,7 +31,7 @@ struct SchoolCoachingPhilosophySheet: View {
           PhilosophyField(
             title: String(localized: "Recruiting approach"),
             text: $philosophy.recruitingApproach,
-            placeholder: "What type of players do they recruit?"
+            placeholder: "What type of athletes do they recruit?"
           )
         }
 

@@ -28,7 +28,7 @@ struct FamilyManagementParentView: View {
         .font(.brand(.headline))
         .frame(maxWidth: .infinity, alignment: .leading)
 
-      Text("Enter a Family Code shared by a player")
+      Text("Enter a Family Code shared by an athlete")
         .font(.brand(.subheadline))
         .foregroundStyle(.secondary)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -242,7 +242,7 @@ struct FamilyManagementParentView: View {
         .accessibilityHidden(true)
       Text("No families joined yet")
         .font(.brand(.headline))
-      Text("Ask a player to share their Family Code")
+      Text("Ask an athlete to share their Family Code")
         .font(.brand(.subheadline))
         .foregroundStyle(.secondary)
         .multilineTextAlignment(.center)

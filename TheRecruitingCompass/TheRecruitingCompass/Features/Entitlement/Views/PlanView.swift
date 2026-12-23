@@ -6,9 +6,9 @@ struct PlanView: View {
     charge for as long as this account is active. Thank you for being early.
     """
   static func footerCopy(for role: UserRole?) -> String {
-    let coverage = "Your plan covers one or two players."
+    let coverage = "Your plan covers one or two athletes."
     guard role == .parent else { return coverage }
-    return coverage + " For three or more players, email support@therecruitingcompass.com."
+    return coverage + " For three or more athletes, email support@therecruitingcompass.com."
   }
 
   @Environment(EntitlementStore.self) private var entitlementStore

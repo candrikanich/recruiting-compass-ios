@@ -42,7 +42,7 @@ final class VideoLinksEditorViewModel {
   func addLink(platform: VideoLinkPlatform, url: String, title: String?) async -> Bool {
     guard canAddLink else {
       errorMessage = isReadOnly
-        ? String(localized: "Only the player can edit video links.")
+        ? String(localized: "Only the athlete can edit video links.")
         : String(localized: "You can add up to 5 video links.")
       return false
     }
@@ -70,7 +70,7 @@ final class VideoLinksEditorViewModel {
 
   func updateLink(id: String, platform: VideoLinkPlatform, url: String, title: String?) async -> Bool {
     guard !isReadOnly else {
-      errorMessage = String(localized: "Only the player can edit video links.")
+      errorMessage = String(localized: "Only the athlete can edit video links.")
       return false
     }
     guard let url = HTTPURL.cleaned(url) else {

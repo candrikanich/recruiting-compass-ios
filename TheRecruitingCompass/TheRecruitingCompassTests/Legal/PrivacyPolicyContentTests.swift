@@ -82,8 +82,8 @@ final class PrivacyPolicyContentTests: XCTestCase {
     XCTAssertTrue(collected.contains("Public Athlete Profile"))
     XCTAssertTrue(collected.contains("Information From Coaches and Other Visitors"))
     XCTAssertTrue(collected.contains(
-      "A player aged 13 to 17 can publish it only after a parent or guardian has confirmed the account."))
-    XCTAssertTrue(collected.contains("It never shows the player's email address or phone number."))
+      "An athlete aged 13 to 17 can publish it only after a parent or guardian has confirmed the account."))
+    XCTAssertTrue(collected.contains("It never shows the athlete's email address or phone number."))
     XCTAssertTrue(collected.contains("along with their IP address and user agent to prevent spam."))
     XCTAssertTrue(collected.contains("height and weight"))
     XCTAssertFalse(allText.contains("Health, medical, or injury information"))
@@ -104,7 +104,7 @@ final class PrivacyPolicyContentTests: XCTestCase {
     let uses = try section("3. How We Use Your Information")
     XCTAssertTrue(uses.blocks.contains(.subheading("Marketing Emails")))
     let body = try text(of: "3. How We Use Your Information")
-    XCTAssertTrue(body.contains("Only adult account holders can opt in: parents, and players who are 18 or older."))
+    XCTAssertTrue(body.contains("Only adult account holders can opt in: parents, and athletes who are 18 or older."))
     XCTAssertTrue(body.contains("Settings → Notifications"))
     XCTAssertTrue(body.contains("Every marketing email includes an unsubscribe link."))
     XCTAssertTrue(body.contains("We do not use open or click tracking in our emails."))
@@ -209,8 +209,8 @@ final class PrivacyPolicyContentTests: XCTestCase {
     XCTAssertTrue(rights.contains("For any user we know to be under 18, we do not sell their personal data"))
     XCTAssertTrue(rights.contains("reasonably necessary to provide and improve the Service."))
     XCTAssertTrue(rights.contains(
-      "For players under 18, athletic details and social links on the public profile are hidden by default, " +
-        "and the player or family can turn them on."))
+      "For athletes under 18, athletic details and social links on the public profile are hidden by default, " +
+        "and the athlete or family can turn them on."))
   }
 
   func testAnalyticsOptOutPointsToSettingsPrivacy() throws {
@@ -235,8 +235,8 @@ final class PrivacyPolicyContentTests: XCTestCase {
 
   func testPublicProfileCanBeUnpublishedByParentOrPlayer() throws {
     let collected = try text(of: "2. Information We Collect")
-    XCTAssertTrue(collected.contains("We ask search engines not to index it. A parent or the player can unpublish it."))
-    XCTAssertFalse(collected.contains("The player can unpublish it at any time."))
+    XCTAssertTrue(collected.contains("We ask search engines not to index it. A parent or the athlete can unpublish it."))
+    XCTAssertFalse(collected.contains("The athlete can unpublish it at any time."))
   }
 
   func testDeletedAccountsSentenceMatchesWeb() throws {
@@ -260,16 +260,16 @@ final class PrivacyPolicyContentTests: XCTestCase {
     let text = try text(of: "3. How We Use Your Information")
     for fragment in [
       "These emails are not marketing. Each non-transactional email has an unsubscribe link.",
-      "Deadline alerts: Sent to players, on by default. Turn them off with the switch under Settings → Notifications.",
-      "Weekly digest: Sent to players, on by default. Turn it off with the switch under Settings → Notifications.",
-      "Follow-up reminders and event alerts: Sent to players, on by default. " +
+      "Deadline alerts: Sent to athletes, on by default. Turn them off with the switch under Settings → Notifications.",
+      "Weekly digest: Sent to athletes, on by default. Turn it off with the switch under Settings → Notifications.",
+      "Follow-up reminders and event alerts: Sent to athletes, on by default. " +
         "Turning off their switch under Settings → Notifications stops both the app notification and the email.",
-      "Onboarding reminder: One email, 3 to 7 days after signup, to a player or parent who has finished less than " +
+      "Onboarding reminder: One email, 3 to 7 days after signup, to an athlete or parent who has finished less than " +
         "half of the getting-started checklist. It has no switch in Settings.",
       "Trial notices: Sent when a family's free trial starts, as it nears its end, and when it ends. They go to " +
         "one parent in the family, or to the first member added if the family has no parent. They have no switch " +
         "in Settings.",
-      "Players include those under 18, so these emails can reach minors. Using an unsubscribe link stops the " +
+      "Athletes include those under 18, so these emails can reach minors. Using an unsubscribe link stops the " +
         "emails that carry one. We still send emails about your account, such as email verification and " +
         "security notices."
     ] {
