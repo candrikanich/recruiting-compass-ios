@@ -160,15 +160,19 @@ final class SharedItemsOwnerTrackingTests: XCTestCase {
     try await waitUntil("the date is cleared") { service.getDeletionStatusCallCount == 1 && !store.hasAccountDeletionDate }
   }
 
-  func test_returningToTheForeground_checksForADeletion() async throws {
+  /// Waits for the launch check to finish first, or that check would record the date and hide a missing one here.
+  func test_returningToTheForeground_checksForADeletionAgain() async throws {
+    _ = try shareItem(as: "user-a")
+    store.setAccountDeletionDate(.distantFuture, for: "user-a")
     show(Account(userId: "user-a"))
-    try await waitUntil("the owner is recorded") { store.ownerId == "user-a" }
-    _ = try store.add(kind: .event, title: "Camp")
+    try await waitUntil("the launch check finished") { !store.hasAccountDeletionDate }
+    XCTAssertEqual(service.getDeletionStatusCallCount, 1)
     service.stubbedDeletionRequestedAt = .now
 
     NotificationCenter.default.post(name: UIApplication.willEnterForegroundNotification, object: nil)
 
     try await waitUntil("the date is recorded") { store.hasAccountDeletionDate }
+    XCTAssertEqual(service.getDeletionStatusCallCount, 2)
   }
 
   /// Nothing can run the app root in a unit test, so this pins the one line that attaches the wiring above.
