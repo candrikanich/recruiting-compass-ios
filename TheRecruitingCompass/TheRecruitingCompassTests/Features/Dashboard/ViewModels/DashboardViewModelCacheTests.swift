@@ -436,15 +436,13 @@ final class DashboardViewModelCacheTests: XCTestCase {
     XCTAssertNil(storedSchoolCount())
   }
 
-  func testARefusalFromAReplacedLoadStillClearsItsOwnSavedCopyFromTheScreen() async {
-    seed()
-    summary.result = .failure(URLError(.notConnectedToInternet))
-    dashboard.shouldThrowFetchStats = true
-    failPerTableReads()
-    await sut.fetchDashboardData()
+  func testARefusalFromAReplacedLoadStillClearsItsOwnSavedCopyFromTheScreen() {
+    sut.showCached(saved().body(familyUnitId: "family-1"), savedAt: now, scope: mine)
     XCTAssertEqual(sut.stats?.schoolCount, 9)
+    XCTAssertFalse(sut.allSchools.isEmpty)
+    XCTAssertEqual(sut.widgetLoads[.upcomingEvents], .loaded)
 
-    sut.dropDashboardIfAccessDenied(denied, requestedFor: mine, generation: 0)
+    sut.dropDashboardIfAccessDenied(denied, requestedFor: mine, generation: -1)
 
     XCTAssertNil(sut.cacheNote)
     XCTAssertNil(sut.stats)
