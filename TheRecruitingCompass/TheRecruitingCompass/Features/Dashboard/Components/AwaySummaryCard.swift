@@ -17,9 +17,9 @@ struct AwaySummaryCard: View {
     let happened = summary.happened
     let comingUp = summary.comingUp
     if !happened.isEmpty || !comingUp.isEmpty {
+      let title = happened.isEmpty ? comingUpTitle : String(localized: "Since you were away")
       VStack(alignment: .leading, spacing: 0) {
-        header(title: happened.isEmpty ? comingUpTitle : String(localized: "Since you were away"),
-               lastHere: happened.isEmpty ? nil : summary.lastHere)
+        header(title: title, lastHere: happened.isEmpty ? nil : summary.lastHere)
 
         ForEach(happened) { row($0) }
 
@@ -45,6 +45,7 @@ struct AwaySummaryCard: View {
       .clipShape(.rect(cornerRadius: 12))
       .brandShadowSm()
       .accessibilityElement(children: .contain)
+      .accessibilityLabel(title)
       .accessibilityIdentifier("away-summary")
     }
   }

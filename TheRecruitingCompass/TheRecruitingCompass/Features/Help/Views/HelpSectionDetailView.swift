@@ -254,7 +254,7 @@ private struct HelpPhasesContent: View {
 
       sectionBlock {
         HelpSectionHeader(title: "What your pace means")
-        Text("Pace comes from three things: the tasks you've finished this year, how recently you've talked with coaches, and how many of your schools you've contacted. It shows up once you've added a coach and logged a conversation, always with one thing you can do about it.")
+        Text(FirstRunCopy.helpPaceMeaning)
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
         paceRow(.gettingStarted, "You're new here, or there isn't enough logged yet to say more.")

@@ -5,11 +5,11 @@ final class NextUpWidgetUpdateTests: XCTestCase {
   nonisolated deinit {}
 
   private func update(
-    _ input: NextUpContent.Input, isShown: Bool = true, isSetupUnread: Bool = false, queuedCount: Int = 0,
+    _ input: NextUpContent.Input, isShown: Bool = true, queuedCount: Int = 0,
     isParent: Bool = false, athlete: String? = nil
   ) -> NextUpWidgetUpdate {
     NextUpWidgetUpdate(
-      content: NextUpContent(input), isShown: isShown, isSetupUnread: isSetupUnread, queuedCount: queuedCount,
+      content: NextUpContent(input), isShown: isShown, queuedCount: queuedCount,
       isParent: isParent, athleteFullName: athlete, schoolName: { ["school-1": "Ridgeline State"][$0] })
   }
 
@@ -85,10 +85,10 @@ final class NextUpWidgetUpdateTests: XCTestCase {
     }
   }
 
-  func test_setupThatCouldNotBeRead_isNotSavedAsOpenSteps() {
-    let blank = NextUpContent.Input(countsFailed: true)
-    XCTAssertFalse(NextUpContent(blank).items.isEmpty)
-    XCTAssertEqual(update(blank, isSetupUnread: true), .keep)
+  func test_setupThatCouldNotBeRead_keepsTheLastSnapshot() {
+    XCTAssertEqual(update(.init(countsFailed: true)), .keep)
+    XCTAssertEqual(update(.init(progressFailed: true, schoolCount: 1, coachCount: 1)), .keep)
+    XCTAssertEqual(update(.init(unreadableSteps: [.firstSchool], schoolCount: 0, coachCount: 1)), .keep)
   }
 
   func test_stepsHeldBackByTheServer_areNotCalledCaughtUp() {

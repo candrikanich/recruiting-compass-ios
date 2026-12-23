@@ -24,7 +24,14 @@ final class PushNotificationManager: NSObject, PushNotificationManaging {
     nonisolated deinit {}
     static let shared = PushNotificationManager()
 
-    private(set) var currentTokenString: String?
+    /// Kept across launches: signing out from the Face ID lock happens before this launch has registered,
+    /// and must still remove the token so the account's notifications stop reaching this device.
+    private(set) var currentTokenString: String? {
+        get { defaults.string(forKey: Self.tokenKey) }
+        set { defaults.set(newValue, forKey: Self.tokenKey) }
+    }
+    private static let tokenKey = "registeredDeviceToken"
+    private let defaults: UserDefaults
     /// Most recent push-setup failure, surfaced in Notification Preferences.
     /// Registration used to fail with only a log line — the user's device
     /// never received push and nothing in the UI said so.
@@ -42,6 +49,7 @@ final class PushNotificationManager: NSObject, PushNotificationManaging {
     init(
         supabaseManager: SupabaseManager? = nil,
         authManager: (any AuthManaging)? = nil,
+        defaults: UserDefaults = .standard,
         isRunningOnSimulator: Bool = {
             #if targetEnvironment(simulator)
             true
@@ -52,6 +60,7 @@ final class PushNotificationManager: NSObject, PushNotificationManaging {
     ) {
         self.supabaseManager = supabaseManager ?? SupabaseManager.shared
         self.authManager = authManager ?? AuthManager.shared
+        self.defaults = defaults
         self.isRunningOnSimulator = isRunningOnSimulator
     }
 
@@ -115,7 +124,7 @@ final class PushNotificationManager: NSObject, PushNotificationManaging {
     func deleteDeviceToken() async {
         guard let token = currentTokenString,
               let userId = authManager.user?.id else { return }
-        // Clear in-memory token immediately so callers see nil even if the Supabase call fails.
+        // Clear the stored token immediately so callers see nil even if the Supabase call fails.
         // If the deletion fails, the orphaned row is harmless — the next login for the same user
         // on this device will upsert the same token, and the row is keyed on (user_id, token).
         currentTokenString = nil

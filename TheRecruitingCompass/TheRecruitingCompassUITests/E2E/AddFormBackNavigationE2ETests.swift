@@ -138,7 +138,6 @@ final class AddFormBackNavigationE2ETests: XCTestCase {
     // Return ends editing, so the keyboard no longer covers the submit button.
     schoolScreen.nameTextField.typeText(name + "\n")
     if let website {
-      schoolScreen.scrollToElement(schoolScreen.websiteTextField)
       schoolScreen.fillWebsite(website + "\n")
     }
     schoolScreen.scrollToElement(schoolScreen.addSchoolButton)

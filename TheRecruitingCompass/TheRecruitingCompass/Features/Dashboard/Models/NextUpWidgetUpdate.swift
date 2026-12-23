@@ -10,18 +10,16 @@ enum NextUpWidgetUpdate: Equatable {
 
   /// - Parameters:
   ///   - isShown: false while a parent's athlete hasn't joined and Home shows other steps instead.
-  ///   - isSetupUnread: the setup progress or the school and coach counts couldn't be read. The dashboard then
-  ///     treats every setup step as open, which must not outlive the app on the Home Screen.
   ///   - queuedCount: steps the server still holds back; with an empty list, "all caught up" would be wrong.
   init(
-    content: NextUpContent, isShown: Bool, isSetupUnread: Bool, queuedCount: Int, isParent: Bool,
+    content: NextUpContent, isShown: Bool, queuedCount: Int, isParent: Bool,
     athleteFullName: String?, schoolName: (String) -> String?
   ) {
     guard isShown else {
       self = .clear
       return
     }
-    guard !content.isLoading, !content.hasFailure, !isSetupUnread else {
+    guard !content.isLoading, !content.hasFailure else {
       self = .keep
       return
     }

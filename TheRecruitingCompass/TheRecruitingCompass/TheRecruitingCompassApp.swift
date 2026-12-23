@@ -29,7 +29,6 @@ struct TheRecruitingCompassApp: App {
   @State private var featureFlagStore: FeatureFlagStore
   @State private var billingSession: BillingSession
   @State private var showResetPassword = false
-  @State private var showBiometricLock = false
   @State private var pendingResetPasswordFromDeepLink = false
   @State private var pendingInvite: PendingInvite?
   @State private var pendingGuardianClaim: PendingInvite?
@@ -60,9 +59,11 @@ struct TheRecruitingCompassApp: App {
         if case .updateRequired(let version) = appUpdateManager.status {
           UpdateRequiredView(requiredVersion: version)
             .transition(.opacity)
-        } else if authManager.isCheckingSession {
+        } else if rootRoute == .checkingSession {
           SessionLoadingView()
-        } else if authManager.isAuthenticated {
+        } else if rootRoute == .locked {
+          BiometricLockView(authManager: authManager)
+        } else if rootRoute == .signedIn {
           AuthenticatedContent(
             authManager: authManager,
             familyManager: familyManager,
@@ -124,23 +125,10 @@ struct TheRecruitingCompassApp: App {
         reduceMotion ? nil : .easeInOut(duration: 0.2),
         value: authManager.isCheckingSession
       )
-      .overlay {
-        if showBiometricLock && !appUpdateManager.isUpdateRequired {
-          BiometricLockView(
-            authManager: authManager,
-            onSuccess: { showBiometricLock = false },
-            onFailure: {
-              // Dropping the lock shows the app until sign-out finishes, and a waiting link would open in it.
-              pendingNextUpLink.clear()
-              showBiometricLock = false
-              // logout() logs a failed server sign-out and still clears local state, and never throws in practice;
-              // `try?` only discards the throwing signature, so there is nothing to show the user.
-              Task { try? await authManager.logout() }
-            }
-          )
-          .transition(.opacity)
-        }
-      }
+      .animation(
+        reduceMotion ? nil : .easeInOut(duration: 0.2),
+        value: authManager.isLocked
+      )
       .overlay {
         if !authManager.isAuthenticated {
           TurnstileChallengeOverlay()
@@ -169,11 +157,6 @@ struct TheRecruitingCompassApp: App {
         Task { await featureFlagStore.refresh() }
         // A plan can be paid for on another device, or lapse, while the app is in the background.
         if authManager.isAuthenticated { Task { await entitlementStore.refresh() } }
-      }
-      .task {
-        if authManager.isAuthenticated && authManager.biometricEnabled {
-          showBiometricLock = true
-        }
       }
       .alert("Enable Face ID?", isPresented: $authManager.pendingBiometricEnrollmentOffer) {
         Button("Enable") {
@@ -222,12 +205,12 @@ struct TheRecruitingCompassApp: App {
         }
       )
       .sheet(
-        item: $pendingInvite,
+        item: onceLaunched($pendingInvite),
         onDismiss: { Task { await familyManager.loadFamilyData() } },
         content: { pending in InviteJoinView(viewModel: InviteJoinViewModel(token: pending.id)) }
       )
       .sheet(
-        item: $pendingGuardianClaim,
+        item: onceLaunched($pendingGuardianClaim),
         onDismiss: { Task { await familyManager.loadFamilyData() } },
         content: { pending in GuardianClaimView(viewModel: GuardianClaimViewModel(token: pending.id)) }
       )
@@ -246,8 +229,22 @@ struct TheRecruitingCompassApp: App {
 
   private var pendingNextUpBinding: Binding<NextUpDestination?> {
     Binding(
-      get: { pendingNextUpLink.ready(isLocked: showBiometricLock) },
+      get: { pendingNextUpLink.ready(isLocked: authManager.isLocked) },
       set: { if $0 == nil { pendingNextUpLink.clear() } }
+    )
+  }
+
+  private var rootRoute: RootRoute {
+    .route(
+      isUpdateRequired: appUpdateManager.isUpdateRequired, isCheckingSession: authManager.isCheckingSession,
+      isLocked: authManager.isLocked, isAuthenticated: authManager.isAuthenticated)
+  }
+
+  /// An invite acts on the signed-in account, so its link waits for the session check and Face ID.
+  private func onceLaunched(_ invite: Binding<PendingInvite?>) -> Binding<PendingInvite?> {
+    Binding(
+      get: { rootRoute == .signedIn || rootRoute == .signedOut ? invite.wrappedValue : nil },
+      set: { invite.wrappedValue = $0 }
     )
   }
 

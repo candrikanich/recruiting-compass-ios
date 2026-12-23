@@ -18,6 +18,10 @@ struct NextUpContent {
     var tasksLoad: DashboardWidgetLoad = .loaded
     var progress: NuxProgress = .empty
     var isProgressLoaded = true
+    /// The saved progress couldn't be read, so `progress` says nothing about what is done.
+    var progressFailed = false
+    /// Steps whose own data couldn't be read: they may already be done.
+    var unreadableSteps: Set<NuxChecklistKey> = []
     /// nil until the counts are known. A school or coach added elsewhere closes its step before it is credited.
     var schoolCount: Int?
     var coachCount: Int?
@@ -29,8 +33,11 @@ struct NextUpContent {
 
   let items: [NextUpItem]
   let isLoading: Bool
-  let hasFailure: Bool
-  /// nil once setup was finished more than a day ago: nothing left to say about it.
+  /// The action items or the grade's tasks couldn't be read.
+  let hasListFailure: Bool
+  /// Something setup needs couldn't be read, so a step is being held back.
+  let hasSetupFailure: Bool
+  /// nil once setup was finished more than a day ago, or while what's done is unknown.
   let setup: Setup?
 
   init(_ input: Input) {
@@ -46,7 +53,10 @@ struct NextUpContent {
       }
     }
     let isHidden = input.progress.checklist.dismissedAt != nil
-    let shownSteps = isHidden ? [] : open
+    var unreadable = input.unreadableSteps
+    if input.countsFailed { unreadable.formUnion([.firstSchool, .firstCoach]) }
+    if input.progressFailed { unreadable = Set(NuxChecklistKey.allCases) }
+    let shownSteps = isHidden ? [] : open.filter { !unreadable.contains($0.key) }
 
     items = NextUpRanking.rank(suggestions: input.suggestions, setup: shownSteps, tasks: input.tasks)
 
@@ -55,12 +65,15 @@ struct NextUpContent {
       && shownSteps.contains { NextUpRanking.coreSetup.contains($0.key) }
     isLoading = input.suggestionsLoad == .loading || input.tasksLoad == .loading
       || !input.isProgressLoaded || countsUnknown
-    hasFailure = input.suggestionsLoad == .failed || input.tasksLoad == .failed
+    hasListFailure = input.suggestionsLoad == .failed || input.tasksLoad == .failed
+    hasSetupFailure = input.progressFailed || (!isHidden && open.contains { unreadable.contains($0.key) })
 
     let progress = Setup(doneCount: steps.count - open.count, totalCount: steps.count, isHidden: isHidden)
     let finishedLongAgo = input.progress.checklist.allCompleteAt.map { NuxCompletionTiming.hasExpired($0) } ?? false
-    setup = progress.isFinished && finishedLongAgo ? nil : progress
+    setup = input.progressFailed || (progress.isFinished && finishedLongAgo) ? nil : progress
   }
+
+  var hasFailure: Bool { hasListFailure || hasSetupFailure }
 
   /// Already asks for a first school, so the empty dashboard needn't ask again.
   var asksForFirstSchool: Bool {
