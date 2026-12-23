@@ -74,6 +74,31 @@ enum WhatsNewCatalog {
           detail: "Tap the magnifying glass on your Dashboard to find schools, coaches, interactions and events."
         )
       ]
+    ),
+    WhatsNewRelease(
+      version: AppVersion(major: 1, minor: 0, patch: 12),
+      highlights: [
+        WhatsNewHighlight(
+          systemImage: "list.bullet",
+          title: "Next up",
+          detail: "Home now starts with one short list of your most useful next steps."
+        ),
+        WhatsNewHighlight(
+          systemImage: "square.grid.2x2",
+          title: "Home Screen widget",
+          detail: "Add the Next up widget to see your next step without opening the app."
+        ),
+        WhatsNewHighlight(
+          systemImage: "calendar",
+          title: "One Calendar",
+          detail: "Events and deadlines are now together, with a month view."
+        ),
+        WhatsNewHighlight(
+          systemImage: "envelope",
+          title: "Recommendation letters",
+          detail: "Track who you've asked and when each letter is due, under Documents."
+        )
+      ]
     )
   ]
 }
