@@ -15,6 +15,7 @@ extension DashboardViewModel {
         content: content,
         isShown: isShown,
         isSavedCopy: cacheNote != nil || timeline.isShowingCachedOverview,
+        isAccessRefused: isAccessRefused || timeline.isAccessRefused,
         queuedCount: suggestionsPendingCount,
         isParent: isParent,
         athleteFullName: athleteFullName,

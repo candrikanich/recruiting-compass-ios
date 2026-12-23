@@ -11,12 +11,13 @@ enum NextUpWidgetUpdate: Equatable {
   /// - Parameters:
   ///   - isShown: false while a parent's athlete hasn't joined and Home shows other steps instead.
   ///   - isSavedCopy: Home shows the device's last copy, which can be days old. Publishing it would date it today.
+  ///   - isAccessRefused: the server says this family is off limits, so the last step can't stay on the Home Screen.
   ///   - queuedCount: steps the server still holds back; with an empty list, "all caught up" would be wrong.
   init(
-    content: NextUpContent, isShown: Bool, isSavedCopy: Bool, queuedCount: Int, isParent: Bool,
-    athleteFullName: String?, schoolName: (String) -> String?
+    content: NextUpContent, isShown: Bool, isSavedCopy: Bool, isAccessRefused: Bool, queuedCount: Int,
+    isParent: Bool, athleteFullName: String?, schoolName: (String) -> String?
   ) {
-    guard isShown else {
+    guard isShown, !isAccessRefused else {
       self = .clear
       return
     }

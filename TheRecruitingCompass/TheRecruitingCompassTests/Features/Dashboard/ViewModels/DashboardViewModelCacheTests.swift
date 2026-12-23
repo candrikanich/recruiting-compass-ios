@@ -166,6 +166,85 @@ final class DashboardViewModelCacheTests: XCTestCase {
     XCTAssertEqual(widgetUpdate(), .show(step: nil, then: nil, viewer: .player))
   }
 
+  func testARefusedDashboardClearsTheWidgetUntilAccessIsBack() async {
+    await sut.fetchDashboardData()
+    XCTAssertEqual(widgetUpdate(), .show(step: nil, then: nil, viewer: .player))
+    summary.result = .failure(denied)
+    dashboard.fetchStatsError = denied
+
+    await sut.fetchDashboardData()
+    XCTAssertEqual(widgetUpdate(), .clear)
+
+    summary.result = .success(DashboardSummaryFixtures.full)
+    dashboard.fetchStatsError = nil
+    await sut.fetchDashboardData()
+    XCTAssertEqual(widgetUpdate(), .show(step: nil, then: nil, viewer: .player))
+  }
+
+  func testARefusedStatsReadClearsTheWidgetWhenTheSummaryWasOnlyUnreachable() async {
+    summary.result = .failure(URLError(.timedOut))
+    dashboard.fetchStatsError = denied
+
+    await sut.fetchDashboardData()
+
+    XCTAssertEqual(widgetUpdate(), .clear)
+  }
+
+  /// Row security answers a removed member's per-table reads with no rows, not with an error.
+  func testTablesThatStillAnswerDoNotUndoARefusedSummary() async {
+    summary.result = .failure(denied)
+
+    await sut.fetchDashboardData()
+
+    XCTAssertNotNil(sut.stats)
+    XCTAssertEqual(widgetUpdate(), .clear)
+  }
+
+  func testAnUnreachableSummaryAfterARefusalDoesNotCountAsAccess() async {
+    summary.result = .failure(denied)
+    await sut.fetchDashboardData()
+    summary.result = .failure(URLError(.timedOut))
+
+    await sut.fetchDashboardData()
+
+    XCTAssertNotNil(sut.stats)
+    XCTAssertEqual(widgetUpdate(), .clear)
+  }
+
+  func testWithTheSummaryOffALaterTableLoadEndsARefusal() async {
+    sut.isSummaryRPCEnabled = { false }
+    dashboard.fetchStatsError = denied
+    await sut.fetchDashboardData()
+    XCTAssertEqual(widgetUpdate(), .clear)
+    dashboard.fetchStatsError = nil
+
+    await sut.fetchDashboardData()
+
+    XCTAssertNotEqual(widgetUpdate(), .clear)
+  }
+
+  func testARefusalForOneAthleteLeavesTheNextAthletesWidgetAlone() async {
+    summary.result = .failure(denied)
+    dashboard.fetchStatsError = denied
+    await sut.fetchDashboardData()
+    XCTAssertEqual(widgetUpdate(), .clear)
+    familyManager.familyMembers.append(
+      FamilyMember(
+        id: "member-2", userId: "athlete-2", familyUnitId: "family-1", role: "player", addedAt: nil, user: nil))
+
+    familyManager.selectAthlete("member-2")
+
+    XCTAssertNotEqual(widgetUpdate(), .clear)
+  }
+
+  func testARefusalFromAReplacedLoadLeavesTheWidgetAlone() async {
+    await sut.fetchDashboardData()
+
+    sut.dropDashboardIfAccessDenied(denied, requestedFor: mine, generation: 0)
+
+    XCTAssertNotEqual(widgetUpdate(), .clear)
+  }
+
   func testAFailedRefreshLeavesTheWidgetAlone() async {
     seed()
     summary.result = .failure(URLError(.notConnectedToInternet))

@@ -92,16 +92,60 @@ final class TimelineViewModelCacheTests: XCTestCase {
     XCTAssertEqual(storedSteps, ["fresh"])
   }
 
+  private func widgetUpdate() -> NextUpWidgetUpdate {
+    DashboardViewModel(familyManager: family).widgetPublication(
+      content: NextUpContent(.init(schoolCount: 1, coachCount: 1)), timeline: sut, isShown: true, isParent: false,
+      athleteFullName: nil).update
+  }
+
+  func testAForbiddenOverviewClearsTheWidgetUntilStepsLoadAgain() async {
+    api.overviewError = TimelineAPIError.http(403)
+    api.routeError = TimelineAPIError.http(403)
+    await sut.loadSummary()
+    XCTAssertEqual(widgetUpdate(), .clear)
+
+    api.overviewError = nil
+    api.routeError = nil
+    await sut.loadSummary()
+    XCTAssertNotEqual(widgetUpdate(), .clear)
+  }
+
+  func testStepsFromTheThreeRoutesAlsoEndARefusal() async {
+    api.overviewError = TimelineAPIError.http(403)
+    api.routeError = TimelineAPIError.http(403)
+    await sut.loadSummary()
+    XCTAssertEqual(widgetUpdate(), .clear)
+
+    sut.isOverviewEnabled = { false }
+    api.routeError = nil
+    await sut.loadSummary()
+    XCTAssertNotEqual(widgetUpdate(), .clear)
+  }
+
+  func testAForbiddenAthleteDoesNotClearTheNextAthletesWidget() async {
+    api.overviewError = TimelineAPIError.http(403)
+    api.routeError = TimelineAPIError.http(403)
+    await sut.loadSummary()
+    XCTAssertEqual(widgetUpdate(), .clear)
+
+    ParentViewingAthleteFixture.selectSecondAthlete(in: family)
+
+    XCTAssertNotEqual(widgetUpdate(), .clear)
+  }
+
+  func testAnUnreachableTimelineLeavesTheWidgetAlone() async {
+    api.shouldThrowError = true
+    await sut.loadSummary()
+    XCTAssertNotEqual(widgetUpdate(), .clear)
+  }
+
   /// The Home Screen widget waits on this, so it never dates saved steps as new.
   func testSavedStepsAreMarkedUntilFreshOnesArrive() async {
     seed()
     api.shouldThrowError = true
     await sut.loadSummary()
     XCTAssertTrue(sut.isShowingCachedOverview)
-    let publication = DashboardViewModel(familyManager: family).widgetPublication(
-      content: NextUpContent(.init(schoolCount: 1, coachCount: 1)), timeline: sut, isShown: true, isParent: false,
-      athleteFullName: nil)
-    XCTAssertEqual(publication.update, .keep)
+    XCTAssertEqual(widgetUpdate(), .keep)
 
     api.shouldThrowError = false
     await sut.loadSummary()
