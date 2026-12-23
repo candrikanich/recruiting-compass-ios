@@ -87,17 +87,23 @@ struct NuxProgressSaveLifecycleTests {
     #expect(rig.sut.progress == .empty)
   }
 
-  @Test func failedSaveAfterAFailedLoadFallsBackToEmpty() async {
+  @Test func failedHeldSaveRollsBackToWhatTheServerHad() async {
     let service = MockNuxProgressService()
     service.shouldThrowOnFetch = true
     let sut = NuxProgressManager(service: service, roleProvider: { .player }, errorReporter: { _ in })
     await sut.load(userId: "user-a")
+    sut.completeItem(.sport)
+    var server = NuxProgress.empty
+    server.checklist.dismissedAt = Date(timeIntervalSince1970: 1_000)
+    service.stubbedProgress = server
+    service.shouldThrowOnFetch = false
     service.shouldThrowOnSave = true
 
-    sut.completeItem(.sport)
+    await sut.load(userId: "user-a")
     await sut.waitForPendingSaves()
 
-    #expect(sut.progress == .empty)
+    #expect(service.saveCallCount == 1)
+    #expect(sut.progress == server)
   }
 
   // MARK: - overlapping saves
