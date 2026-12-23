@@ -96,6 +96,9 @@ final class DashboardViewModel {
   /// How long a completed load stays fresh for passive triggers (the view reappearing); explicit triggers —
   /// pull-to-refresh, a mutation, an athlete switch — always reload.
   static let freshnessWindow: TimeInterval = 60
+  /// Home stays loaded while the app is suspended, for days at a time. Longer than the window above because
+  /// people come back far more often than Home changes, but the Home Screen widget needs it to happen.
+  static let foregroundFreshnessWindow: TimeInterval = 86_400
 
   /// The load in flight, so a passive trigger can join it and an explicit one can replace it.
   private var loadTask: Task<Void, Never>?
@@ -320,13 +323,13 @@ final class DashboardViewModel {
 
   /// The view's `.task`: joins a load in flight and skips one entirely while the last load is fresh. A load for
   /// another athlete, or one already cancelled, is replaced: joining it would leave this athlete never loaded.
-  func loadIfStale() async {
+  func loadIfStale(after window: TimeInterval = freshnessWindow) async {
     if let loadTask, loadTaskKey == currentLoadKey, !loadTask.isCancelled {
       await loadTask.value
       return
     }
     if let lastLoadedAt, lastLoadedKey == currentLoadKey,
-       now().timeIntervalSince(lastLoadedAt) < Self.freshnessWindow {
+       now().timeIntervalSince(lastLoadedAt) < window {
       return
     }
     await fetchDashboardData()

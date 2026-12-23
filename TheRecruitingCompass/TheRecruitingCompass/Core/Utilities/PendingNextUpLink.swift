@@ -1,19 +1,26 @@
-import Foundation
+import Observation
 
 /// A widget tap waiting for the dashboard. On a cold start it arrives before the session is restored.
-struct PendingNextUpLink: Equatable {
+///
+/// Observable, not a struct in `@State`: the dashboard reads it through a computed binding, which hands back the
+/// value from the app's last update and so missed a link that arrived since.
+@MainActor
+@Observable
+final class PendingNextUpLink {
   private(set) var destination: NextUpDestination?
 
+  nonisolated deinit {}
+
   /// A signed-out tap only opens the app: held any longer, it would act on whoever signs in next.
-  mutating func receive(_ destination: NextUpDestination, isCheckingSession: Bool, isAuthenticated: Bool) {
+  func receive(_ destination: NextUpDestination, isCheckingSession: Bool, isAuthenticated: Bool) {
     self.destination = isCheckingSession || isAuthenticated ? destination : nil
   }
 
-  mutating func sessionCheckEnded(isAuthenticated: Bool) {
+  func sessionCheckEnded(isAuthenticated: Bool) {
     if !isAuthenticated { destination = nil }
   }
 
-  mutating func clear() {
+  func clear() {
     destination = nil
   }
 

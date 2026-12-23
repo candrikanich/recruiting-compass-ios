@@ -164,6 +164,8 @@ private struct ActionLabel: View {
       .font(.brand(.footnote, weight: .semibold))
       .foregroundStyle(.white)
       .lineLimit(1)
+      // iOS can tint the full-color drawing until it reloads the widget; its own tint group keeps the label apart.
+      .widgetAccentable()
       .padding(.horizontal, 14)
       .frame(minHeight: 30)
       // Tinted modes paint everything one color, so a solid fill would hide its own label.

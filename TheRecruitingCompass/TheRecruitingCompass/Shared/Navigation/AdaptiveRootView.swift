@@ -77,6 +77,7 @@ struct AdaptiveRootContent: View {
   @State private var selection: RootTab
   /// A widget's link, handed on only after Home is showing.
   @State private var dashboardNextUp: NextUpDestination?
+  @State private var isHomeOnScreen = false
   @State private var dashboardViewModel = DashboardViewModel()
   @State private var emailVerificationBannerViewModel = EmailVerificationBannerViewModel()
   @State private var notificationsViewModel = NotificationsListViewModel()
@@ -275,7 +276,9 @@ struct AdaptiveRootContent: View {
       NavigationStack(path: $dashboardPath) {
         DashboardView(
           viewModel: dashboardViewModel, emailVerificationBannerViewModel: emailVerificationBannerViewModel,
-          pendingNextUp: $dashboardNextUp)
+          // Some links open a sheet, which is lost if Home asks for it before it is on screen.
+          pendingNextUp: isHomeOnScreen ? $dashboardNextUp : .constant(nil))
+          .onDidAppear { isHomeOnScreen = true }
           .activityNavigation()
           .toolbar {
             if !RootTab.hasSearchTab(showsSidebar: showsSidebar) {

@@ -188,6 +188,9 @@ struct DashboardView: View {
       .task(id: setupEvidence) { [setupEvidence, nuxProgressManager] in
         nuxProgressManager.credit(setupEvidence)
       }
+      .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
+        Task { await viewModel.loadIfStale(after: DashboardViewModel.foregroundFreshnessWindow) }
+      }
       .onChange(of: widgetPublication, initial: true) { _, publication in
         publication.update.apply(to: .shared, isSignedIn: authManager.isAuthenticated)
       }
