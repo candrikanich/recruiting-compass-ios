@@ -53,6 +53,19 @@ final class SharedItemsUITests: XCTestCase {
     XCTAssertFalse(app.alerts.firstMatch.exists)
   }
 
+  /// The app only rereads when it comes forward, and in Split View it never left.
+  @MainActor
+  func testSignOutWarnsAboutAnItemSharedWhileTheAppStayedOpen() {
+    launch("--shared-items-arriving")
+    app.buttons["Share from another app"].tap()
+
+    app.buttons["gallery-sign-out"].tap()
+
+    XCTAssertTrue(
+      app.alerts["1 shared item will be deleted"].waitForExistence(timeout: 5), "An item the app hasn't listed yet still counts")
+    XCTAssertTrue(app.staticTexts["Signed in"].exists)
+  }
+
   @MainActor
   func testDiscardIsLargeEnoughAndAsksBeforeDeleting() {
     launch()
@@ -134,6 +147,10 @@ final class SharedItemsUITests: XCTestCase {
     XCTAssertTrue(chooseDate.waitForExistence(timeout: 5))
     XCTAssertEqual(chooseDate.value as? String, "Not chosen")
     XCTAssertGreaterThanOrEqual(chooseDate.frame.height, 44)
+    // The reported height can be the whole row's while only the text takes taps.
+    chooseDate.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.05)).tap()
+    let calendar = app.descendants(matching: .any)["start-date-calendar"].firstMatch
+    XCTAssertTrue(calendar.waitForExistence(timeout: 5), "The row's edge takes taps too")
 
     let bothDays = app.buttons.matching(NSPredicate(format: "label CONTAINS 'to Mon, Jan 11, 2100'")).firstMatch
     XCTAssertTrue(bothDays.exists)

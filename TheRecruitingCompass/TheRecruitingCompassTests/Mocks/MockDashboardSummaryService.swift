@@ -7,7 +7,11 @@ final class MockDashboardSummaryService: DashboardSummaryFetching, @unchecked Se
   private(set) var lastTimeZone: String?
   var result: Result<DashboardSummary, Error> = .success(DashboardSummaryFixtures.full)
 
+  /// Awaited inside the request, so a test can act while it is in flight.
+  var gate: (@MainActor @Sendable () async -> Void)?
+
   func fetchSummary(familyUnitId: String, timeZone: String) async throws -> DashboardSummary {
+    await gate?()
     callCount += 1
     lastFamilyUnitId = familyUnitId
     lastTimeZone = timeZone
