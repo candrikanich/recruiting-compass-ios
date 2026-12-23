@@ -33,6 +33,7 @@ struct TheRecruitingCompassApp: App {
   @State private var pendingInvite: PendingInvite?
   @State private var pendingGuardianClaim: PendingInvite?
   @State private var pendingPushDestination: NotificationDestination?
+  @State private var pendingNextUpLink = PendingNextUpLink()
   @Environment(\.accessibilityReduceMotion) var reduceMotion
 
   init() {
@@ -68,7 +69,8 @@ struct TheRecruitingCompassApp: App {
             familyManager: familyManager,
             onboardingManager: onboardingManager,
             networkMonitor: networkMonitor,
-            pendingPushDestination: $pendingPushDestination
+            pendingPushDestination: $pendingPushDestination,
+            pendingNextUp: pendingNextUpBinding
           )
           .task {
             UNUserNotificationCenter.current().delegate = PushNotificationManager.shared
@@ -186,6 +188,7 @@ struct TheRecruitingCompassApp: App {
         Task { await entitlementStore.load(familyUnitId: selected) }
       }
       .onChange(of: authManager.isCheckingSession) { _, isChecking in
+        if !isChecking { pendingNextUpLink.sessionCheckEnded(isAuthenticated: authManager.isAuthenticated) }
         if !isChecking { UserScopedStateReset.sessionCheckFinished(isAuthenticated: authManager.isAuthenticated) }
         if !isChecking, !authManager.isAuthenticated, pendingResetPasswordFromDeepLink {
           pendingResetPasswordFromDeepLink = false
@@ -224,6 +227,13 @@ struct TheRecruitingCompassApp: App {
     .commands { GoCommands() }
   }
 
+  private var pendingNextUpBinding: Binding<NextUpDestination?> {
+    Binding(
+      get: { pendingNextUpLink.ready(isLocked: authManager.isLocked) },
+      set: { if $0 == nil { pendingNextUpLink.clear() } }
+    )
+  }
+
   private var rootRoute: RootRoute {
     .route(
       isUpdateRequired: appUpdateManager.isUpdateRequired, isCheckingSession: authManager.isCheckingSession,
@@ -249,6 +259,7 @@ struct TheRecruitingCompassApp: App {
 
   /// App-lifetime state that belongs to one user.
   private func resetUserScopedState() {
+    pendingNextUpLink.clear()
     UserScopedStateReset.run(
       familyManager: familyManager,
       nuxProgressManager: nuxProgressManager,
@@ -287,6 +298,9 @@ struct TheRecruitingCompassApp: App {
     case .guardianClaim(let token):
       guard featureFlagStore.isEnabled(.guardianClaim) else { return }
       pendingGuardianClaim = PendingInvite(id: token)
+    case .nextUp(let destination):
+      pendingNextUpLink.receive(
+        destination, isCheckingSession: authManager.isCheckingSession, isAuthenticated: authManager.isAuthenticated)
     case .unknown:
       break
     }
@@ -301,6 +315,7 @@ private struct AuthenticatedContent: View {
   let onboardingManager: OnboardingManager
   let networkMonitor: NetworkMonitor
   @Binding var pendingPushDestination: NotificationDestination?
+  @Binding var pendingNextUp: NextUpDestination?
   @Environment(NuxProgressManager.self) private var nuxProgressManager
   @Environment(AppUpdateManager.self) private var appUpdateManager
 
@@ -328,8 +343,13 @@ private struct AuthenticatedContent: View {
     // Joining or creating a family on the gate (or via an invite or claim sheet) must re-evaluate onboarding, or a
     // parent who just joined would land in the wizard instead of the dashboard.
     .onChange(of: familyManager.membership) { old, new in
+      // No longer in the family whose steps the widget shows.
+      if new == .none { WidgetSnapshotStore.shared.clear() }
       guard FamilyGate.shouldReevaluateOnboarding(from: old, to: new) else { return }
       Task { await onboardingManager.loadStatus(isInFamily: true) }
+    }
+    .onChange(of: familyManager.selectedAthleteId) { previousId, _ in
+      WidgetSnapshotStore.shared.viewedAthleteChanged(from: previousId, isSignedIn: authManager.isAuthenticated)
     }
     // Keyed by user id, not isAuthenticated: resetUserScopedState() puts onboarding back to
     // "loading", so any change of user must reload it or routing would stall.
@@ -362,7 +382,7 @@ private struct AuthenticatedContent: View {
           Task { await onboardingManager.loadStatus(isInFamily: familyManager.membership == .member) }
         })
       } else {
-        AdaptiveRootView(pendingPushDestination: $pendingPushDestination)
+        AdaptiveRootView(pendingPushDestination: $pendingPushDestination, pendingNextUp: $pendingNextUp)
           .task { appUpdateManager.evaluateWhatsNew() }
           .sheet(item: whatsNewBinding) { release in
             WhatsNewView(release: release, onDismiss: appUpdateManager.dismissWhatsNew)

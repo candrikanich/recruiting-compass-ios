@@ -12,6 +12,7 @@ final class DashboardViewModelSummaryRPCTests: XCTestCase {
   private var preferences: MockPreferenceService!
   private var familyManager: FamilyManager!
   private var reported: [Error] = []
+  private var clock: TestClock!
   private var sut: DashboardViewModel!
 
   override func setUp() async throws {
@@ -22,6 +23,8 @@ final class DashboardViewModelSummaryRPCTests: XCTestCase {
     familyService = MockFamilyService()
     preferences = MockPreferenceService()
     reported = []
+    clock = TestClock()
+    let clock = clock!
     familyManager = FamilyManager(
       familyService: familyService, authManager: auth, inboundDraftsService: MockInboundDraftsAPIService()
     )
@@ -33,7 +36,8 @@ final class DashboardViewModelSummaryRPCTests: XCTestCase {
       preferenceService: preferences,
       videoLinksService: MockVideoLinksService(),
       summaryService: summary,
-      summaryErrorReporter: { [unowned self] in reported.append($0) }
+      summaryErrorReporter: { [unowned self] in reported.append($0) },
+      now: { clock.now }
     )
     await signIn()
   }
@@ -118,6 +122,7 @@ final class DashboardViewModelSummaryRPCTests: XCTestCase {
     XCTAssertNil(sut.interactionTrendsLastDate)
     XCTAssertTrue(sut.coachesNeedingFollowup.isEmpty)
     XCTAssertTrue(sut.allSchools.isEmpty)
+    XCTAssertEqual(sut.schoolNames, ["s1": "Alpha U", "s2": "Beta College"])
     XCTAssertNil(sut.coachFollowupTotal)
     XCTAssertEqual(sut.stats?.schoolCount, 2)
   }
@@ -141,6 +146,20 @@ final class DashboardViewModelSummaryRPCTests: XCTestCase {
     await sut.loadIfStale()
 
     XCTAssertEqual(summary.callCount, 1)
+  }
+
+  func testComingBackToTheAppReloadsOnlyAfterADay() async {
+    sut.isSummaryRPCEnabled = { true }
+    await sut.loadIfStale()
+
+    clock.now += 23 * 3600
+    await sut.loadIfStale(after: DashboardViewModel.foregroundFreshnessWindow)
+    XCTAssertEqual(summary.callCount, 1)
+
+    clock.now += 2 * 3600
+    await sut.loadIfStale(after: DashboardViewModel.foregroundFreshnessWindow)
+    XCTAssertEqual(summary.callCount, 2)
+    XCTAssertEqual(sut.lastLoadedAt, clock.now, "The widget saves the step again only when this moves")
   }
 
   // MARK: - Kill switch
@@ -242,4 +261,8 @@ final class DashboardViewModelSummaryRPCTests: XCTestCase {
     )
     await familyManager.loadFamilyData()
   }
+}
+
+private final class TestClock: @unchecked Sendable {
+  var now = Date(timeIntervalSince1970: 1_800_000_000)
 }

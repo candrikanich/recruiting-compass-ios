@@ -5,17 +5,22 @@ import SwiftUI
 /// view tree, a size-class change (iPad Split View, Stage Manager, iPhone Duo fold) keeps each tab's state.
 struct AdaptiveRootView: View {
   @Binding var pendingPushDestination: NotificationDestination?
+  @Binding var pendingNextUp: NextUpDestination?
   @Environment(FamilyManager.self) private var familyManager
   @State private var place = RootPlace()
 
-  init(pendingPushDestination: Binding<NotificationDestination?> = .constant(nil)) {
+  init(
+    pendingPushDestination: Binding<NotificationDestination?> = .constant(nil),
+    pendingNextUp: Binding<NextUpDestination?> = .constant(nil)
+  ) {
     self._pendingPushDestination = pendingPushDestination
+    self._pendingNextUp = pendingNextUp
   }
 
   var body: some View {
     // Keyed on the family switch so the content below, @State view models included, is rebuilt and reloads
     // for the newly selected family. The state must live in the keyed child: `.id` can't reset its own view's @State.
-    AdaptiveRootContent(pendingPushDestination: $pendingPushDestination, place: $place)
+    AdaptiveRootContent(pendingPushDestination: $pendingPushDestination, pendingNextUp: $pendingNextUp, place: $place)
       .id(familyManager.familySwitchCount)
   }
 }
@@ -65,10 +70,14 @@ enum RootTab: Hashable {
 
 struct AdaptiveRootContent: View {
   @Binding var pendingPushDestination: NotificationDestination?
+  @Binding var pendingNextUp: NextUpDestination?
   @Environment(\.horizontalSizeClass) private var sizeClass
   @Environment(FeatureFlagStore.self) private var featureFlags: FeatureFlagStore?
   @Binding var place: RootPlace
   @State private var selection: RootTab
+  /// A widget's link, handed on only after Home is showing.
+  @State private var dashboardNextUp: NextUpDestination?
+  @State private var isHomeOnScreen = false
   @State private var dashboardViewModel = DashboardViewModel()
   @State private var emailVerificationBannerViewModel = EmailVerificationBannerViewModel()
   @State private var notificationsViewModel = NotificationsListViewModel()
@@ -85,8 +94,12 @@ struct AdaptiveRootContent: View {
   @State private var moreVisibleSection: MoreMenuSection?
   @State private var isShowingSearch = false
 
-  init(pendingPushDestination: Binding<NotificationDestination?>, place: Binding<RootPlace>) {
+  init(
+    pendingPushDestination: Binding<NotificationDestination?>, pendingNextUp: Binding<NextUpDestination?>,
+    place: Binding<RootPlace>
+  ) {
     _pendingPushDestination = pendingPushDestination
+    _pendingNextUp = pendingNextUp
     _place = place
     // Only read when the content is first built or rebuilt for another family.
     let start = place.wrappedValue.afterFamilySwitch()
@@ -178,6 +191,14 @@ struct AdaptiveRootContent: View {
     .onChange(of: showsSidebar) { _, sidebar in
       selection = RootTab.adapted(selection, toSidebar: sidebar, moreSection: moreVisibleSection, morePath: &morePath)
     }
+    // Initial too: on a cold start the link is already waiting when this view first appears.
+    .onChange(of: pendingNextUp, initial: true) { _, destination in
+      guard let destination else { return }
+      pendingNextUp = nil
+      // Two steps, so going to Home can't undo where the dashboard then sends the link.
+      show(.dashboard)
+      dashboardNextUp = destination
+    }
     .onChange(of: pendingPushDestination) { _, destination in
       guard let destination else { return }
       pendingPushDestination = nil
@@ -253,7 +274,11 @@ struct AdaptiveRootContent: View {
       InteractionsListView(navigationPath: $interactionsPath)
     default:
       NavigationStack(path: $dashboardPath) {
-        DashboardView(viewModel: dashboardViewModel, emailVerificationBannerViewModel: emailVerificationBannerViewModel)
+        DashboardView(
+          viewModel: dashboardViewModel, emailVerificationBannerViewModel: emailVerificationBannerViewModel,
+          // Some links open a sheet, which is lost if Home asks for it before it is on screen.
+          pendingNextUp: isHomeOnScreen ? $dashboardNextUp : .constant(nil))
+          .onDidAppear { isHomeOnScreen = true }
           .activityNavigation()
           .toolbar {
             if !RootTab.hasSearchTab(showsSidebar: showsSidebar) {

@@ -20,6 +20,7 @@ struct DashboardView: View {
   @Environment(\.openMoreSection) private var openMoreSection
   @Environment(\.openCalendar) private var openCalendar
   @Environment(\.switchTab) private var switchTab
+  @Binding private var pendingNextUp: NextUpDestination?
   @State private var nextUpSheet: NextUpSheet?
   @State private var dayOneSheet: DayOneSheet?
   @Environment(\.horizontalSizeClass) private var sizeClass
@@ -44,9 +45,11 @@ struct DashboardView: View {
 
   init(
     viewModel: DashboardViewModel? = nil, emailVerificationBannerViewModel: EmailVerificationBannerViewModel? = nil,
-    nuxProgressManager: NuxProgressManager? = nil
+    nuxProgressManager: NuxProgressManager? = nil,
+    pendingNextUp: Binding<NextUpDestination?> = .constant(nil)
   ) {
     self.nuxProgressManager = nuxProgressManager ?? .shared
+    _pendingNextUp = pendingNextUp
     if let viewModel {
       _viewModel = State(initialValue: viewModel)
     }
@@ -184,6 +187,17 @@ struct DashboardView: View {
       }
       .task(id: setupEvidence) { [setupEvidence, nuxProgressManager] in
         nuxProgressManager.credit(setupEvidence)
+      }
+      .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
+        Task { await viewModel.loadIfStale(after: DashboardViewModel.foregroundFreshnessWindow) }
+      }
+      .onChange(of: widgetPublication, initial: true) { _, publication in
+        publication.update.apply(to: .shared, isSignedIn: authManager.isAuthenticated)
+      }
+      .onChange(of: pendingNextUp, initial: true) { _, destination in
+        guard let destination else { return }
+        pendingNextUp = nil
+        openNextUp(destination)
       }
       .onChange(of: familyManager.familyUnitId) { _, _ in
         let service = realtimeService
@@ -473,6 +487,15 @@ extension DashboardView {
       athleteFullName: familyManager.selectedAthlete?.user?.fullName)
   }
 
+  fileprivate var widgetPublication: NextUpWidgetPublication {
+    viewModel.widgetPublication(
+      content: nextUpContent,
+      timeline: timelineViewModel,
+      isShown: !showsPendingAthleteCard,
+      isParent: familyManager.currentMember?.isParent == true,
+      athleteFullName: familyManager.selectedAthlete?.user?.fullName)
+  }
+
   @ViewBuilder
   fileprivate var nextUpCard: some View {
     NextUpCard(
@@ -531,8 +554,9 @@ extension DashboardView {
     case .settings: openMoreSection(.settings)
     case .timeline: openMoreSection(.timeline)
     case .events: openCalendar(.events)
-    case .logInteraction: nextUpSheet = .logInteraction
-    case .videoLinks: nextUpSheet = .videoLinks
+    // Both sheets hang on the Next up card, which a parent doesn't have until the athlete joins.
+    case .logInteraction: if !showsPendingAthleteCard { nextUpSheet = .logInteraction }
+    case .videoLinks: if !showsPendingAthleteCard { nextUpSheet = .videoLinks }
     }
   }
 }
@@ -561,35 +585,6 @@ private struct DashboardErrorSection: View {
   var body: some View {
     ErrorBanner(message: message, onDismiss: onDismiss)
       .accessibilityAddTraits(.updatesFrequently)
-  }
-}
-
-private struct DashboardLogoutButton: View {
-  let isLoggingOut: Bool
-  let onLogout: () async -> Void
-
-  var body: some View {
-    SignOutButton(
-      action: onLogout,
-      label: {
-        HStack {
-          Image(systemName: "rectangle.portrait.and.arrow.right")
-            .accessibilityHidden(true)
-          Text(isLoggingOut ? String(localized: "Logging out...") : String(localized: "Log out"))
-            .font(.brand(.callout, weight: .semibold))
-        }
-        .frame(maxWidth: .infinity)
-        .frame(minHeight: 48)
-        .foregroundStyle(.white)
-        .background(Color.Brand.red600)
-        .clipShape(.rect(cornerRadius: 8))
-      }
-    )
-    .disabled(isLoggingOut)
-    .opacity(isLoggingOut ? 0.6 : 1)
-    .padding(.horizontal)
-    .accessibilityLabel(isLoggingOut ? String(localized: "Logging out") : String(localized: "Log out"))
-    .accessibilityHint("Ends your session and returns to the login screen")
   }
 }
 

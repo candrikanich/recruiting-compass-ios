@@ -143,6 +143,39 @@ final class DashboardViewModelCacheTests: XCTestCase {
     XCTAssertTrue(announcer.announcedMessages.isEmpty)
   }
 
+  // MARK: - Home Screen widget
+
+  private func widgetUpdate() -> NextUpWidgetUpdate {
+    var input = NextUpContent.Input()
+    input.progress.checklist.dismissedAt = now
+    let timeline = TimelineViewModel(
+      tasksService: MockTasksService(), apiService: MockTimelineAPIService(), preferenceService: MockPreferenceManager(),
+      authManager: auth, familyManager: familyManager, dashboardService: dashboard, dashboardCache: cache)
+    return sut.widgetPublication(
+      content: NextUpContent(input), timeline: timeline, isShown: true, isParent: false, athleteFullName: nil).update
+  }
+
+  func testTheWidgetWaitsForTheFreshDashboard() async {
+    seed()
+    var during: NextUpWidgetUpdate?
+    summary.gate = { [unowned self] in during = widgetUpdate() }
+
+    await sut.fetchDashboardData()
+
+    XCTAssertEqual(during, .keep)
+    XCTAssertEqual(widgetUpdate(), .show(step: nil, then: nil, viewer: .player))
+  }
+
+  func testAFailedRefreshLeavesTheWidgetAlone() async {
+    seed()
+    summary.result = .failure(URLError(.notConnectedToInternet))
+    dashboard.shouldThrowFetchStats = true
+
+    await sut.fetchDashboardData()
+
+    XCTAssertEqual(widgetUpdate(), .keep)
+  }
+
   // MARK: - Isolation
 
   func testAnotherAccountsDashboardIsNeverShownAndIsRemoved() async {

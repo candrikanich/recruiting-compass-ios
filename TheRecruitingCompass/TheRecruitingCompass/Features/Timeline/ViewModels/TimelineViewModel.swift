@@ -149,7 +149,7 @@ final class TimelineViewModel {
   private let dashboardCache: DashboardCache
   private let now: @Sendable () -> Date
   /// The steps on screen came from the device and no newer answer has replaced them.
-  private var isShowingCachedOverview = false
+  private(set) var isShowingCachedOverview = false
   private let overviewErrorReporter: @MainActor (Error) -> Void
   private let tasksService: any TasksManaging
   private let apiService: any TimelineAPIManaging

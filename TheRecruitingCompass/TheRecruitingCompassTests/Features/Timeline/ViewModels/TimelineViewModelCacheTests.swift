@@ -92,6 +92,22 @@ final class TimelineViewModelCacheTests: XCTestCase {
     XCTAssertEqual(storedSteps, ["fresh"])
   }
 
+  /// The Home Screen widget waits on this, so it never dates saved steps as new.
+  func testSavedStepsAreMarkedUntilFreshOnesArrive() async {
+    seed()
+    api.shouldThrowError = true
+    await sut.loadSummary()
+    XCTAssertTrue(sut.isShowingCachedOverview)
+    let publication = DashboardViewModel(familyManager: family).widgetPublication(
+      content: NextUpContent(.init(schoolCount: 1, coachCount: 1)), timeline: sut, isShown: true, isParent: false,
+      athleteFullName: nil)
+    XCTAssertEqual(publication.update, .keep)
+
+    api.shouldThrowError = false
+    await sut.loadSummary()
+    XCTAssertFalse(sut.isShowingCachedOverview)
+  }
+
   func testAnotherAthletesSavedStepsNeverShow() async {
     let mine = scope
     seed(DashboardCacheScope(

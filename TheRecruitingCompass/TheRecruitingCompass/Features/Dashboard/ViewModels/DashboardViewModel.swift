@@ -40,6 +40,8 @@ final class DashboardViewModel {
   /// distinguish "no coaches yet" from "caught up" in the follow-up widget's empty state.
   var allCoaches: [Coach] = []
   var allSchools: [School] = []
+  /// By id, for the Home Screen widget. Unlike `allSchools`, kept when the coach follow-up card is hidden.
+  var schoolNames: [String: String] = [:]
   var metrics: [PerformanceMetric] = []
   var interactionTrends: [InteractionTrend] = []
   /// Most recent interaction of any age; drives the "Last one" line when the 30-day window is empty.
@@ -94,6 +96,9 @@ final class DashboardViewModel {
   /// How long a completed load stays fresh for passive triggers (the view reappearing); explicit triggers —
   /// pull-to-refresh, a mutation, an athlete switch — always reload.
   static let freshnessWindow: TimeInterval = 60
+  /// Home stays loaded while the app is suspended, for days at a time. Longer than the window above because
+  /// people come back far more often than Home changes, but the Home Screen widget needs it to happen.
+  static let foregroundFreshnessWindow: TimeInterval = 86_400
 
   /// The load in flight, so a passive trigger can join it and an explicit one can replace it.
   private var loadTask: Task<Void, Never>?
@@ -101,7 +106,7 @@ final class DashboardViewModel {
   private var loadTaskKey: String?
   /// Who and what the last completed load was for; a different athlete or family is never "fresh".
   private var lastLoadedKey: String?
-  private var lastLoadedAt: Date?
+  private(set) var lastLoadedAt: Date?
   private var lastFetchStartedAt: Date?
   /// When the oldest realtime event not yet answered by a refresh arrived.
   private var pendingRealtimeEventAt: Date?
@@ -302,13 +307,13 @@ final class DashboardViewModel {
 
   /// The view's `.task`: joins a load in flight and skips one entirely while the last load is fresh. A load for
   /// another athlete, or one already cancelled, is replaced: joining it would leave this athlete never loaded.
-  func loadIfStale() async {
+  func loadIfStale(after window: TimeInterval = freshnessWindow) async {
     if let loadTask, loadTaskKey == currentLoadKey, !loadTask.isCancelled {
       await loadTask.value
       return
     }
     if let lastLoadedAt, lastLoadedKey == currentLoadKey,
-       now().timeIntervalSince(lastLoadedAt) < Self.freshnessWindow {
+       now().timeIntervalSince(lastLoadedAt) < window {
       return
     }
     await fetchDashboardData()
@@ -710,6 +715,7 @@ final class DashboardViewModel {
     do {
       let schools = try await dashboardService.fetchSchools(familyUnitId: familyUnitId)
       allSchools = schools
+      schoolNames = Self.names(of: schools)
       let schoolIds = schools.map(\.id)
       guard !schoolIds.isEmpty else {
         clearCoachTotals()

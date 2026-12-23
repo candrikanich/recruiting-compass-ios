@@ -53,6 +53,28 @@ final class DeepLinkHandlerTests: XCTestCase {
     XCTAssertEqual(route, .unknown)
   }
 
+  func testNextUpLinks_pinnedSpelling_openEveryDestination() {
+    let links: [String: NextUpDestination] = [
+      "add-school": .addSchool, "coaches": .coaches, "settings": .settings, "timeline": .timeline,
+      "events": .events, "log-interaction": .logInteraction, "video-links": .videoLinks
+    ]
+    XCTAssertEqual(Set(links.values), Set(NextUpDestination.allCases))
+    for (name, destination) in links {
+      let url = URL(string: "recruiting-compass://next-up/\(name)")!
+      XCTAssertEqual(DeepLinkHandler.parse(url), .nextUp(destination), name)
+      XCTAssertEqual(DeepLinkHandler.url(for: destination), url)
+    }
+  }
+
+  func testNextUpLinks_anythingElseIsUnknown() {
+    for link in [
+      "recruiting-compass://next-up", "recruiting-compass://next-up/", "recruiting-compass://next-up/logout",
+      "recruiting-compass://next-up/timeline/extra", "https://myrecruitingcompass.com/next-up/timeline"
+    ] {
+      XCTAssertEqual(DeepLinkHandler.parse(URL(string: link)!), .unknown, link)
+    }
+  }
+
   func testJoinUniversalLinkParsesToJoinInvite() {
     let url = URL(string: "https://myrecruitingcompass.com/join?token=abc123")!
     XCTAssertEqual(DeepLinkHandler.parse(url), .joinInvite(token: "abc123"))

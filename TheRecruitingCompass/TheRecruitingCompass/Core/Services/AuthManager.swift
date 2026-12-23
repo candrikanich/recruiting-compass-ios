@@ -29,6 +29,7 @@ final class AuthManager: AuthManaging {
   private let biometricEnabledKey = "biometricEnabled"
   private let biometricService: any BiometricServiceProtocol
   private let accountProvisioning: any AccountProvisioning
+  private let widgetSnapshots: WidgetSnapshotStore
 
   var biometricEnabled: Bool {
     (try? keychain.load(Bool.self, forKey: biometricEnabledKey)) ?? false
@@ -38,8 +39,10 @@ final class AuthManager: AuthManaging {
     supabaseManager: (any SupabaseManaging)? = nil,
     biometricService: (any BiometricServiceProtocol)? = nil,
     accountProvisioning: (any AccountProvisioning)? = nil,
-    persistSession: ((Session) throws -> Void)? = nil
+    persistSession: ((Session) throws -> Void)? = nil,
+    widgetSnapshots: WidgetSnapshotStore = .shared
   ) {
+    self.widgetSnapshots = widgetSnapshots
     self.persistSession = persistSession ?? { try KeychainHelper.shared.save($0, forKey: AuthManager.sessionKeyName) }
     self.supabaseManager = supabaseManager ?? SupabaseManager.shared
     self.biometricService = biometricService ?? BiometricService()
@@ -320,6 +323,7 @@ final class AuthManager: AuthManaging {
     self.session = nil
     self.isAuthenticated = false
     self.isLocked = false
+    widgetSnapshots.save(.signedOut)
 
     // Clear session from Keychain
     try? keychain.delete(forKey: sessionKey)
@@ -425,5 +429,7 @@ final class AuthManager: AuthManaging {
     self.parentSignupThisSession = nil
     self.isAuthenticated = false
     self.isLocked = false
+    // A launch with an expired session never had a user, so nothing that watches for sign-out would clear it.
+    widgetSnapshots.save(.signedOut)
   }
 }

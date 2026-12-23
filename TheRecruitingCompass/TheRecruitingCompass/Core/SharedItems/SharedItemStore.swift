@@ -13,9 +13,7 @@ struct SharedItemStore: Sendable {
     case unavailable
   }
 
-  static let appGroup = "group.com.chrisandrikanich.TheRecruitingCompass"
-  static let shared = SharedItemStore(
-    directory: FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup))
+  static let shared = SharedItemStore(directory: AppGroup.directory)
 
   private let itemsFolder: URL?
   private let ownerFile: URL?
