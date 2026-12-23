@@ -1,12 +1,14 @@
-You can now save the searches and filters you use most.
+Home now shows you what to do next, and you can put it on your Home Screen.
 
-• Save a search on the Schools or Coaches list, then bring it back anytime from the new Saved menu. Star your favorites and swipe to delete the rest.
-• Your recent searches now show up when you tap the search field.
-• Search everything in one place: tap the magnifying glass on your Dashboard to find schools, coaches, interactions and events.
-• Interactions is back in the iPhone tab bar, and iPhone and iPad now share the same navigation.
-• Schools, coaches and interactions load with a smoother animation, and the favorite star now fills in when you tap it.
-• Deleting your account or removing a family member now takes a press and hold, so it can't happen by accident.
-• Your Dashboard loads faster.
-• Resending a family invite is more reliable.
-• New answers in Help.
-• Updated Terms of Service, Privacy Policy and plan details.
+• Next up: one short list of your most useful next steps, right at the top of Home.
+• New Home Screen widget with your next step. Parents see their athlete's.
+• Calendar puts events and deadlines in one place, with a month view.
+• Track recommendation letters under Documents.
+• Been away a few days? Home shows what changed.
+• Parents get steps to work on before their athlete joins.
+• See and answer coach interest in the new Inbox tab in Player details.
+• Shorter forms for adding schools, coaches and events.
+• Home opens faster, with simpler menu names throughout.
+• Fixed Face ID not asking when you open the app fresh.
+• Fixed some schools getting the wrong division or conference.
+• Clearer messages when a change can't be saved.
