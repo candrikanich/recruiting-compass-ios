@@ -76,7 +76,8 @@ private struct SharedItemCard: View {
 
       Button("Discard", action: onDiscard)
         .buttonStyle(.bordered)
-        .frame(minHeight: 44)
+        // A frame outside the button adds space, not tap area.
+        .controlSize(.large)
         .accessibilityLabel("Discard \(item.title)")
     }
     .frame(maxWidth: .infinity, alignment: .leading)
