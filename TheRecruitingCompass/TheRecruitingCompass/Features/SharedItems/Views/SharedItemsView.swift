@@ -3,6 +3,9 @@ import SwiftUI
 /// What was shared from other apps and is waiting for review. Reached from the More row and the Home card.
 struct SharedItemsView: View {
   var inbox: SharedItemsInbox = .shared
+  var makeReview: @MainActor (SharedItem, SharedItemsInbox) -> SharedItemReviewViewModel = {
+    SharedItemReviewViewModel(item: $0, inbox: $1)
+  }
   @State private var itemToDiscard: SharedItem?
   @State private var reviewing: SharedItemReviewViewModel?
 
@@ -48,7 +51,7 @@ struct SharedItemsView: View {
           ForEach(inbox.items) { item in
             SharedItemCard(
               item: item,
-              onReview: { reviewing = SharedItemReviewViewModel(item: item, inbox: inbox) },
+              onReview: { reviewing = makeReview(item, inbox) },
               onDiscard: { itemToDiscard = item }
             )
           }
@@ -99,11 +102,12 @@ private struct SharedItemCard: View {
   private var buttons: some View {
     Button("Review", action: onReview)
       .buttonStyle(.borderedProminent)
-      .frame(minHeight: 44)
+      // A frame outside the button adds space, not tap area.
+      .controlSize(.large)
       .accessibilityLabel("Review \(item.title)")
     Button("Discard", action: onDiscard)
       .buttonStyle(.bordered)
-      .frame(minHeight: 44)
+      .controlSize(.large)
       .accessibilityLabel("Discard \(item.title)")
   }
 }

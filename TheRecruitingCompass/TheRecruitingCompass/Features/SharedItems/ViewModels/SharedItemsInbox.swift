@@ -67,11 +67,13 @@ final class SharedItemsInbox {
   private func remove(_ item: SharedItem, onFailure message: String) {
     do {
       try store.remove(item)
+      reload()
     } catch {
       logger.error("Couldn't delete a shared item: \(error.localizedDescription)")
-      errorText = message
+      reload()
+      // A delete that failed partway can still have taken the item off the list.
+      if items.contains(item) { errorText = message }
     }
-    reload()
   }
 
   /// Only a sign-out the user chose deletes items. When the app signs someone out itself, there is no chance to warn,

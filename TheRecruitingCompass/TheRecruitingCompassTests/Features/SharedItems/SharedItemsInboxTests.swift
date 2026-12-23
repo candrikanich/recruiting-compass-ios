@@ -157,6 +157,11 @@ final class SharedItemsInboxTests: XCTestCase {
     XCTAssertEqual(user.id, id.uuidString.lowercased())
   }
 
+  func test_userWithoutAnyProfile_hasTheSameIDAsTheDatabaseRow() {
+    let id = UUID()
+    XCTAssertEqual(SupabaseManager.userWithoutProfile(id: id, email: "player@example.com").id, id.uuidString.lowercased())
+  }
+
   // MARK: Where it shows
 
   func test_menuRow_onlyWhenTheExtensionShipsAndTheSwitchIsOn() async {

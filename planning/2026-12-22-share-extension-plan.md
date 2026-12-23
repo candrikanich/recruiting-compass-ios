@@ -8,9 +8,9 @@ The app side is built first and the share extension last, so nobody sees a share
 |---|---|---|
 | 2a. App Group | `group.com.chrisandrikanich.TheRecruitingCompass`: Apple registration, entitlement, a signed Xcode Cloud archive. **Owned by #916**, which needs the same setup. | Cloud archive succeeds |
 | 2b. Storage and list | `SharedItemStore`, the Shared items list, More row, Home card, `share_inbox` switch, deletion with a warning when the user signs out | Unit tests for sign-out, account switching and the switch |
-| 3. Videos and PDFs | Prefilled `AddEditVideoLinkView` and `DocumentUploadSheet`; ask which athlete if there are several | Save one of each as a parent and as an athlete |
+| 3. Videos and PDFs | Prefilled `AddEditVideoLinkView` and `DocumentUploadSheet`; ask which athlete if there are several | Unit and UI tests with stand-in services; the real save moved to step 5 (Chris, 2026-12-22) |
 | 4. Events | `SharedPageParser`, prefilled `CreateEventView`, a visible "Choose a date" state. Builds on PR #919 (merged), which rewrote the form. | Tests based on all 15 page reports |
-| 5. Extension and launch | Real extension target, tip, Help article, What's New, usage counts, privacy manifest and App Store metadata check | Full run on an iPhone |
+| 5. Extension and launch | Real extension target, tip, Help article, What's New, usage counts, privacy manifest and App Store metadata check | Full run on an iPhone, including saving a video link and a PDF to a real account as a parent and as an athlete. Must pass before anything ships. |
 
 ## Rules for every step
 
