@@ -4,6 +4,8 @@ import Supabase
 enum PayerClaimError: Error, Equatable {
   case notConfigured
   case unauthenticated
+  /// The session is not the account this claim was started for.
+  case accountChanged
   /// The server answered and refused (a 4xx): sending the same claim again cannot succeed.
   case rejected(Int)
   /// A 5xx, a throttle or no answer at all: the claim may well succeed later.
@@ -13,7 +15,7 @@ enum PayerClaimError: Error, Equatable {
 }
 
 protocol PayerClaimSending: Sendable {
-  func claim(originalTransactionId: String) async throws
+  func claim(originalTransactionId: String, userId: String) async throws
 }
 
 /// `POST /api/billing/claim` (web#1936): the signed-in payer vouches for an App Store transaction they bought, which
@@ -23,13 +25,13 @@ struct PayerClaimClient: PayerClaimSending {
 
   private let session: URLSession
   private let baseURLOverride: URL?
-  private let accessTokenProvider: @Sendable () async -> String?
+  private let accessTokenProvider: @Sendable () async -> AccountToken?
 
   init(
     session: URLSession = .shared,
     baseURLOverride: URL? = nil,
-    accessTokenProvider: @escaping @Sendable () async -> String? = {
-      try? await SupabaseManager.shared.client.auth.session.accessToken
+    accessTokenProvider: @escaping @Sendable () async -> AccountToken? = {
+      try? await AccountToken.current(in: .shared)
     }
   ) {
     self.session = session
@@ -37,9 +39,14 @@ struct PayerClaimClient: PayerClaimSending {
     self.accessTokenProvider = accessTokenProvider
   }
 
-  func claim(originalTransactionId: String) async throws {
+  func claim(originalTransactionId: String, userId: String) async throws {
     guard let baseURL = baseURLOverride ?? SupabaseConfig.apiBaseURL else { throw PayerClaimError.notConfigured }
-    guard let token = await accessTokenProvider(), !token.isEmpty else { throw PayerClaimError.unauthenticated }
+    guard let account = await accessTokenProvider(), !account.accessToken.isEmpty else {
+      throw PayerClaimError.unauthenticated
+    }
+    // Checked on every attempt: a claim belongs to the account that started it.
+    guard account.userId.lowercased() == userId.lowercased() else { throw PayerClaimError.accountChanged }
+    let token = account.accessToken
 
     var request = URLRequest(url: baseURL.appendingPathComponent(Self.path))
     request.addClientHeaders()

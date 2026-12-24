@@ -7,8 +7,11 @@ final class MockAccountProvisioning: AccountProvisioning, @unchecked Sendable {
   /// (e.g. AuthManager.isAuthenticated) at the exact moment flush runs, to prove ordering.
   var onFlush: (@MainActor () -> Void)?
 
-  func flushPendingOnboardingStep1() async {
+  private(set) var flushedUserIds: [String] = []
+
+  func flushPendingOnboardingStep1(for userId: String) async {
     flushCallCount += 1
+    flushedUserIds.append(userId)
     await MainActor.run { self.onFlush?() }
   }
 }

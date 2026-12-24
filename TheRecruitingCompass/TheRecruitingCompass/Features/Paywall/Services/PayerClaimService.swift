@@ -55,7 +55,7 @@ final class PayerClaimService: @unchecked Sendable {
     for attempt in 0...backoff.count {
       if attempt > 0 { await sleep(backoff[attempt - 1]) }
       do {
-        try await sender.claim(originalTransactionId: id)
+        try await sender.claim(originalTransactionId: id, userId: userId)
         acknowledge(id, userId: userId)
         return true
       } catch let error as PayerClaimError where !error.isRetryable {

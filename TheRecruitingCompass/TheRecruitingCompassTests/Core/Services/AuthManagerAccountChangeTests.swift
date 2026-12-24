@@ -383,7 +383,7 @@ private final class HeldProvisioning: AccountProvisioning, @unchecked Sendable {
   var gate: AsyncGate?
   nonisolated deinit {}
 
-  func flushPendingOnboardingStep1() async {
+  func flushPendingOnboardingStep1(for userId: String) async {
     await gate?.wait()
   }
 }

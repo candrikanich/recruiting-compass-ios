@@ -79,11 +79,13 @@ class AccountChangeTestCase: XCTestCase {
   func startLaunch(
     provisioning: any AccountProvisioning = MockAccountProvisioning(),
     biometrics: (any BiometricServiceProtocol)? = nil,
-    pushNotifications: (any PushNotificationManaging)? = nil
+    pushNotifications: (any PushNotificationManaging)? = nil,
+    signOutPatience: Duration = .seconds(10)
   ) -> AuthManager {
     manager = makeManager()
     return AuthManager(
       supabaseManager: manager, biometricService: biometrics, accountProvisioning: provisioning,
+      signOutPatience: signOutPatience,
       widgetSnapshots: WidgetSnapshotStore(directory: widgetDirectory, reloadWidgets: {}),
       pushNotifications: pushNotifications
     )
@@ -92,9 +94,13 @@ class AccountChangeTestCase: XCTestCase {
   func launch(
     provisioning: any AccountProvisioning = MockAccountProvisioning(),
     biometrics: (any BiometricServiceProtocol)? = nil,
-    pushNotifications: (any PushNotificationManaging)? = nil
+    pushNotifications: (any PushNotificationManaging)? = nil,
+    signOutPatience: Duration = .seconds(10)
   ) async -> AuthManager {
-    let auth = startLaunch(provisioning: provisioning, biometrics: biometrics, pushNotifications: pushNotifications)
+    let auth = startLaunch(
+      provisioning: provisioning, biometrics: biometrics, pushNotifications: pushNotifications,
+      signOutPatience: signOutPatience
+    )
     await finishedChecking(auth)
     return auth
   }

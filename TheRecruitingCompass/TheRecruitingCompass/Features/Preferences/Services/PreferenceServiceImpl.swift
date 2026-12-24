@@ -169,7 +169,7 @@ final class PreferenceServiceImpl: PreferenceManaging, Sendable {
         if let repairedData = repairBoolIntMismatch(in: jsonData, error: decodeError),
            let decoded = try? JSONDecoder().decode(T.self, from: repairedData) {
           logger.warning("[\(category.rawValue)] Repaired Bool/Int type mismatch — re-saving corrected data")
-          _ = try? await savePreferences(category: category, data: decoded)
+          _ = try? await savePreferences(category: category, userId: userId, data: decoded)
           return decoded
         }
         throw decodeError

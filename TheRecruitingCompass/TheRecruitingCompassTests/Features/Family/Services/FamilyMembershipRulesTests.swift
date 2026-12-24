@@ -15,7 +15,7 @@ final class FamilyMembershipRulesTests: XCTestCase {
     var client = FamilyAPIClient(
       session: URLSession(configuration: config),
       baseURL: URL(string: "https://api.test.invalid"),
-      tokenProvider: { "tok-1" }
+      tokenProvider: { AccountToken(userId: "user-1", accessToken: "tok-1") }
     )
     client.busyRetryDelay = .zero
     return client
@@ -212,5 +212,37 @@ final class FamilyMembershipRulesTests: XCTestCase {
     } catch {
       XCTAssertEqual(error.localizedDescription, message, file: file, line: line)
     }
+  }
+
+  // MARK: - The automatic retry and the starting account (ios#971)
+
+  private func client(accounts: [String]) -> FamilyAPIClient {
+    let tokens = TokenSequence(accounts)
+    let config = URLSessionConfiguration.ephemeral
+    config.protocolClasses = [StubURLProtocol.self]
+    var client = FamilyAPIClient(
+      session: URLSession(configuration: config),
+      baseURL: URL(string: "https://api.test.invalid"),
+      tokenProvider: { tokens.next() }
+    )
+    client.busyRetryDelay = .zero
+    return client
+  }
+
+  func test_busyRetry_staysWithTheStartingAccount() async {
+    nonisolated(unsafe) var sent: [String?] = []
+    respond(409, #"{"message":"Try again.","data":{"code":"family_busy_retry"}}"#) {
+      sent.append($0.value(forHTTPHeaderField: "Authorization"))
+    }
+
+    do {
+      _ = try await client(accounts: ["user-1", "user-2"]).joinFamily(familyCode: "FAM-1")
+      XCTFail("expected the busy answer")
+    } catch FamilyError.busyRetry {
+    } catch {
+      XCTFail("unexpected \(error)")
+    }
+
+    XCTAssertEqual(sent, ["Bearer tok-user-1"])
   }
 }
