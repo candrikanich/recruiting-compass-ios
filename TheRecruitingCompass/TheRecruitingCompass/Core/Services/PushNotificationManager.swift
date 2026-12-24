@@ -105,11 +105,15 @@ final class PushNotificationManager: NSObject, PushNotificationManaging {
             return
         }
         currentTokenString = hex
+        await saveDeviceToken(hex, userId: userId)
+    }
+
+    private func saveDeviceToken(_ token: String, userId: String) async {
         do {
             try await supabaseManager.client
                 .from("device_tokens")
                 .upsert(
-                    DeviceTokenRow(userId: userId, token: hex, platform: "ios", environment: APNsEnvironment.current),
+                    DeviceTokenRow(userId: userId, token: token, platform: "ios", environment: APNsEnvironment.current),
                     onConflict: "user_id,token"
                 )
                 .execute()
@@ -138,6 +142,10 @@ final class PushNotificationManager: NSObject, PushNotificationManaging {
             logger.info("Device token deleted")
         } catch {
             logger.error("Device token deletion failed: \(error.localizedDescription)")
+        }
+        // Saved again when the device was registered while the removal was pending.
+        if currentTokenString == token, authManager.user?.id == userId {
+            await saveDeviceToken(token, userId: userId)
         }
     }
 

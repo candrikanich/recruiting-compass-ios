@@ -91,6 +91,17 @@ final class AuthManagerAccountBindingTests: XCTestCase {
     XCTAssertEqual(supabase.restoredRefreshTokens, ["refresh"])
   }
 
+  func testClientTokens_areKeptAfterAFailedSignUp() async throws {
+    supabase.signInResult = .success((user: user, session: session))
+    try await sut.login(email: "a@example.com", password: "pw", captchaToken: "t")
+    supabase.currentAuthUserIdResult = "user-1"
+    supabase.signUpResult = .failure(URLError(.timedOut))
+
+    try? await signUp()
+
+    XCTAssertEqual(supabase.restoredRefreshTokens, [])
+  }
+
   func testLinkSignIn_thatFails_leavesNothingToRestore() async throws {
     supabase.signInResult = .success((user: user, session: session))
     try await sut.login(email: "a@example.com", password: "pw", captchaToken: "t")

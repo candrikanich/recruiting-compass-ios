@@ -1,3 +1,4 @@
+import Supabase
 import XCTest
 @testable import TheRecruitingCompass
 
@@ -115,7 +116,121 @@ final class AccountActionOrderTests: AccountChangeTestCase {
     try await out.value
   }
 
+  func testRequestPastTheLimit_isEnded() async throws {
+    let auth = await launch(signOutPatience: .milliseconds(200))
+    try await login(auth, Self.userA)
+    backend.signOutLosesAnswer = true
+    backend.hold(.signOut)
+    let out = Task { try await auth.logout() }
+    await waitUntil { !auth.isAuthenticated }
+    try await login(auth, Self.userB)
+
+    backend.release(.signOut)
+    // Longer than the SDK waits before repeating a request.
+    try await Task.sleep(for: .seconds(2))
+    try await out.value
+
+    XCTAssertEqual(backend.signOutRequests, 1)
+    assertSignedIn(auth, as: Self.userB)
+  }
+
+  func testLaterAction_startsAfterTheEarlierRequestHasReturned() async throws {
+    let supabase = MockSupabaseManager()
+    let auth = AuthManager(
+      supabaseManager: supabase, accountProvisioning: MockAccountProvisioning(),
+      signOutPatience: .milliseconds(100), pushNotifications: MockPushNotificationManager()
+    )
+    await finishedChecking(auth)
+    // A request that does not stop when it is ended.
+    let gate = AsyncGate(timeout: .seconds(20))
+    supabase.signOutGate = gate
+    supabase.signInResult = .success((user: session(for: Self.userB).user, session: session(for: Self.userB)))
+    let out = Task { try await auth.logout() }
+    let entered = await gate.untilEntered()
+    XCTAssertTrue(entered)
+    let next = Task { try await self.login(auth, Self.userB) }
+    await settle()
+
+    XCTAssertNil(supabase.capturedSignInCaptchaToken, "the next action has not started")
+    gate.open()
+    try await out.value
+    try await next.value
+    XCTAssertEqual(auth.user?.id, Self.userB)
+  }
+
+  func testDeviceRegistration_staysInPlaceForTheCurrentAccount() async throws {
+    let relay = PushRelay()
+    let auth = await launch(pushNotifications: relay, signOutPatience: .milliseconds(200))
+    let push = try makePush(auth)
+    relay.push = push
+    try await login(auth, Self.userA)
+    await push.registerDeviceToken(Data([1, 2]))
+    XCTAssertEqual(backend.deviceOwners, [Self.userA])
+    backend.hold(.deviceRemoval)
+    let out = Task { try await auth.logout() }
+    await waitUntil { !auth.isAuthenticated }
+    try await out.value
+    try await login(auth, Self.userA)
+    await push.registerDeviceToken(Data([1, 2]))
+
+    backend.release(.deviceRemoval)
+    await settle()
+
+    XCTAssertEqual(backend.deviceOwners, [Self.userA])
+  }
+
+  func testDeviceRegistration_isNotSavedForAnAccountNoLongerCurrent() async throws {
+    let relay = PushRelay()
+    let auth = await launch(pushNotifications: relay, signOutPatience: .milliseconds(200))
+    let push = try makePush(auth)
+    relay.push = push
+    try await login(auth, Self.userA)
+    await push.registerDeviceToken(Data([1, 2]))
+    backend.hold(.deviceRemoval)
+    let out = Task { try await auth.logout() }
+    await waitUntil { !auth.isAuthenticated }
+    try await out.value
+    try await login(auth, Self.userB)
+    await push.registerDeviceToken(Data([1, 2]))
+
+    backend.release(.deviceRemoval)
+    await settle()
+
+    XCTAssertEqual(backend.deviceSaves, [Self.userA, Self.userB])
+  }
+
+  func testDeviceRegistration_isNotRestoredAfterTheAccountIsLeft() async throws {
+    let auth = try await signedIn(Self.userA)
+    let push = try makePush(auth)
+    await push.registerDeviceToken(Data([1, 2]))
+
+    await push.deleteDeviceToken()
+
+    XCTAssertEqual(backend.deviceOwners, [])
+  }
+
+  func testClientTokens_areKeptWhenAlreadyCurrent() async throws {
+    let auth = try await signedIn(Self.userA)
+    _ = try await manager.client.auth.refreshSession()
+    let current = manager.client.auth.currentSession?.refreshToken
+    XCTAssertNotEqual(current, auth.session?.refreshToken)
+
+    let outcome = await Task {
+      try await auth.login(email: "nobody@example.com", password: "pw", captchaToken: "t")
+    }.result
+
+    XCTAssertThrowsError(try outcome.get())
+    XCTAssertEqual(manager.client.auth.currentSession?.refreshToken, current)
+  }
+
   // MARK: - Helpers
+
+  private func makePush(_ auth: AuthManager) throws -> PushNotificationManager {
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: "AccountActionOrder-\(UUID().uuidString)"))
+    return PushNotificationManager(
+      supabaseManager: manager, authManager: auth, defaults: defaults, isRunningOnSimulator: false
+    )
+  }
 
   /// Lets a request that does not have to wait run to its end, so one that does is told apart from it.
   private func settle() async {
@@ -137,4 +252,17 @@ final class AccountActionOrderTests: AccountChangeTestCase {
     XCTAssertNil(savedSession, line: line)
     XCTAssertNil(clientUserId, line: line)
   }
+}
+
+/// Hands `AuthManager` a push manager that can only be built once `AuthManager` exists.
+@MainActor
+private final class PushRelay: PushNotificationManaging {
+  nonisolated deinit {}
+  var push: PushNotificationManager?
+  func requestPermission() async {}
+  func registerDeviceToken(_ token: Data) async { await push?.registerDeviceToken(token) }
+  func deleteDeviceToken() async { await push?.deleteDeviceToken() }
+  func handleNotificationTap(payload: [AnyHashable: Any]) -> NotificationDestination? { nil }
+  func syncBadgeCount() async {}
+  func clearBadge() {}
 }

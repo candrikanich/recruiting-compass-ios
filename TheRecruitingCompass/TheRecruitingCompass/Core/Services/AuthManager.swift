@@ -514,6 +514,8 @@ extension AuthManager {
   /// Keeps the Supabase client on the account the app shows after a sign-in fails.
   private func returnClientToShownAccount() async {
     guard let shown = session else { return }
+    // Nothing to do when the client is already on this account: its tokens are the newer ones.
+    if (try? await supabaseManager.currentAuthUserId()) == shown.user.id.lowercased() { return }
     do {
       try await supabaseManager.setSession(accessToken: shown.accessToken, refreshToken: shown.refreshToken)
     } catch {
@@ -521,27 +523,28 @@ extension AuthManager {
     }
   }
 
-  /// Waits for `work` no longer than `signOutPatience`, then leaves it running.
-  private func waitBriefly(for work: @escaping @MainActor () async -> Void) async {
+  /// Waits for `work` no longer than `signOutPatience`, and returns it, possibly still running.
+  @discardableResult
+  private func waitBriefly(for work: @escaping @MainActor () async -> Void) async -> Task<Void, Never> {
     let (finished, signal) = AsyncStream.makeStream(of: Void.self)
     let timer = Task { [signOutPatience] in
       try? await Task.sleep(for: signOutPatience)
       signal.finish()
     }
-    Task {
+    let running = Task {
       await work()
       timer.cancel()
       signal.finish()
     }
     for await _ in finished {}
+    return running
   }
 
   private func performLogout() async {
     let push = pushNotifications ?? PushNotificationManager.shared
     // Delete device token before clearing user identity
     await waitBriefly { await push.deleteDeviceToken() }
-    // The SDK drops its stored session before the request, so giving up on the answer leaves nothing behind.
-    await waitBriefly { [supabaseManager] in
+    let request = await waitBriefly { [supabaseManager] in
       do {
         try await supabaseManager.signOut()
       } catch {
@@ -549,6 +552,9 @@ extension AuthManager {
         logger.warning("Sign-out from Supabase failed, local session will be cleared: \(error.localizedDescription)")
       }
     }
+    // Ended, and returned, before the next account action starts.
+    request.cancel()
+    await request.value
 
     // Again, with the clear below: a request started during the awaits above read the earlier value.
     accountGeneration += 1
