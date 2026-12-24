@@ -134,3 +134,21 @@ No auto-delete, compress, or review candidates found by the scanner this run.
 - Kept: 0 files (active/future-looking)
 
 Scanner found nothing to delete, compress or review.
+
+## Doc Cleanup Run — 2026-12-24
+- Deleted: 0 files (session debris)
+- Compressed: 8 files → 7 entries in docs/history/
+- Kept: 33 files (active, future-looking or referenced)
+
+Earlier runs from fresh worktrees found nothing because checkout time falls inside the scanner's 7-day skip.
+This run set file mtimes to the last commit date before scanning.
+
+| Doc | Domain | Summary |
+|-----|--------|---------|
+| 2026-08-30-native-ipad-design.md + plan | ios | Native iPad layout, shipped; shell later replaced by #830 |
+| 2026-12-17-hig-nav-830-plan.md | ios | One sidebarAdaptable TabView for iPhone and iPad |
+| 2026-12-18-global-search-836-plan.md | ios | Global search across four record types |
+| 2026-08-30-school-detail-fixes.md | schools | School detail fixes (#86) |
+| 2026-09-23-issue-140-fuzzy-school-autocomplete.md | schools | Typo-tolerant Add School autocomplete (#140) |
+| 2026-10-22-ios-test-lock.md | testing | One lock for simulator test runs |
+| 2026-08-23-metric-grouping-contract.md | ui | Metric picker grouping for six sports |
