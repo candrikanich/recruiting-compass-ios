@@ -67,7 +67,7 @@ final class NextUpRankingTests: XCTestCase {
     for step in NextUpSetupStep.all(isParent: false, athleteName: "") {
       XCTAssertEqual(NextUpItem(step).destination, expected[step.key], step.key.rawValue)
     }
-    XCTAssertEqual(NextUpItem(WhatMattersItem.next("t")).destination, .timeline)
+    XCTAssertEqual(NextUpItem(WhatMattersItem.next("t")).destination, .task(id: "t"))
   }
 }
 

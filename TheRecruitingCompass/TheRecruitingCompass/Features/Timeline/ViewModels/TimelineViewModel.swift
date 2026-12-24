@@ -559,3 +559,9 @@ extension TimelineViewModel {
     return refusedScope == familyManager.dashboardCacheScope(userId: authManager.user?.id)
   }
 }
+
+extension TimelineViewModel {
+  func grade(ofTask taskId: String) -> Int? {
+    tasksByGrade.first { $0.value.contains { $0.id == taskId } }?.key
+  }
+}

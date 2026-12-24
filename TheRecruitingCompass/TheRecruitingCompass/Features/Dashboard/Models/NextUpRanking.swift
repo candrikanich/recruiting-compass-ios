@@ -102,7 +102,7 @@ struct NextUpItem: Identifiable {
     switch source {
     case .suggestion(let suggestion): return NextUpDestination(suggestion)
     case .setup(let key): return NextUpDestination(key)
-    case .task: return .timeline
+    case .task(let task): return .task(id: task.taskId)
     }
   }
 
@@ -120,7 +120,7 @@ struct NextUpItem: Identifiable {
     case .events: return String(localized: "Open events")
     case .videoLinks where suggestion.actionType == "update_video": return String(localized: "Update video")
     case .videoLinks: return String(localized: "Add video")
-    case .logInteraction, .coaches, .settings: return String(localized: "Log interaction")
+    case .logInteraction, .coaches, .settings, .task: return String(localized: "Log interaction")
     }
   }
 
@@ -140,15 +140,16 @@ struct NextUpItem: Identifiable {
 }
 
 /// Where an item's button leads.
-/// Raw values are part of the widget's links, and a link saved by an older version can still be tapped.
-enum NextUpDestination: String, CaseIterable, Equatable {
-  case addSchool = "add-school"
+enum NextUpDestination: Hashable {
+  case addSchool
   case coaches
   case settings
   case timeline
+  /// Timeline, opened on one task.
+  case task(id: String)
   case events
-  case logInteraction = "log-interaction"
-  case videoLinks = "video-links"
+  case logInteraction
+  case videoLinks
 
   init(_ suggestion: Suggestion) {
     // The rule engine files these under "log_interaction", but logging a conversation isn't how either gets done.
