@@ -48,7 +48,7 @@ final class NextUpWidgetUpdateTests: XCTestCase {
     XCTAssertEqual(update(input), .show(
       step: .init(
         title: "Task t", schoolName: nil, why: "Because", action: "Open task",
-        link: URL(string: "recruiting-compass://next-up/timeline")!),
+        link: URL(string: "recruiting-compass://next-up/timeline?task=t")!),
       then: nil, viewer: .player))
   }
 

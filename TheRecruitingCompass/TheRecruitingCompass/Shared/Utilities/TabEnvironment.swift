@@ -68,3 +68,25 @@ extension EnvironmentValues {
     set { self[OpenCalendarKey.self] = newValue }
   }
 }
+
+/// Opens Timeline on one task.
+private struct OpenTimelineTaskKey: EnvironmentKey {
+  static let defaultValue: (String) -> Void = { _ in }
+}
+
+/// The task Timeline was asked to open. Timeline clears it once the task is on screen.
+private struct LinkedTimelineTaskKey: EnvironmentKey {
+  static let defaultValue: Binding<String?> = .constant(nil)
+}
+
+extension EnvironmentValues {
+  var openTimelineTask: (String) -> Void {
+    get { self[OpenTimelineTaskKey.self] }
+    set { self[OpenTimelineTaskKey.self] = newValue }
+  }
+
+  var linkedTimelineTask: Binding<String?> {
+    get { self[LinkedTimelineTaskKey.self] }
+    set { self[LinkedTimelineTaskKey.self] = newValue }
+  }
+}
