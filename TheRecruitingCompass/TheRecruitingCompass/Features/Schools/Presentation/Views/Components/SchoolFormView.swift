@@ -15,9 +15,12 @@ struct SchoolFormView: View {
   let onValidateField: (KeyPath<SchoolFormState, String>, String) -> Void
   let onNcaaLookup: ((String) -> Void)? // Phase 1: Trigger NCAA lookup
   let onCharacterCountChange: ((Int) -> Void)? // Accessibility: Announce character count milestones
+  /// Goes up each time a save is stopped by a field check.
+  var refusedSaves = 0
 
   @FocusState private var focusedField: Field?
   @State private var isShowingMoreDetails = false
+  @AccessibilityFocusState private var accessibilityField: Field?
 
   enum Field: Hashable {
     case name, location, city, state, conference, website, twitter, instagram, notes
@@ -30,6 +33,7 @@ struct SchoolFormView: View {
         error: formErrors.name,
         isDisabled: isDisabled,
         focusedField: $focusedField,
+        accessibilityField: $accessibilityField,
         onValidateField: onValidateField,
         onNcaaLookup: onNcaaLookup
       )
@@ -39,6 +43,7 @@ struct SchoolFormView: View {
         formErrors: formErrors,
         isDisabled: isDisabled,
         focusedField: $focusedField,
+        accessibilityField: $accessibilityField,
         onValidateField: onValidateField
       )
 
@@ -56,6 +61,7 @@ struct SchoolFormView: View {
           error: formErrors.conference,
           isDisabled: isDisabled,
           focusedField: $focusedField,
+          accessibilityField: $accessibilityField,
           onValidateField: onValidateField
         )
 
@@ -64,6 +70,7 @@ struct SchoolFormView: View {
           error: formErrors.website,
           isDisabled: isDisabled,
           focusedField: $focusedField,
+          accessibilityField: $accessibilityField,
           onValidateField: onValidateField
         )
 
@@ -72,6 +79,7 @@ struct SchoolFormView: View {
           formErrors: formErrors,
           isDisabled: isDisabled,
           focusedField: $focusedField,
+          accessibilityField: $accessibilityField,
           onValidateField: onValidateField
         )
 
@@ -80,6 +88,7 @@ struct SchoolFormView: View {
           error: formErrors.notes,
           isDisabled: isDisabled,
           focusedField: $focusedField,
+          accessibilityField: $accessibilityField,
           onValidateField: onValidateField,
           onCharacterCountChange: onCharacterCountChange
         )
@@ -92,12 +101,30 @@ struct SchoolFormView: View {
     .onChange(of: formErrors.firstFoldedField) { _, field in
       guard let field, !isShowingMoreDetails else { return }
       isShowingMoreDetails = true
-      MoreDetailsToggle.afterUnfolding { focusedField = field }
+      MoreDetailsToggle.afterUnfolding { move(to: field) }
     }
+    .onChange(of: refusedSaves) {
+      guard let field = formErrors.firstField else { return }
+      if formErrors.firstFoldedField != nil { isShowingMoreDetails = true }
+      MoreDetailsToggle.afterUnfolding { move(to: field) }
+    }
+  }
+
+  private func move(to field: Field) {
+    focusedField = field
+    accessibilityField = field
   }
 }
 
 extension SchoolFormErrors {
+  /// The first problem in form order.
+  var firstField: SchoolFormView.Field? {
+    if name != nil { return .name }
+    if city != nil { return .city }
+    if state != nil { return .state }
+    return firstFoldedField
+  }
+
   /// The first problem in a field "More details" folds away, in form order.
   var firstFoldedField: SchoolFormView.Field? {
     if conference != nil { return .conference }
@@ -135,6 +162,7 @@ private struct SchoolFormNameField: View {
   let error: String?
   let isDisabled: Bool
   var focusedField: FocusState<SchoolFormView.Field?>.Binding
+  var accessibilityField: AccessibilityFocusState<SchoolFormView.Field?>.Binding
   let onValidateField: (KeyPath<SchoolFormState, String>, String) -> Void
   let onNcaaLookup: ((String) -> Void)?
 
@@ -146,6 +174,7 @@ private struct SchoolFormNameField: View {
         .autocapitalization(.words)
         .disabled(isDisabled)
         .focused(focusedField, equals: .name)
+        .accessibilityFocused(accessibilityField, equals: .name)
         .onSubmit {
           onValidateField(\.name, formState.name)
           // Phase 1: Trigger NCAA lookup after validation
@@ -170,6 +199,7 @@ private struct SchoolFormLocationFields: View {
   let formErrors: SchoolFormErrors
   let isDisabled: Bool
   var focusedField: FocusState<SchoolFormView.Field?>.Binding
+  var accessibilityField: AccessibilityFocusState<SchoolFormView.Field?>.Binding
   let onValidateField: (KeyPath<SchoolFormState, String>, String) -> Void
 
   var body: some View {
@@ -179,6 +209,7 @@ private struct SchoolFormLocationFields: View {
         error: formErrors.city,
         isDisabled: isDisabled,
         focusedField: focusedField,
+        accessibilityField: accessibilityField,
         onValidateField: onValidateField
       )
       SchoolFormStateField(
@@ -186,6 +217,7 @@ private struct SchoolFormLocationFields: View {
         error: formErrors.state,
         isDisabled: isDisabled,
         focusedField: focusedField,
+        accessibilityField: accessibilityField,
         onValidateField: onValidateField
       )
     }
@@ -197,6 +229,7 @@ private struct SchoolFormCityField: View {
   let error: String?
   let isDisabled: Bool
   var focusedField: FocusState<SchoolFormView.Field?>.Binding
+  var accessibilityField: AccessibilityFocusState<SchoolFormView.Field?>.Binding
   let onValidateField: (KeyPath<SchoolFormState, String>, String) -> Void
 
   var body: some View {
@@ -207,6 +240,7 @@ private struct SchoolFormCityField: View {
         .autocapitalization(.words)
         .disabled(isDisabled)
         .focused(focusedField, equals: .city)
+        .accessibilityFocused(accessibilityField, equals: .city)
         .onSubmit {
           onValidateField(\.city, formState.city)
         }
@@ -221,6 +255,7 @@ private struct SchoolFormStateField: View {
   let error: String?
   let isDisabled: Bool
   var focusedField: FocusState<SchoolFormView.Field?>.Binding
+  var accessibilityField: AccessibilityFocusState<SchoolFormView.Field?>.Binding
   let onValidateField: (KeyPath<SchoolFormState, String>, String) -> Void
 
   var body: some View {
@@ -231,6 +266,7 @@ private struct SchoolFormStateField: View {
         .autocapitalization(.words)
         .disabled(isDisabled)
         .focused(focusedField, equals: .state)
+        .accessibilityFocused(accessibilityField, equals: .state)
         .onSubmit {
           onValidateField(\.state, formState.state)
         }
@@ -274,6 +310,7 @@ private struct SchoolFormConferenceField: View {
   let error: String?
   let isDisabled: Bool
   var focusedField: FocusState<SchoolFormView.Field?>.Binding
+  var accessibilityField: AccessibilityFocusState<SchoolFormView.Field?>.Binding
   let onValidateField: (KeyPath<SchoolFormState, String>, String) -> Void
 
   var body: some View {
@@ -283,6 +320,7 @@ private struct SchoolFormConferenceField: View {
         .autocapitalization(.words)
         .disabled(isDisabled)
         .focused(focusedField, equals: .conference)
+        .accessibilityFocused(accessibilityField, equals: .conference)
         .onSubmit {
           onValidateField(\.conference, formState.conference)
         }
@@ -299,6 +337,7 @@ private struct SchoolFormWebsiteField: View {
   let error: String?
   let isDisabled: Bool
   var focusedField: FocusState<SchoolFormView.Field?>.Binding
+  var accessibilityField: AccessibilityFocusState<SchoolFormView.Field?>.Binding
   let onValidateField: (KeyPath<SchoolFormState, String>, String) -> Void
 
   var body: some View {
@@ -310,6 +349,7 @@ private struct SchoolFormWebsiteField: View {
         .autocapitalization(.none)
         .disabled(isDisabled)
         .focused(focusedField, equals: .website)
+        .accessibilityFocused(accessibilityField, equals: .website)
         .onSubmit {
           onValidateField(\.website, formState.website)
         }
@@ -326,6 +366,7 @@ private struct SchoolFormSocialMediaFields: View {
   let formErrors: SchoolFormErrors
   let isDisabled: Bool
   var focusedField: FocusState<SchoolFormView.Field?>.Binding
+  var accessibilityField: AccessibilityFocusState<SchoolFormView.Field?>.Binding
   let onValidateField: (KeyPath<SchoolFormState, String>, String) -> Void
 
   var body: some View {
@@ -335,6 +376,7 @@ private struct SchoolFormSocialMediaFields: View {
         error: formErrors.twitterHandle,
         isDisabled: isDisabled,
         focusedField: focusedField,
+        accessibilityField: accessibilityField,
         onValidateField: onValidateField
       )
       SchoolFormInstagramField(
@@ -342,6 +384,7 @@ private struct SchoolFormSocialMediaFields: View {
         error: formErrors.instagramHandle,
         isDisabled: isDisabled,
         focusedField: focusedField,
+        accessibilityField: accessibilityField,
         onValidateField: onValidateField
       )
     }
@@ -353,6 +396,7 @@ private struct SchoolFormTwitterField: View {
   let error: String?
   let isDisabled: Bool
   var focusedField: FocusState<SchoolFormView.Field?>.Binding
+  var accessibilityField: AccessibilityFocusState<SchoolFormView.Field?>.Binding
   let onValidateField: (KeyPath<SchoolFormState, String>, String) -> Void
 
   var body: some View {
@@ -362,6 +406,7 @@ private struct SchoolFormTwitterField: View {
         .autocapitalization(.none)
         .disabled(isDisabled)
         .focused(focusedField, equals: .twitter)
+        .accessibilityFocused(accessibilityField, equals: .twitter)
         .onSubmit {
           onValidateField(\.twitterHandle, formState.twitterHandle)
         }
@@ -376,6 +421,7 @@ private struct SchoolFormInstagramField: View {
   let error: String?
   let isDisabled: Bool
   var focusedField: FocusState<SchoolFormView.Field?>.Binding
+  var accessibilityField: AccessibilityFocusState<SchoolFormView.Field?>.Binding
   let onValidateField: (KeyPath<SchoolFormState, String>, String) -> Void
 
   var body: some View {
@@ -385,6 +431,7 @@ private struct SchoolFormInstagramField: View {
         .autocapitalization(.none)
         .disabled(isDisabled)
         .focused(focusedField, equals: .instagram)
+        .accessibilityFocused(accessibilityField, equals: .instagram)
         .onSubmit {
           onValidateField(\.instagramHandle, formState.instagramHandle)
         }
@@ -401,6 +448,7 @@ private struct SchoolFormNotesField: View {
   let error: String?
   let isDisabled: Bool
   var focusedField: FocusState<SchoolFormView.Field?>.Binding
+  var accessibilityField: AccessibilityFocusState<SchoolFormView.Field?>.Binding
   let onValidateField: (KeyPath<SchoolFormState, String>, String) -> Void
   let onCharacterCountChange: ((Int) -> Void)?
 
@@ -419,6 +467,7 @@ private struct SchoolFormNotesField: View {
             .frame(minHeight: 100)
             .disabled(isDisabled)
             .focused(focusedField, equals: .notes)
+            .accessibilityFocused(accessibilityField, equals: .notes)
             .onChange(of: formState.notes) { _, newValue in
               // Accessibility: Announce character count milestones
               onCharacterCountChange?(newValue.count)

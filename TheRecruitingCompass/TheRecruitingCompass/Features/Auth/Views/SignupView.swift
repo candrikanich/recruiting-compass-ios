@@ -79,7 +79,7 @@ private struct SignupBackButtonView: View {
           Text("Back")
             .font(.brand(.footnote, weight: .semibold))
         }
-        .foregroundStyle(Color.darkSlate)
+        .foregroundStyle(.white)
       }
       .accessibilityLabel(String(localized: "Back to welcome screen"))
       Spacer()

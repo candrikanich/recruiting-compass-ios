@@ -29,6 +29,14 @@ struct InteractionAddSchoolSheet: View {
     self.onSchoolCreated = onSchoolCreated
   }
 
+#if DEBUG
+  /// Test seam: the real sheet around an injected view model.
+  init(viewModel: AddSchoolViewModel, onSchoolCreated: @escaping (School) -> Void) {
+    _viewModel = State(initialValue: viewModel)
+    self.onSchoolCreated = onSchoolCreated
+  }
+#endif
+
   var body: some View {
     NavigationStack {
       Form {
@@ -51,6 +59,7 @@ struct InteractionAddSchoolSheet: View {
           formState: $viewModel.formState,
           formErrors: $viewModel.formErrors,
           isSubmitting: viewModel.isSubmitting,
+          refusedSaves: viewModel.refusedSaves,
           onValidateField: viewModel.validateField,
           onCharacterCountChange: viewModel.announceCharacterCountIfNeeded,
           onClearErrors: { viewModel.clearErrors() },
@@ -59,6 +68,7 @@ struct InteractionAddSchoolSheet: View {
       }
       .navigationTitle("Add school")
       .navigationBarTitleDisplayMode(.inline)
+      .writeGated(by: viewModel.writeGate)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
           Button("Cancel") { dismiss() }
@@ -218,6 +228,7 @@ private struct InteractionAddSchoolFormSection: View {
   @Binding var formState: SchoolFormState
   @Binding var formErrors: SchoolFormErrors
   let isSubmitting: Bool
+  let refusedSaves: Int
   let onValidateField: (KeyPath<SchoolFormState, String>, String) -> Void
   let onCharacterCountChange: (Int) -> Void
   let onClearErrors: () -> Void
@@ -238,7 +249,8 @@ private struct InteractionAddSchoolFormSection: View {
         isDisabled: isSubmitting,
         onValidateField: onValidateField,
         onNcaaLookup: nil,
-        onCharacterCountChange: onCharacterCountChange
+        onCharacterCountChange: onCharacterCountChange,
+        refusedSaves: refusedSaves
       )
     }
     .onChange(of: formState.name) { _, newName in

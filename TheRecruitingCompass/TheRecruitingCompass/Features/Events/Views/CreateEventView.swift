@@ -109,6 +109,7 @@ struct CreateEventView: View {
           viewModel.newSchoolLocation = ""
         }
       )
+      .errorAlert($viewModel.errorMessage)
     }
     .disabled(viewModel.isSaving)
     .task {

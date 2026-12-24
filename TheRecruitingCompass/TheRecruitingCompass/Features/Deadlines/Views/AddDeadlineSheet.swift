@@ -6,6 +6,8 @@ import SwiftUI
 struct AddDeadlineSheet: View {
   let existingDeadline: Deadline?
   let schools: [School]
+  /// Why the last save was refused, when there is more to say than "try again".
+  let saveError: String?
   let onSave: (String, Date, DeadlineCategory, String?) async -> Bool
   let onCancel: () -> Void
 
@@ -22,11 +24,13 @@ struct AddDeadlineSheet: View {
   init(
     existingDeadline: Deadline? = nil,
     schools: [School] = [],
+    saveError: String? = nil,
     onSave: @escaping (String, Date, DeadlineCategory, String?) async -> Bool,
     onCancel: @escaping () -> Void
   ) {
     self.existingDeadline = existingDeadline
     self.schools = schools
+    self.saveError = saveError
     self.onSave = onSave
     self.onCancel = onCancel
     _label = State(initialValue: existingDeadline?.label ?? "")
@@ -64,7 +68,9 @@ struct AddDeadlineSheet: View {
       Form {
         if saveFailed {
           Section {
-            Label("Couldn't save this deadline. Please try again.", systemImage: "exclamationmark.triangle")
+            Label(
+              saveError ?? String(localized: "Couldn't save this deadline. Please try again."),
+              systemImage: "exclamationmark.triangle")
               .foregroundStyle(Color.errorRed)
           }
         }

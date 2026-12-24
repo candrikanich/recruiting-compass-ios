@@ -84,6 +84,17 @@ final class PerformanceServiceImpl: PerformanceManaging, Sendable {
       try await supabaseManager.client
         .rpc("set_primary_metric", params: SetPrimaryParams(pMetricId: id))
         .execute()
+      // The function returns nothing, and an update an access rule hides changes no row without an error.
+      struct Headline: Decodable { let isPrimary: Bool
+        enum CodingKeys: String, CodingKey { case isPrimary = "is_primary" }
+      }
+      let rows: [Headline] = try await supabaseManager.client
+        .from("performance_metrics")
+        .select("is_primary")
+        .eq("id", value: id)
+        .execute()
+        .value
+      guard rows.first?.isPrimary == true else { throw NothingChangedError() }
       logger.info("Primary metric set: \(id)")
     } catch {
       logger.error("Failed to set primary metric: \(error.localizedDescription)")

@@ -146,7 +146,8 @@ struct AddCoachView: View {
         formErrors: $viewModel.formErrors,
         isDisabled: viewModel.isSubmitting,
         onValidateField: viewModel.validateField,
-        onValidateRole: viewModel.validateRole
+        onValidateRole: viewModel.validateRole,
+        refusedSaves: viewModel.refusedSaves
       )
     }
   }

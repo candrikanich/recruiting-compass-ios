@@ -54,6 +54,7 @@ final class MockEventsService: EventsManaging, @unchecked Sendable {
   var shouldThrowFetchEvents = false
   var shouldThrowFetchSchools = false
   var shouldThrowCreateSchool = false
+  var createSchoolError: Error?
   var shouldThrowUpdateEvent = false
   var shouldThrowDeleteEvent = false
   var shouldThrowFetchCoaches = false
@@ -176,6 +177,7 @@ final class MockEventsService: EventsManaging, @unchecked Sendable {
     lastCreateSchoolLocation = location
     lastCreateSchoolUserId = userId
     lastCreateSchoolFamilyUnitId = familyUnitId
+    if let createSchoolError { throw createSchoolError }
     if shouldThrowCreateSchool {
       throw NSError(
         domain: "MockEventsService",

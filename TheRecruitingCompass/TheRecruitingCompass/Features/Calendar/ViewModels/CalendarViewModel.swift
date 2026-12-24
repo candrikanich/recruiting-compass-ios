@@ -26,6 +26,8 @@ final class CalendarViewModel {
   init(events: EventsListViewModel? = nil, deadlines: DeadlinesListViewModel? = nil, now: @escaping () -> Date = { .now }) {
     self.events = events ?? EventsListViewModel()
     self.deadlines = deadlines ?? DeadlinesListViewModel()
+    // One screen, one plan: the calendar view connects the events gate to the store.
+    self.deadlines.writeGate = self.events.writeGate
     self.now = now
   }
 
