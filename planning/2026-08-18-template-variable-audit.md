@@ -1,8 +1,8 @@
 # Template Variable Audit — 2026-08-18
 
 Audit of all 79 `template_variables` registry rows: does each resolve for a real
-athlete, and are there mapping/format bugs? Reference athlete: Owen Andrikanich
-(`3d97c4dc-…`). Shared registry drives both iOS (`TemplateResolver`) and web
+athlete, and are there mapping/format bugs? Checked against one
+reference athlete. Shared registry drives both iOS (`TemplateResolver`) and web
 (`utils/templateResolver.ts`).
 
 Legend: ✅ resolves · 🐞 bug · ✍️ authored (typed per-message, fine by design) ·
@@ -13,20 +13,20 @@ Legend: ✅ resolves · 🐞 bug · ✍️ authored (typed per-message, fine by 
 | key | source | problem | fix |
 |---|---|---|---|
 | `videoLink` | `column` → `pref:player.video_links` | Canonical film is the `video_links` **table**, not a player-prefs key. That prefs key is empty, so the token never fills; the table-derived `videoLink` (iOS `buildDerived:52`, web equivalent) is bypassed because `source_type=column` routes to prefs. | Change `source_type` to `computed` (uses derived table value) **or** repoint to the real source. Both platforms already derive it — just let the derived value win. |
-| `profileLink` | `computed` → `/{slug}` | Relative path (`/hrz5o3`), not clickable in email/SMS. | Prepend public base URL → `https://<domain>/{slug}` in `buildDerived` (iOS) + `useTemplateResolver` (web). Needs prod public domain. |
+| `profileLink` | `computed` → `/{slug}` | Relative path (`/<slug>`), not clickable in email/SMS. | Prepend public base URL → `https://<domain>/{slug}` in `buildDerived` (iOS) + `useTemplateResolver` (web). Needs prod public domain. |
 
 ## ⚠️ Data-integrity / drift
 
-- **`users.*` mirror drifts from player prefs.** `users.club_team`="Release 17u
-  Garcia" & `users.act_score`=32, but player-prefs `travel_team_name`="Release
-  16u Garcia" & `act_score`=26. Templates read the `users.*` mirror
+- **`users.*` mirror drifts from player prefs.** For the reference
+  athlete, `users.club_team` and `users.act_score` differ from player-prefs
+  `travel_team_name` and `act_score`. Templates read the `users.*` mirror
   (`clubTeam`, `testScore`), so a stale mirror = stale email. Investigate the
   sync (trigger? write path?) — which is source of truth, and why they diverged.
 - Affected mirrored vars: `gpaUnweighted`(users.gpa), `clubTeam`(users.club_team),
   `dominantSide`, `highSchool`, `height`/`weight` (users.height_inches/weight_lbs),
   `testLabel`/`testScore` (users.act/sat_score), `gradYear`.
 
-## ✅ Resolve correctly (spot-checked vs Owen)
+## ✅ Resolve correctly (spot-checked)
 
 - **player:** `playerName`(users.full_name), `playerFirstName`, `sport`,
   `position`/`positionSecondary`, `height`, `weight`, `gradYear`, `highSchool`,

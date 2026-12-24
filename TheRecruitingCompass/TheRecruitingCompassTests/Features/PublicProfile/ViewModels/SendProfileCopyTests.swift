@@ -5,45 +5,45 @@ import XCTest
 final class SendProfileCopyTests: XCTestCase {
     nonisolated deinit {}
 
-    private let url = URL(string: "https://app.example.com/p/owen?ref=abcd1234")!
+    private let url = URL(string: "https://app.example.com/p/sam?ref=abcd1234")!
 
     // MARK: - Subject
 
     func testSubjectIncludesGradYearNameAndPositions() {
         let subject = SendProfileCopy.subject(
-            playerName: "Owen Andrikanich", graduationYear: 2028, positions: "3B/2B"
+            playerName: "Sam Carter", graduationYear: 2028, positions: "3B/2B"
         )
-        XCTAssertEqual(subject, "2028 Owen Andrikanich Recruiting Profile (3B/2B)")
+        XCTAssertEqual(subject, "2028 Sam Carter Recruiting Profile (3B/2B)")
     }
 
     func testSubjectOmitsGradYearWhenMissing() {
         let subject = SendProfileCopy.subject(
-            playerName: "Owen Andrikanich", graduationYear: nil, positions: "3B/2B"
+            playerName: "Sam Carter", graduationYear: nil, positions: "3B/2B"
         )
-        XCTAssertEqual(subject, "Owen Andrikanich Recruiting Profile (3B/2B)")
+        XCTAssertEqual(subject, "Sam Carter Recruiting Profile (3B/2B)")
     }
 
     func testSubjectOmitsPositionsWhenEmpty() {
         let subject = SendProfileCopy.subject(
-            playerName: "Owen Andrikanich", graduationYear: 2028, positions: ""
+            playerName: "Sam Carter", graduationYear: 2028, positions: ""
         )
-        XCTAssertEqual(subject, "2028 Owen Andrikanich Recruiting Profile")
+        XCTAssertEqual(subject, "2028 Sam Carter Recruiting Profile")
     }
 
     // MARK: - Email body
 
     func testEmailBodyGreetsCoachByLastNameAndIncludesURL() {
         let body = SendProfileCopy.emailBody(
-            playerName: "Owen Andrikanich", coachLastName: "Smith", url: url
+            playerName: "Sam Carter", coachLastName: "Smith", url: url
         )
         XCTAssertTrue(body.hasPrefix("Hi Coach Smith,"), body)
-        XCTAssertTrue(body.contains("Owen Andrikanich's recruiting profile"), body)
+        XCTAssertTrue(body.contains("Sam Carter's recruiting profile"), body)
         XCTAssertTrue(body.contains(url.absoluteString), body)
     }
 
     func testEmailBodyFallsBackToGenericGreetingWhenLastNameBlank() {
         let body = SendProfileCopy.emailBody(
-            playerName: "Owen Andrikanich", coachLastName: "  ", url: url
+            playerName: "Sam Carter", coachLastName: "  ", url: url
         )
         XCTAssertTrue(body.hasPrefix("Hi Coach,"), body)
     }
@@ -52,9 +52,9 @@ final class SendProfileCopyTests: XCTestCase {
 
     func testTextBodyIsShortAndIncludesURL() {
         let body = SendProfileCopy.textBody(
-            playerName: "Owen Andrikanich", graduationYear: 2028, url: url
+            playerName: "Sam Carter", graduationYear: 2028, url: url
         )
-        XCTAssertTrue(body.contains("2028 Owen Andrikanich"), body)
+        XCTAssertTrue(body.contains("2028 Sam Carter"), body)
         XCTAssertTrue(body.contains(url.absoluteString), body)
     }
 

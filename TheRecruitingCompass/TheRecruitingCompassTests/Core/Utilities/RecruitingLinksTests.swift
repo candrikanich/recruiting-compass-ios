@@ -6,15 +6,15 @@ import XCTest
 final class RecruitingLinksTests: XCTestCase {
   func testBuildURL_CodeAndName_MatchesWeb() {
     XCTAssertEqual(
-      RecruitingLinks.buildPrepBaseballURL(state: "OH", name: "Owen Andrikanich"),
-      "https://www.prepbaseballreport.com/profiles/OH/owen-andrikanich"
+      RecruitingLinks.buildPrepBaseballURL(state: "OH", name: "Sam Carter"),
+      "https://www.prepbaseballreport.com/profiles/OH/sam-carter"
     )
   }
 
   func testBuildURL_FullStateName_NormalizesToCode() {
     XCTAssertEqual(
-      RecruitingLinks.buildPrepBaseballURL(state: "Ohio", name: "Owen Andrikanich"),
-      "https://www.prepbaseballreport.com/profiles/OH/owen-andrikanich"
+      RecruitingLinks.buildPrepBaseballURL(state: "Ohio", name: "Sam Carter"),
+      "https://www.prepbaseballreport.com/profiles/OH/sam-carter"
     )
   }
 
@@ -27,7 +27,7 @@ final class RecruitingLinksTests: XCTestCase {
   }
 
   func testSlugify_TrimsLeadingTrailingDashes() {
-    XCTAssertEqual(RecruitingLinks.slugifyPlayerName("  --Owen--  "), "owen")
+    XCTAssertEqual(RecruitingLinks.slugifyPlayerName("  --Sam--  "), "sam")
   }
 
   func testSlugify_EmptyOrNil_ReturnsEmpty() {
@@ -53,7 +53,7 @@ final class RecruitingLinksTests: XCTestCase {
   }
 
   func testBuildURL_InvalidState_ReturnsNil() {
-    XCTAssertNil(RecruitingLinks.buildPrepBaseballURL(state: "ZZ", name: "Owen Andrikanich"))
+    XCTAssertNil(RecruitingLinks.buildPrepBaseballURL(state: "ZZ", name: "Sam Carter"))
   }
 
   func testBuildURL_EmptySlug_ReturnsNil() {
@@ -72,8 +72,8 @@ final class RecruitingLinksTests: XCTestCase {
     }
     XCTAssertEqual(def.linkKind, .prepBaseball)
     XCTAssertEqual(
-      RecruitingServices.profileURL(for: def, value: "ignored", state: "OH", name: "Owen Andrikanich"),
-      "https://www.prepbaseballreport.com/profiles/OH/owen-andrikanich"
+      RecruitingServices.profileURL(for: def, value: "ignored", state: "OH", name: "Sam Carter"),
+      "https://www.prepbaseballreport.com/profiles/OH/sam-carter"
     )
   }
 }
