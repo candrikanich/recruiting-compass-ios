@@ -79,6 +79,7 @@ struct CalendarView: View {
     .sheet(isPresented: $isAddingDeadline) {
       AddDeadlineSheet(
         schools: viewModel.deadlines.schools,
+        saveError: viewModel.deadlines.saveError,
         onSave: { label, date, category, schoolId in
           let saved = await viewModel.deadlines.addDeadline(label: label, date: date, category: category, schoolId: schoolId)
           if saved { isAddingDeadline = false }
@@ -91,6 +92,7 @@ struct CalendarView: View {
       AddDeadlineSheet(
         existingDeadline: deadline,
         schools: viewModel.deadlines.schools,
+        saveError: viewModel.deadlines.saveError,
         onSave: { label, date, category, schoolId in
           let saved = await viewModel.deadlines.updateDeadline(
             id: deadline.id, label: label, date: date, category: category, schoolId: schoolId)

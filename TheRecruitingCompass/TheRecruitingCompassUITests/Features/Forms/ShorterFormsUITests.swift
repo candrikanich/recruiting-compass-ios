@@ -34,6 +34,14 @@ final class ShorterFormsUITests: XCTestCase {
     }
   }
 
+  /// Drags up the form's margin: a swipe through the middle can land in the notes box, which scrolls on its own.
+  private func scrollByTheMargin(to element: XCUIElement) {
+    for _ in 0..<12 where !(element.exists && element.isHittable) {
+      app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.45))
+        .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.2)))
+    }
+  }
+
   private func waitForKeyboardFocus(_ field: XCUIElement) -> Bool {
     let focused = XCTNSPredicateExpectation(
       predicate: NSPredicate(format: "exists == true AND hasKeyboardFocus == true"), object: field)
@@ -55,6 +63,8 @@ final class ShorterFormsUITests: XCTestCase {
     XCTAssertEqual(toggle.value as? String, "Expanded")
     let link = app.textFields["event-url-field"]
     scroll(to: link)
+    // On a short phone the field counts as hittable while the buttons at the bottom still cover it.
+    for _ in 0..<6 where link.frame.maxY > app.buttons["create-event-button"].frame.minY { app.swipeUp(velocity: .slow) }
     capture("event-open")
     link.tap()
     link.typeText("example.com/camp\n")
@@ -101,6 +111,36 @@ final class ShorterFormsUITests: XCTestCase {
     XCTAssertTrue(screen.navigationTitle.exists, "a swipe must not throw away a filled-in form")
     screen.tapCancelButton()
     XCTAssertTrue(screen.navigationTitle.waitForNonExistence(timeout: 5))
+  }
+
+  @MainActor
+  func testSchool_refusedSaveWithMoreDetailsOpen_movesToTheField_andCorrectingItEnablesAdd() {
+    open("School")
+    let screen = AddSchoolScreenObject(app: app)
+    XCTAssertTrue(screen.waitForScreenToLoad())
+    screen.nameTextField.tap()
+    screen.nameTextField.typeText("Forms College\n")
+    screen.fillWebsite("not a url")
+    // Leave the website without pressing Return, so nothing has checked it yet; then put the keyboard away.
+    scroll(to: screen.nameTextField, up: true)
+    screen.nameTextField.tap()
+    XCTAssertTrue(waitForKeyboardFocus(screen.nameTextField))
+    screen.nameTextField.typeText("\n")
+    XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5))
+
+    scrollByTheMargin(to: screen.addSchoolButton)
+    screen.addSchoolButton.tap()
+
+    let website = screen.websiteTextField
+    XCTAssertTrue(waitForKeyboardFocus(website), "a refused website should be focused when already open")
+    XCTAssertTrue(website.isHittable, "and on screen")
+    XCTAssertFalse(screen.addSchoolButton.exists && screen.addSchoolButton.isEnabled)
+    capture("school-open-bad-website")
+
+    website.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 9) + "example.edu")
+    // A tap would leave the field, which is what must not be needed.
+    scrollByTheMargin(to: screen.addSchoolButton)
+    XCTAssertTrue(screen.addSchoolButton.isEnabled, "correcting the field enables Add straight away")
   }
 
   @MainActor

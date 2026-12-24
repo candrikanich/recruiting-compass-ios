@@ -62,6 +62,7 @@ final class WidgetLinkRoutingTests: XCTestCase {
     let expected = [
       Landing(link: .coaches, tab: .destination(.coaches), pushed: []),
       Landing(link: .timeline, tab: .more, pushed: ["Timeline"]),
+      Landing(link: .task(id: "t1"), tab: .more, pushed: ["Timeline"]),
       Landing(link: .settings, tab: .more, pushed: ["Settings"]),
       Landing(link: .events, tab: .destination(.dashboard), pushed: ["Calendar"])
     ]

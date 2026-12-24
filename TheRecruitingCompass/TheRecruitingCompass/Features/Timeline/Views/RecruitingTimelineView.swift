@@ -15,15 +15,22 @@ enum TimelineTab: String, CaseIterable, Identifiable {
 }
 
 struct RecruitingTimelineView: View {
-  @State private var viewModel = TimelineViewModel()
+  @State private var viewModel: TimelineViewModel
   @Environment(FamilyManager.self) private var familyManager
   @Environment(FeatureFlagStore.self) private var featureFlags: FeatureFlagStore?
   @Environment(NuxProgressManager.self) private var nuxProgressManager
   @State private var lockedTaskAlertTask: TaskWithStatus?
   @State private var selectedTab: TimelineTab = .tasks
-  @State private var pendingScrollGrade: Int?
+  @State private var highlightedTaskId: String?
+  @State private var showingTask: Task<Void, Never>?
   @State private var sheet: Sheet?
   @Environment(\.switchTab) private var switchTab
+  @Environment(\.linkedTimelineTask) private var linkedTask
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  init(viewModel: TimelineViewModel? = nil) {
+    _viewModel = State(initialValue: viewModel ?? TimelineViewModel())
+  }
 
   private enum Sheet: String, Identifiable {
     case logInteraction, playerDetails
@@ -51,15 +58,36 @@ struct RecruitingTimelineView: View {
     (12, .senior)
   ]
 
-  private func selectTask(_ taskId: String) {
-    let gradeLevel = viewModel.tasksByGrade.first { _, tasks in
-      tasks.contains { $0.id == taskId }
-    }?.key
-
+  /// Opens the task's year and details, scrolls to it and marks it for a moment, as web does.
+  private func showTask(_ taskId: String, proxy: ScrollViewProxy) {
     selectedTab = .tasks
-    guard let gradeLevel else { return }
-    viewModel.setExpandedPhase(grade: gradeLevel)
-    pendingScrollGrade = gradeLevel
+    guard let grade = viewModel.grade(ofTask: taskId) else { return }
+    viewModel.setExpandedPhase(grade: grade)
+    highlightedTaskId = taskId
+    showingTask?.cancel()
+    showingTask = Task {
+      do {
+        try await Task.sleep(for: .milliseconds(350))
+        // The year first: its rows don't exist for the scroll view until the card has been on screen.
+        proxy.scrollTo("phase-\(grade)", anchor: .top)
+        try await Task.sleep(for: .milliseconds(50))
+        Motion.withMotion(Motion.reveal, reduceMotion: reduceMotion) { proxy.scrollTo("task-\(taskId)", anchor: .top) }
+        try await Task.sleep(for: .seconds(2))
+        Motion.withMotion(Motion.reveal, reduceMotion: reduceMotion) { highlightedTaskId = nil }
+      } catch {
+        // Cancelled: another task was opened.
+      }
+    }
+  }
+
+  /// Waits for a load that worked: a link can arrive before the tasks do, or while an error is covering them.
+  private func showLinkedTask(proxy: ScrollViewProxy) {
+    guard let taskId = linkedTask.wrappedValue, !viewModel.isLoading, viewModel.errorMessage == nil,
+          !viewModel.allTasks.isEmpty
+    else { return }
+    // Cleared even when the task is gone: Timeline is still the right place, and a later reload must not jump.
+    linkedTask.wrappedValue = nil
+    showTask(taskId, proxy: proxy)
   }
 
   var body: some View {
@@ -103,6 +131,7 @@ struct RecruitingTimelineView: View {
               currentPhase: viewModel.shownPhase,
               expandedPhaseGrade: viewModel.expandedPhaseGrade,
               isViewingAsParent: viewModel.isViewingAsParent,
+              highlightedTaskId: highlightedTaskId,
               phaseOrder: phaseOrder,
               onTogglePhase: { grade in viewModel.togglePhaseExpanded(grade: grade) },
               onTaskCheckboxTap: { taskId in Task { await viewModel.markComplete(taskId: taskId) } },
@@ -126,7 +155,7 @@ struct RecruitingTimelineView: View {
               sport: viewModel.athleteSport,
               gender: viewModel.athleteGender,
               graduationYear: viewModel.graduationYear,
-              onSelectTask: selectTask
+              onSelectTask: { showTask($0, proxy: proxy) }
             )
           }
         }
@@ -140,21 +169,14 @@ struct RecruitingTimelineView: View {
       .task {
         viewModel.isOverviewEnabled = { [featureFlags] in featureFlags.isEnabled(.athleteOverview) }
         await viewModel.load()
+        showLinkedTask(proxy: proxy)
         nuxProgressManager.completeItem(.checkTimeline)
       }
       .onChange(of: familyManager.selectedAthleteId) { _, _ in
         Task { await viewModel.load() }
       }
-      .onChange(of: selectedTab) { _, newValue in
-        guard newValue == .tasks, let grade = pendingScrollGrade else { return }
-        pendingScrollGrade = nil
-        Task { @MainActor in
-          try? await Task.sleep(for: .milliseconds(350))
-          withAnimation {
-            proxy.scrollTo("phase-\(grade)", anchor: .top)
-          }
-        }
-      }
+      .onChange(of: linkedTask.wrappedValue) { showLinkedTask(proxy: proxy) }
+      .onChange(of: viewModel.isLoading) { showLinkedTask(proxy: proxy) }
       .alert("Complete prerequisites first", isPresented: showLockedTaskAlert) {
       } message: {
         if let task = lockedTaskAlertTask {
@@ -199,6 +221,7 @@ private struct TimelineMainContent: View {
   let currentPhase: TimelinePhase?
   let expandedPhaseGrade: Int?
   let isViewingAsParent: Bool
+  let highlightedTaskId: String?
   let phaseOrder: [(Int, TimelinePhase)]
   let onTogglePhase: (Int) -> Void
   let onTaskCheckboxTap: (String) -> Void
@@ -254,6 +277,7 @@ private struct TimelineMainContent: View {
           isCurrentPhase: currentPhase == phase,
           isExpanded: expandedPhaseGrade == grade,
           isViewingAsParent: isViewingAsParent,
+          highlightedTaskId: highlightedTaskId,
           onToggle: { onTogglePhase(grade) },
           onTaskCheckboxTap: { taskId in onTaskCheckboxTap(taskId) },
           onLockedTaskTap: { task in onLockedTaskTap(task) }

@@ -24,12 +24,16 @@ final class AddCoachViewModel {
 
   // MARK: - State
 
-  var formState = CoachFormState()
+  var formState = CoachFormState() {
+    didSet { clearCorrectedErrors() }
+  }
   var formErrors = CoachFormErrors.empty
   var schools: [School] = []
   var isLoadingSchools = false
   var isSubmitting = false
   let writeGate = WriteGate()
+  /// Counts saves stopped by a field check, so the form can move to the problem each time.
+  private(set) var refusedSaves = 0
   var submitError: String?
 
   /// Drives the error alert directly, without a view-local Binding(get:set:) wrapper.
@@ -198,6 +202,7 @@ final class AddCoachViewModel {
     guard !formErrors.hasErrors else {
       logger.warning("Form validation failed: \(self.formErrors.allErrors.count) errors")
       announceErrorsForAccessibility()
+      refusedSaves += 1
       return nil
     }
 
@@ -274,6 +279,20 @@ final class AddCoachViewModel {
       instagramHandle: FieldValidator.validateInstagramHandle(formState.instagramHandle),
       notes: FieldValidator.validateNotes(formState.notes)
     )
+  }
+
+  /// A refused field is cleared as soon as it is right, so Add comes back without leaving the field. Nothing is
+  /// ever added here: new errors wait for the field to be left, or for a save.
+  private func clearCorrectedErrors() {
+    guard formErrors.hasErrors else { return }
+    let current = validateAllFields()
+    if current.firstName == nil { formErrors.firstName = nil }
+    if current.lastName == nil { formErrors.lastName = nil }
+    if current.email == nil { formErrors.email = nil }
+    if current.phone == nil { formErrors.phone = nil }
+    if current.twitterHandle == nil { formErrors.twitterHandle = nil }
+    if current.instagramHandle == nil { formErrors.instagramHandle = nil }
+    if current.notes == nil { formErrors.notes = nil }
   }
 
   /// Announces form errors for VoiceOver users

@@ -647,24 +647,24 @@ extension SendProfileViewModelTests {
         let service = MockPublicProfileManaging()
         service.stubProfile = makeProfile()
         let photo = MockProfilePhotoService()
-        photo.stubbedFullName = "Owen Lookup"
+        photo.stubbedFullName = "Sam Lookup"
         let vm = makeVM(service: service, authManager: selfAuth(fullName: ""), photo: photo)
 
         let result = await vm.prepare(for: makeCoach(email: "coach@x.edu"))
 
         guard case let .email(message) = result else { return XCTFail("expected .email, got \(result)") }
-        XCTAssertTrue(message.subject.contains("Owen Lookup"), message.subject)
+        XCTAssertTrue(message.subject.contains("Sam Lookup"), message.subject)
     }
 
     func testPlayerNameFromSessionIsTrimmedBeforeItReachesTheCoach() async {
         let service = MockPublicProfileManaging()
         service.stubProfile = makeProfile()
-        let vm = makeVM(service: service, authManager: selfAuth(fullName: "  Owen Padded \n"))
+        let vm = makeVM(service: service, authManager: selfAuth(fullName: "  Sam Padded \n"))
 
         let result = await vm.prepare(for: makeCoach(email: "coach@x.edu"))
 
         guard case let .email(message) = result else { return XCTFail("expected .email, got \(result)") }
-        XCTAssertEqual(message.subject, "Owen Padded Recruiting Profile")
+        XCTAssertEqual(message.subject, "Sam Padded Recruiting Profile")
     }
 
     func testPlayerWithBlankSessionAndLookupNamesIsRefused() async {

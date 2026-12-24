@@ -4,10 +4,13 @@ struct PhaseCardTaskRow: View {
   let task: TaskWithStatus
   let phaseProgress: Int
   let isViewingAsParent: Bool
+  /// The task someone asked to open: its details show, and VoiceOver moves to it.
+  let isHighlighted: Bool
   let onCheckboxTap: () -> Void
   let onLockedTap: () -> Void
 
   @State private var isExpanded = false
+  @AccessibilityFocusState private var isFocused: Bool
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   private var isExpandable: Bool { a11y.isExpandable }
@@ -70,13 +73,27 @@ struct PhaseCardTaskRow: View {
     .background(
       RoundedRectangle(cornerRadius: 10)
         .fill(Color(.tertiarySystemBackground))
+        .overlay {
+          RoundedRectangle(cornerRadius: 10)
+            .strokeBorder(isHighlighted ? Color.accentPrimary : Color.clear, lineWidth: 2)
+        }
     )
+    .onChange(of: isHighlighted, initial: true) {
+      if isHighlighted, isExpandable { isExpanded = true }
+    }
+    .task(id: isHighlighted) {
+      guard isHighlighted else { return }
+      // VoiceOver ignores a move to a row that is still scrolling into place.
+      try? await Task.sleep(for: .seconds(1))
+      if !Task.isCancelled { isFocused = true }
+    }
     .contentShape(RoundedRectangle(cornerRadius: 10))
     .onTapGesture {
       guard isExpandable else { return }
       Motion.withMotion(Motion.expand, reduceMotion: reduceMotion) { isExpanded.toggle() }
     }
     .accessibilityElement(children: .ignore)
+    .accessibilityFocused($isFocused)
     .accessibilityLabel(a11y.label)
     .accessibilityHint(a11y.hint)
     .accessibilityAddTraits(isExpandable ? .isButton : [])

@@ -36,6 +36,8 @@ final class WriteGate {
   /// read-only). The server has already refused by then, so "permission denied" would only mislead. Falls back to
   /// `isReadOnly` for a screen that is not wired to the store.
   @ObservationIgnored var cannotWrite: (@MainActor () -> Bool)?
+  /// True when the plan could not be read, as opposed to read and found read-only.
+  @ObservationIgnored var isPlanUnknown: @MainActor () -> Bool = { false }
   /// Who is asking, so the notice can tell a parent to choose a plan and anyone else to ask a parent. Re-read on every use.
   @ObservationIgnored var role: @MainActor () -> UserRole? = { nil }
   /// Re-reads the plan, which may have changed since the app last looked.
@@ -53,6 +55,7 @@ final class WriteGate {
   func attach(to store: EntitlementStore, role: @escaping @MainActor () -> UserRole?) {
     isReadOnly = { store.isReadOnly }
     cannotWrite = { !store.canWrite }
+    isPlanUnknown = { store.subscription == nil }
     refresh = { await store.refresh() }
     self.role = role
   }
@@ -92,9 +95,14 @@ final class WriteGate {
 
   /// What to say when the server turned down a write: the subscription message if the plan is why, else nil. Re-reads
   /// the plan first, since a plan that ended while the app was open still looks active here.
+  ///
+  /// When the plan then can't be read, it isn't blamed if it last read as writable (a founding family must never be
+  /// told otherwise), or if the write simply matched nothing, which is also how an item already gone looks.
   func explanation(for error: Error) async -> String? {
     guard isWriteRefused(error) else { return nil }
+    let wasWritable = cannotWrite?() == false
     await refresh()
+    if isPlanUnknown(), wasWritable || matchedNothing(error) { return nil }
     return (cannotWrite ?? isReadOnly)() ? noticeMessage : nil
   }
 }

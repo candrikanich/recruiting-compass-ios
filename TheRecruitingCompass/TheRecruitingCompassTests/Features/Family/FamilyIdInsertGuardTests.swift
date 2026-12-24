@@ -174,7 +174,7 @@ final class FamilyIdInsertGuardTests: XCTestCase {
     let interactions = MockInteractionsService()
     let auth = MockAuthManager()
     auth.setMockUser(User(
-      id: "u1", email: "o@x.com", emailConfirmedAt: nil, fullName: "Owen",
+      id: "u1", email: "o@x.com", emailConfirmedAt: nil, fullName: "Sam",
       createdAt: "", updatedAt: "", role: nil, dateOfBirth: nil
     ))
     let vm = SendProfileViewModel(

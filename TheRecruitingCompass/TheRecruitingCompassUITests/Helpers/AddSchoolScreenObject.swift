@@ -311,6 +311,7 @@ final class AddSchoolScreenObject {
 
   func fillWebsite(_ url: String) {
     showMoreDetails()
+    scrollClearOfBottomEdge(websiteTextField)
     websiteTextField.tap()
     websiteTextField.typeText(url)
   }
@@ -395,6 +396,16 @@ final class AddSchoolScreenObject {
     while !element.isHittable && swipeCount < maxSwipes {
       app.swipeUp()
       swipeCount += 1
+    }
+  }
+
+  /// A field at the very bottom edge counts as hittable, but a tap there never gives it the keyboard.
+  /// Drags up the form's margin, so no control underneath takes the gesture.
+  func scrollClearOfBottomEdge(_ element: XCUIElement) {
+    let limit = app.windows.firstMatch.frame.maxY * 0.75
+    for _ in 0..<8 where !element.exists || element.frame.maxY > limit {
+      app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.6))
+        .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.35)))
     }
   }
 
