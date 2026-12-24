@@ -41,7 +41,7 @@ final class GuardianServiceImplTests: XCTestCase {
       session: makeSession(), baseURLOverride: URL(string: "https://test.local")!)
 
     let result = try await svc.signupMinor(
-      email: "player@example.com", password: "StrongPass123", firstName: "Owen", lastName: "Smith",
+      email: "player@example.com", password: "StrongPass123", firstName: "Sam", lastName: "Smith",
       dateOfBirth: "2011-01-01", guardianEmail: nil, captchaToken: "tok",
       graduationYear: nil, primarySport: nil, gender: nil, zipCode: nil)
 
@@ -64,7 +64,7 @@ final class GuardianServiceImplTests: XCTestCase {
       session: makeSession(), baseURLOverride: URL(string: "https://test.local")!)
 
     let result = try await svc.signupMinor(
-      email: "player@example.com", password: "StrongPass123", firstName: "Owen", lastName: "Smith",
+      email: "player@example.com", password: "StrongPass123", firstName: "Sam", lastName: "Smith",
       dateOfBirth: "2011-01-01", guardianEmail: "parent@example.com", captchaToken: "tok",
       graduationYear: nil, primarySport: nil, gender: nil, zipCode: nil)
 

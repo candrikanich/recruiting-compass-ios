@@ -4,7 +4,7 @@ import Foundation
 ///
 /// Prep Baseball Report profile URLs are slug-based, not ID-based:
 ///   https://www.prepbaseballreport.com/profiles/{STATE}/{name-slug}
-/// e.g. https://www.prepbaseballreport.com/profiles/OH/owen-andrikanich
+/// e.g. https://www.prepbaseballreport.com/profiles/OH/sam-carter
 ///
 /// Swift mirror of web `utils/recruitingLinks.ts` — the SAME state table and the
 /// SAME slugify rules, so both platforms emit BYTE-IDENTICAL URLs. See

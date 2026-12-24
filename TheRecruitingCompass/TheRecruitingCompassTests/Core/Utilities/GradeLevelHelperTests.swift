@@ -87,7 +87,7 @@ final class GradeLevelHelperTests: XCTestCase {
   }
 
   // Regression: rising junior in summer must read as junior, not sophomore (July 1 pivot).
-  // Owen, grad 2028, viewed Aug 2026 -> grade 11 (was 10 under old Sept pivot).
+  // Sam, grad 2028, viewed Aug 2026 -> grade 11 (was 10 under old Sept pivot).
   func testCalculateCurrentGrade_August_RisingJunior_IsJunior() {
     let refAug = date(2026, 8, 10)
     XCTAssertEqual(GradeLevelHelper.calculateCurrentGrade(graduationYear: 2028, referenceDate: refAug), 11)
