@@ -69,6 +69,11 @@ private let subscriptionRequiredCode = "PT402"
 /// PostgREST's answer when a single-row update matched nothing, which is how a refused update looks.
 private let noSingleRowCode = "PGRST116"
 
+/// True when an update or delete found no row, because it was refused or because the item is already gone.
+func matchedNothing(_ error: Error) -> Bool {
+  error is NothingChangedError || (error as? PostgrestError)?.code == noSingleRowCode
+}
+
 /// True when the server turned a write down, in any of the ways it can: a permission error, the typed "subscription
 /// required", or no error and nothing changed. Only meaningful for writes; a read can also find no row.
 func isWriteRefused(_ error: Error) -> Bool {

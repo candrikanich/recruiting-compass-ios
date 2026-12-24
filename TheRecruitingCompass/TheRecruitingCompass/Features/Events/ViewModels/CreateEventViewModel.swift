@@ -15,7 +15,15 @@ final class CreateEventViewModel {
 
   // MARK: - State
 
-  var formData = CreateEventData()
+  var formData = CreateEventData() {
+    didSet {
+      if formData.endDate != nil {
+        isEndDateRemoved = false
+      } else if oldValue.endDate != nil {
+        isEndDateRemoved = true
+      }
+    }
+  }
   var schools: [SchoolSummary] = []
 
   /// The chosen school's name, for the School picker's VoiceOver value.
@@ -29,8 +37,9 @@ final class CreateEventViewModel {
   var errorMessage: String?
 
   /// Drives the error alert directly, without a view-local Binding(get:set:) wrapper.
+  /// The add-school sheet shows its own: an alert from the form behind it would close the sheet.
   var isShowingError: Bool {
-    get { errorMessage != nil }
+    get { errorMessage != nil && !showAddSchoolModal }
     set { if !newValue { errorMessage = nil } }
   }
   var validationErrors: [String: String] = [:]
@@ -47,6 +56,8 @@ final class CreateEventViewModel {
   /// The end this form filled in itself. While the end still matches, it moves with the start: it's folded away,
   /// so a later start date would otherwise fail on a field the person never saw.
   private var filledInEndDate: Date?
+  /// Taken off by hand, so a later start date must not bring it back.
+  private var isEndDateRemoved = false
   private var filledInEndTime: Date?
 
   /// What the form opened with, when it came from a shared page or an email.
@@ -205,6 +216,12 @@ final class CreateEventViewModel {
     isSavingSchool = true
     defer { isSavingSchool = false }
 
+    // Not `blocksWrite()`: its notice hangs off the form behind this sheet.
+    guard await !writeGate.isStillReadOnly() else {
+      errorMessage = writeGate.noticeMessage
+      return
+    }
+
     do {
       let school = try await eventsService.createSchool(
         name: trimmedName,
@@ -222,14 +239,15 @@ final class CreateEventViewModel {
       logger.info("New school created and selected: \(school.id)")
     } catch {
       logger.error("Failed to create school: \(error.localizedDescription)")
-      self.errorMessage = String(localized: "Failed to add school. Please try again.")
+      self.errorMessage = await writeGate.explanation(for: error)
+        ?? String(localized: "Failed to add school. Please try again.")
     }
   }
 
   // MARK: - Auto-populate Helpers
 
   func onStartDateChanged() {
-    guard formData.endDate == nil || formData.endDate == filledInEndDate else { return }
+    guard !isEndDateRemoved, formData.endDate == nil || formData.endDate == filledInEndDate else { return }
     formData.endDate = formData.startDate
     filledInEndDate = formData.endDate
   }

@@ -53,6 +53,7 @@ struct AddSchoolView: View {
         formState: $viewModel.formState,
         formErrors: $viewModel.formErrors,
         isSubmitting: viewModel.isSubmitting,
+        refusedSaves: viewModel.refusedSaves,
         onValidateField: viewModel.validateField,
         onCharacterCountChange: viewModel.announceCharacterCountIfNeeded,
         onClearErrors: { viewModel.clearErrors() },
@@ -237,6 +238,7 @@ private struct AddSchoolFormSection: View {
   @Binding var formState: SchoolFormState
   @Binding var formErrors: SchoolFormErrors
   let isSubmitting: Bool
+  let refusedSaves: Int
   let onValidateField: (KeyPath<SchoolFormState, String>, String) -> Void
   let onCharacterCountChange: (Int) -> Void
   let onClearErrors: () -> Void
@@ -259,7 +261,8 @@ private struct AddSchoolFormSection: View {
         isDisabled: isSubmitting,
         onValidateField: onValidateField,
         onNcaaLookup: nil, // NCAA lookup triggered via .onChange below
-        onCharacterCountChange: onCharacterCountChange
+        onCharacterCountChange: onCharacterCountChange,
+        refusedSaves: refusedSaves
       )
     }
     .onChange(of: formState.name) { _, newName in

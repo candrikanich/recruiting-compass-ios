@@ -24,6 +24,9 @@ final class DeadlinesListViewModel {
   private(set) var loadFailed = false
   private(set) var isLoadingSchools = false
   var errorMessage: String?
+  /// Why the last save was refused, when the plan is why. Shown in the form, which stays open.
+  private(set) var saveError: String?
+  var writeGate = WriteGate()
   /// Whose dates are loaded, so switching athlete never shows one athlete's dates as another's.
   private var loadedOwner: Owner?
 
@@ -153,6 +156,7 @@ final class DeadlinesListViewModel {
     let trimmed = label.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !trimmed.isEmpty else { return false }
     guard let userId = targetUserId, let familyUnitId else { return false }
+    guard await canSave() else { return false }
 
     do {
       let request = DeadlineCreateRequest(
@@ -168,6 +172,7 @@ final class DeadlinesListViewModel {
       return true
     } catch {
       logger.error("Failed to create deadline: \(error.localizedDescription)")
+      saveError = await writeGate.explanation(for: error)
       return false
     }
   }
@@ -178,6 +183,7 @@ final class DeadlinesListViewModel {
     let trimmed = label.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !trimmed.isEmpty else { return false }
     guard let familyUnitId else { return false }
+    guard await canSave() else { return false }
 
     do {
       let request = DeadlineUpdateRequest(
@@ -193,8 +199,17 @@ final class DeadlinesListViewModel {
       return true
     } catch {
       logger.error("Failed to update deadline \(id): \(error.localizedDescription)")
+      saveError = await writeGate.explanation(for: error)
       return false
     }
+  }
+
+  /// The save is made in a sheet, so a read-only plan is said there rather than in a notice behind it.
+  private func canSave() async -> Bool {
+    saveError = nil
+    guard await writeGate.isStillReadOnly() else { return true }
+    saveError = writeGate.noticeMessage
+    return false
   }
 
   func removeDeadline(_ deadline: Deadline) async {
@@ -204,7 +219,8 @@ final class DeadlinesListViewModel {
       deadlines.removeAll { $0.id == deadline.id }
     } catch {
       logger.error("Failed to delete deadline \(deadline.id): \(error.localizedDescription)")
-      errorMessage = String(localized: "Failed to delete deadline. Please try again.")
+      errorMessage = await writeGate.explanation(for: error)
+        ?? String(localized: "Failed to delete deadline. Please try again.")
     }
   }
 }
