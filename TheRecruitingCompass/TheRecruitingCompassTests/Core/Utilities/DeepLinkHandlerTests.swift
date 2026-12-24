@@ -58,12 +58,26 @@ final class DeepLinkHandlerTests: XCTestCase {
       "add-school": .addSchool, "coaches": .coaches, "settings": .settings, "timeline": .timeline,
       "events": .events, "log-interaction": .logInteraction, "video-links": .videoLinks
     ]
-    XCTAssertEqual(Set(links.values), Set(NextUpDestination.allCases))
     for (name, destination) in links {
       let url = URL(string: "recruiting-compass://next-up/\(name)")!
       XCTAssertEqual(DeepLinkHandler.parse(url), .nextUp(destination), name)
       XCTAssertEqual(DeepLinkHandler.url(for: destination), url)
     }
+  }
+
+  func testNextUpTaskLink_opensThatTask() {
+    let id = "3f2b8c1e-0a4d-4c55-9a7e-5d1f6b2c8e90"
+    let url = URL(string: "recruiting-compass://next-up/timeline?task=\(id)")!
+    XCTAssertEqual(DeepLinkHandler.url(for: .task(id: id)), url)
+    XCTAssertEqual(DeepLinkHandler.parse(url), .nextUp(.task(id: id)))
+  }
+
+  func testNextUpTaskLink_unusableTask_stillOpensTimeline() {
+    for query in ["?task=", "?task", "?task=a%20b", "?task=../x", "?other=1"] {
+      let url = URL(string: "recruiting-compass://next-up/timeline\(query)")!
+      XCTAssertEqual(DeepLinkHandler.parse(url), .nextUp(.timeline), query)
+    }
+    XCTAssertEqual(DeepLinkHandler.parse(URL(string: "recruiting-compass://next-up/coaches?task=t1")!), .nextUp(.coaches))
   }
 
   func testNextUpLinks_anythingElseIsUnknown() {

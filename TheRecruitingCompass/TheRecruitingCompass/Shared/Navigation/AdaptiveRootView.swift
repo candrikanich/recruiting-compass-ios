@@ -93,6 +93,7 @@ struct AdaptiveRootContent: View {
   @State private var morePath: [MorePath]
   @State private var moreVisibleSection: MoreMenuSection?
   @State private var isShowingSearch = false
+  @State private var linkedTimelineTask: String?
 
   init(
     pendingPushDestination: Binding<NotificationDestination?>, pendingNextUp: Binding<NextUpDestination?>,
@@ -132,6 +133,8 @@ struct AdaptiveRootContent: View {
           notificationsViewModel: notificationsViewModel,
           path: $morePath,
           visibleSection: $moreVisibleSection)
+          // Beside the sidebar this tab is hidden but still mounted: a Timeline left in it would take the link.
+          .environment(\.linkedTimelineTask, showsSidebar ? .constant(nil) : $linkedTimelineTask)
       }
       .defaultVisibility(.hidden, for: .sidebar)
 
@@ -171,6 +174,11 @@ struct AdaptiveRootContent: View {
     .environment(\.openMoreSection, { section in
       if let destination = AppDestination(rawValue: section.rawValue) { show(destination) }
     })
+    .environment(\.openTimelineTask, { taskId in
+      linkedTimelineTask = taskId
+      show(.timeline)
+    })
+    .environment(\.linkedTimelineTask, $linkedTimelineTask)
     .environment(\.openCalendar, { filter in
       // On top of Home, where the count that was tapped is, so Back returns to it.
       dashboardPath = NavigationPath([MorePath.calendar(filter)])

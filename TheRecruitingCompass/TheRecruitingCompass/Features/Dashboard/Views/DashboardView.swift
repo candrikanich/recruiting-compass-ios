@@ -18,6 +18,7 @@ struct DashboardView: View {
   @Environment(EntitlementStore.self) private var entitlementStore: EntitlementStore?
   @State private var dismissedFoundingFamilyIds: Set<String> = []
   @Environment(\.openMoreSection) private var openMoreSection
+  @Environment(\.openTimelineTask) private var openTimelineTask
   @Environment(\.openCalendar) private var openCalendar
   @Environment(\.switchTab) private var switchTab
   @Binding private var pendingNextUp: NextUpDestination?
@@ -553,6 +554,7 @@ extension DashboardView {
     case .coaches: switchTab(.coaches)
     case .settings: openMoreSection(.settings)
     case .timeline: openMoreSection(.timeline)
+    case .task(let id): openTimelineTask(id)
     case .events: openCalendar(.events)
     // Both sheets hang on the Next up card, which a parent doesn't have until the athlete joins.
     case .logInteraction: if !showsPendingAthleteCard { nextUpSheet = .logInteraction }
