@@ -1,5 +1,14 @@
 # iOS History
 
+## 2026-12-18 — Global search (#836)
+Search across schools, coaches, interactions and events (no metrics), with recent searches kept on the device. On compact widths it opens as a sheet from the Dashboard header; the iPad sidebar has a Search item. A type that fails to load shows an error, never "no results", and query text is stripped of PostgREST filter syntax before it goes into `or()`.
+
+## 2026-12-17 — One adaptive navigation tree (#830)
+A HIG audit replaced the separate iPhone tab view and iPad split view with one `sidebarAdaptable` `TabView`, so navigation state survives size-class changes. It also fixed iPad reachability of More screens and push deep links, and moved keyboard shortcuts into a "Go" command menu.
+
+## 2026-08-30 — Native iPad experience
+Re-enabled iPad with a sidebar shell, a two-column dashboard grid, multi-column list cards, detail-page sidebars and centered forms, gating every change on the regular size class so iPhone stayed the same. The `NavigationSplitView` shell was later replaced by the single adaptive `TabView` (#830).
+
 ## 2026-09-09 — Turnstile captcha support (login/signup/password-reset)
 Wired Cloudflare Turnstile into iOS auth: a hidden `WKWebView`-backed `TurnstileTokenProvider` singleton runs an invisible widget and bridges tokens to Swift; `LoginViewModel`/`SignupViewModel`/`ForgotPasswordViewModel` now fetch a fresh single-use token and thread `captchaToken` through `AuthManager`/`SupabaseManager` into the supabase-swift SDK, fixing "captcha protection: request disallowed" rejections.
 

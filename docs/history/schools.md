@@ -1,5 +1,11 @@
 # Schools History
 
+## 2026-09-23 — Typo-tolerant Add School autocomplete (#140)
+College Scorecard matches names literally, so an empty result now retries with the closest names from the bundled NCAA list (`NcaaDatabase.suggestNames`). The web dropdown did not get the same fallback in this change.
+
+## 2026-08-30 — School detail page fixes (#86)
+Send Email became Quick Comm with a coach picker, Log Interaction and Add Coach open with the school pre-selected, notes got a keyboard Done button, and See All Coaches no longer shows a stale list.
+
 ## 2026-08-12 — Visited Card Real Visits
 Cross-platform fix: "Visited" stat card now counts real visit interactions/events instead of wrong status values. Both web and iOS.
 

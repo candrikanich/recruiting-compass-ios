@@ -1,5 +1,8 @@
 # UI History
 
+## 2026-08-23 — Metric picker grouping for dense sports
+The log-metric picker shows section headers for six sports through a per-sport group map (`MetricRegistry.sportMetricGroups`, matching web `SPORT_METRIC_GROUPS`), not a `category` field on `MetricDef`, because shared keys mean different things per sport. Dashboard grouping was deferred.
+
 ## 2026-08-19 — Web Parity Public Profile Socials
 Web parity spec: add Social section (twitter/instagram/tiktok/facebook) to public profile page, matching iOS implementation. No DB migration needed.
 
