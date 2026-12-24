@@ -63,9 +63,9 @@ final class MinorSignupServerErrorCopyTests: XCTestCase {
       turnstileTokenProvider: MockTurnstileTokenProvider()
     )
     viewModel.selectRole(.player)
-    viewModel.firstName = "Owen"
+    viewModel.firstName = "Sam"
     viewModel.lastName = "Smith"
-    viewModel.email = "owen@example.com"
+    viewModel.email = "sam@example.com"
     viewModel.password = "StrongPass123"
     viewModel.confirmPassword = "StrongPass123"
     viewModel.termsAccepted = true
@@ -120,7 +120,7 @@ final class MinorSignupServerErrorCopyTests: XCTestCase {
       accessToken: "t", tokenType: "bearer", expiresIn: 3600,
       expiresAt: Int(Date().timeIntervalSince1970) + 3600, refreshToken: "r",
       user: User(
-        id: "u1", email: "owen@example.com", emailConfirmedAt: nil, fullName: "Owen Smith",
+        id: "u1", email: "sam@example.com", emailConfirmedAt: nil, fullName: "Sam Smith",
         createdAt: "2026-01-01T00:00:00Z", updatedAt: "2026-01-01T00:00:00Z", role: .player, dateOfBirth: nil
       )
     ))

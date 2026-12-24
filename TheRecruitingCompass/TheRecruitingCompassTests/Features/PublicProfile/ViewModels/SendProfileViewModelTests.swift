@@ -10,7 +10,7 @@ final class SendProfileViewModelTests: XCTestCase {
     func makeProfile(userId: String = "u1", isPublished: Bool = true) -> PlayerProfile {
         PlayerProfile(
             id: "p1", userId: userId, familyUnitId: "f1", hashSlug: "ab12cd",
-            vanitySlug: "owen", isPublished: isPublished, bio: nil, headerColor: "slate",
+            vanitySlug: "sam", isPublished: isPublished, bio: nil, headerColor: "slate",
             showAcademics: true, showAthletic: true, showFilm: true, showSchools: true,
             createdAt: "", updatedAt: ""
         )
@@ -39,7 +39,7 @@ final class SendProfileViewModelTests: XCTestCase {
         )
     }
 
-    func selfAuth(userId: String = "u1", fullName: String = "Owen Andrikanich") -> MockAuthManager {
+    func selfAuth(userId: String = "u1", fullName: String = "Sam Carter") -> MockAuthManager {
         let auth = MockAuthManager()
         auth.setMockUser(User(
             id: userId, email: "o@x.com", emailConfirmedAt: nil,
@@ -64,7 +64,7 @@ final class SendProfileViewModelTests: XCTestCase {
         guard case let .email(message) = result else {
             return XCTFail("expected .email, got \(result)")
         }
-        XCTAssertTrue(message.url.absoluteString.contains("/p/owen"))
+        XCTAssertTrue(message.url.absoluteString.contains("/p/sam"))
         XCTAssertTrue(message.url.absoluteString.contains("ref=abcd1234"))
         XCTAssertEqual(message.coachEmail, "coach@x.edu")
     }
@@ -97,7 +97,7 @@ final class SendProfileViewModelTests: XCTestCase {
         let result = await vm.prepare(for: makeCoach())
 
         guard case let .share(url) = result else { return XCTFail("expected .share, got \(result)") }
-        XCTAssertTrue(url.absoluteString.contains("/p/owen"))
+        XCTAssertTrue(url.absoluteString.contains("/p/sam"))
     }
 
     func testPrepareUnpublishedReturnsNotPublishedAndSetsPrompt() async {
@@ -127,7 +127,7 @@ final class SendProfileViewModelTests: XCTestCase {
         let result = await vm.prepare(for: makeCoach(email: "coach@x.edu"))
 
         guard case let .email(message) = result else { return XCTFail("expected .email") }
-        XCTAssertEqual(message.subject, "2028 Owen Andrikanich Recruiting Profile (3B/2B)")
+        XCTAssertEqual(message.subject, "2028 Sam Carter Recruiting Profile (3B/2B)")
     }
 
     // MARK: - prepare: parent-sent name lookup
@@ -166,7 +166,7 @@ final class SendProfileViewModelTests: XCTestCase {
         XCTAssertTrue(vm.isPublished)
         XCTAssertEqual(vm.viewCount, 7)
         XCTAssertEqual(vm.lastViewedAt, "2026-08-20T00:00:00Z")
-        XCTAssertEqual(vm.trackingURL?.absoluteString.contains("/p/owen"), true)
+        XCTAssertEqual(vm.trackingURL?.absoluteString.contains("/p/sam"), true)
         XCTAssertEqual(vm.trackingURL?.absoluteString.contains("ref=abcd1234"), true)
     }
 
@@ -332,9 +332,9 @@ final class SendProfileViewModelTests: XCTestCase {
         let message = SendProfileMessage(
             coachId: "c1", schoolId: "s1", familyUnitId: "f1",
             coachEmail: "coach@x.edu", coachPhone: nil,
-            subject: "2028 Owen Andrikanich Recruiting Profile (3B/2B)",
+            subject: "2028 Sam Carter Recruiting Profile (3B/2B)",
             emailBody: "body", textBody: "text",
-            url: URL(string: "https://app.example.com/p/owen?ref=abcd1234")!
+            url: URL(string: "https://app.example.com/p/sam?ref=abcd1234")!
         )
 
         await vm.logSend(.email, message: message)
@@ -346,7 +346,7 @@ final class SendProfileViewModelTests: XCTestCase {
         XCTAssertEqual(request?.coachId, "c1")
         XCTAssertEqual(request?.schoolId, "s1")
         XCTAssertEqual(request?.familyUnitId, "f1")
-        XCTAssertEqual(request?.content, "https://app.example.com/p/owen?ref=abcd1234")
+        XCTAssertEqual(request?.content, "https://app.example.com/p/sam?ref=abcd1234")
     }
 
     func testLogSendTextCreatesTextInteraction() async {
@@ -356,7 +356,7 @@ final class SendProfileViewModelTests: XCTestCase {
             coachId: "c1", schoolId: "s1", familyUnitId: "f1",
             coachEmail: nil, coachPhone: "5551234",
             subject: "subj", emailBody: "body", textBody: "text",
-            url: URL(string: "https://app.example.com/p/owen?ref=abcd1234")!
+            url: URL(string: "https://app.example.com/p/sam?ref=abcd1234")!
         )
 
         await vm.logSend(.text, message: message)
