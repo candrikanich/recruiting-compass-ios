@@ -20,6 +20,9 @@ final class AuthManager: AuthManaging {
   var pendingBiometricEnrollmentOffer: Bool = false
   private(set) var parentSignupThisSession: ParentSignupKind?
 
+  /// Changes whenever the signed-in account does, so a request still in flight can tell its answer is late.
+  private var accountGeneration = 0
+
   private let keychain = KeychainHelper.shared
   /// Saves a new signup's session to the Keychain; a seam so a test can make it fail.
   private let persistSession: (Session) throws -> Void
@@ -30,6 +33,8 @@ final class AuthManager: AuthManaging {
   private let biometricService: any BiometricServiceProtocol
   private let accountProvisioning: any AccountProvisioning
   private let widgetSnapshots: WidgetSnapshotStore
+  /// nil uses the shared manager, resolved at sign-out: it reads `AuthManager.shared` when created.
+  private let pushNotifications: (any PushNotificationManaging)?
 
   var biometricEnabled: Bool {
     (try? keychain.load(Bool.self, forKey: biometricEnabledKey)) ?? false
@@ -40,9 +45,11 @@ final class AuthManager: AuthManaging {
     biometricService: (any BiometricServiceProtocol)? = nil,
     accountProvisioning: (any AccountProvisioning)? = nil,
     persistSession: ((Session) throws -> Void)? = nil,
-    widgetSnapshots: WidgetSnapshotStore = .shared
+    widgetSnapshots: WidgetSnapshotStore = .shared,
+    pushNotifications: (any PushNotificationManaging)? = nil
   ) {
     self.widgetSnapshots = widgetSnapshots
+    self.pushNotifications = pushNotifications
     self.persistSession = persistSession ?? { try KeychainHelper.shared.save($0, forKey: AuthManager.sessionKeyName) }
     self.supabaseManager = supabaseManager ?? SupabaseManager.shared
     self.biometricService = biometricService ?? BiometricService()
@@ -83,6 +90,7 @@ final class AuthManager: AuthManaging {
       // never publish true for a caller whose own prerequisite write didn't happen.
       try await beforePublish?()
       await accountProvisioning.flushPendingOnboardingStep1()
+      accountGeneration += 1
       self.user = user
       self.session = session
       self.isAuthenticated = true
@@ -113,6 +121,7 @@ final class AuthManager: AuthManaging {
 
       // Same ordering guarantee as login()/signup() above.
       await accountProvisioning.flushPendingOnboardingStep1()
+      accountGeneration += 1
       self.user = user
       self.session = session
       self.isAuthenticated = true
@@ -125,6 +134,7 @@ final class AuthManager: AuthManaging {
       // our own published state (both never set, or already reset here if a
       // later step failed) stay consistent.
       try? await supabaseManager.signOut()
+      accountGeneration += 1
       self.user = nil
       self.session = nil
       self.isAuthenticated = false
@@ -204,6 +214,7 @@ final class AuthManager: AuthManaging {
       } else {
         parentSignupThisSession = nil
       }
+      accountGeneration += 1
       self.user = user
       self.session = session
       self.isAuthenticated = session != nil
@@ -225,10 +236,13 @@ final class AuthManager: AuthManaging {
 
   func refreshSession() async throws -> User {
     logger.debug("Refreshing session")
+    let generation = accountGeneration
     do {
       guard let newSession = try await supabaseManager.getCurrentSession() else {
         throw AuthError.serverError("No session after refresh")
       }
+      // The answer belongs to whoever was signed in when it was asked for.
+      guard generation == accountGeneration else { throw CancellationError() }
       self.session = newSession
       self.user = newSession.user
       try keychain.save(newSession, forKey: sessionKey)
@@ -273,7 +287,9 @@ final class AuthManager: AuthManaging {
     }
   }
 
+  /// Ignores an edit for any account but the signed-in one: a save can answer after the account changed.
   func updateUser(_ user: User) {
+    guard user.id == self.user?.id else { return }
     self.user = user
     if var session = session {
       session = Session(
@@ -308,8 +324,9 @@ final class AuthManager: AuthManaging {
   }
 
   func logout() async throws {
+    accountGeneration += 1
     // Delete device token before clearing user identity
-    await PushNotificationManager.shared.deleteDeviceToken()
+    await (pushNotifications ?? PushNotificationManager.shared).deleteDeviceToken()
     do {
       try await supabaseManager.signOut()
     } catch {
@@ -317,6 +334,8 @@ final class AuthManager: AuthManaging {
       logger.warning("Sign-out from Supabase failed, local session will be cleared: \(error.localizedDescription)")
     }
 
+    // Again, with the clear below: a request started during the awaits above read the earlier value.
+    accountGeneration += 1
     Analytics.reset()
     self.user = nil
     self.parentSignupThisSession = nil
@@ -358,8 +377,8 @@ final class AuthManager: AuthManaging {
   /// Attempts to refresh the Supabase session and persist the result to Keychain.
   /// - Parameter fallback: If provided and refresh fails, uses this cached session instead of clearing state.
   private func refreshAndSaveSession(fallback: Session?) async {
-    // Capture Sendable references before hopping off the main actor
     let savedSession = try? keychain.load(Session.self, forKey: sessionKey)
+    let generation = accountGeneration
     let mgr = supabaseManager
     let log = logger
 
@@ -377,6 +396,9 @@ final class AuthManager: AuthManaging {
       return try await mgr.getCurrentSession()
     }.result
 
+    // Checked before every outcome: a late failure must not clear a newer account's session either.
+    guard generation == accountGeneration else { return }
+
     switch result {
     case .success(let newSession):
       if let fetched = newSession {
@@ -387,6 +409,7 @@ final class AuthManager: AuthManaging {
         // pending_* metadata flushed (e.g. app was killed before login()'s own flush
         // ran), and is only now completing that on relaunch.
         await accountProvisioning.flushPendingOnboardingStep1()
+        guard generation == accountGeneration else { return }
         self.session = newSession
         self.user = updatedUser
         self.isAuthenticated = true
@@ -410,6 +433,7 @@ final class AuthManager: AuthManaging {
         // Refresh failed but cached session is still valid — use it
         logger.warning("Session refresh failed, using cached session: \(error.localizedDescription)")
         await accountProvisioning.flushPendingOnboardingStep1()
+        guard generation == accountGeneration else { return }
         self.session = fallback
         self.user = fallback.user
         self.isAuthenticated = true
@@ -424,6 +448,7 @@ final class AuthManager: AuthManaging {
   }
 
   private func clearSession() {
+    accountGeneration += 1
     self.session = nil
     self.user = nil
     self.parentSignupThisSession = nil

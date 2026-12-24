@@ -15,6 +15,9 @@ final class MockSupabaseManager: SupabaseManaging {
   var signOutError: Error?
   var currentSessionResult: Session?
   var currentSessionError: Error?
+  /// Set to hold a call while a test changes the account.
+  var currentSessionGate: AsyncGate?
+  var signOutGate: AsyncGate?
   private(set) var getCurrentSessionCallCount = 0
   var resendVerificationEmailError: Error?
   var resetPasswordError: Error?
@@ -76,11 +79,13 @@ final class MockSupabaseManager: SupabaseManaging {
   }
 
   func signOut() async throws {
+    await signOutGate?.wait()
     if let error = signOutError { throw error }
   }
 
   func getCurrentSession() async throws -> Session? {
     getCurrentSessionCallCount += 1
+    await currentSessionGate?.wait()
     if let error = currentSessionError { throw error }
     return currentSessionResult
   }

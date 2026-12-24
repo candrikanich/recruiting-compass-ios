@@ -121,6 +121,7 @@ final class AthleticHiddenNoticeTests: XCTestCase {
         let mock = MockPublicProfileManaging()
         mock.stubProfile = profile()
         let auth = MockAuthManager()
+        auth.user = ParentViewingAthleteFixture.parentUser()
         auth.mockUserToReturn = ParentViewingAthleteFixture.parentUser()
         let vm = PublicProfileViewModel(service: mock, authManager: auth)
         await vm.load()

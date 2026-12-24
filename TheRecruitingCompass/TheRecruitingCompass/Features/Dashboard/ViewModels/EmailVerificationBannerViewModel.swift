@@ -64,6 +64,7 @@ final class EmailVerificationBannerViewModel {
       resendFailed = true
       return
     }
+    let account = authManager.user?.id
     isResending = true
     defer { isResending = false }
     do {
@@ -73,16 +74,18 @@ final class EmailVerificationBannerViewModel {
     } catch EmailVerificationServiceError.server(401, message: _) {
       // Dashboard may have stayed mounted past the token's expiry — refresh
       // once and retry, same as DashboardViewModel.fetchSuggestions().
-      await retryAfterRefresh()
+      await retryAfterRefresh(startedBy: account)
     } catch {
       resendMessage = (error as? EmailVerificationServiceError)?.errorDescription ?? "Could not resend. Please try again."
       resendFailed = true
     }
   }
 
-  private func retryAfterRefresh() async {
+  private func retryAfterRefresh(startedBy account: String?) async {
     do {
       _ = try await authManager.refreshSession()
+      // The token below belongs to whoever is signed in now.
+      guard authManager.user?.id == account else { return }
       guard let token = authManager.session?.accessToken else {
         resendMessage = "Please sign in again to resend."
         resendFailed = true
@@ -92,6 +95,7 @@ final class EmailVerificationBannerViewModel {
       resendMessage = "Sent!"
       resendFailed = false
     } catch {
+      guard authManager.user?.id == account else { return }
       logger.warning("Resend failed after session refresh: \(error.localizedDescription)")
       resendMessage = "Could not resend. Please try again."
       resendFailed = true
