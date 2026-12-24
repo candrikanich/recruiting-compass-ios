@@ -5,6 +5,7 @@
 //  Created by Chris Andrikanich on 2/5/26.
 //
 
+import LocalAuthentication
 import SwiftUI
 import Supabase
 import UIKit
@@ -158,7 +159,7 @@ struct TheRecruitingCompassApp: App {
         // A plan can be paid for on another device, or lapse, while the app is in the background.
         if authManager.isAuthenticated { Task { await entitlementStore.refresh() } }
       }
-      .alert("Enable Face ID?", isPresented: $authManager.pendingBiometricEnrollmentOffer) {
+      .alert("Enable \(LABiometryType.current.displayName)?", isPresented: $authManager.pendingBiometricEnrollmentOffer) {
         Button("Enable") {
           do {
             try authManager.enableBiometrics()
@@ -172,7 +173,7 @@ struct TheRecruitingCompassApp: App {
           authManager.pendingBiometricEnrollmentOffer = false
         }
       } message: {
-        Text("Sign in quickly and securely with Face ID on future visits.")
+        Text("Sign in quickly and securely with \(LABiometryType.current.displayName) on future visits.")
       }
       .onOpenURL { url in
         handleDeepLink(url)

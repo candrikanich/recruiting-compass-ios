@@ -1,7 +1,9 @@
+import LocalAuthentication
 import SwiftUI
 
 struct BiometricLockView: View {
   let authManager: AuthManager
+  var biometry = LABiometryType.current
   @State private var isSigningOut = false
   @State private var failure: BiometricError?
 
@@ -32,16 +34,16 @@ struct BiometricLockView: View {
         .accessibilityHidden(true)
 
       VStack(spacing: 16) {
-        Image(systemName: "faceid")
+        Image(systemName: biometry.systemImage)
           .font(.system(size: iconSize))
           .foregroundStyle(.white)
           .accessibilityHidden(true)
 
-        Text("Sign in with Face ID")
+        Text("Sign in with \(biometry.displayName)")
           .font(.brand(.title3, weight: .semibold))
           .foregroundStyle(.white)
 
-        if let message = failure?.errorDescription {
+        if let message = failure?.message(for: biometry) {
           Text(message)
             .font(.brand(.callout))
             .foregroundStyle(.white)
@@ -56,7 +58,7 @@ struct BiometricLockView: View {
         Button {
           Task { await authenticate() }
         } label: {
-          Text(failure == nil ? "Use Face ID" : "Try again")
+          Text(failure == nil ? "Use \(biometry.displayName)" : "Try again")
             .font(.brand(.callout, weight: .semibold))
             .frame(maxWidth: .infinity)
             .frame(minHeight: 48)
@@ -98,7 +100,7 @@ struct BiometricLockView: View {
       guard authManager.isLocked else { return }
       failure = error as? BiometricError ?? .failed
       if failure == .cancelled { failure = nil }
-      guard let message = failure?.errorDescription else { return }
+      guard let message = failure?.message(for: biometry) else { return }
       AccessibilityNotification.Announcement(message).post()
     }
   }
