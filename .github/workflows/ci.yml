@@ -78,6 +78,9 @@ jobs:
       - name: Self-test release changes script
         run: scripts/release/changes-since-release.test.sh
 
+      - name: Self-test doc cleanup scanner
+        run: node --test scripts/doc-cleanup/scanner.test.mjs
+
       - name: Config files still match the committed stubs
         run: scripts/ci/check-generated-config.sh stub
 
