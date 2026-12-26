@@ -54,8 +54,6 @@ PerformanceDashboardScreenObject.swift: Save Metric
 PerformanceDashboardScreenObject.swift: See All Metrics
 PerformanceDashboardScreenObject.swift: Start tracking your performance by logging your first metric.
 PlayerDetailsScreenObject.swift: ACT Score (1-36)
-PlayerDetailsScreenObject.swift: Allow coaches to see email
-PlayerDetailsScreenObject.swift: Allow coaches to see phone
 PlayerDetailsScreenObject.swift: Club Team
 PlayerDetailsScreenObject.swift: GPA (0.0-5.0)
 PlayerDetailsScreenObject.swift: Height (ft)
