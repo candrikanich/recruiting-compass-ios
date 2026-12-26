@@ -3,6 +3,7 @@ import SwiftUI
 /// Small, dismissible banner for founding families (D10). Mirrors the web banner's wording.
 struct FoundingBanner: View {
   static let title = "Founding Family: free for life"
+  static let condition = "For as long as your family account stays active and we offer the service."
 
   /// Never shown unless the loaded plan is `founding`: while the plan is unknown, or any other plan, it stays hidden.
   static func isVisible(subscription: FamilySubscription?, isDismissed: Bool) -> Bool {
@@ -30,9 +31,14 @@ struct FoundingBanner: View {
         .font(.brand(.subheadline))
         .foregroundStyle(Color.Surface.onBrandTint)
         .accessibilityHidden(true)
-      Text(Self.title)
-        .font(.brand(.subheadline, weight: .semibold))
-        .foregroundStyle(Color.Surface.onBrandTint)
+      VStack(alignment: .leading, spacing: 2) {
+        Text(Self.title)
+          .font(.brand(.subheadline, weight: .semibold))
+        Text(Self.condition)
+          .font(.brand(.caption))
+      }
+      .foregroundStyle(Color.Surface.onBrandTint)
+      .accessibilityElement(children: .combine)
       Spacer()
       Button(action: onDismiss) {
         Image(systemName: "xmark")
