@@ -14,6 +14,7 @@ struct LatestMetricCard: View {
         Text(metric.metricType.format(metric.value))
           .font(.brand(.title))
           .bold()
+          .monospacedDigit()
           .foregroundStyle(Color.accentPrimary)
 
         if !metric.unit.isEmpty {

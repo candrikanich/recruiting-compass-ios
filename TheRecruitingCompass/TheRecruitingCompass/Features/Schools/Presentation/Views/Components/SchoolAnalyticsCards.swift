@@ -12,7 +12,7 @@ struct SchoolAnalyticsCards: View {
       spacing: 12
     ) {
       AnalyticsCard(
-        title: "Total Schools",
+        title: "Total schools",
         value: analytics.totalCount,
         icon: "building.2.fill",
         backgroundColor: Color.accentPrimary.opacity(0.1),

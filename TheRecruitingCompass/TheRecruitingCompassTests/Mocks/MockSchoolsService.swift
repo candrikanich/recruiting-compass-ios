@@ -5,10 +5,13 @@ final class MockSchoolsService: SchoolsManaging, @unchecked Sendable {
   // Call counters
   var createSchoolCallCount = 0
   var fetchSchoolsCallCount = 0
+  var lastFetchSchoolsFamilyUnitId: String?
   var fetchSchoolCallCount = 0
   var deleteSchoolCallCount = 0
   var cascadeDeleteSchoolCallCount = 0
   var toggleFavoriteCallCount = 0
+  /// Awaited inside `toggleFavorite` so tests can hold a save in flight.
+  var toggleFavoriteGate: (@Sendable () async -> Void)?
   var updateStatusCallCount = 0
   var fetchStatusHistoryCallCount = 0
 
@@ -64,6 +67,7 @@ final class MockSchoolsService: SchoolsManaging, @unchecked Sendable {
 
   func fetchSchools(familyUnitId: String) async throws -> [School] {
     fetchSchoolsCallCount += 1
+    lastFetchSchoolsFamilyUnitId = familyUnitId
     if shouldThrowError {
       throw errorToThrow
     }
@@ -87,6 +91,7 @@ final class MockSchoolsService: SchoolsManaging, @unchecked Sendable {
 
   func toggleFavorite(id: String, isFavorite: Bool) async throws {
     toggleFavoriteCallCount += 1
+    await toggleFavoriteGate?()
     if shouldThrowError {
       throw errorToThrow
     }

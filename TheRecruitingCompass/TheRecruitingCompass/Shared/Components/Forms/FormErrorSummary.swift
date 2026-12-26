@@ -32,7 +32,7 @@ struct FormErrorSummary: View {
             onDismiss()
           } label: {
             Image(systemName: "xmark.circle.fill")
-              .foregroundStyle(.white.opacity(0.7))
+              .foregroundStyle(Color.Brand.red100)
               .frame(minWidth: 44, minHeight: 44)
           }
           .accessibilityLabel(String(localized: "Dismiss error summary"))
@@ -54,7 +54,7 @@ struct FormErrorSummary: View {
         }
       }
       .padding()
-      .background(Color.red)
+      .background(Color.Brand.red600)
       .clipShape(.rect(cornerRadius: 12))
       .accessibilityElement(children: .combine)
       .accessibilityLabel(String(localized: "Form errors"))
@@ -80,7 +80,7 @@ struct FormErrorSummary: View {
     FormErrorSummary(
       errors: [
         "First name is required",
-        "Please enter a valid email address",
+        "Enter a valid email address",
         "Invalid Twitter handle"
       ],
       onDismiss: {}

@@ -63,7 +63,7 @@ struct AboutView: View {
                                 .scaleEffect(0.8)
                                 .padding(.trailing, 4)
                         }
-                        Text("Send Message")
+                        Text("Send message")
                             .fontWeight(.medium)
                     }
                     .frame(maxWidth: .infinity)
@@ -73,7 +73,7 @@ struct AboutView: View {
                 .accessibilityHint(viewModel.isFormValid ? "Submit your feedback" : "Enter a message before sending")
 
             } header: {
-                Text("Send Us a Message")
+                Text("Send us a message")
             }
 
             Section {
@@ -83,7 +83,7 @@ struct AboutView: View {
                 }
                 .accessibilityLabel(String(localized: "Email us at hello@therecruitingcompass.com"))
             } header: {
-                Text("Direct Contact")
+                Text("Direct contact")
             }
 
             dataSourcesSection
@@ -92,10 +92,29 @@ struct AboutView: View {
                 LabeledContent("Version", value: AppInfo.displayVersion)
                     .textSelection(.enabled)
                     .accessibilityIdentifier("aboutAppVersion")
+                    .contentShape(Rectangle())
+                    .onTapGesture { Task { await viewModel.registerVersionTap() } }
+
+                if viewModel.isTestCrashOffered {
+                    Button("Send test crash", role: .destructive) {
+                        viewModel.requestTestCrash()
+                    }
+                    .accessibilityIdentifier("aboutSendTestCrash")
+                }
             }
         }
         .navigationTitle("About")
         .navigationBarTitleDisplayMode(.inline)
+        .confirmationDialog(
+            "Send a test crash?",
+            isPresented: $viewModel.isTestCrashConfirmationShown,
+            titleVisibility: .visible
+        ) {
+            Button("Close The Recruiting Compass", role: .destructive) { viewModel.confirmTestCrash() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("The Recruiting Compass will close right away. The crash report is sent the next time you open it.")
+        }
     }
 
     /// Wikipedia's CC BY-SA 4.0 license requires credit, a license link and a notice that the data was
@@ -115,7 +134,7 @@ struct AboutView: View {
             .tint(Color.primaryGreen)
             .accessibilityIdentifier("aboutDataSources")
         } header: {
-            Text("Data Sources")
+            Text("Data sources")
         }
     }
 }

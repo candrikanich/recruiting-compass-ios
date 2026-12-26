@@ -69,6 +69,7 @@ final class FamilyServiceImplQueryTests: XCTestCase {
     XCTAssertEqual(params["role"], "eq.player")
     XCTAssertEqual(params["family_unit_id"], "in.(fam-A,fam-B)")
     XCTAssertTrue(params["select"]?.contains("graduation_year") == true)
+    XCTAssertTrue(params["select"]?.contains("user_id") == true)
   }
 
   func testGetFamilyUnitForUser_usesTheNewestMembership() async throws {

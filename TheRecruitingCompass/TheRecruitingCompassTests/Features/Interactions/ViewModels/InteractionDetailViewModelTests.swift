@@ -393,8 +393,48 @@ final class InteractionDetailViewModelTests: XCTestCase {
 
     // Then
     XCTAssertFalse(success)
-    XCTAssertNotNil(viewModel.errorMessage)
-    XCTAssertTrue(viewModel.errorMessage?.contains("permission") ?? false)
+    XCTAssertNotNil(viewModel.deleteErrorMessage)
+    XCTAssertTrue(viewModel.deleteErrorMessage?.contains("permission") ?? false)
+    XCTAssertNil(viewModel.errorMessage, "A delete failure must not replace the loaded page with the load-error state")
+  }
+
+  func testDeleteInteraction_FailureSurfacesErrorWhileInteractionStaysLoaded() async {
+    let interaction = createInteraction(id: "interaction1", loggedBy: "user1")
+    mockService.mockInteractions = [interaction]
+    await viewModel.loadInteraction()
+    mockService.shouldSucceed = false
+
+    let success = await viewModel.deleteInteraction()
+
+    XCTAssertFalse(success)
+    XCTAssertEqual(viewModel.deleteErrorMessage, "Couldn't delete this interaction. Try again in a moment.")
+    XCTAssertTrue(viewModel.isShowingDeleteError)
+    XCTAssertEqual(viewModel.interaction?.id, "interaction1")
+    XCTAssertNil(viewModel.errorMessage)
+  }
+
+  func testDeleteInteraction_DismissingTheAlertClearsTheError() async {
+    mockService.mockInteractions = [createInteraction(id: "interaction1", loggedBy: "user1")]
+    await viewModel.loadInteraction()
+    mockService.shouldSucceed = false
+    _ = await viewModel.deleteInteraction()
+
+    viewModel.isShowingDeleteError = false
+
+    XCTAssertNil(viewModel.deleteErrorMessage)
+  }
+
+  func testDeleteInteraction_RetrySuccessClearsThePreviousError() async {
+    mockService.mockInteractions = [createInteraction(id: "interaction1", loggedBy: "user1")]
+    await viewModel.loadInteraction()
+    mockService.shouldSucceed = false
+    _ = await viewModel.deleteInteraction()
+    mockService.shouldSucceed = true
+
+    let success = await viewModel.deleteInteraction()
+
+    XCTAssertTrue(success)
+    XCTAssertNil(viewModel.deleteErrorMessage)
   }
 
   func testDeleteInteraction_CascadeFallback() async {

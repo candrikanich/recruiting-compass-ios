@@ -25,7 +25,7 @@ final class HomeLocationScreenObject {
   // MARK: - Address Fields
 
   var streetAddressField: XCUIElement {
-    app.textFields["Street Address"]
+    app.textFields["Street address"]
   }
 
   var cityField: XCUIElement {
@@ -37,13 +37,13 @@ final class HomeLocationScreenObject {
   }
 
   var zipCodeField: XCUIElement {
-    app.textFields["ZIP Code"]
+    app.textFields["ZIP code"]
   }
 
   // MARK: - Geocoding
 
   var lookupFromAddressButton: XCUIElement {
-    app.buttons["Lookup from Address"]
+    app.buttons["Lookup from address"]
   }
 
   var geocodingProgressIndicator: XCUIElement {
@@ -51,7 +51,7 @@ final class HomeLocationScreenObject {
   }
 
   var coordinatesReadyIndicator: XCUIElement {
-    app.staticTexts["Coordinates Ready"]
+    app.staticTexts["Coordinates ready"]
   }
 
   var coordinatesText: XCUIElement {

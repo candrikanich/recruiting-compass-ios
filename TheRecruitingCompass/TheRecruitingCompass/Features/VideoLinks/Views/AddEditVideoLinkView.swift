@@ -3,18 +3,26 @@ import SwiftUI
 struct AddEditVideoLinkView: View {
   private let viewModel: VideoLinksEditorViewModel
   private let editingLink: VideoLink?
+  private let athleteName: String?
+  private let onSaved: () -> Void
 
   @State private var platform: VideoLinkPlatform
   @State private var url: String
   @State private var title: String
   @Environment(\.dismiss) private var dismiss
 
-  init(viewModel: VideoLinksEditorViewModel, editingLink: VideoLink?) {
+  /// `draft` fills in a new link; `athleteName` says whose profile it goes on when that isn't the user's own.
+  init(
+    viewModel: VideoLinksEditorViewModel, editingLink: VideoLink?, draft: VideoLinkDraft? = nil,
+    athleteName: String? = nil, onSaved: @escaping () -> Void = {}
+  ) {
     self.viewModel = viewModel
     self.editingLink = editingLink
-    _platform = State(initialValue: editingLink?.platform ?? .hudl)
-    _url = State(initialValue: editingLink?.url ?? "")
-    _title = State(initialValue: editingLink?.title ?? "")
+    self.athleteName = athleteName
+    self.onSaved = onSaved
+    _platform = State(initialValue: editingLink?.platform ?? draft?.platform ?? .hudl)
+    _url = State(initialValue: editingLink?.url ?? draft?.url ?? "")
+    _title = State(initialValue: editingLink?.title ?? draft?.title ?? "")
   }
 
   private var feedback: VideoLinkURLFeedback { VideoLinkURLFeedback(input: url) }
@@ -22,6 +30,10 @@ struct AddEditVideoLinkView: View {
   var body: some View {
     Form {
       Section {
+        if let athleteName {
+          LabeledContent("Athlete", value: athleteName)
+        }
+
         Picker("Platform", selection: $platform) {
           ForEach(VideoLinkPlatform.selectable, id: \.self) { platform in
             Text(platform.displayName).tag(platform)
@@ -29,12 +41,15 @@ struct AddEditVideoLinkView: View {
         }
         .accessibilityLabel(String(localized: "Platform picker"))
 
-        TextField("URL", text: $url)
-          .keyboardType(.URL)
-          .textInputAutocapitalization(.never)
-          .autocorrectionDisabled()
-          .accessibilityLabel(String(localized: "Video URL field"))
-          .accessibilityHint("Required. Paste the link to your film")
+        LabeledContent("URL") {
+          TextField("URL", text: $url, prompt: Text(""))
+            .keyboardType(.URL)
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+            .accessibilityLabel(String(localized: "Video URL field"))
+            .accessibilityHint("Required. Paste the link to your film")
+            .multilineTextAlignment(.trailing)
+        }
 
         if feedback.showsMessage {
           Text(verbatim: HTTPURL.invalidMessage)
@@ -42,12 +57,15 @@ struct AddEditVideoLinkView: View {
             .foregroundStyle(Color.errorRed)
         }
 
-        TextField("Title (optional)", text: $title)
-          .accessibilityLabel(String(localized: "Title field"))
-          .accessibilityHint("Optional. A short label for this link")
+        LabeledContent("Title (optional)") {
+          TextField("Title (optional)", text: $title, prompt: Text(""))
+            .accessibilityLabel(String(localized: "Title field"))
+            .accessibilityHint("Optional. A short label for this link")
+            .multilineTextAlignment(.trailing)
+        }
       }
     }
-    .navigationTitle(editingLink == nil ? String(localized: "Add Video Link") : String(localized: "Edit Video Link"))
+    .navigationTitle(editingLink == nil ? String(localized: "Add video link") : String(localized: "Edit video link"))
     .navigationBarTitleDisplayMode(.inline)
     .toolbar {
       ToolbarItem(placement: .topBarLeading) {
@@ -60,7 +78,10 @@ struct AddEditVideoLinkView: View {
         Button {
           Task {
             let success = await save()
-            if success { dismiss() }
+            if success {
+              onSaved()
+              dismiss()
+            }
           }
         } label: {
           if viewModel.isSubmitting {

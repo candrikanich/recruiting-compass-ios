@@ -86,7 +86,7 @@ final class InteractionDetailScreenObject {
   // MARK: - Delete Confirmation
 
   var deleteConfirmationDialog: XCUIElement {
-    app.sheets["Delete Interaction"]
+    app.sheets["Delete interaction"]
   }
 
   var confirmDeleteButton: XCUIElement {
@@ -100,7 +100,7 @@ final class InteractionDetailScreenObject {
   // MARK: - Loading/Error States
 
   var loadingView: XCUIElement {
-    app.staticTexts["Loading interaction..."]
+    app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Loading interaction details'")).firstMatch
   }
 
   var errorView: XCUIElement {

@@ -16,9 +16,11 @@ private final class MockNcaaDatabase: NcaaDatabaseManaging, @unchecked Sendable 
   var mockResult: NcaaLookupResult?
   var lookupCallCount = 0
   var lastLookedUpName: String?
+  var lastCollegeId: String?
 
-  func lookup(schoolName: String) async -> NcaaLookupResult? {
+  func lookup(schoolName: String, collegeId: String?) async -> NcaaLookupResult? {
     lookupCallCount += 1
+    lastCollegeId = collegeId
     lastLookedUpName = schoolName
     return mockResult
   }
@@ -536,7 +538,7 @@ final class AddSchoolViewModelTests: XCTestCase {
     viewModel.isSubmitting = false
 
     // Then
-    XCTAssertEqual(viewModel.submitButtonTitle, "Add School")
+    XCTAssertEqual(viewModel.submitButtonTitle, "Add school")
   }
 
   func testSubmitButtonTitle_whenSubmitting_returnsAdding() {
@@ -711,6 +713,18 @@ final class AddSchoolViewModelTests: XCTestCase {
     // Then - NCAA lookup must be called with the college name
     XCTAssertGreaterThan(mockNcaa.lookupCallCount, 0)
     XCTAssertEqual(mockNcaa.lastLookedUpName, "University of Michigan")
+    XCTAssertEqual(mockNcaa.lastCollegeId, "134130", "the ID is what tells same-named schools apart")
+  }
+
+  func testNameSetByPickingASchool_isNotLookedUpAgainByName() async {
+    let (vm, mockNcaa) = makeViewModelWithMockNcaa(result: NcaaLookupResult(division: .d1, conference: "SEC"))
+    await vm.selectCollege(makeCollegeSearchResult())
+
+    vm.handleNameChanged(vm.formState.name)
+
+    XCTAssertEqual(vm.formState.division, .d1)
+    XCTAssertEqual(vm.formState.conference, "SEC")
+    XCTAssertEqual(mockNcaa.lookupCallCount, 1)
   }
 
   func testSelectCollege_withNoNcaaMatch_leavesDivisionNil() async {
@@ -769,5 +783,61 @@ final class AddSchoolViewModelTests: XCTestCase {
     XCTAssertGreaterThan(mockNcaa.lookupCallCount, firstCallCount,
                          "NCAA lookup must be called again for each new college selection")
     XCTAssertEqual(vm.formState.division, .d2)
+  }
+}
+
+// MARK: - Duplicate "Proceed anyway"
+
+/// The database has a unique index on (family_unit_id, lower(btrim(name))), the same rule the
+/// name match uses, so creating a name-matched school anyway can only fail.
+@MainActor
+final class AddSchoolDuplicateProceedTests: XCTestCase {
+  nonisolated deinit {}
+
+  func testNameMatch_doesNotAllowCreatingAnyway() {
+    let result = DuplicateResult(duplicate: .mock(id: "s1", name: "Duke University"), matchType: .name)
+    XCTAssertFalse(result.allowsCreatingAnyway)
+  }
+
+  func testDomainMatch_allowsCreatingAnyway() {
+    let result = DuplicateResult(duplicate: .mock(id: "s1", name: "Duke University"), matchType: .domain)
+    XCTAssertTrue(result.allowsCreatingAnyway)
+  }
+
+  func testNcaaIdMatch_allowsCreatingAnyway() {
+    let result = DuplicateResult(duplicate: .mock(id: "s1", name: "Duke University"), matchType: .ncaaId)
+    XCTAssertTrue(result.allowsCreatingAnyway)
+  }
+
+  func testProceedDespiteDuplicate_nameMatch_createsNothing() async {
+    let service = MockSchoolsService()
+    service.stubbedCreatedSchool = .mock(id: "new", name: "Duke University")
+    let viewModel = AddSchoolViewModel(schoolsService: service, familyUnitId: "family", userId: "user")
+    viewModel.formState.name = "Duke University"
+    viewModel.duplicateResult = DuplicateResult(
+      duplicate: .mock(id: "s1", name: "Duke University"),
+      matchType: .name
+    )
+
+    let created = await viewModel.proceedDespiteDuplicate()
+
+    XCTAssertNil(created)
+    XCTAssertEqual(service.createSchoolCallCount, 0)
+  }
+
+  func testProceedDespiteDuplicate_domainMatch_creates() async {
+    let service = MockSchoolsService()
+    service.stubbedCreatedSchool = .mock(id: "new", name: "Duke Blue Devils Club")
+    let viewModel = AddSchoolViewModel(schoolsService: service, familyUnitId: "family", userId: "user")
+    viewModel.formState.name = "Duke Blue Devils Club"
+    viewModel.duplicateResult = DuplicateResult(
+      duplicate: .mock(id: "s1", name: "Duke University", website: "https://duke.edu"),
+      matchType: .domain
+    )
+
+    let created = await viewModel.proceedDespiteDuplicate()
+
+    XCTAssertEqual(created?.id, "new")
+    XCTAssertEqual(service.createSchoolCallCount, 1)
   }
 }

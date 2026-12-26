@@ -9,7 +9,7 @@ final class PieChartViewAccessibilityTests: XCTestCase {
   // MARK: - Test Helpers
 
   private func makeSegments(count: Int = 3) -> [PieChartSegment] {
-    let labels = ["Email", "Phone Call", "Campus Visit", "Letter", "Social Media"]
+    let labels = ["Email", "Phone call", "Campus Visit", "Letter", "Social media"]
     let colors: [Color] = [.blue, .green, .orange, .red, .purple]
     return (0..<count).map { i in
       PieChartSegment(
@@ -24,13 +24,13 @@ final class PieChartViewAccessibilityTests: XCTestCase {
 
   func testPieChart_hasLabelWithTitleAndSegmentCount() {
     let segments = makeSegments(count: 3)
-    let view = PieChartView(segments: segments, title: "Interaction Types")
+    let view = PieChartView(segments: segments, title: "Interaction types")
     XCTAssertNotNil(view)
     XCTAssertEqual(segments.count, 3)
   }
 
   func testPieChart_emptyState_hasDescriptiveLabel() {
-    let view = PieChartView(segments: [], title: "Interaction Types")
+    let view = PieChartView(segments: [], title: "Interaction types")
     // Should announce "Interaction Types pie chart. No data available."
     XCTAssertNotNil(view)
   }
@@ -42,7 +42,7 @@ final class PieChartViewAccessibilityTests: XCTestCase {
       PieChartSegment(label: "Email", value: 60, color: .blue),
       PieChartSegment(label: "Phone", value: 40, color: .green)
     ]
-    let view = PieChartView(segments: segments, title: "Interaction Types")
+    let view = PieChartView(segments: segments, title: "Interaction types")
     // Value should be: "Email: 60 (60%); Phone: 40 (40%)"
     XCTAssertNotNil(view)
     let total = segments.reduce(0) { $0 + $1.value }

@@ -45,12 +45,23 @@ struct EditEventData {
     )
   }
 
+  /// Ending earlier in the day than it starts means after midnight, so the next day, as when adding an event.
+  private var savedEndDate: String? {
+    let typed = endDate.isEmpty ? nil : endDate
+    guard !startTime.isEmpty, !endTime.isEmpty, endTime < startTime, (typed ?? startDate) == startDate else { return typed }
+    let formatter = DateFormatter()
+    formatter.locale = Locale(identifier: "en_US_POSIX")
+    formatter.dateFormat = "yyyy-MM-dd"
+    let nextDay = formatter.date(from: startDate).flatMap { Calendar.current.date(byAdding: .day, value: 1, to: $0) }
+    return nextDay.map(formatter.string) ?? typed
+  }
+
   func toUpdateRequest() -> EventUpdateRequest {
     EventUpdateRequest(
       name: name.isEmpty ? nil : name,
       type: type?.rawValue,
       startDate: startDate.isEmpty ? nil : startDate,
-      endDate: endDate.isEmpty ? nil : endDate,
+      endDate: savedEndDate,
       startTime: startTime.isEmpty ? nil : startTime,
       endTime: endTime.isEmpty ? nil : endTime,
       checkinTime: checkinTime.isEmpty ? nil : checkinTime,

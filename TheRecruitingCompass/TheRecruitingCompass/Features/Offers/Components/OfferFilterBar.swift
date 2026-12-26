@@ -7,7 +7,7 @@ struct OfferFilterBar: View {
     VStack(spacing: 8) {
       HStack(spacing: 8) {
         Picker("Status", selection: $filters.status) {
-          Text("All Statuses").tag(nil as OfferStatus?)
+          Text("All statuses").tag(nil as OfferStatus?)
           ForEach(OfferStatus.allCases, id: \.self) { status in
             Text(status.displayName).tag(status as OfferStatus?)
           }
@@ -17,7 +17,7 @@ struct OfferFilterBar: View {
         .accessibilityHint(statusFilterHint)
 
         Picker("Type", selection: $filters.offerType) {
-          Text("All Types").tag(nil as OfferType?)
+          Text("All types").tag(nil as OfferType?)
           ForEach(OfferType.allCases, id: \.self) { type in
             Text(type.displayName).tag(type as OfferType?)
           }
@@ -28,7 +28,7 @@ struct OfferFilterBar: View {
       }
 
       HStack(spacing: 8) {
-        Picker("Sort By", selection: $filters.sortBy) {
+        Picker("Sort by", selection: $filters.sortBy) {
           ForEach(OfferSortField.allCases, id: \.self) { field in
             Text(field.displayName).tag(field)
           }

@@ -20,7 +20,7 @@ struct CoachFilterBar: View {
   @ViewBuilder
   private var roleMenu: some View {
     Menu {
-      Button("All Roles") {
+      Button("All roles") {
         filters.role = nil
       }
 
@@ -68,7 +68,7 @@ struct CoachFilterBar: View {
   }
 
   private var lastContactLabel: String {
-    guard let days = filters.lastContactDays else { return "Last Contact" }
+    guard let days = filters.lastContactDays else { return "Last contact" }
     return LastContactOption(rawValue: days)?.displayName ?? "Last \(days) days"
   }
 

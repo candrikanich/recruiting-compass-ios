@@ -11,6 +11,7 @@ struct SchoolDetailView: View {
   @Environment(\.filterCoachesBySchool) private var filterCoachesBySchool
   @State private var navigationDestination: NavigationDestination?
   @State private var showHomeLocationSheet = false
+  @State private var awaitingFavoriteChange = false
   @State private var showAdvanceToast = false
   @State private var advanceToastMessage: String?
   @State private var quickCommunicationContext: QuickCommunicationContext?
@@ -18,6 +19,7 @@ struct SchoolDetailView: View {
   @State private var showAddCoach = false
   @State private var shareCardViewModel: ShareCardViewModel?
   @State private var realtimeService: SchoolDetailRealtimeService?
+  @State private var isPushSettled = false
   private let preferenceService: any PreferenceManaging = PreferenceServiceImpl(supabaseManager: .shared)
 
   init(schoolId: String) {
@@ -32,35 +34,38 @@ struct SchoolDetailView: View {
 
   var body: some View {
     Group {
-      if let school = viewModel.school {
-        detailContent(school: school)
-      } else if let error = viewModel.errorMessage {
+      if viewModel.school == nil, let error = viewModel.errorMessage {
         ScrollView {
           InlineErrorView(message: error)
             .padding(.top, 100)
         }
       } else {
-        ScrollView {
-          LoadingStateView(message: "Loading school...")
-            .padding(.top, 100)
+        SkeletonReveal(isLoading: PushSettle.gate(viewModel.school, isSettled: isPushSettled) == nil) {
+          DetailSkeleton(label: String(localized: "Loading school details"))
+        } content: {
+          if let school = viewModel.school {
+            detailContent(school: school)
+          }
         }
       }
     }
-    .navigationTitle("School Details")
+    .navigationTitle("School details")
     .navigationBarTitleDisplayMode(.inline)
     .toolbar(.hidden, for: .tabBar)
     .toolbar {
       ToolbarItem(placement: .principal) {
         SaveStatusView(status: viewModel.saveStatus)
       }
-      if viewModel.school != nil {
+      if PushSettle.gate(viewModel.school, isSettled: isPushSettled) != nil {
         ToolbarItem(placement: .primaryAction) {
           Button {
+            awaitingFavoriteChange = true
             Task { await viewModel.toggleFavorite() }
           } label: {
-            Image(systemName: (viewModel.school?.isFavorite ?? false) ? "star.fill" : "star")
-              .foregroundStyle((viewModel.school?.isFavorite ?? false) ? .yellow : .gray)
+            LiquidStarIcon(isFavorite: viewModel.school?.isFavorite ?? false)
           }
+          .favoriteChangeFeedback(isFavorite: viewModel.school?.isFavorite ?? false, awaitingChange: $awaitingFavoriteChange)
+          .accessibilityAddTraits((viewModel.school?.isFavorite ?? false) ? .isSelected : [])
           .accessibilityLabel((viewModel.school?.isFavorite ?? false) ? String(localized: "Unfavorite") : String(localized: "Favorite"))
           .accessibilityIdentifier("favorite-button")
         }
@@ -70,6 +75,8 @@ struct SchoolDetailView: View {
     .refreshable {
       await viewModel.loadSchool()
     }
+    .writeGated(by: viewModel.writeGate)
+    .onPushSettled($isPushSettled)
     .task {
       await viewModel.loadSchool()
       await viewModel.loadHomeLocation()
@@ -84,8 +91,9 @@ struct SchoolDetailView: View {
     } message: { message in
       Text(message)
     }
+    .errorAlert($viewModel.deleteErrorMessage)
     .confirmationDialog(
-      "Delete School?",
+      "Delete school?",
       isPresented: $viewModel.showDeleteConfirmation,
       titleVisibility: .visible
     ) {
@@ -178,6 +186,7 @@ struct SchoolDetailView: View {
         onCancel: { viewModel.cancelEditingCoachingPhilosophy() },
         isSaving: viewModel.isSavingCoachingPhilosophy
       )
+      .errorAlert($viewModel.errorMessage)
     }
     .navigationDestination(item: $navigationDestination) { destination in
       switch destination {
@@ -204,7 +213,7 @@ struct SchoolDetailView: View {
             }
           )
         } else {
-          ContentUnavailableView("Sign In Required", systemImage: "person.crop.circle.badge.xmark")
+          ContentUnavailableView("Sign in required", systemImage: "person.crop.circle.badge.xmark")
         }
       }
     }
@@ -215,6 +224,7 @@ struct SchoolDetailView: View {
         onCancel: { viewModel.cancelEditingBasicInfo() },
         isSaving: viewModel.isSavingBasicInfo
       )
+      .errorAlert($viewModel.errorMessage)
     }
     .toast(
       isShowing: $showAdvanceToast,
@@ -225,7 +235,7 @@ struct SchoolDetailView: View {
     .sheet(item: $quickCommunicationContext) { context in
       QuickCommunicationView(context: context)
     }
-    .confirmationDialog("Select Coach", isPresented: $showCoachPickerForQuickComm) {
+    .confirmationDialog("Select coach", isPresented: $showCoachPickerForQuickComm) {
       ForEach(viewModel.coaches) { coach in
         Button(coach.fullName) {
           quickCommunicationContext = QuickCommunicationContext(
@@ -238,17 +248,24 @@ struct SchoolDetailView: View {
     .sheet(item: $shareCardViewModel) { shareViewModel in
       ShareCardSheet(viewModel: shareViewModel)
     }
-    .sheet(isPresented: $showAddCoach) {
-      NavigationStack {
-        AddCoachView(
-          coachesService: CoachesServiceImpl(supabaseManager: .shared),
-          familyUnitId: familyManager.resolvedFamilyUnitId,
-          userId: viewModel.currentUserId ?? "",
-          navigationPath: .constant(NavigationPath()),
-          preselectedSchoolId: schoolId
-        )
+    // Like the web school page's inline add-coach form: saving closes the sheet and the new
+    // coach appears in this school's coaches panel.
+    .sheet(
+      isPresented: $showAddCoach,
+      onDismiss: { Task { await viewModel.loadCoaches() } },
+      content: {
+        NavigationStack {
+          AddCoachView(
+            coachesService: CoachesServiceImpl(supabaseManager: .shared),
+            familyUnitId: familyManager.resolvedFamilyUnitId,
+            userId: viewModel.currentUserId ?? "",
+            navigationPath: .constant(NavigationPath()),
+            preselectedSchoolId: schoolId,
+            onSaved: { _ in showAddCoach = false }
+          )
+        }
       }
-    }
+    )
   }
 
   // MARK: - Sections (shared between the iPad two-column layout and the
@@ -458,11 +475,11 @@ struct SchoolDetailView: View {
     Button(role: .destructive) {
       viewModel.confirmDelete()
     } label: {
-      Label("Delete School", systemImage: "trash")
+      Label("Delete school", systemImage: "trash")
         .frame(maxWidth: .infinity)
         .padding()
-        .background(Color.red.opacity(0.1))
-        .foregroundStyle(.red)
+        .background(Color.errorRed.opacity(0.1))
+        .foregroundStyle(Color.errorRed)
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
     .accessibilityIdentifier("delete-school-button")
@@ -485,6 +502,16 @@ struct SchoolDetailView: View {
     )
   }
 }
+
+#if DEBUG
+extension SchoolDetailView {
+  /// Test seam: the real screen around an injected view model (services mocked, no backend).
+  init(schoolId: String, viewModel: SchoolDetailViewModel) {
+    self.init(schoolId: schoolId)
+    _viewModel = State(initialValue: viewModel)
+  }
+}
+#endif
 
 #Preview {
   NavigationStack {

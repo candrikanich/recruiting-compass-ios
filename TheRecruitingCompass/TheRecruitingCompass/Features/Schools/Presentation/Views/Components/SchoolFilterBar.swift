@@ -44,7 +44,7 @@ struct SchoolFilterBar: View {
   @ViewBuilder
   private var divisionMenu: some View {
     Menu {
-      Button("All Divisions") {
+      Button("All divisions") {
         filters.division = nil
       }
 
@@ -68,7 +68,7 @@ struct SchoolFilterBar: View {
   @ViewBuilder
   private var statusMenu: some View {
     Menu {
-      Button("All Statuses") {
+      Button("All statuses") {
         filters.status = nil
       }
 
@@ -92,7 +92,7 @@ struct SchoolFilterBar: View {
   @ViewBuilder
   private var stateMenu: some View {
     Menu {
-      Button("All States") {
+      Button("All states") {
         filters.state = nil
       }
 
@@ -174,7 +174,7 @@ struct SchoolFilterBar: View {
   private var row4: some View {
     VStack(alignment: .leading, spacing: 8) {
       HStack {
-        Text("Max Distance")
+        Text("Max distance")
           .font(.brand(.subheadline))
           .fontWeight(.medium)
 
@@ -212,7 +212,7 @@ struct SchoolFilterBar: View {
         .foregroundStyle(.orange)
         .accessibilityHidden(true)
 
-      Text("Distance filter disabled: Set home location in settings")
+      Text("Distance filter disabled: set home location in settings")
         .font(.brand(.caption))
         .foregroundStyle(.secondary)
     }

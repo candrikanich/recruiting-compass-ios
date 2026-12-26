@@ -7,7 +7,7 @@ struct TemplateEditorView: View {
   var isEditing: Bool { viewModel.editingTemplate != nil }
 
   var saveButtonLabel: String {
-    isEditing ? String(localized: "Save Changes") : String(localized: "Save Template")
+    isEditing ? String(localized: "Save changes") : String(localized: "Save template")
   }
 
   private var title: String {
@@ -54,7 +54,7 @@ struct TemplateEditorView: View {
   @ViewBuilder
   private var nameField: some View {
     VStack(alignment: .leading, spacing: 6) {
-      Text("Template Name")
+      Text("Template name")
         .font(.brand(.subheadline, weight: .medium))
         .foregroundStyle(.primary)
 
@@ -68,7 +68,7 @@ struct TemplateEditorView: View {
   @ViewBuilder
   private var typePicker: some View {
     VStack(alignment: .leading, spacing: 6) {
-      Text("Template Type")
+      Text("Template type")
         .font(.brand(.subheadline, weight: .medium))
         .foregroundStyle(.primary)
 
@@ -106,7 +106,7 @@ struct TemplateEditorView: View {
   @ViewBuilder
   private var variablesGuide: some View {
     VStack(alignment: .leading, spacing: 8) {
-      Text("Available Variables")
+      Text("Available variables")
         .font(.brand(.subheadline, weight: .medium))
         .foregroundStyle(.primary)
 
@@ -148,7 +148,7 @@ struct TemplateEditorView: View {
           .foregroundStyle(.white)
           .frame(maxWidth: .infinity)
           .padding(.vertical, 14)
-          .background(viewModel.canSave ? Color.accentPrimary : Color.gray)
+          .background(viewModel.canSave ? Color.accentFill : Color.Brand.slate500)
           .clipShape(RoundedRectangle(cornerRadius: 12))
       }
       .disabled(!viewModel.canSave)
@@ -171,7 +171,7 @@ struct TemplateEditorView: View {
         Button(role: .destructive) {
           viewModel.confirmDelete(id: editingTemplate.id)
         } label: {
-          Text("Delete Template")
+          Text("Delete template")
             .font(.brand(.body, weight: .medium))
             .foregroundStyle(Color.errorRed)
             .frame(maxWidth: .infinity)

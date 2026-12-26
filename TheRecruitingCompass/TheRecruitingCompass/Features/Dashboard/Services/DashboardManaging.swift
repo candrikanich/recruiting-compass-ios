@@ -20,8 +20,10 @@ protocol DashboardManaging: Sendable {
   func fetchFirstRunSignals(familyUnitId: String) async throws -> FirstRunSignals
   /// Returns scholarship offers received by the user.
   func fetchOffers(userId: String) async throws -> [Offer]
-  /// Returns upcoming and past events for the user, optionally capped at `limit`.
-  func fetchEvents(userId: String, limit: Int?) async throws -> [FullEvent]
+  /// Returns the user's events soonest first, optionally only those starting on or after `startingOnOrAfter`
+  /// (a local `yyyy-MM-dd` day, see `LocalDateString`) and capped at `limit`. The filter runs before the cap,
+  /// so past events can't fill the limit.
+  func fetchEvents(userId: String, startingOnOrAfter: String?, limit: Int?) async throws -> [FullEvent]
   /// Returns performance metrics logged by the user, optionally capped at `limit`.
   func fetchMetrics(userId: String, limit: Int?) async throws -> [PerformanceMetric]
   /// Fetches personalised action-item suggestions from the web API.
@@ -29,7 +31,9 @@ protocol DashboardManaging: Sendable {
   ///   - location: The user's home location string, used for geo-relevant suggestions.
   ///   - accessToken: Bearer token for the web API; pass the Supabase session access token.
   func fetchSuggestions(location: String, athleteId: String?, accessToken: String?) async throws -> (suggestions: [Suggestion], pendingCount: Int)
-  /// Marks a suggestion as dismissed so it no longer appears in the Action Items widget.
+  /// Releases the next few suggestions the server holds back, most urgent first.
+  func releaseQueuedSuggestions(athleteId: String?, accessToken: String?) async throws
+  /// Marks a suggestion as dismissed so it no longer appears in the Next up list.
   func dismissSuggestion(id: String, accessToken: String?) async throws
   /// Marks a suggestion as completed.
   func completeSuggestion(id: String, accessToken: String?) async throws

@@ -28,7 +28,7 @@ final class AddCoachAccessibilityTests: XCTestCase {
     )
 
     // When: Not submitting
-    XCTAssertEqual(viewModel.submitButtonTitle, "Add Coach", "Button title should be 'Add Coach' when not submitting")
+    XCTAssertEqual(viewModel.submitButtonTitle, "Add coach", "Button title should be 'Add Coach' when not submitting")
 
     // Note: isSubmitting is internal to async operation
     // Actual loading state is tested in integration tests
@@ -192,7 +192,7 @@ final class AddCoachAccessibilityTests: XCTestCase {
     viewModel.validateField(\.email, value: "invalid-email")
 
     // Then: Error should be set
-    XCTAssertEqual(viewModel.formErrors.email, "Please enter a valid email address")
+    XCTAssertEqual(viewModel.formErrors.email, "Enter a valid email address")
   }
 
   func testEmailValidation_validFormat() async {

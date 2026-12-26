@@ -6,7 +6,7 @@ struct PersonalFitCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Personal Fit").font(.brand(.headline))
+                Text("Personal fit").font(.brand(.headline))
                 Spacer()
                 Text("Based on your preferences")
                     .font(.brand(.caption)).foregroundStyle(.secondary)
@@ -63,7 +63,7 @@ private extension FitSignalStrength {
     PersonalFitCard(analysis: PersonalFitAnalysis(
         location: PersonalFitSignal(label: "Location", value: "In-state", strength: .strong,
             explanation: "In-state tuition typically applies."),
-        campusSize: PersonalFitSignal(label: "Campus Size", value: "Large (30,000 students)", strength: .stretch,
+        campusSize: PersonalFitSignal(label: "Campus size", value: "Large (30,000 students)", strength: .stretch,
             explanation: "This is a large campus; you prefer small."),
         cost: PersonalFitSignal(label: "Cost", value: "$18,000/yr", strength: .strong,
             explanation: "Cost is well within range.")))

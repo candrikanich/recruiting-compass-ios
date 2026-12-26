@@ -256,7 +256,7 @@ final class ActivityFeedViewModelTests: XCTestCase {
     await sut.loadActivities()
 
     // Then
-    XCTAssertTrue(sut.activities.first?.title.contains("Unknown School") ?? false)
+    XCTAssertTrue(sut.activities.first?.title.contains("Unknown school") ?? false)
   }
 
   func testLoadActivities_ResetsPageToOne() async {

@@ -18,6 +18,7 @@ struct MetricTile: View {
         Text(metric.metricType.format(metric.value))
           .font(.brand(.title3))
           .bold()
+          .monospacedDigit()
           .foregroundStyle(Color.accentPrimary)
         if !metric.unit.isEmpty {
           Text(metric.unit)
@@ -33,8 +34,8 @@ struct MetricTile: View {
         .foregroundStyle(Color.Text.secondary)
     }
     .frame(maxWidth: .infinity, minHeight: 96)
-    .padding(.horizontal, 8)
-    .padding(.vertical, 12)
+    .padding(.horizontal, 12)
+    .padding(.vertical, 10)
     .background(Color.Surface.background)
     .clipShape(.rect(cornerRadius: 10))
     .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.Surface.border, lineWidth: 1))

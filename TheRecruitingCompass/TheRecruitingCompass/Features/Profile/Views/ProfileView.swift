@@ -31,7 +31,7 @@ struct ProfileView: View {
             }
             ProfileDataPrivacySection(viewModel: viewModel)
         }
-        .navigationTitle("My Profile")
+        .navigationTitle("My profile")
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(for: ProfileDestination.self) { destination in
             switch destination {
@@ -74,7 +74,7 @@ struct ProfileView: View {
                 selectedPhotoItem = nil
             }
         }
-        .alert("Remove Profile Photo", isPresented: $viewModel.showRemovePhotoConfirm) {
+        .alert("Remove profile photo", isPresented: $viewModel.showRemovePhotoConfirm) {
             Button("Remove", role: .destructive) {
                 Task { await viewModel.removePhoto() }
             }
@@ -106,7 +106,7 @@ private struct ProfilePhotoSection: View {
                             .frame(maxWidth: .infinity)
                     } else {
                         PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
-                            Text("Upload Photo")
+                            Text("Upload photo")
                                 .font(.brand(.subheadline, weight: .medium))
                         }
                         .buttonStyle(.bordered)
@@ -163,8 +163,11 @@ private struct ProfilePersonalInfoSection: View {
 
     var body: some View {
         Section {
-            TextField("Full Name", text: $viewModel.fullName)
-                .accessibilityLabel(String(localized: "Full name"))
+            LabeledContent("Full name") {
+                TextField("Full name", text: $viewModel.fullName, prompt: Text(""))
+                    .accessibilityLabel(String(localized: "Full name"))
+                    .multilineTextAlignment(.trailing)
+            }
 
             if isAthlete {
                 DateOfBirthField(value: $viewModel.dateOfBirth)
@@ -199,7 +202,7 @@ private struct ProfilePersonalInfoSection: View {
             .accessibilityLabel(viewModel.isSavingPersonalInfo ? String(localized: "Saving") : String(localized: "Save personal information"))
 
         } header: {
-            Text("Personal Information")
+            Text("Personal information")
         }
     }
 }
@@ -229,16 +232,22 @@ private struct ProfileEmailSection: View {
             }
 
             if viewModel.isEmailFormExpanded {
-                TextField("New Email Address", text: $viewModel.newEmail)
-                    .keyboardType(.emailAddress)
-                    .textContentType(.emailAddress)
-                    .autocorrectionDisabled()
-                    .textInputAutocapitalization(.never)
-                    .accessibilityLabel(String(localized: "New email address"))
+                LabeledContent("New email address") {
+                    TextField("New email address", text: $viewModel.newEmail, prompt: Text(""))
+                        .keyboardType(.emailAddress)
+                        .textContentType(.emailAddress)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
+                        .accessibilityLabel(String(localized: "New email address"))
+                        .multilineTextAlignment(.trailing)
+                }
 
-                SecureField("Current Password", text: $viewModel.emailCurrentPassword)
-                    .textContentType(.password)
-                    .accessibilityLabel(String(localized: "Current password to confirm email change"))
+                LabeledContent("Current password") {
+                    SecureField("Current password", text: $viewModel.emailCurrentPassword, prompt: Text(""))
+                        .textContentType(.password)
+                        .accessibilityLabel(String(localized: "Current password to confirm email change"))
+                        .multilineTextAlignment(.trailing)
+                }
 
                 if let msg = viewModel.emailMessage {
                     Text(msg.text)
@@ -255,7 +264,7 @@ private struct ProfileEmailSection: View {
                             if viewModel.isSavingEmail {
                                 ProgressView().scaleEffect(0.8).padding(.trailing, 4)
                             }
-                            Text("Update Email").fontWeight(.medium)
+                            Text("Update email").fontWeight(.medium)
                         }
                         .frame(maxWidth: .infinity)
                     }
@@ -273,14 +282,14 @@ private struct ProfileEmailSection: View {
                     .accessibilityLabel(String(localized: "Cancel email change"))
                 }
             } else {
-                Button("Change Email") {
+                Button("Change email") {
                     viewModel.isEmailFormExpanded = true
                 }
                 .buttonStyle(.bordered)
                 .accessibilityLabel(String(localized: "Change email address"))
             }
         } header: {
-            Text("Email Address")
+            Text("Email address")
         }
     }
 }
@@ -292,17 +301,26 @@ private struct ProfilePasswordSection: View {
 
     var body: some View {
         Section {
-            SecureField("Current Password", text: $viewModel.currentPassword)
-                .textContentType(.password)
-                .accessibilityLabel(String(localized: "Current password"))
+            LabeledContent("Current password") {
+                SecureField("Current password", text: $viewModel.currentPassword, prompt: Text(""))
+                    .textContentType(.password)
+                    .accessibilityLabel(String(localized: "Current password"))
+                    .multilineTextAlignment(.trailing)
+            }
 
-            SecureField("New Password (min 8 characters)", text: $viewModel.newPassword)
-                .textContentType(.newPassword)
-                .accessibilityLabel(String(localized: "New password, minimum 8 characters"))
+            LabeledContent("New password (min 8 characters)") {
+                SecureField("New password (min 8 characters)", text: $viewModel.newPassword, prompt: Text(""))
+                    .textContentType(.newPassword)
+                    .accessibilityLabel(String(localized: "New password, minimum 8 characters"))
+                    .multilineTextAlignment(.trailing)
+            }
 
-            SecureField("Confirm New Password", text: $viewModel.confirmPassword)
-                .textContentType(.newPassword)
-                .accessibilityLabel(String(localized: "Confirm new password"))
+            LabeledContent("Confirm new password") {
+                SecureField("Confirm new password", text: $viewModel.confirmPassword, prompt: Text(""))
+                    .textContentType(.newPassword)
+                    .accessibilityLabel(String(localized: "Confirm new password"))
+                    .multilineTextAlignment(.trailing)
+            }
 
             if !viewModel.confirmPassword.isEmpty && !viewModel.passwordsMatch {
                 Text("Passwords do not match.")
@@ -325,7 +343,7 @@ private struct ProfilePasswordSection: View {
                     if viewModel.isSavingPassword {
                         ProgressView().scaleEffect(0.8).padding(.trailing, 4)
                     }
-                    Text("Update Password")
+                    Text("Update password")
                         .fontWeight(.medium)
                         .frame(maxWidth: .infinity)
                 }
@@ -350,12 +368,12 @@ private struct ProfileAthleteSection: View {
                         .font(.brand(.title3))
                         .foregroundStyle(.white)
                         .frame(width: 36, height: 36)
-                        .background(Color.green)
+                        .background(Color.Brand.emerald700)
                         .clipShape(.rect(cornerRadius: 8))
                         .accessibilityHidden(true)
 
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Athlete Profile")
+                        Text("Athlete profile")
                             .font(.brand(.body, weight: .medium))
                         Text("Manage your recruiting profile — positions, stats, academic scores, and social handles.")
                             .font(.brand(.caption))
@@ -367,7 +385,7 @@ private struct ProfileAthleteSection: View {
             }
             .accessibilityLabel(String(localized: "Athlete Profile: Manage your recruiting profile"))
         } header: {
-            Text("Athlete Profile")
+            Text("Athlete profile")
         }
     }
 }
@@ -399,7 +417,7 @@ private struct ProfileDataPrivacySection: View {
                     .accessibilityLabel(String(localized: "Error: \(error)"))
             }
         } header: {
-            Text("Data & Privacy")
+            Text("Data & privacy")
         }
     }
 }
@@ -417,7 +435,7 @@ private struct ProfileDeletionDefaultState: View {
             Button {
                 viewModel.beginDeletionRequest()
             } label: {
-                Text("Request Account Deletion")
+                Text("Request account deletion")
                     .fontWeight(.medium)
                     .foregroundStyle(Color.errorRed)
                     .frame(maxWidth: .infinity)
@@ -452,25 +470,26 @@ private struct ProfileDeletionConfirmState: View {
             .clipShape(.rect(cornerRadius: 8))
 
             HStack(spacing: 12) {
-                Button {
-                    Task { await viewModel.confirmDeletion() }
-                } label: {
-                    HStack {
-                        if viewModel.isLoadingDeletion {
-                            ProgressView().scaleEffect(0.8).tint(.white).padding(.trailing, 4)
+                Group {
+                    if viewModel.isLoadingDeletion {
+                        ProgressView().frame(maxWidth: .infinity, minHeight: 52)
+                    } else {
+                        HoldToConfirmButton(
+                            title: String(localized: "Hold to delete my account"),
+                            completedTitle: String(localized: "Requesting deletion…"),
+                            confirmationTitle: String(localized: "Delete your account?"),
+                            confirmationButtonTitle: String(localized: "Yes, delete my account")
+                        ) {
+                            Task { await viewModel.confirmDeletion() }
                         }
-                        Text("Yes, delete my account").fontWeight(.medium)
                     }
-                    .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(.errorRed)
-                .disabled(viewModel.isLoadingDeletion)
-                .accessibilityLabel(String(localized: "Confirm account deletion"))
+                .accessibilityIdentifier("confirm-account-deletion")
 
                 Button("Cancel") {
                     viewModel.cancelDeletionConfirm()
                 }
+                .buttonStyle(.borderless)
                 .foregroundStyle(.secondary)
                 .accessibilityLabel(String(localized: "Cancel account deletion"))
             }
@@ -511,7 +530,7 @@ private struct ProfileDeletionPendingState: View {
                     if viewModel.isLoadingDeletion {
                         ProgressView().scaleEffect(0.8).padding(.trailing, 4)
                     }
-                    Text("Cancel Deletion Request")
+                    Text("Cancel deletion request")
                         .fontWeight(.medium)
                         .frame(maxWidth: .infinity)
                 }
@@ -540,7 +559,7 @@ private struct DateOfBirthField: View {
 
     var body: some View {
         DatePicker(
-            "Date of Birth",
+            "Date of birth",
             selection: date,
             in: ...Date.now,
             displayedComponents: .date
@@ -573,7 +592,6 @@ private struct InitialsAvatar: View {
 }
 
 // MARK: - Preview
-
 #Preview {
     NavigationStack {
         ProfileView()

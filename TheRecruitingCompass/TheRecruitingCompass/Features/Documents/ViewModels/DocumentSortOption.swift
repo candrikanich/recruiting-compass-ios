@@ -9,11 +9,11 @@ enum DocumentSortOption: String, CaseIterable {
 
   var label: String {
     switch self {
-    case .newest: return String(localized: "Newest First")
-    case .oldest: return String(localized: "Oldest First")
+    case .newest: return String(localized: "Newest first")
+    case .oldest: return String(localized: "Oldest first")
     case .name: return String(localized: "Name (A-Z)")
     case .type: return String(localized: "Type")
-    case .shared: return String(localized: "Most Shared")
+    case .shared: return String(localized: "Most shared")
     }
   }
 }

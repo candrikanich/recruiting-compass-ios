@@ -165,7 +165,8 @@ final class FieldValidatorTests: XCTestCase {
     // When/Then
     for email in invalidEmails {
       let error = FieldValidator.validateEmail(email)
-      XCTAssertEqual(error, "Please enter a valid email address", "Failed for: \(email)")
+      XCTAssertEqual(error, "Enter a valid email address", "Failed for: \(email)")
+      XCTAssertNotEqual(error, "Please " + "enter a valid email address", "Old copy for: \(email)")
     }
   }
 

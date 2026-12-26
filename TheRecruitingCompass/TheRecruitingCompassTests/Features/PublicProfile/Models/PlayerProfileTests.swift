@@ -23,10 +23,34 @@ final class PlayerProfileTests: XCTestCase {
         XCTAssertTrue(profile.showFilm)
     }
 
+    /// The DB column default is true for adults; the API always sends the field, so a missing key only
+    /// appears in old fixtures and must not silently hide the owner's social handles.
+    func testMissingShowAthleticDecodesToColumnDefaultTrue() throws {
+        let json = """
+        {"id": "p1", "user_id": "u1", "family_unit_id": "f1", "hash_slug": "ab12cd",
+         "is_published": false, "created_at": "", "updated_at": ""}
+        """.data(using: .utf8)!
+        XCTAssertTrue(try JSONDecoder().decode(PlayerProfile.self, from: json).showAthletic)
+    }
+
+    func testExplicitShowAthleticFalseIsKept() throws {
+        let json = """
+        {"id": "p1", "user_id": "u1", "family_unit_id": "f1", "hash_slug": "ab12cd",
+         "is_published": false, "show_athletic": false, "created_at": "", "updated_at": ""}
+        """.data(using: .utf8)!
+        XCTAssertFalse(try JSONDecoder().decode(PlayerProfile.self, from: json).showAthletic)
+    }
+
+    func testUpdatePayloadEncodesShowAthletic() throws {
+        let data = try JSONEncoder().encode(UpdateProfilePayload(showAthletic: false))
+        let obj = try XCTUnwrap(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        XCTAssertEqual(obj["show_athletic"] as? Bool, false)
+    }
+
     func testUpdatePayloadOmitsNilFields() throws {
         let payload = UpdateProfilePayload(isPublished: true)
         let data = try JSONEncoder().encode(payload)
-        let obj = try JSONSerialization.jsonObject(with: data) as! [String: Any]
+        let obj = try XCTUnwrap(try JSONSerialization.jsonObject(with: data) as? [String: Any])
         XCTAssertEqual(obj["is_published"] as? Bool, true)
         XCTAssertNil(obj["bio"])
         XCTAssertNil(obj["vanity_slug"])
@@ -45,7 +69,7 @@ final class PlayerProfileTests: XCTestCase {
 
     func testUpdatePayloadEmitsNullWhenInnerNil() throws {
         let data = try JSONEncoder().encode(UpdateProfilePayload(bio: .some(nil)))
-        let obj = try JSONSerialization.jsonObject(with: data) as! [String: Any]
+        let obj = try XCTUnwrap(try JSONSerialization.jsonObject(with: data) as? [String: Any])
         XCTAssertTrue(obj.keys.contains("bio"))
         XCTAssertTrue(obj["bio"] is NSNull)
     }
@@ -54,7 +78,7 @@ final class PlayerProfileTests: XCTestCase {
         let data = try JSONEncoder().encode(
             UpdateProfilePayload(vanitySlug: .some(nil))
         )
-        let obj = try JSONSerialization.jsonObject(with: data) as! [String: Any]
+        let obj = try XCTUnwrap(try JSONSerialization.jsonObject(with: data) as? [String: Any])
         XCTAssertTrue(obj.keys.contains("vanity_slug"))
         XCTAssertTrue(obj["vanity_slug"] is NSNull)
     }

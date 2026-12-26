@@ -10,15 +10,16 @@ final class AddSchoolScreenObject {
   // MARK: - Navigation Elements
 
   var navigationTitle: XCUIElement {
-    app.navigationBars["Add School"]
+    app.navigationBars["Add school"]
   }
 
-  var backButton: XCUIElement {
-    app.navigationBars.buttons["Back to schools list"]
-  }
-
+  /// The form is a sheet: Cancel closes it.
   var cancelButton: XCUIElement {
-    app.buttons["Cancel adding school"]
+    app.navigationBars.buttons["Cancel adding school"]
+  }
+
+  var moreDetailsToggle: XCUIElement {
+    app.buttons["more-details-toggle"]
   }
 
   // MARK: - Toggle Elements
@@ -73,10 +74,10 @@ final class AddSchoolScreenObject {
 
   // MARK: - Form Field Elements
 
-  // FormFieldWrapper merges its title into one "Other" element ("School Name, required",
+  // FormFieldWrapper merges its title into one "Other" element ("School name, required",
   // "City", ...); the input inside it carries no label of its own.
   var nameTextField: XCUIElement {
-    fieldInput("School Name, required")
+    fieldInput("School name, required")
   }
 
   /// The form no longer has a single Location field; City replaced it.
@@ -97,11 +98,11 @@ final class AddSchoolScreenObject {
   }
 
   var twitterHandleTextField: XCUIElement {
-    fieldInput("Twitter Handle")
+    fieldInput("Twitter handle")
   }
 
   var instagramHandleTextField: XCUIElement {
-    fieldInput("Instagram Handle")
+    fieldInput("Instagram handle")
   }
 
   var notesTextView: XCUIElement {
@@ -109,7 +110,9 @@ final class AddSchoolScreenObject {
   }
 
   private func fieldInput(_ fieldTitle: String) -> XCUIElement {
-    app.otherElements[fieldTitle].textFields.firstMatch
+    // A refused field's label gains ", error: …".
+    app.otherElements.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", fieldTitle, "\(fieldTitle), error"))
+      .firstMatch.textFields.firstMatch
   }
 
   var statusPicker: XCUIElement {
@@ -143,7 +146,7 @@ final class AddSchoolScreenObject {
   // MARK: - Action Button Elements
 
   var addSchoolButton: XCUIElement {
-    app.buttons["Add School"]
+    app.buttons["Add school"]
   }
 
   var addingButton: XCUIElement {
@@ -163,7 +166,7 @@ final class AddSchoolScreenObject {
   // MARK: - Duplicate Dialog Elements
 
   var duplicateDialog: XCUIElement {
-    app.alerts["Duplicate School Detected"]
+    app.alerts["Duplicate school detected"]
   }
 
   var duplicateDialogMessage: XCUIElement {
@@ -179,7 +182,7 @@ final class AddSchoolScreenObject {
   }
 
   var duplicateDialogProceedButton: XCUIElement {
-    app.alerts.buttons["Proceed Anyway"]
+    app.alerts.buttons["Proceed anyway"]
   }
 
   // MARK: - Loading & Error State Elements
@@ -226,10 +229,6 @@ final class AddSchoolScreenObject {
     return navigationTitle.waitForExistence(timeout: timeout)
   }
 
-  func tapBackButton() {
-    backButton.tap()
-  }
-
   func tapCancelButton() {
     cancelButton.tap()
   }
@@ -274,6 +273,14 @@ final class AddSchoolScreenObject {
 
   // MARK: - Helper Methods - Manual Entry
 
+  /// Conference and everything after it are folded until this is opened.
+  func showMoreDetails() {
+    guard !conferenceTextField.exists else { return }
+    scrollToElement(moreDetailsToggle)
+    moreDetailsToggle.tap()
+    _ = conferenceTextField.waitForExistence(timeout: 3)
+  }
+
   func fillSchoolName(_ name: String) {
     nameTextField.tap()
     nameTextField.typeText(name)
@@ -297,34 +304,41 @@ final class AddSchoolScreenObject {
   }
 
   func fillConference(_ conference: String) {
+    showMoreDetails()
     conferenceTextField.tap()
     conferenceTextField.typeText(conference)
   }
 
   func fillWebsite(_ url: String) {
+    showMoreDetails()
+    scrollClearOfBottomEdge(websiteTextField)
     websiteTextField.tap()
     websiteTextField.typeText(url)
   }
 
   func fillTwitterHandle(_ handle: String) {
+    showMoreDetails()
     scrollToElement(twitterHandleTextField)
     twitterHandleTextField.tap()
     twitterHandleTextField.typeText(handle)
   }
 
   func fillInstagramHandle(_ handle: String) {
+    showMoreDetails()
     scrollToElement(instagramHandleTextField)
     instagramHandleTextField.tap()
     instagramHandleTextField.typeText(handle)
   }
 
   func fillNotes(_ notes: String) {
+    showMoreDetails()
     scrollToElement(notesTextView)
     notesTextView.tap()
     notesTextView.typeText(notes)
   }
 
   func selectStatus(_ status: String) {
+    showMoreDetails()
     scrollToElement(statusPicker)
     statusPicker.tap()
     if app.pickerWheels.firstMatch.waitForExistence(timeout: 2) {
@@ -382,6 +396,16 @@ final class AddSchoolScreenObject {
     while !element.isHittable && swipeCount < maxSwipes {
       app.swipeUp()
       swipeCount += 1
+    }
+  }
+
+  /// A field at the very bottom edge counts as hittable, but a tap there never gives it the keyboard.
+  /// Drags up the form's margin, so no control underneath takes the gesture.
+  func scrollClearOfBottomEdge(_ element: XCUIElement) {
+    let limit = app.windows.firstMatch.frame.maxY * 0.75
+    for _ in 0..<8 where !element.exists || element.frame.maxY > limit {
+      app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.6))
+        .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.35)))
     }
   }
 

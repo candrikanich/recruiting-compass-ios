@@ -95,6 +95,42 @@ struct NotificationDestinationParserTests {
         #expect(NotificationDestinationParser.destination(from: n) == .inboundDraftsList)
     }
 
+    // web#2251 / #2274: new-contact rows carry both an entity type and action_url /settings/player-details?tab=inbox.
+    @Test func profileContactEntityReturnsProfileContacts() {
+        let n = makeNotification(entityType: "profile_contact", entityId: "pc-1")
+        #expect(NotificationDestinationParser.destination(from: n) == .profileContacts)
+    }
+
+    @Test func profileContactEntityWithNoIdStillReturnsProfileContacts() {
+        let n = makeNotification(entityType: "profile_contact", entityId: nil)
+        #expect(NotificationDestinationParser.destination(from: n) == .profileContacts)
+    }
+
+    @Test func playerDetailsInboxActionUrlReturnsProfileContacts() {
+        let n = makeNotification(entityType: "profile_contact", entityId: "pc-1",
+                                 actionUrl: "/settings/player-details?tab=inbox")
+        #expect(NotificationDestinationParser.destination(from: n) == .profileContacts)
+    }
+
+    @Test func playerDetailsOtherTabActionUrlReturnsNil() {
+        let n = makeNotification(actionUrl: "/settings/player-details?tab=athletics")
+        #expect(NotificationDestinationParser.destination(from: n) == nil)
+    }
+
+    @Test func letterReminderOpensRecommendationLetters() {
+        let row = makeNotification(entityType: "recommendation", entityId: "l-1")
+        #expect(NotificationDestinationParser.destination(from: row) == .recommendationLetters)
+        let push: [AnyHashable: Any] = ["related_entity_type": "recommendation", "related_entity_id": "l-1"]
+        #expect(NotificationDestinationParser.destination(fromPayload: push) == .recommendationLetters)
+        let link = makeNotification(actionUrl: "/recommendations")
+        #expect(NotificationDestinationParser.destination(from: link) == .recommendationLetters)
+    }
+
+    @Test func profileContactPayloadReturnsProfileContacts() {
+        let p: [AnyHashable: Any] = ["related_entity_type": "profile_contact", "related_entity_id": "pc-1"]
+        #expect(NotificationDestinationParser.destination(fromPayload: p) == .profileContacts)
+    }
+
     // MARK: - fromPayload (APNs push)
 
     @Test func payloadCoachTypeReturnsCoachDetail() {

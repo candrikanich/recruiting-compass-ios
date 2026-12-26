@@ -6,6 +6,7 @@ struct PhaseCard: View {
   let isCurrentPhase: Bool
   let isExpanded: Bool
   let isViewingAsParent: Bool
+  let highlightedTaskId: String?
   let onToggle: () -> Void
   let onTaskCheckboxTap: (String) -> Void
   let onLockedTaskTap: (TaskWithStatus) -> Void
@@ -53,6 +54,7 @@ struct PhaseCard: View {
             }
 
             Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+              .symbolSwap(on: isExpanded, bounce: false)
               .font(.brand(.caption, weight: .semibold))
               .foregroundStyle(.tertiary)
           }
@@ -81,9 +83,11 @@ struct PhaseCard: View {
               task: task,
               phaseProgress: percentComplete,
               isViewingAsParent: isViewingAsParent,
+              isHighlighted: highlightedTaskId == task.id,
               onCheckboxTap: { onTaskCheckboxTap(task.id) },
               onLockedTap: { onLockedTaskTap(task) }
             )
+            .id("task-\(task.id)")
           }
         }
         .padding([.horizontal, .bottom])

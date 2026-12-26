@@ -13,14 +13,14 @@ struct QuickTaskWidget: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       HStack {
-        Text("Quick Tasks")
+        Text("Quick tasks")
           .font(.brand(.headline))
           .accessibilityAddTraits(.isHeader)
 
         Spacer()
 
         if tasks.contains(where: { $0.isCompleted }) {
-          Button("Clear Completed") {
+          Button("Clear completed") {
             onClearCompleted()
           }
           .font(.brand(.caption))

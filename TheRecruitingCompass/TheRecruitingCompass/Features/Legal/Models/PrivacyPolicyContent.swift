@@ -58,7 +58,7 @@ enum PrivacyPolicyContent {
     .subheading("Information You Provide"),
     .bullets([
       "Registration Information: Name, email address, password (stored as a hashed value — never in plaintext), " +
-        "date of birth (used to verify age eligibility), and role (parent or player)",
+        "date of birth (used to verify age eligibility), and role (parent or athlete)",
       "Profile Information: Profile photo, graduation year, high school, sport, position, height and weight, GPA, " +
         "standardized test scores, athletic stats, and recruiting preferences",
       "Recruiting Activity: Schools and college programs you track, coach contact information you enter, " +
@@ -74,29 +74,30 @@ enum PrivacyPolicyContent {
     ]),
     .subheading("Public Athlete Profile"),
     .body(
-      "A player can publish a public profile page to share with college coaches. A player aged 13 to 17 can publish " +
-        "it only after a parent or guardian has confirmed the account. The page shows the information the player " +
+      "An athlete can publish a public profile page to share with college coaches. An athlete aged 13 to 17 can publish " +
+        "it only after a parent or guardian has confirmed the account. The page shows the information the athlete " +
         "chooses, such as name, photo, bio, high school, graduation year, sport and position, height and weight, GPA " +
         "and test scores, athletic stats, awards, social media handles, video links, and schools of interest. It never " +
-        "shows the player's email address or phone number. Anyone with the link can see the page. We ask search " +
-        "engines not to index it. The player can unpublish it at any time."
+        "shows the athlete's email address or phone number. Anyone with the link can see the page. We ask search " +
+        "engines not to index it. A parent or the athlete can unpublish it."
     ),
     .subheading("Information From Coaches and Other Visitors"),
     .bullets([
-      "Profile Views: When someone opens a public profile, we record the time and their browser's user agent. If a " +
-        "player shares a personal link with a specific coach, we also count how many times that link is opened and " +
-        "show the player that count.",
-      "Contact Form: A coach or other visitor can contact a player through the public profile. We collect the name, " +
+      "Profile Views: When someone opens a public profile, we record the time and their browser's user agent. If an " +
+        "athlete shares a personal link with a specific coach, we also count how many times that link is opened and " +
+        "show the athlete that count.",
+      "Contact Form: A coach or other visitor can contact an athlete through the public profile. We collect the name, " +
         "email address, title, school or program, and message they enter, along with their IP address and user agent " +
-        "to prevent spam. We share the message with the player and the player's family unit. The form is protected by " +
+        "to prevent spam. We share the message with the athlete and the athlete's family unit. The form is protected by " +
         "Cloudflare Turnstile, which receives the visitor's IP address and browser information to check for bots."
     ]),
     .subheading("Sensitive Information"),
     .body(
       "Some of the profile information we collect — such as a minor's date of birth, academic records " +
         "(GPA, standardized test scores), and graduation year — may be considered sensitive under certain " +
-        "state privacy laws. We use this information solely to operate the Service (for example, to enforce " +
-        "age eligibility and show academic fit signals) and we never sell it or use it for targeted advertising. " +
+        "state privacy laws. We use this information solely to operate and improve the Service (for example, to " +
+        "enforce age eligibility and show academic fit signals) and we never sell it or use it for targeted " +
+        "advertising. " +
         "We are not a school or educational agency, and the academic information you enter is not a FERPA " +
         "\"education record\"; it is data you voluntarily provide and control."
     ),
@@ -136,7 +137,7 @@ enum PrivacyPolicyContent {
     .subheading("Marketing Emails"),
     .body(
       "Marketing emails — recruiting tips, product updates, and offers from us — are optional. Only adult " +
-        "account holders can opt in: parents, and players who are 18 or older. The opt-in checkbox at signup " +
+        "account holders can opt in: parents, and athletes who are 18 or older. The opt-in checkbox at signup " +
         "is unchecked by default, and you can turn marketing emails on or off at any time with the Marketing " +
         "emails switch under Settings → Notifications. Users under 18 are not offered marketing email and do " +
         "not receive it."
@@ -146,6 +147,28 @@ enum PrivacyPolicyContent {
         "emails. Opting out of marketing emails does not affect emails about your account or your use of the " +
         "Service, such as email verification, security notices, deadline alerts, and the weekly digest. " +
         "Deadline alerts and the weekly digest have their own switches under Settings → Notifications."
+    ),
+    .subheading("Other Emails We Send"),
+    .body(
+      "These emails are not marketing. Each non-transactional email has an unsubscribe link."
+    ),
+    .bullets([
+      "Deadline alerts: Sent to athletes, on by default. Turn them off with the switch under Settings → " +
+        "Notifications.",
+      "Weekly digest: Sent to athletes, on by default. Turn it off with the switch under " +
+        "Settings → Notifications.",
+      "Follow-up reminders and event alerts: Sent to athletes, on by default. " +
+        "Turning off their switch under Settings → Notifications stops both the app notification and the email.",
+      "Onboarding reminder: One email, 3 to 7 days after signup, to an athlete or parent who has finished less " +
+        "than half of the getting-started checklist. It has no switch in Settings.",
+      "Trial notices: Sent when a family's free trial starts, as it nears its end, and when it ends. They go to " +
+        "one parent in the family, or to the first member added if the family has no parent. They have no " +
+        "switch in Settings."
+    ]),
+    .body(
+      "Athletes include those under 18, so these emails can reach minors. Using an unsubscribe link stops the " +
+        "emails that carry one. We still send emails about your account, such as email verification and " +
+        "security notices."
     ),
     .body(
       "When you opt in or out, we record your choice, when you made it, and where you made it (for example, " +
@@ -177,6 +200,9 @@ enum PrivacyPolicyContent {
     )
   ])
 
+  // Deliberately differs from the web policy: web's paragraphs about subscribing on the website, and every mention
+  // of Stripe and Link, are omitted. Naming a web purchase path inside the app would read as steering users away
+  // from In-App Purchase (App Store guideline 3.1.1). `PrivacyPolicyContentTests` asserts Stripe is absent.
   private static let sharing = Section(heading: "5. Sharing Your Information", blocks: [
     .body(
       "We do not sell, trade, or rent your personal information to third parties. We may share information " +
@@ -190,8 +216,14 @@ enum PrivacyPolicyContent {
         "device identifier, and your IP address, device model and operating system version. RevenueCat uses " +
         "this data on our behalf to validate purchases and prevent fraud, to unlock your subscription, and to " +
         "give us subscription analytics. It does not use it to track you or for advertising. Apple is the " +
-        "billing party for purchases in the iOS app and handles payment under its own privacy policy.",
-      "Public Athlete Profile: If a player publishes a public profile, the information described in Section 2 " +
+        "billing party for purchases in the iOS app and handles payment under its own privacy policy. " +
+        "RevenueCat manages your subscription status. It receives purchase and subscription information, " +
+        "never your card number.",
+      "Address Suggestions: When you type an address into a form, we send the text you typed to Nominatim, a " +
+        "geocoding service run by the OpenStreetMap Foundation (nominatim.openstreetmap.org), to suggest " +
+        "matching addresses. We send only the text you type, not your name or account details. Suggestions may " +
+        "be cached for up to 24 hours under a hashed key, not under the address itself.",
+      "Public Athlete Profile: If an athlete publishes a public profile, the information described in Section 2 " +
         "under \"Public Athlete Profile\" is visible to anyone with the link",
       "Family Unit Members: If you are part of a family unit, limited profile information is visible to " +
         "other members of that unit",
@@ -225,8 +257,9 @@ enum PrivacyPolicyContent {
       "Active accounts: Data is retained for as long as your account is active",
       "Pending invitations: Invitation email addresses are retained until the invitation is accepted, " +
         "declined, or expires (invitations expire after 30 days)",
-      "Deleted accounts: Following an account deletion request, your personal data is purged within 30 days. " +
-        "You may cancel a deletion request within that 30-day window. When the account is deleted, we also " +
+      "Deleted accounts: Following an account deletion request, your personal data is deleted within 30 days of " +
+        "your request. You may cancel a deletion request within that 30-day window. Information you added for a " +
+        "family that still has other members stays with that family. When the account is deleted, we also " +
         "have PostHog delete your analytics profile, Resend remove you from our email list, and RevenueCat " +
         "delete your customer record, and the account is not deleted until they have.",
       "Forwarded emails: We keep the full original email for up to two weeks so we can process it, then " +
@@ -276,9 +309,13 @@ enum PrivacyPolicyContent {
     ),
     .subheading("Minors"),
     .body(
-      "For any user we know to be a minor (under 18), we do not sell their personal data, share it for " +
-        "cross-context behavioral advertising, or use it for targeted advertising or profiling. We limit our " +
-        "collection and use of a minor's data to what is reasonably necessary to provide the Service."
+      "For any user we know to be under 18, we do not sell their personal data, share it for cross-context " +
+        "behavioral advertising, use it for targeted advertising, or use it for profiling in furtherance of " +
+        "decisions that produce legal or similarly significant effects. We limit our collection and use of a " +
+        "minor's data to what is reasonably necessary to provide and improve the Service. For athletes under 18, " +
+        "athletic details and social links on the public profile are hidden by default, and the athlete or " +
+        "family can turn them on. We use product analytics to understand how features are used. It is never " +
+        "used for advertising, and you can turn it off in Settings → Privacy → Share usage analytics."
     ),
     .subheading("Global Privacy Control (GPC)"),
     .body(
@@ -307,7 +344,13 @@ enum PrivacyPolicyContent {
         "Analytics and Speed Insights (performance measurement). These providers process usage, purchase, " +
         "and device data on our behalf. Sentry, PostHog, and Vercel are not permitted to use it for their " +
         "own purposes. RevenueCat uses purchase data only for the purposes described in Section 5 and does " +
-        "not use it to track you or for advertising."
+        "not use it to track you or for advertising. Apple (billing for iOS purchases) handles payment under " +
+        "its own privacy policy, as described in Section 5."
+    ),
+    .body(
+      "You can turn off product analytics at any time with the Share usage analytics switch under " +
+        "Settings → Privacy. When it is off, we stop PostHog analytics for your account. Error monitoring " +
+        "stays on."
     )
   ])
 
@@ -321,7 +364,7 @@ enum PrivacyPolicyContent {
         "responsible for supervising their minor's use of the Service."
     ),
     .body(
-      "We do not send marketing email to users under 18. Only parents, and players who are 18 or older, " +
+      "We do not send marketing email to users under 18. Only parents, and athletes who are 18 or older, " +
         "can opt in (see \"Marketing Emails\" in Section 3)."
     ),
     .body(

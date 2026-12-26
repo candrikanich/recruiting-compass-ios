@@ -28,7 +28,7 @@ final class OfferCardAccessibilityTests: XCTestCase {
 
     XCTAssertTrue(label.contains("Offer from Stanford University"), "Label should include 'Offer from [school]'")
     XCTAssertTrue(label.contains("Accepted"), "Label should include status")
-    XCTAssertTrue(label.contains("Full Ride"), "Label should include offer type")
+    XCTAssertTrue(label.contains("Full ride"), "Label should include offer type")
   }
 
   func testCard_HasLabel_ContainingAmountWhenPresent() {

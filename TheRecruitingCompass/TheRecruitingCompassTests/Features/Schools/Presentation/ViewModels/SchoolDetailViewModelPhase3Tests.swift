@@ -75,7 +75,7 @@ final class SchoolDetailViewModelPhase3Tests: XCTestCase {
   func testLookupCollegeData_NotFound() async throws {
     // Given
     mockCollegeService.stubbedResult = nil
-    mockSchoolsService.stubbedSchool = createMockSchool(name: "Unknown School")
+    mockSchoolsService.stubbedSchool = createMockSchool(name: "Unknown school")
     await viewModel.loadSchool()
 
     // When

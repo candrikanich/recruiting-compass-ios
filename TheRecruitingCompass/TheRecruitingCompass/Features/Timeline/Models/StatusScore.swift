@@ -17,7 +17,7 @@ struct StatusScore: Sendable {
     case .gettingStarted: return .secondary
     case .onTrack: return .successGreen
     case .slightlyBehind: return Color(hex: "F59E0B")
-    case .atRisk: return .errorRed
+    case .atRisk: return Color(hex: "EA580C")
     case .unknown: return .secondary
     }
   }

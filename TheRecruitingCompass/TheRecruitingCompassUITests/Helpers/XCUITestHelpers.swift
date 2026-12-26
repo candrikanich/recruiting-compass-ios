@@ -103,7 +103,7 @@ extension XCUIApplication {
   ///   - email: Parent email
   ///   - password: Parent password
   func loginAsParent(email: String, password: String) {
-    // Tap "Sign In" button on landing
+    // Tap "Sign in" button on landing
     let signInButton = buttons["Sign in to your account"]
     if signInButton.waitForExistence(timeout: 5) {
       signInButton.tap()
@@ -116,18 +116,15 @@ extension XCUIApplication {
     // screen, so firstMatch is unambiguous.
     let emailField = textFields.firstMatch
     if emailField.waitForExistence(timeout: 5) {
-      // On a slow CI runner the first tap can land while the login screen is still
-      // settling and focus nothing (run 37130011653); retry until the keyboard is up.
-      for _ in 0..<3 {
-        emailField.tap()
-        if keyboards.firstMatch.waitForExistence(timeout: 5) { break }
-      }
+      // On a slow CI runner a tap can land while the screen is still settling and focus
+      // nothing (run 37130011653); retry until the field itself has keyboard focus.
+      XCTAssertTrue(emailField.tapUntilFocused(), "Email field never took keyboard focus")
       emailField.typeText(email)
     }
 
     let passwordField = secureTextFields.firstMatch
     if passwordField.waitForExistence(timeout: 5) {
-      passwordField.tap()
+      XCTAssertTrue(passwordField.tapUntilFocused(), "Password field never took keyboard focus")
       passwordField.typeText(password)
     }
 
@@ -138,7 +135,7 @@ extension XCUIApplication {
     }
 
     // Wait for dashboard to appear
-    let dashboardTitle = navigationBars["Dashboard"]
+    let dashboardTitle = navigationBars["Home"]
     _ = dashboardTitle.waitForExistence(timeout: 10)
   }
 
@@ -185,7 +182,7 @@ extension XCUIApplication {
   /// - Parameter timeout: Timeout in seconds
   /// - Returns: True if dashboard appeared, false otherwise
   func waitForLogin(timeout: TimeInterval = 10) -> Bool {
-    let dashboardTitle = navigationBars["Dashboard"]
+    let dashboardTitle = navigationBars["Home"]
     guard dashboardTitle.waitForExistence(timeout: timeout) else { return false }
     dismissSavePasswordPrompt()
     return true
@@ -195,7 +192,7 @@ extension XCUIApplication {
   /// on top of the app and swallows taps, so a following tab or toolbar tap silently
   /// misses (nightly run 37124806803). It is hosted in the app's own hierarchy.
   func dismissSavePasswordPrompt(timeout: TimeInterval = 3) {
-    let notNow = buttons["Not Now"]
+    let notNow = buttons["Not now"]
     if notNow.waitForExistence(timeout: timeout) {
       notNow.tap()
       _ = notNow.waitForNonExistence(timeout: 3)

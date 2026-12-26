@@ -29,6 +29,14 @@ struct InteractionAddSchoolSheet: View {
     self.onSchoolCreated = onSchoolCreated
   }
 
+#if DEBUG
+  /// Test seam: the real sheet around an injected view model.
+  init(viewModel: AddSchoolViewModel, onSchoolCreated: @escaping (School) -> Void) {
+    _viewModel = State(initialValue: viewModel)
+    self.onSchoolCreated = onSchoolCreated
+  }
+#endif
+
   var body: some View {
     NavigationStack {
       Form {
@@ -51,14 +59,16 @@ struct InteractionAddSchoolSheet: View {
           formState: $viewModel.formState,
           formErrors: $viewModel.formErrors,
           isSubmitting: viewModel.isSubmitting,
+          refusedSaves: viewModel.refusedSaves,
           onValidateField: viewModel.validateField,
           onCharacterCountChange: viewModel.announceCharacterCountIfNeeded,
           onClearErrors: { viewModel.clearErrors() },
           onNameChanged: { viewModel.handleNameChanged($0) }
         )
       }
-      .navigationTitle("Add School")
+      .navigationTitle("Add school")
       .navigationBarTitleDisplayMode(.inline)
+      .writeGated(by: viewModel.writeGate)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
           Button("Cancel") { dismiss() }
@@ -87,7 +97,7 @@ struct InteractionAddSchoolSheet: View {
         }
       }
       .confirmationDialog(
-        "Duplicate School Detected",
+        "Duplicate school detected",
         isPresented: $viewModel.showDuplicateDialog,
         titleVisibility: .visible
       ) {
@@ -95,16 +105,18 @@ struct InteractionAddSchoolSheet: View {
           viewModel.cancelDuplicate()
         }
 
-        Button("Use Existing School") {
+        Button("Use existing school") {
           if let existing = viewModel.duplicateResult?.duplicate {
             onSchoolCreated(existing)
           }
         }
 
-        Button("Proceed Anyway") {
-          Task {
-            if let newSchool = await viewModel.proceedDespiteDuplicate() {
-              onSchoolCreated(newSchool)
+        if viewModel.duplicateResult?.allowsCreatingAnyway == true {
+          Button("Proceed anyway") {
+            Task {
+              if let newSchool = await viewModel.proceedDespiteDuplicate() {
+                onSchoolCreated(newSchool)
+              }
             }
           }
         }
@@ -125,6 +137,10 @@ struct InteractionAddSchoolSheet: View {
 
     if let location = duplicate.location {
       message += String(localized: "Location: \(location)")
+    }
+
+    if matchType == .name {
+      message += String(localized: "\n\nThis school is already on your list, so it can't be added again.")
     }
 
     return message
@@ -195,7 +211,7 @@ private struct InteractionAddSchoolAutocompleteToggleSection: View {
         }
       }
     } header: {
-      Text("College Information")
+      Text("College information")
     } footer: {
       if formState.isAutocompleteEnabled {
         Text("Search by college name to auto-fill school information")
@@ -212,6 +228,7 @@ private struct InteractionAddSchoolFormSection: View {
   @Binding var formState: SchoolFormState
   @Binding var formErrors: SchoolFormErrors
   let isSubmitting: Bool
+  let refusedSaves: Int
   let onValidateField: (KeyPath<SchoolFormState, String>, String) -> Void
   let onCharacterCountChange: (Int) -> Void
   let onClearErrors: () -> Void
@@ -232,7 +249,8 @@ private struct InteractionAddSchoolFormSection: View {
         isDisabled: isSubmitting,
         onValidateField: onValidateField,
         onNcaaLookup: nil,
-        onCharacterCountChange: onCharacterCountChange
+        onCharacterCountChange: onCharacterCountChange,
+        refusedSaves: refusedSaves
       )
     }
     .onChange(of: formState.name) { _, newName in

@@ -74,7 +74,7 @@ enum DocumentShareTokenError: Error {
 }
 
 protocol DocumentShareTokenStoring: Sendable {
-  /// Tokens of the document's non-revoked rows, newest first.
+  /// Tokens of the document's non-revoked, unexpired rows, newest first.
   func activeTokens(documentId: String) async throws -> [String]
   /// Inserts `{ document_id }` only; the server assigns token, family and creator.
   func insertToken(documentId: String) async throws -> String
@@ -82,9 +82,11 @@ protocol DocumentShareTokenStoring: Sendable {
 
 struct SupabaseDocumentShareTokenStore: DocumentShareTokenStoring {
   private let client: SupabaseClient
+  private let now: @Sendable () -> Date
 
-  init(client: SupabaseClient) {
+  init(client: SupabaseClient, now: @escaping @Sendable () -> Date = Date.init) {
     self.client = client
+    self.now = now
   }
 
   init(supabaseManager: SupabaseManager = .shared) {
@@ -101,6 +103,7 @@ struct SupabaseDocumentShareTokenStore: DocumentShareTokenStoring {
     let rows: [TokenRow] = try await client
       .from("document_share_tokens").select("token")
       .eq("document_id", value: documentId).is("revoked_at", value: nil)
+      .gt("expires_at", value: ISO8601DateFormatter().string(from: now()))
       .order("created_at", ascending: false).execute().value
     return rows.map(\.token)
   }

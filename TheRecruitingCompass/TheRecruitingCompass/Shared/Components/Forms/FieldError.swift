@@ -16,12 +16,12 @@ struct FieldError: View {
       HStack(spacing: 6) {
         Image(systemName: "exclamationmark.circle.fill")
           .font(.brand(.caption))
-          .foregroundStyle(.red)
+          .foregroundStyle(Color.errorRed)
           .accessibilityHidden(true)
 
         Text(error)
           .font(.brand(.caption))
-          .foregroundStyle(.red)
+          .foregroundStyle(Color.errorRed)
           .fixedSize(horizontal: false, vertical: true)
       }
       .accessibilityElement(children: .combine)
@@ -33,7 +33,7 @@ struct FieldError: View {
 #Preview {
   VStack(spacing: 16) {
     FieldError(error: "This field is required")
-    FieldError(error: "Please enter a valid email address")
+    FieldError(error: "Enter a valid email address")
     FieldError(error: nil)
   }
   .padding()

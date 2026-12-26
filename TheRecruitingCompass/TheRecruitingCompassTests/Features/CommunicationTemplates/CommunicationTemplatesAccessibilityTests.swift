@@ -86,7 +86,7 @@ final class CommunicationTemplatesAccessibilityTests: XCTestCase {
   func testEditorView_SaveButtonLabel_CreateMode() {
     let editor = makeEditor()
     XCTAssertFalse(editor.isEditing, "Fresh editor is in create mode")
-    XCTAssertEqual(editor.saveButtonLabel, "Save Template", "Create mode should show 'Save Template'")
+    XCTAssertEqual(editor.saveButtonLabel, "Save template", "Create mode should show 'Save Template'")
   }
 
   func testEditorView_SaveButtonLabel_EditMode() {
@@ -95,7 +95,7 @@ final class CommunicationTemplatesAccessibilityTests: XCTestCase {
     let editor = TemplateEditorView(viewModel: viewModel)
 
     XCTAssertTrue(editor.isEditing, "Editor reflects editing state after startEditing")
-    XCTAssertEqual(editor.saveButtonLabel, "Save Changes", "Edit mode should show 'Save Changes'")
+    XCTAssertEqual(editor.saveButtonLabel, "Save changes", "Edit mode should show 'Save Changes'")
   }
 
   // MARK: - Variable Buttons

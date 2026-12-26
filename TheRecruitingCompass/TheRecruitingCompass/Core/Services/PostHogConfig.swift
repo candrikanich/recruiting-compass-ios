@@ -40,6 +40,9 @@ enum Analytics {
     // SwiftUI only exposes hosting-controller class names (`NavigationStackHostingController<AnyView>`)
     // to the swizzled capture, so screens are named explicitly through `screen(_:)` instead.
     config.captureScreenViews = false
+    // On by default in the SDK. It costs ~100 ms of main-thread time per tap, and under SwiftUI its
+    // events name only the hosting controller, so they can't say where the frustration happened.
+    config.rageClickConfig.enabled = false
     return config
   }
 

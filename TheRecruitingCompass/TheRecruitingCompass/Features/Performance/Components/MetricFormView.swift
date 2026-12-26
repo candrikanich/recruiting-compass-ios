@@ -56,11 +56,11 @@ struct MetricFormView: View {
 
       VStack(alignment: .leading, spacing: 16) {
         VStack(alignment: .leading, spacing: 4) {
-          Text("Metric Type")
+          Text("Metric type")
             .font(.brand(.subheadline))
             .fontWeight(.medium)
-          Picker("Metric Type", selection: $formState.metricType) {
-            Text("Select Metric").tag(nil as MetricType?)
+          Picker("Metric type", selection: $formState.metricType) {
+            Text("Select metric").tag(nil as MetricType?)
             metricTypeOptions
           }
           .pickerStyle(.menu)
@@ -73,7 +73,7 @@ struct MetricFormView: View {
 
         if formState.metricType == .other {
           VStack(alignment: .leading, spacing: 4) {
-            Text("Metric Name").font(.brand(.subheadline)).fontWeight(.medium)
+            Text("Metric name").font(.brand(.subheadline)).fontWeight(.medium)
             TextField("e.g. Vertical Jump", text: $formState.otherName)
               .textFieldStyle(.roundedBorder)
               .accessibilityLabel(String(localized: "Custom metric name"))

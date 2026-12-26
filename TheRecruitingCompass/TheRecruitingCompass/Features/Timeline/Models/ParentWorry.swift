@@ -71,7 +71,7 @@ struct ParentWorry: Identifiable, Sendable {
     ParentWorry(
       id: "senior-d2-d3-naia",
       question: String(localized: "What's the difference between D1, D2, D3, NAIA, and JUCO? Are non-D1 options legitimate?"),
-      answer: String(localized: "All divisions offer excellent opportunities. D2 and D3 often provide better academics and balances. NAIA and JUCO can be great stepping stones or final destinations. Many successful professional players went through non-D1 programs. The 'best' option is what fits your athlete's goals."),
+      answer: String(localized: "All divisions offer excellent opportunities. D2 and D3 often provide better academics and balances. NAIA and JUCO can be great stepping stones or final destinations. Many successful professional athletes went through non-D1 programs. The 'best' option is what fits your athlete's goals."),
       phases: [.junior, .senior],
       category: .recruiting
     ),
@@ -92,7 +92,7 @@ struct ParentWorry: Identifiable, Sendable {
     ParentWorry(
       id: "all-realism",
       question: String(localized: "How do we know what division level is realistic for our athlete?"),
-      answer: String(localized: "Look at recent commits from your athlete's club/high school, compare stats to college recruit profiles, attend showcases where coaches evaluate, and ask coaches for honest feedback. Talk to current college players. Realistic goals lead to better outcomes than chasing dreams that don't fit."),
+      answer: String(localized: "Look at recent commits from your athlete's club/high school, compare stats to college recruit profiles, attend showcases where coaches evaluate, and ask coaches for honest feedback. Talk to current college athletes. Realistic goals lead to better outcomes than chasing dreams that don't fit."),
       phases: [.freshman, .sophomore, .junior, .senior],
       category: .recruiting
     ),

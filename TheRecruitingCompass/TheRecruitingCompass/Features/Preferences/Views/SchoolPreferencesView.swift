@@ -14,7 +14,7 @@ struct SchoolPreferencesView: View {
       // Templates Section
       Section {
         TemplateCard(
-          title: String(localized: "D1 Power Conference"),
+          title: String(localized: "D1 power conference"),
           description: String(localized: "Focus on top-tier D1 programs"),
           icon: "star.fill"
         ) {
@@ -22,7 +22,7 @@ struct SchoolPreferencesView: View {
         }
 
         TemplateCard(
-          title: String(localized: "Academic Excellence"),
+          title: String(localized: "Academic excellence"),
           description: String(localized: "Prioritize academics and fit"),
           icon: "graduationcap.fill"
         ) {
@@ -30,7 +30,7 @@ struct SchoolPreferencesView: View {
         }
 
         TemplateCard(
-          title: String(localized: "Close to Home"),
+          title: String(localized: "Close to home"),
           description: String(localized: "Stay within 300 miles"),
           icon: "house.fill"
         ) {
@@ -38,14 +38,14 @@ struct SchoolPreferencesView: View {
         }
 
         TemplateCard(
-          title: String(localized: "Best Fit (Balanced)"),
+          title: String(localized: "Best fit (balanced)"),
           description: String(localized: "Balance distance, academics, and division"),
           icon: "scale.3d"
         ) {
           viewModel.requestTemplateApplication("Best Fit (Balanced)")
         }
       } header: {
-        Text("Quick Templates")
+        Text("Quick templates")
       } footer: {
         Text("Templates provide starting criteria. You can customize after applying.")
           .font(.brand(.caption))
@@ -65,7 +65,7 @@ struct SchoolPreferencesView: View {
           .onDelete(perform: viewModel.removePreference)
           .onMove(perform: viewModel.movePreference)
         } header: {
-          Text("Your Preferences (Priority Order)")
+          Text("Your preferences (priority order)")
         } footer: {
           Text("Drag to reorder. Higher priorities match first.")
             .font(.brand(.caption))
@@ -85,7 +85,7 @@ struct SchoolPreferencesView: View {
         } label: {
           HStack {
             Image(systemName: "plus.circle.fill")
-            Text("Add Custom Preference")
+            Text("Add custom preference")
           }
         }
         .accessibilityLabel(String(localized: "Add custom preference"))
@@ -115,7 +115,7 @@ struct SchoolPreferencesView: View {
         message: String(localized: "Loading preferences...")
       )
     }
-    .alert("Replace Existing Preferences?", isPresented: $viewModel.showingTemplateWarning) {
+    .alert("Replace existing preferences?", isPresented: $viewModel.showingTemplateWarning) {
       Button("Cancel", role: .cancel) {
         viewModel.cancelTemplateApplication()
       }

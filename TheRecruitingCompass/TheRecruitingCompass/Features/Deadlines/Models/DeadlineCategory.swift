@@ -27,7 +27,7 @@ enum DeadlineCategory: String, Codable, Sendable, CaseIterable, Identifiable {
     switch self {
     case .application:   return String(localized: "Application")
     case .decision:      return String(localized: "Decision")
-    case .financial_aid: return String(localized: "Financial Aid")
+    case .financial_aid: return String(localized: "Financial aid")
     case .visit:         return String(localized: "Visit")
     case .custom:        return String(localized: "Custom")
     case .unknown:       return String(localized: "Unknown")
@@ -51,8 +51,8 @@ enum DeadlineCategory: String, Codable, Sendable, CaseIterable, Identifiable {
     case .decision:      return .green
     case .financial_aid: return .orange
     case .visit:         return Color.Category.gold
-    case .custom:        return .gray
-    case .unknown:       return .gray
+    case .custom:        return Color.Category.slate
+    case .unknown:       return Color.Category.slate
     }
   }
 }

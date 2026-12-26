@@ -187,7 +187,7 @@ final class AddCoachViewModelTests: XCTestCase {
     viewModel.validateField(\.email, value: "notanemail")
 
     // Then
-    XCTAssertEqual(viewModel.formErrors.email, "Please enter a valid email address")
+    XCTAssertEqual(viewModel.formErrors.email, "Enter a valid email address")
   }
 
   func testValidateField_email_empty_clearsError() {
@@ -516,7 +516,7 @@ final class AddCoachViewModelTests: XCTestCase {
     viewModel.isSubmitting = false
 
     // Then
-    XCTAssertEqual(viewModel.submitButtonTitle, "Add Coach")
+    XCTAssertEqual(viewModel.submitButtonTitle, "Add coach")
   }
 
   func testSubmitButtonTitle_whenSubmitting_returnsAdding() {

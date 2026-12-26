@@ -24,6 +24,7 @@ struct CollapsibleSection<Content: View>: View {
             .font(.brand(.headline))
           Spacer()
           Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+            .symbolSwap(on: isExpanded, bounce: false)
             .foregroundStyle(Color.secondaryText)
         }
       }

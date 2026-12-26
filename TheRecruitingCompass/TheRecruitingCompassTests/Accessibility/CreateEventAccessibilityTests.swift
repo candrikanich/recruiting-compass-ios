@@ -494,8 +494,8 @@ final class CreateEventAccessibilityTests: XCTestCase {
     let expectedNames: [EventType: String] = [
       .showcase: "Showcase",
       .camp: "Camp",
-      .officialVisit: "Official Visit",
-      .unofficialVisit: "Unofficial Visit",
+      .officialVisit: "Official visit",
+      .unofficialVisit: "Unofficial visit",
       .game: "Game"
     ]
 
@@ -508,7 +508,7 @@ final class CreateEventAccessibilityTests: XCTestCase {
     let expectedNames: [EventSource: String] = [
       .email: "Email",
       .flyer: "Flyer",
-      .webSearch: "Web Search",
+      .webSearch: "Web search",
       .recommendation: "Recommendation",
       .friend: "Friend",
       .other: "Other"

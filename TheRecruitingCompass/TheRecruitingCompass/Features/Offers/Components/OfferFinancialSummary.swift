@@ -10,7 +10,7 @@ struct OfferFinancialSummary: View {
   var body: some View {
     HStack(spacing: 12) {
       financialCard(
-        label: String(localized: "Scholarship Amount"),
+        label: String(localized: "Scholarship amount"),
         value: formattedAmount ?? String(localized: "---"),
         accessibilityText: String(localized: "Scholarship amount: \(formattedAmount ?? "Not specified")"),
         color: .primary,
@@ -33,6 +33,7 @@ struct OfferFinancialSummary: View {
         Text(deadlineText)
           .font(.brand(.title2))
           .bold()
+          .monospacedDigit()
           .foregroundStyle(deadlineUrgency.color)
 
         if let urgencyLabel = deadlineUrgency.label {
@@ -65,11 +66,11 @@ struct OfferFinancialSummary: View {
     case .normal:
       return String(localized: "Deadline in \(deadlineText), \(formattedDeadlineDate)")
     case .urgent:
-      return String(localized: "Urgent: Deadline in \(deadlineText), \(formattedDeadlineDate)")
+      return String(localized: "Urgent: deadline in \(deadlineText), \(formattedDeadlineDate)")
     case .critical:
-      return String(localized: "Critical: Deadline in \(deadlineText), \(formattedDeadlineDate)")
+      return String(localized: "Critical: deadline in \(deadlineText), \(formattedDeadlineDate)")
     case .overdue:
-      return String(localized: "Overdue: Deadline was \(deadlineText), \(formattedDeadlineDate)")
+      return String(localized: "Overdue: deadline was \(deadlineText), \(formattedDeadlineDate)")
     }
   }
 
@@ -88,6 +89,7 @@ struct OfferFinancialSummary: View {
       Text(value)
         .font(.brand(.title2))
         .bold()
+        .monospacedDigit()
         .foregroundStyle(color)
     }
     .frame(maxWidth: .infinity)

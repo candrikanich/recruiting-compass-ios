@@ -124,6 +124,39 @@ struct InboundDraftsViewModelTests {
     await viewModel.discard(draft)
 
     #expect(viewModel.drafts.count == 1)
-    #expect(viewModel.showErrorToast)
+    #expect(viewModel.showToast)
+    #expect(viewModel.toastType == .error)
+  }
+
+  // MARK: - Forwarding address
+
+  @Test func loadShowsTheForwardingAddressAndPointsTheEmptyMessageAtIt() async {
+    let api = MockInboundDraftsAPIService()
+    let viewModel = makeViewModel(api: api)
+
+    await viewModel.load()
+
+    #expect(viewModel.forwardingAddresses == api.addressesToReturn)
+    #expect(viewModel.emptyMessage.contains("the address above"))
+  }
+
+  @Test func withoutAnAddressTheEmptyMessagePointsToSettings() async {
+    let api = MockInboundDraftsAPIService()
+    api.addressesToReturn = []
+    let viewModel = makeViewModel(api: api)
+
+    await viewModel.load()
+
+    #expect(viewModel.emptyMessage.contains("in Settings"))
+    #expect(viewModel.errorMessage == nil)
+  }
+
+  @Test func copyingTheAddressConfirmsIt() {
+    let viewModel = makeViewModel(api: MockInboundDraftsAPIService())
+
+    viewModel.copyForwardingAddress("family@example.com")
+
+    #expect(viewModel.showToast)
+    #expect(viewModel.toastType == .success)
   }
 }

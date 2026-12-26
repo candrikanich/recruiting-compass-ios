@@ -7,11 +7,15 @@ final class FakeClaimSender: PayerClaimSending, @unchecked Sendable {
   private var _sent: [String] = []
   var results: [Result<Void, PayerClaimError>] = [.success(())]
 
-  var sent: [String] { lock.withLock { _sent } }
+  private var _userIds: [String] = []
 
-  func claim(originalTransactionId: String) async throws {
+  var sent: [String] { lock.withLock { _sent } }
+  var sentUserIds: [String] { lock.withLock { _userIds } }
+
+  func claim(originalTransactionId: String, userId: String) async throws {
     let result: Result<Void, PayerClaimError> = lock.withLock {
       _sent.append(originalTransactionId)
+      _userIds.append(userId)
       return results[min(_sent.count, results.count) - 1]
     }
     try result.get()

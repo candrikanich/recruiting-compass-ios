@@ -57,11 +57,11 @@ final class FamilyManagementScreenObject {
 
   // Family Members Section
   var familyMembersTitle: XCUIElement {
-    app.staticTexts["Family Members"]
+    app.staticTexts["Family members"]
   }
 
   var familyMembersCount: XCUIElement {
-    // Count appears next to "Family Members" title
+    // Count appears next to "Family members" title
     app.staticTexts.matching(NSPredicate(format: "label MATCHES '[0-9]+'")).element(boundBy: 0)
   }
 
@@ -81,23 +81,24 @@ final class FamilyManagementScreenObject {
     app.buttons["Remove \(name)"]
   }
 
+  /// The press-and-hold button in the remove-member sheet.
   var removeMemberConfirmButton: XCUIElement {
-    app.buttons["Remove"]
+    app.buttons["remove-member-hold"]
   }
 
   var removeMemberCancelButton: XCUIElement {
-    app.buttons["Cancel"]
+    app.buttons["remove-member-cancel"]
   }
 
   // MARK: - Parent View Elements
 
   // Join Family Card
   var joinFamilyTitle: XCUIElement {
-    app.staticTexts["Join a Family"]
+    app.staticTexts["Join a family"]
   }
 
   var joinFamilyInstructions: XCUIElement {
-    app.staticTexts["Enter a Family Code shared by a player"]
+    app.staticTexts["Enter a Family Code shared by an athlete"]
   }
 
   var familyCodeInput: XCUIElement {
@@ -114,11 +115,11 @@ final class FamilyManagementScreenObject {
 
   // My Families Section
   var myFamiliesTitle: XCUIElement {
-    app.staticTexts["My Families"]
+    app.staticTexts["My families"]
   }
 
   var myFamiliesCount: XCUIElement {
-    // Count appears next to "My Families" title
+    // Count appears next to "My families" title
     app.staticTexts.matching(NSPredicate(format: "label MATCHES '[0-9]+'")).element(boundBy: 1)
   }
 
@@ -206,10 +207,10 @@ final class FamilyManagementScreenObject {
     }
   }
 
-  /// Confirms member removal in the dialog
+  /// Confirms member removal by holding the button
   func confirmRemoveMember() {
     if removeMemberConfirmButton.waitForExistence(timeout: 5) {
-      removeMemberConfirmButton.tap()
+      removeMemberConfirmButton.press(forDuration: 1.8)
     }
   }
 

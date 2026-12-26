@@ -6,9 +6,12 @@ import Sentry
 private let logger = Logger(subsystem: "com.chrisandrikanich.TheRecruitingCompass", category: "NuxProgressManager")
 
 /// Manages NUX (New User Experience) checklist progress. Mutations apply locally first so the UI answers
-/// at once, then save to the server one at a time. `confirmed` is the last state the server accepted: a failed
-/// save falls back to it (plus any saves still waiting), never over a later success, and analytics fire only
-/// after the save they describe succeeded. Mirrors web's `persistProgress`.
+/// at once, then save to the server one at a time. Nothing is sent until the user's saved progress has been
+/// read, since a save built on a blank copy would erase what the server has; changes wait until then.
+/// `confirmed` is the last state the server is known to hold: a failed save falls back to it (plus any saves
+/// still waiting), never over a later success, and analytics fire only after the save they describe succeeded.
+/// A repeat load that a save succeeded during may have read the row before it, so its result is set aside.
+/// Mirrors web's `persistProgress`.
 ///
 /// A save belongs to the user and session that requested it. Sign-out or an account switch ends that session:
 /// its queued saves are dropped and an in-flight one neither rolls back into nor reports against the new account.
@@ -21,6 +24,9 @@ final class NuxProgressManager {
 
   var progress: NuxProgress = .empty
   var isLoaded = false
+  /// The saved progress has never been read, so `progress` is only a blank start. A failed reload is not this:
+  /// the last good copy is still shown.
+  private(set) var didLoadFail = false
 
   private struct PendingSave {
     let id = UUID()
@@ -32,10 +38,13 @@ final class NuxProgressManager {
 
   private let service: any NuxProgressManaging
   private var currentUserId: String?
-  /// Advanced by `reset()`; a fetch or save only applies while its session is still current.
+  /// Advanced on every change of user; a fetch or save only applies while its session is still current.
   private var session = 0
   @ObservationIgnored private var inFlightLoad: (userId: String, task: Task<Void, Never>)?
-  @ObservationIgnored private var confirmed: NuxProgress = .empty
+  /// nil until this user's progress has been read.
+  @ObservationIgnored private var confirmed: NuxProgress?
+  /// Saves the server has accepted. Counted because `confirmed` can change and change back.
+  @ObservationIgnored private var acceptedSaveCount = 0
   @ObservationIgnored private var pending: [PendingSave] = []
   @ObservationIgnored private var saveQueue: Task<Void, Never>?
 
@@ -68,18 +77,21 @@ final class NuxProgressManager {
     if currentUserId != userId { endSession() }
     currentUserId = userId
     let loadSession = session
+    let acceptedAtStart = acceptedSaveCount
     do {
       let fetched = try await service.fetchNuxProgress(userId: userId)
       guard loadSession == session, currentUserId == userId else { return }
-      confirmed = fetched
+      if acceptedSaveCount == acceptedAtStart { confirmed = fetched }
       progress = replayPending()
+      didLoadFail = false
       isLoaded = true
       logger.info("NUX progress loaded for user \(userId, privacy: .private) (\(self.progress.checklist.completedCount)/\(NuxChecklistKey.allCases.count))")
+      sendPending()
     } catch {
       guard loadSession == session, currentUserId == userId else { return }
       logger.error("Failed to load NUX progress: \(error.localizedDescription)")
-      confirmed = .empty
       progress = replayPending()
+      didLoadFail = confirmed == nil
       isLoaded = true
     }
   }
@@ -129,7 +141,8 @@ final class NuxProgressManager {
   func recordFirstVisit(_ key: String) {
     guard progress.firstVisits[key] == nil else { return }
     let now = Date()
-    mutate { $0.firstVisits[key] = now }
+    // Checked again here: a visit made before the load must not replace the server's earlier one.
+    mutate { $0.firstVisits[key] = $0.firstVisits[key] ?? now }
     logger.info("NUX first visit recorded: \(key)")
   }
 
@@ -140,9 +153,11 @@ final class NuxProgressManager {
     endSession()
     progress = .empty
     isLoaded = false
+    didLoadFail = false
   }
 
-  /// Resolves once every save requested so far has finished (succeeded, failed or been dropped).
+  /// Resolves once every save that can be sent has finished (succeeded, failed or been dropped). Saves still
+  /// waiting for progress to be read stay waiting.
   func waitForPendingSaves() async {
     await saveQueue?.value
   }
@@ -151,11 +166,11 @@ final class NuxProgressManager {
     session += 1
     pending = []
     saveQueue = nil
-    confirmed = .empty
+    confirmed = nil
   }
 
   private func replayPending() -> NuxProgress {
-    pending.reduce(confirmed) { state, save in
+    pending.reduce(confirmed ?? .empty) { state, save in
       var next = state
       save.apply(&next)
       return next
@@ -167,22 +182,30 @@ final class NuxProgressManager {
     guard let userId = currentUserId else { return }
     let save = PendingSave(userId: userId, session: session, apply: apply, onSaved: onSaved)
     pending.append(save)
+    sendPending()
+  }
+
+  /// Queues a pass over the waiting saves, oldest first. Sends nothing until progress has been read.
+  private func sendPending() {
     let previous = saveQueue
+    let queuedSession = session
     saveQueue = Task {
       await previous?.value
-      await self.persist(save)
+      while queuedSession == session, let confirmed, let save = pending.first {
+        await persist(save, onto: confirmed)
+      }
     }
   }
 
+  /// `session` advances on every change of user, so this also rules out another account's save.
   private func isCurrent(_ save: PendingSave) -> Bool {
-    save.session == session && save.userId == currentUserId
+    save.session == session
   }
 
-  private func persist(_ save: PendingSave) async {
-    guard isCurrent(save) else { return }
-    var draft = confirmed
+  private func persist(_ save: PendingSave, onto server: NuxProgress) async {
+    var draft = server
     save.apply(&draft)
-    if draft == confirmed {
+    if draft == server {
       pending.removeAll { $0.id == save.id }
       return
     }
@@ -198,6 +221,7 @@ final class NuxProgressManager {
     }
     guard isCurrent(save) else { return }
     confirmed = draft
+    acceptedSaveCount += 1
     pending.removeAll { $0.id == save.id }
     save.onSaved?()
   }

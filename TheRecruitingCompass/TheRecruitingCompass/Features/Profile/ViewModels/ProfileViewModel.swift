@@ -36,13 +36,12 @@ final class ProfileViewModel {
     /// Set only while a change request is pending; the view renders exactly this text.
     private(set) var emailPendingMessage: String?
 
-    /// Mirrors web `EMAIL_CHANGE_PENDING_COPY`. True under either "secure email change" setting: one or two
-    /// inboxes may get a link and the change completes only after all are confirmed.
+    /// Mirrors web `EMAIL_CHANGE_PENDING_COPY`. Assumes hosted "Secure email change" stays on: both inboxes get
+    /// a link and the change completes only after both are confirmed (web#2252).
     static let emailChangePendingMessage =
-        "We sent a confirmation link to your new address. Depending on your account's security settings, "
-        + "we may also send one to your current address. Open every link we send: your email changes only "
-        + "after all of them are confirmed. Until then you keep signing in with your current email. "
-        + "Once it changes, we may ask you to verify your new address."
+        "We sent confirmation links to your new address and your current address. Open both: your email "
+        + "changes only after both are confirmed. Until then you keep signing in with your current email. "
+        + "After it changes, we'll ask you to verify your new address."
 
     // MARK: - Section 4: Password
 
@@ -92,15 +91,18 @@ final class ProfileViewModel {
     private let profileService: ProfileManaging
     private let photoService: ProfilePhotoManaging
     private let authManager: AuthManager
+    private let sharedItems: SharedItemsInbox
 
     init(
         profileService: ProfileManaging? = nil,
         photoService: ProfilePhotoManaging? = nil,
-        authManager: AuthManager? = nil
+        authManager: AuthManager? = nil,
+        sharedItems: SharedItemsInbox? = nil
     ) {
         self.profileService = profileService ?? ProfileServiceImpl()
         self.photoService = photoService ?? ProfilePhotoServiceImpl()
         self.authManager = authManager ?? .shared
+        self.sharedItems = sharedItems ?? .shared
     }
 
     // MARK: - Load
@@ -114,17 +116,20 @@ final class ProfileViewModel {
     func loadDeletionStatus() async {
         isLoadingDeletion = true
         defer { isLoadingDeletion = false }
+        let userId = sharedItems.ownerId
         do {
             let requestedAt = try await profileService.getDeletionStatus()
             if let date = requestedAt {
-                let scheduledFor = Calendar.current.date(byAdding: .day, value: 30, to: date) ?? date
+                let scheduledFor = AccountDeletion.date(requestedAt: date)
                 deletionState = .pending(scheduledFor: scheduledFor)
+                sharedItems.accountDeletionChanged(to: scheduledFor, for: userId)
             } else {
                 deletionState = .noRequest
+                sharedItems.accountDeletionChanged(to: nil, for: userId)
             }
         } catch {
             // intentionally silent to the user: worst case the UI offers the
-            // deletion request flow again, and the server rejects duplicates.
+            // deletion request flow again, and a second request restarts the 30 days.
             logger.warning("Could not fetch deletion status: \(error.localizedDescription)")
             deletionState = .noRequest
         }
@@ -140,7 +145,7 @@ final class ProfileViewModel {
 
         do {
             let url = try await photoService.upload(image: image, userId: userId)
-            updateCachedUser { user in
+            updateCachedUser(for: userId) { user in
                 user.withProfile(fullName: user.fullName, dateOfBirth: user.dateOfBirth, profilePhotoUrl: url)
             }
         } catch {
@@ -157,7 +162,7 @@ final class ProfileViewModel {
 
         do {
             try await photoService.delete(userId: user.id, currentPhotoURL: url)
-            updateCachedUser { user in
+            updateCachedUser(for: user.id) { user in
                 user.withProfile(fullName: user.fullName, dateOfBirth: user.dateOfBirth, profilePhotoUrl: nil)
             }
         } catch {
@@ -178,6 +183,7 @@ final class ProfileViewModel {
         personalInfoMessage = nil
         dateOfBirthError = nil
         defer { isSavingPersonalInfo = false }
+        let requester = authManager.user?.id
 
         let trimmedName = fullName.trimmingCharacters(in: .whitespacesAndNewlines)
         let dobVal = dateOfBirth.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -187,7 +193,7 @@ final class ProfileViewModel {
                 fullName: trimmedName,
                 dateOfBirth: dobVal.isEmpty ? nil : dobVal
             )
-            updateCachedUser { user in
+            updateCachedUser(for: requester) { user in
                 user.withProfile(
                     fullName: trimmedName,
                     dateOfBirth: dobVal.isEmpty ? nil : dobVal,
@@ -273,11 +279,12 @@ final class ProfileViewModel {
         isLoadingDeletion = true
         deletionError = nil
         defer { isLoadingDeletion = false }
-
+        let userId = sharedItems.ownerId
         do {
             try await profileService.requestDeletion()
-            let scheduledFor = Calendar.current.date(byAdding: .day, value: 30, to: Date.now) ?? Date.now
+            let scheduledFor = AccountDeletion.date(requestedAt: .now)
             deletionState = .pending(scheduledFor: scheduledFor)
+            sharedItems.accountDeletionChanged(to: scheduledFor, for: userId)
         } catch {
             logger.error("Deletion request failed: \(error.localizedDescription)")
             deletionError = error.localizedDescription
@@ -289,10 +296,11 @@ final class ProfileViewModel {
         isLoadingDeletion = true
         deletionError = nil
         defer { isLoadingDeletion = false }
-
+        let userId = sharedItems.ownerId
         do {
             try await profileService.cancelDeletion()
             deletionState = .noRequest
+            sharedItems.accountDeletionChanged(to: nil, for: userId)
         } catch {
             logger.error("Cancel deletion failed: \(error.localizedDescription)")
             deletionError = error.localizedDescription
@@ -317,8 +325,9 @@ final class ProfileViewModel {
 
     // MARK: - Private
 
-    private func updateCachedUser(_ transform: (User) -> User) {
-        guard let user = authManager.user else { return }
+    /// Drops the edit when the account has changed since the save was sent.
+    private func updateCachedUser(for userId: String?, _ transform: (User) -> User) {
+        guard let user = authManager.user, user.id == userId else { return }
         authManager.updateUser(transform(user))
     }
 }

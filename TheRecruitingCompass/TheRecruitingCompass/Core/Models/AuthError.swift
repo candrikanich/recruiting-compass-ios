@@ -60,7 +60,7 @@ enum AuthError: LocalizedError {
   var errorDescription: String? {
     switch self {
     case .invalidEmail:
-      return "Invalid email address"
+      return "Enter a valid email address"
     case .passwordTooShort:
       return "Password must be at least 8 characters"
     case .invalidCredentials:

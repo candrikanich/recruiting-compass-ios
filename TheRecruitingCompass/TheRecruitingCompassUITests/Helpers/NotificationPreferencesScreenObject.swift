@@ -25,7 +25,7 @@ final class NotificationPreferencesScreenObject {
   // MARK: - In-App Notifications
 
   var followUpRemindersToggle: XCUIElement {
-    app.switches["Coach Follow-Up Reminders"]
+    app.switches["Coach follow-up reminders"]
   }
 
   var reminderDaysStepper: XCUIElement {
@@ -37,7 +37,7 @@ final class NotificationPreferencesScreenObject {
   }
 
   var deadlineAlertsToggle: XCUIElement {
-    app.switches["Deadline Alerts"]
+    app.switches["Deadline alerts"]
   }
 
   var weeklyDigestToggle: XCUIElement {
@@ -45,23 +45,23 @@ final class NotificationPreferencesScreenObject {
   }
 
   var inboundContactAlertsToggle: XCUIElement {
-    app.switches["Inbound Contact Alerts"]
+    app.switches["Inbound contact alerts"]
   }
 
   // MARK: - Email Notifications
 
   var emailNotificationsToggle: XCUIElement {
-    app.switches["Enable Email Notifications"]
+    app.switches["Enable email notifications"]
   }
 
   var highPriorityOnlyToggle: XCUIElement {
-    app.switches["High-Priority Only"]
+    app.switches["High-priority only"]
   }
 
   // MARK: - Actions
 
   var resetToDefaultsButton: XCUIElement {
-    app.buttons["Reset to Defaults"]
+    app.buttons["Reset to defaults"]
   }
 
   // MARK: - States

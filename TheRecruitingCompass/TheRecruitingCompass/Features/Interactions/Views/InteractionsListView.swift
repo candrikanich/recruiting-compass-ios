@@ -6,6 +6,7 @@ struct InteractionsListView: View {
   @Environment(AuthManager.self) private var authManager
   @State private var navigationPath = NavigationPath()
   @Binding private var externalNavigationPath: NavigationPath
+  @Namespace private var rowZoomNamespace
 
   init(navigationPath: Binding<NavigationPath>? = nil) {
     self._externalNavigationPath = navigationPath ?? .constant(NavigationPath())
@@ -13,37 +14,7 @@ struct InteractionsListView: View {
 
   var body: some View {
     NavigationStack(path: $navigationPath) {
-      contentView
-        .navigationTitle(viewModel.isAthlete ? "My Interactions" : "Interactions")
-        .searchable(text: $viewModel.filters.searchText, prompt: "Subject, content...")
-        .refreshable { await viewModel.loadInteractions() }
-        .task { await viewModel.loadInteractions() }
-        .confirmationDialog("Delete Interaction", isPresented: $viewModel.showDeleteConfirmation, titleVisibility: .visible) {
-          Button("Delete", role: .destructive) { Task { await viewModel.deleteInteraction() } }
-          Button("Cancel", role: .cancel) {}
-        } message: {
-          if let interaction = viewModel.interactionToDelete {
-            let subject = interaction.subject ?? interaction.type.displayName
-            Text("Are you sure you want to delete \"\(subject)\"? This action cannot be undone.")
-          }
-        }
-        .alert("Error", isPresented: $viewModel.isShowingDeleteError) {
-        } message: {
-          if let error = viewModel.deleteErrorMessage { Text(error) }
-        }
-        .toolbar {
-          ToolbarItem(placement: .topBarTrailing) {
-            Button {
-              navigationPath.append(InteractionDestination.add)
-            } label: {
-              Image(systemName: "plus")
-                .frame(minWidth: 44, minHeight: 44)
-                .contentShape(Rectangle())
-            }
-            .accessibilityLabel(String(localized: "Log new interaction"))
-            .accessibilityHint("Opens form to log a new interaction")
-          }
-        }
+      screen
         .navigationDestination(for: InteractionDestination.self) { destination in
           destinationView(for: destination)
         }
@@ -54,11 +25,51 @@ struct InteractionsListView: View {
       type: .success,
       duration: 3.0
     )
-    .onChange(of: externalNavigationPath) { _, newPath in
+    .onChange(of: externalNavigationPath, initial: true) { _, newPath in
       guard !newPath.isEmpty else { return }
       navigationPath = newPath
       externalNavigationPath = NavigationPath()
     }
+  }
+
+  private func open(_ destination: InteractionDestination) {
+    navigationPath.append(destination)
+  }
+
+  @ViewBuilder
+  private var screen: some View {
+    contentView
+      .navigationTitle(viewModel.isAthlete ? "My interactions" : "Interactions")
+      .searchable(text: $viewModel.filters.searchText, prompt: "Subject, content...")
+      .writeGated(by: viewModel.writeGate)
+      .refreshable { await viewModel.loadInteractions() }
+      .task { await viewModel.loadInteractions() }
+      .confirmationDialog("Delete interaction", isPresented: $viewModel.showDeleteConfirmation, titleVisibility: .visible) {
+        Button("Delete", role: .destructive) { Task { await viewModel.deleteInteraction() } }
+        Button("Cancel", role: .cancel) {}
+      } message: {
+        if let interaction = viewModel.interactionToDelete {
+          let subject = interaction.subject ?? interaction.type.displayName
+          Text("Are you sure you want to delete \"\(subject)\"? This action cannot be undone.")
+        }
+      }
+      .alert("Error", isPresented: $viewModel.isShowingDeleteError) {
+      } message: {
+        if let error = viewModel.deleteErrorMessage { Text(error) }
+      }
+      .toolbar {
+        ToolbarItem(placement: .topBarTrailing) {
+          Button {
+            open(.add)
+          } label: {
+            Image(systemName: "plus")
+              .frame(minWidth: 44, minHeight: 44)
+              .contentShape(Rectangle())
+          }
+          .accessibilityLabel(String(localized: "Log new interaction"))
+          .accessibilityHint("Opens form to log a new interaction")
+        }
+      }
   }
 
   @ViewBuilder
@@ -78,7 +89,7 @@ struct InteractionsListView: View {
           }
         )
       } else {
-        ContentUnavailableView("Sign In Required", systemImage: "person.crop.circle.badge.xmark")
+        ContentUnavailableView("Sign in required", systemImage: "person.crop.circle.badge.xmark")
       }
     case .detail(let interactionId):
       if let familyUnitId = familyManager.currentMember?.familyUnitId {
@@ -87,9 +98,14 @@ struct InteractionsListView: View {
           familyUnitId: familyUnitId,
           interactionsService: viewModel.interactionsService
         )
+        .navigationTransition(.zoom(sourceID: interactionId, in: rowZoomNamespace))
       } else {
-        ContentUnavailableView("Sign In Required", systemImage: "person.crop.circle.badge.xmark")
+        ContentUnavailableView("Sign in required", systemImage: "person.crop.circle.badge.xmark")
       }
+    case .activityHistory:
+      ActivityFeedView()
+        .activityNavigation()
+        .onAppear { Analytics.screen(MoreMenuSection.activity.rawValue) }
     }
   }
 
@@ -99,6 +115,10 @@ struct InteractionsListView: View {
       if let loadError = viewModel.errorMessage {
         ErrorBanner(message: loadError) { viewModel.errorMessage = nil }
           .padding(.horizontal)
+      }
+      if !(viewModel.isLoading && viewModel.allInteractions.isEmpty) {
+        // Above the empty states too: an athlete's list is empty when a parent logs everything.
+        activityHistoryLink
       }
       if viewModel.isLoading && viewModel.allInteractions.isEmpty {
         SkeletonListView(label: String(localized: "Loading interactions"))
@@ -113,7 +133,7 @@ struct InteractionsListView: View {
           isFilteredEmpty: false,
           noCoaches: false,
           onClearFilters: nil,
-          onAddInteraction: { navigationPath.append(InteractionDestination.add) }
+          onAddInteraction: { open(.add) }
         )
       } else {
         interactionListContent
@@ -170,6 +190,28 @@ struct InteractionsListView: View {
   }
 
   @ViewBuilder
+  private var activityHistoryLink: some View {
+    Button {
+      open(.activityHistory)
+    } label: {
+      HStack {
+        Text("Activity history")
+          .font(.brand(.subheadline, weight: .medium))
+        Spacer()
+        Image(systemName: "chevron.right")
+          .font(.brand(.caption))
+          .accessibilityHidden(true)
+      }
+      .foregroundStyle(Color.accentPrimary)
+      .padding(.horizontal, 16)
+      .frame(minHeight: 44)
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .accessibilityHint(String(localized: "Shows everything your family has logged, newest first"))
+  }
+
+  @ViewBuilder
   private var filterSection: some View {
     InteractionFilterBar(
       filters: $viewModel.filters,
@@ -195,7 +237,7 @@ struct InteractionsListView: View {
   private var interactionCards: some View {
     AdaptiveListView(items: viewModel.filteredInteractions) { interaction in
       Button {
-        navigationPath.append(InteractionDestination.detail(interaction.id))
+        open(.detail(interaction.id))
       } label: {
         InteractionCard(
           interaction: interaction,
@@ -207,6 +249,7 @@ struct InteractionsListView: View {
         .padding(.vertical, 4)
       }
       .buttonStyle(.plain)
+      .matchedTransitionSource(id: interaction.id, in: rowZoomNamespace)
     }
   }
 }

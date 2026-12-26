@@ -15,15 +15,23 @@ struct AddSchoolSheet: View {
     NavigationStack {
       Form {
         Section {
-          TextField("School Name", text: $schoolName)
-            .accessibilityLabel(String(localized: "School name, required"))
-          TextField("Location (optional)", text: $schoolLocation)
-            .accessibilityLabel(String(localized: "School location, optional"))
+          LabeledContent("School name") {
+            TextField("School name", text: $schoolName, prompt: Text(""))
+              .accessibilityLabel(String(localized: "School name, required"))
+              .accessibilityIdentifier("new-school-name-field")
+              .multilineTextAlignment(.trailing)
+          }
+          LabeledContent("Location (optional)") {
+            TextField("Location (optional)", text: $schoolLocation, prompt: Text(""))
+              .accessibilityLabel(String(localized: "School location, optional"))
+              .accessibilityIdentifier("new-school-location-field")
+              .multilineTextAlignment(.trailing)
+          }
         } header: {
-          Text("School Details")
+          Text("School details")
         }
       }
-      .navigationTitle("Add New School")
+      .navigationTitle("Add new school")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
@@ -35,7 +43,7 @@ struct AddSchoolSheet: View {
             ProgressView()
               .accessibilityLabel(String(localized: "Saving school"))
           } else {
-            Button("Save School", action: onSave)
+            Button("Save school", action: onSave)
               .disabled(isSaveDisabled)
               .accessibilityIdentifier("save-school-button")
           }

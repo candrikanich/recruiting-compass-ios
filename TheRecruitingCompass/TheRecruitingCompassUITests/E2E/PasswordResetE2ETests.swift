@@ -108,20 +108,36 @@ final class PasswordResetE2ETests: XCTestCase {
     XCTAssertTrue(resendButton.isEnabled, "Resend should be available once the link has been sent")
   }
 
+  func testSentStepShowsSpamHintAndNoVerificationBanner() throws {
+    try navigateToForgotPassword()
+
+    XCTAssertTrue(forgotPasswordEmailField.waitForExistence(timeout: 10))
+    forgotPasswordEmailField.tap()
+    forgotPasswordEmailField.typeText("test@example.com")
+    sendResetLinkButton.tap()
+
+    XCTAssertTrue(checkEmailHeading.waitForExistence(timeout: 20), "Success screen should appear on the local stack")
+    XCTAssertTrue(app.staticTexts["Didn't get it? Check your spam folder."].exists)
+    let verificationClaim = NSPredicate(format: "label CONTAINS[c] 'verif'")
+    XCTAssertFalse(app.staticTexts.containing(verificationClaim).firstMatch.exists,
+                   "A password reset says nothing about email verification")
+    XCTAssertFalse(app.otherElements.containing(verificationClaim).firstMatch.exists)
+  }
+
   // MARK: - Reset Password Flow
 
   func testResetPasswordWithValidPassword() {
     // Assumes deep link to reset password screen; test screen if present
-    let newPasswordField = app.secureTextFields["New Password"]
+    let newPasswordField = app.secureTextFields["New password"]
     if newPasswordField.waitForExistence(timeout: 2) {
       newPasswordField.tap()
       newPasswordField.typeText("NewStrongPass1")
 
-      let confirmPasswordField = app.secureTextFields["Confirm Password"]
+      let confirmPasswordField = app.secureTextFields["Confirm password"]
       confirmPasswordField.tap()
       confirmPasswordField.typeText("NewStrongPass1")
 
-      let resetButton = app.buttons["Reset Password"]
+      let resetButton = app.buttons["Reset password"]
       XCTAssertTrue(resetButton.isEnabled)
       resetButton.tap()
 
@@ -131,12 +147,12 @@ final class PasswordResetE2ETests: XCTestCase {
   }
 
   func testResetPasswordWithWeakPassword() {
-    let newPasswordField = app.secureTextFields["New Password"]
+    let newPasswordField = app.secureTextFields["New password"]
     if newPasswordField.waitForExistence(timeout: 2) {
       newPasswordField.tap()
       newPasswordField.typeText("weak")
 
-      let confirmPasswordField = app.secureTextFields["Confirm Password"]
+      let confirmPasswordField = app.secureTextFields["Confirm password"]
       confirmPasswordField.tap()
       confirmPasswordField.typeText("weak")
 
@@ -145,18 +161,18 @@ final class PasswordResetE2ETests: XCTestCase {
       XCTAssertTrue(weakIndicator.firstMatch.exists)
 
       // Button should be disabled
-      let resetButton = app.buttons["Reset Password"]
+      let resetButton = app.buttons["Reset password"]
       XCTAssertFalse(resetButton.isEnabled)
     }
   }
 
   func testResetPasswordWithMismatchedPasswords() {
-    let newPasswordField = app.secureTextFields["New Password"]
+    let newPasswordField = app.secureTextFields["New password"]
     if newPasswordField.waitForExistence(timeout: 2) {
       newPasswordField.tap()
       newPasswordField.typeText("StrongPass1")
 
-      let confirmPasswordField = app.secureTextFields["Confirm Password"]
+      let confirmPasswordField = app.secureTextFields["Confirm password"]
       confirmPasswordField.tap()
       confirmPasswordField.typeText("DifferentPass1")
 
@@ -165,13 +181,13 @@ final class PasswordResetE2ETests: XCTestCase {
       XCTAssertTrue(mismatchError.firstMatch.exists)
 
       // Button should be disabled
-      let resetButton = app.buttons["Reset Password"]
+      let resetButton = app.buttons["Reset password"]
       XCTAssertFalse(resetButton.isEnabled)
     }
   }
 
   func testPasswordVisibilityToggle() {
-    let newPasswordField = app.secureTextFields["New Password"]
+    let newPasswordField = app.secureTextFields["New password"]
     if newPasswordField.waitForExistence(timeout: 2) {
       newPasswordField.tap()
       newPasswordField.typeText("StrongPass1")
@@ -182,7 +198,7 @@ final class PasswordResetE2ETests: XCTestCase {
         toggleButton.tap()
 
         // Password should now be visible as text field
-        let visiblePasswordField = app.textFields["New Password"]
+        let visiblePasswordField = app.textFields["New password"]
         XCTAssertTrue(visiblePasswordField.exists)
 
         // Toggle back
@@ -271,11 +287,11 @@ final class PasswordResetE2ETests: XCTestCase {
   }
 
   func testResetPasswordScreenAccessibility() {
-    let newPasswordField = app.secureTextFields["New Password"]
+    let newPasswordField = app.secureTextFields["New password"]
     if newPasswordField.waitForExistence(timeout: 2) {
       XCTAssertTrue(newPasswordField.exists)
-      XCTAssertTrue(app.secureTextFields["Confirm Password"].exists)
-      XCTAssertTrue(app.buttons["Reset Password"].exists)
+      XCTAssertTrue(app.secureTextFields["Confirm password"].exists)
+      XCTAssertTrue(app.buttons["Reset password"].exists)
 
       // Verify password strength indicator is accessible
       let strengthIndicator = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Password Strength' OR label CONTAINS 'strength'"))

@@ -9,11 +9,11 @@ final class DocumentsListAccessibilityTests: XCTestCase {
   // MARK: - Sort option labels (used in sort menu accessibility)
 
   func testSortOption_newest_hasLabel() {
-    XCTAssertEqual(DocumentSortOption.newest.label, "Newest First")
+    XCTAssertEqual(DocumentSortOption.newest.label, "Newest first")
   }
 
   func testSortOption_oldest_hasLabel() {
-    XCTAssertEqual(DocumentSortOption.oldest.label, "Oldest First")
+    XCTAssertEqual(DocumentSortOption.oldest.label, "Oldest first")
   }
 
   func testSortOption_name_hasLabel() {
@@ -25,13 +25,13 @@ final class DocumentsListAccessibilityTests: XCTestCase {
   }
 
   func testSortOption_shared_hasLabel() {
-    XCTAssertEqual(DocumentSortOption.shared.label, "Most Shared")
+    XCTAssertEqual(DocumentSortOption.shared.label, "Most shared")
   }
 
   // MARK: - Document type labels (used in cards and filters)
 
   func testDocumentType_highlightVideo_hasLabel() {
-    XCTAssertEqual(DocumentType.highlightVideo.label, "Highlight Video")
+    XCTAssertEqual(DocumentType.highlightVideo.label, "Highlight video")
   }
 
   func testDocumentType_transcript_hasLabel() {

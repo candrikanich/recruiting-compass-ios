@@ -21,8 +21,8 @@ enum TaskStatus: String, Codable, CaseIterable, Sendable {
 
   var displayName: String {
     switch self {
-    case .notStarted: return String(localized: "Not Started")
-    case .inProgress: return String(localized: "In Progress")
+    case .notStarted: return String(localized: "Not started")
+    case .inProgress: return String(localized: "In progress")
     case .completed: return String(localized: "Completed")
     case .unknown: return String(localized: "Unknown")
     }

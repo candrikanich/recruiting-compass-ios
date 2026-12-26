@@ -72,7 +72,7 @@ final class NotificationsScreenObject {
   // MARK: - Confirmation Alerts
 
   var deleteAlert: XCUIElement {
-    app.alerts["Delete Notification"]
+    app.alerts["Delete notification"]
   }
 
   var deleteAlertConfirmButton: XCUIElement {
@@ -84,7 +84,7 @@ final class NotificationsScreenObject {
   }
 
   var clearReadAlert: XCUIElement {
-    app.alerts["Clear Read Notifications"]
+    app.alerts["Clear read notifications"]
   }
 
   var clearReadAlertConfirmButton: XCUIElement {

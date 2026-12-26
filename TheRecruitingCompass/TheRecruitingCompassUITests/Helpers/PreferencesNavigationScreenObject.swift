@@ -21,7 +21,7 @@ final class PreferencesNavigationScreenObject {
 
   // Preference Category Buttons
   var playerDetailsButton: XCUIElement {
-    app.buttons["Player details"]
+    app.buttons["Athlete profile"]
   }
 
   var schoolPreferencesButton: XCUIElement {
@@ -33,7 +33,7 @@ final class PreferencesNavigationScreenObject {
   }
 
   var dashboardCustomizationButton: XCUIElement {
-    app.buttons["Dashboard Customization"]
+    app.buttons["Customize Home"]
   }
 
   var homeLocationButton: XCUIElement {

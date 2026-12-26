@@ -6,7 +6,7 @@ struct DocumentShareSheet: View {
   @ViewBuilder
   private var sharedWithSection: some View {
     if let sharedIds = viewModel.document?.sharedWithSchools, !sharedIds.isEmpty {
-      Section("Shared With") {
+      Section("Shared with") {
         ForEach(sharedIds, id: \.self) { schoolId in
           HStack {
             Text(viewModel.schoolName(for: schoolId))
@@ -24,7 +24,7 @@ struct DocumentShareSheet: View {
 
   @ViewBuilder
   private var addSchoolsSection: some View {
-    Section("Add Schools") {
+    Section("Add schools") {
       ForEach(availableSchools, id: \.id) { school in
         addSchoolRow(school)
       }
@@ -66,7 +66,7 @@ struct DocumentShareSheet: View {
         sharedWithSection
         addSchoolsSection
       }
-      .navigationTitle("Share Document")
+      .navigationTitle("Share document")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {

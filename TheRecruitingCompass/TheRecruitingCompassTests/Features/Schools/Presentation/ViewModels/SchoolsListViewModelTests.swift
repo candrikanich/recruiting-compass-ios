@@ -1,3 +1,4 @@
+// swiftlint:disable file_length type_body_length
 import XCTest
 import CoreLocation
 @testable import TheRecruitingCompass
@@ -961,7 +962,7 @@ final class SchoolsListViewModelTests: XCTestCase {
     let url = try? XCTUnwrap(sut.exportFileURL)
     let csv = try? String(contentsOf: XCTUnwrap(url), encoding: .utf8)
 
-    XCTAssertTrue(csv?.contains("Full Ride,100%,Accepted,") ?? false)
+    XCTAssertTrue(csv?.contains("Full ride,100%,Accepted,") ?? false)
 
     if let url { sut.cleanupExport(url: url) }
   }

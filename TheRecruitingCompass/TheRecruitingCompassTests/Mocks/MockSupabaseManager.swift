@@ -8,6 +8,8 @@ final class MockSupabaseManager: SupabaseManaging {
   func currentUserMetadata() async -> [String: AnyJSON]? {
     currentUserMetadataResult
   }
+  var currentAuthUserIdResult: String?
+  func currentAuthUserId() async throws -> String? { currentAuthUserIdResult }
   var setSessionError: Error?
   var signInResult: Result<(user: User, session: Session), Error> = .failure(AuthError.networkError("Mock: not configured"))
   var signUpResult: Result<(user: User, session: Session?), Error> = .failure(AuthError.networkError("Mock: not configured"))
@@ -15,12 +17,18 @@ final class MockSupabaseManager: SupabaseManaging {
   var signOutError: Error?
   var currentSessionResult: Session?
   var currentSessionError: Error?
+  /// Set to hold a call while a test changes the account.
+  var currentSessionGate: AsyncGate?
+  var signOutGate: AsyncGate?
   private(set) var getCurrentSessionCallCount = 0
   var resendVerificationEmailError: Error?
   var resetPasswordError: Error?
   var updatePasswordError: Error?
 
+  private(set) var restoredRefreshTokens: [String] = []
+
   func setSession(accessToken: String, refreshToken: String) async throws {
+    restoredRefreshTokens.append(refreshToken)
     if let error = setSessionError { throw error }
   }
 
@@ -76,11 +84,13 @@ final class MockSupabaseManager: SupabaseManaging {
   }
 
   func signOut() async throws {
+    await signOutGate?.wait()
     if let error = signOutError { throw error }
   }
 
   func getCurrentSession() async throws -> Session? {
     getCurrentSessionCallCount += 1
+    await currentSessionGate?.wait()
     if let error = currentSessionError { throw error }
     return currentSessionResult
   }

@@ -23,8 +23,8 @@ struct InteractionAnalyticsCards: View {
         title: "Outbound",
         value: analytics.outboundCount,
         icon: "arrow.up.circle.fill",
-        backgroundColor: Color.green.opacity(0.1),
-        iconColor: .green
+        backgroundColor: Color.successGreen.opacity(0.1),
+        iconColor: Color.successGreen
       )
 
       AnalyticsCard(
@@ -36,7 +36,7 @@ struct InteractionAnalyticsCards: View {
       )
 
       AnalyticsCard(
-        title: "This Week",
+        title: "This week",
         value: analytics.thisWeekCount,
         icon: "calendar.circle.fill",
         backgroundColor: Color.orange.opacity(0.1),

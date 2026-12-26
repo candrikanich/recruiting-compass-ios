@@ -172,7 +172,7 @@ final class FirstRunE2ETests: XCTestCase {
     // Pickers first: a secure field that is focused again after a popover or menu closes loses what was typed.
     require(screen.firstNameField, "the signup form")
     if let birthYear { setBirthYear(birthYear) }
-    choose("Primary Sport", option: "Baseball")
+    choose("Primary sport", option: "Baseball")
     chooseFirstGraduationYear()
     for _ in 0..<6 where !screen.firstNameField.isHittable { app.scrollViews.firstMatch.swipeDown(velocity: .slow) }
     screen.firstNameField.tap()
@@ -344,7 +344,7 @@ final class FirstRunE2ETests: XCTestCase {
 
   private func requireDashboard(_ moment: String) {
     app.dismissSavePasswordPrompt(timeout: 2)
-    let dashboard = app.navigationBars["Dashboard"]
+    let dashboard = app.navigationBars["Home"]
     require(dashboard, "the dashboard \(moment)", timeout: 30)
   }
 

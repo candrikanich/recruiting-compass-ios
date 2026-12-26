@@ -69,7 +69,7 @@ struct VerificationStatusIcon: View {
     case .error:
       Image(systemName: "xmark.circle.fill")
         .font(.system(size: iconSize))
-        .foregroundStyle(Color.red)
+        .foregroundStyle(Color.errorRed)
         .accessibilityHidden(true)
     }
   }
@@ -83,7 +83,7 @@ struct VerificationStatusIcon: View {
     case .verified:
       return Color.successGreen.opacity(0.15)
     case .error:
-      return Color.red.opacity(0.15)
+      return Color.errorRed.opacity(0.15)
     }
   }
 }

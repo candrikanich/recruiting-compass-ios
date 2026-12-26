@@ -8,7 +8,7 @@ struct OfferDetailsGrid: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
-      Text("Offer Details")
+      Text("Offer details")
         .font(.brand(.headline))
         .accessibilityAddTraits(.isHeader)
 
@@ -16,8 +16,8 @@ struct OfferDetailsGrid: View {
         GridItem(.flexible()),
         GridItem(.flexible())
       ], alignment: .leading, spacing: 16) {
-        detailItem(label: String(localized: "Offer Date"), value: offerDate)
-        detailItem(label: String(localized: "Deadline Date"), value: deadlineDate)
+        detailItem(label: String(localized: "Offer date"), value: offerDate)
+        detailItem(label: String(localized: "Deadline date"), value: deadlineDate)
       }
 
       if let conditions, !conditions.isEmpty {

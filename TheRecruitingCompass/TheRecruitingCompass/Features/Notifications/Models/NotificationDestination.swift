@@ -13,6 +13,11 @@ enum NotificationDestination: Hashable, Sendable {
   case inboundDraftsList
   /// `family_update` rows carry action_url `/settings/family-management`.
   case familyManagement
+  /// `profile_contact` rows (a coach used the public profile contact form): opens Player details on its Inbox tab,
+  /// for the active athlete, as web's `/settings/player-details?tab=inbox` does.
+  case profileContacts
+  /// A letter reminder. There is no screen per letter, so it opens the list.
+  case recommendationLetters
   /// A push tap that names no routable entity.
   case notificationsList
 }

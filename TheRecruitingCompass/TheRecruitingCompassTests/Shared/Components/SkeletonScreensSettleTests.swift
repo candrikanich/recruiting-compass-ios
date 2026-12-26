@@ -2,7 +2,7 @@ import SwiftUI
 import XCTest
 @testable import TheRecruitingCompass
 
-/// The other half of the Must-never "never show a skeleton forever": on each of the 14 screens, once an empty or
+/// The other half of the Must-never "never show a skeleton forever": on each of the list screens, once an empty or
 /// failed load ends, the skeleton is gone so the screen's empty or error state can show.
 final class SkeletonScreensSettleTests: SkeletonScreenTestCase {
   func test_coaches_emptyOrFailedLoad_settlesWithoutSkeleton() async {
@@ -39,39 +39,16 @@ final class SkeletonScreensSettleTests: SkeletonScreenTestCase {
     }
   }
 
-  func test_events_emptyOrFailedLoad_settlesWithoutSkeleton() async {
+  func test_calendar_emptyOrFailedLoad_settlesWithoutSkeleton() async {
     for failed in [false, true] {
-      let service = MockEventsService()
-      service.shouldThrowFetchEvents = failed
-      let gate = makeGate()
-      let (screen, viewModel) = events(service, MissingCache(gate: gate))
-      await assertSettlesWithoutSkeleton(screen, label: "Loading events", failed: failed, gate: gate,
-                                         isLoading: { viewModel.isLoading })
-    }
-  }
-
-  func test_deadlines_emptyOrFailedLoad_settlesWithoutSkeleton() async {
-    for failed in [false, true] {
-      let service = MockDeadlinesService()
-      service.fetchError = failed ? URLError(.notConnectedToInternet) : nil
-      let gate = makeGate()
-      service.fetchGate = gate
-      // Without a player profile there are no NCAA milestones either, so the list is truly empty.
+      let events = MockEventsService()
+      events.shouldThrowFetchEvents = failed
+      // Without a player profile there are no NCAA dates either, so the list is truly empty.
       let noProfile = MockPreferenceService()
       noProfile.errorToThrow = URLError(.notConnectedToInternet)
-      let (screen, viewModel) = deadlines(service, preferences: noProfile)
-      await assertSettlesWithoutSkeleton(screen, label: "Loading deadlines", failed: failed, gate: gate,
-                                         isLoading: { viewModel.isLoading })
-    }
-  }
-
-  func test_tasks_emptyOrFailedLoad_settlesWithoutSkeleton() async {
-    for failed in [false, true] {
-      let service = MockTasksService()
-      service.shouldThrowFetchError = failed
       let gate = makeGate()
-      let (screen, viewModel) = tasks(service, MissingCache(gate: gate))
-      await assertSettlesWithoutSkeleton(screen, label: "Loading tasks", failed: failed, gate: gate,
+      let (screen, viewModel) = calendar(events: events, preferences: noProfile, cache: MissingCache(gate: gate))
+      await assertSettlesWithoutSkeleton(screen, label: "Loading calendar", failed: failed, gate: gate,
                                          isLoading: { viewModel.isLoading })
     }
   }
@@ -119,19 +96,6 @@ final class SkeletonScreensSettleTests: SkeletonScreenTestCase {
       let (screen, viewModel) = drafts(api)
       await assertSettlesWithoutSkeleton(screen, label: "Loading drafts", failed: failed, gate: gate,
                                          isLoading: { viewModel.isLoading })
-    }
-  }
-
-  func test_suggestions_emptyOrFailedLoad_settlesWithoutSkeleton() async {
-    for failed in [false, true] {
-      let service = MockDashboardService()
-      service.shouldThrowFetchSuggestions = failed
-      let gate = makeGate()
-      service.fetchGate = gate
-      let (screen, viewModel) = suggestions(service)
-      await assertSettlesWithoutSkeleton(screen, label: "Loading action items", failed: failed, gate: gate,
-                                         isLoading: { viewModel.isSuggestionsLoading },
-                                         start: { await viewModel.fetchSuggestions() })
     }
   }
 

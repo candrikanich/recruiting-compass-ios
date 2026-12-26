@@ -4,11 +4,13 @@ struct CoachesListView: View {
   private let prefilterSchoolId: Binding<String?>?
 
   @State private var viewModel = CoachesListViewModel()
+  @State private var savedSearches = SavedSearchesFactory.makeViewModel(for: .coaches)
   @State private var quickCommunicationContext: QuickCommunicationContext?
   @Environment(FamilyManager.self) private var familyManager
   @Environment(AuthManager.self) private var authManager
   @Environment(FeatureFlagStore.self) private var featureFlags: FeatureFlagStore?
   @State private var navigationPath = NavigationPath()
+  @Namespace private var rowZoomNamespace
   @Binding private var externalNavigationPath: NavigationPath
 
   init(prefilterSchoolId: Binding<String?>? = nil, navigationPath: Binding<NavigationPath>? = nil) {
@@ -33,7 +35,13 @@ struct CoachesListView: View {
         text: $viewModel.filters.searchText,
         prompt: "Search coaches..."
       )
+      .recentSearchSuggestions(savedSearches, text: $viewModel.filters.searchText)
+      .writeGated(by: viewModel.writeGate)
       .refreshable { await viewModel.loadCoaches() }
+      .task { await savedSearches.load() }
+      .onChange(of: familyManager.familySwitchCount) {
+        Task { await savedSearches.familyDidChange() }
+      }
       .task {
         await viewModel.loadCoaches()
         consumePrefilterSchool()
@@ -82,11 +90,16 @@ struct CoachesListView: View {
         type: .success,
         duration: 3.0
       )
-    .onChange(of: externalNavigationPath) { _, newPath in
+    .onChange(of: externalNavigationPath, initial: true) { _, newPath in
       guard !newPath.isEmpty else { return }
       navigationPath = newPath
       externalNavigationPath = NavigationPath()
     }
+  }
+
+  private func applySavedSearch(_ search: SavedSearch) {
+    viewModel.filters = viewModel.filters.restoring(search)
+    Task { await savedSearches.recordUse(search) }
   }
 
   // MARK: - Content View
@@ -98,24 +111,31 @@ struct CoachesListView: View {
         ErrorBanner(message: loadError) { viewModel.errorMessage = nil }
           .padding(.horizontal)
       }
-      if viewModel.isLoading && viewModel.allCoaches.isEmpty {
+      SkeletonReveal(isLoading: viewModel.isLoading && viewModel.allCoaches.isEmpty) {
         SkeletonListView(label: String(localized: "Loading coaches"))
-      } else if viewModel.allSchools.isEmpty {
-        CoachEmptyState(
-          isFilteredEmpty: false,
-          noSchools: true,
-          onClearFilters: nil
-        )
-      } else if viewModel.allCoaches.isEmpty {
-        CoachEmptyState(
-          isFilteredEmpty: false,
-          noSchools: false,
-          onClearFilters: nil,
-          onAddCoach: { navigationPath.append(CoachDestination.add) }
-        )
-      } else {
-        coachListContent
+      } content: {
+        coachesStateContent
       }
+    }
+  }
+
+  @ViewBuilder
+  private var coachesStateContent: some View {
+    if viewModel.allSchools.isEmpty {
+      CoachEmptyState(
+        isFilteredEmpty: false,
+        noSchools: true,
+        onClearFilters: nil
+      )
+    } else if viewModel.allCoaches.isEmpty {
+      CoachEmptyState(
+        isFilteredEmpty: false,
+        noSchools: false,
+        onClearFilters: nil,
+        onAddCoach: { navigationPath.append(CoachDestination.add) }
+      )
+    } else {
+      coachListContent
     }
   }
 
@@ -130,16 +150,10 @@ struct CoachesListView: View {
         allCoaches: viewModel.allCoaches,
         allSchools: viewModel.allSchools
       )
+      .navigationTransition(.zoom(sourceID: coachId, in: rowZoomNamespace))
     case .add:
       AddCoachView(
         coachesService: viewModel.coachesService,
-        familyUnitId: familyManager.resolvedFamilyUnitId,
-        userId: authManager.user?.id ?? "",
-        navigationPath: $navigationPath
-      )
-    case .addSchool:
-      AddSchoolView(
-        schoolsService: SchoolsServiceImpl(supabaseManager: .shared),
         familyUnitId: familyManager.resolvedFamilyUnitId,
         userId: authManager.user?.id ?? "",
         navigationPath: $navigationPath
@@ -159,6 +173,16 @@ struct CoachesListView: View {
           CoachAnalyticsCards(analytics: viewModel.analytics)
             .padding(.bottom, 8)
         }
+
+        SavedSearchesMenu(
+          viewModel: savedSearches,
+          canSaveCurrentSearch: viewModel.filters.canSaveSearch,
+          currentQuery: viewModel.filters.searchText,
+          currentFilters: viewModel.filters.savedSearchFilters,
+          onApply: applySavedSearch
+        )
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .padding(.horizontal)
 
         filterSection
 
@@ -219,7 +243,8 @@ struct CoachesListView: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 4)
       }
-      .buttonStyle(.plain)
+      .buttonStyle(.pressableCard)
+      .matchedTransitionSource(id: coach.id, in: rowZoomNamespace)
       .contextMenu {
         if featureFlags.isEnabled(.athleteMessages) {
           Button {
@@ -228,7 +253,7 @@ struct CoachesListView: View {
               schoolName: viewModel.schoolName(for: coach.schoolId)
             )
           } label: {
-            Label("Quick Communication", systemImage: "envelope.badge")
+            Label("Quick communication", systemImage: "envelope.badge")
           }
         }
       }

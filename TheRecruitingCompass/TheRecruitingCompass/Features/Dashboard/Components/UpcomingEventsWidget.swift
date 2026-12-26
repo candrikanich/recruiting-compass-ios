@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Freezes the target user/family ids at the moment the create-event sheet is opened,
-/// matching the pattern in `EventsListView` so the form's `@State` survives an
+/// matching the pattern in `CalendarView` so the form's `@State` survives an
 /// `authManager`/`familyManager` republish mid-edit.
 private struct PresentedFamily: Identifiable, Equatable {
   let id: String
@@ -17,8 +17,8 @@ struct UpcomingEventsWidget: View {
   private let sortedEvents: [FullEvent]
 
   @State private var isShowingAll = false
-  @State private var isShowingAllEvents = false
   @State private var createEventLaunch = CreateEventLaunch()
+  @Environment(\.openCalendar) private var openCalendar
   @Environment(FamilyManager.self) private var familyManager
 
   init(events: [FullEvent], userId: String, onEventCreated: (() -> Void)? = nil) {
@@ -33,7 +33,7 @@ struct UpcomingEventsWidget: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      Text("Upcoming Events")
+      Text("Upcoming events")
         .font(.brand(.headline))
         .accessibilityAddTraits(.isHeader)
 
@@ -50,7 +50,7 @@ struct UpcomingEventsWidget: View {
               ProgressView()
                 .accessibilityLabel(String(localized: "Loading your family"))
             } else {
-              Text("Add Event")
+              Text("Add event")
                 .font(.brand(.caption, weight: .semibold))
                 .foregroundStyle(Color.accentPrimary)
             }
@@ -74,6 +74,7 @@ struct UpcomingEventsWidget: View {
                 : String(localized: "Show \(sortedEvents.count - 3) more events"))
                 .font(.brand(.caption))
               Image(systemName: isShowingAll ? "chevron.up" : "chevron.down")
+                .symbolSwap(on: isShowingAll, bounce: false)
                 .font(.brand(.caption))
                 .accessibilityHidden(true)
             }
@@ -87,23 +88,18 @@ struct UpcomingEventsWidget: View {
             : "Expands the list to show all events")
         }
 
-        Button(action: { isShowingAllEvents = true }) {
-          Text("View All Events")
+        Button(action: { openCalendar(.events) }) {
+          Text("View all events")
             .font(.brand(.caption, weight: .semibold))
             .foregroundStyle(Color.accentPrimary)
         }
-        .accessibilityHint("Opens the full events list")
+        .accessibilityHint("Opens your events in Calendar")
       }
     }
     .padding()
     .background(Color.Surface.card)
     .clipShape(.rect(cornerRadius: 12))
     .brandShadowSm()
-    .sheet(isPresented: $isShowingAllEvents) {
-      NavigationStack {
-        EventsListView()
-      }
-    }
     .sheet(item: presentedFamilyUnitId) { presented in
       NavigationStack {
         CreateEventView(

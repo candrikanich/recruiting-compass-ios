@@ -28,6 +28,8 @@ final class InteractionsListViewModelTests: XCTestCase {
   override func tearDown() {
     viewModel = nil
     mockService = nil
+    // The shared manager outlives the suite; a member left here gives every later suite a family (#621).
+    mockFamilyManager.currentMember = nil
     mockFamilyManager = nil
     mockAuthManager = nil
     mockCache = nil
@@ -158,7 +160,7 @@ final class InteractionsListViewModelTests: XCTestCase {
     // Given
     viewModel.allInteractions = [
       createInteraction(id: "1", subject: "Follow-up Email"),
-      createInteraction(id: "2", subject: "Phone Call"),
+      createInteraction(id: "2", subject: "Phone call"),
       createInteraction(id: "3", subject: "Email Response")
     ]
 
@@ -664,7 +666,7 @@ final class InteractionsListViewModelTests: XCTestCase {
     viewModel.allSchools = []
 
     // Then
-    XCTAssertEqual(viewModel.schoolName(for: "unknown"), "Unknown School")
+    XCTAssertEqual(viewModel.schoolName(for: "unknown"), "Unknown school")
   }
 
   func testSchoolName_Nil() {
@@ -687,7 +689,7 @@ final class InteractionsListViewModelTests: XCTestCase {
     viewModel.allCoaches = []
 
     // Then
-    XCTAssertEqual(viewModel.coachName(for: "unknown"), "Unknown Coach")
+    XCTAssertEqual(viewModel.coachName(for: "unknown"), "Unknown coach")
   }
 
   func testResultCount() {

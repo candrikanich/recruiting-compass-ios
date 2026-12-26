@@ -34,10 +34,25 @@ final class PublicProfileViewModel {
     /// Ordered section rows for the Section Configuration editor. Order in
     /// this array IS the display/save order (parity with web `section_config`).
     var sections: [ProfileSection] = DefaultSectionOrder.keys.map { ProfileSection(key: $0, visible: true) }
+    /// Web's "Athletic details and social links" toggle: gates social handles, jersey number and
+    /// athletic details on the public page. Defaults to the adult column default until a profile loads.
+    var showAthletic: Bool = true
+    /// Set once a dismiss succeeds, so the note stays gone until the next load returns the server's own stamp.
+    private var athleticNoticeDismissed = false
+    private(set) var isDismissingAthleticNotice = false
+    /// Why the last dismiss failed; the note stays visible alongside it.
+    private(set) var athleticNoticeError: String?
     var availableSchools: [School] = []
     var isLoading = false
     var slugError: String?
     var saveError: String?
+    /// True while the family's plan is read-only. Only unpublishing is allowed then (web#2214): `save()` and
+    /// publishing send nothing, so no other field can be written.
+    var isReadOnly = false
+    /// Why the last unpublish failed; shown beside the Published toggle.
+    var publishError: String?
+    /// True while a Published change is in flight; the toggle is disabled so a second tap cannot race the first.
+    private(set) var isUpdatingPublish = false
     private(set) var cardData: PublicProfileData?
     /// Why the first load failed; nil until a load has failed and again once one succeeds.
     private(set) var loadError: String?
@@ -80,6 +95,11 @@ final class PublicProfileViewModel {
         }
     }
 
+    static let unpublishFailedMessage = String(localized: "Couldn't unpublish your profile. Try again.")
+    static let lapsedNotice = String(
+        localized: "Your plan is read-only, so your profile is hidden. You can still unpublish it."
+    )
+
     private static let notLoadedMessage = String(
         localized: "Your profile didn't load, so changes can't be saved. Reopen this screen to retry."
     )
@@ -87,7 +107,8 @@ final class PublicProfileViewModel {
         localized: "Couldn't load your public profile. Please try again."
     )
 
-    var isConfigured: Bool { SupabaseConfig.apiBaseURL != nil }
+    /// Fixed at init so a view test can host the editor without a configured backend.
+    let isConfigured: Bool
 
     init(
         service: PublicProfileManaging,
@@ -99,8 +120,10 @@ final class PublicProfileViewModel {
         videoLinksService: VideoLinksManaging = VideoLinksServiceImpl(),
         photoService: ProfilePhotoManaging = ProfilePhotoServiceImpl(),
         performanceService: PerformanceManaging = PerformanceServiceImpl(supabaseManager: .shared),
-        guardianService: GuardianManaging = GuardianServiceImpl()
+        guardianService: GuardianManaging = GuardianServiceImpl(),
+        isConfigured: Bool = SupabaseConfig.apiBaseURL != nil
     ) {
+        self.isConfigured = isConfigured
         self.service = service
         self.authManager = authManager
         self.targetUserId = targetUserId
@@ -114,6 +137,9 @@ final class PublicProfileViewModel {
     }
 
     private var token: String? { authManager.session?.accessToken }
+
+    /// `token` is read when a request is sent, so a retry is safe only for the account that sent the first try.
+    private func isSignedIn(as account: String?) -> Bool { authManager.user?.id == account }
 
     /// A parent has no public profile of their own (family spec §9 item 17). True when a parent is
     /// viewing this editor without a selected athlete, so load/save must not run at all.
@@ -136,20 +162,22 @@ final class PublicProfileViewModel {
         }
     }
 
-    func load() async {
+    /// `includeSchools` is only needed by the editor's committed-school picker; the dashboard card never shows it.
+    func load(includeSchools: Bool = true) async {
         isLoading = true
         defer { isLoading = false }
         if profile == nil { loadError = nil; loadServerMessage = nil }
-        availableSchools = await fetchSchoolsData()
+        if includeSchools { availableSchools = await fetchSchoolsData() }
         guard !hasNoEditableProfile else { return }
         let athleteId = athleteId
+        let account = authManager.user?.id
         do {
             guard let loaded = try await service.fetchProfile(athleteId: athleteId, accessToken: token) else {
                 return markLoadFailed(message: nil)
             }
             apply(loaded)
         } catch PublicProfileAPIError.unauthorized {
-            let refreshed = await retryAfterRefresh {
+            let refreshed = await retryAfterRefresh(startedBy: account) {
                 try await self.service.fetchProfile(athleteId: athleteId, accessToken: self.token)
             }
             if let refreshed, let profile = refreshed {
@@ -170,8 +198,39 @@ final class PublicProfileViewModel {
         loadError = message ?? Self.loadFailedMessage
     }
 
+    /// Applies the Published toggle. Unpublishing sends only `is_published: false` — the one write a read-only
+    /// family keeps — and the toggle shows the server's answer: a failure puts it back on Published.
+    func setPublished(_ requested: Bool) async {
+        guard let persisted = profile?.isPublished, requested != persisted else { return }
+        let account = authManager.user?.id
+        publishError = nil
+        isUpdatingPublish = true
+        defer { isUpdatingPublish = false }
+        if requested {
+            guard !isReadOnly else { return isPublished = persisted }
+            await save()
+            if isSignedIn(as: account), saveError == nil, slugError == nil { profile?.isPublished = true }
+            return
+        }
+        let payload = UpdateProfilePayload(isPublished: false, athleteId: athleteId)
+        do {
+            do {
+                try await service.updateProfile(payload, accessToken: token)
+            } catch PublicProfileAPIError.unauthorized {
+                _ = try await authManager.refreshSession()
+                guard isSignedIn(as: account) else { return isPublished = persisted }
+                try await service.updateProfile(payload, accessToken: token)
+            }
+            profile?.isPublished = false
+        } catch {
+            isPublished = persisted
+            if isSignedIn(as: account) { publishError = Self.unpublishFailedMessage }
+        }
+    }
+
     func save() async {
         saveError = nil
+        guard !isReadOnly else { return }
         guard !hasNoEditableProfile else {
             saveError = String(localized: "Select an athlete to edit their public profile.")
             return
@@ -198,6 +257,7 @@ final class PublicProfileViewModel {
             slugToSend = nil
         }
         let payload = buildPayload(slugToSend: slugToSend)
+        let account = authManager.user?.id
         do {
             try await service.updateProfile(payload, accessToken: token)
         } catch PublicProfileAPIError.slugTaken {
@@ -205,7 +265,7 @@ final class PublicProfileViewModel {
         } catch PublicProfileAPIError.slugInvalid {
             slugError = String(localized: "That custom URL is invalid or reserved.")
         } catch PublicProfileAPIError.unauthorized {
-            await retrySaveAfterRefresh(payload)
+            await retrySaveAfterRefresh(payload, startedBy: account)
         } catch {
             saveError = (error as? LocalizedError)?.errorDescription
                 ?? String(localized: "Couldn't save changes. Please try again.")
@@ -234,16 +294,20 @@ final class PublicProfileViewModel {
             commitmentStatus: commitmentStatus,
             committedSchoolId: committedSchoolPayload,
             sectionConfig: sections,
+            showAthletic: showAthletic,
             athleteId: athleteId
         )
     }
 
     /// Retries a failed save once after a token refresh. Unlike a bare `try?`, a slug
     /// conflict or server error on the retry is surfaced to the user rather than dropped.
-    private func retrySaveAfterRefresh(_ payload: UpdateProfilePayload) async {
+    private func retrySaveAfterRefresh(_ payload: UpdateProfilePayload, startedBy account: String?) async {
         _ = try? await authManager.refreshSession()
+        guard isSignedIn(as: account) else { return }
         do {
             try await service.updateProfile(payload, accessToken: token)
+        } catch where !isSignedIn(as: account) {
+            return
         } catch PublicProfileAPIError.slugTaken {
             slugError = String(localized: "That custom URL is already taken.")
         } catch PublicProfileAPIError.slugInvalid {
@@ -263,6 +327,46 @@ final class PublicProfileViewModel {
             slugError = String(localized: "That custom URL is reserved.")
         }
     }
+
+    // MARK: - Athletic-details hidden note (web#2172)
+
+    /// Same conditions as web `showAthleticNotice`: the backfill hid the details, the family hasn't dismissed
+    /// the note, and the details are still hidden (turning them back on makes the note moot).
+    var showAthleticNotice: Bool {
+        guard let profile, !athleticNoticeDismissed else { return false }
+        return profile.athleticHiddenNoticeAt != nil
+            && profile.athleticHiddenNoticeDismissedAt == nil
+            && !showAthletic
+    }
+
+    /// Persists the dismissal server-side (so it holds across devices). The note only goes away once the
+    /// server accepted it; a failure keeps it visible with an error.
+    func dismissAthleticNotice() async {
+        // A lapsed family's write is refused server-side; the view disables the control, this keeps direct calls quiet.
+        guard !isDismissingAthleticNotice, !isReadOnly else { return }
+        isDismissingAthleticNotice = true
+        athleticNoticeError = nil
+        defer { isDismissingAthleticNotice = false }
+        let payload = UpdateProfilePayload(dismissAthleticNotice: true, athleteId: athleteId)
+        let account = authManager.user?.id
+        do {
+            try await service.updateProfile(payload, accessToken: token)
+            athleticNoticeDismissed = true
+        } catch PublicProfileAPIError.unauthorized {
+            let refreshed: Void? = await retryAfterRefresh(startedBy: account) {
+                try await self.service.updateProfile(payload, accessToken: self.token)
+            }
+            if refreshed != nil {
+                athleticNoticeDismissed = true
+            } else if isSignedIn(as: account) {
+                athleticNoticeError = Self.dismissFailedMessage
+            }
+        } catch {
+            athleticNoticeError = Self.dismissFailedMessage
+        }
+    }
+
+    private static let dismissFailedMessage = String(localized: "Couldn't dismiss this. Try again.")
 
     // MARK: - Debounced text saves
 
@@ -379,14 +483,14 @@ final class PublicProfileViewModel {
             headerColor: headerColor,
             bio: bio.isEmpty ? nil : bio,
             academics: isSectionVisible(.academics) ? academicsSection(from: details) : nil,
-            credentials: credentialsRow(from: details),
+            credentials: showAthletic ? credentialsRow(from: details) : nil,
             metrics: isSectionVisible(.metrics) ? Self.buildMetrics(from: metricRows) : nil,
             film: isSectionVisible(.film) ? Self.buildFilm(from: videos) : nil,
             lookingFor: isSectionVisible(.values) ? (lookingFor.isEmpty ? nil : lookingFor) : nil,
             valuesTags: isSectionVisible(.values) ? valuesTags : [],
             teamHistory: isSectionVisible(.teamHistory) ? Self.buildTeamHistory(from: details) : nil,
             awards: isSectionVisible(.awards) ? awards.map { PublicProfileData.AwardEntry(title: $0.title, year: $0.year) } : nil,
-            social: socialSection(from: details),
+            social: showAthletic ? socialSection(from: details) : nil,
             commitmentStatus: commitmentStatus,
             committedSchoolName: committedSchoolId.flatMap { id in availableSchools.first { $0.id == id }?.name },
             updatedAt: profile.flatMap { PublicProfileViewModel.parseDate($0.updatedAt) },
@@ -439,10 +543,10 @@ final class PublicProfileViewModel {
         guard let details else { return [] }
         var out: [PublicProfileData.TeamHistoryEntry] = []
         let gradeFields: [(String?, String?, String)] = [
-            (details.twelfthGradeTeam, details.twelfthGradeCoach, String(localized: "12th Grade")),
-            (details.eleventhGradeTeam, details.eleventhGradeCoach, String(localized: "11th Grade")),
-            (details.tenthGradeTeam, details.tenthGradeCoach, String(localized: "10th Grade")),
-            (details.ninthGradeTeam, details.ninthGradeCoach, String(localized: "9th Grade"))
+            (details.twelfthGradeTeam, details.twelfthGradeCoach, String(localized: "12th grade")),
+            (details.eleventhGradeTeam, details.eleventhGradeCoach, String(localized: "11th grade")),
+            (details.tenthGradeTeam, details.tenthGradeCoach, String(localized: "10th grade")),
+            (details.ninthGradeTeam, details.ninthGradeCoach, String(localized: "9th grade"))
         ]
         for (name, coach, level) in gradeFields {
             let trimmed = name?.trimmingCharacters(in: .whitespaces) ?? ""
@@ -529,12 +633,14 @@ final class PublicProfileViewModel {
         commitmentStatus = profile.commitmentStatus
         committedSchoolId = profile.committedSchoolId
         sections = profile.sectionConfig
+        showAthletic = profile.showAthletic
     }
 
     @discardableResult
-    private func retryAfterRefresh<T>(_ op: () async throws -> T) async -> T? {
+    private func retryAfterRefresh<T>(startedBy account: String?, _ op: () async throws -> T) async -> T? {
         do {
             _ = try await authManager.refreshSession()
+            guard isSignedIn(as: account) else { return nil }
             return try await op()
         } catch {
             return nil

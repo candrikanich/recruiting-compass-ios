@@ -13,6 +13,7 @@ final class AccountProvisioningServiceTests: XCTestCase {
     super.setUp()
     mockSupabaseManager = MockSupabaseManager()
     mockPreferenceService = MockPreferenceService()
+    mockSupabaseManager.currentAuthUserIdResult = "user-1"
     sut = AccountProvisioningService(supabaseManager: mockSupabaseManager, preferenceService: mockPreferenceService)
   }
 
@@ -26,7 +27,7 @@ final class AccountProvisioningServiceTests: XCTestCase {
   func testNoOpWhenNoPendingMetadata() async {
     mockSupabaseManager.currentUserMetadataResult = [:]
 
-    await sut.flushPendingOnboardingStep1()
+    await sut.flushPendingOnboardingStep1(for: "user-1")
 
     XCTAssertEqual(mockPreferenceService.saveCallCount, 0)
   }
@@ -34,7 +35,7 @@ final class AccountProvisioningServiceTests: XCTestCase {
   func testNoOpWhenNoSession() async {
     mockSupabaseManager.currentUserMetadataResult = nil
 
-    await sut.flushPendingOnboardingStep1()
+    await sut.flushPendingOnboardingStep1(for: "user-1")
 
     XCTAssertEqual(mockPreferenceService.saveCallCount, 0)
   }
@@ -47,7 +48,7 @@ final class AccountProvisioningServiceTests: XCTestCase {
       "pending_zip_code": .string("94105")
     ]
 
-    await sut.flushPendingOnboardingStep1()
+    await sut.flushPendingOnboardingStep1(for: "user-1")
 
     XCTAssertEqual(mockPreferenceService.savedPlayerDetails?.primarySport, "Soccer")
     XCTAssertEqual(mockPreferenceService.savedPlayerDetails?.graduationYear, 2028)
@@ -61,7 +62,7 @@ final class AccountProvisioningServiceTests: XCTestCase {
       "pending_primary_sport": .string("Baseball")
     ]
 
-    await sut.flushPendingOnboardingStep1()
+    await sut.flushPendingOnboardingStep1(for: "user-1")
 
     XCTAssertNotNil(mockPreferenceService.savedPlayerDetails)
     XCTAssertNil(mockPreferenceService.savedHomeLocation)
@@ -79,7 +80,7 @@ final class AccountProvisioningServiceTests: XCTestCase {
       return details
     }()
 
-    await sut.flushPendingOnboardingStep1()
+    await sut.flushPendingOnboardingStep1(for: "user-1")
 
     XCTAssertEqual(mockPreferenceService.saveCallCount, 0)
   }
@@ -97,7 +98,7 @@ final class AccountProvisioningServiceTests: XCTestCase {
       return details
     }()
 
-    await sut.flushPendingOnboardingStep1()
+    await sut.flushPendingOnboardingStep1(for: "user-1")
 
     XCTAssertEqual(mockPreferenceService.savedPlayerDetails?.primarySport, "Baseball")
     XCTAssertEqual(mockPreferenceService.savedPlayerDetails?.graduationYear, 2028)
@@ -111,7 +112,7 @@ final class AccountProvisioningServiceTests: XCTestCase {
     mockPreferenceService.errorToThrow = AuthError.networkError("boom")
 
     // Must not throw or crash — sign-in/confirmation must succeed regardless.
-    await sut.flushPendingOnboardingStep1()
+    await sut.flushPendingOnboardingStep1(for: "user-1")
   }
 
   // A parent-invite signup may only pass sport (no grad year) or vice versa —
@@ -122,7 +123,7 @@ final class AccountProvisioningServiceTests: XCTestCase {
       "pending_primary_sport": .string("Lacrosse")
     ]
 
-    await sut.flushPendingOnboardingStep1()
+    await sut.flushPendingOnboardingStep1(for: "user-1")
 
     XCTAssertEqual(mockPreferenceService.savedPlayerDetails?.primarySport, "Lacrosse")
     XCTAssertNil(mockPreferenceService.savedPlayerDetails?.graduationYear)
@@ -133,7 +134,7 @@ final class AccountProvisioningServiceTests: XCTestCase {
       "pending_graduation_year": .string("2029")
     ]
 
-    await sut.flushPendingOnboardingStep1()
+    await sut.flushPendingOnboardingStep1(for: "user-1")
 
     XCTAssertEqual(mockPreferenceService.savedPlayerDetails?.graduationYear, 2029)
     XCTAssertNil(mockPreferenceService.savedPlayerDetails?.primarySport)
@@ -149,8 +150,86 @@ final class AccountProvisioningServiceTests: XCTestCase {
       return details
     }()
 
-    await sut.flushPendingOnboardingStep1()
+    await sut.flushPendingOnboardingStep1(for: "user-1")
 
     XCTAssertEqual(mockPreferenceService.saveCallCount, 0)
+  }
+
+  // MARK: - Answers belong to the account that asked (ios#971)
+
+  private func pendingAnswers() {
+    mockSupabaseManager.currentUserMetadataResult = [
+      "pending_primary_sport": .string("Soccer"),
+      "pending_zip_code": .string("94105")
+    ]
+  }
+
+  private func switchAccount() {
+    mockSupabaseManager.currentAuthUserIdResult = "user-2"
+  }
+
+  func testAnswersAreReadAndSavedForTheAccountThatAsked() async {
+    pendingAnswers()
+
+    await sut.flushPendingOnboardingStep1(for: "USER-1")
+
+    XCTAssertEqual(mockPreferenceService.fetchedUserIds, ["USER-1", "USER-1"])
+    XCTAssertEqual(mockPreferenceService.savedUserIds, ["USER-1", "USER-1"])
+  }
+
+  func testAnswersStayWithTheirAccount_atTheStart() async {
+    pendingAnswers()
+    switchAccount()
+
+    await sut.flushPendingOnboardingStep1(for: "user-1")
+
+    XCTAssertTrue(mockPreferenceService.fetchedUserIds.isEmpty)
+    XCTAssertEqual(mockPreferenceService.saveCallCount, 0)
+  }
+
+  func testNothingIsSavedWhenNobodyIsSignedIn() async {
+    pendingAnswers()
+    mockSupabaseManager.currentAuthUserIdResult = nil
+
+    await sut.flushPendingOnboardingStep1(for: "user-1")
+
+    XCTAssertEqual(mockPreferenceService.saveCallCount, 0)
+  }
+
+  func testAnswersStayWithTheirAccount_beforeTheFirstSave() async {
+    pendingAnswers()
+    mockPreferenceService.onFetch = { [self] category in
+      if category == .location { switchAccount() }
+    }
+
+    await sut.flushPendingOnboardingStep1(for: "user-1")
+
+    XCTAssertEqual(mockPreferenceService.savedCategories, [])
+  }
+
+  func testAnswersStayWithTheirAccount_betweenTheSaves() async {
+    pendingAnswers()
+    mockPreferenceService.onSave = { [self] _ in switchAccount() }
+
+    await sut.flushPendingOnboardingStep1(for: "user-1")
+
+    XCTAssertEqual(mockPreferenceService.savedCategories, [.location])
+  }
+
+  func testZipIsSavedBeforeTheSportThatMarksTheAnswersApplied() async {
+    pendingAnswers()
+
+    await sut.flushPendingOnboardingStep1(for: "user-1")
+
+    XCTAssertEqual(mockPreferenceService.savedCategories, [.location, .player])
+  }
+
+  func testAFailedZipSaveLeavesTheSportPending() async {
+    pendingAnswers()
+    mockPreferenceService.saveErrorsByCategory[.location] = AuthError.networkError("boom")
+
+    await sut.flushPendingOnboardingStep1(for: "user-1")
+
+    XCTAssertNil(mockPreferenceService.savedPlayerDetails)
   }
 }

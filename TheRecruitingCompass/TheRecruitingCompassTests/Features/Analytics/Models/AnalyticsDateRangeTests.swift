@@ -8,21 +8,21 @@ final class AnalyticsDateRangeTests: XCTestCase {
   // MARK: - Display Name Tests
 
   func testDisplayName_Last7Days() {
-    XCTAssertEqual(AnalyticsDateRange.last7Days.displayName, "Last 7 Days")
+    XCTAssertEqual(AnalyticsDateRange.last7Days.displayName, "Last 7 days")
   }
 
   func testDisplayName_Last30Days() {
-    XCTAssertEqual(AnalyticsDateRange.last30Days.displayName, "Last 30 Days")
+    XCTAssertEqual(AnalyticsDateRange.last30Days.displayName, "Last 30 days")
   }
 
   func testDisplayName_Last90Days() {
-    XCTAssertEqual(AnalyticsDateRange.last90Days.displayName, "Last 90 Days")
+    XCTAssertEqual(AnalyticsDateRange.last90Days.displayName, "Last 90 days")
   }
 
   func testDisplayName_Custom() {
     let start = Date()
     let end = Date()
-    XCTAssertEqual(AnalyticsDateRange.custom(start: start, end: end).displayName, "Custom Range")
+    XCTAssertEqual(AnalyticsDateRange.custom(start: start, end: end).displayName, "Custom range")
   }
 
   // MARK: - Start Date Tests

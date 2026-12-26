@@ -12,7 +12,7 @@ final class AnalyticsDashboardScreenObject {
   // MARK: - Navigation
 
   var navigationTitle: XCUIElement {
-    app.navigationBars["Analytics Dashboard"]
+    app.navigationBars["Analytics dashboard"]
   }
 
   var screenSubtitle: XCUIElement {
@@ -176,7 +176,7 @@ final class AnalyticsDashboardScreenObject {
   }
 
   var exportSheetTitle: XCUIElement {
-    app.navigationBars["Export Analytics"]
+    app.navigationBars["Export analytics"]
   }
 
   var exportCSVButton: XCUIElement {
@@ -202,7 +202,7 @@ final class AnalyticsDashboardScreenObject {
   // MARK: - Custom Date Picker Sheet
 
   var customDatePickerTitle: XCUIElement {
-    app.navigationBars["Custom Date Range"]
+    app.navigationBars["Custom date range"]
   }
 
   var customDateApplyButton: XCUIElement {
@@ -341,10 +341,12 @@ final class AnalyticsDashboardScreenObject {
   // MARK: - Verification Helpers
 
   func hasStatsLoaded() -> Bool {
+    // swiftlint:disable:next empty_count
     allStatCards.count > 0
   }
 
   func hasChartsLoaded() -> Bool {
+    // swiftlint:disable:next empty_count
     allCharts.count > 0
   }
 

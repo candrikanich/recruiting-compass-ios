@@ -367,7 +367,7 @@ final class DocumentsListViewModelTests: XCTestCase {
     ]
     await sut.loadDocuments()
 
-    XCTAssertEqual(sut.statistics.mostCommonType, "Highlight Video")
+    XCTAssertEqual(sut.statistics.mostCommonType, "Highlight video")
   }
 
   // MARK: - Delete

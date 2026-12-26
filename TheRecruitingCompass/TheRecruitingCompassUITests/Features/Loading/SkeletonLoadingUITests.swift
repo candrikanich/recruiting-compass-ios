@@ -10,8 +10,7 @@ import XCTest
 final class SkeletonLoadingUITests: XCTestCase {
   private static let screens = [
     (title: "Coaches", label: "Loading coaches"),
-    (title: "Tasks", label: "Loading tasks"),
-    (title: "Events", label: "Loading events")
+    (title: "Calendar", label: "Loading calendar")
   ]
 
   override func tearDown() {

@@ -43,10 +43,20 @@ final class PrivacyPolicyContentTests: XCTestCase {
     XCTAssertEqual(PrivacyPolicyContent.sections.map(\.heading), expectedHeadings)
   }
 
-  func testLastUpdatedIsDecember6_2026() {
+  func testLastUpdatedIsDecember23_2026() {
     let parts = Calendar(identifier: .gregorian).dateComponents(
       [.year, .month, .day], from: LegalRevision.lastUpdated)
-    XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 12, 6])
+    XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 12, 23])
+  }
+
+  /// Mirrors web's "Address Suggestions" item in Section 5 (web#2115).
+  func testDisclosesNominatimAddressSuggestions() throws {
+    let sharing = try text(of: "5. Sharing Your Information")
+    XCTAssertTrue(sharing.contains(
+      "Address Suggestions: When you type an address into a form, we send the text you typed to Nominatim, a " +
+        "geocoding service run by the OpenStreetMap Foundation (nominatim.openstreetmap.org), to suggest matching " +
+        "addresses. We send only the text you type, not your name or account details. Suggestions may be cached " +
+        "for up to 24 hours under a hashed key, not under the address itself."))
   }
 
   func testDisclosesForwardedEmailsAndResendInboundRetention() throws {
@@ -60,11 +70,10 @@ final class PrivacyPolicyContentTests: XCTestCase {
         "deleted sooner."))
   }
 
-  /// Terms moved to 2026-12-08 (web#2072, ios#770) without a Privacy Policy change.
-  func testTermsRevisionIsDecember8_2026() {
+  func testTermsRevisionIsDecember23_2026() {
     let parts = Calendar(identifier: .gregorian).dateComponents(
       [.year, .month, .day], from: LegalRevision.termsLastUpdated)
-    XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 12, 8])
+    XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 12, 23])
   }
 
   /// Mirrors web privacyCopy.spec.ts "privacy policy copy: public profile and visitors" (web#2042).
@@ -73,8 +82,8 @@ final class PrivacyPolicyContentTests: XCTestCase {
     XCTAssertTrue(collected.contains("Public Athlete Profile"))
     XCTAssertTrue(collected.contains("Information From Coaches and Other Visitors"))
     XCTAssertTrue(collected.contains(
-      "A player aged 13 to 17 can publish it only after a parent or guardian has confirmed the account."))
-    XCTAssertTrue(collected.contains("It never shows the player's email address or phone number."))
+      "An athlete aged 13 to 17 can publish it only after a parent or guardian has confirmed the account."))
+    XCTAssertTrue(collected.contains("It never shows the athlete's email address or phone number."))
     XCTAssertTrue(collected.contains("along with their IP address and user agent to prevent spam."))
     XCTAssertTrue(collected.contains("height and weight"))
     XCTAssertFalse(allText.contains("Health, medical, or injury information"))
@@ -95,7 +104,7 @@ final class PrivacyPolicyContentTests: XCTestCase {
     let uses = try section("3. How We Use Your Information")
     XCTAssertTrue(uses.blocks.contains(.subheading("Marketing Emails")))
     let body = try text(of: "3. How We Use Your Information")
-    XCTAssertTrue(body.contains("Only adult account holders can opt in: parents, and players who are 18 or older."))
+    XCTAssertTrue(body.contains("Only adult account holders can opt in: parents, and athletes who are 18 or older."))
     XCTAssertTrue(body.contains("Settings → Notifications"))
     XCTAssertTrue(body.contains("Every marketing email includes an unsubscribe link."))
     XCTAssertTrue(body.contains("We do not use open or click tracking in our emails."))
@@ -186,5 +195,110 @@ final class PrivacyPolicyContentTests: XCTestCase {
 
   func testRemovedLegacyMarketingWordingIsGone() {
     XCTAssertFalse(allText.contains("promotional information about paid features"))
+  }
+
+  // MARK: - Web parity (ios#785)
+
+  func testUsesOperateAndImproveWording() throws {
+    XCTAssertTrue(try text(of: "2. Information We Collect")
+      .contains("We use this information solely to operate and improve the Service"))
+  }
+
+  func testMinorsParagraphMatchesWebAndHidesAthleticDetailsByDefault() throws {
+    let rights = try text(of: "8. Your Privacy Rights")
+    XCTAssertTrue(rights.contains("For any user we know to be under 18, we do not sell their personal data"))
+    XCTAssertTrue(rights.contains("reasonably necessary to provide and improve the Service."))
+    XCTAssertTrue(rights.contains(
+      "For athletes under 18, athletic details and social links on the public profile are hidden by default, " +
+        "and the athlete or family can turn them on."))
+  }
+
+  func testAnalyticsOptOutPointsToSettingsPrivacy() throws {
+    let cookies = try text(of: "9. Cookies and Tracking Technologies")
+    XCTAssertTrue(cookies.contains(
+      "You can turn off product analytics at any time with the Share usage analytics switch under " +
+        "Settings → Privacy."))
+    XCTAssertTrue(cookies.contains("Error monitoring stays on."))
+    XCTAssertTrue(try text(of: "8. Your Privacy Rights").contains("Settings → Privacy → Share usage analytics"))
+    XCTAssertFalse(allText.contains("My Profile"))
+  }
+
+  /// ios#811: the iOS policy never names Stripe (App Review 3.1.1); Apple and RevenueCat are the only payment parties.
+  func testNeverNamesStripe() throws {
+    XCTAssertFalse(allText.localizedCaseInsensitiveContains("stripe"))
+    for phrase in ["on our website", "subscribe on", "Stripe handles that payment", "Stripe receives"] {
+      XCTAssertFalse(allText.contains(phrase), phrase)
+    }
+  }
+
+  // MARK: - Round-2 wording (web#2211, #2213; ios#811)
+
+  func testPublicProfileCanBeUnpublishedByParentOrPlayer() throws {
+    let collected = try text(of: "2. Information We Collect")
+    XCTAssertTrue(collected.contains("We ask search engines not to index it. A parent or the athlete can unpublish it."))
+    XCTAssertFalse(collected.contains("The athlete can unpublish it at any time."))
+  }
+
+  func testDeletedAccountsSentenceMatchesWeb() throws {
+    let retention = try text(of: "7. Data Retention")
+    XCTAssertTrue(retention.contains(
+      "Deleted accounts: Following an account deletion request, your personal data is deleted within 30 days of " +
+        "your request. You may cancel a deletion request within that 30-day window. Information you added for a " +
+        "family that still has other members stays with that family. When the account is deleted,"))
+    XCTAssertFalse(retention.contains("purged within 30 days"))
+  }
+
+  func testOtherEmailsNoLongerSaysSomeEmailsLackUnsubscribe() throws {
+    let text = try text(of: "3. How We Use Your Information")
+    XCTAssertFalse(text.contains("They have no unsubscribe link."))
+    XCTAssertFalse(text.contains("Follow-up reminders and event alerts do not."))
+  }
+
+  func testOtherEmailsWeSendSectionListsReminderSwitches() throws {
+    let uses = try section("3. How We Use Your Information")
+    XCTAssertTrue(uses.blocks.contains(.subheading("Other Emails We Send")))
+    let text = try text(of: "3. How We Use Your Information")
+    for fragment in [
+      "These emails are not marketing. Each non-transactional email has an unsubscribe link.",
+      "Deadline alerts: Sent to athletes, on by default. Turn them off with the switch under Settings → Notifications.",
+      "Weekly digest: Sent to athletes, on by default. Turn it off with the switch under Settings → Notifications.",
+      "Follow-up reminders and event alerts: Sent to athletes, on by default. " +
+        "Turning off their switch under Settings → Notifications stops both the app notification and the email.",
+      "Onboarding reminder: One email, 3 to 7 days after signup, to an athlete or parent who has finished less than " +
+        "half of the getting-started checklist. It has no switch in Settings.",
+      "Trial notices: Sent when a family's free trial starts, as it nears its end, and when it ends. They go to " +
+        "one parent in the family, or to the first member added if the family has no parent. They have no switch " +
+        "in Settings.",
+      "Athletes include those under 18, so these emails can reach minors. Using an unsubscribe link stops the " +
+        "emails that carry one. We still send emails about your account, such as email verification and " +
+        "security notices."
+    ] {
+      XCTAssertTrue(text.contains(fragment), fragment)
+    }
+  }
+
+  func testRevenueCatSubscriptionStatusEntryIsAppleOnly() throws {
+    let sharing = try text(of: "5. Sharing Your Information")
+    XCTAssertTrue(sharing.contains(
+      "RevenueCat manages your subscription status. It receives purchase and subscription information, never " +
+        "your card number."))
+    XCTAssertTrue(try text(of: "9. Cookies and Tracking Technologies").contains(
+      "Apple (billing for iOS purchases) handles payment under its own privacy policy, as described in Section 5."))
+  }
+
+  /// 3.1.1: web's website-purchase sentences are not ported.
+  func testNoWebsitePurchaseWording() {
+    for phrase in [
+      "Link, Stripe's secure checkout", "Stripe Managed Payments", "merchant of record", "website purchase",
+      "website subscription", "for a website", "Stripe or", "from Link", "through Link", "Stripe and Link",
+      "Stripe, including Link", "If you subscribe on our website", "in the iOS app or on our website"
+    ] {
+      XCTAssertFalse(allText.contains(phrase), phrase)
+    }
+    XCTAssertNil(allText.range(of: #"\bLink\b"#, options: .regularExpression), "Privacy must not name Link")
+  }
+
+  func testNeverSaysTRC() {
+    XCTAssertNil(allText.range(of: "\\bTRC\\b", options: .regularExpression))
   }
 }

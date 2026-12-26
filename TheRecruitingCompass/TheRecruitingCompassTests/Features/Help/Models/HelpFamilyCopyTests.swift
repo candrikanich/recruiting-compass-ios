@@ -24,6 +24,12 @@ final class HelpFamilyCopyTests: XCTestCase {
     XCTAssertTrue(HelpFamilyCopy.invitedJoin.contains("join their existing family"))
   }
 
+  func test_guardianConfirmingFromTheConsentLinkJoinsThePlayersFamily() {
+    let text = HelpFamilyCopy.invitedJoin
+    XCTAssertTrue(text.contains("confirms a 13–17 athlete's account from the consent link in their email"))
+    XCTAssertTrue(text.contains("joins that athlete's family the same way"))
+  }
+
   func test_removedUsersAreAskedToCreateOrJoinWithFamilyCode() {
     let text = HelpFamilyCopy.removedOrDeleted
     XCTAssertTrue(text.contains("create"))

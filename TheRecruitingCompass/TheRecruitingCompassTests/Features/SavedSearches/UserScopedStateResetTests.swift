@@ -11,7 +11,7 @@ final class UserScopedStateResetTests: XCTestCase {
     defer { defaults.removePersistentDomain(forName: suiteName) }
     let recents = RecentSearchesStore(defaults: defaults)
     for list in RecentSearchList.allCases { recents.record("ohio", for: list) }
-    XCTAssertEqual(RecentSearchList.allCases.map { recents.recents(for: $0) }.filter { !$0.isEmpty }.count, 2)
+    XCTAssertEqual(RecentSearchList.allCases.map { recents.recents(for: $0) }.filter { !$0.isEmpty }.count, RecentSearchList.allCases.count)
 
     UserScopedStateReset.run(
       familyManager: FamilyManager(familyService: MockFamilyService(), authManager: MockAuthManager()),

@@ -40,7 +40,7 @@ final class TasksAccessibilityTests: XCTestCase {
     let locked = task.isLocked ? "Locked" : "Unlocked"
     let req = task.required ? "Required" : "Optional"
     let label = "\(task.title), \(status), \(locked), \(req)"
-    XCTAssertEqual(label, "Request transcript, Not Started, Unlocked, Required")
+    XCTAssertEqual(label, "Request transcript, Not started, Unlocked, Required")
   }
 
   func testTaskCardCombinedLabel_LockedRequired() {
@@ -94,16 +94,4 @@ final class TasksAccessibilityTests: XCTestCase {
   }
 
   // MARK: - Filter labels (picker accessibility)
-
-  func testTaskStatusFilter_DisplayNames_NonEmpty() {
-    for filter in TaskStatusFilter.allCases {
-      XCTAssertFalse(filter.displayName.isEmpty)
-    }
-  }
-
-  func testTaskUrgencyFilter_DisplayNames_NonEmpty() {
-    for filter in TaskUrgencyFilter.allCases {
-      XCTAssertFalse(filter.displayName.isEmpty)
-    }
-  }
 }

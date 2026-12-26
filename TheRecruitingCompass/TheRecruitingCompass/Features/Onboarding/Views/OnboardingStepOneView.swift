@@ -27,13 +27,13 @@ struct OnboardingStepOneView: View {
       .padding(24)
     }
     .scrollContentBackground(.hidden)
-    .navigationTitle("Tell Us About You")
+    .navigationTitle("Tell us about you")
     .navigationBarTitleDisplayMode(.large)
     .alert("Error", isPresented: .init(
       get: { viewModel.errorMessage != nil },
       set: { if !$0 { viewModel.clearError() } }
     )) {
-      Button("OK") { viewModel.clearError() }
+      Button("Got it") { viewModel.clearError() }
     } message: {
       Text(viewModel.errorMessage ?? "")
     }
@@ -59,7 +59,7 @@ struct OnboardingStepOneView: View {
 
   @ViewBuilder private var sportPickerSection: some View {
     VStack(alignment: .leading, spacing: 8) {
-      Text("Primary Sport")
+      Text("Primary sport")
         .font(.brand(.subheadline, weight: .semibold))
 
       if viewModel.primarySport.isEmpty {
@@ -143,7 +143,7 @@ struct OnboardingStepOneView: View {
 
   @ViewBuilder private var graduationYearSection: some View {
     VStack(alignment: .leading, spacing: 8) {
-      Text("Expected Graduation Year")
+      Text("Expected graduation year")
         .font(.brand(.subheadline, weight: .semibold))
 
       let years = OnboardingConstants.graduationYears
@@ -210,7 +210,7 @@ struct OnboardingStepOneView: View {
   @ViewBuilder private var zipCodeSection: some View {
     VStack(alignment: .leading, spacing: 8) {
       HStack(spacing: 4) {
-        Text("Zip Code")
+        Text("Zip code")
           .font(.brand(.subheadline, weight: .semibold))
         Text("(optional)")
           .font(.brand(.subheadline))
@@ -230,7 +230,7 @@ struct OnboardingStepOneView: View {
       if let error = viewModel.zipCodeError {
         Text(error)
           .font(.brand(.caption))
-          .foregroundStyle(.red)
+          .foregroundStyle(Color.errorRed)
       } else {
         Text("Helps us find nearby schools")
           .font(.brand(.caption))

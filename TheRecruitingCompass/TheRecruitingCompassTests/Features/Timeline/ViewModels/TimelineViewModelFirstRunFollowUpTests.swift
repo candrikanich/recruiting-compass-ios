@@ -53,17 +53,109 @@ final class TimelineViewModelFirstRunFollowUpTests: XCTestCase {
 
     await sut.loadSummary()
 
-    XCTAssertNil(sut.summaryCard.status)
+    XCTAssertNil(sut.summaryCard.pace)
   }
 
   func testSummaryCard_showsScoreOnceCoachAndConversationExist() async {
-    api.stubbedStatusScore = 42
+    api.stubbedStatusLabel = .slightlyBehind
     dashboard.stubbedFirstRunSignals = signals(coaches: 1, conversations: 1, favorite: "State")
 
     await sut.loadSummary()
 
-    XCTAssertEqual(sut.summaryCard.status?.score, 42)
+    XCTAssertEqual(sut.summaryCard.pace?.label, "A few things to catch up on")
     XCTAssertEqual(sut.summaryCard.favoriteSchoolName, "State")
+  }
+
+  // MARK: - School year (#891)
+
+  func testNoGraduationYear_asksForItInsteadOfShowingFreshman() async {
+    api.stubbedPhase = .freshman
+    api.stubbedGraduationYearOnFile = false
+
+    await sut.loadSummary()
+
+    XCTAssertNil(sut.summaryCard.phase)
+    XCTAssertTrue(sut.summaryCard.needsGraduationYear)
+    XCTAssertFalse(sut.summaryCard.stepsUnavailable, "the first year's steps are still a fine place to start")
+  }
+
+  func testParentWithNoAthleteSelected_isNotAskedForAYearThatWouldSaveAsTheirOwn() async {
+    api.stubbedPhase = .freshman
+    api.stubbedGraduationYearOnFile = false
+    family.selectedAthleteId = nil
+
+    await sut.loadSummary()
+
+    XCTAssertFalse(sut.summaryCard.needsGraduationYear)
+    XCTAssertNil(sut.summaryCard.phase, "and never a guessed freshman year")
+  }
+
+  func testPace_goesAwayWhenALaterReloadFails() async {
+    api.stubbedStatusLabel = .onTrack
+    dashboard.stubbedFirstRunSignals = signals(coaches: 1, conversations: 1)
+    await sut.loadSummary()
+    XCTAssertEqual(sut.summaryCard.pace?.label, "On pace")
+
+    api.shouldThrowError = true
+    await sut.loadSummary()
+    XCTAssertNil(sut.summaryCard.pace)
+  }
+
+  func testUnknownPhase_isNeverShownAsAYear() async {
+    api.stubbedPhase = .unknown
+
+    await sut.loadSummary()
+
+    XCTAssertNil(sut.summaryCard.phase)
+  }
+
+  /// The "no year on file" answer belongs to the athlete it was loaded for.
+  func testAnotherAthlete_isNotAskedForAYearBeforeTheirPhaseLoads() async {
+    api.stubbedPhase = .freshman
+    api.stubbedGraduationYearOnFile = false
+    await sut.loadSummary()
+    XCTAssertTrue(sut.needsGraduationYear)
+
+    ParentViewingAthleteFixture.selectSecondAthlete(in: family)
+
+    XCTAssertFalse(sut.needsGraduationYear)
+  }
+
+  func testPhaseResponse_decodesWithoutTheNewField() throws {
+    let json = #"{"phase":"junior","canAdvance":false,"milestoneProgress":{"phase":"junior","required":[],"#
+      + #""completed":[],"remaining":[],"percentComplete":0}}"#
+    let phase = try JSONDecoder().decode(AthletePhaseResponse.self, from: Data(json.utf8))
+    XCTAssertEqual(phase.phase, .junior)
+    XCTAssertNil(phase.graduationYearOnFile)
+  }
+
+  func testCommitted_isShownWithoutAGraduationYear() async {
+    api.stubbedPhase = .committed
+    api.stubbedGraduationYearOnFile = false
+
+    await sut.loadSummary()
+
+    XCTAssertEqual(sut.summaryCard.phase, .committed)
+    XCTAssertFalse(sut.summaryCard.needsGraduationYear)
+  }
+
+  func testOlderServer_withoutTheField_neverAsksForTheYear() async {
+    api.stubbedPhase = .junior
+    api.stubbedGraduationYearOnFile = nil
+
+    await sut.loadSummary()
+
+    XCTAssertEqual(sut.summaryCard.phase, .junior)
+    XCTAssertFalse(sut.summaryCard.needsGraduationYear)
+  }
+
+  func testFailedLoad_showsNoYearAndDoesNotAskForOne() async {
+    api.shouldThrowError = true
+
+    await sut.loadSummary()
+
+    XCTAssertNil(sut.shownPhase)
+    XCTAssertFalse(sut.needsGraduationYear)
   }
 
   func testSummaryCard_phaseUnresolved_hidesPhaseAndSaysStepsUnavailable() async {
@@ -101,7 +193,7 @@ final class TimelineViewModelFirstRunFollowUpTests: XCTestCase {
 
     await sut.loadSummary()
 
-    XCTAssertNil(sut.statPillsStatus)
+    XCTAssertNil(sut.visiblePace)
   }
 
   func testStatPillsStatus_withCoachAndConversation_carriesScoreAndLabel() async {
@@ -111,7 +203,7 @@ final class TimelineViewModelFirstRunFollowUpTests: XCTestCase {
 
     await sut.loadSummary()
 
-    XCTAssertEqual(sut.statPillsStatus, .init(score: 64, label: .onTrack))
+    XCTAssertEqual(sut.visiblePace?.label, "On pace")
   }
 
   // MARK: - No family
@@ -119,7 +211,7 @@ final class TimelineViewModelFirstRunFollowUpTests: XCTestCase {
   func testScore_whenTheFamilyDisappearsForTheSameAthlete_hidesAgain() async {
     dashboard.stubbedFirstRunSignals = signals(coaches: 2, conversations: 2, favorite: "State")
     await sut.loadSummary()
-    XCTAssertNotNil(sut.visibleStatus)
+    XCTAssertNotNil(sut.visiblePace)
     XCTAssertEqual(sut.favoriteSchoolName, "State")
 
     family.currentMember = nil
@@ -128,7 +220,7 @@ final class TimelineViewModelFirstRunFollowUpTests: XCTestCase {
 
     XCTAssertNil(family.familyUnitId)
     XCTAssertEqual(sut.currentAthleteId, ParentViewingAthleteFixture.athleteUserId)
-    XCTAssertNil(sut.visibleStatus)
+    XCTAssertNil(sut.visiblePace)
     XCTAssertNil(sut.favoriteSchoolName)
   }
 
@@ -172,12 +264,12 @@ final class TimelineViewModelFirstRunFollowUpTests: XCTestCase {
   func testRefreshFirstRunSignals_picksUpANewCoachAndConversation() async {
     dashboard.stubbedFirstRunSignals = signals(coaches: 0, conversations: 0)
     await sut.loadSummary()
-    XCTAssertNil(sut.visibleStatus)
+    XCTAssertNil(sut.visiblePace)
 
     dashboard.stubbedFirstRunSignals = signals(coaches: 1, conversations: 1, favorite: "State")
     await sut.refreshFirstRunSignals()
 
-    XCTAssertNotNil(sut.visibleStatus)
+    XCTAssertNotNil(sut.visiblePace)
     XCTAssertEqual(sut.favoriteSchoolName, "State")
   }
 
@@ -194,12 +286,12 @@ final class TimelineViewModelFirstRunFollowUpTests: XCTestCase {
   func testRefreshFirstRunSignals_failureFailsClosed() async {
     dashboard.stubbedFirstRunSignals = signals(coaches: 1, conversations: 1)
     await sut.loadSummary()
-    XCTAssertNotNil(sut.visibleStatus)
+    XCTAssertNotNil(sut.visiblePace)
 
     dashboard.shouldThrowFetchFirstRunSignals = true
     await sut.refreshFirstRunSignals()
 
-    XCTAssertNil(sut.visibleStatus)
+    XCTAssertNil(sut.visiblePace)
   }
 
   func testInitialLoadFailure_stillFailsClosed() async {
@@ -209,9 +301,9 @@ final class TimelineViewModelFirstRunFollowUpTests: XCTestCase {
 
     await sut.loadSummary()
 
-    XCTAssertNil(sut.visibleStatus)
-    XCTAssertNil(sut.summaryCard.status)
-    XCTAssertNil(sut.statPillsStatus)
+    XCTAssertNil(sut.visiblePace)
+    XCTAssertNil(sut.summaryCard.pace)
+    XCTAssertNil(sut.visiblePace)
   }
 
   func testRefreshAfterAFailedInitialLoad_recovers() async {
@@ -222,7 +314,7 @@ final class TimelineViewModelFirstRunFollowUpTests: XCTestCase {
     dashboard.stubbedFirstRunSignals = signals(coaches: 1, conversations: 1)
     await sut.refreshFirstRunSignals()
 
-    XCTAssertNotNil(sut.visibleStatus)
+    XCTAssertNotNil(sut.visiblePace)
   }
 
   func testRefreshBeforeAnyLoad_sendsNoRequest() async {
@@ -240,7 +332,7 @@ final class TimelineViewModelFirstRunFollowUpTests: XCTestCase {
     await sut.refreshFirstRunSignals()
     await sut.loadSummary()
 
-    XCTAssertNil(sut.visibleStatus)
+    XCTAssertNil(sut.visiblePace)
     XCTAssertNil(sut.favoriteSchoolName)
   }
 
@@ -261,7 +353,7 @@ final class TimelineViewModelFirstRunFollowUpTests: XCTestCase {
     await load.value
 
     XCTAssertEqual(dashboard.requestedFirstRunSignalFamilyUnitIds.count, 2)
-    XCTAssertNotNil(sut.visibleStatus)
+    XCTAssertNotNil(sut.visiblePace)
     XCTAssertEqual(sut.favoriteSchoolName, "State")
   }
 
@@ -276,11 +368,11 @@ final class TimelineViewModelFirstRunFollowUpTests: XCTestCase {
     XCTAssertTrue(entered)
     dashboard.stubbedFirstRunSignals = signals(coaches: 1, conversations: 1)
     await sut.refreshFirstRunSignals()
-    XCTAssertNotNil(sut.visibleStatus)
+    XCTAssertNotNil(sut.visiblePace)
     gate.open()
     await older.value
 
-    XCTAssertNotNil(sut.visibleStatus)
+    XCTAssertNotNil(sut.visiblePace)
   }
 
   func testOlderSignalsFailureLandingLate_doesNotDisturbANewerAnswer() async {
@@ -299,7 +391,7 @@ final class TimelineViewModelFirstRunFollowUpTests: XCTestCase {
     gate.open()
     await older.value
 
-    XCTAssertNotNil(sut.visibleStatus)
+    XCTAssertNotNil(sut.visiblePace)
   }
 
   // MARK: - Returning to the screen
@@ -354,7 +446,7 @@ final class TimelineViewModelFirstRunFollowUpTests: XCTestCase {
 
     await sut.refreshFirstRunSignalsIfIdle()
 
-    XCTAssertNotNil(sut.visibleStatus)
+    XCTAssertNotNil(sut.visiblePace)
   }
 
   // MARK: - The steps card
@@ -370,7 +462,7 @@ final class TimelineViewModelFirstRunFollowUpTests: XCTestCase {
 
     XCTAssertTrue(sut.shouldShowNextStepsCard)
     XCTAssertEqual(sut.summaryCard.nextSteps.count, 1)
-    XCTAssertNil(sut.summaryCard.status)
+    XCTAssertNil(sut.summaryCard.pace)
 
     gate.open()
     await load.value
@@ -388,7 +480,7 @@ final class TimelineViewModelFirstRunFollowUpTests: XCTestCase {
 
     XCTAssertTrue(sut.isPhaseResolved)
     XCTAssertEqual(sut.nextSteps.count, 1)
-    XCTAssertNil(sut.visibleStatus)
+    XCTAssertNil(sut.visiblePace)
 
     gate.open()
     await load.value

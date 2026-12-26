@@ -12,7 +12,7 @@ final class PlayerDetailsScreenObject {
   // MARK: - Navigation Elements
 
   var navigationTitle: XCUIElement {
-    app.navigationBars["Player details"]
+    app.navigationBars["Athlete profile"]
   }
 
   var saveButton: XCUIElement {
@@ -36,21 +36,21 @@ final class PlayerDetailsScreenObject {
   }
 
   var choosePhotoButton: XCUIElement {
-    app.buttons["Choose Photo"]
+    app.buttons["Choose photo"]
   }
 
   var deletePhotoButton: XCUIElement {
-    app.buttons["Delete Photo"]
+    app.buttons["Delete photo"]
   }
 
   // MARK: - Basic Information Section
 
   var graduationYearPicker: XCUIElement {
-    app.pickers["Graduation Year"]
+    app.pickers["Graduation year"]
   }
 
   var highSchoolTextField: XCUIElement {
-    app.textFields["High School"]
+    app.textFields["High school"]
   }
 
   var clubTeamTextField: XCUIElement {
@@ -60,7 +60,7 @@ final class PlayerDetailsScreenObject {
   // MARK: - Athletic Profile Section
 
   var primarySportTextField: XCUIElement {
-    app.textFields["Primary Sport"]
+    app.textFields["Primary sport"]
   }
 
   var primaryPositionTextField: XCUIElement {
@@ -156,7 +156,7 @@ final class PlayerDetailsScreenObject {
   // MARK: - Current High School Section
 
   var schoolNameTextField: XCUIElement {
-    app.textFields["School Name"]
+    app.textFields["School name"]
   }
 
   var schoolAddressTextField: XCUIElement {
@@ -183,8 +183,8 @@ final class PlayerDetailsScreenObject {
   }
 
   func gradeCoachNameTextField(_ grade: String) -> XCUIElement {
-    // After expanding disclosure group, find "Coach Name" field
-    app.textFields["Coach Name"]
+    // After expanding disclosure group, find "Coach name" field
+    app.textFields["Coach name"]
   }
 
   // MARK: - Travel Team Section
@@ -199,8 +199,8 @@ final class PlayerDetailsScreenObject {
   }
 
   var travelTeamCoachTextField: XCUIElement {
-    // Find "Coach Name" in Travel Team section
-    app.textFields["Coach Name"]
+    // Find "Coach name" in Travel Team section
+    app.textFields["Coach name"]
   }
 
   // MARK: - Loading & Error States
@@ -218,7 +218,7 @@ final class PlayerDetailsScreenObject {
   }
 
   var errorOkButton: XCUIElement {
-    app.alerts["Error"].buttons["OK"]
+    app.alerts["Error"].buttons["Got it"]
   }
 
   var successMessage: XCUIElement {

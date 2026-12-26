@@ -60,14 +60,15 @@ final class AddSchoolAccessibilityE2ETests: XCTestCase {
     add(app.takeScreenshot(name: "03-a11y-manual-mode"))
 
     // Form fields
+    screen.showMoreDetails()
     let formFields = [
-      ("School Name", screen.nameTextField),
+      ("School name", screen.nameTextField),
       ("Location", screen.locationTextField),
       ("Division", screen.divisionPicker),
       ("Conference", screen.conferenceTextField),
       ("Website", screen.websiteTextField),
-      ("Twitter Handle", screen.twitterHandleTextField),
-      ("Instagram Handle", screen.instagramHandleTextField),
+      ("Twitter handle", screen.twitterHandleTextField),
+      ("Instagram handle", screen.instagramHandleTextField),
       ("Notes", screen.notesTextView),
       ("Status", screen.statusPicker)
     ]

@@ -158,6 +158,7 @@ final class FamilyServiceImpl: FamilyManaging, Sendable {
   func familyPlayers(among familyUnitIds: [String]) async throws -> [FamilyPlayer] {
     struct Row: Codable {
       let familyUnitId: String
+      let userId: String
       let users: Graduation
       struct Graduation: Codable {
         let graduationYear: Int?
@@ -165,16 +166,19 @@ final class FamilyServiceImpl: FamilyManaging, Sendable {
       }
       enum CodingKeys: String, CodingKey {
         case familyUnitId = "family_unit_id"
+        case userId = "user_id"
         case users
       }
     }
     let rows: [Row] = try await database.from("family_members")
-      .select("family_unit_id, users!inner(graduation_year)")
+      .select("family_unit_id, user_id, users!inner(graduation_year)")
       .in("family_unit_id", values: familyUnitIds)
       .eq("role", value: "player")
       .execute()
       .value
-    return rows.map { FamilyPlayer(familyUnitId: $0.familyUnitId, graduationYear: $0.users.graduationYear) }
+    return rows.map {
+      FamilyPlayer(familyUnitId: $0.familyUnitId, graduationYear: $0.users.graduationYear, userId: $0.userId)
+    }
   }
 
   func getFamilyUnit(id: String) async throws -> FamilyUnit? {

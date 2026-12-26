@@ -7,7 +7,7 @@ struct CoachStats: Sendable {
   let preferredMethod: String?
 
   var contactStatusColor: Color {
-    guard let days = daysSinceContact else { return .gray }
+    guard let days = daysSinceContact else { return Color.iconGray }
     if days == 0 { return Color(hex: "#10B981") }      // emerald - today
     if days <= 30 { return Color(hex: "#F97316") }     // orange - within month
     return Color(hex: "#EF4444")                       // red - over month

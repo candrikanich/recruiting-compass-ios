@@ -1019,7 +1019,7 @@ final class EventDetailViewModelTests: XCTestCase {
       lastName: "Smith",
       email: "john@school.edu",
       phone: "555-1234",
-      position: "Head Coach",
+      position: "Head coach",
       schoolId: "school-1",
       twitterHandle: nil,
       instagramHandle: nil,

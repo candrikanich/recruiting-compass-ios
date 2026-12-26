@@ -158,3 +158,14 @@ final class SupabaseAuthErrorsUpdatePasswordTests: XCTestCase {
     }
   }
 }
+
+/// #822: invalid-email copy matches web ("Enter a valid email address"); the old "Invalid email address" must not return.
+final class AuthErrorInvalidEmailCopyTests: XCTestCase {
+
+  func test_invalidEmail_errorDescription_isEnterAValidEmailAddress() {
+    let shown = TheRecruitingCompass.AuthError.invalidEmail.errorDescription
+
+    XCTAssertEqual(shown, "Enter a valid email address")
+    XCTAssertNotEqual(shown, "Invalid email address")
+  }
+}

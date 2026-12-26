@@ -9,7 +9,7 @@ struct SizeBadge: View {
       .fontWeight(.semibold)
       .padding(.horizontal, 10)
       .padding(.vertical, 5)
-      .background(Color.gray.opacity(0.15))
+      .background(Color.Surface.muted)
       .foregroundStyle(.secondary)
       .clipShape(Capsule())
       .accessibilityLabel(String(localized: "Size: \(size.displayName)"))

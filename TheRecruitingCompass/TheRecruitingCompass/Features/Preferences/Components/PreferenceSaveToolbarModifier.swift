@@ -47,7 +47,7 @@ extension View {
     var body: some View {
       NavigationStack {
         Form {
-          Toggle("Example Setting", isOn: .constant(true))
+          Toggle("Example setting", isOn: .constant(true))
         }
         .navigationTitle("Preferences")
         .preferenceSaveToolbar(

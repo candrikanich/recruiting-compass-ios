@@ -14,7 +14,10 @@ final class FamilyAPIClientTests: XCTestCase {
   private func makeClient(baseURL: URL? = URL(string: "https://api.test.invalid")) -> FamilyAPIClient {
     let config = URLSessionConfiguration.ephemeral
     config.protocolClasses = [StubURLProtocol.self]
-    return FamilyAPIClient(session: URLSession(configuration: config), baseURL: baseURL, tokenProvider: { "tok-1" })
+    return FamilyAPIClient(
+      session: URLSession(configuration: config), baseURL: baseURL,
+      tokenProvider: { AccountToken(userId: "user-1", accessToken: "tok-1") }
+    )
   }
 
   private func respond(_ status: Int, _ body: String, capture: @escaping @Sendable (URLRequest) -> Void = { _ in }) {

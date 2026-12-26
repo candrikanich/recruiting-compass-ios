@@ -40,4 +40,6 @@ protocol SupabaseManaging: Sendable {
   func updatePassword(newPassword: String) async throws
   /// Returns the current Supabase auth user's `user_metadata`, or `nil` if there's no active session.
   func currentUserMetadata() async -> [String: AnyJSON]?
+  /// The signed-in account's lowercased id from the local auth session, or `nil` when nobody is signed in.
+  func currentAuthUserId() async throws -> String?
 }

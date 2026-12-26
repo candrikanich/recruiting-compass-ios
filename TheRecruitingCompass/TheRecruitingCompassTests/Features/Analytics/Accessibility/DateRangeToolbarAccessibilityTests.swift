@@ -12,9 +12,9 @@ final class DateRangeToolbarAccessibilityTests: XCTestCase {
     let presets = AnalyticsDateRange.allPresets
     XCTAssertEqual(presets.count, 3)
     // Each button gets .accessibilityLabel("Filter by [displayName]")
-    XCTAssertEqual(presets[0].displayName, "Last 7 Days")
-    XCTAssertEqual(presets[1].displayName, "Last 30 Days")
-    XCTAssertEqual(presets[2].displayName, "Last 90 Days")
+    XCTAssertEqual(presets[0].displayName, "Last 7 days")
+    XCTAssertEqual(presets[1].displayName, "Last 30 days")
+    XCTAssertEqual(presets[2].displayName, "Last 90 days")
   }
 
   func testDateRangeToolbar_customButtonHasLabel() {

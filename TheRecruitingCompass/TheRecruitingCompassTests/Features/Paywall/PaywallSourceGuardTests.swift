@@ -46,13 +46,35 @@ final class PaywallSourceGuardTests: XCTestCase {
     }
   }
 
+  private static let bannedWebWords = [
+    "http://", "https://", "checkout", "stripe", "trc.app", "recruitingcompass.com", "openURL"
+  ]
+
+  /// The one address the Plan footer may show (ios#811, web `plan.vue`): an email is not a way to buy on the web.
+  /// Only this exact literal is removed before scanning, so a bare domain or a URL still fails.
+  private static let allowedSupportEmail = "support@therecruitingcompass.com"
+
+  static func webMentions(in code: String) -> [String] {
+    let scanned = code.replacingOccurrences(of: allowedSupportEmail, with: "")
+    return bannedWebWords.filter { scanned.range(of: $0, options: .caseInsensitive) != nil }
+  }
+
   func test_noWebCheckoutLinkOrMention() {
-    let banned = ["http://", "https://", "checkout", "stripe", "trc.app", "recruitingcompass.com", "openURL"]
     for source in Self.sources {
-      for word in banned {
-        XCTAssertNil(source.code.range(of: word, options: .caseInsensitive), "\(source.name) mentions \(word)")
-      }
+      XCTAssertEqual(Self.webMentions(in: source.code), [], "\(source.name) mentions a web purchase path")
     }
+  }
+
+  func test_guardAllowsOnlyTheExactSupportEmail() {
+    XCTAssertEqual(Self.webMentions(in: "\"email support@therecruitingcompass.com.\""), [])
+    XCTAssertEqual(Self.webMentions(in: "\"therecruitingcompass.com\""), ["recruitingcompass.com"])
+    XCTAssertEqual(Self.webMentions(in: "\"visit www.myrecruitingcompass.com\""), ["recruitingcompass.com"])
+    XCTAssertEqual(
+      Self.webMentions(in: "\"https://myrecruitingcompass.com/pricing\""), ["https://", "recruitingcompass.com"])
+    XCTAssertEqual(Self.webMentions(in: "\"sales@therecruitingcompass.com\""), ["recruitingcompass.com"])
+    XCTAssertEqual(
+      Self.webMentions(in: "\"support@therecruitingcompass.com\" + \"https://x.example/checkout\""),
+      ["https://", "checkout"])
   }
 
   func test_noPressureLanguage() {
@@ -172,6 +194,10 @@ final class PaywallSourceGuardTests: XCTestCase {
       static func verifiedPayload<Payload>(_ result: VerificationResult<Payload>?) -> Payload? {
         guard case .verified(let payload)? = result else { return nil }
         return payload
+      }
+
+      static func appStoreEnvironment() async -> AppStore.Environment? {
+        verifiedPayload(try? await AppTransaction.shared)?.environment
       }
 
       func originalTransactionId(forProductId productId: String) async -> String? {

@@ -2,9 +2,12 @@ import SwiftUI
 
 struct SchoolsListView: View {
   @State private var viewModel = SchoolsFactory.makeListViewModel()
+  @State private var savedSearches = SavedSearchesFactory.makeViewModel(for: .schools)
   @Environment(FamilyManager.self) private var familyManager
   @Environment(AuthManager.self) private var authManager
   @State private var navigationPath = NavigationPath()
+  @State private var isAddingSchool = false
+  @Namespace private var rowZoomNamespace
   @Binding private var externalNavigationPath: NavigationPath
 
   init(navigationPath: Binding<NavigationPath>? = nil) {
@@ -27,7 +30,7 @@ struct SchoolsListView: View {
         SchoolEmptyState(
           isFiltered: false,
           onClearFilters: {},
-          onAddSchool: { navigationPath.append(SchoolDestination.add) }
+          onAddSchool: { isAddingSchool = true }
         )
       } content: {
         schoolListContent
@@ -38,10 +41,16 @@ struct SchoolsListView: View {
       text: $viewModel.filters.searchText,
       prompt: "Search schools..."
     )
+    .recentSearchSuggestions(savedSearches, text: $viewModel.filters.searchText)
+    .writeGated(by: viewModel.writeGate)
     .refreshable { await viewModel.loadSchools() }
     .task { await viewModel.loadSchools() }
+    .task { await savedSearches.load() }
+    .onChange(of: familyManager.familySwitchCount) {
+      Task { await savedSearches.familyDidChange() }
+    }
     .confirmationDialog(
-      "Delete School",
+      "Delete school",
       isPresented: $viewModel.showDeleteConfirmation,
       titleVisibility: .visible
     ) {
@@ -63,7 +72,7 @@ struct SchoolsListView: View {
       .toolbar {
         ToolbarItem(placement: .topBarTrailing) {
           Button {
-            navigationPath.append(SchoolDestination.add)
+            isAddingSchool = true
           } label: {
           Image(systemName: "plus")
             .frame(minWidth: 44, minHeight: 44)
@@ -73,32 +82,38 @@ struct SchoolsListView: View {
         .accessibilityHint("Opens form to add a new school")
         }
         ToolbarItem(placement: .topBarTrailing) {
-          Button {
-            Task { await viewModel.prepareSchoolExport() }
+          Menu {
+            Button {
+              Task { await viewModel.prepareSchoolExport() }
+            } label: {
+              Label(String(localized: "Export schools to CSV"), systemImage: "square.and.arrow.up")
+            }
+            .disabled(viewModel.filteredSchools.isEmpty || viewModel.isExporting)
           } label: {
-            Image(systemName: "square.and.arrow.up")
+            Image(systemName: "ellipsis.circle")
               .frame(minWidth: 44, minHeight: 44)
               .contentShape(Rectangle())
           }
-          .disabled(viewModel.filteredSchools.isEmpty || viewModel.isExporting)
-          .accessibilityLabel(String(localized: "Export schools to CSV"))
+          .accessibilityLabel(String(localized: "More actions"))
         }
       }
       .sheet(item: Bindable(viewModel).exportFileURL) { url in
         ActivityShareSheet(activityItems: [url])
           .onDisappear { viewModel.cleanupExport(url: url) }
       }
+      .sheet(isPresented: $isAddingSchool) {
+        Task { await viewModel.loadSchools() }
+      } content: {
+        NewSchoolSheet(
+          familyUnitId: FamilyUnitID.normalized(familyManager.currentMember?.familyUnitId),
+          userId: authManager.user?.id ?? ""
+        )
+      }
       .navigationDestination(for: SchoolDestination.self) { destination in
         switch destination {
         case .detail(let schoolId):
           SchoolDetailView(schoolId: schoolId)
-        case .add:
-          AddSchoolView(
-            schoolsService: viewModel.schoolsService,
-            familyUnitId: FamilyUnitID.normalized(familyManager.currentMember?.familyUnitId),
-            userId: authManager.user?.id ?? "",
-            navigationPath: $navigationPath
-          )
+            .navigationTransition(.zoom(sourceID: schoolId, in: rowZoomNamespace))
         }
       }
     }
@@ -108,7 +123,7 @@ struct SchoolsListView: View {
       type: .success,
       duration: 3.0
     )
-    .onChange(of: externalNavigationPath) { _, newPath in
+    .onChange(of: externalNavigationPath, initial: true) { _, newPath in
       guard !newPath.isEmpty else { return }
       navigationPath = newPath
       externalNavigationPath = NavigationPath()
@@ -125,6 +140,16 @@ struct SchoolsListView: View {
           SchoolAnalyticsCards(analytics: viewModel.analytics)
             .padding(.bottom, 8)
         }
+
+        SavedSearchesMenu(
+          viewModel: savedSearches,
+          canSaveCurrentSearch: viewModel.filters.canSaveSearch,
+          currentQuery: viewModel.filters.searchText,
+          currentFilters: viewModel.filters.savedSearchFilters,
+          onApply: applySavedSearch
+        )
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .padding(.horizontal)
 
         SchoolFilterBar(
           filters: $viewModel.filters,
@@ -143,7 +168,7 @@ struct SchoolsListView: View {
 
         if viewModel.showWarningBanner {
           WarningBanner(
-            title: "Large School List",
+            title: "Large school list",
             message: "You're tracking \(viewModel.allSchools.count) schools. Consider using filters to focus on your top choices."
           )
           .padding(.horizontal)
@@ -170,26 +195,28 @@ struct SchoolsListView: View {
     }
   }
 
+  private func applySavedSearch(_ search: SavedSearch) {
+    viewModel.filters = viewModel.filters.restoring(search)
+    Task { await savedSearches.recordUse(search) }
+  }
+
   // MARK: - School Cards
 
   @ViewBuilder
   private var schoolCards: some View {
     AdaptiveListView(items: viewModel.filteredSchools) { school in
-      Button {
-        navigationPath.append(SchoolDestination.detail(school.id))
-      } label: {
-        SchoolCardView(
-          school: school,
-          onToggleFavorite: {
-            Task { await viewModel.toggleFavorite(school: school) }
-          },
-          onDelete: { viewModel.confirmDelete(school: school) },
-          overall: viewModel.overallFit(for: school)
-        )
-        .padding(.horizontal)
-        .padding(.bottom, 12)
-      }
-      .buttonStyle(.plain)
+      SchoolCardView(
+        school: school,
+        onToggleFavorite: {
+          Task { await viewModel.toggleFavorite(school: school) }
+        },
+        onDelete: { viewModel.confirmDelete(school: school) },
+        onOpen: { navigationPath.append(SchoolDestination.detail(school.id)) },
+        overall: viewModel.overallFit(for: school)
+      )
+      .padding(.horizontal)
+      .padding(.bottom, 12)
+      .matchedTransitionSource(id: school.id, in: rowZoomNamespace)
     }
   }
 }

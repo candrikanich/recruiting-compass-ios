@@ -61,7 +61,7 @@ struct PerformanceChartView: View {
       .accessibilityChartDescriptor(PerformanceChartDescriptor(metrics: metrics, metricType: metricType))
     } else {
       ContentUnavailableView {
-        Label("Not Enough Data", systemImage: "chart.xyaxis.line")
+        Label("Not enough data", systemImage: "chart.xyaxis.line")
       } description: {
         Text("Need at least 2 records to display chart")
       }

@@ -24,8 +24,17 @@ final class InteractionDetailViewModel {
   var errorMessage: String?
 
   // Delete state
+  let writeGate = WriteGate()
   var showDeleteConfirmation = false
   var isDeleting = false
+  /// Kept apart from `errorMessage`: a failed delete must not swap the loaded page for the load-error state.
+  var deleteErrorMessage: String?
+
+  /// Drives the delete-error alert directly, without a view-local Binding(get:set:) wrapper.
+  var isShowingDeleteError: Bool {
+    get { deleteErrorMessage != nil }
+    set { if !newValue { deleteErrorMessage = nil } }
+  }
 
   // MARK: - Dependencies
 
@@ -200,6 +209,7 @@ final class InteractionDetailViewModel {
   // MARK: - Delete
 
   func deleteInteraction() async -> Bool {
+    guard await !writeGate.blocksWrite() else { return false }
     guard let interaction = interaction else {
       logger.warning("No interaction to delete")
       return false
@@ -207,13 +217,13 @@ final class InteractionDetailViewModel {
 
     guard canDelete else {
       logger.warning("User cannot delete this interaction")
-      errorMessage = String(localized: "You don't have permission to delete this interaction")
+      deleteErrorMessage = String(localized: "You don't have permission to delete this interaction")
       return false
     }
 
     logger.debug("Deleting interaction: \(interaction.id)")
     isDeleting = true
-    errorMessage = nil
+    deleteErrorMessage = nil
     defer { isDeleting = false }
 
     do {
@@ -234,18 +244,21 @@ final class InteractionDetailViewModel {
           return true
         } catch {
           logger.error("Cascade delete failed: \(error.localizedDescription)")
-          errorMessage = String(localized: "Failed to delete interaction. Please try again.")
+          deleteErrorMessage = await writeGate.explanation(for: error)
+            ?? String(localized: "Couldn't delete this interaction. Try again in a moment.")
           return false
         }
       } else {
         logger.error("Delete failed: \(error.localizedDescription)")
-        errorMessage = String(localized: "Failed to delete interaction. Please try again.")
+        deleteErrorMessage = await writeGate.explanation(for: error)
+            ?? String(localized: "Couldn't delete this interaction. Try again in a moment.")
         return false
       }
     }
   }
 
   func confirmDelete() {
+    guard !writeGate.blocksWrite() else { return }
     showDeleteConfirmation = true
   }
 

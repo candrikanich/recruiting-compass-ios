@@ -70,7 +70,7 @@ final class CoachesServiceImpl: CoachesManaging, Sendable {
       .from("coaches")
       .delete()
       .eq("id", value: id)
-      .execute()
+      .executeChangingRows()
     logger.info("Coach deleted: \(id)")
   }
 

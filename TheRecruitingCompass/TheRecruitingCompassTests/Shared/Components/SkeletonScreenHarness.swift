@@ -8,27 +8,6 @@ import XCTest
 class SkeletonScreenTestCase: XCTestCase {
   nonisolated deinit {}
 
-  /// SwiftUI only builds its accessibility tree while an assistive client is on. XCUITest switches automation on
-  /// for the app it drives; a hosted unit test does it itself (the calls AccessibilitySnapshot makes). The setting
-  /// persists on the simulator, so it is switched off and checked off, then on and checked on: a broken call fails
-  /// every test here even on a simulator an earlier run left with automation on. Test target only, never shipped.
-  private static let automationProblem: String? = {
-    guard let library = dlopen("/usr/lib/libAccessibility.dylib", RTLD_NOW),
-          let setter = dlsym(library, "_AXSSetAutomationEnabled"),
-          let getter = dlsym(library, "_AXSAutomationEnabled") else {
-      return "libAccessibility's automation calls were not found"
-    }
-    typealias Setter = @convention(c) (Int32) -> Void
-    typealias Getter = @convention(c) () -> Int32
-    let setEnabled = unsafeBitCast(setter, to: Setter.self)
-    let isEnabled = unsafeBitCast(getter, to: Getter.self)
-    setEnabled(0)
-    guard isEnabled() == 0 else { return "accessibility automation did not switch off" }
-    setEnabled(1)
-    guard isEnabled() != 0 else { return "accessibility automation did not switch on" }
-    return nil
-  }()
-
   let mockAuth = MockAuthManager()
   private(set) lazy var family = ParentViewingAthleteFixture.makeFamilyManager(authManager: mockAuth)
   private lazy var environmentAuth = AuthManager(
@@ -39,7 +18,7 @@ class SkeletonScreenTestCase: XCTestCase {
 
   override func setUp() {
     super.setUp()
-    if let problem = Self.automationProblem { XCTFail(problem) }
+    AccessibilityAutomation.require()
   }
 
   func makeGate() -> AsyncGate { AsyncGate(timeout: .seconds(30)) }
@@ -239,7 +218,7 @@ final class MissingCache: CacheManaging, @unchecked Sendable {
 }
 
 /// Realtime channels that never connect.
-struct NoRealtime: TasksRealtimeManaging, DocumentsRealtimeManaging {
+struct NoRealtime: DocumentsRealtimeManaging {
   func subscribe(athleteId: String, onChange: @escaping @MainActor @Sendable () -> Void) async throws {}
   func subscribe(familyUnitId: String, onChange: @escaping @MainActor @Sendable () -> Void) async throws {}
   func unsubscribe() async {}

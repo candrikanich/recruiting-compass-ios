@@ -17,7 +17,7 @@ final class ActivityFeedScreenObject {
 
   // MARK: - Filter Controls
 
-  /// The Activity Type picker (menu style) - label is "Activity Type"
+  /// The Activity Type picker (menu style) - label is "Activity type"
   var typeFilterPicker: XCUIElement {
     app.buttons.matching(NSPredicate(
       format: "label CONTAINS 'Activity Type' OR label CONTAINS 'All Activities' OR label CONTAINS 'Interactions' OR label CONTAINS 'Documents'"
@@ -113,17 +113,22 @@ final class ActivityFeedScreenObject {
   }
 
   var clearFiltersButton: XCUIElement {
-    app.buttons["Clear Filters"]
+    app.buttons["Clear filters"]
   }
 
   var retryButton: XCUIElement {
-    app.buttons["Try Again"]
+    app.buttons["Try again"]
   }
 
   // MARK: - Dashboard Widget Elements
 
   var widgetTitle: XCUIElement {
-    app.staticTexts["Recent Activity"]
+    app.staticTexts["Recent activity"]
+  }
+
+  /// The single line the dashboard shows while a widget is hidden for being empty (an empty feed is one).
+  var emptyWidgetsHint: XCUIElement {
+    app.staticTexts["dashboard-empty-widgets-hint"]
   }
 
   var widgetEmptyState: XCUIElement {
@@ -158,7 +163,7 @@ final class ActivityFeedScreenObject {
   func navigateToActivityFromDashboard() {
     // If there's a NavigationLink to Activity on dashboard
     let activityLink = app.buttons.matching(NSPredicate(
-      format: "label CONTAINS 'View All Activity' OR label CONTAINS 'Activity history'"
+      format: "label CONTAINS[c] 'View all activity' OR label CONTAINS 'Activity history'"
     )).firstMatch
     if activityLink.waitForExistence(timeout: 5) {
       activityLink.tap()

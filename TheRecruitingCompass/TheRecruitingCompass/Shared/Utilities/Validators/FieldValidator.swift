@@ -91,7 +91,7 @@ enum FieldValidator {
 
     // Validate email format using regex
     guard trimmed.wholeMatch(of: Self.emailRegex) != nil else {
-      return "Please enter a valid email address"
+      return "Enter a valid email address"
     }
 
     return nil

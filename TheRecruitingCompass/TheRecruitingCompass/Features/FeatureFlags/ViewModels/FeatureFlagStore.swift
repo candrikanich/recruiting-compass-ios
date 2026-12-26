@@ -112,7 +112,7 @@ private struct FeatureGateModifier: ViewModifier {
         content
       } else {
         ContentUnavailableView {
-          Label("Temporarily Unavailable", systemImage: "pause.circle")
+          Label("Temporarily unavailable", systemImage: "pause.circle")
         } description: {
           Text("This feature is turned off right now. Please check back soon.")
         } actions: {

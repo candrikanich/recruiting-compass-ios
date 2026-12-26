@@ -6,6 +6,8 @@ import SwiftUI
 struct AddDeadlineSheet: View {
   let existingDeadline: Deadline?
   let schools: [School]
+  /// Why the last save was refused, when there is more to say than "try again".
+  let saveError: String?
   let onSave: (String, Date, DeadlineCategory, String?) async -> Bool
   let onCancel: () -> Void
 
@@ -14,6 +16,7 @@ struct AddDeadlineSheet: View {
   @State private var category: DeadlineCategory
   @State private var schoolId: String?
   @State private var isSaving = false
+  @State private var saveFailed = false
 
   private static let noSchoolTag = "none"
   private static let maxLabelLength = 200
@@ -21,11 +24,13 @@ struct AddDeadlineSheet: View {
   init(
     existingDeadline: Deadline? = nil,
     schools: [School] = [],
+    saveError: String? = nil,
     onSave: @escaping (String, Date, DeadlineCategory, String?) async -> Bool,
     onCancel: @escaping () -> Void
   ) {
     self.existingDeadline = existingDeadline
     self.schools = schools
+    self.saveError = saveError
     self.onSave = onSave
     self.onCancel = onCancel
     _label = State(initialValue: existingDeadline?.label ?? "")
@@ -61,6 +66,14 @@ struct AddDeadlineSheet: View {
   var body: some View {
     NavigationStack {
       Form {
+        if saveFailed {
+          Section {
+            Label(
+              saveError ?? String(localized: "Couldn't save this deadline. Please try again."),
+              systemImage: "exclamationmark.triangle")
+              .foregroundStyle(Color.errorRed)
+          }
+        }
         Section {
           TextField("Label", text: $label)
             .accessibilityLabel(String(localized: "Deadline label"))
@@ -82,7 +95,7 @@ struct AddDeadlineSheet: View {
           .accessibilityHint("Optional — link this deadline to a school")
         }
       }
-      .navigationTitle(existingDeadline == nil ? "Add Deadline" : "Edit Deadline")
+      .navigationTitle(existingDeadline == nil ? "Add deadline" : "Edit deadline")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
@@ -95,12 +108,10 @@ struct AddDeadlineSheet: View {
             Button("Save") {
               Task {
                 isSaving = true
-                let saved = await onSave(trimmedLabel, date, category, schoolId)
+                saveFailed = false
+                // Said here because the screen behind can't show an alert while this form is open.
+                saveFailed = !(await onSave(trimmedLabel, date, category, schoolId))
                 isSaving = false
-                if !saved {
-                  // Failure surfaces via the list view's error alert; leave the
-                  // sheet open so the user can retry or adjust input.
-                }
               }
             }
             .disabled(isSaveDisabled)

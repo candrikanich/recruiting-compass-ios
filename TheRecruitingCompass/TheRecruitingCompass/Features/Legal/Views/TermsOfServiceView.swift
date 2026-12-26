@@ -31,12 +31,14 @@ struct TermsOfServiceView: View {
     ScrollView {
       VStack(alignment: .leading, spacing: 24) {
         if !viewModel.lastUpdated.isEmpty {
-          Text("Last Updated: \(viewModel.lastUpdated)")
+          Text("Last updated: \(viewModel.lastUpdated)")
             .font(.brand(.caption))
             .foregroundStyle(Color.secondaryText)
             .frame(maxWidth: .infinity)
             .multilineTextAlignment(.center)
         }
+
+        LegalBodyText(text: TermsOfServiceContent.privacyPreamble)
 
         section1AgreementToTerms
         section2UseLicense
@@ -60,7 +62,8 @@ struct TermsOfServiceView: View {
         section20DMCA
         section21GeneralProvisions
         section22Subscriptions
-        section23ContactInformation
+        section23IosAppTerms
+        section24ContactInformation
       }
       .padding(padding)
     }
@@ -71,17 +74,8 @@ struct TermsOfServiceView: View {
   @ViewBuilder
   private var section1AgreementToTerms: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "1. Agreement to Terms")
-      LegalBodyText(text:
-        "By accessing or using The Recruiting Compass service (\"Service\"), you agree to be bound by these Terms and Conditions. " +
-          "If you do not agree to these terms, please do not use our Service."
-      )
-      LegalBodyText(text:
-        "If you are under 18 years of age, you may use the Service only with the involvement, supervision, and consent of a " +
-          "parent or legal guardian who agrees to these Terms on your behalf and accepts responsibility for your use of the Service. " +
-          "By creating or approving an account for a minor, the parent or guardian represents that they have the legal authority to " +
-          "enter into these Terms on the minor's behalf. See Section 11 for details."
-      )
+      LegalSectionHeader(text: "1. Agreement to terms")
+      ForEach(TermsOfServiceContent.agreementClauses, id: \.self) { LegalBodyText(text: $0) }
     }
   }
 
@@ -90,7 +84,7 @@ struct TermsOfServiceView: View {
   @ViewBuilder
   private var section2UseLicense: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "2. Use License")
+      LegalSectionHeader(text: "2. Use license")
       LegalBodyText(text: "Permission is granted to temporarily access the materials on The Recruiting Compass for personal, non-commercial use only. " +
         "This is the grant of a license, not a transfer of title, and under this license you may not:")
       LegalBulletList(items: [
@@ -109,11 +103,7 @@ struct TermsOfServiceView: View {
   private var section3Disclaimer: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
       LegalSectionHeader(text: "3. Disclaimer")
-      LegalBodyText(text:
-        "The materials on The Recruiting Compass are provided on an \"as is\" basis. The Recruiting Compass makes no warranties, expressed or implied, " +
-          "and hereby disclaims and negates all other warranties including, without limitation, implied warranties or conditions of merchantability, " +
-          "fitness for a particular purpose, or non-infringement of intellectual property or other violation of rights."
-      )
+      ForEach(TermsOfServiceContent.disclaimerClauses, id: \.self) { LegalBodyText(text: $0) }
     }
   }
 
@@ -122,17 +112,8 @@ struct TermsOfServiceView: View {
   @ViewBuilder
   private var section4Limitations: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "4. Limitations of Liability")
-      LegalBodyText(text:
-        "To the fullest extent permitted by applicable law, in no event shall The Recruiting Compass or its suppliers be liable for any indirect, " +
-          "incidental, special, consequential, or punitive damages (including, without limitation, damages for loss of data or profit, or due to " +
-          "business interruption) arising out of the use or inability to use the Service, even if The Recruiting Compass has been notified of the " +
-          "possibility of such damage."
-      )
-      LegalBodyText(text:
-        "In all cases, The Recruiting Compass's total liability to you for any claim arising from or relating to these Terms or the Service shall not " +
-          "exceed the greater of (a) $100.00 USD or (b) the total amount you paid to The Recruiting Compass in the twelve (12) months preceding the claim."
-      )
+      LegalSectionHeader(text: "4. Limitations of liability")
+      ForEach(TermsOfServiceContent.limitationsClauses, id: \.self) { LegalBodyText(text: $0) }
     }
   }
 
@@ -141,7 +122,7 @@ struct TermsOfServiceView: View {
   @ViewBuilder
   private var section5AccuracyOfMaterials: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "5. Accuracy of Materials")
+      LegalSectionHeader(text: "5. Accuracy of materials")
       LegalBodyText(text:
         "The materials appearing on The Recruiting Compass could include technical, typographical, or photographic errors. " +
           "The Recruiting Compass does not warrant that any of the materials on its Service are accurate, complete, or current. " +
@@ -168,15 +149,8 @@ struct TermsOfServiceView: View {
   @ViewBuilder
   private var section7Modifications: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "7. Modifications to Terms")
-      LegalBodyText(text:
-        "The Recruiting Compass may revise these Terms at any time. For material changes — including changes to pricing, data practices, arbitration " +
-          "terms, or core Service features — we will provide at least 14 days' advance notice via an in-app notification and, where feasible, email. " +
-          "Your continued use of the Service after the effective date of any change constitutes your acceptance of the updated Terms."
-      )
-      LegalBodyText(text:
-        "For minor, non-material changes (such as clarifications or formatting updates), the updated Terms are effective immediately upon posting."
-      )
+      LegalSectionHeader(text: "7. Modifications to terms")
+      ForEach(TermsOfServiceContent.modificationsClauses, id: \.self) { LegalBodyText(text: $0) }
     }
   }
 
@@ -185,7 +159,7 @@ struct TermsOfServiceView: View {
   @ViewBuilder
   private var section8GoverningLaw: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "8. Governing Law")
+      LegalSectionHeader(text: "8. Governing law")
       LegalBodyText(text:
         "These Terms and Conditions are governed by and construed in accordance with the laws of the State of Ohio, United States, without regard to " +
           "conflict of law principles. You irrevocably submit to the exclusive jurisdiction of the state and federal courts located in Cuyahoga County, " +
@@ -199,7 +173,7 @@ struct TermsOfServiceView: View {
   @ViewBuilder
   private var section9UserAccounts: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "9. User Accounts")
+      LegalSectionHeader(text: "9. User accounts")
       LegalBodyText(text: "When you create an account with us, you must provide accurate and complete information. You agree to:")
       LegalBulletList(items: [
         "Provide accurate, current, and complete information during registration",
@@ -215,7 +189,7 @@ struct TermsOfServiceView: View {
   @ViewBuilder
   private var section10ProhibitedActivities: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "10. Prohibited Activities")
+      LegalSectionHeader(text: "10. Prohibited activities")
       LegalBodyText(text: "You agree not to engage in any of the following prohibited activities:")
       LegalBulletList(items: [
         "Violating any applicable laws or regulations",
@@ -236,7 +210,7 @@ struct TermsOfServiceView: View {
   @ViewBuilder
   private var section11AgeRestriction: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "11. Age Restriction & Minors")
+      LegalSectionHeader(text: "11. Age restriction & minors")
       LegalBodyText(text:
         "The Service is not directed to children under the age of 13. We do not knowingly collect personal information from anyone under 13. " +
           "If we discover that a child under 13 has provided personal information, we will delete it immediately."
@@ -259,50 +233,8 @@ struct TermsOfServiceView: View {
   @ViewBuilder
   private var section12Arbitration: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "12. Dispute Resolution & Arbitration")
-      LegalBodyText(text:
-        "Informal resolution first. Before starting an arbitration, you and The Recruiting Compass agree to try to resolve any dispute informally. " +
-          "You agree to send a written description of the dispute to support@therecruitingcompass.com, and both parties will negotiate in good faith " +
-          "for at least 60 days before either may commence arbitration."
-      )
-      LegalBodyText(text:
-        "Any dispute, claim, or controversy arising out of or relating to these Terms or the Service that is not resolved informally shall be resolved " +
-          "by binding arbitration administered by the American Arbitration Association (AAA) under its Consumer Arbitration Rules, rather than in court."
-      )
-      LegalBodyText(text:
-        "Class Action Waiver: You waive your right to participate in any class action lawsuit or class-wide arbitration. All claims must be brought in " +
-          "your individual capacity, not as a plaintiff or class member in any purported class or representative proceeding."
-      )
-      LegalBodyText(text:
-        "Severability of this waiver. If the class-action waiver above is found unenforceable as to a particular claim, then that claim (and only that " +
-          "claim) will be severed from arbitration and brought in a court of competent jurisdiction; the remainder of this arbitration agreement will continue to apply."
-      )
-      LegalBodyText(text:
-        "Delegation. The arbitrator has the exclusive authority to resolve any dispute about the interpretation, applicability, enforceability, or " +
-          "formation of this arbitration agreement, including whether a claim is subject to arbitration — except that a court decides the enforceability " +
-          "of the class-action waiver above."
-      )
-      LegalBodyText(text:
-        "Arbitration fees. For claims subject to the AAA Consumer Arbitration Rules, The Recruiting Compass will pay the AAA filing, administrative, and " +
-          "arbitrator fees to the extent those Rules require, and otherwise as required by applicable law."
-      )
-      LegalBodyText(text:
-        "Mass filings. If 25 or more similar claims are asserted against The Recruiting Compass by or with the assistance of the same or coordinated " +
-          "counsel, the claims will be administered in staged batches of no more than 50 (with representative \"bellwether\" proceedings first), and any " +
-          "applicable statutes of limitations will be tolled for claims awaiting their batch."
-      )
-      LegalBodyText(text:
-        "Jury-trial waiver & venue. You and The Recruiting Compass each waive the right to a trial by jury. Any in-person arbitration hearing, and any " +
-          "action permitted to proceed in court, will take place in Cuyahoga County, Ohio, unless applicable law or the AAA Rules require otherwise."
-      )
-      LegalBodyText(text:
-        "This arbitration provision does not apply to claims that qualify for small claims court. This arbitration provision is governed by the Federal Arbitration Act."
-      )
-      LegalBodyText(text:
-        "Your right to opt out: You may opt out of this arbitration agreement and class-action waiver by sending written notice to " +
-          "support@therecruitingcompass.com within 30 days of first accepting these Terms. Your notice must include your name and the email address " +
-          "associated with your account. Opting out will not affect any other part of these Terms."
-      )
+      LegalSectionHeader(text: "12. Dispute resolution & arbitration")
+      ForEach(TermsOfServiceContent.arbitrationClauses, id: \.self) { LegalBodyText(text: $0) }
     }
   }
 
@@ -311,16 +243,8 @@ struct TermsOfServiceView: View {
   @ViewBuilder
   private var section13AccountTermination: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "13. Account Termination")
-      LegalBodyText(text:
-        "The Recruiting Compass reserves the right to suspend or terminate your account and access to the Service at any time, with or without notice, " +
-          "for conduct that we believe violates these Terms or is harmful to other users, The Recruiting Compass, or third parties, or for any other " +
-          "reason at our sole discretion."
-      )
-      LegalBodyText(text:
-        "Upon termination, your right to use the Service will immediately cease. Your data will be handled in accordance with our Privacy Policy " +
-          "retention schedule. You may also delete your own account at any time through your account settings."
-      )
+      LegalSectionHeader(text: "13. Account termination")
+      ForEach(TermsOfServiceContent.terminationClauses, id: \.self) { LegalBodyText(text: $0) }
     }
   }
 
@@ -329,20 +253,8 @@ struct TermsOfServiceView: View {
   @ViewBuilder
   private var section14UserContent: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "14. User Content & Data Ownership")
-      LegalBodyText(text:
-        "You retain ownership of all data and content you enter into the Service, including schools, coaches, interaction notes, and academic " +
-          "information (\"User Content\"). By using the Service, you grant The Recruiting Compass a limited, non-exclusive license to store, display, and " +
-          "process your User Content solely to provide and improve the Service."
-      )
-      LegalBodyText(text:
-        "School, program, and institutional data sourced from the U.S. Department of Education College Scorecard API or other third-party sources is " +
-          "provided by The Recruiting Compass as a reference resource. You may not export, redistribute, or commercially exploit this third-party data."
-      )
-      LegalBodyText(text:
-        "The Recruiting Compass may use aggregated, anonymized, non-personally identifiable data derived from Service usage for product improvement, " +
-          "analytics, and research."
-      )
+      LegalSectionHeader(text: "14. User content & data ownership")
+      ForEach(TermsOfServiceContent.userContentClauses, id: \.self) { LegalBodyText(text: $0) }
     }
   }
 
@@ -351,7 +263,7 @@ struct TermsOfServiceView: View {
   @ViewBuilder
   private var section15ThirdPartyData: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "15. Third-Party Data Disclaimer")
+      LegalSectionHeader(text: "15. Third-party data disclaimer")
       LegalBodyText(text:
         "School and program information displayed in the Service may be sourced from the U.S. Department of Education College Scorecard API and other " +
           "publicly available sources. This data is provided for reference purposes only and may not reflect current institutional policies, admissions " +
@@ -376,16 +288,8 @@ struct TermsOfServiceView: View {
   @ViewBuilder
   private var section17EmailCommunications: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "17. Email Communications")
-      LegalBodyText(text:
-        "By creating an account, you agree to receive transactional emails necessary to operate the Service, including account confirmations, password " +
-          "resets, and family invitation notifications. These transactional emails cannot be opted out of while your account is active."
-      )
-      LegalBodyText(text:
-        "You may also receive non-transactional emails such as product updates, recruiting tips and educational content, and (when applicable) " +
-          "promotional information about paid features. You may opt out of non-transactional emails at any time by clicking the unsubscribe link in any " +
-          "such email or by updating your preferences in your account settings."
-      )
+      LegalSectionHeader(text: "17. Email communications")
+      ForEach(TermsOfServiceContent.emailClauses, id: \.self) { LegalBodyText(text: $0) }
     }
   }
 
@@ -395,12 +299,7 @@ struct TermsOfServiceView: View {
   private var section18Indemnification: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
       LegalSectionHeader(text: "18. Indemnification")
-      LegalBodyText(text:
-        "You agree to indemnify, defend, and hold harmless The Recruiting Compass and its officers, directors, employees, contractors, and agents from " +
-          "and against any and all claims, liabilities, damages, losses, and expenses (including reasonable attorneys' fees) arising out of or in any " +
-          "way connected with: (a) your access to or use of the Service; (b) your violation of these Terms; or (c) your infringement of any intellectual " +
-          "property or other rights of any third party."
-      )
+      ForEach(TermsOfServiceContent.indemnificationClauses, id: \.self) { LegalBodyText(text: $0) }
     }
   }
 
@@ -409,7 +308,7 @@ struct TermsOfServiceView: View {
   @ViewBuilder
   private var section19Severability: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "19. Severability & Entire Agreement")
+      LegalSectionHeader(text: "19. Severability & entire agreement")
       LegalBodyText(text:
         "If any provision of these Terms is held to be invalid, illegal, or unenforceable, the remaining provisions shall continue in full force and " +
           "effect. These Terms, together with the Privacy Policy, constitute the entire agreement between you and The Recruiting Compass with respect to " +
@@ -423,7 +322,7 @@ struct TermsOfServiceView: View {
   @ViewBuilder
   private var section20DMCA: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "20. Copyright & DMCA Policy")
+      LegalSectionHeader(text: "20. Copyright & DMCA policy")
       LegalBodyText(text:
         "We respect the intellectual property rights of others and expect users to do the same. If you believe that content on the Service infringes " +
           "your copyright, you may submit a notice under the Digital Millennium Copyright Act (DMCA) to our designated agent at " +
@@ -444,7 +343,7 @@ struct TermsOfServiceView: View {
   @ViewBuilder
   private var section21GeneralProvisions: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "21. General Provisions")
+      LegalSectionHeader(text: "21. General provisions")
       LegalBulletList(items: [
         "Assignment: You may not assign or transfer these Terms without our prior written consent. We may assign these Terms in connection with a merger, acquisition, reorganization, or sale of assets.",
         "Force Majeure: We are not liable for any failure or delay in performance caused by events beyond our reasonable control, including acts of God, outages, or third-party service failures.",
@@ -461,16 +360,30 @@ struct TermsOfServiceView: View {
   private var section22Subscriptions: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
       LegalSectionHeader(text: TermsOfServiceContent.subscriptionsHeading)
-      ForEach(TermsOfServiceContent.subscriptionClauses, id: \.self) { LegalBodyText(text: $0) }
+      ForEach(TermsOfServiceContent.subscriptionBillingClauses, id: \.self) { LegalBodyText(text: $0) }
+      LegalBodyText(text: TermsOfServiceContent.paymentPartiesIntro)
+      LegalBulletList(items: TermsOfServiceContent.paymentParties)
+      ForEach(TermsOfServiceContent.subscriptionTermsClauses, id: \.self) { LegalBodyText(text: $0) }
     }
   }
 
-  // MARK: - Section 23: Contact Information
+  // MARK: - Section 23: Additional Terms for the iOS App
 
   @ViewBuilder
-  private var section23ContactInformation: some View {
+  private var section23IosAppTerms: some View {
     VStack(alignment: .leading, spacing: sectionSpacing) {
-      LegalSectionHeader(text: "23. Contact Information")
+      LegalSectionHeader(text: TermsOfServiceContent.iosHeading)
+      LegalBodyText(text: TermsOfServiceContent.iosIntro)
+      LegalBulletList(items: TermsOfServiceContent.iosTerms)
+    }
+  }
+
+  // MARK: - Section 24: Contact Information
+
+  @ViewBuilder
+  private var section24ContactInformation: some View {
+    VStack(alignment: .leading, spacing: sectionSpacing) {
+      LegalSectionHeader(text: TermsOfServiceContent.contactHeading)
       LegalBodyText(text:
         "If you have any questions about these Terms and Conditions, please contact us:"
       )

@@ -17,7 +17,7 @@ struct SchoolMatchChooserSheet: View {
           }
         }
       }
-      .navigationTitle("Select the Correct School")
+      .navigationTitle("Select the correct school")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {

@@ -273,7 +273,7 @@ final class CoachDetailComponentsTests: XCTestCase {
     let validationErrors = [
       "firstName": "First name is required",
       "lastName": "Last name is required",
-      "email": "Invalid email format"
+      "email": "Enter a valid email address"
     ]
 
     let form = CoachEditForm(

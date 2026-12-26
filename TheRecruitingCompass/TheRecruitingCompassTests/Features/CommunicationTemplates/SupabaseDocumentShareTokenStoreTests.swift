@@ -20,6 +20,8 @@ final class SupabaseDocumentShareTokenStoreTests: XCTestCase {
     super.tearDown()
   }
 
+  private let fixedNow = Date(timeIntervalSince1970: 1_796_000_000)
+
   private func makeStore(status: Int = 200, body: String) -> SupabaseDocumentShareTokenStore {
     captured = Captured()
     let captured = captured
@@ -43,7 +45,8 @@ final class SupabaseDocumentShareTokenStoreTests: XCTestCase {
       supabaseKey: "anon-key",
       options: SupabaseClientOptions(global: .init(session: URLSession(configuration: config)))
     )
-    return SupabaseDocumentShareTokenStore(client: client)
+    let now = fixedNow
+    return SupabaseDocumentShareTokenStore(client: client, now: { now })
   }
 
   private static func read(_ stream: InputStream) -> Data {
@@ -77,6 +80,18 @@ final class SupabaseDocumentShareTokenStoreTests: XCTestCase {
     XCTAssertEqual(request.url?.path, "/rest/v1/document_share_tokens")
     XCTAssertEqual(params["document_id"], "eq.doc-1")
     XCTAssertEqual(params["revoked_at"]?.lowercased(), "is.null")
+  }
+
+  /// Web's list policy already hides expired rows; the explicit filter keeps iOS from reusing a dead
+  /// `/d/<token>` link if that policy ever loosens (web#2110).
+  func test_activeTokens_excludesExpiredByAskingForFutureExpiry() async throws {
+    let store = makeStore(body: "[]")
+
+    _ = try await store.activeTokens(documentId: "doc-1")
+
+    let params = query(try XCTUnwrap(captured.requests.first))
+    let expected = "gt." + ISO8601DateFormatter().string(from: fixedNow)
+    XCTAssertEqual(params["expires_at"], expected)
   }
 
   func test_insertToken_sendsOnlyDocumentId() async throws {

@@ -5,6 +5,7 @@
 //  Created by Chris Andrikanich on 2/5/26.
 //
 
+import LocalAuthentication
 import SwiftUI
 import Supabase
 import UIKit
@@ -29,11 +30,11 @@ struct TheRecruitingCompassApp: App {
   @State private var featureFlagStore: FeatureFlagStore
   @State private var billingSession: BillingSession
   @State private var showResetPassword = false
-  @State private var showBiometricLock = false
   @State private var pendingResetPasswordFromDeepLink = false
   @State private var pendingInvite: PendingInvite?
   @State private var pendingGuardianClaim: PendingInvite?
   @State private var pendingPushDestination: NotificationDestination?
+  @State private var pendingNextUpLink = PendingNextUpLink()
   @Environment(\.accessibilityReduceMotion) var reduceMotion
 
   init() {
@@ -42,6 +43,8 @@ struct TheRecruitingCompassApp: App {
     // RevenueCat stays stopped until a parent signs in (BillingSession): nothing reaches it at launch.
     let launch = BillingSession.launchDependencies(role: { AuthManager.shared.user?.role })
     _featureFlagStore = State(initialValue: launch.flags)
+    let flags = launch.flags
+    FamilyManager.shared.isBootstrapEmbedEnabled = { flags.isEnabled(.dashboardBootstrapEmbed) }
     _billingSession = State(initialValue: launch.billing)
     BrandFont.configureNavigationBarAppearance()
     if LaunchEnvironment.disablesAnimations(arguments: ProcessInfo.processInfo.arguments) {
@@ -57,15 +60,18 @@ struct TheRecruitingCompassApp: App {
         if case .updateRequired(let version) = appUpdateManager.status {
           UpdateRequiredView(requiredVersion: version)
             .transition(.opacity)
-        } else if authManager.isCheckingSession {
+        } else if rootRoute == .checkingSession {
           SessionLoadingView()
-        } else if authManager.isAuthenticated {
+        } else if rootRoute == .locked {
+          BiometricLockView(authManager: authManager)
+        } else if rootRoute == .signedIn {
           AuthenticatedContent(
             authManager: authManager,
             familyManager: familyManager,
             onboardingManager: onboardingManager,
             networkMonitor: networkMonitor,
-            pendingPushDestination: $pendingPushDestination
+            pendingPushDestination: $pendingPushDestination,
+            pendingNextUp: pendingNextUpBinding
           )
           .task {
             UNUserNotificationCenter.current().delegate = PushNotificationManager.shared
@@ -101,12 +107,12 @@ struct TheRecruitingCompassApp: App {
           }
         }
       }
-      .alert("Update Available", isPresented: updatePromptBinding) {
+      .alert("Update available", isPresented: updatePromptBinding) {
         Button("Update") {
           appUpdateManager.dismissUpdatePrompt()
           UIApplication.shared.open(AppInfo.appStoreURL)
         }
-        Button("Not Now", role: .cancel) {
+        Button("Not now", role: .cancel) {
           appUpdateManager.dismissUpdatePrompt()
         }
       } message: {
@@ -120,21 +126,10 @@ struct TheRecruitingCompassApp: App {
         reduceMotion ? nil : .easeInOut(duration: 0.2),
         value: authManager.isCheckingSession
       )
-      .overlay {
-        if showBiometricLock && !appUpdateManager.isUpdateRequired {
-          BiometricLockView(
-            authManager: authManager,
-            onSuccess: { showBiometricLock = false },
-            onFailure: {
-              showBiometricLock = false
-              // logout() logs a failed server sign-out and still clears local state, and never throws in practice;
-              // `try?` only discards the throwing signature, so there is nothing to show the user.
-              Task { try? await authManager.logout() }
-            }
-          )
-          .transition(.opacity)
-        }
-      }
+      .animation(
+        reduceMotion ? nil : .easeInOut(duration: 0.2),
+        value: authManager.isLocked
+      )
       .overlay {
         if !authManager.isAuthenticated {
           TurnstileChallengeOverlay()
@@ -161,13 +156,10 @@ struct TheRecruitingCompassApp: App {
       .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
         Task { await appUpdateManager.checkIfStale() }
         Task { await featureFlagStore.refresh() }
+        // A plan can be paid for on another device, or lapse, while the app is in the background.
+        if authManager.isAuthenticated { Task { await entitlementStore.refresh() } }
       }
-      .task {
-        if authManager.isAuthenticated && authManager.biometricEnabled {
-          showBiometricLock = true
-        }
-      }
-      .alert("Enable Face ID?", isPresented: $authManager.pendingBiometricEnrollmentOffer) {
+      .alert("Enable \(LABiometryType.current.displayName)?", isPresented: $authManager.pendingBiometricEnrollmentOffer) {
         Button("Enable") {
           do {
             try authManager.enableBiometrics()
@@ -177,20 +169,22 @@ struct TheRecruitingCompassApp: App {
           }
           authManager.pendingBiometricEnrollmentOffer = false
         }
-        Button("Not Now", role: .cancel) {
+        Button("Not now", role: .cancel) {
           authManager.pendingBiometricEnrollmentOffer = false
         }
       } message: {
-        Text("Sign in quickly and securely with Face ID on future visits.")
+        Text("Sign in quickly and securely with \(LABiometryType.current.displayName) on future visits.")
       }
       .onOpenURL { url in
         handleDeepLink(url)
       }
       // AuthManager clears the user from several paths (logout, failed session restore,
       // aborted signup), so key off the user id itself rather than any one of them.
-      .onChange(of: authManager.user?.id) { previousUserId, _ in
-        guard previousUserId != nil else { return }
-        resetUserScopedState()
+      .tracksSharedItemsOwner(
+        userId: authManager.user?.id, isCheckingSession: authManager.isCheckingSession,
+        deletionRequestedAt: ProfileServiceImpl().getDeletionStatus, reset: resetUserScopedState)
+      .onChange(of: featureFlagStore.isEnabled(.shareInbox), initial: true) { _, isEnabled in
+        SharedItemStore.shared.setAcceptsItems(isEnabled)
       }
       // The store already reads as "not loaded" for a family it hasn't fetched; this makes it fetch.
       .onChange(of: familyManager.familyUnitId) { _, selected in
@@ -198,6 +192,8 @@ struct TheRecruitingCompassApp: App {
         Task { await entitlementStore.load(familyUnitId: selected) }
       }
       .onChange(of: authManager.isCheckingSession) { _, isChecking in
+        if !isChecking { pendingNextUpLink.sessionCheckEnded(isAuthenticated: authManager.isAuthenticated) }
+        if !isChecking { UserScopedStateReset.sessionCheckFinished(isAuthenticated: authManager.isAuthenticated) }
         if !isChecking, !authManager.isAuthenticated, pendingResetPasswordFromDeepLink {
           pendingResetPasswordFromDeepLink = false
           showResetPassword = true
@@ -213,12 +209,12 @@ struct TheRecruitingCompassApp: App {
         }
       )
       .sheet(
-        item: $pendingInvite,
+        item: onceLaunched($pendingInvite),
         onDismiss: { Task { await familyManager.loadFamilyData() } },
         content: { pending in InviteJoinView(viewModel: InviteJoinViewModel(token: pending.id)) }
       )
       .sheet(
-        item: $pendingGuardianClaim,
+        item: onceLaunched($pendingGuardianClaim),
         onDismiss: { Task { await familyManager.loadFamilyData() } },
         content: { pending in GuardianClaimView(viewModel: GuardianClaimViewModel(token: pending.id)) }
       )
@@ -232,6 +228,28 @@ struct TheRecruitingCompassApp: App {
       .environment(featureFlagStore)
       .environment(billingSession)
     }
+    .commands { GoCommands() }
+  }
+
+  private var pendingNextUpBinding: Binding<NextUpDestination?> {
+    Binding(
+      get: { pendingNextUpLink.ready(isLocked: authManager.isLocked) },
+      set: { if $0 == nil { pendingNextUpLink.clear() } }
+    )
+  }
+
+  private var rootRoute: RootRoute {
+    .route(
+      isUpdateRequired: appUpdateManager.isUpdateRequired, isCheckingSession: authManager.isCheckingSession,
+      isLocked: authManager.isLocked, isAuthenticated: authManager.isAuthenticated)
+  }
+
+  /// An invite acts on the signed-in account, so its link waits for the session check and Face ID.
+  private func onceLaunched(_ invite: Binding<PendingInvite?>) -> Binding<PendingInvite?> {
+    Binding(
+      get: { rootRoute == .signedIn || rootRoute == .signedOut ? invite.wrappedValue : nil },
+      set: { invite.wrappedValue = $0 }
+    )
   }
 
   private var updatePromptBinding: Binding<Bool> {
@@ -245,6 +263,7 @@ struct TheRecruitingCompassApp: App {
 
   /// App-lifetime state that belongs to one user.
   private func resetUserScopedState() {
+    pendingNextUpLink.clear()
     UserScopedStateReset.run(
       familyManager: familyManager,
       nuxProgressManager: nuxProgressManager,
@@ -283,6 +302,9 @@ struct TheRecruitingCompassApp: App {
     case .guardianClaim(let token):
       guard featureFlagStore.isEnabled(.guardianClaim) else { return }
       pendingGuardianClaim = PendingInvite(id: token)
+    case .nextUp(let destination):
+      pendingNextUpLink.receive(
+        destination, isCheckingSession: authManager.isCheckingSession, isAuthenticated: authManager.isAuthenticated)
     case .unknown:
       break
     }
@@ -297,8 +319,13 @@ private struct AuthenticatedContent: View {
   let onboardingManager: OnboardingManager
   let networkMonitor: NetworkMonitor
   @Binding var pendingPushDestination: NotificationDestination?
+  @Binding var pendingNextUp: NextUpDestination?
   @Environment(NuxProgressManager.self) private var nuxProgressManager
   @Environment(AppUpdateManager.self) private var appUpdateManager
+
+  /// A foreground inside this window of the last family read skips the re-read; membership changes made in-app
+  /// reload explicitly, so only a change made elsewhere can wait for the next foreground after it.
+  private static let foregroundFamilyReloadWindow: TimeInterval = 60
 
   var body: some View {
     ZStack(alignment: .top) {
@@ -315,13 +342,18 @@ private struct AuthenticatedContent: View {
     }
     // A parent removed from (or a member of a deleted) family reaches the gate on the next foreground.
     .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
-      Task { await familyManager.loadFamilyData() }
+      Task { await familyManager.loadFamilyData(unlessFresherThan: Self.foregroundFamilyReloadWindow) }
     }
     // Joining or creating a family on the gate (or via an invite or claim sheet) must re-evaluate onboarding, or a
     // parent who just joined would land in the wizard instead of the dashboard.
     .onChange(of: familyManager.membership) { old, new in
+      // No longer in the family whose steps the widget shows.
+      if new == .none { WidgetSnapshotStore.shared.clear() }
       guard FamilyGate.shouldReevaluateOnboarding(from: old, to: new) else { return }
       Task { await onboardingManager.loadStatus(isInFamily: true) }
+    }
+    .onChange(of: familyManager.selectedAthleteId) { previousId, _ in
+      WidgetSnapshotStore.shared.viewedAthleteChanged(from: previousId, isSignedIn: authManager.isAuthenticated)
     }
     // Keyed by user id, not isAuthenticated: resetUserScopedState() puts onboarding back to
     // "loading", so any change of user must reload it or routing would stall.
@@ -354,7 +386,7 @@ private struct AuthenticatedContent: View {
           Task { await onboardingManager.loadStatus(isInFamily: familyManager.membership == .member) }
         })
       } else {
-        AdaptiveRootView(pendingPushDestination: $pendingPushDestination)
+        AdaptiveRootView(pendingPushDestination: $pendingPushDestination, pendingNextUp: $pendingNextUp)
           .task { appUpdateManager.evaluateWhatsNew() }
           .sheet(item: whatsNewBinding) { release in
             WhatsNewView(release: release, onDismiss: appUpdateManager.dismissWhatsNew)

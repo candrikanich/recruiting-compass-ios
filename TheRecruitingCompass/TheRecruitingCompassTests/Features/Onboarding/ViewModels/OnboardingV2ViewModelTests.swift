@@ -484,7 +484,7 @@ final class StubFamilyService: FamilyManaging, @unchecked Sendable {
   func fetchPendingInvitations() async throws -> [FamilyInvitation] { [] }
   func fetchInvitationsAddressed(toEmail email: String) async throws -> [FamilyInvitation] { [] }
   func revokeInvitation(id: String) async throws {}
-  func resendInvitation(id: String, email: String, role: String, familyUnitId: String?) async throws {}
+  func resendInvitation(id: String) async throws {}
   func lookupInviteByToken(_ token: String) async throws -> InviteDetails {
     fatalError("Not used in onboarding v2 tests")
   }
@@ -498,9 +498,11 @@ final class StubFamilyService: FamilyManaging, @unchecked Sendable {
 final class StubNcaaDatabase: NcaaDatabaseManaging, @unchecked Sendable {
   var stubbedResult: NcaaLookupResult?
   private(set) var lookupCallCount = 0
+  private(set) var lastCollegeId: String?
 
-  func lookup(schoolName: String) async -> NcaaLookupResult? {
+  func lookup(schoolName: String, collegeId: String?) async -> NcaaLookupResult? {
     lookupCallCount += 1
+    lastCollegeId = collegeId
     return stubbedResult
   }
 }
@@ -544,7 +546,7 @@ actor SpyFaviconService: SchoolFaviconManaging {
   }
 }
 
-// MARK: - addSchool enrichment parity with Schools-page "Add School" flow
+// MARK: - addSchool enrichment parity with Schools-page "Add school" flow
 
 extension OnboardingV2Suites {
 @Suite("OnboardingV2ViewModel — addSchool enrichment")

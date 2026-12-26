@@ -22,7 +22,7 @@ enum Sentiment: String, Codable, CaseIterable, Sendable {
 
   var displayName: String {
     switch self {
-    case .veryPositive: return String(localized: "Very Positive")
+    case .veryPositive: return String(localized: "Very positive")
     case .positive: return String(localized: "Positive")
     case .neutral: return String(localized: "Neutral")
     case .negative: return String(localized: "Negative")
