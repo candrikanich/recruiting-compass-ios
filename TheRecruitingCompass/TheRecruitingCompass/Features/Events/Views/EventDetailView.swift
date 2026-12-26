@@ -14,6 +14,7 @@ struct EventDetailView: View {
   }
 
   @State private var viewModel: EventDetailViewModel
+  @State private var isPushSettled = false
   @Environment(\.dismiss) private var dismiss
 
   @MainActor
@@ -33,21 +34,25 @@ struct EventDetailView: View {
 
   var body: some View {
     Group {
-      if viewModel.isLoading && viewModel.event == nil {
-        ProgressView("Loading event...")
-          .accessibilityLabel(String(localized: "Loading event details"))
-      } else if viewModel.event == nil && viewModel.isNotFound {
+      if viewModel.event == nil && viewModel.isNotFound {
         notFoundView
       } else if let errorMessage = viewModel.errorMessage, viewModel.event == nil {
         errorState(message: errorMessage)
-      } else if let event = viewModel.event {
-        eventContent(event)
-      } else {
+      } else if viewModel.event == nil && !viewModel.isLoading && isPushSettled {
         loadingOrEmptyState
+      } else {
+        SkeletonReveal(isLoading: PushSettle.gate(viewModel.event, isSettled: isPushSettled) == nil) {
+          DetailSkeleton(label: String(localized: "Loading event details"))
+        } content: {
+          if let event = viewModel.event {
+            eventContent(event)
+          }
+        }
       }
     }
-    .navigationTitle(viewModel.event?.name ?? "Event")
+    .navigationTitle(PushSettle.gate(viewModel.event, isSettled: isPushSettled)?.name ?? "Event")
     .navigationBarTitleDisplayMode(.inline)
+    .onPushSettled($isPushSettled)
     .writeGated(by: viewModel.writeGate)
     .toolbar { toolbarMenu }
     .toolbar(.hidden, for: .tabBar)
@@ -59,6 +64,7 @@ struct EventDetailView: View {
         onSave: { Task { await viewModel.updateEvent() } },
         onCancel: { viewModel.showEditSheet = false }
       )
+      .errorAlert($viewModel.errorMessage)
     }
     .sheet(isPresented: $viewModel.showQuickLogSheet) {
       QuickLogInteractionSheet(
@@ -68,6 +74,7 @@ struct EventDetailView: View {
         onSave: { Task { await viewModel.logInteraction() } },
         onCancel: { viewModel.showQuickLogSheet = false }
       )
+      .errorAlert($viewModel.errorMessage)
     }
     .confirmationDialog("Delete event", isPresented: $viewModel.showDeleteConfirmation, titleVisibility: .visible) {
       Button("Delete", role: .destructive) { Task { await viewModel.deleteEvent() } }
@@ -76,7 +83,9 @@ struct EventDetailView: View {
       Text("Are you sure you want to delete this event? This action cannot be undone.")
     }
     .alert("Error", isPresented: .init(
-      get: { viewModel.errorMessage != nil && viewModel.event != nil },
+      get: {
+        viewModel.errorMessage != nil && viewModel.event != nil && !viewModel.showEditSheet && !viewModel.showQuickLogSheet
+      },
       set: { if !$0 { viewModel.errorMessage = nil } }
     ), presenting: viewModel.errorMessage) { _ in
       Button("Retry") { Task { await viewModel.loadAll() } }
@@ -105,8 +114,7 @@ struct EventDetailView: View {
   @ViewBuilder
   private var loadingOrEmptyState: some View {
     VStack(spacing: Layout.errorSpacing) {
-      ProgressView("Loading event...")
-        .accessibilityLabel(String(localized: "Loading event details"))
+      Text("Couldn't load this event.")
       Button("Retry") { Task { await viewModel.loadAll() } }
         .buttonStyle(.bordered)
     }
@@ -125,12 +133,10 @@ struct EventDetailView: View {
       Text("Event not found")
         .font(.brand(.headline))
         .foregroundStyle(.secondary)
-      Button("Return to events") {
+      Button("Go back") {
         dismiss()
       }
       .buttonStyle(.bordered)
-      .accessibilityLabel(String(localized: "Return to Events"))
-      .accessibilityHint("Dismisses this screen and returns to the events list")
     }
     .padding()
     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -140,7 +146,8 @@ struct EventDetailView: View {
 
   @ToolbarContentBuilder
   private var toolbarMenu: some ToolbarContent {
-    if viewModel.event != nil {
+    // The menu depends on the loaded event; adding it mid-push would rebuild the bar during the zoom.
+    if PushSettle.gate(viewModel.event, isSettled: isPushSettled) != nil {
       ToolbarItemGroup(placement: .primaryAction) {
         Menu {
           if viewModel.event?.attended != true {

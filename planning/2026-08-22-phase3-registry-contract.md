@@ -77,7 +77,7 @@ buildPrepBaseballUrl(state, name):
   if !code: return null
   slug = slugifyPlayerName(name):    // lower; drop ['".]; [^a-z0-9]+ -> '-'; trim leading/trailing '-'
   if !slug: return null
-  return `${BASE}/${code}/${slug}`   // e.g. .../profiles/OH/owen-andrikanich
+  return `${BASE}/${code}/${slug}`   // e.g. .../profiles/OH/sam-carter
 ```
 iOS mirrors the SAME `STATE_CODES` + `STATE_NAME_TO_CODE` table and the SAME slugify regex. Editor: PBR row keeps a `prep_baseball_state` input (US-state picker) as today on web; the profile link renders when state + name resolve. Keep `prep_baseball_state` surfaced.
 

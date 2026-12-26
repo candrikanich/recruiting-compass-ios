@@ -48,8 +48,8 @@ final class AppStoreScreenshotTests: XCTestCase {
     capture("07-timeline")
     openSection("Performance")
     capture("08-performance")
-    openSection("Events")
-    capture("09-events")
+    openSection("Calendar")
+    capture("09-calendar")
   }
 
   // MARK: - Helpers
@@ -61,11 +61,11 @@ final class AppStoreScreenshotTests: XCTestCase {
 
     let email = app.textFields.firstMatch
     XCTAssertTrue(email.waitForExistence(timeout: 10))
-    email.tap()
+    XCTAssertTrue(email.tapUntilFocused(), "Email field never took keyboard focus")
     email.typeText("jordan@example.com")
 
     let password = app.secureTextFields.firstMatch
-    password.tap()
+    XCTAssertTrue(password.tapUntilFocused(), "Password field never took keyboard focus")
     password.typeText("DemoPassword1")
 
     app.buttons["Sign in to account"].tap()
@@ -98,12 +98,12 @@ final class AppStoreScreenshotTests: XCTestCase {
       sleep(1)
     }
     let navigator = MainTabNavigator(app: app)
-    let tabs = ["Dashboard", "Schools", "Coaches", "Interactions"]
+    let tabs = ["Home", "Schools", "Coaches", "Interactions"]
     if tabs.contains(title) {
       let tab = MainTabNavigator.Tab(rawValue: title)!
       XCTAssertTrue(navigator.goTo(tab), "Tab \(title) not reached")
     } else {
-      openMoreRow(title == "Timeline" ? "Recruiting timeline" : title, navigator: navigator)
+      openMoreRow(title, navigator: navigator)
     }
     sleep(3)
   }

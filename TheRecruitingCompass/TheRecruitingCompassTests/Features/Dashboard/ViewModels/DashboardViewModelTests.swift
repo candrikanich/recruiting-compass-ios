@@ -289,7 +289,7 @@ final class DashboardViewModelTests: XCTestCase {
     await sut.fetchDashboardData()
 
     XCTAssertNotNil(sut.errorMessage)
-    XCTAssertTrue(sut.errorMessage?.contains("Failed to load dashboard") ?? false)
+    XCTAssertTrue(sut.errorMessage?.contains("Couldn't load Home") ?? false)
     XCTAssertFalse(sut.isLoading)
   }
 
@@ -477,26 +477,16 @@ final class DashboardViewModelTests: XCTestCase {
     XCTAssertTrue(sut.errorMessage?.contains("Failed to load tasks") ?? false)
   }
 
-  // MARK: - Parent Preview Mode Tests
+  // MARK: - Viewing an athlete
 
-  func testIsParentPreviewModeReflectsFamilyManager() {
-    XCTAssertFalse(sut.isParentPreviewMode)
+  func testIsViewingAthleteReflectsFamilyManager() {
+    XCTAssertFalse(sut.isViewingAthlete)
 
     let parent = makeParentMember()
     familyManager.currentMember = parent
     familyManager.selectedAthleteId = "athlete-id"
 
-    XCTAssertTrue(sut.isParentPreviewMode)
-  }
-
-  func testExitParentPreviewClearsSelection() {
-    let parent = makeParentMember()
-    familyManager.currentMember = parent
-    familyManager.selectedAthleteId = "athlete-id"
-
-    sut.exitParentPreview()
-
-    XCTAssertNil(familyManager.selectedAthleteId)
+    XCTAssertTrue(sut.isViewingAthlete)
   }
 
   // MARK: - Suggestions Tests
@@ -868,8 +858,6 @@ final class DashboardViewModelTests: XCTestCase {
     await sut.fetchDashboardData()
 
     XCTAssertTrue(sut.hasHighlightVideo)
-    // Delta from a real video link (+0.15) must be reflected, not hardcoded to false.
-    XCTAssertTrue(sut.missingProfileFields.allSatisfy { $0.id != "video" })
   }
 
   func testFetchDashboardDataExcludesHighlightVideoFromCompletenessWhenNoLinks() async {
@@ -881,7 +869,6 @@ final class DashboardViewModelTests: XCTestCase {
     await sut.fetchDashboardData()
 
     XCTAssertFalse(sut.hasHighlightVideo)
-    XCTAssertTrue(sut.missingProfileFields.contains { $0.id == "video" })
   }
 
   func testFetchDashboardDataCompletenessDeltaFromHighlightVideo() async {

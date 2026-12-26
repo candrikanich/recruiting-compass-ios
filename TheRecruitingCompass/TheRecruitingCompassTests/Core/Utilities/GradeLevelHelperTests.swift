@@ -87,7 +87,7 @@ final class GradeLevelHelperTests: XCTestCase {
   }
 
   // Regression: rising junior in summer must read as junior, not sophomore (July 1 pivot).
-  // Owen, grad 2028, viewed Aug 2026 -> grade 11 (was 10 under old Sept pivot).
+  // Sam, grad 2028, viewed Aug 2026 -> grade 11 (was 10 under old Sept pivot).
   func testCalculateCurrentGrade_August_RisingJunior_IsJunior() {
     let refAug = date(2026, 8, 10)
     XCTAssertEqual(GradeLevelHelper.calculateCurrentGrade(graduationYear: 2028, referenceDate: refAug), 11)
@@ -156,6 +156,15 @@ final class GradeLevelHelperTests: XCTestCase {
     var utc = Calendar(identifier: .gregorian)
     utc.timeZone = TimeZone(identifier: "UTC")!
     return utc.date(from: DateComponents(year: year, month: month, day: day, hour: 12))!
+  }
+
+  func testGraduationYearRows_noYearSaved_startsUnchosen() {
+    XCTAssertEqual(GradeLevelHelper.graduationYearRows(saved: nil, allowed: [2027, 2028]), [nil, 2027, 2028])
+  }
+
+  func testGraduationYearRows_alwaysHasARowForTheSavedYear() {
+    XCTAssertEqual(GradeLevelHelper.graduationYearRows(saved: 2027, allowed: [2027, 2028]), [2027, 2028])
+    XCTAssertEqual(GradeLevelHelper.graduationYearRows(saved: 2026, allowed: [2027, 2028]), [2026, 2027, 2028])
   }
 
   private func date(_ year: Int, _ month: Int, _ day: Int) -> Date {

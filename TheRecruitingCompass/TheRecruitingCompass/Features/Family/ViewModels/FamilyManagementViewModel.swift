@@ -502,21 +502,18 @@ final class FamilyManagementViewModel {
 
   func resendInvitation(_ invitation: FamilyInvitation) async {
     let email = invitation.invitedEmail
-    let role = invitation.role
 
     isLoading = true
     errorMessage = nil
     defer { isLoading = false }
 
     do {
-      try await familyService.resendInvitation(
-        id: invitation.id, email: email, role: role, familyUnitId: invitation.familyUnitId ?? inviteFamilyId
-      )
+      try await familyService.resendInvitation(id: invitation.id)
       await loadPendingInvitations()
       showSuccess("Invite resent to \(email)")
     } catch {
       logger.error("Failed to resend invite: \(error.localizedDescription)")
-      errorMessage = "Couldn't resend the invite. Check your connection and try again."
+      errorMessage = FamilyError.userMessage(for: error, fallback: "Couldn't resend the invite. Check your connection and try again.")
     }
   }
 

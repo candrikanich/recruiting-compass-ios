@@ -30,6 +30,13 @@ enum GradeLevelHelper {
     return Array(floor...(year + 5))
   }
 
+  /// Picker rows. With no year saved the first row is `nil`, so the picker never shows a year nobody chose. A saved
+  /// year outside the allowed range (a class that just graduated) keeps its row: the selection needs one.
+  static func graduationYearRows(saved: Int?, allowed: [Int] = allowedGraduationYears) -> [Int?] {
+    guard let saved else { return [nil] + allowed }
+    return allowed.contains(saved) ? allowed : ([saved] + allowed).sorted()
+  }
+
   /// Returns current grade (9–12) for the given graduation year, using a July 1 roll pivot.
   /// Formula: 12 - (graduationYear - schoolYearEndYear), clamped to 9...12.
   static func calculateCurrentGrade(graduationYear: Int) -> Int {

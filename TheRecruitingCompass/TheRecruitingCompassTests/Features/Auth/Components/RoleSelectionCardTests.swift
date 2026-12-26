@@ -35,7 +35,7 @@ final class RoleSelectionCardTests: XCTestCase {
 
   func testUserRoleDisplayNames() {
     XCTAssertEqual(UserRole.parent.displayName, "Parent")
-    XCTAssertEqual(UserRole.player.displayName, "Player")
+    XCTAssertEqual(UserRole.player.displayName, "Athlete")
   }
 
   func testUserRoleIcons() {
@@ -43,9 +43,18 @@ final class RoleSelectionCardTests: XCTestCase {
     XCTAssertNotNil(UserRole.player.icon)
   }
 
-  func testUserRoleDescriptions() {
-    XCTAssertFalse(UserRole.parent.description.isEmpty)
-    XCTAssertFalse(UserRole.player.description.isEmpty)
+  func testSignupWordingMatchesWeb() {
+    XCTAssertEqual(UserRole.parent.signupTitle, "I'm a parent")
+    XCTAssertEqual(UserRole.parent.description, "You set things up, then invite your athlete.")
+    XCTAssertEqual(UserRole.player.signupTitle, "I'm the athlete")
+    XCTAssertEqual(UserRole.player.description, "You run your own list, and a parent can join you.")
+  }
+
+  func testVoiceOverReadsTheChoiceWithItsExplanation() {
+    XCTAssertEqual(
+      UserRole.player.signupAccessibilityLabel,
+      "I'm the athlete. You run your own list, and a parent can join you."
+    )
   }
 
   func testUserRoleRequiresFamilyCode() {

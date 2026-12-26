@@ -13,13 +13,20 @@ final class AuthManager: AuthManaging {
 
   var isAuthenticated = false
   var isCheckingSession = true
+  /// A session restored at launch waits for Face ID. Signing in with a password never locks.
+  private(set) var isLocked = false
   var user: User?
   var session: Session?
   var pendingBiometricEnrollmentOffer: Bool = false
   private(set) var parentSignupThisSession: ParentSignupKind?
 
+  /// Changes whenever the signed-in account does, so a request still in flight can tell its answer is late.
+  private var accountGeneration = 0
+  /// The last sign-in or sign-out asked for. The next one starts when it ends.
+  private var lastAccountAction: Task<Void, Never>?
+
   private let keychain = KeychainHelper.shared
-  /// Saves a new signup's session to the Keychain; a seam so a test can make it fail.
+  /// Saves a new sign-in's session to the Keychain; a seam so a test can make it fail.
   private let persistSession: (Session) throws -> Void
   private static let sessionKeyName = "savedSession"
   private let sessionKey = AuthManager.sessionKeyName
@@ -27,6 +34,10 @@ final class AuthManager: AuthManaging {
   private let biometricEnabledKey = "biometricEnabled"
   private let biometricService: any BiometricServiceProtocol
   private let accountProvisioning: any AccountProvisioning
+  private let widgetSnapshots: WidgetSnapshotStore
+  private let signOutPatience: Duration
+  /// nil uses the shared manager, resolved at sign-out: it reads `AuthManager.shared` when created.
+  private let pushNotifications: (any PushNotificationManaging)?
 
   var biometricEnabled: Bool {
     (try? keychain.load(Bool.self, forKey: biometricEnabledKey)) ?? false
@@ -36,8 +47,14 @@ final class AuthManager: AuthManaging {
     supabaseManager: (any SupabaseManaging)? = nil,
     biometricService: (any BiometricServiceProtocol)? = nil,
     accountProvisioning: (any AccountProvisioning)? = nil,
-    persistSession: ((Session) throws -> Void)? = nil
+    persistSession: ((Session) throws -> Void)? = nil,
+    signOutPatience: Duration = .seconds(10),
+    widgetSnapshots: WidgetSnapshotStore = .shared,
+    pushNotifications: (any PushNotificationManaging)? = nil
   ) {
+    self.signOutPatience = signOutPatience
+    self.widgetSnapshots = widgetSnapshots
+    self.pushNotifications = pushNotifications
     self.persistSession = persistSession ?? { try KeychainHelper.shared.save($0, forKey: AuthManager.sessionKeyName) }
     self.supabaseManager = supabaseManager ?? SupabaseManager.shared
     self.biometricService = biometricService ?? BiometricService()
@@ -67,7 +84,21 @@ final class AuthManager: AuthManaging {
     captchaToken: String,
     beforePublish: (() async throws -> Void)? = nil
   ) async throws {
+    try await inTurn {
+      try await self.performLogin(
+        email: email, password: password, captchaToken: captchaToken, beforePublish: beforePublish
+      )
+    }
+  }
+
+  private func performLogin(
+    email: String,
+    password: String,
+    captchaToken: String,
+    beforePublish: (() async throws -> Void)?
+  ) async throws {
     logger.debug("Attempting login for: \(email.prefix(3))***")
+    var published = false
     do {
       let (user, session) = try await supabaseManager.signIn(email: email, password: password, captchaToken: captchaToken)
       // Run caller's hook, then flush, BEFORE publishing isAuthenticated: anything reacting to
@@ -77,23 +108,33 @@ final class AuthManager: AuthManaging {
       // A throw here (e.g. invite acceptance failed) aborts login entirely: isAuthenticated must
       // never publish true for a caller whose own prerequisite write didn't happen.
       try await beforePublish?()
-      await accountProvisioning.flushPendingOnboardingStep1()
+      await accountProvisioning.flushPendingOnboardingStep1(for: user.id)
+      accountGeneration += 1
       self.user = user
       self.session = session
       self.isAuthenticated = true
+      published = true
 
       // Save session to Keychain
-      try keychain.save(session, forKey: sessionKey)
+      try persistSession(session)
       Analytics.identify(user: user)
       logger.info("Login successful for user: \(user.id, privacy: .private)")
     } catch {
-      self.isAuthenticated = false
+      if published {
+        self.isAuthenticated = false
+      } else {
+        await returnClientToShownAccount()
+      }
       logger.error("Login failed: \(error.localizedDescription)")
       throw error
     }
   }
 
   func establishSession(fromTokenHash tokenHash: String) async throws {
+    try await inTurn { try await self.performEstablishSession(fromTokenHash: tokenHash) }
+  }
+
+  private func performEstablishSession(fromTokenHash tokenHash: String) async throws {
     logger.debug("Establishing session from magiclink token hash")
     do {
       let (user, session) = try await supabaseManager.signInWithTokenHash(tokenHash)
@@ -107,7 +148,8 @@ final class AuthManager: AuthManaging {
       try keychain.save(session, forKey: sessionKey)
 
       // Same ordering guarantee as login()/signup() above.
-      await accountProvisioning.flushPendingOnboardingStep1()
+      await accountProvisioning.flushPendingOnboardingStep1(for: user.id)
+      accountGeneration += 1
       self.user = user
       self.session = session
       self.isAuthenticated = true
@@ -120,9 +162,11 @@ final class AuthManager: AuthManaging {
       // our own published state (both never set, or already reset here if a
       // later step failed) stay consistent.
       try? await supabaseManager.signOut()
+      accountGeneration += 1
       self.user = nil
       self.session = nil
       self.isAuthenticated = false
+      try? keychain.delete(forKey: sessionKey)
       let message = AuthError.userMessage(
         for: error, fallback: "Couldn't sign you in with that link. Check your connection and try again."
       )
@@ -146,6 +190,32 @@ final class AuthManager: AuthManaging {
     skipVerificationEmail: Bool = false,
     marketingEmailOptIn: Bool? = nil,
     beforePublish: (() async throws -> Void)? = nil
+  ) async throws {
+    try await inTurn {
+      try await self.performSignup(
+        email: email, password: password, fullName: fullName, role: role, familyCode: familyCode,
+        dateOfBirth: dateOfBirth, graduationYear: graduationYear, primarySport: primarySport, gender: gender,
+        zipCode: zipCode, captchaToken: captchaToken, skipVerificationEmail: skipVerificationEmail,
+        marketingEmailOptIn: marketingEmailOptIn, beforePublish: beforePublish
+      )
+    }
+  }
+
+  private func performSignup(
+    email: String,
+    password: String,
+    fullName: String,
+    role: UserRole,
+    familyCode: String?,
+    dateOfBirth: String?,
+    graduationYear: Int?,
+    primarySport: String?,
+    gender: String?,
+    zipCode: String?,
+    captchaToken: String,
+    skipVerificationEmail: Bool,
+    marketingEmailOptIn: Bool?,
+    beforePublish: (() async throws -> Void)?
   ) async throws {
     logger.debug("Attempting signup for: \(email.prefix(3))*** role: \(role.rawValue)")
     if let dob = dateOfBirth, COPPAHelper.isUnderAge(dob) {
@@ -185,7 +255,7 @@ final class AuthManager: AuthManaging {
       // own signup-time sport/grad-year metadata has landed in canonical preferences.
       if session != nil {
         try await beforePublish?()
-        await accountProvisioning.flushPendingOnboardingStep1()
+        await accountProvisioning.flushPendingOnboardingStep1(for: user.id)
       }
       // Persist before publishing and before the signal below: a failed save must leave neither a published
       // user nor a first-run signal behind for the next login on this device.
@@ -199,6 +269,7 @@ final class AuthManager: AuthManaging {
       } else {
         parentSignupThisSession = nil
       }
+      accountGeneration += 1
       self.user = user
       self.session = session
       self.isAuthenticated = session != nil
@@ -212,7 +283,8 @@ final class AuthManager: AuthManaging {
       // A later step failed after identify: don't let the next account on this device log under this one.
       if identifiedDuringSignup { Analytics.reset() }
       self.parentSignupThisSession = nil
-      self.isAuthenticated = false
+      // Nothing was published, so an account the app already shows stays signed in.
+      await returnClientToShownAccount()
       logger.error("Signup failed: \(error.localizedDescription)")
       throw error
     }
@@ -220,10 +292,13 @@ final class AuthManager: AuthManaging {
 
   func refreshSession() async throws -> User {
     logger.debug("Refreshing session")
+    let generation = accountGeneration
     do {
       guard let newSession = try await supabaseManager.getCurrentSession() else {
         throw AuthError.serverError("No session after refresh")
       }
+      // The answer belongs to whoever was signed in when it was asked for.
+      guard generation == accountGeneration else { throw CancellationError() }
       self.session = newSession
       self.user = newSession.user
       try keychain.save(newSession, forKey: sessionKey)
@@ -268,7 +343,9 @@ final class AuthManager: AuthManaging {
     }
   }
 
+  /// Ignores an edit for any account but the signed-in one: a save can answer after the account changed.
   func updateUser(_ user: User) {
+    guard user.id == self.user?.id else { return }
     self.user = user
     if var session = session {
       session = Session(
@@ -299,27 +376,13 @@ final class AuthManager: AuthManaging {
 
   func authenticateWithBiometrics() async throws {
     try await biometricService.authenticate(reason: "Sign in to The Recruiting Compass")
+    isLocked = false
   }
 
   func logout() async throws {
-    // Delete device token before clearing user identity
-    await PushNotificationManager.shared.deleteDeviceToken()
-    do {
-      try await supabaseManager.signOut()
-    } catch {
-      // Ignore sign-out errors and continue with local cleanup
-      logger.warning("Sign-out from Supabase failed, local session will be cleared: \(error.localizedDescription)")
-    }
-
-    Analytics.reset()
-    self.user = nil
-    self.parentSignupThisSession = nil
-    self.session = nil
-    self.isAuthenticated = false
-
-    // Clear session from Keychain
-    try? keychain.delete(forKey: sessionKey)
-    disableBiometrics()
+    // When asked, not at its turn: an answer still in flight belongs to the account being left.
+    accountGeneration += 1
+    try await inTurn { await self.performLogout() }
   }
 
   func restoreSession() async {
@@ -329,6 +392,9 @@ final class AuthManager: AuthManaging {
 
     do {
       let savedSession: Session = try keychain.load(Session.self, forKey: sessionKey)
+      // Decided before the network call: if the phone locks during it, the Keychain can't be read and
+      // the app would open unlocked.
+      isLocked = biometricEnabled
       let now = Int(Date.now.timeIntervalSince1970)
 
       if savedSession.expiresAt > now {
@@ -347,8 +413,8 @@ final class AuthManager: AuthManaging {
   /// Attempts to refresh the Supabase session and persist the result to Keychain.
   /// - Parameter fallback: If provided and refresh fails, uses this cached session instead of clearing state.
   private func refreshAndSaveSession(fallback: Session?) async {
-    // Capture Sendable references before hopping off the main actor
     let savedSession = try? keychain.load(Session.self, forKey: sessionKey)
+    let generation = accountGeneration
     let mgr = supabaseManager
     let log = logger
 
@@ -366,6 +432,9 @@ final class AuthManager: AuthManaging {
       return try await mgr.getCurrentSession()
     }.result
 
+    // Checked before every outcome: a late failure must not clear a newer account's session either.
+    guard generation == accountGeneration else { return }
+
     switch result {
     case .success(let newSession):
       if let fetched = newSession {
@@ -375,7 +444,8 @@ final class AuthManager: AuthManaging {
         // Covers a restored/refreshed session for a player who signed up, never had
         // pending_* metadata flushed (e.g. app was killed before login()'s own flush
         // ran), and is only now completing that on relaunch.
-        await accountProvisioning.flushPendingOnboardingStep1()
+        await accountProvisioning.flushPendingOnboardingStep1(for: updatedUser.id)
+        guard generation == accountGeneration else { return }
         self.session = newSession
         self.user = updatedUser
         self.isAuthenticated = true
@@ -398,7 +468,8 @@ final class AuthManager: AuthManaging {
       if let fallback {
         // Refresh failed but cached session is still valid — use it
         logger.warning("Session refresh failed, using cached session: \(error.localizedDescription)")
-        await accountProvisioning.flushPendingOnboardingStep1()
+        await accountProvisioning.flushPendingOnboardingStep1(for: fallback.user.id)
+        guard generation == accountGeneration else { return }
         self.session = fallback
         self.user = fallback.user
         self.isAuthenticated = true
@@ -413,9 +484,90 @@ final class AuthManager: AuthManaging {
   }
 
   private func clearSession() {
+    accountGeneration += 1
     self.session = nil
     self.user = nil
     self.parentSignupThisSession = nil
     self.isAuthenticated = false
+    self.isLocked = false
+    // A launch with an expired session never had a user, so nothing that watches for sign-out would clear it.
+    widgetSnapshots.save(.signedOut)
+  }
+}
+
+// MARK: - Account actions
+
+extension AuthManager {
+  /// Runs sign-ins and sign-outs one at a time, in the order they were asked for, so the Supabase client, the
+  /// Keychain and this object stay on the same account. An action must not start another from inside itself: it
+  /// would wait for its own turn.
+  private func inTurn(_ action: @escaping @MainActor () async throws -> Void) async throws {
+    let previous = lastAccountAction
+    let current = Task {
+      await previous?.value
+      try await action()
+    }
+    lastAccountAction = Task { _ = await current.result }
+    try await current.value
+  }
+
+  /// Keeps the Supabase client on the account the app shows after a sign-in fails.
+  private func returnClientToShownAccount() async {
+    guard let shown = session else { return }
+    // Nothing to do when the client is already on this account: its tokens are the newer ones.
+    if (try? await supabaseManager.currentAuthUserId()) == shown.user.id.lowercased() { return }
+    do {
+      try await supabaseManager.setSession(accessToken: shown.accessToken, refreshToken: shown.refreshToken)
+    } catch {
+      logger.error("Couldn't restore the client session: \(error.localizedDescription)")
+    }
+  }
+
+  /// Waits for `work` no longer than `signOutPatience`, and returns it, possibly still running.
+  @discardableResult
+  private func waitBriefly(for work: @escaping @MainActor () async -> Void) async -> Task<Void, Never> {
+    let (finished, signal) = AsyncStream.makeStream(of: Void.self)
+    let timer = Task { [signOutPatience] in
+      try? await Task.sleep(for: signOutPatience)
+      signal.finish()
+    }
+    let running = Task {
+      await work()
+      timer.cancel()
+      signal.finish()
+    }
+    for await _ in finished {}
+    return running
+  }
+
+  private func performLogout() async {
+    let push = pushNotifications ?? PushNotificationManager.shared
+    // Delete device token before clearing user identity
+    await waitBriefly { await push.deleteDeviceToken() }
+    let request = await waitBriefly { [supabaseManager] in
+      do {
+        try await supabaseManager.signOut()
+      } catch {
+        // Ignore sign-out errors and continue with local cleanup
+        logger.warning("Sign-out from Supabase failed, local session will be cleared: \(error.localizedDescription)")
+      }
+    }
+    // Ended, and returned, before the next account action starts.
+    request.cancel()
+    await request.value
+
+    // Again, with the clear below: a request started during the awaits above read the earlier value.
+    accountGeneration += 1
+    Analytics.reset()
+    self.user = nil
+    self.parentSignupThisSession = nil
+    self.session = nil
+    self.isAuthenticated = false
+    self.isLocked = false
+    widgetSnapshots.save(.signedOut)
+
+    // Clear session from Keychain
+    try? keychain.delete(forKey: sessionKey)
+    disableBiometrics()
   }
 }

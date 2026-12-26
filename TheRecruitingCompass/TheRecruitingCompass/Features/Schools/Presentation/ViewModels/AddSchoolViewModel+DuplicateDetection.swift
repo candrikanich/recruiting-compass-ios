@@ -71,6 +71,7 @@ extension AddSchoolViewModel {
 
   /// Proceed with creating school despite duplicate warning
   func proceedDespiteDuplicate() async -> School? {
+    guard await !writeGate.blocksWrite() else { return nil }
     duplicateLogger.debug("User chose to proceed despite duplicate")
 
     if let duplicateResult, !duplicateResult.allowsCreatingAnyway {
@@ -127,10 +128,12 @@ extension AddSchoolViewModel {
 
     } catch {
       duplicateLogger.error("Failed to create school: \(error.localizedDescription)")
-      submitError = String(localized: "Failed to create school. Please try again.")
+      let message = await writeGate.explanation(for: error)
+        ?? String(localized: "Failed to create school. Please try again.")
+      submitError = message
 
       // Error announcement with haptic feedback
-      announcer.announce("Failed to create school. Please try again.")
+      announcer.announce(message)
 
       return nil
     }

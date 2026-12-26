@@ -64,9 +64,39 @@ enum WhatsNewCatalog {
       version: AppVersion(major: 1, minor: 0, patch: 11),
       highlights: [
         WhatsNewHighlight(
-          systemImage: "magnifyingglass",
+          systemImage: "bookmark",
           title: "Saved searches",
           detail: "Save a search on Schools or Coaches and bring it back from the new Saved menu."
+        ),
+        WhatsNewHighlight(
+          systemImage: "magnifyingglass",
+          title: "Search everything",
+          detail: "Tap the magnifying glass on your Dashboard to find schools, coaches, interactions and events."
+        )
+      ]
+    ),
+    WhatsNewRelease(
+      version: AppVersion(major: 1, minor: 0, patch: 12),
+      highlights: [
+        WhatsNewHighlight(
+          systemImage: "list.bullet",
+          title: "Next up",
+          detail: "Home starts with your most useful next steps, and a new widget puts the first one on your Home Screen."
+        ),
+        WhatsNewHighlight(
+          systemImage: "square.and.arrow.up",
+          title: "Share it here",
+          detail: "On a camp page, a video or a PDF in Files, tap Share, then myCompass. Review it in the app to add it."
+        ),
+        WhatsNewHighlight(
+          systemImage: "calendar",
+          title: "One Calendar",
+          detail: "Events and deadlines are now together, with a month view."
+        ),
+        WhatsNewHighlight(
+          systemImage: "envelope",
+          title: "Recommendation letters",
+          detail: "Track who you've asked and when each letter is due, under Documents."
         )
       ]
     )

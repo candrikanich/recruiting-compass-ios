@@ -3,6 +3,8 @@ import SwiftUI
 struct ForwardCoachEmailsCard: View {
   let address: String
   var familyName: String?
+  /// False on the Forwarded emails screen, which the link would only reopen.
+  var linksToDrafts = true
   let onCopy: () -> Void
   @Environment(FeatureFlagStore.self) private var featureFlags: FeatureFlagStore?
 
@@ -51,12 +53,12 @@ struct ForwardCoachEmailsCard: View {
       .accessibilityElement(children: .combine)
       .accessibilityLabel(String(localized: "Forward coach emails, forwarding address \(address)"))
 
-      if Self.showsDraftsLink(flags: featureFlags) {
+      if linksToDrafts, Self.showsDraftsLink(flags: featureFlags) {
         NavigationLink {
           InboundDraftsView()
         } label: {
           HStack(spacing: 4) {
-            Text("Review forwarded coach emails")
+            Text("Review forwarded emails")
             Image(systemName: "arrow.right")
           }
           .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)

@@ -11,7 +11,7 @@ final class DashboardCustomizationScreenObject {
   // MARK: - Navigation
 
   var navigationTitle: XCUIElement {
-    app.navigationBars["Dashboard"]
+    app.navigationBars["Customize Home"]
   }
 
   var saveButton: XCUIElement {

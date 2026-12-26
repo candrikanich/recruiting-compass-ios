@@ -86,27 +86,27 @@ final class MarketingClipRecorderTests: XCTestCase {
     pause(1)
   }
 
-  /// V3: Dashboard recruiting calendar widget → Deadlines page.
+  /// V3: Dashboard recruiting calendar widget → Calendar.
   private func recordCalendar() {
     pause(1)
     scrollUntilVisible(app.staticTexts["Recruiting calendar"], maxSwipes: 4)
     pause(1)
     swipe(.up, times: 1)
     pause(3)
-    openMoreRow("Deadlines")
+    openMoreRow("Calendar")
     pause(3)
     swipe(.up, times: 1)
     pause(2.5)
   }
 
-  /// V2: Coach emails → review a forwarded email → save as interaction → coach detail shows it.
+  /// V2: Forwarded emails → review a forwarded email → save as interaction → coach detail shows it.
   private func recordForwardedEmail() {
-    openMoreRow("Coach emails")
+    openMoreRow("Forwarded emails")
     pause(3)
-    let confirm = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Confirm")).firstMatch
+    let confirm = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Review and log")).firstMatch
     XCTAssertTrue(confirm.waitForExistence(timeout: 10), "No pending forwarded-email draft (reseed?)")
     confirm.tap()
-    XCTAssertTrue(app.navigationBars["Review coach email"].waitForExistence(timeout: 10), "Review sheet did not open")
+    XCTAssertTrue(app.navigationBars["Review forwarded email"].waitForExistence(timeout: 10), "Review sheet did not open")
     pause(2.5)
     // The draft pre-fills the Log Interaction form; its submit button sits at the bottom.
     let save = app.buttons["Log interaction"]
@@ -117,7 +117,7 @@ final class MarketingClipRecorderTests: XCTestCase {
     XCTAssertTrue(save.exists, "Log Interaction button not found")
     pause(1)
     save.tap()
-    XCTAssertTrue(app.navigationBars["Review coach email"].waitForNonExistence(timeout: 15), "Draft was not saved")
+    XCTAssertTrue(app.navigationBars["Review forwarded email"].waitForNonExistence(timeout: 15), "Draft was not saved")
     pause(2.5)
     tapTab("Coaches")
     pause(1)
@@ -208,11 +208,12 @@ final class MarketingClipRecorderTests: XCTestCase {
     pause(2.5)
   }
 
-  /// More → Events → + → type → name → save → the events calendar.
+  /// More → Calendar → + → Add event → type → name → save → the events calendar.
   private func recordAddEvent() {
-    openMoreRow("Events")
+    openMoreRow("Calendar")
     pause(1)
-    tapRequired(app.navigationBars.buttons["Add new event"], "Add new event")
+    tapRequired(app.navigationBars.buttons["Add to calendar"], "Add to calendar")
+    tapRequired(app.buttons["Add event"].firstMatch, "Add event")
     XCTAssertTrue(app.navigationBars["Add new event"].waitForExistence(timeout: 10), "Add New Event did not open")
     pause(1)
     choose("Unofficial visit", in: "event-type-picker")
@@ -375,11 +376,11 @@ final class MarketingClipRecorderTests: XCTestCase {
 
     let email = app.textFields.firstMatch
     XCTAssertTrue(email.waitForExistence(timeout: 10))
-    email.tap()
+    XCTAssertTrue(email.tapUntilFocused(), "Email field never took keyboard focus")
     email.typeText("jordan@example.com")
 
     let password = app.secureTextFields.firstMatch
-    password.tap()
+    XCTAssertTrue(password.tapUntilFocused(), "Password field never took keyboard focus")
     password.typeText("DemoPassword1")
 
     app.buttons["Sign in to account"].tap()
@@ -407,8 +408,8 @@ final class MarketingClipRecorderTests: XCTestCase {
 
   private func resetToDashboard() {
     popToRoot()
-    tapTab("Dashboard")
-    app.tabBars.buttons["Dashboard"].tap() // re-tapping the selected tab scrolls it to the top
+    tapTab("Home")
+    app.tabBars.buttons["Home"].tap() // re-tapping the selected tab scrolls it to the top
     sleep(2)
   }
 

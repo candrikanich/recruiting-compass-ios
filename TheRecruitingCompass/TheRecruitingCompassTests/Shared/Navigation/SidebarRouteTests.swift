@@ -16,7 +16,7 @@ final class SidebarRouteTests: XCTestCase {
       SidebarRoute(destination: .offers, morePath: [.offerDetail(offerId: "o1")]))
     XCTAssertEqual(
       SidebarRoute.route(for: .eventDetail(id: "e1")),
-      SidebarRoute(destination: .events, morePath: [.eventDetail(eventId: "e1")]))
+      SidebarRoute(destination: .calendar, morePath: [.eventDetail(eventId: "e1")]))
   }
 
   func testFamilyPushOpensFamilyManagement() {
@@ -28,8 +28,16 @@ final class SidebarRouteTests: XCTestCase {
     XCTAssertEqual(SidebarRoute.route(for: .notificationsList), SidebarRoute(destination: .notifications))
   }
 
-  func testProfileContactOpensPublicProfile() {
-    XCTAssertEqual(SidebarRoute.route(for: .profileContacts), SidebarRoute(destination: .publicProfile))
+  func testProfileContactOpensPlayerDetailsInbox() {
+    XCTAssertEqual(
+      SidebarRoute.route(for: .profileContacts),
+      SidebarRoute(destination: .settings, morePath: [.playerDetailsInbox]))
+  }
+
+  func testLetterReminderOpensRecommendationLetters() {
+    XCTAssertEqual(
+      SidebarRoute.route(for: .recommendationLetters),
+      SidebarRoute(destination: .documents, morePath: [.recommendationLetters]))
   }
 
   func testInboundDraftsPushOpensCoachEmails() {

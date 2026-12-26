@@ -23,6 +23,7 @@ final class CommunicationTemplatesViewModel {
   }
   var isLoading = false
   var isSaving = false
+  let writeGate = WriteGate()
   var errorMessage: String?
   var activeTab: Tab = .list
   var filterType: TemplateType? {
@@ -93,6 +94,7 @@ final class CommunicationTemplatesViewModel {
   }
 
   func saveTemplate() async {
+    guard await !writeGate.blocksWrite() else { return }
     guard canSave else { return }
 
     errorMessage = nil
@@ -115,16 +117,18 @@ final class CommunicationTemplatesViewModel {
       activeTab = .list
     } catch {
       logger.error("Failed to save template: \(error.localizedDescription)")
-      errorMessage = "Failed to save template. Please try again."
+      errorMessage = await writeGate.explanation(for: error) ?? "Failed to save template. Please try again."
     }
   }
 
   func confirmDelete(id: String) {
+    guard !writeGate.blocksWrite() else { return }
     templateToDeleteId = id
     showDeleteConfirmation = true
   }
 
   func executeDelete() async {
+    guard await !writeGate.blocksWrite() else { return }
     guard let id = templateToDeleteId else { return }
 
     do {
@@ -135,7 +139,7 @@ final class CommunicationTemplatesViewModel {
       logger.info("Deleted template: \(id)")
     } catch {
       logger.error("Failed to delete template: \(error.localizedDescription)")
-      errorMessage = "Failed to delete template. Please try again."
+      errorMessage = await writeGate.explanation(for: error) ?? "Failed to delete template. Please try again."
     }
 
     templateToDeleteId = nil
@@ -143,6 +147,7 @@ final class CommunicationTemplatesViewModel {
   }
 
   func startEditing(template: CommunicationTemplate) {
+    guard !writeGate.blocksWrite() else { return }
     errorMessage = nil
     if template.isPredefined == true {
       // Global template — not user-owned, so it can't be updated in place.
@@ -168,6 +173,7 @@ final class CommunicationTemplatesViewModel {
   }
 
   func switchToCreateTab() {
+    guard !writeGate.blocksWrite() else { return }
     errorMessage = nil
     resetEditor()
     activeTab = .create

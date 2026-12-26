@@ -111,7 +111,7 @@ struct SettingsView: View {
           NavigationLink(value: SettingsDestination.playerDetails) {
             SettingsRow(
               icon: "person.fill",
-              title: String(localized: "Player details"),
+              title: String(localized: "Athlete profile"),
               description: String(localized: "Graduation year, positions, stats, and athletic profile"),
               color: Color.successGreen,
               badgeStatus: viewModel.playerDetailsStatus
@@ -127,7 +127,7 @@ struct SettingsView: View {
             )
           }
         } header: {
-          Text("Player info")
+          Text("Athlete info")
         }
 
         // School Preferences Section
@@ -150,13 +150,13 @@ struct SettingsView: View {
           NavigationLink(value: SettingsDestination.dashboardCustomization) {
             SettingsRow(
               icon: "slider.horizontal.3",
-              title: String(localized: "Dashboard customization"),
-              description: String(localized: "Show or hide dashboard widgets"),
+              title: String(localized: "Customize Home"),
+              description: String(localized: "Choose what shows on Home"),
               color: Color.accentPrimary
             )
           }
         } header: {
-          Text("Dashboard")
+          Text("Home screen")
         }
 
         // Communication & Social Section
@@ -220,13 +220,13 @@ struct SettingsView: View {
             NavigationLink(value: SettingsDestination.inboundDrafts) {
               SettingsRow(
                 icon: "tray.and.arrow.down.fill",
-                title: String(localized: "Review forwarded coach emails"),
+                title: String(localized: "Review forwarded emails"),
                 description: String(localized: "Confirm or discard drafts created from forwarded emails"),
                 color: .accentPrimary
               )
             }
           } header: {
-            Text(viewModel.inboundAddresses.count > 1 ? "Coach email forwarding — \(entry.displayLabel)" : "Coach email forwarding")
+            Text(viewModel.inboundAddresses.count > 1 ? "Forwarded emails — \(entry.displayLabel)" : "Forwarded emails")
           }
         }
 

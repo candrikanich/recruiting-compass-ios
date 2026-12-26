@@ -183,7 +183,7 @@ final class InteractionsServiceImpl: InteractionsManaging, Sendable {
         .from("interactions")
         .delete()
         .eq("id", value: id)
-        .execute()
+        .executeChangingRows()
       logger.info("Deleted interaction: \(id)")
     } catch {
       logger.error("deleteInteraction \(id) failed: \(error.localizedDescription)")

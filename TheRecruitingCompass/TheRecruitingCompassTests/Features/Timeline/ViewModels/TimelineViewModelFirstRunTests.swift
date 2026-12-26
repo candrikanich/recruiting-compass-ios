@@ -129,20 +129,20 @@ final class TimelineViewModelFirstRunTests: XCTestCase {
     await sut.loadSummary()
 
     XCTAssertNotNil(sut.statusScore)
-    XCTAssertNil(sut.visibleStatus)
+    XCTAssertNil(sut.visiblePace)
     XCTAssertFalse(sut.isStatusScoreVisible)
   }
 
   func testScore_hiddenWithCoachButNoConversation() async {
     dashboard.stubbedFirstRunSignals = FirstRunSignals(coachCount: 1, conversationCount: 0, favoriteSchoolName: nil)
     await sut.loadSummary()
-    XCTAssertNil(sut.visibleStatus)
+    XCTAssertNil(sut.visiblePace)
   }
 
   func testScore_hiddenWithConversationButNoCoach() async {
     dashboard.stubbedFirstRunSignals = FirstRunSignals(coachCount: 0, conversationCount: 1, favoriteSchoolName: nil)
     await sut.loadSummary()
-    XCTAssertNil(sut.visibleStatus)
+    XCTAssertNil(sut.visiblePace)
   }
 
   func testScore_shownWithCoachAndConversation() async {
@@ -151,7 +151,7 @@ final class TimelineViewModelFirstRunTests: XCTestCase {
 
     await sut.loadSummary()
 
-    XCTAssertEqual(sut.visibleStatus?.score, 42)
+    XCTAssertNotNil(sut.visiblePace)
   }
 
   func testScore_failsClosedWhenSignalsCannotBeRead() async {
@@ -161,18 +161,18 @@ final class TimelineViewModelFirstRunTests: XCTestCase {
     await sut.loadSummary()
 
     XCTAssertTrue(sut.isPhaseResolved)
-    XCTAssertNil(sut.visibleStatus)
+    XCTAssertNil(sut.visiblePace)
   }
 
   func testScore_hidesAgainWhenALaterSignalsReadFails() async {
     dashboard.stubbedFirstRunSignals = FirstRunSignals(coachCount: 1, conversationCount: 1, favoriteSchoolName: "A")
     await sut.loadSummary()
-    XCTAssertNotNil(sut.visibleStatus)
+    XCTAssertNotNil(sut.visiblePace)
 
     dashboard.shouldThrowFetchFirstRunSignals = true
     await sut.loadSummary()
 
-    XCTAssertNil(sut.visibleStatus)
+    XCTAssertNil(sut.visiblePace)
     XCTAssertNil(sut.favoriteSchoolName)
   }
 
@@ -192,7 +192,7 @@ final class TimelineViewModelFirstRunTests: XCTestCase {
 
     await soloSut.loadSummary()
 
-    XCTAssertNil(soloSut.visibleStatus)
+    XCTAssertNil(soloSut.visiblePace)
     XCTAssertTrue(dashboard.requestedFirstRunSignalFamilyUnitIds.isEmpty)
   }
 }

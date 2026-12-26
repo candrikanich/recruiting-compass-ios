@@ -110,7 +110,15 @@ final class InteractionModelTests: XCTestCase {
   }
 
   func testInteractionType_CaseIterable() {
-    XCTAssertEqual(InteractionType.allCases.count, 14) // 13 known + .unknown
+    XCTAssertEqual(InteractionType.allCases.count, 15) // 14 known + .unknown
+  }
+
+  func testInteractionType_InterestIsKnownButNeverHandPicked() throws {
+    let decoded = try JSONDecoder().decode(InteractionType.self, from: Data(#""interest""#.utf8))
+    XCTAssertEqual(decoded, .interest)
+    XCTAssertEqual(InteractionType.interest.serverValue, "interest")
+    XCTAssertEqual(InteractionType.interest.displayName, "Interest")
+    XCTAssertFalse(InteractionType.selectableCases.contains(.interest))
   }
 
   // MARK: - Direction Tests

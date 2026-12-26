@@ -121,6 +121,7 @@ final class AthleticHiddenNoticeTests: XCTestCase {
         let mock = MockPublicProfileManaging()
         mock.stubProfile = profile()
         let auth = MockAuthManager()
+        auth.user = ParentViewingAthleteFixture.parentUser()
         auth.mockUserToReturn = ParentViewingAthleteFixture.parentUser()
         let vm = PublicProfileViewModel(service: mock, authManager: auth)
         await vm.load()
@@ -166,6 +167,26 @@ final class AthleticHiddenNoticeTests: XCTestCase {
         await vm.load()
         await vm.dismissAthleticNotice()
         XCTAssertEqual(mock.updatedPayloads.last?.athleteId, "athlete1")
+    }
+
+    // MARK: read-only (ios#850, parity with web#2295)
+
+    func testReadOnlyDismissSendsNoWriteAndShowsNoError() async {
+        let (vm, mock) = await loadedVM(profile())
+        vm.isReadOnly = true
+        await vm.dismissAthleticNotice()
+        XCTAssertTrue(mock.attemptedPayloads.isEmpty, "A lapsed family's dismiss must not reach the server")
+        XCTAssertTrue(vm.showAthleticNotice, "The note stays visible while read-only")
+        XCTAssertNil(vm.athleticNoticeError)
+        XCTAssertFalse(vm.isDismissingAthleticNotice)
+    }
+
+    func testWritableFamilyDismissStillWrites() async {
+        let (vm, mock) = await loadedVM(profile())
+        vm.isReadOnly = false
+        await vm.dismissAthleticNotice()
+        XCTAssertEqual(mock.attemptedPayloads.count, 1)
+        XCTAssertFalse(vm.showAthleticNotice)
     }
 
     // MARK: error text contrast

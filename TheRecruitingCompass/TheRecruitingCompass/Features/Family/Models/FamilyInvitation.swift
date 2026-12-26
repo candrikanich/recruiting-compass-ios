@@ -71,8 +71,6 @@ struct FamilyInvitation: Codable, Identifiable, Sendable {
     try c.encodeIfPresent(declinedAt, forKey: .declinedAt)
   }
 
-  private static let isoFormatter = ISO8601DateFormatter()
-
   enum Status: String {
     case pending, accepted, declined
   }
@@ -82,7 +80,7 @@ struct FamilyInvitation: Codable, Identifiable, Sendable {
 
   var isPending: Bool { invitationStatus == .pending }
   var isExpired: Bool {
-    guard let exp = expiresAt, !exp.isEmpty, let date = Self.isoFormatter.date(from: exp) else { return false }
+    guard let exp = expiresAt, !exp.isEmpty, let date = FamilyGate.parse(exp) else { return false }
     return date < .now
   }
 }

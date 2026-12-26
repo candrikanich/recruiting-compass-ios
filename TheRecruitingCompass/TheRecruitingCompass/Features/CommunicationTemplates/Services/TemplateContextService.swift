@@ -162,16 +162,18 @@ struct TemplateContextService: TemplateContextProviding {
     struct Row: Decodable {
       let vanitySlug: String?
       let hashSlug: String?
+      let isPublished: Bool?
       enum CodingKeys: String, CodingKey {
         case vanitySlug = "vanity_slug"
         case hashSlug = "hash_slug"
+        case isPublished = "is_published"
       }
     }
     let rows: [Row] = try await supabaseManager.client
-      .from("player_profiles").select("vanity_slug, hash_slug")
+      .from("player_profiles").select("vanity_slug, hash_slug, is_published")
       .eq("user_id", value: userId).limit(1).execute().value
     guard let r = rows.first else { return nil }
-    return r.vanitySlug ?? r.hashSlug
+    return TemplateContextBuilder.publishedSlug(vanity: r.vanitySlug, hash: r.hashSlug, isPublished: r.isPublished)
   }
 
   private func fetchTranscriptURL(userId: String) async throws -> String? {

@@ -84,11 +84,11 @@ final class PerformanceBaselineTests: XCTestCase {
 
     let email = app.textFields.firstMatch
     XCTAssertTrue(email.waitForExistence(timeout: 10))
-    email.tap()
+    XCTAssertTrue(email.tapUntilFocused(), "Email field never took keyboard focus")
     email.typeText("jordan@example.com")
 
     let password = app.secureTextFields.firstMatch
-    password.tap()
+    XCTAssertTrue(password.tapUntilFocused(), "Password field never took keyboard focus")
     password.typeText("DemoPassword1")
 
     app.buttons["Sign in to account"].tap()
@@ -103,7 +103,7 @@ final class PerformanceBaselineTests: XCTestCase {
     case .schools:
       XCTAssertTrue(navigator.goTo(.schools), "Schools tab not reached")
     case .timeline:
-      openMoreRow("Recruiting timeline", navigator: navigator)
+      openMoreRow("Timeline", navigator: navigator)
     case .notifications:
       openMoreRow("Notifications", navigator: navigator)
     }

@@ -46,6 +46,21 @@ jobs:
           echo "code=$code" >> "$GITHUB_OUTPUT"
           echo "Code changes: $code" >> "$GITHUB_STEP_SUMMARY"
 
+  # The E2E suite can't run in PR CI, so a copy change that outdates a UI-test selector
+  # would only show up in the nightly (#846). This checks the quoted labels statically.
+  screen-object-labels:
+    name: Screen-object labels
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Self-test label check
+        run: scripts/ci/check-screen-object-labels.test.sh
+
+      - name: Screen-object labels exist in the app
+        run: scripts/ci/check-screen-object-labels.py
+
   # Public repo: a real Supabase/API value in a build-generated config file ships to
   # everyone. Same logic as the pre-commit hook (scripts/ci/check-generated-config.sh).
   generated-config-guard:
@@ -62,6 +77,9 @@ jobs:
 
       - name: Self-test release changes script
         run: scripts/release/changes-since-release.test.sh
+
+      - name: Self-test doc cleanup scanner
+        run: node --test scripts/doc-cleanup/scanner.test.mjs
 
       - name: Config files still match the committed stubs
         run: scripts/ci/check-generated-config.sh stub
@@ -149,10 +167,13 @@ jobs:
       - name: Run SwiftLint
         run: swiftlint lint --config .swiftlint.yml --reporter github-actions-logging
 
-      # macOS-only: exercises the real lockf-based test lock with xcodebuild/xcrun stubbed.
-      - name: Self-test run-ios-tests and sim sweep
+      # macOS-only: exercises the real lockf-based test lock with xcodebuild/xcrun stubbed, and
+      # the Xcode Cloud post-build script (needs PlistBuddy).
+      - name: Self-test run-ios-tests, sim sweep and Xcode Cloud pre/post-build scripts
         run: |
           scripts/run-ios-tests.test.sh
+          scripts/ci/ci-post-xcodebuild.test.sh
+          scripts/ci/ci-pre-xcodebuild.test.sh
           python3 -m unittest discover -s scripts -p 'sim_sweep_test.py'
 
   build-and-test:

@@ -22,8 +22,8 @@
           "introductoryOffer": null,
           "localizations": [
             {
-              "description": "Full access to The Recruiting Compass for 2 players",
-              "displayName": "The Recruiting Compass, 2 players, yearly",
+              "description": "Full access for 2 athletes",
+              "displayName": "2 athletes, yearly",
               "locale": "en_US"
             }
           ],
@@ -44,8 +44,8 @@
           "introductoryOffer": null,
           "localizations": [
             {
-              "description": "Full access to The Recruiting Compass for 2 players",
-              "displayName": "The Recruiting Compass, 2 players, monthly",
+              "description": "Full access for 2 athletes",
+              "displayName": "2 athletes, monthly",
               "locale": "en_US"
             }
           ],
@@ -66,8 +66,8 @@
           "introductoryOffer": null,
           "localizations": [
             {
-              "description": "Full access to The Recruiting Compass for 1 player",
-              "displayName": "The Recruiting Compass, 1 player, yearly",
+              "description": "Full access for 1 athlete",
+              "displayName": "1 athlete, yearly",
               "locale": "en_US"
             }
           ],
@@ -88,8 +88,8 @@
           "introductoryOffer": null,
           "localizations": [
             {
-              "description": "Full access to The Recruiting Compass for 1 player",
-              "displayName": "The Recruiting Compass, 1 player, monthly",
+              "description": "Full access for 1 athlete",
+              "displayName": "1 athlete, monthly",
               "locale": "en_US"
             }
           ],

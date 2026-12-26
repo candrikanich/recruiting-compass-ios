@@ -102,7 +102,7 @@ struct FamilyManagementView: View {
         .accessibilityHidden(true)
       Text("Family management unavailable")
         .font(.brand(.headline))
-      Text("This feature is only available for players and parents.")
+      Text("This feature is only available for athletes and parents.")
         .font(.brand(.subheadline))
         .foregroundStyle(.secondary)
         .multilineTextAlignment(.center)

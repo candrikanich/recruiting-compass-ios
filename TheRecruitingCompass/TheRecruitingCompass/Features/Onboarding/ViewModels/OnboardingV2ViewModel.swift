@@ -75,7 +75,7 @@ final class OnboardingV2ViewModel {
   }
 
   var finishButtonTitle: String {
-    hasAddedSchool ? "Go to dashboard" : FirstRunCopy.skipLabel
+    hasAddedSchool ? "Go to Home" : FirstRunCopy.skipLabel
   }
 
   var graduationYearDisplay: String {
@@ -245,6 +245,7 @@ final class OnboardingV2ViewModel {
       let familyUnitId = try await requireFamilyUnitId(userId: userId)
       let request = try await makeRequest(
         name: recommendation.name,
+        collegeId: nil,
         state: recommendation.state,
         division: recommendation.division.flatMap(Division.init(rawValue:)),
         conference: recommendation.conference,
@@ -290,6 +291,7 @@ final class OnboardingV2ViewModel {
       let familyUnitId = try await requireFamilyUnitId(userId: userId)
       let request = try await makeRequest(
         name: college.name,
+        collegeId: college.id,
         state: college.state,
         division: nil,
         conference: nil,
@@ -337,6 +339,7 @@ final class OnboardingV2ViewModel {
 
   private func makeRequest(
     name: String,
+    collegeId: String?,
     state: String?,
     division: Division?,
     conference: String?,
@@ -349,7 +352,7 @@ final class OnboardingV2ViewModel {
     var division = division
     var conference = conference
     if division == nil || conference == nil,
-       let ncaaResult = await ncaaDatabase.lookup(schoolName: name) {
+       let ncaaResult = await ncaaDatabase.lookup(schoolName: name, collegeId: collegeId) {
       division = division ?? ncaaResult.division
       conference = conference ?? ncaaResult.conference
     }

@@ -35,6 +35,7 @@ final class CoachDetailViewModel {
   private static let interactionsFetchLimit = 500
 
   // Editing state
+  let writeGate = WriteGate()
   var isEditing = false
   var editedCoach: EditableCoach?
   var isSaving = false
@@ -267,6 +268,10 @@ final class CoachDetailViewModel {
       pendingSocialDM = nil
       return
     }
+    guard await !writeGate.blocksWrite() else {
+      pendingSocialDM = nil
+      return
+    }
     let subject = pending.channel == .twitter ? "Twitter DM" : "Instagram DM"
     do {
       let request = try InteractionCreateRequest(
@@ -278,7 +283,7 @@ final class CoachDetailViewModel {
       await loadDetails()
     } catch {
       logger.error("Failed to log social DM: \(error.localizedDescription)")
-      errorMessage = "Failed to log message"
+      errorMessage = await writeGate.explanation(for: error) ?? "Failed to log message"
       pendingSocialDM = nil
     }
   }
@@ -292,6 +297,7 @@ final class CoachDetailViewModel {
 
   /// Persist coach tags (sanitized to the 20/40 caps), updating the loaded coach.
   func saveTags(_ tags: [String]) async {
+    guard await !writeGate.blocksWrite() else { return }
     guard let coachId = coach?.id else { return }
     let sanitized = CoachTagsValidator.sanitize(tags)
     do {
@@ -301,7 +307,7 @@ final class CoachDetailViewModel {
       logger.info("Coach tags updated (\(sanitized.count))")
     } catch {
       logger.error("Failed to update tags: \(error.localizedDescription)")
-      errorMessage = "Failed to save tags"
+      errorMessage = await writeGate.explanation(for: error) ?? "Failed to save tags"
     }
   }
 
@@ -342,6 +348,7 @@ final class CoachDetailViewModel {
   // MARK: - Editing
 
   func startEditing() {
+    guard !writeGate.blocksWrite() else { return }
     guard let coach else { return }
     editedCoach = EditableCoach(from: coach)
     validationErrors = [:]
@@ -377,7 +384,7 @@ final class CoachDetailViewModel {
       logger.info("Coach updated successfully")
     } catch {
       logger.error("Failed to update coach: \(error.localizedDescription)")
-      errorMessage = "Failed to save changes"
+      errorMessage = await writeGate.explanation(for: error) ?? "Failed to save changes"
     }
   }
 
@@ -438,10 +445,13 @@ final class CoachDetailViewModel {
 
   func saveSharedNotes() async {
     guard let coachId = coach?.id else { return }
+    let sanitized = DataSanitizer.stripHtmlTags(editedSharedNotes.trimmingCharacters(in: .whitespacesAndNewlines))
+    // Runs whenever the field loses focus, so an untouched note must not bring up the read-only notice.
+    guard sanitized != (coach?.notes ?? "") else { return }
+    guard await !writeGate.blocksWrite() else { return }
     saveStatus = .saving
 
     do {
-      let sanitized = DataSanitizer.stripHtmlTags(editedSharedNotes.trimmingCharacters(in: .whitespacesAndNewlines))
       let request = CoachUpdateRequest(
         firstName: nil, lastName: nil, email: nil, phone: nil,
         position: nil, twitterHandle: nil, instagramHandle: nil,
@@ -455,7 +465,7 @@ final class CoachDetailViewModel {
       logger.info("Shared notes updated successfully")
     } catch {
       logger.error("Failed to update shared notes: \(error.localizedDescription)")
-      errorMessage = "Failed to save notes"
+      errorMessage = await writeGate.explanation(for: error) ?? "Failed to save notes"
       saveStatus = .idle
     }
   }
@@ -467,11 +477,13 @@ final class CoachDetailViewModel {
   var isDeletingInteraction = false
 
   func confirmDeleteInteraction(_ interaction: Interaction) {
+    guard !writeGate.blocksWrite() else { return }
     interactionToDelete = interaction
     showDeleteInteractionConfirmation = true
   }
 
   func deleteInteraction() async {
+    guard await !writeGate.blocksWrite() else { return }
     guard let interaction = interactionToDelete else { return }
 
     isDeletingInteraction = true
@@ -501,12 +513,12 @@ final class CoachDetailViewModel {
           logger.info("Interaction cascade-deleted successfully")
         } catch {
           logger.error("Cascade delete interaction failed: \(error.localizedDescription)")
-          errorMessage = "Failed to delete interaction"
+          errorMessage = await writeGate.explanation(for: error) ?? "Failed to delete interaction"
           interactionToDelete = nil
         }
       } else {
         logger.error("Delete interaction failed: \(error.localizedDescription)")
-        errorMessage = "Failed to delete interaction"
+        errorMessage = await writeGate.explanation(for: error) ?? "Failed to delete interaction"
         interactionToDelete = nil
       }
     }
@@ -515,10 +527,12 @@ final class CoachDetailViewModel {
   // MARK: - Delete Coach
 
   func confirmDelete() {
+    guard !writeGate.blocksWrite() else { return }
     showDeleteConfirmation = true
   }
 
   func deleteCoach() async {
+    guard await !writeGate.blocksWrite() else { return }
     guard let coach else { return }
 
     isDeleting = true
@@ -540,11 +554,11 @@ final class CoachDetailViewModel {
           logger.info("Cascade delete successful: \(result.deletedInteractions) interactions deleted")
         } catch {
           logger.error("Cascade delete failed: \(error.localizedDescription)")
-          errorMessage = "Failed to delete coach. Please try again."
+          errorMessage = await writeGate.explanation(for: error) ?? "Failed to delete coach. Please try again."
         }
       } else {
         logger.error("Delete failed: \(error.localizedDescription)")
-        errorMessage = "Failed to delete coach. Please try again."
+        errorMessage = await writeGate.explanation(for: error) ?? "Failed to delete coach. Please try again."
       }
     }
   }

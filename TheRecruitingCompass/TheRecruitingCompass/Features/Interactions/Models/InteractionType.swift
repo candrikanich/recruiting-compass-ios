@@ -14,6 +14,8 @@ enum InteractionType: String, Codable, CaseIterable, Sendable {
   case unofficialVisit = "unofficial_visit"
   case officialVisit = "official_visit"
   case other
+  /// Logged by assigning a public-profile Express-interest lead; never picked by hand.
+  case interest
   case unknown
 
   /// Raw value safe to send to the server; nil for the decode-only `unknown` fallback so the key is omitted.
@@ -28,7 +30,7 @@ enum InteractionType: String, Codable, CaseIterable, Sendable {
   /// User-selectable types. Excludes `unknown` — it's a decode-only fallback
   /// for values absent from the DB `interaction_type` enum, not a real choice.
   static var selectableCases: [InteractionType] {
-    allCases.filter { $0 != .unknown }
+    allCases.filter { $0 != .unknown && $0 != .interest }
   }
 
   var displayName: String {
@@ -46,6 +48,7 @@ enum InteractionType: String, Codable, CaseIterable, Sendable {
     case .unofficialVisit: return String(localized: "Unofficial visit")
     case .officialVisit: return String(localized: "Official visit")
     case .other: return String(localized: "Other")
+    case .interest: return String(localized: "Interest")
     case .unknown: return String(localized: "Unknown")
     }
   }
@@ -65,6 +68,7 @@ enum InteractionType: String, Codable, CaseIterable, Sendable {
     case .unofficialVisit: return "building.columns.fill"
     case .officialVisit: return "checkmark.seal.fill"
     case .other: return "ellipsis.circle.fill"
+    case .interest: return "hand.raised.fill"
     case .unknown: return "questionmark.circle.fill"
     }
   }
@@ -84,6 +88,7 @@ enum InteractionType: String, Codable, CaseIterable, Sendable {
     case .unofficialVisit: return Color.Category.clay
     case .officialVisit:  return Color.Category.forest
     case .other:          return Color.Brand.slate500
+    case .interest:       return Color.Category.gold
     case .unknown:        return Color.Brand.slate500
     }
   }

@@ -6,6 +6,7 @@ struct SchoolsListView: View {
   @Environment(FamilyManager.self) private var familyManager
   @Environment(AuthManager.self) private var authManager
   @State private var navigationPath = NavigationPath()
+  @State private var isAddingSchool = false
   @Namespace private var rowZoomNamespace
   @Binding private var externalNavigationPath: NavigationPath
 
@@ -29,7 +30,7 @@ struct SchoolsListView: View {
         SchoolEmptyState(
           isFiltered: false,
           onClearFilters: {},
-          onAddSchool: { navigationPath.append(SchoolDestination.add) }
+          onAddSchool: { isAddingSchool = true }
         )
       } content: {
         schoolListContent
@@ -41,6 +42,7 @@ struct SchoolsListView: View {
       prompt: "Search schools..."
     )
     .recentSearchSuggestions(savedSearches, text: $viewModel.filters.searchText)
+    .writeGated(by: viewModel.writeGate)
     .refreshable { await viewModel.loadSchools() }
     .task { await viewModel.loadSchools() }
     .task { await savedSearches.load() }
@@ -70,7 +72,7 @@ struct SchoolsListView: View {
       .toolbar {
         ToolbarItem(placement: .topBarTrailing) {
           Button {
-            navigationPath.append(SchoolDestination.add)
+            isAddingSchool = true
           } label: {
           Image(systemName: "plus")
             .frame(minWidth: 44, minHeight: 44)
@@ -99,18 +101,19 @@ struct SchoolsListView: View {
         ActivityShareSheet(activityItems: [url])
           .onDisappear { viewModel.cleanupExport(url: url) }
       }
+      .sheet(isPresented: $isAddingSchool) {
+        Task { await viewModel.loadSchools() }
+      } content: {
+        NewSchoolSheet(
+          familyUnitId: FamilyUnitID.normalized(familyManager.currentMember?.familyUnitId),
+          userId: authManager.user?.id ?? ""
+        )
+      }
       .navigationDestination(for: SchoolDestination.self) { destination in
         switch destination {
         case .detail(let schoolId):
           SchoolDetailView(schoolId: schoolId)
             .navigationTransition(.zoom(sourceID: schoolId, in: rowZoomNamespace))
-        case .add:
-          AddSchoolView(
-            schoolsService: viewModel.schoolsService,
-            familyUnitId: FamilyUnitID.normalized(familyManager.currentMember?.familyUnitId),
-            userId: authManager.user?.id ?? "",
-            navigationPath: $navigationPath
-          )
         }
       }
     }

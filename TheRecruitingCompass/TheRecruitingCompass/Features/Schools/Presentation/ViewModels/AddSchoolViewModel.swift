@@ -24,10 +24,14 @@ final class AddSchoolViewModel {
 
   // MARK: - State
 
-  var formState = SchoolFormState()
+  var formState = SchoolFormState() {
+    didSet { clearCorrectedErrors() }
+  }
   var formErrors = SchoolFormErrors.empty
   var isSubmitting = false
   var submitError: String?
+  /// Counts saves stopped by a field check, so the form can move to the problem each time.
+  private(set) var refusedSaves = 0
 
   /// Drives the error alert directly, without a view-local Binding(get:set:) wrapper.
   var isShowingError: Bool {
@@ -47,10 +51,15 @@ final class AddSchoolViewModel {
   var isEnrichmentLoading: Bool = false
   var enrichmentError: String?
 
+  /// What the NCAA lookup put in the form, so a changed name can take it back out.
+  var ncaaAutoFill: NcaaLookupResult?
+
   // Duplicate detection state (moved from extension)
   var showDuplicateDialog = false
   var duplicateResult: DuplicateResult?
   var isCheckingDuplicates = false
+
+  let writeGate = WriteGate()
 
   // MARK: - Dependencies
 
@@ -127,14 +136,6 @@ final class AddSchoolViewModel {
     }
   }
 
-  /// Handles school name changes, triggering NCAA lookup when appropriate.
-  func handleNameChanged(_ newName: String) {
-    guard !newName.isEmpty, formState.division == nil else { return }
-    Task {
-      await performNcaaLookup(for: newName)
-    }
-  }
-
   // MARK: - Validation Lookup Table
 
   private typealias FieldValidation = (String) -> String?
@@ -180,6 +181,7 @@ final class AddSchoolViewModel {
   /// Submits the school form after full validation
   /// - Returns: The newly created School on success, nil on failure
   func submitSchool() async -> School? {
+    guard await !writeGate.blocksWrite() else { return nil }
     logger.debug("Submitting school form")
 
     // 1. Full validation
@@ -188,6 +190,7 @@ final class AddSchoolViewModel {
     guard !formErrors.hasErrors else {
       logger.warning("Form validation failed: \(self.formErrors.allErrors.count) errors")
       announceErrorsForAccessibility()
+      refusedSaves += 1
       return nil
     }
 
@@ -239,6 +242,22 @@ final class AddSchoolViewModel {
       notes: SchoolFieldValidator.validateNotes(formState.notes),
       status: nil // Always valid, required in form state
     )
+  }
+
+  /// A refused field is cleared as soon as it is right, so Add comes back without leaving the field. Nothing is
+  /// ever added here: new errors wait for the field to be left, or for a save.
+  private func clearCorrectedErrors() {
+    guard formErrors.hasErrors else { return }
+    let current = validateAllFields()
+    if current.name == nil { formErrors.name = nil }
+    if current.location == nil { formErrors.location = nil }
+    if current.city == nil { formErrors.city = nil }
+    if current.state == nil { formErrors.state = nil }
+    if current.conference == nil { formErrors.conference = nil }
+    if current.website == nil { formErrors.website = nil }
+    if current.twitterHandle == nil { formErrors.twitterHandle = nil }
+    if current.instagramHandle == nil { formErrors.instagramHandle = nil }
+    if current.notes == nil { formErrors.notes = nil }
   }
 
   /// Announces form errors for VoiceOver users

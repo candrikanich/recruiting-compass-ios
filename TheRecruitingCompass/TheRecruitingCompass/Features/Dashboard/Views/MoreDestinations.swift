@@ -10,12 +10,18 @@ struct MorePathDestination: View {
     switch morePath {
     case .section(let section):
       MoreSectionDestination(section: section, notificationsViewModel: notificationsViewModel)
+    case .calendar(let filter):
+      CalendarView(filter: filter)
     case .eventDetail(let eventId):
       EventDetailView(eventId: eventId)
     case .offerDetail(let offerId):
       OfferDetailView(offerId: offerId)
     case .familyManagement:
       FamilyManagementView()
+    case .playerDetailsInbox:
+      PlayerDetailsInboxDestination()
+    case .recommendationLetters:
+      RecommendationLettersView()
     case .helpSection(let slug):
       HelpSectionDetailView(section: HelpSection(slug: slug) ?? .gettingStarted)
     }
@@ -32,10 +38,8 @@ struct MoreSectionDestination: View {
     switch section {
     case .timeline:
       RecruitingTimelineView()
-    case .events:
-      EventsListView()
-    case .deadlines:
-      DeadlinesListView()
+    case .calendar:
+      CalendarView()
     case .documents:
       DocumentsListView()
     case .offers:
@@ -49,6 +53,8 @@ struct MoreSectionDestination: View {
         .activityNavigation()
     case .inboundDrafts:
       InboundDraftsView()
+    case .sharedItems:
+      SharedItemsView()
     case .helpCenter:
       HelpCenterView()
     case .publicProfile:
@@ -62,5 +68,22 @@ struct MoreSectionDestination: View {
     case .settings:
       SettingsView()
     }
+  }
+}
+
+/// Player details on its Inbox tab for the active athlete: where a `profile_contact` notification lands.
+struct PlayerDetailsInboxDestination: View {
+  @Environment(AuthManager.self) private var authManager
+  @Environment(FamilyManager.self) private var familyManager
+
+  var body: some View {
+    PlayerDetailsView(
+      preferenceService: PreferenceServiceImpl(supabaseManager: .shared),
+      userRole: authManager.user?.role ?? .player,
+      targetUserId: PublicProfileTarget.userId(
+        user: authManager.user, selectedAthleteUserId: familyManager.selectedAthlete?.userId),
+      initialTab: .inbox
+    )
+    .id(familyManager.selectedAthleteId)
   }
 }

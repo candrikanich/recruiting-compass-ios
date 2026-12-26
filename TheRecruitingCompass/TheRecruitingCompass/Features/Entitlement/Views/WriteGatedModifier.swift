@@ -2,10 +2,16 @@ import SwiftUI
 
 /// Wires a screen's `WriteGate` to the app's entitlement store and presents the notice with a way to the Plan screen.
 private struct WriteGatedModifier: ViewModifier {
-  @Environment(EntitlementStore.self) private var entitlementStore
-  @Environment(AuthManager.self) private var authManager
+  // Optional so a screen shown without the store (previews, sample-data screens) fails open instead of crashing.
+  @Environment(EntitlementStore.self) private var entitlementStore: EntitlementStore?
+  @Environment(AuthManager.self) private var authManager: AuthManager?
+  @Environment(\.dismiss) private var dismiss
   @Bindable var gate: WriteGate
+  /// For a screen that is only a form: the notice comes up as it opens, and the form closes with it.
+  let closesScreen: Bool
   @State private var isShowingPlan = false
+  @State private var hasAppeared = false
+  @State private var wasBlockedOnOpening = false
 
   func body(content: Content) -> some View {
     content.background { noticeHost }
@@ -17,14 +23,23 @@ private struct WriteGatedModifier: ViewModifier {
     Color.clear
       .allowsHitTesting(false)
       .accessibilityHidden(true)
-      .onAppear { gate.attach(to: entitlementStore, role: { [authManager] in authManager.user?.role }) }
+      .onAppear {
+        if let entitlementStore, let authManager {
+          gate.attach(to: entitlementStore, role: { [authManager] in authManager.user?.role })
+        }
+        guard closesScreen, !hasAppeared else { return }
+        hasAppeared = true
+        wasBlockedOnOpening = gate.blocksWrite()
+      }
       .alert(WriteGate.noticeTitle, isPresented: $gate.isShowingNotice) {
-        Button(WriteGate.viewPlanButton) { isShowingPlan = true }
-        Button(WriteGate.closeButton, role: .cancel) {}
+        if gate.offersPlan {
+          Button(WriteGate.viewPlanButton) { isShowingPlan = true }
+        }
+        Button(WriteGate.closeButton, role: .cancel) { closeIfStillBlocked() }
       } message: {
         Text(gate.noticeMessage)
       }
-      .sheet(isPresented: $isShowingPlan) {
+      .sheet(isPresented: $isShowingPlan, onDismiss: closeIfStillBlocked) {
         NavigationStack {
           PlanView()
             .toolbar {
@@ -35,10 +50,16 @@ private struct WriteGatedModifier: ViewModifier {
         }
       }
   }
+
+  /// Only a form that was blocked as it opened closes: one with something typed in it stays, so nothing is lost.
+  private func closeIfStillBlocked() {
+    guard wasBlockedOnOpening else { return }
+    if gate.isReadOnly() { dismiss() } else { wasBlockedOnOpening = false }
+  }
 }
 
 extension View {
-  func writeGated(by gate: WriteGate) -> some View {
-    modifier(WriteGatedModifier(gate: gate))
+  func writeGated(by gate: WriteGate, closesScreen: Bool = false) -> some View {
+    modifier(WriteGatedModifier(gate: gate, closesScreen: closesScreen))
   }
 }

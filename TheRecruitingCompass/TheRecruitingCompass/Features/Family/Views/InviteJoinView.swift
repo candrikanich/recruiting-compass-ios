@@ -114,7 +114,7 @@ private struct InviteJoinErrorView: View {
         .padding(.horizontal, 24)
 
       if error == .alreadyAccepted {
-        Button("Go to dashboard") { dismiss() }
+        Button("Go to Home") { dismiss() }
           .buttonStyle(.borderedProminent)
           .padding(.top, 8)
       }
@@ -204,10 +204,7 @@ private struct InviteJoinInviteContent: View {
       VStack(spacing: 24) {
         VStack(spacing: 8) {
           inviteHeading
-          Text(
-            invite.inviterName.map { "\($0) invited you as a \(invite.role)." }
-              ?? "You've been invited to join as a \(invite.role)."
-          )
+          Text(invite.invitationMessage)
           .font(.brand(.body))
           .foregroundStyle(.secondary)
           Text(FirstRunCopy.intro)

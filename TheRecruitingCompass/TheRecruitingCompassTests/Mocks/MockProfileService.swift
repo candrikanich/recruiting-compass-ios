@@ -28,6 +28,9 @@ final class MockProfileService: ProfileManaging, @unchecked Sendable {
   var lastCurrentPassword: String?
   var lastNewPassword: String?
 
+  /// Runs while a deletion call is in flight.
+  var duringDeletionCall: (@MainActor () -> Void)?
+
   var getDeletionStatusCallCount = 0
   var requestDeletionCallCount = 0
   var cancelDeletionCallCount = 0
@@ -55,17 +58,20 @@ final class MockProfileService: ProfileManaging, @unchecked Sendable {
 
   func getDeletionStatus() async throws -> Date? {
     getDeletionStatusCallCount += 1
+    await duringDeletionCall?()
     if shouldThrowOnGetDeletionStatus { throw errorToThrow }
     return stubbedDeletionRequestedAt
   }
 
   func requestDeletion() async throws {
     requestDeletionCallCount += 1
+    await duringDeletionCall?()
     if shouldThrowOnRequestDeletion { throw errorToThrow }
   }
 
   func cancelDeletion() async throws {
     cancelDeletionCallCount += 1
+    await duringDeletionCall?()
     if shouldThrowOnCancelDeletion { throw errorToThrow }
   }
 

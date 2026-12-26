@@ -19,6 +19,7 @@ struct SchoolDetailView: View {
   @State private var showAddCoach = false
   @State private var shareCardViewModel: ShareCardViewModel?
   @State private var realtimeService: SchoolDetailRealtimeService?
+  @State private var isPushSettled = false
   private let preferenceService: any PreferenceManaging = PreferenceServiceImpl(supabaseManager: .shared)
 
   init(schoolId: String) {
@@ -33,17 +34,18 @@ struct SchoolDetailView: View {
 
   var body: some View {
     Group {
-      if let school = viewModel.school {
-        detailContent(school: school)
-      } else if let error = viewModel.errorMessage {
+      if viewModel.school == nil, let error = viewModel.errorMessage {
         ScrollView {
           InlineErrorView(message: error)
             .padding(.top, 100)
         }
       } else {
-        ScrollView {
-          LoadingStateView(message: "Loading school...")
-            .padding(.top, 100)
+        SkeletonReveal(isLoading: PushSettle.gate(viewModel.school, isSettled: isPushSettled) == nil) {
+          DetailSkeleton(label: String(localized: "Loading school details"))
+        } content: {
+          if let school = viewModel.school {
+            detailContent(school: school)
+          }
         }
       }
     }
@@ -54,7 +56,7 @@ struct SchoolDetailView: View {
       ToolbarItem(placement: .principal) {
         SaveStatusView(status: viewModel.saveStatus)
       }
-      if viewModel.school != nil {
+      if PushSettle.gate(viewModel.school, isSettled: isPushSettled) != nil {
         ToolbarItem(placement: .primaryAction) {
           Button {
             awaitingFavoriteChange = true
@@ -73,6 +75,8 @@ struct SchoolDetailView: View {
     .refreshable {
       await viewModel.loadSchool()
     }
+    .writeGated(by: viewModel.writeGate)
+    .onPushSettled($isPushSettled)
     .task {
       await viewModel.loadSchool()
       await viewModel.loadHomeLocation()
@@ -87,6 +91,7 @@ struct SchoolDetailView: View {
     } message: { message in
       Text(message)
     }
+    .errorAlert($viewModel.deleteErrorMessage)
     .confirmationDialog(
       "Delete school?",
       isPresented: $viewModel.showDeleteConfirmation,
@@ -181,6 +186,7 @@ struct SchoolDetailView: View {
         onCancel: { viewModel.cancelEditingCoachingPhilosophy() },
         isSaving: viewModel.isSavingCoachingPhilosophy
       )
+      .errorAlert($viewModel.errorMessage)
     }
     .navigationDestination(item: $navigationDestination) { destination in
       switch destination {
@@ -218,6 +224,7 @@ struct SchoolDetailView: View {
         onCancel: { viewModel.cancelEditingBasicInfo() },
         isSaving: viewModel.isSavingBasicInfo
       )
+      .errorAlert($viewModel.errorMessage)
     }
     .toast(
       isShowing: $showAdvanceToast,
@@ -495,6 +502,16 @@ struct SchoolDetailView: View {
     )
   }
 }
+
+#if DEBUG
+extension SchoolDetailView {
+  /// Test seam: the real screen around an injected view model (services mocked, no backend).
+  init(schoolId: String, viewModel: SchoolDetailViewModel) {
+    self.init(schoolId: schoolId)
+    _viewModel = State(initialValue: viewModel)
+  }
+}
+#endif
 
 #Preview {
   NavigationStack {

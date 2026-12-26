@@ -196,6 +196,10 @@ final class PaywallSourceGuardTests: XCTestCase {
         return payload
       }
 
+      static func appStoreEnvironment() async -> AppStore.Environment? {
+        verifiedPayload(try? await AppTransaction.shared)?.environment
+      }
+
       func originalTransactionId(forProductId productId: String) async -> String? {
         Self.verifiedPayload(await Transaction.latest(for: productId)).map { String($0.originalID) }
       }

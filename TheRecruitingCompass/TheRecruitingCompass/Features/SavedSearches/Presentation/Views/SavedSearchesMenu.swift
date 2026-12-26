@@ -24,6 +24,7 @@ struct SavedSearchesMenu: View {
     }
     .accessibilityLabel(String(localized: "Saved searches"))
     .accessibilityIdentifier("savedSearchesMenu")
+    .writeGated(by: viewModel.writeGate)
     .sheet(isPresented: $isSaving) {
       SaveSearchSheet(viewModel: viewModel, query: currentQuery, filters: currentFilters)
     }
@@ -55,7 +56,10 @@ struct SavedSearchesMenu: View {
     }
     Divider()
     if canSaveCurrentSearch {
-      Button("Save this search") { isSaving = true }
+      Button("Save this search") {
+        guard !viewModel.writeGate.blocksWrite() else { return }
+        isSaving = true
+      }
     }
     if !viewModel.searches.isEmpty {
       Button("Manage saved searches") { isManaging = true }

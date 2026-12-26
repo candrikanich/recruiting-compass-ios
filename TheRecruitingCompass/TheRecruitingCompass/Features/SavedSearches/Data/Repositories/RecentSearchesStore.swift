@@ -4,6 +4,8 @@ import Foundation
 enum RecentSearchList: String, Sendable, CaseIterable {
   case schools
   case coaches
+  /// The Search tab.
+  case global
 }
 
 /// Recent search text, kept on this device only (UserDefaults): the last 10 per list, newest first. It never

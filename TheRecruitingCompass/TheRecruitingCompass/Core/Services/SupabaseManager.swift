@@ -341,16 +341,7 @@ final class SupabaseManager: SupabaseManaging, @unchecked Sendable {
         userId: authSession.user.id.uuidString,
         email: userEmail,
         fallbackMetadata: authSession.user.userMetadata
-      ) ?? User(
-        id: authSession.user.id.uuidString,
-        email: userEmail,
-        emailConfirmedAt: nil,
-        fullName: nil,
-        createdAt: Self.isoFormatter.string(from: Date.now),
-        updatedAt: Self.isoFormatter.string(from: Date.now),
-        role: nil,
-        dateOfBirth: nil
-      )
+      ) ?? Self.userWithoutProfile(id: authSession.user.id, email: userEmail)
 
       let session = mapToSession(authSession, user: user)
       return (user, session)
@@ -537,7 +528,23 @@ final class SupabaseManager: SupabaseManaging, @unchecked Sendable {
 
   // MARK: - Private Helpers
 
-  private func createUserFromMetadata(
+  /// When neither the `users` row nor the sign-in metadata can be read. Lowercased for the reason below.
+  static func userWithoutProfile(id: UUID, email: String) -> User {
+    User(
+      id: id.uuidString.lowercased(),
+      email: email,
+      emailConfirmedAt: nil,
+      fullName: nil,
+      createdAt: isoFormatter.string(from: Date.now),
+      updatedAt: isoFormatter.string(from: Date.now),
+      role: nil,
+      dateOfBirth: nil
+    )
+  }
+
+  /// The ID is lowercased to match the `users` row: `uuidString` is uppercase, and a failed profile fetch must not
+  /// make the same account look like a different one.
+  func createUserFromMetadata(
     userId: String,
     email: String,
     metadata: [String: AnyJSON]?
@@ -560,7 +567,7 @@ final class SupabaseManager: SupabaseManaging, @unchecked Sendable {
     }
 
     return User(
-      id: userId,
+      id: userId.lowercased(),
       email: email,
       emailConfirmedAt: nil,
       fullName: fullName,

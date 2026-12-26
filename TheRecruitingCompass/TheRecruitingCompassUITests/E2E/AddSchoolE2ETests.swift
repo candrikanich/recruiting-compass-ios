@@ -74,8 +74,8 @@ final class AddSchoolE2ETests: XCTestCase {
     screen.nameTextField.tap()
     screen.nameTextField.typeText("Unsaved School\n")
 
-    XCTAssertTrue(screen.backButton.waitForExistence(timeout: 5), "Back button should be in the toolbar")
-    screen.tapBackButton()
+    XCTAssertTrue(screen.cancelButton.waitForExistence(timeout: 5), "Cancel should be in the toolbar")
+    screen.tapCancelButton()
 
     XCTAssertTrue(
       app.navigationBars["Schools"].waitForExistence(timeout: 10),

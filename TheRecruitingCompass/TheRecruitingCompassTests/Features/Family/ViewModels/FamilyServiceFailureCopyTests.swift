@@ -38,6 +38,18 @@ final class FamilyServiceFailureCopyTests: XCTestCase {
     XCTAssertFalse(shown?.localizedCaseInsensitiveContains("status") ?? false, line: line)
   }
 
+  /// An empty list means "no invite was sent", which would have a parent send a second one.
+  func testPendingInvitations_serverErrorThrowsRatherThanReadingAsNone() async {
+    for code in Self.statuses {
+      do {
+        let invitations = try await makeService(status: code, body: Data()).fetchPendingInvitations()
+        XCTFail("\(code) read as \(invitations.count) invitations")
+      } catch {
+        XCTAssertTrue(error is FamilyError, "\(code) threw \(error), not the service's own failure")
+      }
+    }
+  }
+
   private func parent() -> User {
     User(
       id: "parent-1", email: "parent@example.com", emailConfirmedAt: nil,

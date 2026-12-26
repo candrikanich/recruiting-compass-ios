@@ -16,6 +16,12 @@ enum AppEntryPoint {
     }
     #endif
     #if DEBUG
+    if LaunchEnvironment.homeWidgetsGalleryScenario(arguments: ProcessInfo.processInfo.arguments) != nil {
+      HomeWidgetsGalleryApp.main()
+      return
+    }
+    #endif
+    #if DEBUG
     if LaunchEnvironment.showsMotionGallery(arguments: ProcessInfo.processInfo.arguments) {
       MotionGalleryApp.main()
       return
@@ -24,6 +30,36 @@ enum AppEntryPoint {
     #if DEBUG
     if LaunchEnvironment.showsAthleticNoteGallery(arguments: ProcessInfo.processInfo.arguments) {
       AthleticHiddenNoteGalleryApp.main()
+      return
+    }
+    #endif
+    #if DEBUG
+    if LaunchEnvironment.showsInteractionDeleteGallery(arguments: ProcessInfo.processInfo.arguments) {
+      InteractionDeleteGalleryApp.main()
+      return
+    }
+    #endif
+    #if DEBUG
+    if LaunchEnvironment.showsReadOnlyGallery(arguments: ProcessInfo.processInfo.arguments) {
+      ReadOnlyGalleryApp.main()
+      return
+    }
+    #endif
+    #if DEBUG
+    if LaunchEnvironment.showsProfileInboxGallery(arguments: ProcessInfo.processInfo.arguments) {
+      ProfileInboxGalleryApp.main()
+      return
+    }
+    #endif
+    #if DEBUG
+    if LaunchEnvironment.showsFormsGallery(arguments: ProcessInfo.processInfo.arguments) {
+      FormsGalleryApp.main()
+      return
+    }
+    #endif
+    #if DEBUG
+    if LaunchEnvironment.showsSharedItemsGallery(arguments: ProcessInfo.processInfo.arguments) {
+      SharedItemsGalleryApp.main()
       return
     }
     #endif

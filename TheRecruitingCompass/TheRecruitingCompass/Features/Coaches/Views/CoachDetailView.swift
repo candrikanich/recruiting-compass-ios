@@ -28,6 +28,7 @@ struct CoachDetailView: View {
   @State private var showLogInteraction = false
   @State private var showSocialDMConfirm = false
   @State private var realtimeService: (any CoachDetailRealtimeManaging)?
+  @State private var isPushSettled = false
   private let makeRealtimeService: @Sendable () -> any CoachDetailRealtimeManaging
   @Environment(\.sizeCategory) private var sizeCategory
   @Environment(\.dismiss) private var dismiss
@@ -65,23 +66,25 @@ struct CoachDetailView: View {
   @ViewBuilder
   private var contentBody: some View {
     Group {
-      if let coach = viewModel.coach {
-        detailContent(coach: coach)
-      } else if let error = viewModel.errorMessage {
+      if viewModel.coach == nil, let error = viewModel.errorMessage {
         ScrollView {
           InlineErrorView(message: error)
             .padding(.top, 100)
         }
       } else {
-        ScrollView {
-          LoadingStateView(message: "Loading coach details")
-            .padding(.top, 100)
+        SkeletonReveal(isLoading: PushSettle.gate(viewModel.coach, isSettled: isPushSettled) == nil) {
+          DetailSkeleton(label: String(localized: "Loading coach details"))
+        } content: {
+          if let coach = viewModel.coach {
+            detailContent(coach: coach)
+          }
         }
       }
     }
     .navigationTitle("Coach details")
     .navigationBarTitleDisplayMode(.inline)
     .toolbar(.hidden, for: .tabBar)
+    .onPushSettled($isPushSettled)
     .toolbar {
       ToolbarItem(placement: .principal) {
         SaveStatusView(status: viewModel.saveStatus)
@@ -127,6 +130,8 @@ struct CoachDetailView: View {
   @ViewBuilder
   private func sheetsAndAlerts(_ content: some View) -> some View {
     content
+      .writeGated(by: viewModel.writeGate)
+      .errorAlert($viewModel.errorMessage, when: viewModel.coach != nil && !viewModel.isEditing)
       .sheet(isPresented: $viewModel.isEditing) {
         if viewModel.editedCoach != nil {
           CoachEditForm(
@@ -136,6 +141,7 @@ struct CoachDetailView: View {
             onSave: { await viewModel.saveChanges() },
             onCancel: { viewModel.cancelEditing() }
           )
+          .errorAlert($viewModel.errorMessage)
         }
       }
       .sheet(item: $quickCommunicationContext) { context in
@@ -378,6 +384,7 @@ struct CoachDetailView: View {
         .foregroundStyle(.secondary)
     }
     Button {
+      guard !viewModel.writeGate.blocksWrite() else { return }
       sendProfileVM.copyTrackingLink()
     } label: {
       Label(
@@ -412,6 +419,8 @@ struct CoachDetailView: View {
   /// Resolve the profile URL + boilerplate, then route to the matching channel.
   private func startSendProfile(coach: Coach) {
     guard featureFlags.isEnabled(.athleteMessages) else { return }
+    // The public profile is hidden while the plan is read-only, so the coach would get a link that doesn't work.
+    guard !viewModel.writeGate.blocksWrite() else { return }
     Task {
       switch await sendProfileVM.prepare(for: coach) {
       case let .email(message): presentComposer(.email, message)

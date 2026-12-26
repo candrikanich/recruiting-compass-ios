@@ -13,6 +13,9 @@ struct AddCoachView: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.horizontalSizeClass) private var sizeClass
   @Binding var navigationPath: NavigationPath
+  @State private var isAddingSchool = false
+  private let familyUnitId: String?
+  private let userId: String
   /// Where the form was opened from decides what follows a save; without this, the new coach's
   /// detail takes the form's place in the stack.
   private let onSaved: ((Coach) -> Void)?
@@ -32,6 +35,8 @@ struct AddCoachView: View {
       preselectedSchoolId: preselectedSchoolId
     ))
     _navigationPath = navigationPath
+    self.familyUnitId = familyUnitId
+    self.userId = userId
     self.onSaved = onSaved
   }
 
@@ -70,6 +75,21 @@ struct AddCoachView: View {
       .task {
         await viewModel.loadSchools()
       }
+      .sheet(isPresented: $isAddingSchool) {
+        NavigationStack {
+          // Back to this form with the new school chosen, so the coach can be finished.
+          AddSchoolView(
+            schoolsService: SchoolsServiceImpl(supabaseManager: .shared),
+            familyUnitId: familyUnitId,
+            userId: userId,
+            onSaved: { school in
+              isAddingSchool = false
+              Task { await viewModel.useNewSchool(school) }
+            }
+          )
+        }
+      }
+      .writeGated(by: viewModel.writeGate, closesScreen: true)
       .alert("Error", isPresented: $viewModel.isShowingError) {
       } message: {
         if let error = viewModel.submitError {
@@ -92,7 +112,7 @@ struct AddCoachView: View {
           message: "You need to add a school before adding a coach",
           actionTitle: String(localized: "Add school")
         ) {
-          navigationPath.append(CoachDestination.addSchool)
+          isAddingSchool = true
         }
       } else {
         SchoolPicker(
@@ -126,7 +146,8 @@ struct AddCoachView: View {
         formErrors: $viewModel.formErrors,
         isDisabled: viewModel.isSubmitting,
         onValidateField: viewModel.validateField,
-        onValidateRole: viewModel.validateRole
+        onValidateRole: viewModel.validateRole,
+        refusedSaves: viewModel.refusedSaves
       )
     }
   }

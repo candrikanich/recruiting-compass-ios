@@ -45,7 +45,7 @@ struct FamilySetupView: View {
       Text("Create or join your family")
         .font(.brand(.title2, weight: .bold))
         .accessibilityAddTraits(.isHeader)
-      Text("Every Recruiting Compass account belongs to a family, so players and parents share one recruiting plan.")
+      Text("Every Recruiting Compass account belongs to a family, so athletes and parents share one recruiting plan.")
         .font(.brand(.subheadline))
         .foregroundStyle(.secondary)
     }
@@ -136,7 +136,7 @@ struct FamilySetupView: View {
         .frame(minHeight: 44)
       Button("Privacy Policy") { presentedLegal = .privacyPolicy }
         .frame(minHeight: 44)
-      Button("Sign out", role: .destructive) { signOut() }
+      SignOutButton(role: .destructive, action: signOut) { Text("Sign out") }
         .frame(minHeight: 44)
         .accessibilityIdentifier("family-setup-sign-out")
       if let signOutError {
@@ -146,8 +146,8 @@ struct FamilySetupView: View {
     .font(.brand(.body))
   }
 
-  private func signOut() {
-    Task { signOutError = await GateSignOut.perform(using: authManager) }
+  private func signOut() async {
+    signOutError = await GateSignOut.perform(using: authManager)
   }
 }
 
@@ -168,8 +168,10 @@ struct FamilyLoadFailedView: View {
         .buttonStyle(.borderedProminent)
         .frame(minHeight: 44)
         .accessibilityIdentifier("family-load-retry")
-      Button("Sign out", role: .destructive) {
-        Task { signOutError = await GateSignOut.perform(using: authManager) }
+      SignOutButton(role: .destructive) {
+        signOutError = await GateSignOut.perform(using: authManager)
+      } label: {
+        Text("Sign out")
       }
       .frame(minHeight: 44)
       .accessibilityIdentifier("family-load-sign-out")

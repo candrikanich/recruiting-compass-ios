@@ -10,6 +10,8 @@ private let logger = Logger(subsystem: "com.chrisandrikanich.TheRecruitingCompas
 final class DashboardViewModel {
 
   nonisolated deinit {}
+
+  let writeGate = WriteGate()
   var stats: DashboardStats?
   /// Target athlete's graduation year, sourced from their player preferences. nil until loaded
   /// (or when unset), which surfaces as "--" in the At-a-Glance graduation countdown.
@@ -24,16 +26,22 @@ final class DashboardViewModel {
   var widgetVisibility: DashboardWidgetVisibility = .default
   var quickTasks: [QuickTask] = []
   var suggestions: [Suggestion] = []
-  /// Additional suggestions queued beyond the 3 returned (for "Show N more").
+  /// Suggestions the server still holds back until asked for ("Show N more" releases them).
   var suggestionsPendingCount: Int = 0
   var isSuggestionsLoading = false
   var suggestionsError: String?
+  private(set) var isReleasingSuggestions = false
+  private(set) var releaseSuggestionsFailed = false
+  /// Whose suggestions these are. Another athlete's never count as loaded.
+  private var suggestionsOwnerId: String?
   var events: [FullEvent] = []
   var coachesNeedingFollowup: [Coach] = []
   /// All coaches tracked across the family's schools (unfiltered) — needed to
   /// distinguish "no coaches yet" from "caught up" in the follow-up widget's empty state.
   var allCoaches: [Coach] = []
   var allSchools: [School] = []
+  /// By id, for the Home Screen widget. Unlike `allSchools`, kept when the coach follow-up card is hidden.
+  var schoolNames: [String: String] = [:]
   var metrics: [PerformanceMetric] = []
   var interactionTrends: [InteractionTrend] = []
   /// Most recent interaction of any age; drives the "Last one" line when the 30-day window is empty.
@@ -44,13 +52,28 @@ final class DashboardViewModel {
   var deadlines: [Deadline] = []
   var playerDetails: PlayerDetails?
   /// Whether the target athlete has a home location set (`user_preferences`/`location`).
-  /// Loaded alongside playerDetails; feeds profileCompleteness/missingProfileFields.
+  /// Loaded alongside playerDetails; feeds profileCompleteness.
   var hasHomeLocation = false
   /// Whether the target athlete has at least one video link. Loaded alongside
-  /// playerDetails; feeds profileCompleteness/missingProfileFields.
+  /// playerDetails; feeds profileCompleteness.
   var hasHighlightVideo = false
   /// True only after the last `fetchPlayerProfile()` loaded every completeness input without error.
   private var isProfileCompletenessSettled = false
+  /// The setup steps the last profile read couldn't check, and whose profile that was.
+  private var profileReadFailure: (ownerId: String, steps: Set<NuxChecklistKey>)?
+
+  var unreadableSetupSteps: Set<NuxChecklistKey> {
+    var steps: Set<NuxChecklistKey> = isFamilyUnreadable ? [.inviteFamily] : []
+    if let profileReadFailure, profileReadFailure.ownerId == targetUserId { steps.formUnion(profileReadFailure.steps) }
+    return steps
+  }
+
+  var isProfileUnreadable: Bool { profileReadFailure.map { $0.ownerId == targetUserId } ?? false }
+
+  /// A family read failed and the members on hand don't already answer the invite step.
+  var isFamilyUnreadable: Bool { familyManager.didLastReadFail && familyManager.familyMembers.count <= 1 }
+
+  func reloadFamily() async { await familyManager.loadFamilyData(forceFresh: true) }
   var recommendations: [SchoolRecommendation] = []
   /// Catalog keys added from the recommendations widget, with when they were added. The web API caches
   /// recommendations per athlete for 2 minutes and iOS inserts schools straight into Supabase (no cache
@@ -73,17 +96,42 @@ final class DashboardViewModel {
   /// How long a completed load stays fresh for passive triggers (the view reappearing); explicit triggers —
   /// pull-to-refresh, a mutation, an athlete switch — always reload.
   static let freshnessWindow: TimeInterval = 60
+  /// Home stays loaded while the app is suspended, for days at a time. Longer than the window above because
+  /// people come back far more often than Home changes, but the Home Screen widget needs it to happen.
+  static let foregroundFreshnessWindow: TimeInterval = 86_400
 
   /// The load in flight, so a passive trigger can join it and an explicit one can replace it.
   private var loadTask: Task<Void, Never>?
+  /// Whose data `loadTask` is loading.
+  private var loadTaskKey: String?
   /// Who and what the last completed load was for; a different athlete or family is never "fresh".
   private var lastLoadedKey: String?
-  private var lastLoadedAt: Date?
+  private(set) var lastLoadedAt: Date?
   private var lastFetchStartedAt: Date?
   /// When the oldest realtime event not yet answered by a refresh arrived.
   private var pendingRealtimeEventAt: Date?
   /// Stats failed to load. Only the stat cards depend on them, so the widgets still render.
-  private(set) var statsLoadFailed = false
+  var statsLoadFailed = false
+  /// Coaches needing follow-up / all coaches, when the summary RPC supplied only a page of them. nil = count `coaches`.
+  var coachFollowupTotal: Int?
+  var coachTotal: Int?
+  /// Decides per load whether the body comes from `dashboard_summary_v1`. Off until the view wires the feature flag,
+  /// so every other owner of a view model keeps the per-table reads.
+  var isSummaryRPCEnabled: @MainActor () -> Bool = { false }
+  /// Set after the first RPC failure so a persistent outage is reported once, not on every load.
+  var hasReportedSummaryFailure = false
+  let summaryService: any DashboardSummaryFetching
+  let summaryErrorReporter: @MainActor (Error) -> Void
+  /// Off until the view wires the feature flag, so no other owner of a view model reads or writes the device cache.
+  var isCacheEnabled: @MainActor () -> Bool = { false }
+  /// Set while the dashboard on screen is the saved one.
+  var cacheNote: DashboardCacheNote?
+  var cacheNoteScope: DashboardCacheScope?
+  /// Who the server last refused, and in which load.
+  var accessRefusal: (scope: DashboardCacheScope, generation: Int)?
+  let dashboardCache: DashboardCache
+  let announcer: any AccessibilityAnnouncing
+  var currentDate: Date { now() }
 
   func dismissError() {
     errorMessage = nil
@@ -91,10 +139,10 @@ final class DashboardViewModel {
   var logoutErrorMessage: String?
   var lastUpdated: Date?
 
-  private let authManager: any AuthManaging
+  let authManager: any AuthManaging
   private let dashboardService: any DashboardManaging
   private let taskStorage: QuickTaskStorage
-  private let familyManager: FamilyManager
+  let familyManager: FamilyManager
   private let preferenceService: any PreferenceManaging
   private let recommendationService: any SchoolRecommendationManaging
   private let deadlinesService: any DeadlinesManaging
@@ -127,37 +175,60 @@ final class DashboardViewModel {
   /// Widgets render once the stats say the family has data, or when the stats failed and can't say otherwise.
   var showsWidgets: Bool { statsLoadFailed || !isEmpty }
 
-  // MARK: - At-a-Glance Computed Properties
-
-  var schoolsWithOffers: Int {
-    guard let stats = stats else { return 0 }
-    // Clamp to schoolCount so orphan offers (offer without a tracked school) can't exceed 100%.
-    return min(stats.schoolsWithOffers, stats.schoolCount)
+  /// The action items' part of the Next up list. Turned off in Dashboard settings, there is nothing to wait for.
+  var suggestionsLoad: DashboardWidgetLoad {
+    guard widgetVisibility.widgets.actionItems else { return .loaded }
+    guard let suggestionsOwnerId, suggestionsOwnerId == targetUserId else { return .loading }
+    return suggestionsError == nil ? .loaded : .failed
   }
 
-  var schoolsWithOffersPercentage: String {
-    guard let stats = stats, stats.schoolCount > 0 else { return "0%" }
-    let percentage = Double(schoolsWithOffers) / Double(stats.schoolCount)
-    return percentage.formatted(.percent.precision(.fractionLength(0)))
+  // MARK: - Empty widgets
+
+  /// Per-widget fetch outcome. A missing entry means "still loading", so a widget is never judged empty
+  /// before its own read finished and a failed read is never mistaken for "no data".
+  var widgetLoads: [DashboardWidgetID: DashboardWidgetLoad] = [:]
+  /// Reported by the recent-activity widget, which owns its own feed; nil while that feed is loading or failed.
+  private var recentActivityIsEmpty: Bool?
+
+  func setRecentActivityEmpty(_ isEmpty: Bool?) { recentActivityIsEmpty = isEmpty }
+
+  func markWidget(_ id: DashboardWidgetID, _ load: DashboardWidgetLoad) { widgetLoads[id] = load }
+
+  /// A cancelled read says nothing about the data, so it leaves the previous outcome in place.
+  private func markFailed(_ id: DashboardWidgetID, _ error: Error) {
+    if !ViewModelHelpers.isCancellation(error) { markWidget(id, .failed) }
   }
 
-  var interactionsThisMonth: Int {
-    stats?.interactionsThisMonth ?? 0
+  var widgetEmptiness: DashboardWidgetEmptiness {
+    var loads = widgetLoads
+    loads[.atAGlance] = statsLoadFailed ? .failed : (stats != nil ? .loaded : .loading)
+    loads[.recentActivity] = recentActivityIsEmpty == nil ? .loading : .loaded
+    return DashboardWidgetEmptiness(
+      loads: loads,
+      counts: [
+        .coachFollowup: coachFollowupTotal ?? coachesNeedingFollowup.count,
+        .upcomingEvents: events.count,
+        .atAGlance: isEmpty ? 0 : 1,
+        .performance: metrics.count,
+        .interactionTrends: interactionTrends.count + (interactionTrendsLastDate == nil ? 0 : 1),
+        .recentActivity: recentActivityIsEmpty == true ? 0 : 1
+      ]
+    )
   }
 
-  var daysUntilGraduation: Int? {
-    guard let year = graduationYear else { return nil }
-    return GradeLevelHelper.daysUntilGraduation(graduationYear: year)
+  func isWidgetEmpty(_ id: DashboardWidgetID) -> Bool { widgetEmptiness.isEmpty(id) }
+
+  /// Visible widgets that loaded with nothing to show: the dashboard skips them and shows one hint instead.
+  var widgetsHiddenForEmpty: Set<DashboardWidgetID> {
+    widgetEmptiness.hiddenForEmpty(visibility: widgetVisibility.widgets)
   }
 
-  var daysUntilGraduationFormatted: String {
-    guard let days = daysUntilGraduation else { return "--" }
-    return "\(days)"
-  }
-
-  var isParentPreviewMode: Bool {
+  var isViewingAthlete: Bool {
     familyManager.isParentViewingAthlete
   }
+
+  /// Whose Next up list is on screen; a new one starts collapsed.
+  var nextUpOwnerId: String? { targetUserId }
 
   var actingUserId: String { authManager.user?.id ?? "" }
   var currentFamilyUnitId: String? { FamilyUnitID.normalized(familyManager.currentMember?.familyUnitId) }
@@ -182,10 +253,6 @@ final class DashboardViewModel {
     isProfileCompletenessSettled ? profileCompleteness : nil
   }
 
-  var missingProfileFields: [MissingField] {
-    playerDetails?.topMissingFields(hasHighlightVideo: hasHighlightVideo, hasHomeLocation: hasHomeLocation) ?? []
-  }
-
   #if DEBUG
   var truncatedSessionToken: String {
     guard let token = authManager.session?.accessToken else {
@@ -206,6 +273,10 @@ final class DashboardViewModel {
     deadlinesService: (any DeadlinesManaging)? = nil,
     videoLinksService: (any VideoLinksManaging)? = nil,
     schoolsService: (any SchoolsManaging)? = nil,
+    summaryService: (any DashboardSummaryFetching)? = nil,
+    summaryErrorReporter: @escaping @MainActor (Error) -> Void = { CrashReporting.reportDashboardSummaryFailure($0) },
+    dashboardCache: DashboardCache = .live,
+    announcer: (any AccessibilityAnnouncing)? = nil,
     now: @escaping @Sendable () -> Date = { .now }
   ) {
     self.authManager = authManager ?? AuthManager.shared
@@ -217,6 +288,10 @@ final class DashboardViewModel {
     self.deadlinesService = deadlinesService ?? DeadlinesServiceImpl(supabaseManager: .shared)
     self.videoLinksService = videoLinksService ?? VideoLinksServiceImpl(supabaseManager: .shared)
     self.schoolsService = schoolsService ?? SchoolsFactory.makeRepository()
+    self.summaryService = summaryService ?? DashboardSummaryServiceImpl(supabaseManager: .shared)
+    self.summaryErrorReporter = summaryErrorReporter
+    self.dashboardCache = dashboardCache
+    self.announcer = announcer ?? AccessibilityAnnouncer()
     self.now = now
   }
 
@@ -227,18 +302,20 @@ final class DashboardViewModel {
     lastFetchStartedAt = now()
     let task = Task { await performFetch() }
     loadTask = task
+    loadTaskKey = currentLoadKey
     await withTaskCancellationHandler { await task.value } onCancel: { task.cancel() }
     if loadTask == task { loadTask = nil }
   }
 
-  /// The view's `.task`: joins a load in flight and skips one entirely while the last load is fresh.
-  func loadIfStale() async {
-    if let loadTask {
+  /// The view's `.task`: joins a load in flight and skips one entirely while the last load is fresh. A load for
+  /// another athlete, or one already cancelled, is replaced: joining it would leave this athlete never loaded.
+  func loadIfStale(after window: TimeInterval = freshnessWindow) async {
+    if let loadTask, loadTaskKey == currentLoadKey, !loadTask.isCancelled {
       await loadTask.value
       return
     }
     if let lastLoadedAt, lastLoadedKey == currentLoadKey,
-       now().timeIntervalSince(lastLoadedAt) < Self.freshnessWindow {
+       now().timeIntervalSince(lastLoadedAt) < window {
       return
     }
     await fetchDashboardData()
@@ -266,6 +343,8 @@ final class DashboardViewModel {
     }
     await fetchDashboardData()
   }
+
+  func isCurrentFetch(_ generation: Int) -> Bool { fetchGeneration == generation }
 
   private var currentLoadKey: String {
     "\(targetUserId ?? "")|\(familyManager.familyUnitId ?? "")"
@@ -302,10 +381,15 @@ final class DashboardViewModel {
     fetchGeneration += 1
     let myGeneration = fetchGeneration
     let key = currentLoadKey
+    // Another athlete or family has its own data: forget what the last one loaded. A plain refresh keeps it so
+    // a widget doesn't flip between hidden and its placeholder while the same data reloads.
+    if key != lastLoadedKey { widgetLoads = [:] }
 
     isLoading = true
     errorMessage = nil
     statsLoadFailed = false
+    let requestScope = requestedCacheScope
+    restoreCachedSummary(isAlreadyShown: key == lastLoadedKey)
 
     defer {
       // A superseded fetch's defer must not clear isLoading for a newer, still-running fetch.
@@ -314,10 +398,23 @@ final class DashboardViewModel {
       }
     }
 
+    let summary = startSummaryLoad(familyUnitId: familyUnitId, requestScope: requestScope, generation: myGeneration)
+    defer { summary?.cancel() }
+
     // Widgets only need the visibility preferences, not the stats, so both run at once and a stats failure
     // leaves the widgets alone.
-    async let widgets: Void = loadWidgets(familyUnitId: familyUnitId)
-    let statsLoaded = await loadStats(familyUnitId: familyUnitId, userId: targetUserId, generation: myGeneration)
+    async let widgets: Void = loadWidgets(familyUnitId: familyUnitId, summary: summary)
+    var statsLoaded = false
+    let body = await summaryBody(summary, generation: myGeneration)
+    if let body {
+      stats = body.stats
+      lastUpdated = Date.now
+      statsLoaded = true
+    } else {
+      statsLoaded = await loadStats(
+        familyUnitId: familyUnitId, userId: targetUserId, requestScope: requestScope, generation: myGeneration)
+    }
+    if statsLoaded, fetchGeneration == myGeneration { noteFreshLoad(fromSummary: body != nil) }
     await widgets
 
     if statsLoaded, !Task.isCancelled, fetchGeneration == myGeneration {
@@ -326,13 +423,15 @@ final class DashboardViewModel {
     }
   }
 
-  private func loadWidgets(familyUnitId: String) async {
+  private func loadWidgets(familyUnitId: String, summary: SummaryLoad? = nil) async {
     await fetchWidgetVisibility()
     loadQuickTasks()
-    await fetchVisibleWidgets(familyUnitId: familyUnitId)
+    await fetchVisibleWidgets(familyUnitId: familyUnitId, summary: summary)
   }
 
-  private func loadStats(familyUnitId: String, userId: String, generation: Int) async -> Bool {
+  private func loadStats(
+    familyUnitId: String, userId: String, requestScope: DashboardCacheScope?, generation: Int
+  ) async -> Bool {
     do {
       stats = try await dashboardService.fetchStats(familyUnitId: familyUnitId, userId: userId)
       lastUpdated = Date.now
@@ -344,14 +443,19 @@ final class DashboardViewModel {
       return false
     } catch {
       logger.error("Failed to load dashboard data: \(error.localizedDescription)")
+      // Before the generation check: a superseded request's refusal still removes its saved copy.
+      dropDashboardIfAccessDenied(error, requestedFor: requestScope, generation: generation)
 
       guard fetchGeneration == generation else {
         // A newer fetch superseded this one; don't clobber its in-progress or completed state.
         return false
       }
 
+      // A failed refresh must not replace the saved dashboard with an error or zeros.
+      if keepCachedDashboardAfterFailure() { return false }
+
       statsLoadFailed = true
-      errorMessage = "Failed to load dashboard. Pull to refresh."
+      errorMessage = "Couldn't load Home. Pull to refresh."
 
       #if DEBUG
       logger.warning("Using empty stats for development")
@@ -371,16 +475,11 @@ final class DashboardViewModel {
 
   /// Widget payloads only. Stats already ran; skip hidden widgets so we don't
   /// download events/metrics/schools the UI will not render.
-  private func fetchVisibleWidgets(familyUnitId: String?) async {
+  private func fetchVisibleWidgets(familyUnitId: String?, summary: SummaryLoad? = nil) async {
     let widgets = widgetVisibility.widgets
 
     async let suggestionsTask: Void = fetchSuggestionsIfNeeded(widgets.actionItems)
-    async let eventsTask: Void = fetchEventsIfNeeded(widgets.eventsSummary)
-    async let metricsTask: Void = fetchMetricsIfNeeded(widgets.performanceSummary)
-    async let trendsTask: Void = fetchTrendsIfNeeded(widgets.interactionTrendChart)
-    async let coachesTask: Void = fetchCoachesFollowupIfNeeded(
-      widgets.coachFollowupWidget && familyUnitId != nil
-    )
+    async let bodyTask: Void = loadBodyWidgets(familyUnitId: familyUnitId, summary: summary)
     // Always fetch profile — NUX completeness card needs it even when calendar/at-a-glance are off
     async let profileTask: Void = fetchPlayerProfileIfNeeded(true)
     async let recommendationsTask: Void = fetchRecommendations()
@@ -388,8 +487,7 @@ final class DashboardViewModel {
       widgets.recruitingCalendar && familyUnitId != nil, familyUnitId: familyUnitId
     )
     _ = await (
-      suggestionsTask, eventsTask, metricsTask, trendsTask, coachesTask, profileTask,
-      recommendationsTask, deadlinesTask
+      suggestionsTask, bodyTask, profileTask, recommendationsTask, deadlinesTask
     )
   }
 
@@ -397,41 +495,48 @@ final class DashboardViewModel {
     guard needed else {
       suggestions = []
       suggestionsPendingCount = 0
+      widgetLoads[.actionItems] = nil
       return
     }
     await fetchSuggestions()
   }
 
-  private func fetchEventsIfNeeded(_ needed: Bool) async {
+  func fetchEventsIfNeeded(_ needed: Bool) async {
     guard needed else {
       events = []
+      widgetLoads[.upcomingEvents] = nil
       return
     }
     await fetchEvents()
   }
 
-  private func fetchMetricsIfNeeded(_ needed: Bool) async {
+  func fetchMetricsIfNeeded(_ needed: Bool) async {
     guard needed else {
       metrics = []
+      widgetLoads[.performance] = nil
       return
     }
     await fetchMetrics()
   }
 
-  private func fetchTrendsIfNeeded(_ needed: Bool) async {
+  func fetchTrendsIfNeeded(_ needed: Bool) async {
     guard needed else {
       interactionTrends = []
       interactionTrendsLastDate = nil
+      widgetLoads[.interactionTrends] = nil
       return
     }
     await fetchInteractionTrends()
   }
 
-  private func fetchCoachesFollowupIfNeeded(_ needed: Bool) async {
+  func fetchCoachesFollowupIfNeeded(_ needed: Bool) async {
     guard needed else {
       coachesNeedingFollowup = []
       allCoaches = []
       allSchools = []
+      coachFollowupTotal = nil
+      coachTotal = nil
+      widgetLoads[.coachFollowup] = nil
       return
     }
     await fetchCoachesFollowup()
@@ -451,20 +556,6 @@ final class DashboardViewModel {
       deadlines = try await deadlinesService.fetchDeadlines(familyUnitId: familyUnitId)
     } catch {
       logger.warning("Failed to load deadlines: \(error.localizedDescription)")
-    }
-  }
-
-  func exitParentPreview() {
-    familyManager.clearAthleteSelection()
-    Task {
-      await fetchDashboardData()
-    }
-  }
-
-  func selectAthlete(_ athleteId: String) {
-    familyManager.selectAthlete(athleteId)
-    Task {
-      await fetchDashboardData()
     }
   }
 
@@ -509,36 +600,66 @@ final class DashboardViewModel {
   }
 
   func fetchSuggestions() async {
-    var token = authManager.session?.accessToken
+    // "Try again" and a release reach here too, and neither may bring back what was turned off.
+    guard widgetVisibility.widgets.actionItems else { return }
+    let ownerId = targetUserId
+    if suggestionsOwnerId != ownerId {
+      suggestions = []
+      suggestionsPendingCount = 0
+      suggestionsOwnerId = nil
+      releaseSuggestionsFailed = false
+    }
     isSuggestionsLoading = true
-    suggestionsError = nil
     defer { isSuggestionsLoading = false }
     do {
-      let result = try await dashboardService.fetchSuggestions(
-        location: "dashboard", athleteId: familyManager.selectedAthlete?.userId, accessToken: token
-      )
+      let result = try await requestSuggestions()
+      guard ownerId == targetUserId else { return }
       suggestions = result.suggestions.sorted { $0.urgency.sortWeight < $1.urgency.sortWeight }
       suggestionsPendingCount = result.pendingCount
-    } catch let err as SuggestionsAPIError where err == .unauthorized {
-      // Token may be expired; refresh session once and retry with new access token (JWT)
-      do {
-        _ = try await authManager.refreshSession()
-        token = authManager.session?.accessToken
-        logger.debug("Retrying suggestions after session refresh (token present: \(token != nil))")
-        let result = try await dashboardService.fetchSuggestions(
-        location: "dashboard", athleteId: familyManager.selectedAthlete?.userId, accessToken: token
-      )
-        suggestions = result.suggestions.sorted { $0.urgency.sortWeight < $1.urgency.sortWeight }
-        suggestionsPendingCount = result.pendingCount
-      } catch {
-        logger.warning("Failed to load suggestions after refresh: \(error.localizedDescription)")
-        suggestionsError = "Couldn't load action items. Pull to refresh."
-      }
+      suggestionsError = nil
+      suggestionsOwnerId = ownerId
+      markWidget(.actionItems, .loaded)
     } catch let error where ViewModelHelpers.isCancellation(error) {
       logger.debug("fetchSuggestions cancelled")
     } catch {
       logger.warning("Failed to load suggestions: \(error.localizedDescription)")
+      guard ownerId == targetUserId else { return }
       suggestionsError = "Couldn't load action items. Pull to refresh."
+      suggestionsOwnerId = ownerId
+      markWidget(.actionItems, .failed)
+    }
+  }
+
+  private func requestSuggestions() async throws -> (suggestions: [Suggestion], pendingCount: Int) {
+    let athleteId = familyManager.selectedAthlete?.userId
+    do {
+      return try await dashboardService.fetchSuggestions(
+        location: "dashboard", athleteId: athleteId, accessToken: authManager.session?.accessToken)
+    } catch let error as SuggestionsAPIError where error == .unauthorized {
+      // Token may be expired; refresh session once and retry with new access token (JWT)
+      _ = try await authManager.refreshSession()
+      logger.debug("Retrying suggestions after session refresh")
+      return try await dashboardService.fetchSuggestions(
+        location: "dashboard", athleteId: athleteId, accessToken: authManager.session?.accessToken)
+    }
+  }
+
+  /// Releases the next queued suggestions into the list.
+  func releaseQueuedSuggestions() async {
+    guard !isReleasingSuggestions else { return }
+    let ownerId = targetUserId
+    isReleasingSuggestions = true
+    releaseSuggestionsFailed = false
+    defer { isReleasingSuggestions = false }
+    do {
+      try await dashboardService.releaseQueuedSuggestions(
+        athleteId: familyManager.selectedAthlete?.userId, accessToken: authManager.session?.accessToken)
+      guard ownerId == targetUserId else { return }
+      await fetchSuggestions()
+      if ownerId == targetUserId { releaseSuggestionsFailed = suggestionsError != nil }
+    } catch {
+      logger.warning("Failed to release suggestions: \(error.localizedDescription)")
+      if ownerId == targetUserId { releaseSuggestionsFailed = true }
     }
   }
 
@@ -572,32 +693,48 @@ final class DashboardViewModel {
       events = try await dashboardService.fetchEvents(
         userId: userId, startingOnOrAfter: LocalDateString.today(now: now()), limit: 10
       )
+      markWidget(.upcomingEvents, .loaded)
     } catch {
       logger.warning("Failed to load events: \(error.localizedDescription)")
+      markFailed(.upcomingEvents, error)
     }
+  }
+
+  /// The summary's totals go only once these reads have rows to count instead, so a failed refresh keeps them.
+  private func clearCoachTotals() {
+    coachFollowupTotal = nil
+    coachTotal = nil
   }
 
   func fetchCoachesFollowup() async {
     guard let familyUnitId = familyManager.familyUnitId else {
+      clearCoachTotals()
       coachesNeedingFollowup = []
       allCoaches = []
       allSchools = []
+      markWidget(.coachFollowup, .loaded)
       return
     }
     do {
       let schools = try await dashboardService.fetchSchools(familyUnitId: familyUnitId)
       allSchools = schools
+      schoolNames = Self.names(of: schools)
       let schoolIds = schools.map(\.id)
       guard !schoolIds.isEmpty else {
+        clearCoachTotals()
         coachesNeedingFollowup = []
         allCoaches = []
+        markWidget(.coachFollowup, .loaded)
         return
       }
       let coaches = try await dashboardService.fetchCoaches(schoolIds: schoolIds)
+      clearCoachTotals()
       allCoaches = coaches
       coachesNeedingFollowup = CoachFollowup.stale(coaches, asOf: Date.now)
+      markWidget(.coachFollowup, .loaded)
     } catch {
       logger.warning("Failed to load coaches follow-up: \(error.localizedDescription)")
+      markFailed(.coachFollowup, error)
     }
   }
 
@@ -605,8 +742,10 @@ final class DashboardViewModel {
     guard let userId = targetUserId else { return }
     do {
       metrics = try await dashboardService.fetchMetrics(userId: userId, limit: 10)
+      markWidget(.performance, .loaded)
     } catch {
       logger.warning("Failed to load metrics: \(error.localizedDescription)")
+      markFailed(.performance, error)
     }
   }
 
@@ -625,8 +764,10 @@ final class DashboardViewModel {
       } else {
         interactionTrendsLastDate = summary.lastInteractionDate
       }
+      markWidget(.interactionTrends, .loaded)
     } catch {
       logger.warning("Failed to load interaction trends: \(error.localizedDescription)")
+      markFailed(.interactionTrends, error)
     }
   }
 
@@ -661,6 +802,12 @@ final class DashboardViewModel {
     hasHomeLocation = location ?? false
     hasHighlightVideo = hasVideo ?? false
     isProfileCompletenessSettled = details != nil && location != nil && hasVideo != nil
+    // A cancelled read says nothing about the data.
+    guard !Task.isCancelled else { return }
+    var unreadable: Set<NuxChecklistKey> = []
+    if details == nil { unreadable.formUnion([.sport, .academics]) }
+    if !isProfileCompletenessSettled { unreadable.insert(.profile80) }
+    profileReadFailure = unreadable.isEmpty ? nil : (userId, unreadable)
   }
 
   /// The three completeness reads are independent; each returns nil on failure (logged, tolerated).
@@ -712,6 +859,7 @@ final class DashboardViewModel {
   }
 
   func addRecommendedSchool(_ recommendation: SchoolRecommendation) async {
+    guard await !writeGate.blocksWrite() else { return }
     guard let userId = authManager.user?.id else { return }
     do {
       let request = try SchoolCreateRequest.from(
@@ -726,11 +874,12 @@ final class DashboardViewModel {
       errorMessage = error.localizedDescription
     } catch {
       logger.warning("Failed to add recommended school: \(error.localizedDescription)")
-      errorMessage = "Couldn't add school. Please try again."
+      errorMessage = await writeGate.explanation(for: error) ?? "Couldn't add school. Please try again."
     }
   }
 
   func dismissRecommendation(_ recommendation: SchoolRecommendation) async {
+    guard await !writeGate.blocksWrite() else { return }
     guard let userId = targetUserId else { return }
     recommendations.removeAll { $0.id == recommendation.id }
     do {

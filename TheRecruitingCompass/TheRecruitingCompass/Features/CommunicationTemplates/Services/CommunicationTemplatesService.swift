@@ -131,7 +131,7 @@ final class CommunicationTemplatesServiceImpl: CommunicationTemplatesServicing, 
         .from("communication_templates")
         .delete()
         .eq("id", value: id)
-        .execute()
+        .executeChangingRows()
       logger.info("Deleted template: \(id)")
     } catch {
       logger.error("deleteTemplate \(id) failed: \(error.localizedDescription)")

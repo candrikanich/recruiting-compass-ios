@@ -27,12 +27,22 @@ enum FirstRunCopy {
     + "incomplete, and you can add schools any time from the Schools tab."
 
   static let helpDashboard =
-    "The top of your dashboard shows the school you're most excited about and your next 1-3 steps for your "
-    + "grade. Finish those first, and the rest of the dashboard fills in as you add schools, coaches, and "
-    + "conversations."
+    "Next up, at the top of Home, is the one list of what to do. The most important step has the big "
+    + "button. It brings together your setup steps, reminders about schools and coaches, and the tasks for your "
+    + "grade. Tap Show more to see the rest, or Hide setup steps if you only want reminders and tasks."
 
-  static let helpStatusScore =
-    "Your status score appears once you've added a coach and logged a conversation. Until then there's "
+  static let helpAwaySummary =
+    "Back after 3 or more days? Since you were away shows above Next up with new forwarded emails, interactions your "
+    + "family logged, and what's coming up in the next 14 days. It goes away after a day, or when you dismiss it."
+
+  static let helpPaceMeaning =
+    "Pace comes from three things: how your finished tasks for this year compare with how far into the school "
+    + "year you are, how recently you've talked with coaches, and how many of your schools you've contacted. The "
+    + "school year runs July 1 to June 30, so no task is behind on July 1. Pace shows up once you've added a "
+    + "coach and logged a conversation, always with one thing you can do about it."
+
+  static let helpPace =
+    "Your pace appears once you've added a coach and logged a conversation. Until then there's "
     + "nothing to measure, so we don't show one."
 
   static let nextStepsUnavailable = "Couldn't load your next steps. Pull to refresh."
@@ -45,22 +55,28 @@ enum FirstRunCopy {
 
   // MARK: - Parent before the athlete joins (web#1540)
 
-  static func pendingStepsHeading(athleteFirstName: String?) -> String {
-    "Next steps for \(athleteFirstName ?? "your athlete")"
+  static func pendingStepsHeading(athleteFirstName: String?, grade: Int?) -> String {
+    let year = grade.flatMap { [9: "freshman", 10: "sophomore", 11: "junior", 12: "senior"][$0] }.map { "\($0) year " }
+    return "\(athleteFirstName ?? "Your athlete")'s \(year ?? "")steps"
   }
 
   static func pendingStepsNote(athleteFirstName: String?) -> String {
-    "\(athleteFirstName ?? "They") will see these, and the school you add, when they join. "
-      + "They complete the steps themselves."
+    "\(athleteFirstName ?? "Your athlete") completes these after joining."
   }
 
   static let pendingTopSchoolLabel = "Top school so far: "
 
   static let helpParentBeforeAthlete =
-    "If you sign up before your athlete does, you still get the first steps: the school you pick and the next "
-    + "steps for your athlete's grade appear on your dashboard. You can read them but not complete them, because "
-    + "your athlete does that themselves. When they join, they see the school and the steps too, and anything "
-    + "they entered during their own signup is kept over what you entered."
+    "If you sign up before your athlete does, you can start right away. Home shows what to do next: add a "
+    + "school, invite your athlete, add a coach you know, or add a camp or showcase. Everything you add is saved, and "
+    + "they see it all when they join. Below that are the steps for their grade. You can read them but not complete "
+    + "them, because your athlete does that themselves. Anything they entered during their own signup is kept over "
+    + "what you entered."
+
+  static let helpViewingAthlete =
+    "Once your athlete joins, Home and Timeline say whose recruiting you're viewing. Changes you make are "
+    + "shared with the whole family. If you follow more than one athlete, tap Switch beside that line to change "
+    + "athletes."
 
   /// The pending-athlete card replaces the timeline card for a parent whose family has no athlete yet: that card
   /// reads the signed-in user's own timeline, which for a parent is not the athlete's. Waits for the family read

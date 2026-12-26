@@ -3,6 +3,7 @@ import SwiftUI
 struct DocumentsListView: View {
   @State private var viewModel = DocumentsListViewModel()
   @State private var documentToDelete: Document?
+  @Namespace private var rowZoomNamespace
   @State private var realtimeService: (any DocumentsRealtimeManaging)?
   private var makeRealtimeService: @Sendable () -> any DocumentsRealtimeManaging = { DocumentsRealtimeService() }
   @Environment(FamilyManager.self) private var familyManager
@@ -53,6 +54,7 @@ struct DocumentsListView: View {
         .accessibilityHint("Opens form to upload a document")
       }
     }
+    .writeGated(by: viewModel.writeGate)
     .sheet(isPresented: $viewModel.isUploadFormPresented) {
       DocumentUploadSheet(viewModel: viewModel)
     }
@@ -70,6 +72,7 @@ struct DocumentsListView: View {
       let idx = docs.firstIndex(where: { $0.id == document.id }) ?? 0
       let collection = DocumentCollection(documents: docs, currentIndex: idx)
       DocumentViewerView(viewModel: DocumentViewerViewModel(document: document, collection: collection))
+        .navigationTransition(.zoom(sourceID: document.id, in: rowZoomNamespace))
     }
     .confirmationDialog("Delete document", isPresented: showDeleteConfirmation, titleVisibility: .visible) {
       Button("Delete", role: .destructive) {
@@ -94,6 +97,11 @@ struct DocumentsListView: View {
     content
   }
 
+  private func requestDelete(_ doc: Document) {
+    guard !viewModel.writeGate.blocksWrite() else { return }
+    documentToDelete = doc
+  }
+
   @ViewBuilder
   private var loadingState: some View {
     SkeletonListView(label: String(localized: "Loading documents"))
@@ -103,6 +111,18 @@ struct DocumentsListView: View {
   private var mainContent: some View {
     ScrollView {
       VStack(spacing: 16) {
+        NavigationLink(value: MorePath.recommendationLetters) {
+          HStack {
+            Label("Recommendation letters", systemImage: "envelope")
+            Spacer()
+            Image(systemName: "chevron.right").foregroundStyle(.secondary).accessibilityHidden(true)
+          }
+          .font(.brand(.body, weight: .medium))
+          .frame(minHeight: 44)
+          .contentShape(Rectangle())
+        }
+        .accessibilityIdentifier("recommendation_letters_link")
+
         DocumentStatisticsCardsRow(statistics: viewModel.statistics)
           .padding(.vertical, 8)
 
@@ -171,11 +191,12 @@ struct DocumentsListView: View {
             document: doc,
             schoolName: viewModel.schoolName(for: doc.schoolId),
             onTap: { viewModel.presentViewer(for: doc) },
-            onDelete: { documentToDelete = doc }
+            onDelete: { requestDelete(doc) }
           )
+          .matchedTransitionSource(id: doc.id, in: rowZoomNamespace)
           .contextMenu {
             Button(role: .destructive) {
-              documentToDelete = doc
+              requestDelete(doc)
             } label: {
               Label("Delete", systemImage: "trash")
             }
@@ -189,8 +210,9 @@ struct DocumentsListView: View {
             document: doc,
             schoolName: viewModel.schoolName(for: doc.schoolId),
             onTap: { viewModel.presentViewer(for: doc) },
-            onDelete: { documentToDelete = doc }
+            onDelete: { requestDelete(doc) }
           )
+          .matchedTransitionSource(id: doc.id, in: rowZoomNamespace)
         }
       }
     }

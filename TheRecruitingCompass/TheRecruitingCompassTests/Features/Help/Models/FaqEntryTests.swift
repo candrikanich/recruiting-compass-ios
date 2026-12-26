@@ -64,34 +64,34 @@ final class FaqEntryTests: XCTestCase {
     XCTAssertEqual(FaqEntries.all.map(\.id), canonicalIds)
   }
 
-  // Mirrors web faqEntries.ts `family` byte for byte (web#1398). Each family has one athlete.
+  // Web's `family` answer (web#1398), except where the switcher is: web's header, iOS's Home (#892).
   func test_familyEntryMatchesCanonicalCopy() {
     let family = FaqEntries.all.first { $0.id == "family" }
     XCTAssertEqual(
       family?.answer,
       "Yes. Parents and athletes join one family account — by email invite or Family Code — and see the same "
         + "schools, coaches, interactions, and timeline. Each family is built around one athlete; a parent with more "
-        + "than one athlete joins each athlete's family and switches between them from the header."
+        + "than one athlete joins each athlete's family and taps Switch on Home to move between them."
     )
   }
 
   // Web faqEntries.ts `cost` (web#2213) byte for byte. Prices are allowed under App Review 3.1.1 (Chris, 2026-12-15).
-  func test_costEntryDescribesPerPlayerPricingAndFoundingClose() {
+  func test_costEntryDescribesPerAthletePricingAndFoundingClose() {
     let cost = FaqEntries.all.first { $0.id == "cost" }
     XCTAssertEqual(
       cost?.answer,
       "It's free right now. Every family that signs up by January 31, 2027 keeps full access free for "
         + "life — no card, no catch. Sibling families added to a founding family by January 31, 2027 are free for "
         + "life too. After the founding window closes, new families get a 30-day free trial, then pricing is per "
-        + "player: $99/year or $12.99/month for one player, and $147.99/year or $19.49/month for two players. "
-        + "These are US prices. For three or more players, email support@therecruitingcompass.com."
+        + "athlete: $99/year or $12.99/month for one athlete, and $147.99/year or $19.49/month for two athletes. "
+        + "These are US prices. For three or more athletes, email support@therecruitingcompass.com."
     )
   }
 
   func test_costEntryDropsRetiredSiblingPricingAndNeverMentionsTheWebsite() {
     let answer = FaqEntries.all.first { $0.id == "cost" }?.answer ?? ""
     XCTAssertFalse(answer.contains("each sibling's family costs less"))
-    XCTAssertFalse(answer.contains("each player's family has its own plan"))
+    XCTAssertFalse(answer.contains("each athlete's family has its own plan"))
     for phrase in ["website", "stripe", "link.com", "checkout"] {
       XCTAssertFalse(answer.localizedCaseInsensitiveContains(phrase), phrase)
     }
@@ -130,9 +130,9 @@ final class FaqEntryTests: XCTestCase {
     XCTAssertEqual(entry?.question, "I signed up before my athlete. What do I see?")
     XCTAssertEqual(
       entry?.answer,
-      "You can add the school your athlete is most excited about, and your dashboard shows next steps for their "
-        + "grade from the details you entered. The steps are read-only for you. Once your athlete joins, they see "
-        + "the school and the steps, and anything they enter themselves replaces the details you gave."
+      "Home shows what you can do now: add schools, coaches, camps and showcases, and invite your "
+        + "athlete. It also shows the steps for their grade, which are read-only for you. Once your athlete joins, "
+        + "they see everything you added, and anything they enter themselves replaces the details you gave."
     )
   }
 

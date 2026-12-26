@@ -155,7 +155,7 @@ final class OfferDetailViewModel {
   }
 
   func saveChanges() async {
-    guard !writeGate.blocksWrite() else { return }
+    guard await !writeGate.blocksWrite() else { return }
     await ViewModelHelpers.withLoading(set: { self.isUpdating = $0 }) {
       do {
         let request = OfferUpdateRequest(from: editData)
@@ -167,7 +167,7 @@ final class OfferDetailViewModel {
       } catch {
         handleError(
           error,
-          userMessage: writeGate.subscriptionMessage(for: error) ?? String(localized: "Failed to save changes")
+          userMessage: await writeGate.explanation(for: error) ?? String(localized: "Failed to save changes")
         )
       }
     }
@@ -182,7 +182,7 @@ final class OfferDetailViewModel {
 
   @discardableResult
   func deleteOffer() async -> Bool {
-    guard !writeGate.blocksWrite() else { return false }
+    guard await !writeGate.blocksWrite() else { return false }
     return await ViewModelHelpers.withLoading(set: { self.isDeleting = $0 }) {
       do {
         try await offersService.deleteOffer(id: offerId)
@@ -191,7 +191,7 @@ final class OfferDetailViewModel {
         return true
       } catch {
         activeAlert = .deleteError(
-          writeGate.subscriptionMessage(for: error) ?? String(localized: "Failed to delete offer. Please try again.")
+          await writeGate.explanation(for: error) ?? String(localized: "Failed to delete offer. Please try again.")
         )
         logger.error("Failed to delete offer: \(error.localizedDescription)")
         return false

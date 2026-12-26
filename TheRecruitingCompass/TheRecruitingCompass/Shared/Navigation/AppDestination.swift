@@ -4,7 +4,7 @@ enum AppDestination: String, CaseIterable, Identifiable {
   // Main: the tab bar on compact widths
   case dashboard, schools, coaches, interactions
   // Recruiting
-  case timeline, events, deadlines, documents, offers, performance, analytics, activity, inboundDrafts
+  case timeline, calendar, offers, documents, performance, inboundDrafts, sharedItems, analytics, activity
   // Account
   case notifications, publicProfile, settings
   // Support
@@ -16,7 +16,7 @@ enum AppDestination: String, CaseIterable, Identifiable {
     switch self {
     case .dashboard, .schools, .coaches, .interactions:
       return .main
-    case .timeline, .events, .deadlines, .documents, .offers, .performance, .analytics, .activity, .inboundDrafts:
+    case .timeline, .calendar, .documents, .offers, .performance, .analytics, .activity, .inboundDrafts, .sharedItems:
       return .recruiting
     case .notifications, .publicProfile, .settings:
       return .account
@@ -25,27 +25,19 @@ enum AppDestination: String, CaseIterable, Identifiable {
     }
   }
 
+  /// Menu rows take their name from the More-menu section, so iPhone and iPad can't drift apart.
   var label: String {
+    if let moreSection { return moreSection.title }
     switch self {
-    case .dashboard: return "Dashboard"
     case .schools: return "Schools"
     case .coaches: return "Coaches"
     case .interactions: return "Interactions"
-    case .timeline: return "Timeline"
-    case .events: return "Events"
-    case .performance: return "Performance"
-    case .offers: return "Offers"
-    case .analytics: return "Analytics"
-    case .documents: return "Documents"
-    case .deadlines: return "Deadlines"
-    case .activity: return "Activity"
-    case .inboundDrafts: return "Coach emails"
-    case .notifications: return "Notifications"
-    case .publicProfile: return "Public profile"
-    case .settings: return "Settings"
-    case .helpCenter: return "Help center"
+    default: return "Home"
     }
   }
+
+  /// Activity history opens from Home and Interactions instead of taking a menu row.
+  var isMenuItem: Bool { self != .activity }
 
   var systemImage: String {
     switch self {
@@ -54,14 +46,14 @@ enum AppDestination: String, CaseIterable, Identifiable {
     case .coaches: return "person.2"
     case .interactions: return "bubble.left.and.bubble.right"
     case .timeline: return "clock"
-    case .events: return "calendar"
+    case .calendar: return "calendar"
     case .performance: return "chart.bar"
     case .offers: return "envelope.open"
     case .analytics: return "chart.line.uptrend.xyaxis"
     case .documents: return "doc.text"
-    case .deadlines: return "exclamationmark.circle"
     case .activity: return "list.bullet.rectangle"
     case .inboundDrafts: return "tray.and.arrow.down"
+    case .sharedItems: return "square.and.arrow.down"
     case .notifications: return "bell"
     case .publicProfile: return "person.crop.circle.badge.checkmark"
     case .settings: return "gear"
@@ -87,14 +79,19 @@ enum AppDestination: String, CaseIterable, Identifiable {
     }
 
     var destinationsIgnoringFlags: [AppDestination] {
-      AppDestination.allCases.filter { $0.section == self }
+      AppDestination.allCases.filter { $0.section == self && $0.isMenuItem }
     }
 
     /// The destinations in this group, with flag-gated items removed.
     @MainActor
-    func destinations(flags: FeatureFlagStore?) -> [AppDestination] {
-      AppDestination.allCases.filter {
-        $0.section == self && ($0 != .inboundDrafts || flags.isEnabled(.inboundDrafts))
+    func destinations(flags: FeatureFlagStore?, sharesItems: Bool? = nil) -> [AppDestination] {
+      let sharesItems = sharesItems ?? SharedItemsInbox.shared.isShipped
+      return destinationsIgnoringFlags.filter {
+        switch $0 {
+        case .inboundDrafts: flags.isEnabled(.inboundDrafts)
+        case .sharedItems: sharesItems && flags.isEnabled(.shareInbox)
+        default: true
+        }
       }
     }
   }
@@ -114,10 +111,11 @@ struct SidebarRoute: Equatable {
     case .coachDetail(let id): return SidebarRoute(destination: .coaches, recordId: id)
     case .interactionDetail(let id): return SidebarRoute(destination: .interactions, recordId: id)
     case .offerDetail(let id): return SidebarRoute(destination: .offers, morePath: [.offerDetail(offerId: id)])
-    case .eventDetail(let id): return SidebarRoute(destination: .events, morePath: [.eventDetail(eventId: id)])
+    case .eventDetail(let id): return SidebarRoute(destination: .calendar, morePath: [.eventDetail(eventId: id)])
     case .inboundDraftsList: return SidebarRoute(destination: .inboundDrafts)
     case .familyManagement: return SidebarRoute(destination: .settings, morePath: [.familyManagement])
-    case .profileContacts: return SidebarRoute(destination: .publicProfile)
+    case .profileContacts: return SidebarRoute(destination: .settings, morePath: [.playerDetailsInbox])
+    case .recommendationLetters: return SidebarRoute(destination: .documents, morePath: [.recommendationLetters])
     case .notificationsList: return SidebarRoute(destination: .notifications)
     }
   }

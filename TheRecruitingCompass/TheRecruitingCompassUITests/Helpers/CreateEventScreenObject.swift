@@ -2,6 +2,8 @@ import XCTest
 
 final class CreateEventScreenObject {
   private let app: XCUIApplication
+  /// Remembered, because the toggle's row stops existing once it's scrolled away.
+  private var hasShownMoreDetails = false
 
   init(app: XCUIApplication) {
     self.app = app
@@ -136,22 +138,23 @@ final class CreateEventScreenObject {
   // MARK: - Helper Methods - Navigation
 
   func navigateToCreateEvent() {
-    let dashboard = app.navigationBars["Dashboard"]
+    let dashboard = app.navigationBars["Home"]
     _ = dashboard.waitForExistence(timeout: 10)
 
     if app.tabBars.buttons["More"].exists {
       app.tabBars.buttons["More"].tap()
-      if app.cells.buttons["Events"].waitForExistence(timeout: 3) {
-        app.cells.buttons["Events"].tap()
+      if app.cells.buttons["Calendar"].waitForExistence(timeout: 3) {
+        app.cells.buttons["Calendar"].tap()
       }
     }
 
-    let eventsList = app.navigationBars["Events"]
+    let eventsList = app.navigationBars["Calendar"]
     _ = eventsList.waitForExistence(timeout: 5)
 
-    let addButton = app.navigationBars.buttons["Add new event"]
+    let addButton = app.navigationBars.buttons["Add to calendar"]
     if addButton.waitForExistence(timeout: 5) {
       addButton.tap()
+      app.buttons["Add event"].firstMatch.tap()
     }
 
     _ = navigationTitle.waitForExistence(timeout: 5)
@@ -162,6 +165,18 @@ final class CreateEventScreenObject {
   }
 
   // MARK: - Helper Methods - Form Input
+
+  var moreDetailsToggle: XCUIElement {
+    app.buttons["more-details-toggle"]
+  }
+
+  /// End dates and everything after them are folded until this is opened.
+  func showMoreDetails() {
+    guard !hasShownMoreDetails else { return }
+    scrollToElement(moreDetailsToggle)
+    moreDetailsToggle.tap()
+    hasShownMoreDetails = true
+  }
 
   func selectEventType(_ type: String) {
     selectMenuOption(type, in: eventTypePicker)
@@ -186,18 +201,21 @@ final class CreateEventScreenObject {
   }
 
   func fillAddress(_ address: String) {
+    showMoreDetails()
     scrollToElement(addressField)
     addressField.tap()
     addressField.typeText(address)
   }
 
   func fillCity(_ city: String) {
+    showMoreDetails()
     scrollToElement(cityField)
     cityField.tap()
     cityField.typeText(city)
   }
 
   func fillState(_ state: String) {
+    showMoreDetails()
     scrollToElement(stateField)
     stateField.tap()
     stateField.typeText(state)

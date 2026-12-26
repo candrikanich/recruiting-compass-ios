@@ -15,7 +15,15 @@ final class CreateEventViewModel {
 
   // MARK: - State
 
-  var formData = CreateEventData()
+  var formData = CreateEventData() {
+    didSet {
+      if formData.endDate != nil {
+        isEndDateRemoved = false
+      } else if oldValue.endDate != nil {
+        isEndDateRemoved = true
+      }
+    }
+  }
   var schools: [SchoolSummary] = []
 
   /// The chosen school's name, for the School picker's VoiceOver value.
@@ -29,11 +37,55 @@ final class CreateEventViewModel {
   var errorMessage: String?
 
   /// Drives the error alert directly, without a view-local Binding(get:set:) wrapper.
+  /// The add-school sheet shows its own: an alert from the form behind it would close the sheet.
   var isShowingError: Bool {
-    get { errorMessage != nil }
+    get { errorMessage != nil && !showAddSchoolModal }
     set { if !newValue { errorMessage = nil } }
   }
   var validationErrors: [String: String] = [:]
+
+  /// Fields that sit under "More details" and can be wrong, in form order.
+  enum FoldedField: String, CaseIterable { case endDate, url }
+
+  var isShowingMoreDetails = false
+
+  var firstFoldedError: FoldedField? {
+    FoldedField.allCases.first { validationErrors[$0.rawValue] != nil }
+  }
+
+  /// The end this form filled in itself. While the end still matches, it moves with the start: it's folded away,
+  /// so a later start date would otherwise fail on a field the person never saw.
+  private var filledInEndDate: Date?
+  /// Taken off by hand, so a later start date must not bring it back.
+  private var isEndDateRemoved = false
+  private var filledInEndTime: Date?
+
+  /// What the form opened with, when it came from a shared page or an email.
+  private let draft: EventDraft?
+
+  var isPrefilled: Bool { draft != nil }
+  var dateChoices: [EventDateChoice] { draft?.dateChoices ?? [] }
+
+  var hasUnsavedChanges: Bool {
+    if let draft { return formData != draft.data }
+    return formData.type != nil || !formData.name.isEmpty
+  }
+
+  /// The filled-in fields the user changed, by name, for usage counts. An end date that only followed the start isn't one.
+  var editedFields: [String] {
+    guard let before = draft?.data else { return [] }
+    let now = formData
+    let changes: [(name: String, isChanged: Bool)] = [
+      ("type", now.type != before.type),
+      ("name", now.name != before.name),
+      ("start_date", now.startDate != before.startDate),
+      ("end_date", now.endDate != before.endDate && now.endDate != filledInEndDate),
+      ("place", [now.address, now.city, now.state] != [before.address, before.city, before.state]),
+      ("cost", now.cost != before.cost),
+      ("url", now.url != before.url)
+    ]
+    return changes.filter(\.isChanged).map(\.name)
+  }
 
   // Modal state
   var showOtherSchoolModal = false
@@ -88,10 +140,16 @@ final class CreateEventViewModel {
 
   // MARK: - Init
 
-  nonisolated init(eventsService: any EventsManaging, userId: String, familyUnitId: String) {
+  init(eventsService: any EventsManaging, userId: String, familyUnitId: String, draft: EventDraft? = nil) {
     self.eventsService = eventsService
     self.userId = userId
     self.familyUnitId = familyUnitId
+    self.draft = draft
+    guard let draft else { return }
+    formData = draft.data
+    if draft.data.endDate == draft.data.startDate { filledInEndDate = draft.data.endDate }
+    // Everything filled in has to be visible before it's saved.
+    isShowingMoreDetails = true
   }
 
   // MARK: - School Loading
@@ -113,7 +171,9 @@ final class CreateEventViewModel {
 
   // MARK: - School Selection
 
+  /// `location` only ever holds an unlisted school's name here, and no field shows it, so every new choice clears it.
   func handleSchoolSelection(_ id: String?) {
+    formData.location = ""
     guard let id else {
       formData.schoolId = nil
       return
@@ -156,6 +216,12 @@ final class CreateEventViewModel {
     isSavingSchool = true
     defer { isSavingSchool = false }
 
+    // Not `blocksWrite()`: its notice hangs off the form behind this sheet.
+    guard await !writeGate.isStillReadOnly() else {
+      errorMessage = writeGate.noticeMessage
+      return
+    }
+
     do {
       let school = try await eventsService.createSchool(
         name: trimmedName,
@@ -166,22 +232,24 @@ final class CreateEventViewModel {
       schools.append(school)
       schools.sort { $0.name < $1.name }
       formData.schoolId = school.id
+      formData.location = ""
       showAddSchoolModal = false
       newSchoolName = ""
       newSchoolLocation = ""
       logger.info("New school created and selected: \(school.id)")
     } catch {
       logger.error("Failed to create school: \(error.localizedDescription)")
-      self.errorMessage = String(localized: "Failed to add school. Please try again.")
+      self.errorMessage = await writeGate.explanation(for: error)
+        ?? String(localized: "Failed to add school. Please try again.")
     }
   }
 
   // MARK: - Auto-populate Helpers
 
   func onStartDateChanged() {
-    if formData.endDate == nil {
-      formData.endDate = formData.startDate
-    }
+    guard !isEndDateRemoved, formData.endDate == nil || formData.endDate == filledInEndDate else { return }
+    formData.endDate = formData.startDate
+    filledInEndDate = formData.endDate
   }
 
   func handleStartDateChanged(_ date: Date) {
@@ -189,13 +257,23 @@ final class CreateEventViewModel {
     onStartDateChanged()
   }
 
-  func onStartTimeChanged() {
-    if formData.endTime == nil, let startTime = formData.startTime {
-      formData.endTime = Calendar.current.date(byAdding: .hour, value: 1, to: startTime)
-    }
+  func choose(_ choice: EventDateChoice) {
+    formData.startDate = choice.start
+    formData.endDate = choice.end ?? choice.start
+    filledInEndDate = choice.end == nil ? choice.start : nil
   }
 
-  func handleStartTimeChanged(_ time: Date) {
+  func isChosen(_ choice: EventDateChoice) -> Bool {
+    formData.startDate == choice.start && formData.endDate == choice.end ?? choice.start
+  }
+
+  func onStartTimeChanged() {
+    guard formData.endTime == nil || formData.endTime == filledInEndTime else { return }
+    formData.endTime = formData.startTime.flatMap { Calendar.current.date(byAdding: .hour, value: 1, to: $0) }
+    filledInEndTime = formData.endTime
+  }
+
+  func handleStartTimeChanged(_ time: Date?) {
     formData.startTime = time
     onStartTimeChanged()
   }
@@ -230,6 +308,7 @@ final class CreateEventViewModel {
       }
     }
 
+    if firstFoldedError != nil { isShowingMoreDetails = true }
     return validationErrors.isEmpty
   }
 
@@ -237,7 +316,7 @@ final class CreateEventViewModel {
 
   func createEvent() async -> String? {
     guard !isLoading, !isSaving else { return nil }
-    guard !writeGate.blocksWrite() else { return nil }
+    guard await !writeGate.blocksWrite() else { return nil }
     guard validateForm() else { return nil }
     guard let familyUnitId = resolvedFamilyUnitId else {
       errorMessage = Self.familyNotLoadedMessage
@@ -265,13 +344,13 @@ final class CreateEventViewModel {
       return event.id
     } catch {
       logger.error("Failed to create event: \(error.localizedDescription)")
-      self.errorMessage = createEventErrorMessage(for: error)
+      self.errorMessage = await createEventErrorMessage(for: error)
       return nil
     }
   }
 
-  private func createEventErrorMessage(for error: Error) -> String {
-    if let subscriptionMessage = writeGate.subscriptionMessage(for: error) { return subscriptionMessage }
+  private func createEventErrorMessage(for error: Error) async -> String {
+    if let subscriptionMessage = await writeGate.explanation(for: error) { return subscriptionMessage }
     if isPermissionDenied(error) {
       return String(localized: "You don't have permission to add events for this athlete.")
     }

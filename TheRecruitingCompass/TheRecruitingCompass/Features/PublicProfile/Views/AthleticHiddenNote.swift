@@ -7,7 +7,7 @@ struct AthleticHiddenNote: View {
 
     static let message = String(
         localized: """
-        Athletic details and social links are now hidden by default on public profiles for players under 18, \
+        Athletic details and social links are now hidden by default on public profiles for athletes under 18, \
         and this has been applied to this profile. To show them again, turn on “Athletic details and social \
         links” under Section Configuration.
         """
@@ -33,7 +33,7 @@ struct AthleticHiddenNote: View {
                         Image(systemName: "xmark")
                             .frame(minWidth: 44, minHeight: 44)
                     }
-                    .disabled(viewModel.isDismissingAthleticNotice)
+                    .disabled(viewModel.isDismissingAthleticNotice || viewModel.isReadOnly)
                     .accessibilityIdentifier("athletic-hidden-notice-dismiss")
                     .accessibilityLabel(String(localized: "Dismiss note"))
                 }

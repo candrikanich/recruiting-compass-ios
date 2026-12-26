@@ -129,7 +129,7 @@ final class PlayerDetailsViewModel {
             saveStatus = .idle
         } catch {
             logger.error("Failed to load details: \(error.localizedDescription)")
-            errorMessage = String(localized: "Failed to load player details. Please try again.")
+            errorMessage = String(localized: "Failed to load the athlete profile. Please try again.")
         }
         await loadPhoto()
         await loadAthleteName()
@@ -200,7 +200,7 @@ final class PlayerDetailsViewModel {
             }
         } catch {
             logger.error("Failed to save details: \(error.localizedDescription)")
-            errorMessage = String(localized: "Failed to save player details. Please try again.")
+            errorMessage = String(localized: "Failed to save the athlete profile. Please try again.")
             saveStatus = .idle
         }
     }

@@ -85,7 +85,7 @@ struct DashboardCustomizationView: View {
           .accessibilityLabel(viewModel.allStatsCardsEnabled ? String(localized: "Deselect all stats cards") : String(localized: "Select all stats cards"))
         }
       } footer: {
-        Text("Choose which summary statistics appear on your dashboard.")
+        Text("Choose which summary statistics appear on Home.")
           .font(.brand(.caption))
       }
 
@@ -97,7 +97,14 @@ struct DashboardCustomizationView: View {
               .frame(width: 24)
               .foregroundStyle(.secondary)
               .accessibilityHidden(true)
-            Text(id.label)
+            VStack(alignment: .leading, spacing: 2) {
+              Text(id.label)
+              if let note = id.shownWhenThereIsDataNote {
+                Text(note)
+                  .font(.brand(.caption))
+                  .foregroundStyle(Color.secondaryText)
+              }
+            }
             Spacer()
             Toggle("", isOn: viewModel.binding(for: id))
               .labelsHidden()
@@ -107,7 +114,7 @@ struct DashboardCustomizationView: View {
         .onMove(perform: viewModel.moveWidget)
       } header: {
         HStack {
-          Text("Dashboard widgets")
+          Text("Home widgets")
           Spacer()
           Button(viewModel.allWidgetsEnabled ? "Deselect all" : "Select all") {
             viewModel.toggleAllWidgets(!viewModel.allWidgetsEnabled)
@@ -116,7 +123,7 @@ struct DashboardCustomizationView: View {
           .accessibilityLabel(viewModel.allWidgetsEnabled ? String(localized: "Deselect all widgets") : String(localized: "Select all widgets"))
         }
       } footer: {
-        Text("Tap Edit to drag widgets into your preferred order. Toggle to show or hide each on your dashboard.")
+        Text("Tap Edit to drag widgets into your preferred order. Toggle to show or hide each on Home.")
           .font(.brand(.caption))
       }
 
@@ -128,11 +135,11 @@ struct DashboardCustomizationView: View {
           }
         }
         .foregroundStyle(Color.errorRed)
-        .accessibilityLabel(String(localized: "Reset dashboard settings to defaults"))
+        .accessibilityLabel(String(localized: "Reset Home settings to defaults"))
         .disabled(viewModel.saveStatus == .saving)
       }
     }
-    .navigationTitle("Dashboard")
+    .navigationTitle("Customize Home")
     .navigationBarTitleDisplayMode(.inline)
     .toolbar {
       ToolbarItem(placement: .principal) {

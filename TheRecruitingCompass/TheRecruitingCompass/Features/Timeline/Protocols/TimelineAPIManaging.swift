@@ -7,4 +7,6 @@ protocol TimelineAPIManaging: Sendable {
   func fetchPhase(accessToken: String?, athleteId: String?) async throws -> AthletePhaseResponse
   func fetchStatus(accessToken: String?, athleteId: String?) async throws -> AthleteStatusResponse
   func fetchWhatMattersNow(accessToken: String?, athleteId: String?) async throws -> [WhatMattersItem]
+  /// The three reads above in one request (`/api/dashboard/athlete-overview`), behind `FeatureKey.athleteOverview`.
+  func fetchOverview(accessToken: String?, athleteId: String?) async throws -> AthleteOverviewResponse
 }

@@ -25,6 +25,10 @@ final class AnalyticsScreenTests: XCTestCase {
     XCTAssertFalse(Analytics.makeConfig(key: "phc_test").captureScreenViews)
   }
 
+  func testConfig_turnsOffRageClickDetection() {
+    XCTAssertFalse(Analytics.makeConfig(key: "phc_test").rageClickConfig.enabled)
+  }
+
   func testScreen_sendsTheNameTaggedWithPlatform() {
     Analytics.screen("schools")
 
@@ -41,6 +45,7 @@ final class AnalyticsScreenTests: XCTestCase {
   }
 
   func testMorePathScreenName_namesSectionsAndSkipsDetails() {
+    XCTAssertEqual(MorePath.playerDetailsInbox.screenName, "playerDetailsInbox")
     XCTAssertEqual(MorePath.section(.timeline).screenName, "timeline")
     XCTAssertEqual(MorePath.section(.offers).screenName, AppDestination.offers.rawValue)
     XCTAssertEqual(MorePath.familyManagement.screenName, "familyManagement")

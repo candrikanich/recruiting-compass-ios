@@ -78,7 +78,7 @@ final class EmailVerificationViewModel {
 
   var actionButtonText: String {
     if isVerified {
-      return String(localized: "Continue to dashboard")
+      return String(localized: "Continue to Home")
     } else if !canResendEmail {
       return String(localized: "Resend email (cooldown)")
     } else {
@@ -93,7 +93,7 @@ final class EmailVerificationViewModel {
 
   var accessibilityLabelForButton: String {
     if isVerified {
-      return String(localized: "Continue to dashboard")
+      return String(localized: "Continue to Home")
     } else if verificationState == .checking {
       return String(localized: "Checking verification status")
     } else {
@@ -103,7 +103,7 @@ final class EmailVerificationViewModel {
 
   var accessibilityHintForButton: String {
     if isVerified {
-      return "Navigate to dashboard"
+      return "Opens Home"
     } else if !canResendEmail {
       return "Wait \(resendCooldownSeconds) seconds before resending"
     } else {
@@ -217,7 +217,7 @@ final class EmailVerificationViewModel {
         let wasAlreadyVerified = verificationState == .verified
         verificationState = .verified
         if !wasAlreadyVerified {
-          await accountProvisioning.flushPendingOnboardingStep1()
+          await accountProvisioning.flushPendingOnboardingStep1(for: updatedUser.id)
         }
       } else {
         verificationState = .pending

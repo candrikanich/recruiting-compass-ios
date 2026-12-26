@@ -6,6 +6,7 @@ struct DeadlineRow: View {
   let deadline: UnifiedDeadline
   /// Injectable "now" for testability — mirrors `RecruitingCalendarWidget`.
   var now: Date = .now
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   private static let isoFormatter: DateFormatter = {
     let formatter = DateFormatter()
@@ -54,8 +55,16 @@ struct DeadlineRow: View {
     }
   }
 
+  /// One text, so a narrow row wraps between words instead of inside each part.
+  private var details: String {
+    ([formattedDate, deadline.categoryDisplayName] + (deadline.source == .system ? [deadline.sourceBadge] : []))
+      .joined(separator: " \u{2022} ")
+  }
+
   var body: some View {
-    HStack(spacing: 12) {
+    let layout = dynamicTypeSize.isAccessibilitySize
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
+    layout {
       Image(systemName: deadline.icon)
         .font(.brand(.body))
         .foregroundStyle(.white)
@@ -67,20 +76,11 @@ struct DeadlineRow: View {
       VStack(alignment: .leading, spacing: 2) {
         Text(deadline.label)
           .font(.brand(.body, weight: .medium))
-        HStack(spacing: 6) {
-          Text(formattedDate)
-          Text("\u{2022}")
-          Text(deadline.categoryDisplayName)
-          if deadline.source == .system {
-            Text("\u{2022}")
-            Text(deadline.sourceBadge)
-          }
-        }
-        .font(.brand(.caption))
-        .foregroundStyle(.secondary)
+        Text(details)
+          .font(.brand(.caption))
+          .foregroundStyle(.secondary)
       }
-
-      Spacer(minLength: 8)
+      .frame(maxWidth: .infinity, alignment: .leading)
 
       Text(daysUntilLabel)
         .font(.brand(.caption, weight: .semibold))

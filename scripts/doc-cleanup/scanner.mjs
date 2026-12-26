@@ -1,4 +1,5 @@
 // scripts/doc-cleanup/scanner.mjs
+import { execFileSync } from 'node:child_process'
 import { readdir, stat, readFile, writeFile } from 'node:fs/promises'
 import { join, basename as pathBasename, relative, dirname as pathDirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -152,6 +153,38 @@ async function walkDir(dir, repoRoot) {
   return files
 }
 
+// ─── File dates ───────────────────────────────────────────────────────────────
+
+// A fresh checkout or worktree stamps every file with the checkout time, so all of
+// them would look recently edited. The last commit date is the real age. Files left
+// out of the map (uncommitted, or no git) fall back to their mtime.
+function lastCommitTimes(repoRoot) {
+  const git = (...args) =>
+    execFileSync('git', ['-c', 'core.quotepath=false', ...args], {
+      cwd: repoRoot,
+      encoding: 'utf8',
+      maxBuffer: 256 * 1024 * 1024,
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).split('\n')
+
+  const times = new Map()
+  try {
+    let commitMs = 0
+    const log = git('log', '--format=@%ct', '--name-only', '--relative', '--', '*.md')
+    for (const line of log) {
+      const stamp = /^@(\d+)$/.exec(line)
+      if (stamp) commitMs = Number(stamp[1]) * 1000
+      else if (line) times.set(line, Math.max(times.get(line) ?? 0, commitMs))
+    }
+    for (const line of git('diff', 'HEAD', '--name-only', '--relative')) {
+      times.delete(line)
+    }
+  } catch {
+    return new Map()
+  }
+  return times
+}
+
 // ─── Main scan ────────────────────────────────────────────────────────────────
 
 export async function scan(repoRoot, repoName) {
@@ -178,8 +211,10 @@ export async function scan(repoRoot, repoName) {
   const compressRaw = []
   const review = []
 
+  const commitTimes = lastCommitTimes(repoRoot)
   for (const file of files) {
-    const { mtimeMs } = await stat(file.fullPath)
+    const mtimeMs =
+      commitTimes.get(file.relPath) ?? (await stat(file.fullPath)).mtimeMs
 
     if (isSkipped(file.relPath, file.basename, mtimeMs)) continue
     if (isAutoDelete(file.relPath, file.basename, mtimeMs)) {

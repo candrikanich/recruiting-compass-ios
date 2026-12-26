@@ -10,7 +10,7 @@ enum SuggestionsAPIError: LocalizedError, Equatable {
 
   var errorDescription: String? {
     switch self {
-    case .forbidden: return "You can't dismiss or complete action items when viewing another athlete's dashboard."
+    case .forbidden: return "You can't dismiss or complete action items when you're viewing another athlete."
     case .unauthorized: return "Session expired. Pull to refresh or sign in again."
     case .notConfigured: return "Action items require API configuration."
     case .invalidResponse: return "Couldn't reach the server. Please try again."

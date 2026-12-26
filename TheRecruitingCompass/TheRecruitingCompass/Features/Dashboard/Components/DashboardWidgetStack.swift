@@ -6,13 +6,13 @@ import SwiftUI
 struct DashboardWidgetStack: View {
   let order: [DashboardWidgetID]
   let visibility: WidgetVisibility
-  let suggestions: [Suggestion]
-  let pendingCount: Int
   let familyUnitId: String?
   let userId: String
   let coachesNeedingFollowup: [Coach]
   let allCoaches: [Coach]
   let allSchools: [School]
+  var coachFollowupTotal: Int?
+  var coachTotal: Int?
   let events: [FullEvent]
   let interactionTrends: [InteractionTrend]
   let interactionTrendsLastDate: Date?
@@ -26,9 +26,6 @@ struct DashboardWidgetStack: View {
   let graduationYear: Int?
   let userDeadlines: [Deadline]
   @Binding var quickTasks: [QuickTask]
-  let onDismissSuggestion: (String) -> Void
-  let onCompleteSuggestion: (String) -> Void
-  let onActionCompleted: () -> Void
   let onAddTask: (String) -> Void
   let onToggleTask: (String) -> Void
   let onDeleteTask: (String) -> Void
@@ -41,6 +38,12 @@ struct DashboardWidgetStack: View {
   var excludeWidthClasses: Set<WidgetWidth>?
   /// When set, only widgets whose `widthClass` is in this set are rendered (iPad sidebar pass).
   var onlyWidthClasses: Set<WidgetWidth>?
+  /// Visible widgets that loaded with nothing in them. Skipped here; `DashboardEmptyWidgetsHint` explains why.
+  var emptyWidgets: Set<DashboardWidgetID> = []
+  /// The recent-activity widget fetches its own feed, so it tells the dashboard when that feed is empty.
+  var onRecentActivityEmptyChange: ((Bool?) -> Void)?
+  /// A ready feed for the recent-activity widget (Debug gallery only); nil lets the widget load its own.
+  var recentActivityFeed: ActivityFeedViewModel?
 
   var body: some View {
     VStack(spacing: 16) {
@@ -51,6 +54,7 @@ struct DashboardWidgetStack: View {
   }
 
   private func passesWidthFilter(_ id: DashboardWidgetID) -> Bool {
+    if emptyWidgets.contains(id), !id.reportsOwnEmptiness { return false }
     if let excludeWidthClasses, excludeWidthClasses.contains(id.widthClass) { return false }
     if let onlyWidthClasses, !onlyWidthClasses.contains(id.widthClass) { return false }
     return true
@@ -60,21 +64,13 @@ struct DashboardWidgetStack: View {
   private func widget(for id: DashboardWidgetID) -> some View {
     switch id {
     case .actionItems:
-      if visibility.actionItems {
-        ActionItemsWidget(
-          suggestions: suggestions,
-          pendingCount: pendingCount,
-          familyUnitId: familyUnitId,
-          userId: userId,
-          onDismiss: onDismissSuggestion,
-          onComplete: onCompleteSuggestion,
-          onActionCompleted: onActionCompleted
-        )
-      }
+      // Part of the Next up card. The id stays: it is in users' saved orders, and its switch still turns them off.
+      EmptyView()
 
     case .coachFollowup:
       if visibility.coachFollowupWidget {
         CoachFollowupWidget(coaches: coachesNeedingFollowup, allCoaches: allCoaches, schools: allSchools,
+                            followupTotal: coachFollowupTotal, coachTotal: coachTotal,
                             familyUnitId: familyUnitId, userId: userId,
                             onCoachContacted: onCoachContacted)
       }
@@ -128,7 +124,7 @@ struct DashboardWidgetStack: View {
 
     case .recentActivity:
       if visibility.recentActivity {
-        RecentActivityWidget()
+        RecentActivityWidget(onEmptyChange: onRecentActivityEmptyChange, feed: recentActivityFeed)
       }
     }
   }

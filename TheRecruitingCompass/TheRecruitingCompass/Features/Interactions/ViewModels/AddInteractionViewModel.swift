@@ -22,11 +22,12 @@ final class AddInteractionViewModel {
   var allCoaches: [Coach] = []
   var isLoading = false
   var isSubmitting = false
+  let writeGate = WriteGate()
   var errorMessage: String?
 
   /// Drives the error alert directly, without a view-local Binding(get:set:) wrapper.
   var isShowingErrorAlert: Bool {
-    get { errorMessage != nil }
+    get { errorMessage != nil && !showAddCoachSheet }
     set { if !newValue { errorMessage = nil } }
   }
   var showAddCoachSheet = false
@@ -66,7 +67,7 @@ final class AddInteractionViewModel {
   }
 
   var pageTitle: String {
-    draftToConfirm != nil ? String(localized: "Review coach email") : String(localized: "Log interaction")
+    draftToConfirm != nil ? String(localized: "Review forwarded email") : String(localized: "Log interaction")
   }
 
   /// Website to prefill the add-school sheet with, derived from the draft
@@ -243,7 +244,7 @@ final class AddInteractionViewModel {
       return false
     } catch {
       logger.error("Failed to create coach: \(error.localizedDescription)")
-      errorMessage = String(localized: "Failed to create coach. Please try again.")
+      errorMessage = await writeGate.explanation(for: error) ?? String(localized: "Failed to create coach. Please try again.")
       return false
     }
   }
@@ -299,6 +300,7 @@ final class AddInteractionViewModel {
   // MARK: - Submission
 
   func submitInteraction() async -> Bool {
+    guard await !writeGate.blocksWrite() else { return false }
     guard formState.isValid else {
       logger.warning("Form is invalid, cannot submit")
       return false
@@ -389,7 +391,7 @@ final class AddInteractionViewModel {
       return false
     } catch {
       logger.error("Failed to submit interaction: \(error.localizedDescription)")
-      errorMessage = String(localized: "Failed to create interaction. Please try again.")
+      errorMessage = await writeGate.explanation(for: error) ?? String(localized: "Failed to create interaction. Please try again.")
       return false
     }
   }
@@ -422,7 +424,7 @@ final class AddInteractionViewModel {
       return true
     } catch {
       logger.error("Failed to confirm draft \(draft.id): \(error.localizedDescription)")
-      errorMessage = String(localized: "Failed to confirm this draft. Please try again.")
+      errorMessage = await writeGate.explanation(for: error) ?? String(localized: "Failed to confirm this draft. Please try again.")
       return false
     }
   }

@@ -8,6 +8,10 @@ struct CoachFollowupWidget: View {
   /// `allCoachesData` (see `CoachFollowupWidget.vue`).
   let allCoaches: [Coach]
   let schools: [School]
+  /// Totals when `coaches` is only the first page of the follow-up list and `allCoaches` isn't loaded (the summary
+  /// RPC). nil counts the arrays, as the per-table reads fill them completely.
+  var followupTotal: Int?
+  var coachTotal: Int?
   var familyUnitId: String?
   var userId: String = ""
   /// Reload the dashboard after a send so the just-contacted coach drops off this list.
@@ -22,9 +26,30 @@ struct CoachFollowupWidget: View {
 
   private var schoolNameMap: [String: String] { EntityNameLookup.schoolNameMap(from: schools) }
 
+  /// What the detail screen may start from. Summary-built coaches and schools carry only the dashboard's columns;
+  /// the detail view edits and caches whatever it is handed, so a partial row would save blank tags and notes.
+  /// Handing it nothing makes it fetch the full row by id.
+  static func detailSeed(
+    coaches: [Coach], schools: [School], isPartial: Bool
+  ) -> (coaches: [Coach], schools: [School]) {
+    isPartial ? ([], []) : (coaches, schools)
+  }
+
+  /// Outreach reads social handles the summary doesn't carry, so a summary-built coach is swapped for the full row.
+  /// If that read fails the listed coach still works: sending only needs its id, name, email, phone and school.
+  static func coachForOutreach(
+    _ listed: Coach, isPartial: Bool, fetch: (String) async -> Coach?
+  ) async -> Coach {
+    guard isPartial else { return listed }
+    return await fetch(listed.id) ?? listed
+  }
+
+  private var needsFollowupCount: Int { followupTotal ?? coaches.count }
+
   private var emptyState: CoachFollowup.EmptyState? {
     CoachFollowup.emptyState(
-      needsFollowupCount: coaches.count, allCoachesCount: allCoaches.count, allSchoolsCount: schools.count
+      needsFollowupCount: needsFollowupCount, allCoachesCount: coachTotal ?? allCoaches.count,
+      allSchoolsCount: schools.count
     )
   }
 
@@ -35,8 +60,8 @@ struct CoachFollowupWidget: View {
           .font(.brand(.headline))
           .accessibilityAddTraits(.isHeader)
         Spacer()
-        if !coaches.isEmpty {
-          Text("\(coaches.count)")
+        if needsFollowupCount > 0 {
+          Text("\(needsFollowupCount)")
             .font(.brand(.caption, weight: .semibold))
             .padding(.horizontal, 8)
             .padding(.vertical, 2)
@@ -66,8 +91,8 @@ struct CoachFollowupWidget: View {
             CoachFollowupRow(
               coach: coach,
               schoolName: EntityNameLookup.schoolName(for: coach.schoolId, in: schoolNameMap),
-              onEmail: { presentQuickComm(coach) },
-              onText: { presentQuickComm(coach) },
+              onEmail: { Task { await presentQuickComm(coach) } },
+              onText: { Task { await presentQuickComm(coach) } },
               onProfile: { profileCoachId = coach.id },
               showsOutreach: featureFlags.isEnabled(.athleteMessages)
             )
@@ -75,11 +100,11 @@ struct CoachFollowupWidget: View {
           }
         }
 
-        if coaches.count > 5 {
+        if needsFollowupCount > 5 {
           Button {
             isShowingAllCoaches = true
           } label: {
-            Text("View all \(coaches.count) coaches")
+            Text("View all \(needsFollowupCount) coaches")
               .font(.brand(.caption))
               .foregroundStyle(Color.accentPrimary)
           }
@@ -106,7 +131,8 @@ struct CoachFollowupWidget: View {
       get: { profileCoachId.map { CoachProfileRoute(id: $0) } },
       set: { profileCoachId = $0?.id }
     )) { route in
-      CoachDetailView(coachId: route.id, allCoaches: coaches, allSchools: schools)
+      let seed = Self.detailSeed(coaches: coaches, schools: schools, isPartial: followupTotal != nil)
+      CoachDetailView(coachId: route.id, allCoaches: seed.coaches, allSchools: seed.schools)
     }
     .sheet(isPresented: $isShowingAllCoaches) {
       CoachesListView()
@@ -115,7 +141,7 @@ struct CoachFollowupWidget: View {
       NewSchoolSheet(familyUnitId: familyUnitId, userId: userId)
     }
     .sheet(isPresented: $isShowingAddCoach, onDismiss: { onCoachContacted?() }) {
-      CoachFollowupAddCoachSheet(familyUnitId: familyUnitId, userId: userId)
+      NewCoachSheet(familyUnitId: familyUnitId, userId: userId)
     }
   }
 
@@ -147,7 +173,11 @@ struct CoachFollowupWidget: View {
     .padding(.vertical)
   }
 
-  private func presentQuickComm(_ coach: Coach) {
+  @MainActor
+  private func presentQuickComm(_ listed: Coach) async {
+    let coach = await Self.coachForOutreach(listed, isPartial: followupTotal != nil) { id in
+      try? await CoachesServiceImpl(supabaseManager: .shared).fetchCoach(id: id)
+    }
     quickCommContext = QuickCommunicationContext(
       coach: coach,
       schoolName: EntityNameLookup.schoolName(for: coach.schoolId, in: schoolNameMap)
@@ -155,10 +185,10 @@ struct CoachFollowupWidget: View {
   }
 }
 
-/// Presents the Add Coach flow for the follow-up widget's empty-state CTA. Saving shows the new
+/// Presents the Add Coach flow from Home. Saving shows the new
 /// coach's detail in place of the form (web opens /coaches/:id); closing the sheet returns to the
 /// dashboard.
-private struct CoachFollowupAddCoachSheet: View {
+struct NewCoachSheet: View {
   let familyUnitId: String?
   let userId: String
 

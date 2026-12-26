@@ -14,11 +14,15 @@ struct CoachFormView: View {
   let isDisabled: Bool
   let onValidateField: (KeyPath<CoachFormState, String>, String) -> Void
   let onValidateRole: (CoachRole?) -> Void
+  /// Goes up each time a save is stopped by a field check.
+  var refusedSaves = 0
 
   @FocusState private var focusedField: Field?
+  @State private var isShowingMoreDetails = false
+  @AccessibilityFocusState private var accessibilityField: Field?
 
   enum Field: Hashable {
-    case firstName, lastName, email, phone, twitter, instagram, notes
+    case role, firstName, lastName, email, phone, twitter, instagram, notes
   }
 
   var body: some View {
@@ -33,16 +37,34 @@ struct CoachFormView: View {
       emailField
       phoneField
 
-      // Social Media (side-by-side on iPad, stacked on iPhone)
-      socialMediaFields
+      MoreDetailsToggle(isExpanded: $isShowingMoreDetails, hasError: formErrors.firstFoldedField != nil)
 
-      // Notes
-      notesField
-
-      // Source + Tags
-      sourceField
-      tagsField
+      if isShowingMoreDetails {
+        // Social Media (side-by-side on iPad, stacked on iPhone)
+        socialMediaFields
+        notesField
+        sourceField
+        tagsField
+      }
     }
+    // The Add button is disabled while there are errors, so one can only appear in a folded field when a
+    // save was just refused.
+    .onChange(of: formErrors.firstFoldedField) { _, field in
+      guard let field, !isShowingMoreDetails else { return }
+      isShowingMoreDetails = true
+      MoreDetailsToggle.afterUnfolding { move(to: field) }
+    }
+    .onChange(of: refusedSaves) {
+      guard let field = formErrors.firstField else { return }
+      if formErrors.firstFoldedField != nil { isShowingMoreDetails = true }
+      MoreDetailsToggle.afterUnfolding { move(to: field) }
+    }
+  }
+
+  /// The role picker takes no keyboard focus, so only VoiceOver moves there.
+  private func move(to field: Field) {
+    focusedField = field
+    accessibilityField = field
   }
 
   // MARK: - Source + Tags
@@ -91,6 +113,7 @@ struct CoachFormView: View {
       }
       .accessibilityLabel(String(localized: "Role, required"))
       .accessibilityHint("Select the coach's role")
+      .accessibilityFocused($accessibilityField, equals: .role)
     }
   }
 
@@ -113,6 +136,7 @@ struct CoachFormView: View {
         .autocapitalization(.words)
         .disabled(isDisabled)
         .focused($focusedField, equals: .firstName)
+        .accessibilityFocused($accessibilityField, equals: .firstName)
         .onSubmit {
           onValidateField(\.firstName, formState.firstName)
         }
@@ -130,6 +154,7 @@ struct CoachFormView: View {
         .autocapitalization(.words)
         .disabled(isDisabled)
         .focused($focusedField, equals: .lastName)
+        .accessibilityFocused($accessibilityField, equals: .lastName)
         .onSubmit {
           onValidateField(\.lastName, formState.lastName)
         }
@@ -150,6 +175,7 @@ struct CoachFormView: View {
         .autocapitalization(.none)
         .disabled(isDisabled)
         .focused($focusedField, equals: .email)
+        .accessibilityFocused($accessibilityField, equals: .email)
         .onSubmit {
           onValidateField(\.email, formState.email)
         }
@@ -167,6 +193,7 @@ struct CoachFormView: View {
         .textContentType(.telephoneNumber)
         .disabled(isDisabled)
         .focused($focusedField, equals: .phone)
+        .accessibilityFocused($accessibilityField, equals: .phone)
         .onChange(of: focusedField) { _, newFocus in
           if newFocus != .phone && !formState.phone.isEmpty {
             onValidateField(\.phone, formState.phone)
@@ -195,6 +222,7 @@ struct CoachFormView: View {
         .autocapitalization(.none)
         .disabled(isDisabled)
         .focused($focusedField, equals: .twitter)
+        .accessibilityFocused($accessibilityField, equals: .twitter)
         .onSubmit {
           onValidateField(\.twitterHandle, formState.twitterHandle)
         }
@@ -211,6 +239,7 @@ struct CoachFormView: View {
         .autocapitalization(.none)
         .disabled(isDisabled)
         .focused($focusedField, equals: .instagram)
+        .accessibilityFocused($accessibilityField, equals: .instagram)
         .onSubmit {
           onValidateField(\.instagramHandle, formState.instagramHandle)
         }
@@ -237,6 +266,7 @@ struct CoachFormView: View {
             .frame(minHeight: 100)
             .disabled(isDisabled)
             .focused($focusedField, equals: .notes)
+            .accessibilityFocused($accessibilityField, equals: .notes)
             .onChange(of: focusedField) { _, newFocus in
               if newFocus != .notes && !formState.notes.isEmpty {
                 onValidateField(\.notes, formState.notes)
@@ -258,6 +288,26 @@ struct CoachFormView: View {
         }
       }
     }
+  }
+}
+
+extension CoachFormErrors {
+  /// The first problem in form order.
+  var firstField: CoachFormView.Field? {
+    if role != nil { return .role }
+    if firstName != nil { return .firstName }
+    if lastName != nil { return .lastName }
+    if email != nil { return .email }
+    if phone != nil { return .phone }
+    return firstFoldedField
+  }
+
+  /// The first problem in a field "More details" folds away, in form order.
+  var firstFoldedField: CoachFormView.Field? {
+    if twitterHandle != nil { return .twitter }
+    if instagramHandle != nil { return .instagram }
+    if notes != nil { return .notes }
+    return nil
   }
 }
 

@@ -131,12 +131,12 @@ final class TimelineViewModelNextStepsCardRefreshTests: XCTestCase {
       dashboardService: dashboard
     )
     await sut.loadSummary()
-    XCTAssertNotNil(sut.visibleStatus, "precondition: A's score is showing")
+    XCTAssertNotNil(sut.visiblePace, "precondition: A's score is showing")
     XCTAssertEqual(sut.favoriteSchoolName, "A")
 
     ParentViewingAthleteFixture.selectSecondAthlete(in: family)
 
-    XCTAssertNil(sut.visibleStatus)
+    XCTAssertNil(sut.visiblePace)
     XCTAssertNil(sut.favoriteSchoolName)
   }
 

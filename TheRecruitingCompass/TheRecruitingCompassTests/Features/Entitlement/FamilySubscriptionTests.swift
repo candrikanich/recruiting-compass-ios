@@ -16,14 +16,26 @@ final class FamilySubscriptionTests: XCTestCase {
   }
 
   func test_canWrite_matrix() {
-    XCTAssertTrue(sub(.founding).canWrite(now: now))
-    XCTAssertTrue(sub(.active).canWrite(now: now))
-    XCTAssertTrue(sub(.comp).canWrite(now: now))
-    XCTAssertFalse(sub(.readOnly).canWrite(now: now))
-    XCTAssertFalse(sub(.unknown).canWrite(now: now))
-    XCTAssertTrue(sub(.trialing, trialEndsAt: now.addingTimeInterval(86_400)).canWrite(now: now))
-    XCTAssertFalse(sub(.trialing, trialEndsAt: now.addingTimeInterval(-86_400)).canWrite(now: now))
-    XCTAssertFalse(sub(.trialing, trialEndsAt: nil).canWrite(now: now))
+    for answer in [true, false, nil] as [Bool?] {
+      for kind in [SubscriptionStatus.founding, .active, .comp] {
+        XCTAssertEqual(sub(kind).canWrite(trialRunning: answer), true, "\(kind)")
+      }
+      for kind in [SubscriptionStatus.readOnly, .unknown] {
+        XCTAssertEqual(sub(kind).canWrite(trialRunning: answer), false, "\(kind)")
+      }
+      // The server's word wins whatever the end date says (#931).
+      for endsAt in [Date.distantPast, .distantFuture] {
+        XCTAssertEqual(sub(.trialing, trialEndsAt: endsAt).canWrite(trialRunning: answer), answer)
+      }
+    }
+  }
+
+  func test_planLabel_followsTheServerOverTheDeviceClock() {
+    let past = sub(.trialing, trialEndsAt: now.addingTimeInterval(-86_400))
+    let future = sub(.trialing, trialEndsAt: now.addingTimeInterval(3 * 86_400))
+    XCTAssertEqual(past.planLabel(role: .parent, now: now, trialRunning: true), "Free trial")
+    XCTAssertEqual(future.planLabel(role: .parent, now: now, trialRunning: false), "Free trial ended")
+    XCTAssertEqual(future.planLabel(role: .parent, now: now, trialRunning: true), "Free trial — 3 days left")
   }
 
   func test_trialDaysLeft() {

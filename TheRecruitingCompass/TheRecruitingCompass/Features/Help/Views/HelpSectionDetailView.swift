@@ -57,7 +57,7 @@ private struct HelpGettingStartedContent: View {
     VStack(alignment: .leading, spacing: 24) {
       sectionBlock {
         HelpSectionHeader(title: "What is The Recruiting Compass?")
-        Text("The Recruiting Compass is a recruiting management tool built for student athletes and their families. It helps you organize your college search, track schools and coaches, manage the phases of the recruiting process, and stay on top of every interaction along the way.")
+        Text("The Recruiting Compass is a recruiting management tool built for student athletes and their families. It helps you organize your college search, track schools and coaches, follow a plan for each school year, and stay on top of every interaction along the way.")
           .font(.brand(.subheadline))
           .foregroundStyle(.primary)
         HelpCallout(type: .tip, text: "You're in charge of your recruiting journey. The Recruiting Compass keeps everything organized so you can focus on making the right connections.")
@@ -68,7 +68,7 @@ private struct HelpGettingStartedContent: View {
         Text("Your athlete profile is the foundation of everything in the app. Complete it before adding schools or coaches.")
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
-        HelpStepCard(step: 1, title: "Navigate to Settings", bodyText: "From the dashboard, go to Settings → Athlete Profile.")
+        HelpStepCard(step: 1, title: "Navigate to Settings", bodyText: "Go to More → Settings → Athlete Profile.")
         HelpStepCard(
           step: 2,
           title: "Fill in your details",
@@ -93,24 +93,27 @@ private struct HelpGettingStartedContent: View {
       }
 
       sectionBlock {
-        HelpSectionHeader(title: "Your dashboard")
+        HelpSectionHeader(title: "Home")
         Text(FirstRunCopy.helpDashboard)
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
-        HelpCallout(type: .info, text: FirstRunCopy.helpStatusScore)
+        Text(FirstRunCopy.helpAwaySummary)
+          .font(.brand(.subheadline))
+          .foregroundStyle(.secondary)
+        HelpCallout(type: .info, text: FirstRunCopy.helpPace)
       }
 
       sectionBlock {
-        HelpSectionHeader(title: "Understanding the dashboard")
-        Text("The dashboard gives you a snapshot of your recruiting progress at a glance.")
+        HelpSectionHeader(title: "Understanding Home")
+        Text("Home gives you a snapshot of your recruiting progress at a glance.")
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
-        HelpImageSlot(caption: "The main dashboard showing your school list, current phase, and recent activity.")
+        HelpImageSlot(caption: "Home, showing your school list, school year, and recent activity.")
         bulletList(items: [
-          ("Current Phase", "where you are in the recruiting process (Freshman through Senior)"),
+          ("Next up", "your setup steps, reminders and grade tasks in one list, most important first"),
+          ("School year", "your year, freshman through senior. It sets which steps you see"),
           ("School list", "your saved schools with fit signals and interaction counts"),
-          ("Recent activity", "latest interactions and notifications"),
-          ("Tasks", "action items specific to your current phase")
+          ("Recent activity", "latest interactions and notifications")
         ])
       }
 
@@ -121,9 +124,14 @@ private struct HelpGettingStartedContent: View {
           .foregroundStyle(.secondary)
       }
 
+      sectionBlock { HelpSharingSteps() }
+
       sectionBlock {
         HelpSectionHeader(title: "Signing up before your athlete")
         Text(FirstRunCopy.helpParentBeforeAthlete)
+          .font(.brand(.subheadline))
+          .foregroundStyle(.secondary)
+        Text(FirstRunCopy.helpViewingAthlete)
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
       }
@@ -180,7 +188,7 @@ private struct HelpSchoolsContent: View {
 
       sectionBlock {
         HelpSectionHeader(title: "Managing your school list", badge: .required)
-        Text("Your school list drives everything else in the app — phases, interactions, and recommendation letters are all tied to specific schools.")
+        Text("Your school list drives everything else in the app — your plan, interactions, and recommendation letters are all tied to specific schools.")
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
         bulletList(items: [
@@ -223,30 +231,38 @@ private struct HelpPhasesContent: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 24) {
       sectionBlock {
-        HelpSectionHeader(title: "Overview of recruiting phases")
-        Text("The recruiting process is organized into four phases that map to your high school career. Each phase unlocks specific features and actions in the app.")
+        HelpSectionHeader(title: "How your plan works")
+        Text("Each school year has its own steps. Next up on Home shows what to do now, and Timeline shows all four years.")
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
-        HelpImageSlot(caption: "The four recruiting phases: Freshman, Sophomore, Junior, and Senior.")
+        HelpCallout(type: .tip, text: "Want the short version again? Tap your school year next to Next up.")
       }
 
       sectionBlock {
-        HelpSectionHeader(title: "What each phase means")
-        phaseCard(title: "Freshman", badge: .optional, text: "The awareness phase. Focus on building your athlete profile, exploring what divisions and programs exist, and adding initial schools to your list. NCAA contact rules are restrictive at this stage — coaches generally can't reach out to you yet.")
-        phaseCard(title: "Sophomore", badge: nil, text: "The research phase. Refine your school list, attend camps and showcases to get exposure, and begin logging early interactions. Start identifying target coaches at schools you're serious about.")
-        phaseCard(title: "Junior", badge: .required, text: "The active phase. This is when most serious recruiting communication happens. Coaches can now initiate contact. Log every interaction, request recommendation letters, and begin scheduling official campus visits. NCAA signing periods begin in your junior year for some sports.")
-        phaseCard(title: "Senior", badge: .required, text: "The decision phase. Narrow your list to schools that have extended offers or strong interest. Finalize rec letters, make official visits, and track deadlines. National Signing Day typically falls in your senior year.")
+        HelpSectionHeader(title: "What each year is for")
+        yearCard(title: "Freshman", text: "The awareness year. Focus on building your athlete profile, exploring what divisions and programs exist, and adding initial schools to your list. NCAA contact rules are restrictive at this stage — coaches generally can't reach out to you yet.")
+        yearCard(title: "Sophomore", text: "The research year. Refine your school list, attend camps and showcases to get exposure, and begin logging early interactions. Start identifying target coaches at schools you're serious about.")
+        yearCard(title: "Junior", text: "The active year. This is when most serious recruiting communication happens. Coaches can now initiate contact. Log every interaction, request recommendation letters, and begin scheduling official campus visits. NCAA signing periods begin in your junior year for some sports.")
+        yearCard(title: "Senior", text: "The decision year. Narrow your list to schools that have extended offers or strong interest. Finalize rec letters, make official visits, and track deadlines. National Signing Day typically falls in your senior year.")
       }
 
       sectionBlock {
-        HelpSectionHeader(title: "How to advance your phase")
-        Text("Phase advancement is a confirmed action — both you and a coach or family member must confirm the transition.")
+        HelpSectionHeader(title: "Moving to the next year")
+        Text("Your year comes from your graduation year and moves up by itself every July 1. There's nothing to press, and unfinished tasks don't hold you back.")
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
-        HelpStepCard(step: 1, title: "Open Phase settings", bodyText: "Go to Settings → Recruiting Phase.")
-        HelpStepCard(step: 2, title: "Request advancement", bodyText: "Tap Advance to [next phase]. A confirmation request is sent to your family unit.")
-        HelpStepCard(step: 3, title: "Family confirms", bodyText: "A family member confirms the advancement in their notification feed. Once confirmed, your phase updates and new features unlock.", isLast: true)
-        HelpCallout(type: .warning, text: "Phase advancement cannot be reversed. Make sure you're ready before requesting the change.")
+        HelpCallout(type: .tip, text: "Wrong year? Check your graduation year in Settings → Athlete profile.")
+      }
+
+      sectionBlock {
+        HelpSectionHeader(title: "What your pace means")
+        Text(FirstRunCopy.helpPaceMeaning)
+          .font(.brand(.subheadline))
+          .foregroundStyle(.secondary)
+        paceRow(.gettingStarted, "You're new here, or there isn't enough logged yet to say more.")
+        paceRow(.onTrack, "Your tasks and coach conversations are up to date.")
+        paceRow(.slightlyBehind, "Mostly there. One or two things need attention.")
+        paceRow(.atRisk, "Pick one thing and start there. It adds up quickly.")
       }
 
       sectionBlock {
@@ -254,9 +270,9 @@ private struct HelpPhasesContent: View {
         Text("Recommendation letters from coaches, teachers, or counselors strengthen your recruiting profile. Track all your requests in one place.")
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
-        HelpStepCard(step: 1, title: "Go to Documents", bodyText: "Navigate to Documents and select the Recommendation Letters tab.")
-        HelpStepCard(step: 2, title: "Add a new request", bodyText: "Tap Request letter and enter the recommender's name, relationship, and the school or program the letter is for.")
-        HelpStepCard(step: 3, title: "Set a deadline", bodyText: "Add the submission deadline so you receive a reminder before it's due.", isLast: true)
+        HelpStepCard(step: 1, title: "Go to recommendation letters", bodyText: "Open Documents and tap Recommendation letters at the top.")
+        HelpStepCard(step: 2, title: "Add a new request", bodyText: "Tap + and enter the writer's name. You can add their title, relationship, email and notes.")
+        HelpStepCard(step: 3, title: "Set a deadline", bodyText: "Add the submission deadline and keep the status on Requested, so you receive a reminder before it's due.", isLast: true)
         HelpCallout(type: .tip, text: "Ask for recommendation letters at least 4–6 weeks before the deadline. Give your recommenders plenty of context about the school and what makes you a strong candidate.")
       }
 
@@ -265,14 +281,10 @@ private struct HelpPhasesContent: View {
         Text("Each letter request moves through these states:")
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
-        letterStatusRow(label: "Requested", color: .orange, text: "You've submitted the request. Waiting for the recommender to confirm.")
-        letterStatusRow(
-          label: "In progress", color: Color.accentPrimary,
-          text: "The recommender has confirmed they'll write it."
-        )
-        letterStatusRow(
-          label: "Received", color: Color.successGreen,
-          text: "The letter has been submitted to the school or delivered to you.")
+        letterStatusRow(label: "Not requested", color: .secondary, text: "You haven't asked for the letter yet.")
+        letterStatusRow(label: "Requested", color: Color.accentPrimary, text: "You've asked the writer for a letter.")
+        letterStatusRow(label: "Received", color: Color.successGreen, text: "You have the letter.")
+        letterStatusRow(label: "Submitted", color: .orange, text: "The letter has gone to the school.")
       }
     }
   }
@@ -293,9 +305,11 @@ private struct HelpAccountContent: View {
         HelpStepCard(step: 3, title: "Save changes", bodyText: "Tap Save changes. Fit signals for all your schools will update within a few seconds.", isLast: true)
       }
 
+      sectionBlock { HelpReadOnlyPlan() }
+
       sectionBlock {
         HelpSectionHeader(title: "Managing family members")
-        Text("Family members (parents, guardians) can view your recruiting profile and help confirm phase advancements.")
+        Text("Family members (parents, guardians) can view your recruiting profile and help keep it up to date.")
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
         HelpStepCard(step: 1, title: "Go to Family settings", bodyText: "Navigate to Settings → Family.")
@@ -328,21 +342,19 @@ private struct HelpAccountContent: View {
         Text("Go to Settings → Notifications to enable or disable notifications by category.")
           .font(.brand(.subheadline))
           .foregroundStyle(.primary)
-        HelpCallout(type: .tip, text: "Keep Phase confirmations and Rec letter updates notifications enabled — these are time-sensitive actions that require your attention.")
+        HelpCallout(type: .tip, text: "Keep Rec letter updates notifications enabled — these are time-sensitive.")
       }
 
       sectionBlock {
         HelpSectionHeader(title: "Understanding notification types")
         VStack(alignment: .leading, spacing: 12) {
           notificationPriorityRow(title: "High priority", items: [
-            "Phase advancement confirmation requests",
             "Recommendation letter deadline reminders (7 days out)",
             "New family member invitation"
           ])
           notificationPriorityRow(title: "Medium priority", items: [
             "Interaction logged by a family member",
-            "Recommendation letter status change",
-            "Phase advancement completed"
+            "Recommendation letter status change"
           ])
           notificationPriorityRow(title: "Low priority", items: [
             "Weekly recruiting activity summary",
@@ -384,12 +396,16 @@ private struct HelpAccountContent: View {
 
 private struct HelpGlossaryContent: View {
   private var groupedTerms: [(letter: String, terms: [GlossaryTerm])] {
-    let groups = Dictionary(grouping: GlossaryTerms.all) { String($0.term.prefix(1)).uppercased() }
+    let groups = Dictionary(grouping: GlossaryTerms.recruiting) { String($0.term.prefix(1)).uppercased() }
     return groups.keys.sorted().map { letter in (letter, groups[letter] ?? []) }
   }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 20) {
+      HelpSectionHeader(title: "Words in this app")
+      ForEach(GlossaryTerms.app) { termRow($0) }
+
+      HelpSectionHeader(title: "Recruiting terms")
       ForEach(groupedTerms, id: \.letter) { group in
         VStack(alignment: .leading, spacing: 10) {
           Text(group.letter)
@@ -398,23 +414,26 @@ private struct HelpGlossaryContent: View {
             .foregroundStyle(.secondary)
             .textCase(.uppercase)
 
-          ForEach(group.terms) { entry in
-            VStack(alignment: .leading, spacing: 2) {
-              Text(entry.term)
-                .font(.brand(.subheadline))
-                .fontWeight(.medium)
-                .foregroundStyle(.primary)
-              Text(entry.definition)
-                .font(.brand(.subheadline))
-                .foregroundStyle(.secondary)
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel(String(localized: "\(entry.term): \(entry.definition)"))
-          }
+          ForEach(group.terms) { termRow($0) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
       }
     }
+  }
+
+  private func termRow(_ entry: GlossaryTerm) -> some View {
+    VStack(alignment: .leading, spacing: 2) {
+      Text(entry.term)
+        .font(.brand(.subheadline))
+        .fontWeight(.medium)
+        .foregroundStyle(.primary)
+      Text(entry.definition)
+        .font(.brand(.subheadline))
+        .foregroundStyle(.secondary)
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .accessibilityElement(children: .combine)
+    .accessibilityLabel(String(localized: "\(entry.term): \(entry.definition)"))
   }
 }
 
@@ -512,16 +531,11 @@ private func interactionTypeRow(icon: String, title: String, detail: String) -> 
   }
 }
 
-private func phaseCard(title: LocalizedStringKey, badge: HelpBadge.BadgeType?, text: LocalizedStringKey) -> some View {
+private func yearCard(title: LocalizedStringKey, text: LocalizedStringKey) -> some View {
   VStack(alignment: .leading, spacing: 8) {
-    HStack(alignment: .firstTextBaseline, spacing: 8) {
-      Text(title)
-        .font(.brand(.headline))
-        .foregroundStyle(.primary)
-      if let badge {
-        HelpBadge(type: badge)
-      }
-    }
+    Text(title)
+      .font(.brand(.headline))
+      .foregroundStyle(.primary)
     Text(text)
       .font(.brand(.subheadline))
       .foregroundStyle(.secondary)
@@ -530,6 +544,17 @@ private func phaseCard(title: LocalizedStringKey, badge: HelpBadge.BadgeType?, t
   .frame(maxWidth: .infinity, alignment: .leading)
   .background(Color(.secondarySystemBackground))
   .clipShape(RoundedRectangle(cornerRadius: 12))
+}
+
+private func paceRow(_ label: StatusLabel, _ meaning: LocalizedStringKey) -> some View {
+  VStack(alignment: .leading, spacing: 2) {
+    Text(label.displayText ?? "")
+      .font(.brand(.subheadline, weight: .semibold))
+    Text(meaning)
+      .font(.brand(.subheadline))
+      .foregroundStyle(.secondary)
+  }
+  .accessibilityElement(children: .combine)
 }
 
 private func letterStatusRow(label: LocalizedStringKey, color: Color, text: LocalizedStringKey) -> some View {

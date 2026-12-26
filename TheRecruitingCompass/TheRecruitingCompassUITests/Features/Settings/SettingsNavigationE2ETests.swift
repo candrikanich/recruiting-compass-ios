@@ -17,9 +17,9 @@ final class SettingsNavigationE2ETests: XCTestCase {
   private let navigationRowTitles = [
     "Family management",
     "Home location",
-    "Player details",
+    "Athlete profile",
     "School preferences",
-    "Dashboard customization",
+    "Customize Home",
     "Notifications",
     "Communication templates",
     "User settings",
@@ -91,16 +91,16 @@ final class SettingsNavigationE2ETests: XCTestCase {
   }
 
   /// Player profile completion — the flow the user could not reach.
-  /// The row is titled "Player details"; the pushed screen's nav bar is "Player profile".
+  /// The row is titled "Athlete profile"; the pushed screen's nav bar is "Player profile".
   @MainActor
   func testSettings_playerDetails_opensPlayerProfileScreen() throws {
     try loginAndOpenSettings()
 
-    settingsRow("Player details").tap()
+    settingsRow("Athlete profile").tap()
 
     XCTAssertTrue(
-      app.navigationBars["Player profile"].waitForExistence(timeout: 10),
-      "Tapping Player details should push the player profile editor"
+      app.navigationBars["Athlete profile"].waitForExistence(timeout: 10),
+      "Tapping Athlete profile should push the athlete profile editor"
     )
     add(app.takeScreenshot(name: "player-profile-open"))
   }

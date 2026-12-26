@@ -41,6 +41,27 @@ final class EditEventDataTimeTests: XCTestCase {
     XCTAssertEqual(body["start_time"] as? String, "14:30")
   }
 
+  /// The end date sent after an edit, for an event starting on New Year's Eve (ios#933).
+  private func sentEnd(_ endDate: String, from start: String, to end: String) -> String? {
+    var data = EditEventData.from(event(start: start, end: end, checkin: nil))
+    data.startDate = "2026-12-31"
+    data.endDate = endDate
+    return data.toUpdateRequest().endDate
+  }
+
+  func testUpdateRequest_endingAfterMidnight_endsTheNextDay() {
+    XCTAssertEqual(sentEnd("2026-12-31", from: "23:30", to: "00:30"), "2027-01-01")
+    XCTAssertEqual(sentEnd("", from: "23:30", to: "00:30"), "2027-01-01")
+  }
+
+  func testUpdateRequest_otherEndDates_areSentAsTyped() {
+    XCTAssertEqual(sentEnd("2026-12-31", from: "09:00", to: "10:00"), "2026-12-31")
+    XCTAssertEqual(sentEnd("2026-12-31", from: "09:00", to: "09:00"), "2026-12-31")
+    XCTAssertEqual(sentEnd("2027-01-02", from: "23:30", to: "00:30"), "2027-01-02")
+    XCTAssertEqual(sentEnd("2026-12-31", from: "23:30", to: ""), "2026-12-31")
+    XCTAssertNil(sentEnd("", from: "09:00", to: "10:00"))
+  }
+
   func testPartialUpdate_doesNotTouchTimes() throws {
     let body = try json(EventUpdateRequest(attended: true))
     XCTAssertFalse(body.keys.contains("start_time"))

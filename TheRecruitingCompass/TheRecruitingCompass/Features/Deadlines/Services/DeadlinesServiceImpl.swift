@@ -37,6 +37,15 @@ struct DeadlineUpdatePayload: Encodable {
 }
 
 extension DeadlineUpdatePayload {
+  func encode(to encoder: Encoder) throws {
+    var container = encoder.container(keyedBy: CodingKeys.self)
+    try container.encode(label, forKey: .label)
+    try container.encode(deadlineDate, forKey: .deadlineDate)
+    try container.encodeIfPresent(category, forKey: .category)
+    // An explicit null: leaving the key out would keep the old school when "No school" is chosen.
+    try container.encode(schoolId, forKey: .schoolId)
+  }
+
   init(_ request: DeadlineUpdateRequest) {
     self.init(
       label: request.label, deadlineDate: request.deadlineDate,
@@ -130,7 +139,7 @@ final class DeadlinesServiceImpl: DeadlinesManaging, Sendable {
       .delete()
       .eq("id", value: id)
       .eq("family_unit_id", value: familyUnitId)
-      .execute()
+      .executeChangingRows()
 
     logger.info("Deleted deadline: \(id)")
   }

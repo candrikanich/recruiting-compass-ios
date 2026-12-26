@@ -126,6 +126,11 @@ final class ActivityFeedScreenObject {
     app.staticTexts["Recent activity"]
   }
 
+  /// The single line the dashboard shows while a widget is hidden for being empty (an empty feed is one).
+  var emptyWidgetsHint: XCUIElement {
+    app.staticTexts["dashboard-empty-widgets-hint"]
+  }
+
   var widgetEmptyState: XCUIElement {
     app.staticTexts["No recent activity"]
   }
@@ -158,7 +163,7 @@ final class ActivityFeedScreenObject {
   func navigateToActivityFromDashboard() {
     // If there's a NavigationLink to Activity on dashboard
     let activityLink = app.buttons.matching(NSPredicate(
-      format: "label CONTAINS 'View All Activity' OR label CONTAINS 'Activity history'"
+      format: "label CONTAINS[c] 'View all activity' OR label CONTAINS 'Activity history'"
     )).firstMatch
     if activityLink.waitForExistence(timeout: 5) {
       activityLink.tap()

@@ -55,7 +55,7 @@ final class CreateEventE2ETests: XCTestCase {
 
     // Verify navigation to event detail or events list
     let detailAppeared = app.staticTexts["Spring Showcase 2026"].waitForExistence(timeout: 10)
-    let eventsListAppeared = app.navigationBars["Events"].waitForExistence(timeout: 10)
+    let eventsListAppeared = app.navigationBars["Calendar"].waitForExistence(timeout: 10)
 
     XCTAssertTrue(
       detailAppeared || eventsListAppeared,
@@ -112,13 +112,14 @@ final class CreateEventE2ETests: XCTestCase {
 
     XCTAssertFalse(screen.endDatePicker.exists, "End date starts off")
 
+    let startDate = screen.displayedValue(of: screen.startDatePicker)
+    screen.showMoreDetails()
     screen.turnOn("End date")
 
     add(app.takeScreenshot(name: "17-auto-date-end-on"))
 
     let endDatePicker = screen.endDatePicker
     XCTAssertTrue(endDatePicker.waitForExistence(timeout: 3), "Turning on End Date should show its picker")
-    let startDate = screen.displayedValue(of: screen.startDatePicker)
     XCTAssertFalse(startDate.isEmpty, "Start date should show a date")
     // On a fresh form the start date is today, so this can't tell "copies the start date"
     // from "defaults to today"; it checks the toggle wiring and the shown value.
@@ -137,12 +138,14 @@ final class CreateEventE2ETests: XCTestCase {
     screen.turnOn("Start time")
     let startTimePicker = screen.startTimePicker
     XCTAssertTrue(startTimePicker.waitForExistence(timeout: 3), "Start time picker should appear")
-    XCTAssertFalse(screen.endTimePicker.exists, "End time starts off")
+    XCTAssertFalse(screen.endTimePicker.exists, "End time starts folded away")
 
     screen.advanceHourByOne(in: startTimePicker)
 
     add(app.takeScreenshot(name: "20-auto-time-start-set"))
 
+    let startText = screen.displayedValue(of: startTimePicker)
+    screen.showMoreDetails()
     let endTimePicker = screen.endTimePicker
     screen.scrollToElement(endTimePicker)
     XCTAssertTrue(
@@ -150,7 +153,6 @@ final class CreateEventE2ETests: XCTestCase {
       "Changing the start time should turn on the end time"
     )
 
-    let startText = screen.displayedValue(of: startTimePicker)
     let endText = screen.displayedValue(of: endTimePicker)
     let start = try XCTUnwrap(Self.minutesSinceMidnight(startText), "Unreadable start time: \(startText)")
     let end = try XCTUnwrap(Self.minutesSinceMidnight(endText), "Unreadable end time: \(endText)")
@@ -288,7 +290,7 @@ final class CreateEventE2ETests: XCTestCase {
     add(app.takeScreenshot(name: "36-cancel-after-discard"))
 
     XCTAssertTrue(
-      app.navigationBars["Events"].waitForExistence(timeout: 5),
+      app.navigationBars["Calendar"].waitForExistence(timeout: 5),
       "Should return to Events list after discarding changes"
     )
 
@@ -304,6 +306,7 @@ final class CreateEventE2ETests: XCTestCase {
     add(app.takeScreenshot(name: "38-directions-initial"))
 
     // Verify Get Directions button is NOT visible initially (no address entered)
+    screen.showMoreDetails()
     screen.scrollToElement(screen.getDirectionsButton, maxSwipes: 3)
     let directionsInitiallyHidden = !screen.getDirectionsButton.exists ||
                                      !screen.getDirectionsButton.isHittable

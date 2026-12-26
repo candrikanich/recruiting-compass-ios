@@ -93,6 +93,14 @@ final class PayerClaimServiceTests: XCTestCase {
     await service.claimUnacknowledged(userId: "bbbbbbbb-0000-0000-0000-000000000002")
     XCTAssertEqual(sender.sent, ["111", "111"])
   }
+
+  func test_everyAttemptIsMadeForTheAccountThatStartedIt() async {
+    let sender = FakeClaimSender()
+    sender.results = [.failure(.transient), .success(())]
+    let service = makeClaimService(sender: sender, storeKit: storeKit())
+    _ = await service.claimPurchase(productId: product, userId: payer)
+    XCTAssertEqual(sender.sentUserIds, [payer, payer])
+  }
 }
 
 final class PayerClaimShippedBehaviorTests: XCTestCase {

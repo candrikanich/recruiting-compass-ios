@@ -26,12 +26,12 @@ final class SubscriptionProductTests: XCTestCase {
   }
 
   func test_tierTitles() {
-    XCTAssertEqual(SubscriptionProduct(productId: "trc_players_1_annual")?.tierTitle, "1 player")
-    XCTAssertEqual(SubscriptionProduct(productId: "trc_players_2_annual")?.tierTitle, "2 players")
-    XCTAssertEqual(SubscriptionProduct(productId: "trc_players_4_annual")?.tierTitle, "4 or more players")
-    XCTAssertEqual(SubscriptionProduct(productId: "trc_addl_1_monthly")?.tierTitle, "1 additional player")
+    XCTAssertEqual(SubscriptionProduct(productId: "trc_players_1_annual")?.tierTitle, "1 athlete")
+    XCTAssertEqual(SubscriptionProduct(productId: "trc_players_2_annual")?.tierTitle, "2 athletes")
+    XCTAssertEqual(SubscriptionProduct(productId: "trc_players_4_annual")?.tierTitle, "4 or more athletes")
+    XCTAssertEqual(SubscriptionProduct(productId: "trc_addl_1_monthly")?.tierTitle, "1 additional athlete")
     XCTAssertEqual(
-      SubscriptionProduct(productId: "trc_addl_3_monthly")?.tierTitle, "3 or more additional players"
+      SubscriptionProduct(productId: "trc_addl_3_monthly")?.tierTitle, "3 or more additional athletes"
     )
   }
 }

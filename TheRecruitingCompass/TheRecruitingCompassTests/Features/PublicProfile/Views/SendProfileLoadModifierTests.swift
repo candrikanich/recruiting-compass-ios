@@ -16,7 +16,7 @@ final class SendProfileLoadModifierTests: XCTestCase {
         let service = MockPublicProfileManaging()
         service.stubProfile = PlayerProfile(
             id: "p1", userId: ParentViewingAthleteFixture.athleteUserId, familyUnitId: "f1", hashSlug: "ab",
-            vanitySlug: "owen", isPublished: true, bio: nil, headerColor: "slate", showAcademics: true,
+            vanitySlug: "sam", isPublished: true, bio: nil, headerColor: "slate", showAcademics: true,
             showAthletic: true, showFilm: true, showSchools: true, createdAt: "", updatedAt: ""
         )
         let auth = MockAuthManager()

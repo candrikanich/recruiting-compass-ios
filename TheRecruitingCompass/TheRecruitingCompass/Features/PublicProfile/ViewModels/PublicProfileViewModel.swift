@@ -138,6 +138,9 @@ final class PublicProfileViewModel {
 
     private var token: String? { authManager.session?.accessToken }
 
+    /// `token` is read when a request is sent, so a retry is safe only for the account that sent the first try.
+    private func isSignedIn(as account: String?) -> Bool { authManager.user?.id == account }
+
     /// A parent has no public profile of their own (family spec §9 item 17). True when a parent is
     /// viewing this editor without a selected athlete, so load/save must not run at all.
     var hasNoEditableProfile: Bool {
@@ -167,13 +170,14 @@ final class PublicProfileViewModel {
         if includeSchools { availableSchools = await fetchSchoolsData() }
         guard !hasNoEditableProfile else { return }
         let athleteId = athleteId
+        let account = authManager.user?.id
         do {
             guard let loaded = try await service.fetchProfile(athleteId: athleteId, accessToken: token) else {
                 return markLoadFailed(message: nil)
             }
             apply(loaded)
         } catch PublicProfileAPIError.unauthorized {
-            let refreshed = await retryAfterRefresh {
+            let refreshed = await retryAfterRefresh(startedBy: account) {
                 try await self.service.fetchProfile(athleteId: athleteId, accessToken: self.token)
             }
             if let refreshed, let profile = refreshed {
@@ -198,13 +202,14 @@ final class PublicProfileViewModel {
     /// family keeps — and the toggle shows the server's answer: a failure puts it back on Published.
     func setPublished(_ requested: Bool) async {
         guard let persisted = profile?.isPublished, requested != persisted else { return }
+        let account = authManager.user?.id
         publishError = nil
         isUpdatingPublish = true
         defer { isUpdatingPublish = false }
         if requested {
             guard !isReadOnly else { return isPublished = persisted }
             await save()
-            if saveError == nil, slugError == nil { profile?.isPublished = true }
+            if isSignedIn(as: account), saveError == nil, slugError == nil { profile?.isPublished = true }
             return
         }
         let payload = UpdateProfilePayload(isPublished: false, athleteId: athleteId)
@@ -213,12 +218,13 @@ final class PublicProfileViewModel {
                 try await service.updateProfile(payload, accessToken: token)
             } catch PublicProfileAPIError.unauthorized {
                 _ = try await authManager.refreshSession()
+                guard isSignedIn(as: account) else { return isPublished = persisted }
                 try await service.updateProfile(payload, accessToken: token)
             }
             profile?.isPublished = false
         } catch {
             isPublished = persisted
-            publishError = Self.unpublishFailedMessage
+            if isSignedIn(as: account) { publishError = Self.unpublishFailedMessage }
         }
     }
 
@@ -251,6 +257,7 @@ final class PublicProfileViewModel {
             slugToSend = nil
         }
         let payload = buildPayload(slugToSend: slugToSend)
+        let account = authManager.user?.id
         do {
             try await service.updateProfile(payload, accessToken: token)
         } catch PublicProfileAPIError.slugTaken {
@@ -258,7 +265,7 @@ final class PublicProfileViewModel {
         } catch PublicProfileAPIError.slugInvalid {
             slugError = String(localized: "That custom URL is invalid or reserved.")
         } catch PublicProfileAPIError.unauthorized {
-            await retrySaveAfterRefresh(payload)
+            await retrySaveAfterRefresh(payload, startedBy: account)
         } catch {
             saveError = (error as? LocalizedError)?.errorDescription
                 ?? String(localized: "Couldn't save changes. Please try again.")
@@ -294,10 +301,13 @@ final class PublicProfileViewModel {
 
     /// Retries a failed save once after a token refresh. Unlike a bare `try?`, a slug
     /// conflict or server error on the retry is surfaced to the user rather than dropped.
-    private func retrySaveAfterRefresh(_ payload: UpdateProfilePayload) async {
+    private func retrySaveAfterRefresh(_ payload: UpdateProfilePayload, startedBy account: String?) async {
         _ = try? await authManager.refreshSession()
+        guard isSignedIn(as: account) else { return }
         do {
             try await service.updateProfile(payload, accessToken: token)
+        } catch where !isSignedIn(as: account) {
+            return
         } catch PublicProfileAPIError.slugTaken {
             slugError = String(localized: "That custom URL is already taken.")
         } catch PublicProfileAPIError.slugInvalid {
@@ -332,19 +342,25 @@ final class PublicProfileViewModel {
     /// Persists the dismissal server-side (so it holds across devices). The note only goes away once the
     /// server accepted it; a failure keeps it visible with an error.
     func dismissAthleticNotice() async {
-        guard !isDismissingAthleticNotice else { return }
+        // A lapsed family's write is refused server-side; the view disables the control, this keeps direct calls quiet.
+        guard !isDismissingAthleticNotice, !isReadOnly else { return }
         isDismissingAthleticNotice = true
         athleticNoticeError = nil
         defer { isDismissingAthleticNotice = false }
         let payload = UpdateProfilePayload(dismissAthleticNotice: true, athleteId: athleteId)
+        let account = authManager.user?.id
         do {
             try await service.updateProfile(payload, accessToken: token)
             athleticNoticeDismissed = true
         } catch PublicProfileAPIError.unauthorized {
-            let refreshed: Void? = await retryAfterRefresh {
+            let refreshed: Void? = await retryAfterRefresh(startedBy: account) {
                 try await self.service.updateProfile(payload, accessToken: self.token)
             }
-            if refreshed != nil { athleticNoticeDismissed = true } else { athleticNoticeError = Self.dismissFailedMessage }
+            if refreshed != nil {
+                athleticNoticeDismissed = true
+            } else if isSignedIn(as: account) {
+                athleticNoticeError = Self.dismissFailedMessage
+            }
         } catch {
             athleticNoticeError = Self.dismissFailedMessage
         }
@@ -621,9 +637,10 @@ final class PublicProfileViewModel {
     }
 
     @discardableResult
-    private func retryAfterRefresh<T>(_ op: () async throws -> T) async -> T? {
+    private func retryAfterRefresh<T>(startedBy account: String?, _ op: () async throws -> T) async -> T? {
         do {
             _ = try await authManager.refreshSession()
+            guard isSignedIn(as: account) else { return nil }
             return try await op()
         } catch {
             return nil

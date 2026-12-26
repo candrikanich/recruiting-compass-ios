@@ -20,6 +20,7 @@ final class CoachesListViewModel {
   var filters = CoachFilters() {
     didSet { recomputeFilteredCoaches() }
   }
+  let writeGate = WriteGate()
   var showDeleteConfirmation = false
   var coachToDelete: Coach?
   var isDeleting = false
@@ -178,11 +179,13 @@ final class CoachesListViewModel {
   }
 
   func confirmDelete(_ coach: Coach) {
+    guard !writeGate.blocksWrite() else { return }
     coachToDelete = coach
     showDeleteConfirmation = true
   }
 
   func deleteCoach() async {
+    guard await !writeGate.blocksWrite() else { return }
     guard let coach = coachToDelete else { return }
     let coachName = coach.fullName
 
@@ -202,6 +205,9 @@ final class CoachesListViewModel {
       successMessage = String(localized: "Coach deleted")
       showSuccessToast = true
       await invalidateCoachesListCache()
+    } catch where isWriteRefused(error) {
+      logger.error("Delete refused: \(error.localizedDescription)")
+      deleteErrorMessage = await writeGate.explanation(for: error) ?? "Failed to delete coach. Please try again."
     } catch {
       logger.warning("Simple delete failed, attempting cascade: \(error.localizedDescription)")
       do {
@@ -220,7 +226,7 @@ final class CoachesListViewModel {
         await invalidateCoachesListCache()
       } catch {
         logger.error("Cascade delete failed: \(error.localizedDescription)")
-        deleteErrorMessage = "Failed to delete coach. Please try again."
+        deleteErrorMessage = await writeGate.explanation(for: error) ?? "Failed to delete coach. Please try again."
       }
     }
   }

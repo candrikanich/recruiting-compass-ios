@@ -63,6 +63,32 @@ func isForeignKeyViolation(_ error: Error) -> Bool {
     || message.contains("cannot delete")
 }
 
+/// Raised by the database's own functions when a family's plan doesn't allow changes; PostgREST sends HTTP 402.
+private let subscriptionRequiredCode = "PT402"
+
+/// PostgREST's answer when a single-row update matched nothing, which is how a refused update looks.
+private let noSingleRowCode = "PGRST116"
+
+/// True when an update or delete found no row, because it was refused or because the item is already gone.
+func matchedNothing(_ error: Error) -> Bool {
+  error is NothingChangedError || (error as? PostgrestError)?.code == noSingleRowCode
+}
+
+/// True when the server turned a write down, in any of the ways it can: a permission error, the typed "subscription
+/// required", or no error and nothing changed. Only meaningful for writes; a read can also find no row.
+func isWriteRefused(_ error: Error) -> Bool {
+  if error is NothingChangedError || isPermissionDenied(error) { return true }
+  if let postgrestError = error as? PostgrestError {
+    return [subscriptionRequiredCode, noSingleRowCode].contains(postgrestError.code)
+  }
+  switch error {
+  case SchoolEnrichmentError.server(402), InboundDraftsAPIError.server(402), SchoolRecommendationError.serverError(402):
+    return true
+  default:
+    return (error as? HTTPError)?.response.statusCode == 402
+  }
+}
+
 /// Postgres SQLSTATE for `insufficient_privilege`, which PostgREST returns for an RLS denial.
 private let postgresInsufficientPrivilegeCode = "42501"
 
@@ -76,4 +102,15 @@ func isPermissionDenied(_ error: Error) -> Bool {
     return httpError.response.statusCode == 403
   }
   return false
+}
+
+/// PostgREST's codes for a token it would not accept, all sent with HTTP 401.
+private let rejectedTokenCodes: Set<String> = ["PGRST301", "PGRST302", "PGRST303"]
+
+/// True when the server refused the caller (`isPermissionDenied`, or any 401), as opposed to failing to answer:
+/// offline, a timeout or a 5xx says nothing about access, so saved data may still be shown.
+func isAccessDenied(_ error: Error) -> Bool {
+  if let code = (error as? PostgrestError)?.code, rejectedTokenCodes.contains(code) { return true }
+  if (error as? HTTPError)?.response.statusCode == 401 { return true }
+  return isPermissionDenied(error)
 }

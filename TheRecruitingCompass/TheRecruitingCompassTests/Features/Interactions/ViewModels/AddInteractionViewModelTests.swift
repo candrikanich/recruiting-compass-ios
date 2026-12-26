@@ -666,7 +666,7 @@ final class AddInteractionViewModelTests: XCTestCase {
     let draftsAPI = MockInboundDraftsAPIService()
     let viewModel = makeDraftConfirmViewModel(draft: makeDraft(), draftsAPIService: draftsAPI)
 
-    XCTAssertEqual(viewModel.pageTitle, "Review coach email")
+    XCTAssertEqual(viewModel.pageTitle, "Review forwarded email")
   }
 
   func testLoadFormData_PrefillsFromMatchedDraft() async {

@@ -118,12 +118,12 @@ enum TermsOfServiceContent {
       "interaction notes, and academic information (\"User Content\"). By using the Service, you grant The " +
       "Recruiting Compass a limited, non-exclusive license to store, display, and process your User Content " +
       "solely to provide and improve the Service.",
-    "Public player profile. If your family publishes a player profile, anyone who has its link can see it, " +
-      "without an account. Publish only what you are comfortable sharing. A parent or the player can unpublish " +
-      "the profile in the app while your family account can make changes. Deleting the player's account also " +
+    "Public athlete profile. If your family publishes an athlete profile, anyone who has its link can see it, " +
+      "without an account. Publish only what you are comfortable sharing. A parent or the athlete can unpublish " +
+      "the profile in the app while your family account can make changes. Deleting the athlete's account also " +
       "takes it down.",
-    "Contact form. A coach or other visitor can send a message through the contact form on a public player " +
-      "profile. We receive and store that message, and pass it to the player's family through the Service.",
+    "Contact form. A coach or other visitor can send a message through the contact form on a public athlete " +
+      "profile. We receive and store that message, and pass it to the athlete's family through the Service.",
     "School, program, and institutional data sourced from the U.S. Department of Education College Scorecard " +
       "API or other third-party sources is provided by The Recruiting Compass as a reference resource. You may " +
       "not export, redistribute, or commercially exploit this third-party data.",
@@ -139,10 +139,9 @@ enum TermsOfServiceContent {
       "only to adults who opt in. We do not send them to anyone under 18. You can turn them on or off in your " +
       "account settings, or use the unsubscribe link in any such email.",
     "Reminders and digests are non-transactional emails. They include follow-up reminders, event alerts, " +
-      "deadline alerts, and the weekly digest. They are on until you turn them off. Deadline alerts and the " +
-      "weekly digest have switches in your account settings, and the weekly digest also has an unsubscribe " +
-      "link. Follow-up reminders and event alerts have no unsubscribe link. Turning off their switch under " +
-      "Settings → Notifications stops both the app notification and the email."
+      "deadline alerts, and the weekly digest. They are on until you turn them off. Each non-transactional " +
+      "email has an unsubscribe link. You can also turn them off with their switches under Settings → " +
+      "Notifications, which stops both the app notification and the email."
   ]
 
   static let indemnificationClauses = [
@@ -181,10 +180,10 @@ enum TermsOfServiceContent {
       "January 31, 2027 is not a Founding Family.",
     "(b) Who can subscribe. Only a parent or guardian who is 18 or older can buy a subscription. Athletes cannot " +
       "buy one.",
-    "(c) Plans and prices. A subscription is priced by the number of players it covers. One player costs " +
-      "$99/year or $12.99/month. Two players cost $147.99/year or $19.49/month. These are US prices. For three " +
-      "or more players, email \(supportEmail) and we will work out a plan with you. A Founding Family, as " +
-      "described in (a), stays free, including any players added to it. The plan, price, and billing period " +
+    "(c) Plans and prices. A subscription is priced by the number of athletes it covers. One athlete costs " +
+      "$99/year or $12.99/month. Two athletes cost $147.99/year or $19.49/month. These are US prices. For three " +
+      "or more athletes, email \(supportEmail) and we will work out a plan with you. A Founding Family, as " +
+      "described in (a), stays free, including any athletes added to it. The plan, price, and billing period " +
       "are shown before you confirm, and that is the price you pay.",
     "(d) Automatic renewal. A subscription renews automatically at the end of each billing period, at the price " +
       "then in effect, until you cancel it.",
@@ -212,8 +211,9 @@ enum TermsOfServiceContent {
     "(g) Free trials and read-only access. A family account created after January 31, 2027 starts with a free " +
       "trial of at least 30 days. A trial needs no payment details and does not turn into a paid subscription " +
       "by itself. When a trial or subscription ends, your family account becomes read-only: you can view and " +
-      "export your data but cannot add or change it. Your public athlete profile is hidden while your " +
-      "subscription is inactive and returns when you renew. You can unpublish it at any time.",
+      "export your data and mark tasks complete, but you cannot add or change your other recruiting " +
+      "information. Your public athlete profile is hidden while your subscription is inactive and returns " +
+      "when you renew. You can unpublish it at any time.",
     "(h) Price changes. We will give existing subscribers notice of a price change as required by law and, for " +
       "App Store subscriptions, by Apple's rules.",
     "(i) Your data. When a subscription lapses, your data stays. You can still view it, export it, or delete " +

@@ -11,7 +11,7 @@ struct RecruitingCalendarWidget: View {
   var division: String = "D1"
   /// Family-scoped user deadlines to merge into the "Upcoming" list alongside
   /// NCAA-calendar milestones, so the widget shows the same unified timeline
-  /// as `DeadlinesListView`. Empty by default — callers that don't have
+  /// as `CalendarView`. Empty by default — callers that don't have
   /// deadlines loaded (or don't want them merged, e.g. `TimelineGuidanceView`)
   /// see unchanged, milestones-only behavior.
   var userDeadlines: [Deadline] = []

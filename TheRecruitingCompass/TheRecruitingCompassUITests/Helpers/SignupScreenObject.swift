@@ -20,11 +20,11 @@ final class SignupScreenObject {
   // MARK: - Role Selection Elements
 
   var selectYourRoleText: XCUIElement {
-    app.staticTexts["Select your role"]
+    app.staticTexts["Who's signing up?"]
   }
 
   var parentRoleCard: XCUIElement {
-    app.buttons.matching(NSPredicate(format: "label CONTAINS 'Parent role'")).firstMatch
+    app.buttons.matching(NSPredicate(format: "label BEGINSWITH \"I'm a parent\"")).firstMatch
   }
 
   var studentRoleCard: XCUIElement {
@@ -32,7 +32,7 @@ final class SignupScreenObject {
   }
 
   var playerRoleCard: XCUIElement {
-    app.buttons.matching(NSPredicate(format: "label CONTAINS 'Player role'")).firstMatch
+    app.buttons.matching(NSPredicate(format: "label BEGINSWITH \"I'm the athlete\"")).firstMatch
   }
 
   // MARK: - Signup Form Elements

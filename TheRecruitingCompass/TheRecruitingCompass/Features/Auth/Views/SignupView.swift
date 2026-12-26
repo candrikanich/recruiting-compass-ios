@@ -79,7 +79,7 @@ private struct SignupBackButtonView: View {
           Text("Back")
             .font(.brand(.footnote, weight: .semibold))
         }
-        .foregroundStyle(Color.darkSlate)
+        .foregroundStyle(.white)
       }
       .accessibilityLabel(String(localized: "Back to welcome screen"))
       Spacer()
@@ -107,15 +107,11 @@ private struct SignupRoleSelectionView: View {
         .scaleEffect(sizeCategory >= .extraLarge ? 1.08 : 1.0)
         .accessibilityHidden(true)
 
-      VStack(alignment: .leading, spacing: 12) {
-        Text("Select your role")
-          .font(.brand(.title3, weight: .semibold))
-          .foregroundStyle(Color.darkSlate)
-
-        Text("Choose the account type that best fits your needs")
-          .font(.brand(.footnote))
-          .foregroundStyle(Color.secondaryText)
-      }
+      Text("Who's signing up?")
+        .font(.brand(.title3, weight: .semibold))
+        .foregroundStyle(Color.darkSlate)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityAddTraits(.isHeader)
 
       ForEach(UserRole.allCases, id: \.self) { role in
         RoleSelectionCard(
@@ -495,7 +491,7 @@ private struct SignupGuardianEmailFieldView: View {
         submitLabel: isLastField ? .done : .next
       )
 
-      Text("Add a parent or guardian now, or invite one later from your dashboard. We'll email them a link — you can start using the app right away, but sending messages to coaches and publishing your profile stay locked until they confirm.")
+      Text("Add a parent or guardian now, or invite one later from Home. We'll email them a link — you can start using the app right away, but sending messages to coaches and publishing your profile stay locked until they confirm.")
         .font(.brand(.caption))
         .foregroundStyle(Color.secondary)
     }

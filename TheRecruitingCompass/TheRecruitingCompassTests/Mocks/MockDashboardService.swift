@@ -37,6 +37,7 @@ final class MockDashboardService: DashboardManaging, @unchecked Sendable {
   var shouldThrowFetchEvents = false
   var shouldThrowFetchMetrics = false
   var shouldThrowFetchInteractions = false
+  var shouldThrowFetchSchools = false
   var shouldThrowDismissSuggestion = false
   var shouldThrowCompleteSuggestion = false
 
@@ -98,6 +99,9 @@ final class MockDashboardService: DashboardManaging, @unchecked Sendable {
 
   func fetchSchools(familyUnitId: String) async throws -> [School] {
     fetchSchoolsCallCount += 1
+    if shouldThrowFetchSchools {
+      throw NSError(domain: "MockDashboard", code: 5, userInfo: [NSLocalizedDescriptionKey: "Mock fetch schools error"])
+    }
     return stubbedSchools
   }
 
@@ -169,6 +173,21 @@ final class MockDashboardService: DashboardManaging, @unchecked Sendable {
       throw NSError(domain: "MockDashboard", code: 2, userInfo: [NSLocalizedDescriptionKey: "Mock fetch suggestions error"])
     }
     return (stubbedSuggestions, stubbedSuggestionsPendingCount)
+  }
+
+  private(set) var releaseQueuedCallCount = 0
+  private(set) var lastReleaseAthleteId: String?
+  var shouldThrowReleaseQueued = false
+  /// Awaited inside `releaseQueuedSuggestions` so a test can tap twice while the first is in flight.
+  var releaseGate: AsyncGate?
+
+  func releaseQueuedSuggestions(athleteId: String?, accessToken: String?) async throws {
+    releaseQueuedCallCount += 1
+    lastReleaseAthleteId = athleteId
+    await releaseGate?.wait()
+    if shouldThrowReleaseQueued {
+      throw NSError(domain: "MockDashboard", code: 9, userInfo: [NSLocalizedDescriptionKey: "Mock release error"])
+    }
   }
 
   func dismissSuggestion(id: String, accessToken: String?) async throws {

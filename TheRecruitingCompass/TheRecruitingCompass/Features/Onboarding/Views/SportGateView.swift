@@ -76,8 +76,10 @@ struct SportGateView: View {
       VStack(spacing: 24) {
         HStack {
           Spacer()
-          Button("Sign out") {
-            Task { try? await authManager.logout() }
+          SignOutButton {
+            try? await authManager.logout()
+          } label: {
+            Text("Sign out")
           }
           .font(.brand(.footnote))
           .foregroundStyle(.secondary)

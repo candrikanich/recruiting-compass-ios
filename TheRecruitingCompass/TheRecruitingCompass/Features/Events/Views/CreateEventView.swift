@@ -4,48 +4,64 @@ struct CreateEventView: View {
   @State private var viewModel: CreateEventViewModel
   @Environment(\.dismiss) private var dismiss
   @State private var showDiscardAlert = false
+  /// Set while the sharing tip is up; the screen closes once it's read.
+  @State private var eventBehindShareTip: String?
+  @Environment(FeatureFlagStore.self) private var flags: FeatureFlagStore?
+  @FocusState private var isURLFocused: Bool
+  @AccessibilityFocusState private var accessibilityField: CreateEventViewModel.FoldedField?
 
+  private let athleteName: String?
   let onEventCreated: (String) -> Void
 
   init(eventsService: EventsManaging, userId: String, familyUnitId: String, onEventCreated: @escaping (String) -> Void) {
-    _viewModel = State(initialValue: CreateEventViewModel(
-      eventsService: eventsService,
-      userId: userId,
-      familyUnitId: familyUnitId
-    ))
-    self.onEventCreated = onEventCreated
+    self.init(
+      viewModel: CreateEventViewModel(eventsService: eventsService, userId: userId, familyUnitId: familyUnitId),
+      onEventCreated: onEventCreated)
   }
 
-  // MARK: - Computed
-
-  private var hasUnsavedChanges: Bool {
-    viewModel.formData.type != nil ||
-    !viewModel.formData.name.isEmpty
+  /// `athleteName` says whose event it is when that isn't the user.
+  init(viewModel: CreateEventViewModel, athleteName: String? = nil, onEventCreated: @escaping (String) -> Void) {
+    _viewModel = State(initialValue: viewModel)
+    self.athleteName = athleteName
+    self.onEventCreated = onEventCreated
   }
 
   // MARK: - Body
 
   var body: some View {
-    VStack(spacing: 0) {
-      Form {
-        eventInfoSection
-        dateTimeSection
-        locationSection
-        eventDetailsSection
-        performanceSection
-      }
-      .accessibilityIdentifier("create-event-form")
+    ScrollViewReader { proxy in
+      VStack(spacing: 0) {
+        Form {
+          if viewModel.isPrefilled { PrefilledEventNote(athleteName: athleteName) }
+          eventInfoSection
+          if !viewModel.dateChoices.isEmpty { EventDateChoicesSection(viewModel: viewModel) }
+          dateTimeSection
+          Section {
+            MoreDetailsToggle(
+              isExpanded: $viewModel.isShowingMoreDetails,
+              hasError: viewModel.firstFoldedError != nil
+            )
+          }
+          if viewModel.isShowingMoreDetails {
+            endAndCheckInSection
+            locationSection
+            eventDetailsSection
+            performanceSection
+          }
+        }
+        .accessibilityIdentifier("create-event-form")
 
-      bottomBar
+        bottomBar(proxy)
+      }
     }
     .navigationTitle("Add new event")
     .navigationBarTitleDisplayMode(.inline)
-    .writeGated(by: viewModel.writeGate)
+    .writeGated(by: viewModel.writeGate, closesScreen: true)
     .navigationBarBackButtonHidden(true)
     .toolbar {
       ToolbarItem(placement: .topBarLeading) {
         Button {
-          if hasUnsavedChanges {
+          if viewModel.hasUnsavedChanges {
             showDiscardAlert = true
           } else {
             dismiss()
@@ -53,12 +69,17 @@ struct CreateEventView: View {
         } label: {
           Label("Back", systemImage: "chevron.left")
         }
-        .accessibilityLabel(String(localized: "Back to events list"))
+        .accessibilityLabel(viewModel.isPrefilled ? String(localized: "Back") : String(localized: "Back to events list"))
       }
     }
     .alert("Error", isPresented: $viewModel.isShowingError) {
     } message: {
       Text(viewModel.errorMessage ?? "")
+    }
+    .alert("Event created", isPresented: isShowingShareTip, presenting: eventBehindShareTip) { eventId in
+      Button("Got it") { onEventCreated(eventId) }
+    } message: { _ in
+      Text(ShareTip.message)
     }
     .alert("Discard changes?", isPresented: $showDiscardAlert) {
       Button("Discard", role: .destructive) { dismiss() }
@@ -88,6 +109,7 @@ struct CreateEventView: View {
           viewModel.newSchoolLocation = ""
         }
       )
+      .errorAlert($viewModel.errorMessage)
     }
     .disabled(viewModel.isSaving)
     .task {
@@ -121,32 +143,6 @@ struct CreateEventView: View {
         }
 
       schoolPicker
-
-      Picker("Event source", selection: $viewModel.formData.eventSource) {
-        Text("-- Select source --").tag(EventSource?.none)
-        ForEach(EventSource.allCases, id: \.self) { source in
-          Text(source.displayName).tag(EventSource?.some(source))
-        }
-      }
-      .accessibilityLabel(String(localized: "Event source, optional"))
-      .accessibilityValue(viewModel.formData.eventSource?.displayName ?? noSelection)
-
-      HStack {
-        Text("$")
-          .accessibilityHidden(true)
-        TextField("Cost", text: $viewModel.formData.cost)
-          .keyboardType(.decimalPad)
-          .accessibilityLabel(String(localized: "Event cost in dollars"))
-      }
-
-      TextField("Event URL", text: $viewModel.formData.url)
-        .keyboardType(.URL)
-        .textInputAutocapitalization(.never)
-        .autocorrectionDisabled()
-        .accessibilityLabel(String(localized: "Event URL"))
-        .overlay(alignment: .bottom) {
-          validationMessage(for: "url")
-        }
     } header: {
       Text("Event info")
     }
@@ -182,23 +178,24 @@ struct CreateEventView: View {
   @ViewBuilder
   private var dateTimeSection: some View {
     Section {
-      DatePicker(
-        "Start date *",
-        selection: Binding(
-          get: { viewModel.formData.startDate ?? .now },
-          set: { viewModel.handleStartDateChanged($0) }
-        ),
-        displayedComponents: .date
-      )
-      .accessibilityLabel(String(localized: "Start date, required field"))
-      .accessibilityIdentifier("start-date-picker")
-      .overlay(alignment: .bottom) {
-        validationMessage(for: "startDate")
+      if let startDate = viewModel.formData.startDate {
+        DatePicker(
+          "Start date *",
+          selection: Binding(get: { startDate }, set: { viewModel.handleStartDateChanged($0) }),
+          displayedComponents: .date
+        )
+        .accessibilityLabel(String(localized: "Start date, required field"))
+        .accessibilityIdentifier("start-date-picker")
+        .overlay(alignment: .bottom) {
+          validationMessage(for: "startDate")
+        }
+      } else {
+        EmptyStartDateRow(onChoose: viewModel.handleStartDateChanged)
       }
 
       Toggle("Start time", isOn: Binding(
         get: { viewModel.formData.startTime != nil },
-        set: { viewModel.formData.startTime = $0 ? .now : nil }
+        set: { viewModel.handleStartTimeChanged($0 ? .now : nil) }
       ))
 
       if viewModel.formData.startTime != nil {
@@ -213,26 +210,37 @@ struct CreateEventView: View {
         .labelsHidden()
         .accessibilityIdentifier("start-time-picker")
       }
+    } header: {
+      Text("Date & time")
+    }
+  }
 
+  // MARK: - More details: end and check-in
+
+  @ViewBuilder
+  private var endAndCheckInSection: some View {
+    Section {
       Toggle("End date", isOn: Binding(
         get: { viewModel.formData.endDate != nil },
         set: { viewModel.formData.endDate = $0 ? (viewModel.formData.startDate ?? .now) : nil }
       ))
 
       if viewModel.formData.endDate != nil {
-        DatePicker(
-          "",
-          selection: Binding(
-            get: { viewModel.formData.endDate ?? .now },
-            set: { viewModel.formData.endDate = $0 }
-          ),
-          displayedComponents: .date
-        )
-        .labelsHidden()
-        .accessibilityIdentifier("end-date-picker")
-        .overlay(alignment: .bottom) {
+        VStack(alignment: .leading, spacing: 4) {
+          DatePicker(
+            "",
+            selection: Binding(
+              get: { viewModel.formData.endDate ?? .now },
+              set: { viewModel.formData.endDate = $0 }
+            ),
+            displayedComponents: .date
+          )
+          .labelsHidden()
+          .accessibilityIdentifier("end-date-picker")
+          .accessibilityFocused($accessibilityField, equals: .endDate)
           validationMessage(for: "endDate")
         }
+        .id(CreateEventViewModel.FoldedField.endDate)
       }
 
       Toggle("End time", isOn: Binding(
@@ -271,11 +279,11 @@ struct CreateEventView: View {
         .accessibilityIdentifier("checkin-time-picker")
       }
     } header: {
-      Text("Date & time")
+      Text("End and check-in")
     }
   }
 
-  // MARK: - Section 3: Location
+  // MARK: - More details: location
 
   @ViewBuilder
   private var locationSection: some View {
@@ -315,11 +323,41 @@ struct CreateEventView: View {
     }
   }
 
-  // MARK: - Section 4: Event Details
+  // MARK: - More details: event details
 
   @ViewBuilder
   private var eventDetailsSection: some View {
     Section {
+      Picker("Event source", selection: $viewModel.formData.eventSource) {
+        Text("-- Select source --").tag(EventSource?.none)
+        ForEach(EventSource.allCases, id: \.self) { source in
+          Text(source.displayName).tag(EventSource?.some(source))
+        }
+      }
+      .accessibilityLabel(String(localized: "Event source, optional"))
+      .accessibilityValue(viewModel.formData.eventSource?.displayName ?? noSelection)
+
+      HStack {
+        Text("$")
+          .accessibilityHidden(true)
+        TextField("Cost", text: $viewModel.formData.cost)
+          .keyboardType(.decimalPad)
+          .accessibilityLabel(String(localized: "Event cost in dollars"))
+      }
+
+      VStack(alignment: .leading, spacing: 4) {
+        TextField("Event URL", text: $viewModel.formData.url)
+          .keyboardType(.URL)
+          .textInputAutocapitalization(.never)
+          .autocorrectionDisabled()
+          .accessibilityLabel(String(localized: "Event URL"))
+          .accessibilityIdentifier("event-url-field")
+          .focused($isURLFocused)
+          .accessibilityFocused($accessibilityField, equals: .url)
+        validationMessage(for: "url")
+      }
+      .id(CreateEventViewModel.FoldedField.url)
+
       TextField("Event description", text: $viewModel.formData.description, axis: .vertical)
         .lineLimit(3...6)
         .accessibilityLabel(String(localized: "Event description"))
@@ -334,7 +372,7 @@ struct CreateEventView: View {
     }
   }
 
-  // MARK: - Section 5: Performance
+  // MARK: - More details: performance
 
   @ViewBuilder
   private var performanceSection: some View {
@@ -350,12 +388,14 @@ struct CreateEventView: View {
   // MARK: - Bottom Bar
 
   @ViewBuilder
-  private var bottomBar: some View {
+  private func bottomBar(_ proxy: ScrollViewProxy) -> some View {
     VStack(spacing: 12) {
       Button {
         Task {
           if let eventId = await viewModel.createEvent() {
-            onEventCreated(eventId)
+            finish(eventId)
+          } else {
+            moveToFoldedError(proxy)
           }
         }
       } label: {
@@ -389,7 +429,7 @@ struct CreateEventView: View {
       }
 
       Button {
-        if hasUnsavedChanges {
+        if viewModel.hasUnsavedChanges {
           showDiscardAlert = true
         } else {
           dismiss()
@@ -400,21 +440,54 @@ struct CreateEventView: View {
           .padding(.vertical, 12)
       }
       .buttonStyle(.bordered)
-      .accessibilityLabel(String(localized: "Cancel and return to events"))
+      .accessibilityLabel(viewModel.isPrefilled ? String(localized: "Cancel") : String(localized: "Cancel and return to events"))
       .accessibilityIdentifier("cancel-button")
     }
     .padding()
     .background(.bar)
   }
+}
 
-  // MARK: - Helpers
+// MARK: - Helpers
+
+private extension CreateEventView {
+  var isShowingShareTip: Binding<Bool> {
+    Binding(get: { eventBehindShareTip != nil }, set: { if !$0 { eventBehindShareTip = nil } })
+  }
+
+  func finish(_ eventId: String) {
+    let canShare = SharedItemsInbox.shared.isShipped && flags.isEnabled(.shareInbox)
+    if canShare, !viewModel.isPrefilled, ShareTip.claim(eventLink: viewModel.formData.url) {
+      eventBehindShareTip = eventId
+    } else {
+      onEventCreated(eventId)
+    }
+  }
+
+  func moveToFoldedError(_ proxy: ScrollViewProxy) {
+    guard let field = viewModel.firstFoldedError else { return }
+    MoreDetailsToggle.afterUnfolding {
+      // Form rows are built as they scroll in, so the field has to be on screen before it can take focus.
+      proxy.scrollTo(field, anchor: .center)
+      MoreDetailsToggle.afterUnfolding {
+        accessibilityField = field
+        isURLFocused = field == .url
+      }
+    }
+    // The keyboard takes half the form as it arrives, which can cover the message under the field.
+    Task { @MainActor in
+      try? await Task.sleep(for: .milliseconds(900))
+      withAnimation { proxy.scrollTo(field, anchor: .center) }
+    }
+  }
 
   @ViewBuilder
-  private func validationMessage(for field: String) -> some View {
+  func validationMessage(for field: String) -> some View {
     if let message = viewModel.validationErrors[field] {
       Text(message)
         .font(.brand(.caption))
         .foregroundStyle(Color.errorRed)
+        .fixedSize(horizontal: false, vertical: true)
         .accessibilityLabel(String(localized: "Error: \(message)"))
     }
   }
