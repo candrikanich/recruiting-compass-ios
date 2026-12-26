@@ -145,14 +145,6 @@ final class PlayerDetailsScreenObject {
     app.textFields["Email"]
   }
 
-  var allowSharePhoneToggle: XCUIElement {
-    app.switches["Allow coaches to see phone"]
-  }
-
-  var allowShareEmailToggle: XCUIElement {
-    app.switches["Allow coaches to see email"]
-  }
-
   // MARK: - Current High School Section
 
   var schoolNameTextField: XCUIElement {
@@ -340,20 +332,6 @@ final class PlayerDetailsScreenObject {
     if let e = email {
       emailTextField.tap()
       emailTextField.typeText(e)
-    }
-  }
-
-  func toggleSharePermissions(sharePhone: Bool? = nil, shareEmail: Bool? = nil) {
-    if let sp = sharePhone {
-      if allowSharePhoneToggle.value as? String != (sp ? "1" : "0") {
-        allowSharePhoneToggle.tap()
-      }
-    }
-
-    if let se = shareEmail {
-      if allowShareEmailToggle.value as? String != (se ? "1" : "0") {
-        allowShareEmailToggle.tap()
-      }
     }
   }
 
