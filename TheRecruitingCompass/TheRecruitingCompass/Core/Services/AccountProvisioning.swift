@@ -9,7 +9,7 @@ private let logger = Logger(subsystem: "com.chrisandrikanich.TheRecruitingCompas
 /// `pending_*` auth metadata into real preferences. See
 /// `planning/iOS_SPEC_preconfirm-onboarding-step1-2026-09-11.md`.
 protocol AccountProvisioning: Sendable {
-  func flushPendingOnboardingStep1() async
+  func flushPendingOnboardingStep1(for userId: String) async
 }
 
 final class AccountProvisioningService: AccountProvisioning {
@@ -26,14 +26,17 @@ final class AccountProvisioningService: AccountProvisioning {
   /// graduation year, respectively. Sport and grad year flush independently — a parent-invite
   /// signup may only carry one of the two (unlike self-signup step 1, which always collects
   /// both together), and dropping the one it does have re-prompts the player for it.
-  func flushPendingOnboardingStep1() async {
+  /// Every read and write names `userId`, and the session is checked against it before each write. Stopping early
+  /// leaves the answers pending for that account's next sign-in.
+  func flushPendingOnboardingStep1(for userId: String) async {
     do {
-      guard let metadata = await supabaseManager.currentUserMetadata() else { return }
+      // Checked after the read: the metadata is that of whoever is signed in now.
+      guard let metadata = await supabaseManager.currentUserMetadata(), await isSignedIn(userId) else { return }
       let pendingSport = Self.stringValue(metadata["pending_primary_sport"]).flatMap { $0.isEmpty ? nil : $0 }
       let pendingGraduationYear = Self.stringValue(metadata["pending_graduation_year"]).flatMap(Int.init)
       guard pendingSport != nil || pendingGraduationYear != nil else { return }
 
-      var details: PlayerDetails = try await preferenceService.fetchPreferences(category: .player) ?? .default
+      var details: PlayerDetails = try await preferenceService.fetchPreferences(category: .player, userId: userId) ?? .default
       var didChange = false
 
       if let pendingSport, (details.primarySport ?? "").isEmpty {
@@ -53,18 +56,26 @@ final class AccountProvisioningService: AccountProvisioning {
         logger.debug("Skipping onboarding step 1 flush: nothing pending is still unset")
         return
       }
-      _ = try await preferenceService.savePreferences(category: .player, data: details)
-
+      // Zip first: a saved sport marks the answers as applied, so stopping between the two must leave them pending.
       if let zipCode = Self.stringValue(metadata["pending_zip_code"]), !zipCode.isEmpty {
-        var location: HomeLocation = try await preferenceService.fetchPreferences(category: .location) ?? .default
+        var location: HomeLocation =
+          try await preferenceService.fetchPreferences(category: .location, userId: userId) ?? .default
         location.zip = zipCode
-        _ = try await preferenceService.savePreferences(category: .location, data: location)
+        guard await isSignedIn(userId) else { return }
+        _ = try await preferenceService.savePreferences(category: .location, userId: userId, data: location)
       }
+
+      guard await isSignedIn(userId) else { return }
+      _ = try await preferenceService.savePreferences(category: .player, userId: userId, data: details)
 
       logger.info("Flushed pending onboarding step 1: sport=\(pendingSport ?? "nil"), gradYear=\(pendingGraduationYear.map(String.init) ?? "nil")")
     } catch {
       logger.error("Failed to flush pending onboarding step 1: \(error.localizedDescription)")
     }
+  }
+
+  private func isSignedIn(_ userId: String) async -> Bool {
+    (try? await supabaseManager.currentAuthUserId()) == userId.lowercased()
   }
 
   private static func stringValue(_ json: AnyJSON?) -> String? {

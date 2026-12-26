@@ -100,7 +100,7 @@ final class EmailVerificationViewModelTests: XCTestCase {
     sut.startPolling()
     try? await Task.sleep(nanoseconds: 300_000_000)
 
-    XCTAssertEqual(mockProvisioning.flushCallCount, 1)
+    XCTAssertEqual(mockProvisioning.flushedUserIds, ["test-id"])
   }
 
   func testAlreadyVerifiedAtInitDoesNotFlush() async {

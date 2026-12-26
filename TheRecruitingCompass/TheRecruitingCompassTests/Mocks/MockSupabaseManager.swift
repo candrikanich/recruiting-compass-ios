@@ -8,6 +8,8 @@ final class MockSupabaseManager: SupabaseManaging {
   func currentUserMetadata() async -> [String: AnyJSON]? {
     currentUserMetadataResult
   }
+  var currentAuthUserIdResult: String?
+  func currentAuthUserId() async throws -> String? { currentAuthUserIdResult }
   var setSessionError: Error?
   var signInResult: Result<(user: User, session: Session), Error> = .failure(AuthError.networkError("Mock: not configured"))
   var signUpResult: Result<(user: User, session: Session?), Error> = .failure(AuthError.networkError("Mock: not configured"))
@@ -23,7 +25,10 @@ final class MockSupabaseManager: SupabaseManaging {
   var resetPasswordError: Error?
   var updatePasswordError: Error?
 
+  private(set) var restoredRefreshTokens: [String] = []
+
   func setSession(accessToken: String, refreshToken: String) async throws {
+    restoredRefreshTokens.append(refreshToken)
     if let error = setSessionError { throw error }
   }
 

@@ -217,7 +217,7 @@ final class EmailVerificationViewModel {
         let wasAlreadyVerified = verificationState == .verified
         verificationState = .verified
         if !wasAlreadyVerified {
-          await accountProvisioning.flushPendingOnboardingStep1()
+          await accountProvisioning.flushPendingOnboardingStep1(for: updatedUser.id)
         }
       } else {
         verificationState = .pending

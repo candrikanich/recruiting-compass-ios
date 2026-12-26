@@ -79,11 +79,13 @@ class AccountChangeTestCase: XCTestCase {
   func startLaunch(
     provisioning: any AccountProvisioning = MockAccountProvisioning(),
     biometrics: (any BiometricServiceProtocol)? = nil,
-    pushNotifications: (any PushNotificationManaging)? = nil
+    pushNotifications: (any PushNotificationManaging)? = nil,
+    signOutPatience: Duration = .seconds(10)
   ) -> AuthManager {
     manager = makeManager()
     return AuthManager(
       supabaseManager: manager, biometricService: biometrics, accountProvisioning: provisioning,
+      signOutPatience: signOutPatience,
       widgetSnapshots: WidgetSnapshotStore(directory: widgetDirectory, reloadWidgets: {}),
       pushNotifications: pushNotifications
     )
@@ -92,9 +94,13 @@ class AccountChangeTestCase: XCTestCase {
   func launch(
     provisioning: any AccountProvisioning = MockAccountProvisioning(),
     biometrics: (any BiometricServiceProtocol)? = nil,
-    pushNotifications: (any PushNotificationManaging)? = nil
+    pushNotifications: (any PushNotificationManaging)? = nil,
+    signOutPatience: Duration = .seconds(10)
   ) async -> AuthManager {
-    let auth = startLaunch(provisioning: provisioning, biometrics: biometrics, pushNotifications: pushNotifications)
+    let auth = startLaunch(
+      provisioning: provisioning, biometrics: biometrics, pushNotifications: pushNotifications,
+      signOutPatience: signOutPatience
+    )
     await finishedChecking(auth)
     return auth
   }
@@ -174,7 +180,7 @@ final class MemoryAuthStorage: AuthLocalStorage, @unchecked Sendable {
 /// The few GoTrue and PostgREST behaviours these tests depend on. A held answer is built from the state at
 /// the time the request arrived.
 final class FakeAccountBackend: @unchecked Sendable {
-  enum Endpoint: Hashable { case profileRow, tokenCheck, signOut, tokenRefresh }
+  enum Endpoint: Hashable { case profileRow, tokenCheck, signOut, tokenRefresh, deviceRemoval }
 
   private struct Account { var email: String; var name: String; var verified = false }
 
@@ -187,6 +193,12 @@ final class FakeAccountBackend: @unchecked Sendable {
   private var sessionCount = 0
 
   var offline = false
+  /// Drops the connection on the first `/logout` and answers any repeat with `session_not_found`.
+  var signOutLosesAnswer = false
+  private(set) var signOutRequests = 0
+  private(set) var deviceOwners: Set<String> = []
+  /// The `user_id` of each device row saved, in order.
+  private(set) var deviceSaves: [String] = []
   var signOutFails = false
   var tokenLifetime = 3600
   var tokenRefreshFails = false
@@ -224,7 +236,9 @@ final class FakeAccountBackend: @unchecked Sendable {
     switch request.url?.path ?? "" {
     case "/auth/v1/token": token(request, respond, fail)
     case "/auth/v1/user": tokenCheck(request, respond)
+    case "/auth/v1/logout" where signOutLosesAnswer: lossySignOut(request, respond, fail)
     case "/auth/v1/logout": signOut(request, respond)
+    case "/rest/v1/device_tokens": deviceTokens(request, respond)
     case "/rest/v1/users" where request.httpMethod == "GET": profileRow(request, respond)
     default: respond(401, ["message": "denied"])
     }
@@ -265,6 +279,33 @@ final class FakeAccountBackend: @unchecked Sendable {
       }
     }
     answer(.signOut) { respond(204, [String: Any]()) }
+  }
+
+  private func lossySignOut(
+    _ request: URLRequest, _ respond: @escaping (Int, Any) -> Void, _ fail: @escaping (URLError) -> Void
+  ) {
+    let isFirst = lock.withLock {
+      signOutRequests += 1
+      return signOutRequests == 1
+    }
+    guard isFirst else { return respond(403, ["code": "session_not_found", "error_code": "session_not_found", "msg": "gone"]) }
+    answer(.signOut) { fail(URLError(.networkConnectionLost)) }
+  }
+
+  private func deviceTokens(_ request: URLRequest, _ respond: @escaping (Int, Any) -> Void) {
+    guard let owner = Self.claims(of: request)?.sub else { return respond(401, ["message": "denied"]) }
+    guard request.httpMethod == "DELETE" else {
+      let userId = Self.body(of: request)["user_id"] as? String ?? ""
+      lock.withLock {
+        deviceOwners.insert(owner)
+        deviceSaves.append(userId)
+      }
+      return respond(201, [String: Any]())
+    }
+    answer(.deviceRemoval) { [self] in
+      lock.withLock { _ = deviceOwners.remove(owner) }
+      respond(204, [String: Any]())
+    }
   }
 
   /// Like RLS: a row is visible only to its own account. PostgREST does not check for revoked sessions.
