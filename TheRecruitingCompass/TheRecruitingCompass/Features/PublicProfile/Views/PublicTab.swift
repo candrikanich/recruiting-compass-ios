@@ -10,6 +10,7 @@ import UIKit
 /// Share card (custom URL folded in), Appearance, Content, Section Configuration
 /// (reorder + eye toggle), Recruitment Status, then a live preview + QR code.
 struct PublicTab: View {
+    @Environment(EntitlementStore.self) private var entitlementStore: EntitlementStore?
     @State private var vm: PublicProfileViewModel
     @State private var exportedPDF: ExportedProfilePDF?
     @State private var isExporting = false
@@ -23,6 +24,11 @@ struct PublicTab: View {
 
     init(viewModel: PlayerDetailsViewModel) {
         self.init(targetUserId: viewModel.publicTargetUserId)
+    }
+
+    /// Hosts the editor over a view model the caller built, so tests can drive its state.
+    init(profileViewModel: PublicProfileViewModel) {
+        _vm = State(initialValue: profileViewModel)
     }
 
     /// Standalone entry point (Dashboard card, More menu) — reachable without a
@@ -52,16 +58,20 @@ struct PublicTab: View {
                         .accessibilityLabel(String(localized: "Loading public profile"))
                 case .editor:
                     workspaceBar
+                    AthleticHiddenNote(viewModel: vm)
                     shareCard
-                    appearanceCard
-                    contentCard
-                    sectionConfigCard
-                    recruitmentStatusCard
+                    Group {
+                        appearanceCard
+                        contentCard
+                        sectionConfigCard
+                        recruitmentStatusCard
+                    }
+                    .disabled(vm.isReadOnly)
 
                     if let saveError = vm.saveError {
                         Text(saveError)
                             .font(.brand(.caption))
-                            .foregroundStyle(.red)
+                            .foregroundStyle(Color.errorRed)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .accessibilityLabel(Text(saveError))
                     }
@@ -70,6 +80,9 @@ struct PublicTab: View {
                 }
             }
             .padding()
+        }
+        .onChange(of: entitlementStore?.isReadOnly ?? false, initial: true) { _, readOnly in
+            vm.isReadOnly = readOnly
         }
         .task {
             await vm.load()
@@ -102,15 +115,24 @@ struct PublicTab: View {
                 statusPill
                 Toggle("", isOn: $vm.isPublished)
                     .labelsHidden()
-                    .onChange(of: vm.isPublished) { _, _ in commit() }
-                    .disabled(vm.isGuardianPending && !vm.isPublished)
+                    .onChange(of: vm.isPublished) { _, requested in
+                        Task {
+                            await vm.setPublished(requested)
+                            await vm.assembleCard()
+                        }
+                    }
+                    .disabled(vm.isUpdatingPublish || ((vm.isGuardianPending || vm.isReadOnly) && !vm.isPublished))
+                    .frame(minWidth: 44, minHeight: 44)
                     .accessibilityLabel(String(localized: "Publish public profile"))
+                    .accessibilityIdentifier("publicProfilePublishToggle")
             }
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.Surface.card)
         .clipShape(RoundedRectangle(cornerRadius: 12))
+
+        PublishStatusNotes(publishError: vm.publishError, isReadOnly: vm.isReadOnly)
 
         if vm.isGuardianPending && !vm.isPublished {
             Text("Publishing is locked until your guardian confirms your account.")
@@ -128,8 +150,8 @@ struct PublicTab: View {
         .font(.brand(.caption, weight: .medium))
         .padding(.horizontal, 10)
         .padding(.vertical, 4)
-        .background(vm.isPublished ? Color.green.opacity(0.15) : Color.Surface.muted)
-        .foregroundStyle(vm.isPublished ? .green : Color.Text.muted)
+        .background(vm.isPublished ? Color.successGreen.opacity(0.15) : Color.Surface.muted)
+        .foregroundStyle(vm.isPublished ? Color.successGreen : Color.Text.muted)
         .clipShape(Capsule())
     }
 
@@ -137,14 +159,14 @@ struct PublicTab: View {
 
     @ViewBuilder
     private var shareCard: some View {
-        boxedCard(title: String(localized: "Share Profile Link")) {
+        boxedCard(title: String(localized: "Share profile link")) {
             ShareLinkRow(url: vm.shareURL) {
                 UIPasteboard.general.string = vm.shareURL?.absoluteString
             }
             Button {
                 isShowingShareSheet = true
             } label: {
-                Label(String(localized: "Share Profile"), systemImage: "square.and.arrow.up")
+                Label(String(localized: "Share profile"), systemImage: "square.and.arrow.up")
                     .frame(maxWidth: .infinity)
                     .frame(minHeight: 44)
             }
@@ -162,6 +184,7 @@ struct PublicTab: View {
             Text(String(localized: "Custom URL (optional)"))
                 .font(.brand(.subheadline))
             TextField(String(localized: "your-name"), text: $vm.vanitySlug)
+                .disabled(vm.isReadOnly)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .textFieldStyle(.roundedBorder)
@@ -170,7 +193,7 @@ struct PublicTab: View {
             if let slugError = vm.slugError {
                 Text(slugError)
                     .font(.brand(.caption))
-                    .foregroundStyle(.red)
+                    .foregroundStyle(Color.errorRed)
             }
         }
     }
@@ -179,8 +202,8 @@ struct PublicTab: View {
 
     @ViewBuilder
     private var appearanceCard: some View {
-        boxedCard(title: String(localized: "1. Appearance Settings")) {
-            Text(String(localized: "Hero Background Color Theme"))
+        boxedCard(title: String(localized: "1. Appearance settings")) {
+            Text(String(localized: "Hero background color theme"))
                 .font(.brand(.subheadline))
             HeaderColorPicker(selection: $vm.headerColor)
                 .onChange(of: vm.headerColor) { _, _ in commit() }
@@ -188,7 +211,7 @@ struct PublicTab: View {
             Divider()
 
             VStack(alignment: .leading, spacing: 4) {
-                Label(String(localized: "Upload Custom Banner"), systemImage: "photo")
+                Label(String(localized: "Upload custom banner"), systemImage: "photo")
                     .font(.brand(.footnote, weight: .medium))
                     .foregroundStyle(Color.Text.muted)
                 Text(String(localized: "Recommended: 1200×400 JPG or PNG"))
@@ -205,7 +228,7 @@ struct PublicTab: View {
 
     @ViewBuilder
     private var contentCard: some View {
-        boxedCard(title: String(localized: "2. Profile Content")) {
+        boxedCard(title: String(localized: "2. Profile content")) {
             bioField
             Divider()
             lookingForField
@@ -239,7 +262,7 @@ struct PublicTab: View {
     @ViewBuilder
     private var lookingForField: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(String(localized: "What I'm Looking For"))
+            Text(String(localized: "What I'm looking for"))
                 .font(.brand(.subheadline))
             TextEditor(text: $vm.lookingFor)
                 .frame(minHeight: 80)
@@ -339,13 +362,45 @@ struct PublicTab: View {
 
     @ViewBuilder
     private var sectionConfigCard: some View {
-        boxedCard(title: String(localized: "3. Section Configuration")) {
+        boxedCard(title: String(localized: "3. Section configuration")) {
             VStack(spacing: 8) {
                 ForEach(Array(vm.sections.enumerated()), id: \.element.key) { index, section in
                     sectionConfigRow(section, index: index)
                 }
+                athleticVisibilityRow
             }
         }
+    }
+
+    @ViewBuilder
+    private var athleticVisibilityRow: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(String(localized: "Athletic details and social links"))
+                    .font(.brand(.footnote, weight: .medium))
+                Text(String(
+                    localized: "Position, height, weight, jersey number, recruiting profiles and social handles."
+                ))
+                    .font(.brand(.caption))
+                    .foregroundStyle(Color.Text.muted)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            Button {
+                vm.showAthletic.toggle()
+                commit()
+            } label: {
+                Image(systemName: vm.showAthletic ? "eye" : "eye.slash")
+                    .frame(minWidth: 44, minHeight: 44)
+            }
+            .accessibilityIdentifier("athletic-visibility")
+            .accessibilityLabel(vm.showAthletic
+                ? String(localized: "Hide athletic details and social links")
+                : String(localized: "Show athletic details and social links"))
+        }
+        .padding(10)
+        .background(Color.Surface.muted.opacity(0.5))
+        .clipShape(RoundedRectangle(cornerRadius: 8))
     }
 
     @ViewBuilder
@@ -393,8 +448,8 @@ struct PublicTab: View {
 
     @ViewBuilder
     private var recruitmentStatusCard: some View {
-        boxedCard(title: String(localized: "4. Recruitment Status")) {
-            Picker(String(localized: "Commitment Status"), selection: $vm.commitmentStatus) {
+        boxedCard(title: String(localized: "4. Recruitment status")) {
+            Picker(String(localized: "Commitment status"), selection: $vm.commitmentStatus) {
                 ForEach(CommitmentStatus.selectableCases, id: \.self) { status in
                     Text(status.label).tag(status)
                 }
@@ -407,7 +462,7 @@ struct PublicTab: View {
                 .foregroundStyle(Color.Text.muted)
 
             if vm.commitmentStatus == .committed {
-                Picker(String(localized: "Committed School"), selection: $vm.committedSchoolId) {
+                Picker(String(localized: "Committed school"), selection: $vm.committedSchoolId) {
                     Text(String(localized: "Select a school")).tag(String?.none)
                     ForEach(vm.availableSchools) { school in
                         Text(school.name).tag(Optional(school.id))
@@ -546,10 +601,4 @@ struct PublicTab: View {
             await vm.assembleCard()
         }
     }
-}
-
-/// Wraps the exported PDF's temp-file URL so it can drive a `.sheet(item:)`.
-private struct ExportedProfilePDF: Identifiable {
-    let id = UUID()
-    let url: URL
 }

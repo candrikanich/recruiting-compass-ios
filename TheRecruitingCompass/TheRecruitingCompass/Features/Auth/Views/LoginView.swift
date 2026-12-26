@@ -8,6 +8,7 @@ struct LoginView: View {
   @State private var showSignup = false
   @FocusState private var focusedField: String?
   @Environment(\.dismiss) var dismiss
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.sizeCategory) var sizeCategory
   @Environment(\.horizontalSizeClass) private var sizeClass
 
@@ -46,7 +47,7 @@ struct LoginView: View {
           .keyboardFieldNavigation(focusedField: $focusedField, order: ["email", "password"])
           .onChange(of: focusedField) { previous, _ in viewModel.fieldDidLoseFocus(previous) }
           .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
-            withAnimation(.easeOut(duration: 0.25)) {
+            Motion.withMotion(Motion.reveal, reduceMotion: reduceMotion) {
               proxy.scrollTo(LoginView.ScrollAnchor.signInButton, anchor: .bottom)
             }
           }
@@ -81,7 +82,7 @@ struct LoginView: View {
           Image(systemName: "arrow.left")
             .font(.brand(.footnote, weight: .semibold))
             .accessibilityHidden(true)
-          Text("Back to Welcome")
+          Text("Back to welcome")
             .font(.brand(.footnote, weight: .semibold))
         }
         .foregroundStyle(Color.darkSlate)
@@ -206,7 +207,7 @@ struct LoginView: View {
   @ViewBuilder
   private var signInButton: some View {
     AsyncButton(
-      title: String(localized: "Sign In"),
+      title: String(localized: "Sign in"),
       loadingTitle: String(localized: "Signing in..."),
       isLoading: viewModel.isLoading,
       isDisabled: !viewModel.isFormValid,

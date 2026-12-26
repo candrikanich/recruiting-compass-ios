@@ -41,6 +41,14 @@ final class FamilyManagementViewModelTests: XCTestCase {
     XCTAssertEqual(sut.errorMessage, message)
   }
 
+  func testSendEmailInvite_invalidEmail_showsEnterAValidEmailAddress() async {
+    sut.inviteEmail = "notanemail"
+
+    await sut.sendEmailInvite()
+
+    XCTAssertEqual(sut.errorMessage, "Enter a valid email address")
+  }
+
   func testSendEmailInvite_nonServerError_usesGenericMessage() async {
     mockFamilyService.shouldSucceed = false
     mockFamilyService.mockError = URLError(.notConnectedToInternet)
@@ -190,7 +198,7 @@ final class FamilyManagementViewModelTests: XCTestCase {
   func testInviteCardTitle_dependsOnWhetherFamilyHasPlayer() {
     mockAuthManager.setMockUser(makeUser(role: .parent))
     XCTAssertEqual(sut.inviteCardTitle, "Invite a Family Member")
-    XCTAssertNotEqual(sut.inviteCardTitle, "Invite Player by Email")
+    XCTAssertNotEqual(sut.inviteCardTitle, "Invite Athlete by Email")
 
     var family = ParentFamilyData(
       familyId: "family-1", familyCode: "FAM-ABC123", familyName: "Smith Family", codeGeneratedAt: "x"

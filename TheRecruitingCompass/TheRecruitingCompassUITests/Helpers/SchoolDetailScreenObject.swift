@@ -10,7 +10,7 @@ final class SchoolDetailScreenObject {
   // MARK: - Navigation Elements
 
   var navigationTitle: XCUIElement {
-    app.navigationBars["School Details"]
+    app.navigationBars["School details"]
   }
 
   var backButton: XCUIElement {
@@ -136,7 +136,7 @@ final class SchoolDetailScreenObject {
   // MARK: - Alert Elements
 
   var deleteConfirmationAlert: XCUIElement {
-    app.alerts["Delete School?"]
+    app.alerts["Delete school?"]
   }
 
   var alertDeleteButton: XCUIElement {
@@ -148,13 +148,13 @@ final class SchoolDetailScreenObject {
   }
 
   var alertOKButton: XCUIElement {
-    app.alerts.buttons["OK"]
+    app.alerts.buttons["Got it"]
   }
 
   // MARK: - Loading & Error States
 
   var loadingIndicator: XCUIElement {
-    app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Loading school'")).firstMatch
+    app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Loading school details'")).firstMatch
   }
 
   var errorMessage: XCUIElement {
@@ -165,7 +165,7 @@ final class SchoolDetailScreenObject {
 
   func waitForSchoolToLoad(timeout: TimeInterval = 10) -> Bool {
     return navigationTitle.waitForExistence(timeout: timeout) &&
-           !loadingIndicator.exists
+           loadingIndicator.waitForNonExistence(timeout: timeout)
   }
 
   func pullToRefresh() {
@@ -246,7 +246,7 @@ final class SchoolDetailScreenObject {
 
   func navigateToSchoolDetailFromDashboard(schoolName: String) {
     // 1. Wait for dashboard to load
-    let dashboard = app.navigationBars["Dashboard"]
+    let dashboard = app.navigationBars["Home"]
     _ = dashboard.waitForExistence(timeout: 10)
 
     // 2. Tap "Schools" stat card

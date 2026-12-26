@@ -38,7 +38,7 @@ struct FormFieldWrapper<Content: View>: View {
         if isRequired {
           Text("*")
             .font(.brand(.subheadline))
-            .foregroundStyle(.red)
+            .foregroundStyle(Color.errorRed)
             .accessibilityHidden(true)
         }
 
@@ -76,7 +76,7 @@ struct FormFieldWrapper<Content: View>: View {
 
 #Preview("Required Field") {
   Form {
-    FormFieldWrapper(label: "First Name", isRequired: true) {
+    FormFieldWrapper(label: "First name", isRequired: true) {
       TextField("e.g., John", text: .constant(""))
         .textFieldStyle(.roundedBorder)
     }
@@ -88,7 +88,7 @@ struct FormFieldWrapper<Content: View>: View {
     FormFieldWrapper(
       label: "Email",
       isRequired: false,
-      error: "Invalid email format"
+      error: "Enter a valid email address"
     ) {
       TextField("email@example.com", text: .constant("invalid"))
         .textFieldStyle(.roundedBorder)

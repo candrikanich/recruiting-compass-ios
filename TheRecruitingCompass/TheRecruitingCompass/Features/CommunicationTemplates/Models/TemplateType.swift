@@ -38,7 +38,7 @@ enum TemplateType: String, Codable, CaseIterable, Sendable {
     case .email: return .accentPrimary
     case .message: return .successGreen
     case .social: return Color.Category.clay
-    case .unknown: return .gray
+    case .unknown: return Color.Category.slate
     }
   }
 }

@@ -10,7 +10,7 @@ final class QuickCommunicationMissingInfoTests: XCTestCase {
 
   private func coach() -> Coach {
     Coach(id: "c1", firstName: "Sam", lastName: "Smith", email: "s@x.com",
-          phone: nil, position: "Head Coach", schoolId: "s1",
+          phone: nil, position: "Head coach", schoolId: "s1",
           createdAt: "", updatedAt: "")
   }
 
@@ -145,5 +145,68 @@ private struct TablesStubContext: TemplateContextProviding {
                     authored: [String: String], now: Date) async -> ResolverContext {
     ResolverContext(tables: ["schools": schools], prefs: [:], authored: authored,
                     derived: [:], metrics: [], events: [], now: now)
+  }
+}
+
+// MARK: - programNote starter
+
+@MainActor
+extension QuickCommunicationMissingInfoTests {
+
+  func test_programNoteRow_carriesStarterAndFlag() async {
+    let vm = makeVM()
+    await vm.loadResolverInputs()
+    vm.selectTemplate(template(body: "{{programNote}}"))
+
+    let row = vm.missingInfoFields.first { $0.id == "programNote" }
+    XCTAssertEqual(row?.prefill, QuickCommunicationViewModel.MissingInfoField.programNoteStarter)
+    XCTAssertEqual(row?.flag, "Personalize this for each school")
+    XCTAssertNil(vm.missingInfoFields.first { $0.id == "fitReason" }?.prefill)
+  }
+
+  func test_beginStep_seedsStarter_pinsRow_andFlagsUntilEdited() async {
+    let vm = makeVM()
+    await vm.loadResolverInputs()
+    vm.selectTemplate(template(body: "{{programNote}}"))
+
+    vm.beginMissingInfoStep(isParent: false)
+    XCTAssertEqual(vm.authoredValues["programNote"],
+                   QuickCommunicationViewModel.MissingInfoField.programNoteStarter)
+    XCTAssertEqual(vm.missingInfoStepFields.map(\.id), ["programNote"], "row stays once resolved")
+    let row = vm.missingInfoStepFields[0]
+    XCTAssertTrue(vm.isUneditedStarter(row))
+
+    vm.authoredValues["programNote"] = "Your pitching lab is why I'm writing."
+    XCTAssertFalse(vm.isUneditedStarter(row))
+    XCTAssertEqual(vm.missingInfoStepFields.map(\.id), ["programNote"])
+  }
+
+  func test_beginStep_neverOverwritesOrReseeds() async {
+    let vm = makeVM()
+    await vm.loadResolverInputs()
+    vm.selectTemplate(template(body: "{{programNote}}"))
+    vm.authoredValues["programNote"] = ""   // athlete cleared it on purpose
+
+    vm.beginMissingInfoStep(isParent: false)
+    XCTAssertEqual(vm.authoredValues["programNote"], "")
+  }
+
+  func test_beginStep_leavesParentLockedNoteEmpty() async {
+    let vm = makeVM()
+    await vm.loadResolverInputs()
+    vm.selectTemplate(template(body: "{{programNote}}"))
+
+    vm.beginMissingInfoStep(isParent: true)
+    XCTAssertNil(vm.authoredValues["programNote"])
+  }
+
+  func test_selectTemplate_clearsPinnedRows() async {
+    let vm = makeVM()
+    await vm.loadResolverInputs()
+    vm.selectTemplate(template(body: "{{programNote}}"))
+    vm.beginMissingInfoStep(isParent: false)
+
+    vm.selectTemplate(template(body: "{{fitReason}}"))
+    XCTAssertTrue(vm.missingInfoStepFields.isEmpty)
   }
 }

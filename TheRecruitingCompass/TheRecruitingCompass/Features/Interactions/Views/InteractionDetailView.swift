@@ -11,6 +11,7 @@ struct InteractionDetailView: View {
   @State private var hapticSuccessTrigger = 0
   @State private var hapticErrorTrigger = 0
   @State private var hapticWarningTrigger = 0
+  @State private var isPushSettled = false
 
   init(
     interactionId: String,
@@ -30,19 +31,25 @@ struct InteractionDetailView: View {
   }
 
   var body: some View {
-    ScrollView {
-      if viewModel.isLoading {
-        LoadingStateView(message: "Loading interaction...")
-          .padding(.top, 100)
-      } else if let interaction = viewModel.interaction {
-        detailContent(interaction: interaction)
-      } else if viewModel.errorMessage != nil {
-        InlineErrorView(message: viewModel.errorMessage ?? "Interaction not found")
-          .padding(.top, 100)
+    Group {
+      if viewModel.interaction == nil, let error = viewModel.errorMessage {
+        ScrollView {
+          InlineErrorView(message: error)
+            .padding(.top, 100)
+        }
+      } else {
+        SkeletonReveal(isLoading: PushSettle.gate(viewModel.interaction, isSettled: isPushSettled) == nil) {
+          DetailSkeleton(label: String(localized: "Loading interaction details"))
+        } content: {
+          if let interaction = viewModel.interaction {
+            ScrollView { detailContent(interaction: interaction) }
+          }
+        }
       }
     }
     .navigationTitle("Interaction")
     .navigationBarTitleDisplayMode(.inline)
+    .onPushSettled($isPushSettled)
     .navigationDestination(for: InteractionDetailDestination.self) { destination in
       switch destination {
       case .school(let id):
@@ -53,7 +60,9 @@ struct InteractionDetailView: View {
     }
     .toolbar(.hidden, for: .tabBar)
     .toolbar {
-      if viewModel.canExport || viewModel.canDelete {
+      // The menu depends on the loaded interaction; adding it mid-push would rebuild the bar during the zoom.
+      if PushSettle.gate(viewModel.interaction, isSettled: isPushSettled) != nil,
+         viewModel.canExport || viewModel.canDelete {
         ToolbarItem(placement: .primaryAction) {
           Menu {
             if viewModel.canExport {
@@ -81,7 +90,7 @@ struct InteractionDetailView: View {
       }
     }
     .confirmationDialog(
-      "Delete Interaction",
+      "Delete interaction",
       isPresented: $viewModel.showDeleteConfirmation,
       titleVisibility: .visible
     ) {
@@ -102,6 +111,12 @@ struct InteractionDetailView: View {
       }
     } message: {
       Text("Are you sure you want to delete this interaction? This action cannot be undone.")
+    }
+    .writeGated(by: viewModel.writeGate)
+    .alert("Couldn't delete", isPresented: $viewModel.isShowingDeleteError) {
+      Button("OK", role: .cancel) {}
+    } message: {
+      if let error = viewModel.deleteErrorMessage { Text(error) }
     }
     .task {
       await viewModel.loadInteraction()
@@ -264,7 +279,7 @@ struct InteractionDetailView: View {
 
         // Logged By - not tappable
         DetailGridItem(
-          title: "Logged By",
+          title: "Logged by",
           value: viewModel.loggedByDisplay,
           icon: "person.circle",
           isTappable: false

@@ -65,7 +65,7 @@ struct FilterChipContainer<Content: View>: View {
     style: .outlined,
     onClearAll: {}
   ) {
-    FilterChip(label: "Role: Head Coach", style: .outlined) {}
+    FilterChip(label: "Role: head coach", style: .outlined) {}
     FilterChip(label: "Last 30 days", style: .outlined) {}
   }
 }
@@ -77,7 +77,7 @@ struct FilterChipContainer<Content: View>: View {
     onClearAll: {}
   ) {
     FilterChip(label: "Division: D1", style: .filled) {}
-    FilterChip(label: "Status: Interested", style: .filled) {}
+    FilterChip(label: "Status: interested", style: .filled) {}
   }
 }
 

@@ -6,7 +6,7 @@ final class AsyncButtonAccessibilityTests: XCTestCase {
   nonisolated deinit {}
 
   private func makeButton(
-    title: String = "Sign In",
+    title: String = "Sign in",
     loadingTitle: String? = "Signing in...",
     isLoading: Bool = false,
     isDisabled: Bool = false,
@@ -31,7 +31,7 @@ final class AsyncButtonAccessibilityTests: XCTestCase {
   func testIdle_UsesOverrideLabelNotTitle() {
     let button = makeButton()
     XCTAssertEqual(button.accessibilityLabel, "Sign in to account")
-    XCTAssertEqual(button.displayTitle, "Sign In")
+    XCTAssertEqual(button.displayTitle, "Sign in")
   }
 
   func testLoading_UsesLoadingLabelAndTitle() {
@@ -42,12 +42,12 @@ final class AsyncButtonAccessibilityTests: XCTestCase {
 
   func testLoadingWithoutLoadingTitle_KeepsIdleTitle() {
     let button = makeButton(loadingTitle: nil, isLoading: true)
-    XCTAssertEqual(button.displayTitle, "Sign In")
+    XCTAssertEqual(button.displayTitle, "Sign in")
   }
 
   func testIdleWithoutOverride_FallsBackToTitle() {
     let button = makeButton(accessibilityLabelOverride: nil)
-    XCTAssertEqual(button.accessibilityLabel, "Sign In")
+    XCTAssertEqual(button.accessibilityLabel, "Sign in")
   }
 
   func testLoadingHint_AnnouncesWait() {

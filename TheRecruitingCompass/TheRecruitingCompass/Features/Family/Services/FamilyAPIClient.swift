@@ -12,7 +12,7 @@ struct FamilyAPIClient: Sendable {
 
   let session: URLSession
   let baseURL: URL?
-  let tokenProvider: @Sendable () async throws -> String
+  let tokenProvider: @Sendable () async throws -> AccountToken
   /// Pause before the single automatic retry of a 409 `family_busy_retry` (a database deadlock that rolled back).
   var busyRetryDelay: Duration = .milliseconds(400)
 
@@ -20,7 +20,7 @@ struct FamilyAPIClient: Sendable {
     FamilyAPIClient(
       session: .shared,
       baseURL: SupabaseConfig.apiBaseURL,
-      tokenProvider: { try await supabaseManager.client.auth.session.accessToken }
+      tokenProvider: { try await AccountToken.current(in: supabaseManager) }
     )
   }
 
@@ -83,17 +83,21 @@ struct FamilyAPIClient: Sendable {
   private func send(
     _ method: String, _ path: String, query: [URLQueryItem] = [], jsonBody: Data? = nil
   ) async throws -> Data {
+    let account = try await tokenProvider()
     do {
-      return try await performSend(method, path, query: query, jsonBody: jsonBody)
-    } catch FamilyError.busyRetry {
-      // The server rolled the change back on a deadlock, so repeating it once is safe.
+      return try await performSend(method, path, query: query, jsonBody: jsonBody, as: account)
+    } catch let busy as FamilyError {
+      guard case .busyRetry = busy else { throw busy }
+      // The server rolled the change back on a deadlock, so repeating it once is safe, for the same account only.
       try await Task.sleep(for: busyRetryDelay)
-      return try await performSend(method, path, query: query, jsonBody: jsonBody)
+      let current = try await tokenProvider()
+      guard current.userId == account.userId else { throw busy }
+      return try await performSend(method, path, query: query, jsonBody: jsonBody, as: current)
     }
   }
 
   private func performSend(
-    _ method: String, _ path: String, query: [URLQueryItem], jsonBody: Data?
+    _ method: String, _ path: String, query: [URLQueryItem], jsonBody: Data?, as account: AccountToken
   ) async throws -> Data {
     guard let baseURL else {
       familyServiceLogger.error("\(path, privacy: .public): API_BASE_URL is not configured")
@@ -112,7 +116,7 @@ struct FamilyAPIClient: Sendable {
     var request = URLRequest(url: url)
     request.addClientHeaders()
     request.httpMethod = method
-    request.setValue("Bearer \(try await tokenProvider())", forHTTPHeaderField: "Authorization")
+    request.setValue("Bearer \(account.accessToken)", forHTTPHeaderField: "Authorization")
     if let jsonBody {
       request.setValue("application/json", forHTTPHeaderField: "Content-Type")
       request.httpBody = jsonBody

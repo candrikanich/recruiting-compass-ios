@@ -303,7 +303,7 @@ final class AddSchoolValidationE2ETests: XCTestCase {
     add(app.takeScreenshot(name: "31-sanitize-after-submit"))
 
     // Then: Submission should succeed (@ is stripped during submission)
-    let success = app.navigationBars["School Details"].waitForExistence(timeout: 10) ||
+    let success = app.navigationBars["School details"].waitForExistence(timeout: 10) ||
                   app.navigationBars["Schools"].waitForExistence(timeout: 10)
 
     XCTAssertTrue(

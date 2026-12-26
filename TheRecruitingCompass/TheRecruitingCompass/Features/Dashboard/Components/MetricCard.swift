@@ -9,6 +9,7 @@ struct MetricCard: View {
     VStack(alignment: .leading, spacing: 8) {
       Text(value)
         .font(.brand(.title, weight: .bold))
+        .monospacedDigit()
         .foregroundStyle(color)
         .lineLimit(1)
         .minimumScaleFactor(0.7)
@@ -30,11 +31,11 @@ struct MetricCard: View {
 
   private var metricHint: String {
     switch title {
-    case "Days Until Graduation":
+    case "Days until graduation":
       return "Number of days remaining until graduation"
-    case "Schools with Offers":
+    case "Schools with offers":
       return "Percentage of schools that have extended offers"
-    case "Interactions This Month":
+    case "Interactions this month":
       return "Total number of interactions logged this month"
     default:
       return ""

@@ -11,7 +11,7 @@ final class DashboardCustomizationScreenObject {
   // MARK: - Navigation
 
   var navigationTitle: XCUIElement {
-    app.navigationBars["Dashboard"]
+    app.navigationBars["Customize Home"]
   }
 
   var saveButton: XCUIElement {
@@ -21,11 +21,11 @@ final class DashboardCustomizationScreenObject {
   // MARK: - Stats Cards Toggles
 
   var selectAllStatsButton: XCUIElement {
-    app.buttons["Select All"]
+    app.buttons["Select all"]
   }
 
   var deselectAllStatsButton: XCUIElement {
-    app.buttons["Deselect All"]
+    app.buttons["Deselect all"]
   }
 
   func statsCardToggle(_ label: String) -> XCUIElement {
@@ -61,7 +61,7 @@ final class DashboardCustomizationScreenObject {
   }
 
   var socialMediaStatsToggle: XCUIElement {
-    statsCardToggle("Social Media")
+    statsCardToggle("Social media")
   }
 
   // MARK: - Widget Toggles
@@ -75,7 +75,7 @@ final class DashboardCustomizationScreenObject {
   }
 
   var upcomingEventsToggle: XCUIElement {
-    widgetToggle("Upcoming Events")
+    widgetToggle("Upcoming events")
   }
 
   var deadlinesToggle: XCUIElement {
@@ -105,7 +105,7 @@ final class DashboardCustomizationScreenObject {
   // MARK: - Actions
 
   var resetToDefaultsButton: XCUIElement {
-    app.buttons["Reset to Defaults"]
+    app.buttons["Reset to defaults"]
   }
 
   // MARK: - States

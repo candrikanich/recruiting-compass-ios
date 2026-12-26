@@ -17,7 +17,7 @@ final class SchoolDetailViewModel {
   /// Drives the error alert directly, without a view-local Binding(get:set:) wrapper.
   /// Suppressed while the delete confirmation dialog is up so the two don't overlap.
   var isShowingErrorAlert: Bool {
-    get { errorMessage != nil && !showDeleteConfirmation }
+    get { errorMessage != nil && !showDeleteConfirmation && !isEditingAnything }
     set {
       if !newValue {
         errorMessage = nil
@@ -96,6 +96,7 @@ final class SchoolDetailViewModel {
   var isDeleting = false
   var deleteErrorMessage: String?
 
+  let writeGate = WriteGate()
   // Dependencies
   private let schoolId: String
   private let schoolsService: any SchoolsManaging
@@ -249,6 +250,7 @@ final class SchoolDetailViewModel {
 
     let previousStatus = SchoolStatus(rawValue: school.status) ?? .unknown
     guard newStatus != previousStatus else { return }
+    guard await !writeGate.blocksWrite() else { return }
 
     isUpdatingStatus = true
     defer { isUpdatingStatus = false }
@@ -277,15 +279,21 @@ final class SchoolDetailViewModel {
       await invalidateSchoolCache()
       logger.info("Status updated to \(newStatus.displayName)")
     } catch {
-      errorMessage = String(localized: "Failed to update status")
+      errorMessage = await writeGate.explanation(for: error) ?? String(localized: "Failed to update status")
       logger.error("Failed to update status: \(error.localizedDescription)")
     }
   }
 
   // MARK: - Favorite Toggle
 
+  /// Ignores taps while a save is in flight so a stale rollback can't overwrite a newer tap.
+  @ObservationIgnored private var isSavingFavorite = false
+
   func toggleFavorite() async {
-    guard let school else { return }
+    guard let school, !isSavingFavorite else { return }
+    guard await !writeGate.blocksWrite() else { return }
+    isSavingFavorite = true
+    defer { isSavingFavorite = false }
 
     let newValue = !school.isFavorite
 
@@ -299,7 +307,7 @@ final class SchoolDetailViewModel {
     } catch {
       // Revert on error
       self.school = school.with(isFavorite: !newValue)
-      errorMessage = String(localized: "Failed to update favorite")
+      errorMessage = await writeGate.explanation(for: error) ?? String(localized: "Failed to update favorite")
       logger.error("Failed to toggle favorite: \(error.localizedDescription)")
     }
   }
@@ -308,6 +316,7 @@ final class SchoolDetailViewModel {
 
   func setQuestionnaireCompleted(_ completed: Bool) async {
     guard let school, school.questionnaireCompleted != completed else { return }
+    guard await !writeGate.blocksWrite() else { return }
 
     // Optimistic update
     self.school = school.with(questionnaireCompleted: completed)
@@ -319,7 +328,7 @@ final class SchoolDetailViewModel {
     } catch {
       // Revert on error
       self.school = school.with(questionnaireCompleted: !completed)
-      errorMessage = String(localized: "Failed to update questionnaire status")
+      errorMessage = await writeGate.explanation(for: error) ?? String(localized: "Failed to update questionnaire status")
       logger.error("Failed to update questionnaire completion: \(error.localizedDescription)")
     }
   }
@@ -355,6 +364,7 @@ final class SchoolDetailViewModel {
     }
     let updated = SchoolOutreachNotes(whyProgram: clean(editedWhyProgram), fitReason: clean(editedFitReason))
     guard updated != savedOutreach else { return }
+    guard await !writeGate.blocksWrite() else { return }
     saveStatus = .saving
     do {
       try await schoolsService.updateOutreachNotes(
@@ -362,13 +372,17 @@ final class SchoolDetailViewModel {
       savedOutreach = updated
       markSaved()
     } catch {
-      ViewModelHelpers.handleError(error, userMessage: String(localized: "Failed to save"), logger: logger) { self.errorMessage = $0 }
+      let message = await writeGate.explanation(for: error) ?? String(localized: "Failed to save")
+      ViewModelHelpers.handleError(error, userMessage: message, logger: logger) { self.errorMessage = $0 }
       saveStatus = .idle
     }
   }
 
   func saveNotes() async {
     let sanitized = DataSanitizer.stripHtmlTags(editedNotes.trimmingCharacters(in: .whitespacesAndNewlines))
+    // Runs whenever the field loses focus, so an untouched note must not bring up the read-only notice.
+    guard sanitized != (school?.notes ?? "") else { return }
+    guard await !writeGate.blocksWrite() else { return }
     saveStatus = .saving
     do {
       let updated = try await schoolsService.updateNotes(id: schoolId, notes: sanitized)
@@ -377,7 +391,8 @@ final class SchoolDetailViewModel {
       markSaved()
       logger.info("Notes saved successfully")
     } catch {
-      ViewModelHelpers.handleError(error, userMessage: String(localized: "Failed to save notes"), logger: logger) { self.errorMessage = $0 }
+      let message = await writeGate.explanation(for: error) ?? String(localized: "Failed to save notes")
+      ViewModelHelpers.handleError(error, userMessage: message, logger: logger) { self.errorMessage = $0 }
       saveStatus = .idle
     }
   }
@@ -386,6 +401,7 @@ final class SchoolDetailViewModel {
 
   func addPro() async {
     guard !newPro.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+    guard await !writeGate.blocksWrite() else { return }
     guard let familyId = familyManager.familyUnitId else {
       errorMessage = String(localized: "No active family")
       return
@@ -402,12 +418,14 @@ final class SchoolDetailViewModel {
         await invalidateSchoolCache()
         logger.info("Pro added successfully")
       } catch {
-        ViewModelHelpers.handleError(error, userMessage: String(localized: "Failed to add pro"), logger: logger) { self.errorMessage = $0 }
+        let message = await writeGate.explanation(for: error) ?? String(localized: "Failed to add pro")
+        ViewModelHelpers.handleError(error, userMessage: message, logger: logger) { self.errorMessage = $0 }
       }
     }
   }
 
   func removePro(at index: Int) async {
+    guard await !writeGate.blocksWrite() else { return }
     guard let familyId = familyManager.familyUnitId else {
       errorMessage = String(localized: "No active family")
       return
@@ -419,13 +437,14 @@ final class SchoolDetailViewModel {
       await invalidateSchoolCache()
       logger.info("Pro removed successfully")
     } catch {
-      errorMessage = String(localized: "Failed to remove pro")
+      errorMessage = await writeGate.explanation(for: error) ?? String(localized: "Failed to remove pro")
       logger.error("Failed to remove pro: \(error.localizedDescription)")
     }
   }
 
   func addCon() async {
     guard !newCon.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+    guard await !writeGate.blocksWrite() else { return }
     guard let familyId = familyManager.familyUnitId else {
       errorMessage = String(localized: "No active family")
       return
@@ -442,12 +461,14 @@ final class SchoolDetailViewModel {
         await invalidateSchoolCache()
         logger.info("Con added successfully")
       } catch {
-        ViewModelHelpers.handleError(error, userMessage: String(localized: "Failed to add con"), logger: logger) { self.errorMessage = $0 }
+        let message = await writeGate.explanation(for: error) ?? String(localized: "Failed to add con")
+        ViewModelHelpers.handleError(error, userMessage: message, logger: logger) { self.errorMessage = $0 }
       }
     }
   }
 
   func removeCon(at index: Int) async {
+    guard await !writeGate.blocksWrite() else { return }
     guard let familyId = familyManager.familyUnitId else {
       errorMessage = String(localized: "No active family")
       return
@@ -459,7 +480,7 @@ final class SchoolDetailViewModel {
       await invalidateSchoolCache()
       logger.info("Con removed successfully")
     } catch {
-      errorMessage = String(localized: "Failed to remove con")
+      errorMessage = await writeGate.explanation(for: error) ?? String(localized: "Failed to remove con")
       logger.error("Failed to remove con: \(error.localizedDescription)")
     }
   }
@@ -467,6 +488,7 @@ final class SchoolDetailViewModel {
   // MARK: - Basic Info Editing
 
   func startEditingBasicInfo() {
+    guard !writeGate.blocksWrite() else { return }
     guard let school else { return }
     editedBasicInfo = EditableBasicInfo.from(school: school)
     isEditingBasicInfo = true
@@ -490,7 +512,8 @@ final class SchoolDetailViewModel {
         await invalidateSchoolCache()
         logger.info("Basic info saved successfully")
       } catch {
-        ViewModelHelpers.handleError(error, userMessage: String(localized: "Failed to save information"), logger: logger) { self.errorMessage = $0 }
+        let message = await writeGate.explanation(for: error) ?? String(localized: "Failed to save information")
+        ViewModelHelpers.handleError(error, userMessage: message, logger: logger) { self.errorMessage = $0 }
       }
     }
   }
@@ -515,6 +538,7 @@ final class SchoolDetailViewModel {
   private var accessToken: String? { authManager.session?.accessToken }
 
   func lookupAcademicData() async {
+    guard await !writeGate.blocksWrite() else { return }
     guard let schoolName = school?.name else { return }
     isEnriching = true
     enrichError = nil
@@ -541,6 +565,7 @@ final class SchoolDetailViewModel {
   }
 
   func confirmEnrich(_ match: ScorecardMatch) async {
+    guard await !writeGate.blocksWrite() else { return }
     isEnriching = true
     enrichError = nil
     enrichMatches = []
@@ -551,7 +576,7 @@ final class SchoolDetailViewModel {
       await loadPersonalFit()   // recomputes personalFit AND academicFit
       await invalidateSchoolCache()
     } catch {
-      enrichError = String(localized: "Failed to save academic data. Please try again.")
+      enrichError = await writeGate.explanation(for: error) ?? String(localized: "Failed to save academic data. Please try again.")
       logger.error("Enrich confirm failed: \(error.localizedDescription)")
     }
     isEnriching = false
@@ -560,6 +585,7 @@ final class SchoolDetailViewModel {
   // MARK: - College Scorecard Lookup
 
   func lookupCollegeData() async {
+    guard await !writeGate.blocksWrite() else { return }
     guard let schoolName = school?.name else { return }
 
     isLookingUpCollegeData = true
@@ -587,7 +613,7 @@ final class SchoolDetailViewModel {
       collegeDataError = error.errorDescription
       logger.error("College data error: \(error.errorDescription ?? "unknown")")
     } catch {
-      collegeDataError = String(localized: "Failed to lookup college data")
+      collegeDataError = await writeGate.explanation(for: error) ?? String(localized: "Failed to lookup college data")
       logger.error("Failed to lookup college data: \(error.localizedDescription)")
     }
   }
@@ -610,6 +636,7 @@ final class SchoolDetailViewModel {
   // MARK: - Coaching Philosophy
 
   func startEditingCoachingPhilosophy() {
+    guard !writeGate.blocksWrite() else { return }
     guard let school else { return }
     editedCoachingPhilosophy = EditableCoachingPhilosophy.from(school: school)
     isEditingCoachingPhilosophy = true
@@ -632,7 +659,8 @@ final class SchoolDetailViewModel {
         await invalidateSchoolCache()
         logger.info("Coaching philosophy saved successfully")
       } catch {
-        ViewModelHelpers.handleError(error, userMessage: String(localized: "Failed to save coaching philosophy"), logger: logger) { self.errorMessage = $0 }
+        let message = await writeGate.explanation(for: error) ?? String(localized: "Failed to save coaching philosophy")
+        ViewModelHelpers.handleError(error, userMessage: message, logger: logger) { self.errorMessage = $0 }
       }
     }
   }
@@ -640,11 +668,13 @@ final class SchoolDetailViewModel {
   // MARK: - Delete
 
   func confirmDelete() {
+    guard !writeGate.blocksWrite() else { return }
     showDeleteConfirmation = true
   }
 
   @discardableResult
   func deleteSchool() async -> Bool {
+    guard await !writeGate.blocksWrite() else { return false }
     isDeleting = true
     deleteErrorMessage = nil
     defer {
@@ -656,7 +686,7 @@ final class SchoolDetailViewModel {
       try await performDelete()
       return true
     } catch {
-      let errorMsg = String(localized: "Failed to delete school. Please try again.")
+      let errorMsg = await writeGate.explanation(for: error) ?? String(localized: "Failed to delete school. Please try again.")
       deleteErrorMessage = errorMsg
       logger.error("Delete failed: \(error.localizedDescription)")
       return false
@@ -668,7 +698,7 @@ final class SchoolDetailViewModel {
       try await schoolsService.deleteSchool(id: schoolId)
       await invalidateSchoolCache()
       logger.info("School deleted successfully (simple delete)")
-    } catch {
+    } catch where !isWriteRefused(error) {
       logger.warning("Simple delete failed, attempting cascade delete: \(error.localizedDescription)")
       let result = try await schoolsService.cascadeDeleteSchool(id: schoolId)
       await invalidateSchoolCache()

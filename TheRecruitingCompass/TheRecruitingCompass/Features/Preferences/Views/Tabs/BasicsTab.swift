@@ -21,27 +21,14 @@ struct BasicsTab: View {
         "Volleyball", "Tennis", "Swimming", "Track & Field", "Lacrosse", "Other"
     ]
 
-    private var currentYear: Int {
-        Calendar.current.component(.year, from: .now)
-    }
-
-    // Union of the onboarding-oriented allowed range with a persisted year that falls outside it
-    // (e.g. GradeLevelHelper's July cutoff dropping a just-graduated year an existing profile
-    // still has saved) — the wheel must always have a tag matching the bound selection.
-    private var gradYearOptions: [Int] {
-        let allowed = GradeLevelHelper.allowedGraduationYears
-        guard let saved = viewModel.details.graduationYear, !allowed.contains(saved) else { return allowed }
-        return ([saved] + allowed).sorted()
-    }
-
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                cardSection(String(localized: "Profile Photo")) {
+                cardSection(String(localized: "Profile photo")) {
                     photoCard
                 }
 
-                cardSection(String(localized: "Basic Information")) {
+                cardSection(String(localized: "Basic information")) {
                     basicInfoCard
                 }
 
@@ -53,7 +40,7 @@ struct BasicsTab: View {
                     socialCard
                 }
 
-                cardSection(String(localized: "College Preferences")) {
+                cardSection(String(localized: "College preferences")) {
                     collegePrefsCard
                 }
             }
@@ -84,7 +71,7 @@ struct BasicsTab: View {
 
             VStack(alignment: .leading, spacing: 16) {
                 PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
-                    Label("Choose Photo", systemImage: "photo")
+                    Label("Choose photo", systemImage: "photo")
                 }
                 .accessibilityLabel(String(localized: "Choose profile photo"))
                 .disabled(viewModel.isReadOnly)
@@ -93,7 +80,7 @@ struct BasicsTab: View {
                     Button(role: .destructive) {
                         viewModel.showDeletePhotoConfirmation = true
                     } label: {
-                        Label("Delete Photo", systemImage: "trash")
+                        Label("Delete photo", systemImage: "trash")
                     }
                     .disabled(viewModel.isReadOnly)
                 }
@@ -266,13 +253,13 @@ struct BasicsTab: View {
     private var collegePrefsCard: some View {
         VStack(spacing: 0) {
             segmentedRow(
-                String(localized: "Campus Size Preference"),
+                String(localized: "Campus size preference"),
                 options: campusSizeOptions,
                 keyPath: \.campusSizePreference
             )
             divider
             segmentedRow(
-                String(localized: "Cost Sensitivity"),
+                String(localized: "Cost sensitivity"),
                 options: costSensitivityOptions,
                 keyPath: \.costSensitivity
             )
@@ -324,17 +311,17 @@ struct BasicsTab: View {
     @ViewBuilder
     private var gradYearRow: some View {
         HStack {
-            Text("Graduation Year")
+            Text("Graduation year")
             Spacer()
             Picker(
-                "Graduation Year",
+                "Graduation year",
                 selection: Binding(
-                    get: { viewModel.details.graduationYear ?? gradYearOptions.first ?? currentYear },
+                    get: { viewModel.details.graduationYear },
                     set: { viewModel.updateGraduationYear($0) }
                 )
             ) {
-                ForEach(gradYearOptions, id: \.self) { year in
-                    Text(String(year)).tag(year)
+                ForEach(GradeLevelHelper.graduationYearRows(saved: viewModel.details.graduationYear), id: \.self) { year in
+                    Text(year.map { String($0) } ?? String(localized: "Select")).tag(year)
                 }
             }
             .pickerStyle(.wheel)
@@ -348,10 +335,10 @@ struct BasicsTab: View {
     @ViewBuilder
     private var primarySportRow: some View {
         HStack {
-            Text("Primary Sport")
+            Text("Primary sport")
             Spacer()
             Picker(
-                "Primary Sport",
+                "Primary sport",
                 selection: Binding(
                     get: { viewModel.details.primarySport ?? "" },
                     set: {
@@ -400,7 +387,6 @@ struct BasicsTab: View {
             Text(title)
                 .font(.brand(.footnote))
                 .foregroundStyle(.secondary)
-                .textCase(.uppercase)
                 .padding(.horizontal, 4)
                 .padding(.bottom, 6)
             content()

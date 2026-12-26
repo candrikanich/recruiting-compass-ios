@@ -89,7 +89,7 @@ struct SettingsView: View {
               icon: "person.3.fill",
               title: String(localized: "Family management"),
               description: String(localized: "Manage family members and share recruiting data"),
-              color: .red
+              color: Color.errorRed
             )
           }
         } header: {
@@ -111,9 +111,9 @@ struct SettingsView: View {
           NavigationLink(value: SettingsDestination.playerDetails) {
             SettingsRow(
               icon: "person.fill",
-              title: String(localized: "Player details"),
+              title: String(localized: "Athlete profile"),
               description: String(localized: "Graduation year, positions, stats, and athletic profile"),
-              color: .green,
+              color: Color.successGreen,
               badgeStatus: viewModel.playerDetailsStatus
             )
           }
@@ -121,13 +121,13 @@ struct SettingsView: View {
           NavigationLink(value: SettingsDestination.videoLinks) {
             SettingsRow(
               icon: "play.rectangle.fill",
-              title: String(localized: "Video Links"),
+              title: String(localized: "Video links"),
               description: String(localized: "Highlight and film links coaches can watch"),
               color: Color.accentPrimary
             )
           }
         } header: {
-          Text("Player Info")
+          Text("Athlete info")
         }
 
         // School Preferences Section
@@ -150,13 +150,13 @@ struct SettingsView: View {
           NavigationLink(value: SettingsDestination.dashboardCustomization) {
             SettingsRow(
               icon: "slider.horizontal.3",
-              title: String(localized: "Dashboard Customization"),
-              description: String(localized: "Show or hide dashboard widgets"),
+              title: String(localized: "Customize Home"),
+              description: String(localized: "Choose what shows on Home"),
               color: Color.accentPrimary
             )
           }
         } header: {
-          Text("Dashboard")
+          Text("Home screen")
         }
 
         // Communication & Social Section
@@ -173,13 +173,13 @@ struct SettingsView: View {
           NavigationLink(value: SettingsDestination.communicationTemplates) {
             SettingsRow(
               icon: "doc.text.fill",
-              title: String(localized: "Communication Templates"),
+              title: String(localized: "Communication templates"),
               description: String(localized: "Create and manage email, text, and social media templates"),
               color: .accentPrimary
             )
           }
         } header: {
-          Text("Communication & Social")
+          Text("Communication & social")
         }
 
         // Coach Email Forwarding Section — best-effort, non-blocking: web renders nothing
@@ -220,13 +220,13 @@ struct SettingsView: View {
             NavigationLink(value: SettingsDestination.inboundDrafts) {
               SettingsRow(
                 icon: "tray.and.arrow.down.fill",
-                title: String(localized: "Review forwarded coach emails"),
+                title: String(localized: "Review forwarded emails"),
                 description: String(localized: "Confirm or discard drafts created from forwarded emails"),
                 color: .accentPrimary
               )
             }
           } header: {
-            Text(viewModel.inboundAddresses.count > 1 ? "Coach Email Forwarding — \(entry.displayLabel)" : "Coach Email Forwarding")
+            Text(viewModel.inboundAddresses.count > 1 ? "Forwarded emails — \(entry.displayLabel)" : "Forwarded emails")
           }
         }
 
@@ -235,13 +235,13 @@ struct SettingsView: View {
           NavigationLink(value: SettingsDestination.profile) {
             SettingsRow(
               icon: "person.circle.fill",
-              title: String(localized: "User Settings"),
+              title: String(localized: "User settings"),
               description: String(localized: "Photo, name, email, password, and account settings"),
               color: Color.accentPrimary
             )
           }
         } header: {
-          Text("User Settings")
+          Text("User settings")
         }
 
         // Privacy Section
@@ -299,7 +299,7 @@ struct SettingsView: View {
           NavigationLink(value: SettingsDestination.about) {
             SettingsRow(
               icon: "info.circle.fill",
-              title: String(localized: "About & Feedback"),
+              title: String(localized: "About & feedback"),
               description: String(localized: "Our mission, and a way to send us feedback or report issues"),
               color: .iconGray
             )

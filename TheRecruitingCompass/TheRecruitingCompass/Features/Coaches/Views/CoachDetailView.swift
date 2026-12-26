@@ -28,6 +28,7 @@ struct CoachDetailView: View {
   @State private var showLogInteraction = false
   @State private var showSocialDMConfirm = false
   @State private var realtimeService: (any CoachDetailRealtimeManaging)?
+  @State private var isPushSettled = false
   private let makeRealtimeService: @Sendable () -> any CoachDetailRealtimeManaging
   @Environment(\.sizeCategory) private var sizeCategory
   @Environment(\.dismiss) private var dismiss
@@ -65,23 +66,25 @@ struct CoachDetailView: View {
   @ViewBuilder
   private var contentBody: some View {
     Group {
-      if let coach = viewModel.coach {
-        detailContent(coach: coach)
-      } else if let error = viewModel.errorMessage {
+      if viewModel.coach == nil, let error = viewModel.errorMessage {
         ScrollView {
           InlineErrorView(message: error)
             .padding(.top, 100)
         }
       } else {
-        ScrollView {
-          LoadingStateView(message: "Loading coach details")
-            .padding(.top, 100)
+        SkeletonReveal(isLoading: PushSettle.gate(viewModel.coach, isSettled: isPushSettled) == nil) {
+          DetailSkeleton(label: String(localized: "Loading coach details"))
+        } content: {
+          if let coach = viewModel.coach {
+            detailContent(coach: coach)
+          }
         }
       }
     }
-    .navigationTitle("Coach Details")
+    .navigationTitle("Coach details")
     .navigationBarTitleDisplayMode(.inline)
     .toolbar(.hidden, for: .tabBar)
+    .onPushSettled($isPushSettled)
     .toolbar {
       ToolbarItem(placement: .principal) {
         SaveStatusView(status: viewModel.saveStatus)
@@ -97,7 +100,7 @@ struct CoachDetailView: View {
                 )
               }
             } label: {
-              Label("Quick Communication", systemImage: "envelope.badge")
+              Label("Quick communication", systemImage: "envelope.badge")
             }
             .disabled(viewModel.isLoading || viewModel.coach == nil)
           }
@@ -127,6 +130,8 @@ struct CoachDetailView: View {
   @ViewBuilder
   private func sheetsAndAlerts(_ content: some View) -> some View {
     content
+      .writeGated(by: viewModel.writeGate)
+      .errorAlert($viewModel.errorMessage, when: viewModel.coach != nil && !viewModel.isEditing)
       .sheet(isPresented: $viewModel.isEditing) {
         if viewModel.editedCoach != nil {
           CoachEditForm(
@@ -136,6 +141,7 @@ struct CoachDetailView: View {
             onSave: { await viewModel.saveChanges() },
             onCancel: { viewModel.cancelEditing() }
           )
+          .errorAlert($viewModel.errorMessage)
         }
       }
       .sheet(item: $quickCommunicationContext) { context in
@@ -148,7 +154,7 @@ struct CoachDetailView: View {
         profileComposerSheet(context)
       }
       .confirmationDialog(
-        "Send Profile",
+        "Send profile",
         isPresented: channelChoiceBinding,
         titleVisibility: .visible,
         presenting: pendingChannelChoice
@@ -164,27 +170,27 @@ struct CoachDetailView: View {
         Text("How would you like to send this profile?")
       }
       .alert(
-        "Profile Not Published",
+        "Profile not published",
         isPresented: $sendProfileVM.notPublishedPrompt
       ) {
-        Button("OK") { sendProfileVM.notPublishedPrompt = false }
+        Button("Got it") { sendProfileVM.notPublishedPrompt = false }
       } message: {
         Text("Publish your profile before sending it to a coach.")
       }
       .alert(
-        "Waiting on Your Guardian",
+        "Waiting on your guardian",
         isPresented: $sendProfileVM.guardianPendingPrompt
       ) {
-        Button("OK") { sendProfileVM.guardianPendingPrompt = false }
+        Button("Got it") { sendProfileVM.guardianPendingPrompt = false }
       } message: {
         Text("Sending your profile to coaches stays locked until your guardian confirms your account.")
       }
-      .alert("Send Profile", isPresented: sendProfileErrorBinding) {
-        Button("OK") { sendProfileVM.errorMessage = nil }
+      .alert("Send profile", isPresented: sendProfileErrorBinding) {
+        Button("Got it") { sendProfileVM.errorMessage = nil }
       } message: {
         Text(sendProfileVM.errorMessage ?? "")
       }
-      .confirmationDialog("Delete Coach", isPresented: $viewModel.showDeleteConfirmation, titleVisibility: .visible) {
+      .confirmationDialog("Delete coach", isPresented: $viewModel.showDeleteConfirmation, titleVisibility: .visible) {
         Button("Delete", role: .destructive) {
           Task {
             await viewModel.deleteCoach()
@@ -208,7 +214,7 @@ struct CoachDetailView: View {
         Button("Yes, I sent a DM") {
           Task { await viewModel.confirmSocialDM() }
         }
-        Button("No", role: .cancel) {
+        Button("Not yet", role: .cancel) {
           viewModel.dismissSocialDM()
         }
       }
@@ -283,7 +289,7 @@ struct CoachDetailView: View {
       VStack(alignment: .leading, spacing: 16) {
         insightsSection(coach: coach)
 
-        SectionCard(label: "Interactions History") {
+        SectionCard(label: "Interactions history") {
           CoachInteractionsLogSection(viewModel: viewModel)
         }
 
@@ -298,7 +304,7 @@ struct CoachDetailView: View {
       VStack(alignment: .leading, spacing: 16) {
         rail.identitySection
         insightsSection(coach: coach)
-        SectionCard(label: "Interactions History") {
+        SectionCard(label: "Interactions history") {
           CoachInteractionsLogSection(viewModel: viewModel)
         }
         sendProfileSection(coach: coach)
@@ -351,12 +357,12 @@ struct CoachDetailView: View {
   @ViewBuilder
   private func sendProfileSection(coach: Coach) -> some View {
     if Self.allowsSendProfile(isPublished: sendProfileVM.isPublished, flags: featureFlags) {
-      SectionCard(label: "Send Recruiting Profile") {
+      SectionCard(label: "Send recruiting profile") {
         VStack(alignment: .leading, spacing: 8) {
           Button {
             startSendProfile(coach: coach)
           } label: {
-            Label("Send Profile", systemImage: "square.and.arrow.up")
+            Label("Send profile", systemImage: "square.and.arrow.up")
               .font(.brand(.body))
           }
           .buttonStyle(.bordered)
@@ -378,6 +384,7 @@ struct CoachDetailView: View {
         .foregroundStyle(.secondary)
     }
     Button {
+      guard !viewModel.writeGate.blocksWrite() else { return }
       sendProfileVM.copyTrackingLink()
     } label: {
       Label(
@@ -385,9 +392,14 @@ struct CoachDetailView: View {
         systemImage: sendProfileVM.linkCopied ? "checkmark" : "doc.on.doc"
       )
       .font(.brand(.caption))
+      .symbolSwap(on: sendProfileVM.linkCopied, bounce: false)
     }
     .buttonStyle(.borderless)
     .accessibilityLabel(String(localized: "Copy profile link"))
+    .onChange(of: sendProfileVM.linkCopied) { _, copied in
+      guard copied else { return }
+      AccessibilityNotification.Announcement(String(localized: "Copied")).post()
+    }
   }
 
   private var sendProfileErrorBinding: Binding<Bool> {
@@ -407,6 +419,8 @@ struct CoachDetailView: View {
   /// Resolve the profile URL + boilerplate, then route to the matching channel.
   private func startSendProfile(coach: Coach) {
     guard featureFlags.isEnabled(.athleteMessages) else { return }
+    // The public profile is hidden while the plan is read-only, so the coach would get a link that doesn't work.
+    guard !viewModel.writeGate.blocksWrite() else { return }
     Task {
       switch await sendProfileVM.prepare(for: coach) {
       case let .email(message): presentComposer(.email, message)

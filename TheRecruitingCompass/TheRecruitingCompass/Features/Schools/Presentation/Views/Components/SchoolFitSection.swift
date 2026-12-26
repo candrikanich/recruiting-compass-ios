@@ -12,7 +12,7 @@ struct SchoolFitSection: View {
   var body: some View {
     if personalFit != nil || academicFit != nil {
       VStack(alignment: .leading, spacing: 16) {
-        Text("School Fit").font(.brand(.title3)).fontWeight(.semibold)
+        Text("School fit").font(.brand(.title3)).fontWeight(.semibold)
           .accessibilityAddTraits(.isHeader)
 
         if let personalFit {

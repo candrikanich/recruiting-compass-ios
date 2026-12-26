@@ -13,12 +13,12 @@ enum ProfileSectionKey: String, Codable, CaseIterable, Equatable, Hashable, Send
     /// with web `SECTION_META`.
     var label: String {
         switch self {
-        case .metrics: return String(localized: "Athletic Metrics")
-        case .film: return String(localized: "Featured Videos & Highlights")
-        case .academics: return String(localized: "Academic Profile")
-        case .values: return String(localized: "Target Program & Values")
-        case .teamHistory: return String(localized: "Team History & Coaching References")
-        case .awards: return String(localized: "Honors & Awards")
+        case .metrics: return String(localized: "Athletic metrics")
+        case .film: return String(localized: "Featured videos & highlights")
+        case .academics: return String(localized: "Academic profile")
+        case .values: return String(localized: "Target program & values")
+        case .teamHistory: return String(localized: "Team history & coaching references")
+        case .awards: return String(localized: "Honors & awards")
         }
     }
 }
@@ -90,13 +90,18 @@ struct PlayerProfile: Codable, Equatable, Sendable {
     var sectionConfig: [ProfileSection]
     // Legacy visibility columns — still accepted/returned by the API and kept
     // authoritative for `metrics`/`film`/`academics` server-side
-    // (`reconcileVisibility`); `showAthletic`/`showSchools` are dead weight
-    // kept only so decode never fails on an older row shape.
+    // (`reconcileVisibility`); `showSchools` is dead weight kept only so decode
+    // never fails on an older row shape. `showAthletic` is live: the server hides
+    // social handles, jersey number and athletic details unless it is true (web#2114).
     var showMetrics: Bool
     var showAcademics: Bool
     var showAthletic: Bool
     var showFilm: Bool
     var showSchools: Bool
+    /// Set by the server when the minors backfill hid athletic details on this published profile (web#2172).
+    /// Absent on an older server, which simply means there is no note to show.
+    var athleticHiddenNoticeAt: String?
+    var athleticHiddenNoticeDismissedAt: String?
     let createdAt: String
     let updatedAt: String
 
@@ -160,6 +165,8 @@ struct PlayerProfile: Codable, Equatable, Sendable {
         case showAthletic = "show_athletic"
         case showFilm = "show_film"
         case showSchools = "show_schools"
+        case athleticHiddenNoticeAt = "athletic_hidden_notice_at"
+        case athleticHiddenNoticeDismissedAt = "athletic_hidden_notice_dismissed_at"
         case createdAt = "created_at"
         case updatedAt = "updated_at"
     }
@@ -182,9 +189,13 @@ struct PlayerProfile: Codable, Equatable, Sendable {
         committedSchoolId = try c.decodeIfPresent(String.self, forKey: .committedSchoolId)
         showMetrics = try c.decodeIfPresent(Bool.self, forKey: .showMetrics) ?? false
         showAcademics = try c.decodeIfPresent(Bool.self, forKey: .showAcademics) ?? false
-        showAthletic = try c.decodeIfPresent(Bool.self, forKey: .showAthletic) ?? false
+        // The API always sends it; when absent, mirror the `player_profiles.show_athletic` column default
+        // (true for adults) rather than hiding what the owner chose to show.
+        showAthletic = try c.decodeIfPresent(Bool.self, forKey: .showAthletic) ?? true
         showFilm = try c.decodeIfPresent(Bool.self, forKey: .showFilm) ?? false
         showSchools = try c.decodeIfPresent(Bool.self, forKey: .showSchools) ?? false
+        athleticHiddenNoticeAt = try c.decodeIfPresent(String.self, forKey: .athleticHiddenNoticeAt)
+        athleticHiddenNoticeDismissedAt = try c.decodeIfPresent(String.self, forKey: .athleticHiddenNoticeDismissedAt)
         let rawSections = try c.decodeIfPresent([ProfileSection].self, forKey: .sectionConfig) ?? []
         sectionConfig = Self.resolveSections(
             raw: rawSections, showMetrics: showMetrics, showFilm: showFilm, showAcademics: showAcademics
@@ -257,6 +268,9 @@ struct UpdateProfilePayload: Encodable, Equatable {
     var commitmentStatus: CommitmentStatus?
     var committedSchoolId: String??
     var sectionConfig: [ProfileSection]?
+    var showAthletic: Bool?
+    /// Asks the server to stamp `athletic_hidden_notice_dismissed_at`; only ever sent as `true`.
+    var dismissAthleticNotice: Bool?
     /// Parent delegate writes: the athlete whose row to update. nil = the caller's own row (player accounts).
     var athleteId: String?
 
@@ -266,7 +280,8 @@ struct UpdateProfilePayload: Encodable, Equatable {
         bannerUrl: String?? = nil, lookingFor: String?? = nil,
         valuesTags: [String]? = nil, awards: [ProfileAward]? = nil,
         commitmentStatus: CommitmentStatus? = nil, committedSchoolId: String?? = nil,
-        sectionConfig: [ProfileSection]? = nil, athleteId: String? = nil
+        sectionConfig: [ProfileSection]? = nil, showAthletic: Bool? = nil,
+        dismissAthleticNotice: Bool? = nil, athleteId: String? = nil
     ) {
         self.bio = bio
         self.isPublished = isPublished
@@ -279,6 +294,8 @@ struct UpdateProfilePayload: Encodable, Equatable {
         self.commitmentStatus = commitmentStatus
         self.committedSchoolId = committedSchoolId
         self.sectionConfig = sectionConfig
+        self.showAthletic = showAthletic
+        self.dismissAthleticNotice = dismissAthleticNotice
         self.athleteId = athleteId
     }
 
@@ -294,6 +311,8 @@ struct UpdateProfilePayload: Encodable, Equatable {
         case commitmentStatus = "commitment_status"
         case committedSchoolId = "committed_school_id"
         case sectionConfig = "section_config"
+        case showAthletic = "show_athletic"
+        case dismissAthleticNotice = "dismiss_athletic_notice"
         case athleteId
     }
 
@@ -311,6 +330,8 @@ struct UpdateProfilePayload: Encodable, Equatable {
         try container.encodeIfPresent(commitmentStatus?.serverValue, forKey: .commitmentStatus)
         if let committedSchoolId { try container.encode(committedSchoolId, forKey: .committedSchoolId) }
         try container.encodeIfPresent(sectionConfig, forKey: .sectionConfig)
+        try container.encodeIfPresent(showAthletic, forKey: .showAthletic)
+        try container.encodeIfPresent(dismissAthleticNotice, forKey: .dismissAthleticNotice)
         try container.encodeIfPresent(athleteId, forKey: .athleteId)
     }
 }

@@ -42,7 +42,7 @@ final class OfferDetailDeleteE2ETests: XCTestCase {
 
   // MARK: - Delete Tests
 
-  /// Tapping Delete should show a confirmation alert with "Delete Offer?" title
+  /// Tapping Delete should show a confirmation alert with "Delete offer?" title
   @MainActor
   func testDeleteButtonShowsConfirmation() throws {
     try loginAndNavigateToOfferDetail()

@@ -8,7 +8,7 @@ struct WhatsNewView: View {
     NavigationStack {
       ScrollView {
         VStack(alignment: .leading, spacing: 28) {
-          Text("What's New in \(release.version.description)")
+          Text("What's new in \(release.version.description)")
             .font(.brand(.largeTitle, weight: .bold))
             .accessibilityAddTraits(.isHeader)
 

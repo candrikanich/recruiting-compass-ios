@@ -19,7 +19,7 @@ struct HomeLocationView: View {
         } label: {
           HStack {
             Image(systemName: "location.fill")
-            Text("Use My Location")
+            Text("Use my location")
             if viewModel.isRequestingLocation {
               Spacer()
               ProgressView()
@@ -30,13 +30,16 @@ struct HomeLocationView: View {
         .accessibilityLabel(String(localized: "Use current location"))
         .accessibilityHint("Fills in your address using your current GPS location")
 
-        TextField("Street Address", text: $viewModel.address)
-          .textContentType(.streetAddressLine1)
-          .autocapitalization(.words)
-          .submitLabel(.next)
-          .focused($focusedField, equals: "address")
-          .onSubmit { focusedField = "city" }
-          .accessibilityLabel(String(localized: "Street address"))
+        LabeledContent("Street address") {
+          TextField("Street address", text: $viewModel.address, prompt: Text(""))
+            .textContentType(.streetAddressLine1)
+            .autocapitalization(.words)
+            .submitLabel(.next)
+            .focused($focusedField, equals: "address")
+            .onSubmit { focusedField = "city" }
+            .accessibilityLabel(String(localized: "Street address"))
+            .multilineTextAlignment(.trailing)
+        }
 
         HStack(spacing: 12) {
           TextField("City", text: $viewModel.city)
@@ -58,11 +61,14 @@ struct HomeLocationView: View {
             .accessibilityHint("Enter 2-letter state code")
         }
 
-        TextField("ZIP Code", text: $viewModel.zip)
-          .textContentType(.postalCode)
-          .keyboardType(.numberPad)
-          .focused($focusedField, equals: "zip")
-          .accessibilityLabel(String(localized: "ZIP code"))
+        LabeledContent("ZIP code") {
+          TextField("ZIP code", text: $viewModel.zip, prompt: Text(""))
+            .textContentType(.postalCode)
+            .keyboardType(.numberPad)
+            .focused($focusedField, equals: "zip")
+            .accessibilityLabel(String(localized: "ZIP code"))
+            .multilineTextAlignment(.trailing)
+        }
       } header: {
         Text("Address")
       } footer: {
@@ -79,7 +85,7 @@ struct HomeLocationView: View {
         } label: {
           HStack {
             Image(systemName: "mappin.and.ellipse")
-            Text("Lookup from Address")
+            Text("Lookup from address")
             if viewModel.isGeocoding {
               Spacer()
               ProgressView()
@@ -93,9 +99,9 @@ struct HomeLocationView: View {
         if viewModel.hasCoordinates {
           HStack {
             Image(systemName: "checkmark.circle.fill")
-              .foregroundStyle(.green)
+              .foregroundStyle(Color.successGreen)
             VStack(alignment: .leading, spacing: 4) {
-              Text("Coordinates Ready")
+              Text("Coordinates ready")
                 .font(.brand(.subheadline))
                 .fontWeight(.medium)
               Text(viewModel.coordinatesText)
@@ -128,7 +134,12 @@ struct HomeLocationView: View {
           .font(.brand(.subheadline))
           .accessibilityElement(children: .combine)
           .accessibilityLabel(
-            String(localized: "Latitude \(latitude.formatted(.number.precision(.fractionLength(6)))), Longitude \(longitude.formatted(.number.precision(.fractionLength(6))))")
+            String(
+              localized: """
+                Latitude \(latitude.formatted(.number.precision(.fractionLength(6)))), \
+                longitude \(longitude.formatted(.number.precision(.fractionLength(6))))
+                """
+            )
           )
         }
       } header: {

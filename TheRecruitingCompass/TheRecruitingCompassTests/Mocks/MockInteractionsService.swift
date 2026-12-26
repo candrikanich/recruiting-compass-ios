@@ -20,6 +20,8 @@ final class MockInteractionsService: InteractionsManaging, @unchecked Sendable {
   var lastCascadeDeletedId: String?
   var lastCreatedInteractionRequest: InteractionCreateRequest?
   var lastCreatedCoachRequest: CoachCreateRequest?
+  /// Holds `fetchInteraction` until opened, so a test can see the detail screen mid-load.
+  var fetchInteractionGate: AsyncGate?
 
   func fetchInteractions(familyUnitId: String) async throws -> [Interaction] {
     fetchInteractionsCallCount += 1
@@ -41,6 +43,7 @@ final class MockInteractionsService: InteractionsManaging, @unchecked Sendable {
   }
 
   func fetchInteraction(id: String) async throws -> Interaction {
+    await fetchInteractionGate?.wait()
     if !shouldSucceed { throw NSError(domain: "test", code: -1) }
     guard let interaction = mockInteractions.first(where: { $0.id == id }) else {
       throw NSError(domain: "test", code: 404, userInfo: [NSLocalizedDescriptionKey: "Not found"])

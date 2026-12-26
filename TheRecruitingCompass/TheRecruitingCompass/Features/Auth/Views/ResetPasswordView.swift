@@ -14,6 +14,10 @@ struct ResetPasswordView: View {
     _viewModel = State(initialValue: ResetPasswordViewModel(authManager: manager))
   }
 
+  init(viewModel: ResetPasswordViewModel) {
+    _viewModel = State(initialValue: viewModel)
+  }
+
   var body: some View {
     ZStack {
       Color.Brand.forest600
@@ -91,7 +95,7 @@ struct ResetPasswordView: View {
         .accessibilityHidden(true)
 
       VStack(spacing: 8) {
-        Text("Reset Password")
+        Text("Reset password")
           .font(.brand(.title3, weight: .semibold))
           .foregroundStyle(Color.darkSlate)
 
@@ -101,7 +105,7 @@ struct ResetPasswordView: View {
       }
 
       PasswordFormField(
-        label: String(localized: "New Password"),
+        label: String(localized: "New password"),
         placeholder: "Enter your new password",
         text: $viewModel.newPassword,
         error: viewModel.errorBinding(for: .newPassword),
@@ -117,7 +121,7 @@ struct ResetPasswordView: View {
         .padding(.horizontal, 16)
 
       PasswordFormField(
-        label: String(localized: "Confirm Password"),
+        label: String(localized: "Confirm password"),
         placeholder: "Re-enter your new password",
         text: $viewModel.confirmPassword,
         error: viewModel.errorBinding(for: .confirmPassword),
@@ -140,7 +144,7 @@ struct ResetPasswordView: View {
         }
       }) {
         HStack {
-          Text(viewModel.isLoading ? String(localized: "Resetting...") : String(localized: "Reset Password"))
+          Text(viewModel.isLoading ? String(localized: "Resetting...") : String(localized: "Reset password"))
             .font(.brand(.callout, weight: .semibold))
 
           if viewModel.isLoading {
@@ -191,10 +195,10 @@ struct ResetPasswordView: View {
   @ViewBuilder
   private var successContent: some View {
     VStack(spacing: 24) {
-      VerificationStatusIcon(state: .verified)
+      ResetStatusIcon(outcome: .success)
 
       VStack(spacing: 8) {
-        Text("Password Reset!")
+        Text("Password reset!")
           .font(.brand(.title3, weight: .semibold))
           .foregroundStyle(Color.darkSlate)
 
@@ -204,15 +208,13 @@ struct ResetPasswordView: View {
           .multilineTextAlignment(.center)
       }
 
-      InfoBanner(state: .verified)
-
       Text("Redirecting to login in \(viewModel.successCountdown)s...")
         .font(.brand(.caption))
         .foregroundStyle(Color.secondaryText)
         .accessibilityLabel(String(localized: "Redirecting to login in \(viewModel.successCountdown) seconds"))
 
       Button(action: { dismiss() }) {
-        Text("Sign In Now")
+        Text("Sign in now")
           .font(.brand(.callout, weight: .semibold))
           .frame(maxWidth: .infinity)
           .frame(minHeight: 48)
@@ -232,10 +234,10 @@ struct ResetPasswordView: View {
 
   private func errorContent(message: String) -> some View {
     VStack(spacing: 24) {
-      VerificationStatusIcon(state: .error(message: message))
+      ResetStatusIcon(outcome: .failure)
 
       VStack(spacing: 8) {
-        Text("Invalid Link")
+        Text("Invalid link")
           .font(.brand(.title3, weight: .semibold))
           .foregroundStyle(Color.darkSlate)
 
@@ -251,7 +253,7 @@ struct ResetPasswordView: View {
       )
 
       Button(action: { showForgotPassword = true }) {
-        Text("Request New Link")
+        Text("Request new link")
           .font(.brand(.callout, weight: .semibold))
           .frame(maxWidth: .infinity)
           .frame(minHeight: 48)
@@ -268,7 +270,7 @@ struct ResetPasswordView: View {
           Image(systemName: "arrow.left")
             .font(.brand(.caption, weight: .semibold))
             .accessibilityHidden(true)
-          Text("Back to Login")
+          Text("Back to login")
             .font(.brand(.footnote, weight: .semibold))
         }
         .foregroundStyle(Color.tertiaryText)

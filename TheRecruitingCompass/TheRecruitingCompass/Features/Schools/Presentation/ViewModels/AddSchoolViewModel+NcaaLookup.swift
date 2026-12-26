@@ -8,7 +8,6 @@
 
 import Foundation
 import OSLog
-import SwiftUI
 
 private let ncaaLogger = Logger(
   subsystem: "com.chrisandrikanich.TheRecruitingCompass",
@@ -19,56 +18,42 @@ private let ncaaLogger = Logger(
 
 extension AddSchoolViewModel {
 
-  /// Performs NCAA database lookup to auto-fill division and conference
-  /// Triggered when user enters school name (only if division is not already set)
-  /// - Parameter schoolName: The school name to search for
-  func performNcaaLookup(for schoolName: String) async {
-    // Only perform lookup if:
-    // 1. School name is not empty
-    // 2. Division is not already manually set
-    guard !schoolName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+  /// Looks up a name typed by hand, first dropping what an earlier version of the name filled in: "Boston College"
+  /// must not keep a match made on the way there.
+  func handleNameChanged(_ newName: String) {
+    // Picking a search result sets the name too, and `selectCollege` looks that school up by its ID.
+    guard newName != selectedCollege?.name else { return }
+
+    clearNcaaAutoFill()
+    Task { await performNcaaLookup(for: newName, collegeId: nil) }
+  }
+
+  /// Fills in division and conference when the school is known for certain. Never replaces a division or conference
+  /// that is already set.
+  func performNcaaLookup(for schoolName: String, collegeId: String?) async {
+    guard formState.division == nil,
+          let result = await ncaaDatabase.lookup(schoolName: schoolName, collegeId: collegeId) else { return }
+
+    // The name or the division may have changed while the lookup ran.
+    guard formState.name == schoolName, formState.division == nil else {
+      ncaaLogger.debug("Discarding a stale NCAA result")
       return
     }
 
-    guard formState.division == nil else {
-      ncaaLogger.debug("NCAA lookup skipped: division already set manually")
-      return
-    }
+    let conference = formState.conference.isEmpty ? result.conference : ""
+    formState.division = result.division
+    if !conference.isEmpty { formState.conference = conference }
+    ncaaAutoFill = NcaaLookupResult(division: result.division, conference: conference)
 
-    ncaaLogger.debug("Performing NCAA lookup for: \(schoolName)")
+    let filledIn = [result.division.displayName, conference].filter { !$0.isEmpty }.joined(separator: ", ")
+    announcer.announce("Auto-filled: \(filledIn)")
+  }
 
-    // Perform primary lookup
-    var result = await ncaaDatabase.lookup(schoolName: schoolName)
-
-    // Fallback: College Scorecard appends " at [city]" for some campuses
-    // (e.g. "Kent State University at Kent" vs NCAA "Kent State University").
-    // If primary fails and the name contains " at ", retry with the base name.
-    if result == nil, let atRange = schoolName.range(of: " at ") {
-      let baseName = String(schoolName[..<atRange.lowerBound])
-      if baseName.count > 8 {
-        ncaaLogger.debug("NCAA fallback lookup (stripped ' at [city]'): \(baseName)")
-        result = await ncaaDatabase.lookup(schoolName: baseName)
-      }
-    }
-
-    if let result {
-      // Ignore stale results: user may have selected a different college while lookup was in flight
-      guard formState.name == schoolName else {
-        ncaaLogger.debug("Discarding NCAA result for \(schoolName) — user selected different college")
-        return
-      }
-      ncaaLogger.info("NCAA match found: \(result.division.rawValue) - \(result.conference)")
-
-      // Auto-fill division and conference
-      formState.division = result.division
-      formState.conference = result.conference
-
-      // Announce for accessibility
-      let announcement = "Auto-filled: \(result.division.displayName), \(result.conference)"
-      announcer.announce(announcement)
-
-    } else {
-      ncaaLogger.debug("No NCAA match found for: \(schoolName)")
-    }
+  /// Leaves alone anything the person has changed since.
+  private func clearNcaaAutoFill() {
+    guard let filled = ncaaAutoFill else { return }
+    ncaaAutoFill = nil
+    if formState.division == filled.division { formState.division = nil }
+    if formState.conference == filled.conference { formState.conference = "" }
   }
 }

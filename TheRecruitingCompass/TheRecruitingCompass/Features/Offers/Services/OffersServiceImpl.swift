@@ -103,7 +103,7 @@ final class OffersServiceImpl: OffersManaging, Sendable {
         .from("offers")
         .delete()
         .eq("id", value: id)
-        .execute()
+        .executeChangingRows()
       logger.info("Deleted offer: \(id)")
     } catch {
       logger.error("deleteOffer \(id) failed: \(error.localizedDescription)")

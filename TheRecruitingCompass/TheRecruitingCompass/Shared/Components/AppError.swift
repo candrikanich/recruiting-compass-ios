@@ -58,8 +58,8 @@ enum AppError: Equatable, Identifiable {
                 iconName: "magnifyingglass",
                 iconBackground: Color(hex: "F3F7F1"),
                 iconForeground: Color(hex: "4A7D3F"),
-                primaryButtonLabel: String(localized: "Go to Dashboard"),
-                secondaryButtonLabel: String(localized: "Search Schools"),
+                primaryButtonLabel: String(localized: "Go to Home"),
+                secondaryButtonLabel: String(localized: "Search schools"),
                 statusCode: nil
             )
         case .unauthorized:
@@ -69,8 +69,8 @@ enum AppError: Equatable, Identifiable {
                 iconName: "lock.fill",
                 iconBackground: Color(hex: "FFFBEB"),
                 iconForeground: Color(hex: "F59E0B"),
-                primaryButtonLabel: String(localized: "Sign In"),
-                secondaryButtonLabel: String(localized: "Create Account"),
+                primaryButtonLabel: String(localized: "Sign in"),
+                secondaryButtonLabel: String(localized: "Create account"),
                 statusCode: nil
             )
         case .forbidden:
@@ -80,7 +80,7 @@ enum AppError: Equatable, Identifiable {
                 iconName: "shield.slash.fill",
                 iconBackground: Color(hex: "FEF2F2"),
                 iconForeground: Color(hex: "EF4444"),
-                primaryButtonLabel: String(localized: "Go to Dashboard"),
+                primaryButtonLabel: String(localized: "Go to Home"),
                 secondaryButtonLabel: nil,
                 statusCode: nil
             )
@@ -91,8 +91,8 @@ enum AppError: Equatable, Identifiable {
                 iconName: "exclamationmark.triangle.fill",
                 iconBackground: Color(hex: "FEF2F2"),
                 iconForeground: Color(hex: "EF4444"),
-                primaryButtonLabel: String(localized: "Try Again"),
-                secondaryButtonLabel: String(localized: "Go Home"),
+                primaryButtonLabel: String(localized: "Try again"),
+                secondaryButtonLabel: String(localized: "Go home"),
                 statusCode: code
             )
         case .serviceUnavailable:
@@ -102,8 +102,8 @@ enum AppError: Equatable, Identifiable {
                 iconName: "clock.fill",
                 iconBackground: Color(hex: "FAFAF8"),
                 iconForeground: Color(hex: "6B645F"),
-                primaryButtonLabel: String(localized: "Try Again"),
-                secondaryButtonLabel: String(localized: "Go Home"),
+                primaryButtonLabel: String(localized: "Try again"),
+                secondaryButtonLabel: String(localized: "Go home"),
                 statusCode: nil
             )
         case .networkOffline:
@@ -113,7 +113,7 @@ enum AppError: Equatable, Identifiable {
                 iconName: "wifi.slash",
                 iconBackground: Color(hex: "FAFAF8"),
                 iconForeground: Color(hex: "6B645F"),
-                primaryButtonLabel: String(localized: "Try Again"),
+                primaryButtonLabel: String(localized: "Try again"),
                 secondaryButtonLabel: nil,
                 statusCode: nil
             )
@@ -124,7 +124,7 @@ enum AppError: Equatable, Identifiable {
                 iconName: "clock.badge.exclamationmark.fill",
                 iconBackground: Color(hex: "FFFBEB"),
                 iconForeground: Color(hex: "F59E0B"),
-                primaryButtonLabel: String(localized: "Sign In Again"),
+                primaryButtonLabel: String(localized: "Sign in again"),
                 secondaryButtonLabel: nil,
                 statusCode: nil
             )
@@ -135,8 +135,8 @@ enum AppError: Equatable, Identifiable {
                 iconName: "exclamationmark.circle.fill",
                 iconBackground: Color(hex: "FAFAF8"),
                 iconForeground: Color(hex: "6B645F"),
-                primaryButtonLabel: String(localized: "Try Again"),
-                secondaryButtonLabel: String(localized: "Go Home"),
+                primaryButtonLabel: String(localized: "Try again"),
+                secondaryButtonLabel: String(localized: "Go home"),
                 statusCode: nil
             )
         }

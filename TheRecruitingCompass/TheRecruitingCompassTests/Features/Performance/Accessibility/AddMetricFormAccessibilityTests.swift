@@ -10,8 +10,8 @@ final class AddMetricFormAccessibilityTests: XCTestCase {
 
   private func makeFormView(
     formState: Binding<MetricFormState> = .constant(MetricFormState()),
-    title: String = "Log Performance Metric",
-    submitLabel: String = "Log Metric",
+    title: String = "Log performance metric",
+    submitLabel: String = "Log metric",
     isSubmitting: Bool = false
   ) -> MetricFormView {
     MetricFormView(
@@ -237,12 +237,12 @@ final class AddMetricFormAccessibilityTests: XCTestCase {
 
   func testIntegration_editFormAccessibility() {
     let view = makeFormView(
-      title: "Edit Performance Metric",
-      submitLabel: "Save Changes"
+      title: "Edit performance metric",
+      submitLabel: "Save changes"
     )
 
-    // Edit form should use "Edit Performance Metric" as header
-    // Submit should say "Save Changes"
+    // Edit form should use "Edit performance metric" as header
+    // Submit should say "Save changes"
     XCTAssertNotNil(view)
   }
 }

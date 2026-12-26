@@ -9,7 +9,7 @@ struct QuickTaskRow: View {
     HStack {
       Button(action: onToggle) {
         Image(systemName: task.isCompleted ? "checkmark.circle.fill" : "circle")
-          .foregroundStyle(task.isCompleted ? Color.successGreen : Color.gray)
+          .foregroundStyle(task.isCompleted ? Color.successGreen : Color.iconGray)
           .frame(minWidth: 44, minHeight: 44)
           .contentShape(Rectangle())
       }

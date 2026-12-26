@@ -15,6 +15,14 @@ final class MockVideoLinksService: VideoLinksManaging, @unchecked Sendable {
     return links.filter { $0.userId == userId }.sorted { $0.position < $1.position }
   }
 
+  private(set) var hasVideoLinkCallCount = 0
+
+  func hasVideoLink(userId: String) async throws -> Bool {
+    hasVideoLinkCallCount += 1
+    if let fetchError { throw fetchError }
+    return links.contains { $0.userId == userId }
+  }
+
   func createVideoLink(_ r: VideoLinkCreateRequest) async throws -> VideoLink {
     if let createError { throw createError }
     let link = VideoLink(

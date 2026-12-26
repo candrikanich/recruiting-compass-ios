@@ -39,16 +39,10 @@ final class CreateEventE2ETests: XCTestCase {
 
     add(app.takeScreenshot(name: "03-happy-path-name-filled"))
 
-    // Interact with start date picker (tap to expand, value is set by default to today)
-    let startDatePicker = screen.startDatePicker
-    if startDatePicker.exists {
-      startDatePicker.tap()
-    }
-
-    add(app.takeScreenshot(name: "04-happy-path-date-set"))
-
-    // Dismiss any open picker
+    // The start date defaults to today, so the required fields are now filled.
     screen.dismissKeyboard()
+
+    add(app.takeScreenshot(name: "04-happy-path-ready"))
 
     // Submit the form
     screen.submitForm()
@@ -61,7 +55,7 @@ final class CreateEventE2ETests: XCTestCase {
 
     // Verify navigation to event detail or events list
     let detailAppeared = app.staticTexts["Spring Showcase 2026"].waitForExistence(timeout: 10)
-    let eventsListAppeared = app.navigationBars["Events"].waitForExistence(timeout: 10)
+    let eventsListAppeared = app.navigationBars["Calendar"].waitForExistence(timeout: 10)
 
     XCTAssertTrue(
       detailAppeared || eventsListAppeared,
@@ -74,126 +68,65 @@ final class CreateEventE2ETests: XCTestCase {
   // MARK: - Validation Tests
 
   @MainActor
-  func testCreateEvent_missingRequiredFields_showsValidationErrors() throws {
+  func testCreateEvent_missingRequiredFields_disablesCreateAndListsThem() throws {
     try loginAndNavigateToCreateEvent()
 
     add(app.takeScreenshot(name: "08-validation-form-empty"))
 
-    // Tap Create Event without filling anything
-    screen.submitForm()
+    // An empty form can't be submitted: the button is disabled and the hint under it names
+    // what's missing. Tapping a disabled button is a no-op in XCUITest, so tapping proves nothing.
+    XCTAssertTrue(screen.createEventButton.waitForExistence(timeout: 5))
+    XCTAssertFalse(screen.createEventButton.isEnabled, "Create Event should be disabled on an empty form")
+    XCTAssertEqual(screen.requiredHint.label, "Required to create: Event type, Event name")
 
-    add(app.takeScreenshot(name: "09-validation-errors-shown"))
-
-    // Verify validation errors appear
-    let bannerExists = screen.validationErrorBanner.waitForExistence(timeout: 5)
-    let typeError = screen.validationError(containing: "type").exists
-    let nameError = screen.validationError(containing: "name").exists
-    let dateError = screen.validationError(containing: "date").exists
-
-    XCTAssertTrue(
-      bannerExists || typeError || nameError || dateError,
-      "Should show validation errors when required fields are missing"
-    )
-
-    // Verify form did not submit (still on Create Event screen)
-    XCTAssertTrue(
-      screen.navigationTitle.exists || screen.createEventButton.exists,
-      "Should remain on Create Event screen when validation fails"
-    )
-
-    add(app.takeScreenshot(name: "10-validation-still-on-form"))
-  }
-
-  @MainActor
-  func testCreateEvent_endDateBeforeStartDate_showsInlineError() throws {
-    try loginAndNavigateToCreateEvent()
-
-    // Fill required fields first
     screen.selectEventType("Camp")
-    screen.fillEventName("Date Validation Test")
-
-    add(app.takeScreenshot(name: "11-date-validation-fields-filled"))
-
-    // Set start date (use today's date via the picker)
-    let startDatePicker = screen.startDatePicker
-    if startDatePicker.exists {
-      startDatePicker.tap()
-    }
-
-    add(app.takeScreenshot(name: "12-date-validation-start-date-set"))
-
-    // Set end date to before start date
-    // This requires manipulating the end date picker to a date before the start date
-    let endDatePicker = screen.endDatePicker
-    screen.scrollToElement(endDatePicker)
-    if endDatePicker.exists {
-      endDatePicker.tap()
-      // Attempt to select a date in the past relative to start date
-      // The exact interaction depends on picker implementation
-    }
-
-    screen.dismissKeyboard()
-
-    add(app.takeScreenshot(name: "13-date-validation-end-date-set"))
-
-    // Try to submit
-    screen.submitForm()
-
-    add(app.takeScreenshot(name: "14-date-validation-after-submit"))
-
-    // Verify inline error for invalid date range
-    let endDateError = screen.validationError(containing: "End date").exists ||
-                       screen.validationError(containing: "after start").exists ||
-                       screen.validationError(containing: "date").exists
-
-    // The form should either show an error or prevent submission
-    let stillOnForm = screen.navigationTitle.exists || screen.createEventButton.exists
-
-    XCTAssertTrue(
-      endDateError || stillOnForm,
-      "Should show error or prevent submission when end date is before start date"
+    XCTAssertEqual(
+      screen.requiredHint.label, "Required to create: Event name",
+      "The hint should drop a field once it's filled"
     )
+    XCTAssertFalse(screen.createEventButton.isEnabled)
 
-    add(app.takeScreenshot(name: "15-date-validation-error-shown"))
+    screen.fillEventName("Validation Test")
+    screen.dismissKeyboard()
+    XCTAssertTrue(
+      waitForNonExistence(of: screen.requiredHint, timeout: 3),
+      "The hint should disappear once all required fields are filled"
+    )
+    XCTAssertTrue(screen.createEventButton.isEnabled, "Create Event should be enabled once the form is complete")
+
+    add(app.takeScreenshot(name: "10-validation-complete"))
   }
 
   // MARK: - Date Auto-Population Tests
+  //
+  // These cover the screen's wiring. Picking a calendar day isn't tested here: XCUITest reports
+  // stale frames for the compact calendar's day cells, so taps land outside the popover.
+  // The date rules themselves (end before start, auto-fill, end-of-day wrap) are covered by
+  // CreateEventViewModelTests.
 
   @MainActor
-  func testCreateEvent_startDateSet_endDateAutoPopulates() throws {
+  func testCreateEvent_turnOnEndDate_showsPickerMatchingStartDate() throws {
     try loginAndNavigateToCreateEvent()
 
     add(app.takeScreenshot(name: "16-auto-date-initial"))
 
-    // Set start date
-    let startDatePicker = screen.startDatePicker
-    if startDatePicker.exists {
-      startDatePicker.tap()
-    }
+    XCTAssertFalse(screen.endDatePicker.exists, "End date starts off")
 
-    // Dismiss the start date picker
-    screen.dismissKeyboard()
+    let startDate = screen.displayedValue(of: screen.startDatePicker)
+    screen.showMoreDetails()
+    screen.turnOn("End date")
 
-    add(app.takeScreenshot(name: "17-auto-date-start-set"))
+    add(app.takeScreenshot(name: "17-auto-date-end-on"))
 
-    // Verify end date picker has a value (auto-populated from start date)
     let endDatePicker = screen.endDatePicker
-    screen.scrollToElement(endDatePicker)
-
-    XCTAssertTrue(
-      endDatePicker.exists,
-      "End date picker should exist and be auto-populated when start date is set"
+    XCTAssertTrue(endDatePicker.waitForExistence(timeout: 3), "Turning on End Date should show its picker")
+    XCTAssertFalse(startDate.isEmpty, "Start date should show a date")
+    // On a fresh form the start date is today, so this can't tell "copies the start date"
+    // from "defaults to today"; it checks the toggle wiring and the shown value.
+    XCTAssertEqual(
+      screen.displayedValue(of: endDatePicker), startDate,
+      "The end date should start out matching the start date"
     )
-
-    // Check the end date has a value (not empty/placeholder)
-    if let endDateValue = endDatePicker.value as? String {
-      XCTAssertFalse(
-        endDateValue.isEmpty,
-        "End date should auto-populate when start date is set"
-      )
-    }
-
-    add(app.takeScreenshot(name: "18-auto-date-end-populated"))
   }
 
   @MainActor
@@ -202,39 +135,28 @@ final class CreateEventE2ETests: XCTestCase {
 
     add(app.takeScreenshot(name: "19-auto-time-initial"))
 
-    // Set start time
+    screen.turnOn("Start time")
     let startTimePicker = screen.startTimePicker
-    screen.scrollToElement(startTimePicker)
+    XCTAssertTrue(startTimePicker.waitForExistence(timeout: 3), "Start time picker should appear")
+    XCTAssertFalse(screen.endTimePicker.exists, "End time starts folded away")
 
-    if startTimePicker.exists {
-      startTimePicker.tap()
-      // Interact with time picker - set a specific time
-      if app.pickerWheels.firstMatch.waitForExistence(timeout: 2) {
-        // Set hour to 9 AM as a reference point
-        app.pickerWheels.firstMatch.adjust(toPickerWheelValue: "9")
-        if app.toolbars.buttons["Done"].exists {
-          app.toolbars.buttons["Done"].tap()
-        }
-      }
-    }
+    screen.advanceHourByOne(in: startTimePicker)
 
     add(app.takeScreenshot(name: "20-auto-time-start-set"))
 
-    // Verify end time picker has a value (should be start time + 1 hour)
+    let startText = screen.displayedValue(of: startTimePicker)
+    screen.showMoreDetails()
     let endTimePicker = screen.endTimePicker
     screen.scrollToElement(endTimePicker)
-
     XCTAssertTrue(
-      endTimePicker.exists,
-      "End time picker should exist and be auto-populated when start time is set"
+      endTimePicker.waitForExistence(timeout: 3),
+      "Changing the start time should turn on the end time"
     )
 
-    if let endTimeValue = endTimePicker.value as? String {
-      XCTAssertFalse(
-        endTimeValue.isEmpty,
-        "End time should auto-populate to one hour after start time"
-      )
-    }
+    let endText = screen.displayedValue(of: endTimePicker)
+    let start = try XCTUnwrap(Self.minutesSinceMidnight(startText), "Unreadable start time: \(startText)")
+    let end = try XCTUnwrap(Self.minutesSinceMidnight(endText), "Unreadable end time: \(endText)")
+    XCTAssertEqual((end - start + 24 * 60) % (24 * 60), 60, "End time should be one hour after start time")
 
     add(app.takeScreenshot(name: "21-auto-time-end-populated"))
   }
@@ -296,40 +218,30 @@ final class CreateEventE2ETests: XCTestCase {
 
     add(app.takeScreenshot(name: "28-add-school-modal-shown"))
 
-    // Fill in school details in the modal
-    let schoolNameFields = app.textFields.matching(
-      NSPredicate(format: "identifier CONTAINS 'school' OR placeholderValue CONTAINS[cd] 'name'")
-    )
-    if schoolNameFields.firstMatch.exists {
-      schoolNameFields.firstMatch.tap()
-      schoolNameFields.firstMatch.typeText("Test University E2E")
-    }
+    // Fill in school details in the modal. The name is unique per run because the schools table
+    // rejects a second school with the same name in a family.
+    let schoolName = "Test University \(Int(Date().timeIntervalSince1970))"
+    let nameField = screen.newSchoolNameField
+    XCTAssertTrue(nameField.waitForExistence(timeout: 3), "Add School modal should have a school name field")
+    nameField.tap()
+    nameField.typeText(schoolName)
 
-    let locationFields = app.textFields.matching(
-      NSPredicate(format: "identifier CONTAINS 'location' OR placeholderValue CONTAINS[cd] 'location'")
-    )
-    if locationFields.firstMatch.exists {
-      locationFields.firstMatch.tap()
-      locationFields.firstMatch.typeText("Test City, TS")
-    }
+    screen.newSchoolLocationField.tap()
+    screen.newSchoolLocationField.typeText("Test City, TS")
 
     add(app.takeScreenshot(name: "29-add-school-modal-filled"))
 
-    // Tap Save
-    let saveButton = screen.saveSchoolButton
-    if saveButton.exists {
-      saveButton.tap()
-    }
+    screen.saveSchoolButton.tap()
 
     add(app.takeScreenshot(name: "30-add-school-after-save"))
 
-    // Verify modal dismissed and school is selected
-    let modalDismissed = !screen.addSchoolModal.exists ||
-                          screen.addSchoolModal.waitForExistence(timeout: 2) == false
-
     XCTAssertTrue(
-      modalDismissed,
+      waitForNonExistence(of: screen.addSchoolModal, timeout: 10),
       "Add School modal should dismiss after saving"
+    )
+    XCTAssertTrue(
+      waitForValue(schoolName, of: screen.schoolPicker, timeout: 5),
+      "The new school should be selected in the School picker"
     )
 
     add(app.takeScreenshot(name: "31-add-school-school-selected"))
@@ -365,43 +277,22 @@ final class CreateEventE2ETests: XCTestCase {
 
     // Verify "Discard changes?" confirmation dialog appears
     let discardDialog = screen.discardChangesDialog
-    let anyAlert = app.alerts.firstMatch
 
-    let dialogAppeared = discardDialog.waitForExistence(timeout: 5) ||
-                         anyAlert.waitForExistence(timeout: 3)
+    XCTAssertTrue(
+      discardDialog.waitForExistence(timeout: 5),
+      "Cancel with unsaved changes should ask to discard them"
+    )
 
-    if dialogAppeared {
-      add(app.takeScreenshot(name: "35-cancel-discard-dialog-shown"))
+    add(app.takeScreenshot(name: "35-cancel-discard-dialog-shown"))
 
-      XCTAssertTrue(
-        discardDialog.exists || anyAlert.exists,
-        "Should show discard changes confirmation dialog"
-      )
+    screen.discardButton.tap()
 
-      // Tap Discard to confirm cancellation
-      if screen.discardButton.exists {
-        screen.discardButton.tap()
-      } else if app.alerts.buttons["Discard"].exists {
-        app.alerts.buttons["Discard"].tap()
-      } else if app.alerts.buttons["Yes"].exists {
-        app.alerts.buttons["Yes"].tap()
-      }
+    add(app.takeScreenshot(name: "36-cancel-after-discard"))
 
-      add(app.takeScreenshot(name: "36-cancel-after-discard"))
-
-      // Verify returned to Events list
-      XCTAssertTrue(
-        app.navigationBars["Events"].waitForExistence(timeout: 5),
-        "Should return to Events list after discarding changes"
-      )
-    } else {
-      // Some implementations navigate back without dialog
-      // Verify we are back on events list
-      XCTAssertTrue(
-        app.navigationBars["Events"].waitForExistence(timeout: 5),
-        "Should return to Events list after cancel"
-      )
-    }
+    XCTAssertTrue(
+      app.navigationBars["Calendar"].waitForExistence(timeout: 5),
+      "Should return to Events list after discarding changes"
+    )
 
     add(app.takeScreenshot(name: "37-cancel-back-to-events"))
   }
@@ -415,9 +306,12 @@ final class CreateEventE2ETests: XCTestCase {
     add(app.takeScreenshot(name: "38-directions-initial"))
 
     // Verify Get Directions button is NOT visible initially (no address entered)
+    screen.showMoreDetails()
     screen.scrollToElement(screen.getDirectionsButton, maxSwipes: 3)
     let directionsInitiallyHidden = !screen.getDirectionsButton.exists ||
                                      !screen.getDirectionsButton.isHittable
+
+    XCTAssertTrue(directionsInitiallyHidden, "Get Directions should be hidden before an address is entered")
 
     add(app.takeScreenshot(name: "39-directions-no-address"))
 
@@ -456,6 +350,28 @@ final class CreateEventE2ETests: XCTestCase {
   }
 
   // MARK: - Private Helpers
+
+  /// Parses a time picker value such as "9:41 AM" into minutes after midnight.
+  private static func minutesSinceMidnight(_ value: String?) -> Int? {
+    guard let value else { return nil }
+    let formatter = DateFormatter()
+    formatter.locale = Locale(identifier: "en_US_POSIX")
+    formatter.dateFormat = "h:mm a"
+    let normalized = value.replacingOccurrences(of: "\u{202F}", with: " ")
+    guard let date = formatter.date(from: normalized) else { return nil }
+    let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+    return (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
+  }
+
+  private func waitForNonExistence(of element: XCUIElement, timeout: TimeInterval) -> Bool {
+    let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: element)
+    return XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
+  }
+
+  private func waitForValue(_ value: String, of element: XCUIElement, timeout: TimeInterval) -> Bool {
+    let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", value), object: element)
+    return XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
+  }
 
   private func loginAndNavigateToCreateEvent() throws {
     app.loginAsParent(email: "test@example.com", password: "TestPassword1")

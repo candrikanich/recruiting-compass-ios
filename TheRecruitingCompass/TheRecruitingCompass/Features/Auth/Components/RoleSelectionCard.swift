@@ -4,39 +4,29 @@ struct RoleSelectionCard: View {
   let role: UserRole
   let isSelected: Bool
   let action: () -> Void
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @ScaledMetric(relativeTo: .title2) private var roleIconSize: CGFloat = 28
   @ScaledMetric(relativeTo: .title2) private var checkmarkSize: CGFloat = 24
 
   var body: some View {
     Button(action: action) {
-      VStack(alignment: .leading, spacing: 12) {
-        HStack(spacing: 12) {
-          Image(systemName: role.icon)
-            .font(.system(size: roleIconSize))
-            .foregroundStyle(.white)
-            .accessibilityHidden(true)
-
-          VStack(alignment: .leading, spacing: 4) {
-            Text(role.displayName)
-              .font(.brand(.callout, weight: .semibold))
-              .foregroundStyle(.white)
-
-            Text(role.description)
-              .font(.brand(.caption))
-              .foregroundStyle(.white.opacity(0.85))
-              .lineLimit(2)
+      Group {
+        // Beside the icons, large text gets so narrow that words break in half.
+        if dynamicTypeSize.isAccessibilitySize {
+          VStack(alignment: .leading, spacing: 12) {
+            HStack {
+              roleIcon
+              Spacer()
+              checkmark
+            }
+            wording
           }
-
-          Spacer()
-
-          Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-            .font(.system(size: checkmarkSize))
-            .foregroundStyle(
-              isSelected
-                ? .white
-                : .white.opacity(0.5)
-            )
-            .accessibilityHidden(true)
+        } else {
+          HStack(spacing: 12) {
+            roleIcon
+            wording
+            checkmark
+          }
         }
       }
       .padding(16)
@@ -48,10 +38,41 @@ struct RoleSelectionCard: View {
       .clipShape(.rect(cornerRadius: 12))
     }
     .accessibilityElement(children: .combine)
-    .accessibilityLabel(String(localized: "\(role.displayName) role"))
+    .accessibilityLabel(role.signupAccessibilityLabel)
     .accessibilityValue(isSelected ? "Selected" : "Not selected")
-    .accessibilityHint(role.description)
     .accessibilityAddTraits(.isButton)
+  }
+
+  @ViewBuilder
+  private var roleIcon: some View {
+    Image(systemName: role.icon)
+      .font(.system(size: roleIconSize))
+      .foregroundStyle(.white)
+      .accessibilityHidden(true)
+  }
+
+  @ViewBuilder
+  private var wording: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      Text(role.signupTitle)
+        .font(.brand(.callout, weight: .semibold))
+        .foregroundStyle(.white)
+
+      Text(role.description)
+        .font(.brand(.caption))
+        .foregroundStyle(Color(light: Color.Brand.forest100, dark: Color.white))
+        .fixedSize(horizontal: false, vertical: true)
+    }
+    .multilineTextAlignment(.leading)
+    .frame(maxWidth: .infinity, alignment: .leading)
+  }
+
+  @ViewBuilder
+  private var checkmark: some View {
+    Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+      .font(.system(size: checkmarkSize))
+      .foregroundStyle(isSelected ? .white : Color.Brand.forest200)
+      .accessibilityHidden(true)
   }
 }
 

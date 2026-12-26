@@ -14,9 +14,86 @@ struct GlossaryTerm: Identifiable, Hashable {
 }
 
 enum GlossaryTerms {
-  static let all: [GlossaryTerm] = rawTerms.sorted { $0.term.localizedStandardCompare($1.term) == .orderedAscending }
+  /// The app's own words. Web shows the same terms and definitions (appTerms.ts); change both or neither.
+  static let app = sorted(appTerms)
+  static let recruiting = sorted(recruitingTerms)
 
-  private static let rawTerms: [GlossaryTerm] = [
+  private static func sorted(_ terms: [GlossaryTerm]) -> [GlossaryTerm] {
+    terms.sorted { $0.term.localizedStandardCompare($1.term) == .orderedAscending }
+  }
+
+  private static let appTerms: [GlossaryTerm] = [
+    GlossaryTerm(
+      id: "app-family-code",
+      term: "Family Code",
+      definition: "The code that lets someone join your family without an email invite. It's in Settings, under Family "
+        + "management."
+    ),
+    GlossaryTerm(
+      id: "app-favorite",
+      term: "Favorite",
+      definition: "A school you've starred. You can filter your school list to favorites. Starring a school doesn't "
+        + "change its status."
+    ),
+    GlossaryTerm(
+      id: "app-forwarded-emails",
+      term: "Forwarded emails",
+      definition: "Emails from coaches that your family forwarded to its own address in the app. Each one waits for "
+        + "you to review it, then you log it as an interaction or discard it."
+    ),
+    GlossaryTerm(
+      id: "app-interaction",
+      term: "Interaction",
+      definition: "One contact between your family and a school or coach, such as an email, a call, a text or a visit. "
+        + "Log each one to keep the history in one place."
+    ),
+    GlossaryTerm(
+      id: "app-next-up",
+      term: "Next up",
+      definition: "The list at the top of Home that shows what to do now, most important first."
+    ),
+    GlossaryTerm(
+      id: "app-pace",
+      term: "Pace",
+      definition: "How this year is going, based on finished tasks, how recently you talked with coaches, and how many "
+        + "of your schools you've contacted. It appears once you've added a coach and logged an interaction."
+    ),
+    GlossaryTerm(
+      id: "app-plan",
+      term: "Plan (recruiting)",
+      definition: "The steps for each school year, from freshman to senior. Your year comes from your graduation year "
+        + "and moves up every July 1. After committing is the last stage. Timeline shows the whole plan."
+    ),
+    GlossaryTerm(
+      id: "app-public-profile",
+      term: "Public profile",
+      definition: "A page about the athlete that coaches can open from a link, without an account. It exists only if "
+        + "your family publishes it."
+    ),
+    GlossaryTerm(
+      id: "app-read-only-plan",
+      term: "Read-only plan",
+      definition: "What an account has when its free trial or subscription ends. You can view and export your data and "
+        + "mark tasks complete, but you can't add or change your other recruiting information until a parent "
+        + "chooses a plan."
+    ),
+    GlossaryTerm(
+      id: "app-school-status",
+      term: "School status",
+      definition: "Where you are with a school. Researching: you're still learning about it. Contacted: an interaction "
+        + "has been logged. Visiting: visits or camps are planned or done. Offer received: the school made an "
+        + "offer. Committed: this is the school you chose. Not pursuing: you've stopped considering it. Only "
+        + "the move to Contacted happens by itself; you set the others."
+    ),
+    GlossaryTerm(
+      id: "app-since-you-were-away",
+      term: "Since you were away",
+      definition: "A short summary on Home when you come back after 3 or more days. It shows what's new and what's "
+        + "coming up in the next 14 days."
+    )
+  ]
+
+  private static let recruitingTerms: [GlossaryTerm] = [
     GlossaryTerm(
       id: "committable",
       term: "Committable Offer",

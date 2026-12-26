@@ -29,9 +29,9 @@ struct FirstRunCopyTests {
   @Test func dashboardHelpMatchesWebAndUnavailableMessageIsAnIosVariant() {
     // Platform variant on purpose: web says "Refresh to try again."; pull to refresh is the iOS gesture.
     #expect(FirstRunCopy.nextStepsUnavailable == "Couldn't load your next steps. Pull to refresh.")
-    #expect(FirstRunCopy.helpStatusScore.hasPrefix("Your status score appears once you've added a coach"))
-    #expect(FirstRunCopy.helpDashboard.contains("your next 1-3 steps for your grade"))
-    #expect(!FirstRunCopy.helpDashboard.contains("TRC") && !FirstRunCopy.helpStatusScore.contains("TRC"))
+    #expect(FirstRunCopy.helpPace.hasPrefix("Your pace appears once you've added a coach"))
+    #expect(FirstRunCopy.helpDashboard.contains("Next up, at the top of Home"))
+    #expect(!FirstRunCopy.helpDashboard.contains("TRC") && !FirstRunCopy.helpPace.contains("TRC"))
   }
 
   @Test func skipLabelIsNotSureYet() {
@@ -56,16 +56,10 @@ struct FirstRunCopyTests {
   // MARK: - Parent before the athlete joins (web#1540)
 
   @Test func pendingCopyMatchesWeb() {
-    #expect(FirstRunCopy.pendingStepsHeading(athleteFirstName: "Riley") == "Next steps for Riley")
-    #expect(FirstRunCopy.pendingStepsHeading(athleteFirstName: nil) == "Next steps for your athlete")
-    #expect(
-      FirstRunCopy.pendingStepsNote(athleteFirstName: "Riley")
-        == "Riley will see these, and the school you add, when they join. They complete the steps themselves."
-    )
-    #expect(
-      FirstRunCopy.pendingStepsNote(athleteFirstName: nil)
-        == "They will see these, and the school you add, when they join. They complete the steps themselves."
-    )
+    #expect(FirstRunCopy.pendingStepsHeading(athleteFirstName: "Riley", grade: 11) == "Riley's junior year steps")
+    #expect(FirstRunCopy.pendingStepsHeading(athleteFirstName: nil, grade: nil) == "Your athlete's steps")
+    #expect(FirstRunCopy.pendingStepsNote(athleteFirstName: "Riley") == "Riley completes these after joining.")
+    #expect(FirstRunCopy.pendingStepsNote(athleteFirstName: nil) == "Your athlete completes these after joining.")
     #expect(FirstRunCopy.pendingTopSchoolLabel == "Top school so far: ")
   }
 

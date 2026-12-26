@@ -28,6 +28,7 @@ final class SchoolsListViewModel {
   var filters = SchoolFilters() {
     didSet { recomputeFilteredSchools() }
   }
+  let writeGate = WriteGate()
   var showDeleteConfirmation = false
   var schoolToDelete: School?
   var isDeleting = false
@@ -304,11 +305,13 @@ final class SchoolsListViewModel {
   }()
 
   func confirmDelete(school: School) {
+    guard !writeGate.blocksWrite() else { return }
     schoolToDelete = school
     showDeleteConfirmation = true
   }
 
   func deleteSchool() async {
+    guard await !writeGate.blocksWrite() else { return }
     guard let school = schoolToDelete else { return }
 
     isDeleting = true
@@ -338,11 +341,20 @@ final class SchoolsListViewModel {
       await invalidateSchoolsListCache()
     } catch {
       logger.error("Delete failed: \(error.localizedDescription)")
-      deleteErrorMessage = String(localized: "Failed to delete school. Please try again.")
+      deleteErrorMessage = await writeGate.explanation(for: error) ?? String(localized: "Failed to delete school. Please try again.")
     }
   }
 
+  /// A tap while that school's save is in flight is ignored: overlapping
+  /// saves can land out of order and roll back over the newer tap.
+  @ObservationIgnored private var savingFavoriteIds: Set<String> = []
+
   func toggleFavorite(school: School) async {
+    guard await !writeGate.blocksWrite() else { return }
+    guard !savingFavoriteIds.contains(school.id) else { return }
+    savingFavoriteIds.insert(school.id)
+    defer { savingFavoriteIds.remove(school.id) }
+
     let originalSchool = school
     let newFavoriteState = !school.isFavorite
 
@@ -361,7 +373,7 @@ final class SchoolsListViewModel {
         allSchools[index] = originalSchool
       }
 
-      errorMessage = String(localized: "Failed to update favorite. Please try again.")
+      errorMessage = await writeGate.explanation(for: error) ?? String(localized: "Failed to update favorite. Please try again.")
     }
   }
 

@@ -55,8 +55,8 @@ final class HelpSectionDetailViewTests: XCTestCase {
   /// Literal copy of the role rule in web `pages/help/family.vue` / `account.vue` (web#1447). Deliberately not the
   /// `HelpFamilyCopy` constant, so wording drift in the app copy turns these red.
   private static let webRoleRule =
-    "Only a parent whose family has no player yet chooses a role (Player or Parent) first. "
-    + "A player, or a parent whose family already has a player, invites parents and relatives only"
+    "Only a parent whose family has no athlete yet chooses a role (Athlete or Parent) first. "
+    + "An athlete, or a parent whose family already has an athlete, invites parents and relatives only"
 
   private func inviteStepBody(_ section: HelpSection, title: String) throws -> String {
     let cards = Self.values(of: HelpStepCard.self, in: HelpSectionDetailView(section: section))

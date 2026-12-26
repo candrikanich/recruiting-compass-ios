@@ -17,7 +17,7 @@ struct CharacterCountView: View {
   var body: some View {
     Text("\(currentCount)/\(maxCount)")
       .font(.brand(.caption))
-      .foregroundStyle(isOverLimit ? .red : (showWarning ? .orange : .secondary))
+      .foregroundStyle(isOverLimit ? Color.errorRed : (showWarning ? Color.warningOrange : .secondary))
       .accessibilityLabel(String(localized: "\(currentCount) of \(maxCount) characters"))
       .accessibilityValue(isOverLimit ? "Limit exceeded" : "")
   }

@@ -4,6 +4,7 @@ import Foundation
 struct FamilyPlayer: Equatable, Sendable {
   let familyUnitId: String
   let graduationYear: Int?
+  var userId: String?
 }
 
 /// Which family a multi-family parent is working in. Pure so the default can be pinned against web.

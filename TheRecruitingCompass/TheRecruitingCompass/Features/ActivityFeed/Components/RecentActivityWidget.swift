@@ -1,15 +1,70 @@
 import SwiftUI
 
 struct RecentActivityWidget: View {
-  @State private var viewModel = ActivityFeedViewModel()
+  @State private var viewModel: ActivityFeedViewModel
+  /// False when a caller handed in a ready feed (the Debug gallery): nothing may fetch or subscribe then.
+  private let managesFeed: Bool
+  /// A feed that has not started loading looks empty; showing that would hide the card and flash it back in.
+  @State private var hasStartedLoading = false
   @Environment(\.scenePhase) private var scenePhase
   @Environment(FamilyManager.self) private var familyManager
+  /// Reports whether the feed is empty (true), has entries (false) or is still loading or failed (nil). The
+  /// dashboard uses it for its unlock hint; an empty feed renders nothing here but stays mounted so it can refill.
+  var onEmptyChange: ((Bool?) -> Void)?
+
+  init(onEmptyChange: ((Bool?) -> Void)? = nil, feed: ActivityFeedViewModel? = nil) {
+    self.onEmptyChange = onEmptyChange
+    _viewModel = State(initialValue: feed ?? ActivityFeedViewModel())
+    managesFeed = feed == nil
+  }
+
+  private var presentation: ActivityFeedViewModel.Presentation {
+    managesFeed && !hasStartedLoading ? .loading : viewModel.presentation
+  }
+
+  private var emptiness: Bool? { presentation.reportedEmptiness }
 
   var body: some View {
+    Group {
+      if presentation == .empty {
+        // Zero-size but mounted: lifecycle modifiers need a view to attach to, and the feed must keep listening.
+        Color.clear.frame(width: 0, height: 0).accessibilityHidden(true)
+      } else {
+        card
+      }
+    }
+    .task {
+      guard managesFeed else { return }
+      hasStartedLoading = true
+      await viewModel.loadAndSubscribe()
+    }
+    .onChange(of: emptiness, initial: true) { _, newValue in
+      onEmptyChange?(newValue)
+    }
+    .onChange(of: familyManager.familyUnitId) { _, _ in
+      guard managesFeed else { return }
+      Task { await viewModel.familyDidChange() }
+    }
+    .onDisappear {
+      guard managesFeed else { return }
+      Task { await viewModel.tearDownRealtime() }
+    }
+    .onChange(of: scenePhase) { _, newValue in
+      guard managesFeed else { return }
+      if newValue == .active {
+        Task { await viewModel.loadAndSubscribe() }
+      } else if newValue == .background {
+        Task { await viewModel.tearDownRealtime() }
+      }
+    }
+  }
+
+  @ViewBuilder
+  private var card: some View {
     VStack(alignment: .leading, spacing: 12) {
       // Header
       HStack {
-        Text("Recent Activity")
+        Text("Recent activity")
           .font(.brand(.headline))
           .accessibilityAddTraits(.isHeader)
 
@@ -29,7 +84,7 @@ struct RecentActivityWidget: View {
 
       Divider()
 
-      switch viewModel.presentation {
+      switch presentation {
       case .loading:
         ProgressView()
           .frame(maxWidth: .infinity, alignment: .center)
@@ -40,7 +95,7 @@ struct RecentActivityWidget: View {
             .font(.brand(.caption))
             .foregroundStyle(Color.secondaryText)
             .multilineTextAlignment(.center)
-          Button("Try Again") {
+          Button("Try again") {
             Task { await viewModel.refresh() }
           }
           .font(.brand(.caption))
@@ -52,10 +107,7 @@ struct RecentActivityWidget: View {
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("recent-activity-error-state")
       case .empty:
-        Text("No recent activity")
-          .font(.brand(.caption))
-          .foregroundStyle(Color.secondaryText)
-          .padding(.vertical, 16)
+        EmptyView()
       case .content:
         VStack(spacing: 8) {
           ForEach(viewModel.recentActivities) { event in
@@ -75,7 +127,7 @@ struct RecentActivityWidget: View {
         // "View All" link
         NavigationLink(value: ActivityFeedDestination.fullPage) {
           HStack(spacing: 4) {
-            Text("View All Activity")
+            Text("View all activity")
               .font(.brand(.caption))
             Image(systemName: "chevron.right")
               .font(.brand(.caption))
@@ -94,22 +146,6 @@ struct RecentActivityWidget: View {
     .clipShape(.rect(cornerRadius: 12))
     .brandShadowSm()
     .accessibilityIdentifier("recent-activity-widget")
-    .task {
-      await viewModel.loadAndSubscribe()
-    }
-    .onChange(of: familyManager.familyUnitId) { _, _ in
-      Task { await viewModel.familyDidChange() }
-    }
-    .onDisappear {
-      Task { await viewModel.tearDownRealtime() }
-    }
-    .onChange(of: scenePhase) { _, newValue in
-      if newValue == .active {
-        Task { await viewModel.loadAndSubscribe() }
-      } else if newValue == .background {
-        Task { await viewModel.tearDownRealtime() }
-      }
-    }
   }
 
   // MARK: - Accessibility
@@ -123,5 +159,17 @@ struct RecentActivityWidget: View {
   NavigationStack {
     RecentActivityWidget()
       .padding()
+  }
+}
+
+extension ActivityFeedViewModel.Presentation {
+  /// What the dashboard may conclude from the feed: empty (true), has entries (false), or not known yet because
+  /// it is loading or failed (nil). A failed feed is never reported as empty, so it is never hidden.
+  var reportedEmptiness: Bool? {
+    switch self {
+    case .empty: return true
+    case .content: return false
+    case .loading, .failed: return nil
+    }
   }
 }

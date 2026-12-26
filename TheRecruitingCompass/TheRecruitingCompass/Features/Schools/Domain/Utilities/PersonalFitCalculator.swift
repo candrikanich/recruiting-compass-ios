@@ -48,7 +48,7 @@ enum PersonalFitCalculator {
   }
 
   private static func campusSizeSignal(preference: String?, studentSize: Int?) -> PersonalFitSignal {
-    let label = String(localized: "Campus Size")
+    let label = String(localized: "Campus size")
     guard let studentSize else {
       return PersonalFitSignal(label: label, value: nil, strength: .unknown,
         explanation: String(localized: "Campus size data not available for this school."))

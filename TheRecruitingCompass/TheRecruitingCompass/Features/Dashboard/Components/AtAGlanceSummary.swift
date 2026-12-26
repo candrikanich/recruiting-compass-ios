@@ -7,7 +7,7 @@ struct AtAGlanceSummary: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      Text("At a Glance")
+      Text("At a glance")
         .font(.brand(.headline))
         .accessibilityAddTraits(.isHeader)
 
@@ -18,19 +18,19 @@ struct AtAGlanceSummary: View {
         GridItem(.flexible())
       ], spacing: 16) {
         MetricCard(
-          title: "Schools with Offers",
+          title: "Schools with offers",
           value: schoolsWithOffers,
           color: .accentPrimary
         )
 
         MetricCard(
-          title: "Interactions This Month",
+          title: "Interactions this month",
           value: "\(interactionsThisMonth)",
           color: .accentPrimary
         )
 
         MetricCard(
-          title: "Days Until Graduation",
+          title: "Days until graduation",
           value: daysUntilGraduation,
           color: .accentPrimary
         )

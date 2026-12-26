@@ -20,7 +20,7 @@ struct PerformanceMetricsWidget: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      Text("Performance Metrics")
+      Text("Performance metrics")
         .font(.brand(.headline))
         .accessibilityAddTraits(.isHeader)
 
@@ -46,6 +46,7 @@ struct PerformanceMetricsWidget: View {
                 : String(localized: "Show \(recentMetrics.count - Self.collapsedCount) more"))
                 .font(.brand(.caption))
               Image(systemName: isShowingAll ? "chevron.up" : "chevron.down")
+                .symbolSwap(on: isShowingAll, bounce: false)
                 .font(.brand(.caption))
                 .accessibilityHidden(true)
             }

@@ -10,7 +10,7 @@ struct CoachMetricsSection: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      SectionHeader(title: "Communication Analytics")
+      SectionHeader(title: "Communication analytics")
 
       if metrics.totalInteractions == 0 {
         Text("No analytics yet — log an interaction to start.")

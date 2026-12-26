@@ -32,20 +32,7 @@ struct SchoolMapView: View {
     VStack(alignment: .leading, spacing: 12) {
       if let lat = school.academicInfo?.latitude,
          let lon = school.academicInfo?.longitude {
-        let coordinate = CLLocationCoordinate2D(latitude: lat, longitude: lon)
-        let region = MKCoordinateRegion(
-          center: coordinate,
-          span: MKCoordinateSpan(latitudeDelta: 0.02, longitudeDelta: 0.02)
-        )
-        Map(initialPosition: .region(region)) {
-          Marker(school.name, coordinate: coordinate)
-        }
-        .mapStyle(.standard)
-        .frame(height: 200)
-        .clipShape(.rect(cornerRadius: 12))
-        .accessibilityLabel(String(localized: "Map showing \(school.name) location"))
-        .accessibilityAddTraits(.allowsDirectInteraction)
-        .accessibilityHint("Use two fingers to pan and pinch to zoom the map")
+        SchoolMapSnapshotView(school: school, latitude: lat, longitude: lon)
 
         switch mapState {
         case .distance(let label):
@@ -55,7 +42,7 @@ struct SchoolMapView: View {
               .font(.brand(.caption))
               .accessibilityHidden(true)
 
-            Text("Distance from Home: \(label)")
+            Text("Distance from home: \(label)")
               .font(.brand(.subheadline))
               .foregroundStyle(.secondary)
           }

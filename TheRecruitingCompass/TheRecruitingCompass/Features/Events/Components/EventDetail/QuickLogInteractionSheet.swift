@@ -16,7 +16,7 @@ struct QuickLogInteractionSheet: View {
         coachSection
         notesSection
       }
-      .navigationTitle("Log Interaction")
+      .navigationTitle("Log interaction")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
@@ -46,7 +46,7 @@ struct QuickLogInteractionSheet: View {
       }
       .accessibilityLabel(String(localized: "Interaction type"))
     } header: {
-      Text("Interaction Type")
+      Text("Interaction type")
     }
   }
 
@@ -94,7 +94,7 @@ struct QuickLogInteractionSheet: View {
         }
         .accessibilityLabel(String(localized: "Associated coach"))
       } header: {
-        Text("Coach (Optional)")
+        Text("Coach (optional)")
       }
     }
   }
@@ -106,7 +106,7 @@ struct QuickLogInteractionSheet: View {
         .lineLimit(3...6)
         .accessibilityLabel(String(localized: "Interaction notes"))
     } header: {
-      Text("Notes (Optional)")
+      Text("Notes (optional)")
     }
   }
 }

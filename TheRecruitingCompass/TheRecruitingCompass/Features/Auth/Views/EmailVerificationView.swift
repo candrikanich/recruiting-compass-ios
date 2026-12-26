@@ -68,7 +68,7 @@ struct EmailVerificationView: View {
           Image(systemName: "arrow.left")
             .font(.brand(.footnote, weight: .semibold))
             .accessibilityHidden(true)
-          Text("Back to Welcome")
+          Text("Back to welcome")
             .font(.brand(.footnote, weight: .semibold))
         }
         .foregroundStyle(Color.darkSlate)

@@ -23,6 +23,8 @@ final class MockDashboardService: DashboardManaging, @unchecked Sendable {
   var lastFetchStatsUserId: String?
   var lastFetchInteractionsSinceFamilyUnitId: String?
   var lastFetchLatestInteractionFamilyUnitId: String?
+  var lastFetchEventsStartingOnOrAfter: String?
+  var lastFetchEventsLimit: Int?
   var lastDismissedSuggestionId: String?
   var lastCompletedSuggestionId: String?
 
@@ -35,6 +37,7 @@ final class MockDashboardService: DashboardManaging, @unchecked Sendable {
   var shouldThrowFetchEvents = false
   var shouldThrowFetchMetrics = false
   var shouldThrowFetchInteractions = false
+  var shouldThrowFetchSchools = false
   var shouldThrowDismissSuggestion = false
   var shouldThrowCompleteSuggestion = false
 
@@ -67,8 +70,12 @@ final class MockDashboardService: DashboardManaging, @unchecked Sendable {
 
   // MARK: - DashboardManaging
 
+  /// Awaited inside `fetchStats` so a test can hold the stats request in flight.
+  var fetchStatsGate: AsyncGate?
+
   func fetchStats(familyUnitId: String, userId: String) async throws -> DashboardStats {
     fetchStatsCallCount += 1
+    await fetchStatsGate?.wait()
     lastFetchStatsFamilyUnitId = familyUnitId
     lastFetchStatsUserId = userId
     if let fetchStatsError { throw fetchStatsError }
@@ -92,6 +99,9 @@ final class MockDashboardService: DashboardManaging, @unchecked Sendable {
 
   func fetchSchools(familyUnitId: String) async throws -> [School] {
     fetchSchoolsCallCount += 1
+    if shouldThrowFetchSchools {
+      throw NSError(domain: "MockDashboard", code: 5, userInfo: [NSLocalizedDescriptionKey: "Mock fetch schools error"])
+    }
     return stubbedSchools
   }
 
@@ -134,8 +144,10 @@ final class MockDashboardService: DashboardManaging, @unchecked Sendable {
     return stubbedOffers
   }
 
-  func fetchEvents(userId: String, limit: Int?) async throws -> [FullEvent] {
+  func fetchEvents(userId: String, startingOnOrAfter: String?, limit: Int?) async throws -> [FullEvent] {
     fetchEventsCallCount += 1
+    lastFetchEventsStartingOnOrAfter = startingOnOrAfter
+    lastFetchEventsLimit = limit
     if shouldThrowFetchEvents {
       throw NSError(domain: "MockDashboard", code: 3, userInfo: [NSLocalizedDescriptionKey: "Mock fetch events error"])
     }
@@ -161,6 +173,21 @@ final class MockDashboardService: DashboardManaging, @unchecked Sendable {
       throw NSError(domain: "MockDashboard", code: 2, userInfo: [NSLocalizedDescriptionKey: "Mock fetch suggestions error"])
     }
     return (stubbedSuggestions, stubbedSuggestionsPendingCount)
+  }
+
+  private(set) var releaseQueuedCallCount = 0
+  private(set) var lastReleaseAthleteId: String?
+  var shouldThrowReleaseQueued = false
+  /// Awaited inside `releaseQueuedSuggestions` so a test can tap twice while the first is in flight.
+  var releaseGate: AsyncGate?
+
+  func releaseQueuedSuggestions(athleteId: String?, accessToken: String?) async throws {
+    releaseQueuedCallCount += 1
+    lastReleaseAthleteId = athleteId
+    await releaseGate?.wait()
+    if shouldThrowReleaseQueued {
+      throw NSError(domain: "MockDashboard", code: 9, userInfo: [NSLocalizedDescriptionKey: "Mock release error"])
+    }
   }
 
   func dismissSuggestion(id: String, accessToken: String?) async throws {

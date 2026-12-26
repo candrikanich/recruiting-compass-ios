@@ -27,13 +27,13 @@ enum DocumentType: String, Codable, CaseIterable, Sendable {
 
   var label: String {
     switch self {
-    case .highlightVideo: return String(localized: "Highlight Video")
+    case .highlightVideo: return String(localized: "Highlight video")
     case .transcript: return String(localized: "Transcript")
     case .resume: return String(localized: "Resume")
-    case .recLetter: return String(localized: "Recommendation Letter")
+    case .recLetter: return String(localized: "Recommendation letter")
     case .questionnaire: return String(localized: "Questionnaire")
-    case .statsSheet: return String(localized: "Stats Sheet")
-    case .coachAttachment: return String(localized: "Coach Attachment")
+    case .statsSheet: return String(localized: "Stats sheet")
+    case .coachAttachment: return String(localized: "Coach attachment")
     case .other: return String(localized: "Document")
     }
   }
@@ -61,5 +61,9 @@ enum DocumentType: String, Codable, CaseIterable, Sendable {
     case .coachAttachment: return [".pdf", ".doc", ".docx", ".jpg", ".png", ".txt"]
     case .other: return [".pdf", ".doc", ".docx", ".txt"]
     }
+  }
+
+  func accepts(_ file: URL) -> Bool {
+    allowedExtensions.contains(".\(file.pathExtension.lowercased())")
   }
 }

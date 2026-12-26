@@ -20,6 +20,8 @@ final class MockEntitlementService: EntitlementManaging, @unchecked Sendable {
   /// Errors thrown by the Nth `fetchSubscription` call (0-based), overriding `error`.
   var errorsByCallIndex: [Int: Error] = [:]
 
+  /// On the main actor because two refreshes can overlap, and appending from both at once corrupts the array.
+  @MainActor
   func fetchSubscription(familyUnitId: String) async throws -> FamilySubscription? {
     let callIndex = requestedFamilyIds.count
     requestedFamilyIds.append(familyUnitId)
@@ -28,6 +30,20 @@ final class MockEntitlementService: EntitlementManaging, @unchecked Sendable {
     if let error = errorsByCallIndex[callIndex] { throw error }
     if let error { throw error }
     return subscriptionsByFamilyId[familyUnitId] ?? subscription
+  }
+
+  /// The server's answer for a trial. Nil works it out from the trial's end, as a server with the right time would.
+  var canWriteAnswer: Bool?
+  var canWriteError: Error?
+  private(set) var canWriteCallCount = 0
+
+  @MainActor
+  func fetchCanWrite(familyUnitId: String) async throws -> Bool {
+    canWriteCallCount += 1
+    if let canWriteError { throw canWriteError }
+    if let canWriteAnswer { return canWriteAnswer }
+    let plan = subscriptionsByFamilyId[familyUnitId] ?? subscription
+    return (plan?.trialEndsAt ?? .distantPast) > .now
   }
 
   func fetchTrialCountdownVisible() async throws -> Bool {

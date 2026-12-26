@@ -10,13 +10,15 @@ enum HelpFamilyCopy {
   static let sectionTitle = "Every account has a family"
 
   static let everyAccountIntro =
-    "Every Recruiting Compass account belongs to a family, so players and parents work from one shared "
+    "Every Recruiting Compass account belongs to a family, so athletes and parents work from one shared "
     + "recruiting plan."
 
   static let createdForYou = "Your family is created automatically when you sign up. There's nothing to set up."
 
   static let invitedJoin =
-    "If a family member or guardian invited you, you join their existing family rather than starting a new one."
+    "If a family member or guardian invited you, you join their existing family rather than starting a new one. "
+    + "A parent or guardian who confirms a 13–17 athlete's account from the consent link in their email joins "
+    + "that athlete's family the same way."
 
   static let removedOrDeleted =
     "The next time you open the app you'll be asked to create a new family or join one with a Family Code. "
@@ -47,8 +49,8 @@ enum HelpFamilyCopy {
   /// Mirrors web `pages/help/family.vue` / `account.vue` step 2 (web#1447). Matches the Player/Parent picker
   /// in `FamilyManagementParentView`, which only a parent whose family has no player yet sees.
   private static let inviteRoleRule =
-    "Only a parent whose family has no player yet chooses a role (Player or Parent) first. A player, or a "
-    + "parent whose family already has a player, invites parents and relatives only, so there is no role to pick."
+    "Only a parent whose family has no athlete yet chooses a role (Athlete or Parent) first. An athlete, or a "
+    + "parent whose family already has an athlete, invites parents and relatives only, so there is no role to pick."
 
   static let inviteFamilyMemberStep =
     "Enter their email address and tap Send invite. " + inviteRoleRule

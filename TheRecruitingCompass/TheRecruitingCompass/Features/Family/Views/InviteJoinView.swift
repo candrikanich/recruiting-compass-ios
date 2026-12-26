@@ -18,7 +18,7 @@ struct InviteJoinView: View {
           .padding(.horizontal, 24)
           .padding(.vertical, 24)
       }
-      .navigationTitle("Join Family")
+      .navigationTitle("Join family")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
@@ -114,7 +114,7 @@ private struct InviteJoinErrorView: View {
         .padding(.horizontal, 24)
 
       if error == .alreadyAccepted {
-        Button("Go to Dashboard") { dismiss() }
+        Button("Go to Home") { dismiss() }
           .buttonStyle(.borderedProminent)
           .padding(.top, 8)
       }
@@ -164,7 +164,7 @@ private func iconForError(_ error: InviteError) -> String {
 
 private func colorForError(_ error: InviteError) -> Color {
   switch error {
-  case .alreadyAccepted: return .green
+  case .alreadyAccepted: return Color.successGreen
   default: return .orange
   }
 }
@@ -204,10 +204,7 @@ private struct InviteJoinInviteContent: View {
       VStack(spacing: 24) {
         VStack(spacing: 8) {
           inviteHeading
-          Text(
-            invite.inviterName.map { "\($0) invited you as a \(invite.role)." }
-              ?? "You've been invited to join as a \(invite.role)."
-          )
+          Text(invite.invitationMessage)
           .font(.brand(.body))
           .foregroundStyle(.secondary)
           Text(FirstRunCopy.intro)
@@ -347,7 +344,7 @@ private struct InviteJoinSignupSection: View {
 
       VStack(spacing: 12) {
         LoginFormField(
-          label: String(localized: "First Name"),
+          label: String(localized: "First name"),
           placeholder: "John",
           icon: "person",
           text: $viewModel.signupFirstName,
@@ -362,7 +359,7 @@ private struct InviteJoinSignupSection: View {
         .onSubmit { focusedField = "lastName" }
 
         LoginFormField(
-          label: String(localized: "Last Name"),
+          label: String(localized: "Last name"),
           placeholder: "Smith",
           icon: "person",
           text: $viewModel.signupLastName,
@@ -415,7 +412,7 @@ private struct InviteJoinSignupSection: View {
         }
 
         LoginFormField(
-          label: String(localized: "Confirm Password"),
+          label: String(localized: "Confirm password"),
           placeholder: "Re-enter your password",
           icon: "lock.fill",
           text: $viewModel.signupConfirmPassword,
@@ -466,13 +463,13 @@ private struct InviteJoinDateOfBirthField: View {
         Image(systemName: "calendar")
           .foregroundStyle(Color.darkSlate)
           .accessibilityHidden(true)
-        Text("Date of Birth")
+        Text("Date of birth")
           .font(.brand(.subheadline, weight: .medium))
           .foregroundStyle(Color.darkSlate)
       }
 
       DatePicker(
-        "Date of Birth",
+        "Date of birth",
         selection: $viewModel.signupDateOfBirth,
         in: ...Date.now,
         displayedComponents: .date
@@ -491,7 +488,7 @@ private func declineButton(loading: Bool, action: @escaping () -> Void) -> some 
   Button(role: .destructive, action: action) {
     Group {
       if loading {
-        ProgressView().tint(.red)
+        ProgressView().tint(Color.errorRed)
       } else {
         Text("Decline invitation")
       }
@@ -500,6 +497,6 @@ private func declineButton(loading: Bool, action: @escaping () -> Void) -> some 
     .frame(minHeight: 44)
   }
   .buttonStyle(.bordered)
-  .tint(.red)
+  .tint(Color.errorRed)
   .disabled(loading)
 }

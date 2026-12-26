@@ -94,14 +94,14 @@ final class CommunicationTemplateTests: XCTestCase {
 
   func testFormData_IsValid_FalseWhenBodyEmpty() {
     var formData = TemplateFormData()
-    formData.name = "Template Name"
+    formData.name = "Template name"
     formData.body = ""
     XCTAssertFalse(formData.isValid)
   }
 
   func testFormData_IsValid_FalseWhenBodyOnlyWhitespace() {
     var formData = TemplateFormData()
-    formData.name = "Template Name"
+    formData.name = "Template name"
     formData.body = "   "
     XCTAssertFalse(formData.isValid)
   }

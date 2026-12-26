@@ -23,13 +23,13 @@ struct ExportFormatSheet: View {
           .padding(.top)
 
         // Title
-        Text("Export Metrics")
+        Text("Export metrics")
           .font(.brand(.title2))
           .bold()
 
         // Format Selection
         VStack(alignment: .leading, spacing: 12) {
-          Text("Select Format")
+          Text("Select format")
             .font(.brand(.subheadline))
             .fontWeight(.semibold)
             .foregroundStyle(.secondary)
@@ -67,7 +67,7 @@ struct ExportFormatSheet: View {
       .sheet(item: $exportFile) { file in
         ActivityShareSheet(activityItems: [file.url])
       }
-      .alert("Export Failed", isPresented: $showExportError) {
+      .alert("Export failed", isPresented: $showExportError) {
       } message: {
         Text("Couldn't create the export file. Please try again.")
       }

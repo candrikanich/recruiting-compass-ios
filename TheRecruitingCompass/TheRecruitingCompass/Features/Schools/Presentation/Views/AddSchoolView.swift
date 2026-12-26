@@ -8,24 +8,26 @@
 
 import SwiftUI
 
+/// The add-school form. Always shown as a sheet, so it opens the same way from every place.
 struct AddSchoolView: View {
   @State private var viewModel: AddSchoolViewModel
   @Environment(\.dismiss) private var dismiss
   @Environment(\.horizontalSizeClass) private var sizeClass
-  @Binding var navigationPath: NavigationPath
+  /// Where the form was opened from decides what follows a save.
+  private let onSaved: (School) -> Void
 
   init(
     schoolsService: SchoolsManaging,
     familyUnitId: String?,
     userId: String,
-    navigationPath: Binding<NavigationPath>
+    onSaved: @escaping (School) -> Void
   ) {
     _viewModel = State(initialValue: SchoolsFactory.makeAddViewModel(
       schoolsService: schoolsService,
       familyUnitId: familyUnitId,
       userId: userId
     ))
-    _navigationPath = navigationPath
+    self.onSaved = onSaved
   }
 
   // MARK: - Computed Properties
@@ -51,6 +53,7 @@ struct AddSchoolView: View {
         formState: $viewModel.formState,
         formErrors: $viewModel.formErrors,
         isSubmitting: viewModel.isSubmitting,
+        refusedSaves: viewModel.refusedSaves,
         onValidateField: viewModel.validateField,
         onCharacterCountChange: viewModel.announceCharacterCountIfNeeded,
         onClearErrors: { viewModel.clearErrors() },
@@ -63,33 +66,30 @@ struct AddSchoolView: View {
         onSubmit: {
           Task {
             if let newSchool = await viewModel.submitSchool() {
-              // Replace the Add School entry so back arrow returns to the list
-              var path = NavigationPath()
-              path.append(SchoolDestination.detail(newSchool.id))
-              navigationPath = path
+              onSaved(newSchool)
             }
           }
-        },
-        onCancel: { dismiss() }
+        }
       )
     }
     // iPad: constrain + center the Form rather than reflowing it into FormContainerView —
     // Form/Section provide grouped-row styling that a plain ScrollView/VStack would lose.
     .frame(maxWidth: sizeClass == .regular ? 672 : .infinity)
     .frame(maxWidth: .infinity)
-    .navigationTitle("Add School")
+    .navigationTitle("Add school")
     .navigationBarTitleDisplayMode(.inline)
     .navigationBarBackButtonHidden(true)
+    // A stray swipe down would otherwise throw away what's been typed; Cancel stays available.
+    .interactiveDismissDisabled(viewModel.isSubmitting || viewModel.formState.hasContent)
     .toolbar {
-      ToolbarItem(placement: .topBarLeading) {
-        Button {
-          dismiss()
-        } label: {
-          Label("Back", systemImage: "chevron.left")
-        }
-        .accessibilityLabel(String(localized: "Back to schools list"))
+      ToolbarItem(placement: .cancellationAction) {
+        Button("Cancel") { dismiss() }
+          // A save finishing after Cancel would act on whatever screen is on top by then.
+          .disabled(viewModel.isSubmitting)
+          .accessibilityLabel(String(localized: "Cancel adding school"))
       }
     }
+    .writeGated(by: viewModel.writeGate, closesScreen: true)
     .alert("Error", isPresented: $viewModel.isShowingError) {
     } message: {
       if let error = viewModel.submitError {
@@ -97,7 +97,7 @@ struct AddSchoolView: View {
       }
     }
     .confirmationDialog(
-      "Duplicate School Detected",
+      "Duplicate school detected",
       isPresented: $viewModel.showDuplicateDialog,
       titleVisibility: .visible
     ) {
@@ -105,10 +105,19 @@ struct AddSchoolView: View {
         viewModel.cancelDuplicate()
       }
 
-      Button("Proceed Anyway") {
-        Task {
-          if let newSchool = await viewModel.proceedDespiteDuplicate() {
-            navigationPath.append(SchoolDestination.detail(newSchool.id))
+      if let existing = viewModel.duplicateResult?.duplicate {
+        Button("View existing school") {
+          viewModel.resetDuplicateState()
+          onSaved(existing)
+        }
+      }
+
+      if viewModel.duplicateResult?.allowsCreatingAnyway == true {
+        Button("Proceed anyway") {
+          Task {
+            if let newSchool = await viewModel.proceedDespiteDuplicate() {
+              onSaved(newSchool)
+            }
           }
         }
       }
@@ -132,6 +141,10 @@ struct AddSchoolView: View {
 
     if let location = duplicate.location {
       message += String(localized: "Location: \(location)")
+    }
+
+    if matchType == .name {
+      message += String(localized: "\n\nThis school is already on your list, so it can't be added again.")
     }
 
     return message
@@ -208,7 +221,7 @@ private struct AddSchoolAutocompleteToggleSection: View {
         }
       }
     } header: {
-      Text("College Information")
+      Text("College information")
     } footer: {
       if formState.isAutocompleteEnabled {
         Text("Search by college name to auto-fill school information")
@@ -225,6 +238,7 @@ private struct AddSchoolFormSection: View {
   @Binding var formState: SchoolFormState
   @Binding var formErrors: SchoolFormErrors
   let isSubmitting: Bool
+  let refusedSaves: Int
   let onValidateField: (KeyPath<SchoolFormState, String>, String) -> Void
   let onCharacterCountChange: (Int) -> Void
   let onClearErrors: () -> Void
@@ -247,7 +261,8 @@ private struct AddSchoolFormSection: View {
         isDisabled: isSubmitting,
         onValidateField: onValidateField,
         onNcaaLookup: nil, // NCAA lookup triggered via .onChange below
-        onCharacterCountChange: onCharacterCountChange
+        onCharacterCountChange: onCharacterCountChange,
+        refusedSaves: refusedSaves
       )
     }
     .onChange(of: formState.name) { _, newName in
@@ -261,7 +276,6 @@ private struct AddSchoolActionsSection: View {
   let isSubmitDisabled: Bool
   let submitButtonTitle: String
   let onSubmit: () -> Void
-  let onCancel: () -> Void
 
   var body: some View {
     Section {
@@ -271,7 +285,6 @@ private struct AddSchoolActionsSection: View {
         title: submitButtonTitle,
         onTap: onSubmit
       )
-      AddSchoolCancelButton(onTap: onCancel)
     }
   }
 }
@@ -308,28 +321,13 @@ private struct AddSchoolSubmitButton: View {
   }
 }
 
-private struct AddSchoolCancelButton: View {
-  let onTap: () -> Void
-
-  var body: some View {
-    Button("Cancel", role: .cancel) {
-      onTap()
-    }
-    .frame(minHeight: 44)
-    .accessibilityLabel(String(localized: "Cancel adding school"))
-    .accessibilityHint("Return to schools list without saving")
-  }
-}
-
 #Preview {
-  @Previewable @State var navigationPath = NavigationPath()
-
-  NavigationStack(path: $navigationPath) {
+  NavigationStack {
     AddSchoolView(
       schoolsService: SchoolsFactory.makeRepository(),
       familyUnitId: "preview-family",
       userId: "preview-user",
-      navigationPath: $navigationPath
+      onSaved: { _ in }
     )
   }
 }

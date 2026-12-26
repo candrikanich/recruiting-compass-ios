@@ -1,25 +1,31 @@
 import SwiftUI
 
-/// Presents the Add School flow in its own navigation stack (for action-item CTAs).
-/// Mirrors DashboardView's DashboardAddSchoolSheet so it can be reused from the card.
-struct ActionItemAddSchoolSheet: View {
+/// Presents the Add School flow in its own navigation stack, from Home and the Schools list.
+/// Saving shows the new school's detail in place of the form, so there's no Back into an
+/// emptied form; closing the sheet returns to the screen it was opened from.
+struct NewSchoolSheet: View {
   let familyUnitId: String?
   let userId: String
 
-  @State private var navigationPath = NavigationPath()
+  @State private var savedSchoolId: String?
+  @Environment(\.dismiss) private var dismiss
 
   var body: some View {
-    NavigationStack(path: $navigationPath) {
-      AddSchoolView(
-        schoolsService: SchoolsServiceImpl(supabaseManager: .shared),
-        familyUnitId: familyUnitId,
-        userId: userId,
-        navigationPath: $navigationPath
-      )
-      .navigationDestination(for: SchoolDestination.self) { destination in
-        if case .detail(let schoolId) = destination {
-          SchoolDetailView(schoolId: schoolId)
-        }
+    NavigationStack {
+      if let savedSchoolId {
+        SchoolDetailView(schoolId: savedSchoolId)
+          .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+              Button("Done") { dismiss() }
+            }
+          }
+      } else {
+        AddSchoolView(
+          schoolsService: SchoolsServiceImpl(supabaseManager: .shared),
+          familyUnitId: familyUnitId,
+          userId: userId,
+          onSaved: { savedSchoolId = $0.id }
+        )
       }
     }
   }

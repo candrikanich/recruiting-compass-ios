@@ -10,7 +10,7 @@ enum CoachSortOption: String, CaseIterable, Sendable {
     switch self {
     case .name: return String(localized: "Name")
     case .school: return String(localized: "School")
-    case .lastContacted: return String(localized: "Last Contacted")
+    case .lastContacted: return String(localized: "Last contacted")
     case .role: return String(localized: "Role")
     }
   }

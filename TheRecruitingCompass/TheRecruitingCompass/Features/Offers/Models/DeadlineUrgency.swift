@@ -18,7 +18,7 @@ enum DeadlineUrgency: Sendable {
   var label: String? {
     switch self {
     case .overdue: return String(localized: "Overdue")
-    case .critical: return String(localized: "Deadline Soon")
+    case .critical: return String(localized: "Deadline soon")
     case .urgent: return String(localized: "Upcoming")
     case .normal, .none: return nil
     }

@@ -235,10 +235,9 @@ final class ProfileViewModelTests: XCTestCase {
   }
 
   private static let webEmailChangePendingCopy =
-    "We sent a confirmation link to your new address. Depending on your account's security settings, "
-    + "we may also send one to your current address. Open every link we send: your email changes only "
-    + "after all of them are confirmed. Until then you keep signing in with your current email. "
-    + "Once it changes, we may ask you to verify your new address."
+    "We sent confirmation links to your new address and your current address. Open both: your email "
+    + "changes only after both are confirmed. Until then you keep signing in with your current email. "
+    + "After it changes, we'll ask you to verify your new address."
 
   func testEmailChangePendingMessage_matchesWebCopy() {
     XCTAssertEqual(ProfileViewModel.emailChangePendingMessage, Self.webEmailChangePendingCopy)

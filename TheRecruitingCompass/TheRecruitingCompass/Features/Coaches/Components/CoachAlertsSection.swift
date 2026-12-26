@@ -11,14 +11,14 @@ struct CoachAlertsSection: View {
         banner(
           icon: "exclamationmark.triangle.fill",
           tint: Color.Brand.red600, bg: Color.errorBackground, border: Color.errorBorder,
-          title: "Urgent: Outreach Overdue",
+          title: "Urgent: outreach overdue",
           message: "No contact in \(days) days – reach out immediately to maintain connection.")
       }
       if insights.channelPreferenceAlert, let channel = insights.preferredChannel {
         banner(
           icon: "info.circle.fill",
           tint: Color.accentPrimary, bg: Color.Brand.forest100, border: Color.Brand.forest100,
-          title: "Channel Preference detected",
+          title: "Channel preference detected",
           message: "Prefers responding via \(channel.displayName).")
       }
     }

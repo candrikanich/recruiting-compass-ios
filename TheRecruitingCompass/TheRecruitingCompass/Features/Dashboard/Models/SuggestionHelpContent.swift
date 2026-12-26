@@ -14,7 +14,7 @@ struct SuggestionHelpContent {
   }
 
   private static let fallback = SuggestionHelpContent(
-    title: String(localized: "Learn More"),
+    title: String(localized: "Learn more"),
     whyItMatters: String(localized: "This action is important for your recruiting success. Follow the steps below to make progress."),
     howToComplete: [String(localized: "Focus on the suggested action above.")],
     coachesExpect: [String(localized: "Demonstrated effort and commitment to recruiting.")],
@@ -23,7 +23,7 @@ struct SuggestionHelpContent {
 
   private static let map: [String: SuggestionHelpContent] = [
     "school-list-building": SuggestionHelpContent(
-      title: String(localized: "Build Your Target School List"),
+      title: String(localized: "Build your target school list"),
       whyItMatters: String(localized: "A comprehensive list of 20-30 target schools ensures you have options and reduces the risk of being left without a scholarship. Coaches also notice when athletes have done their research and have a genuine interest in their program."),
       howToComplete: [
         String(localized: "Research Division I, II, and III programs that fit your athletic and academic profile"),
@@ -40,8 +40,8 @@ struct SuggestionHelpContent {
       timeline: String(localized: "Complete by end of sophomore year. Refine throughout junior year.")
     ),
     "showcase-attendance": SuggestionHelpContent(
-      title: String(localized: "Attend Summer Showcases"),
-      whyItMatters: String(localized: "Showcases are primary recruiting events where coaches evaluate players in person. Attending 2-3 quality showcases per summer significantly increases your exposure and gives coaches the chance to see you play against top competition."),
+      title: String(localized: "Attend summer showcases"),
+      whyItMatters: String(localized: "Showcases are primary recruiting events where coaches evaluate athletes in person. Attending 2-3 quality showcases per summer significantly increases your exposure and gives coaches the chance to see you play against top competition."),
       howToComplete: [
         String(localized: "Research showcase dates and locations for summer (April-August)"),
         String(localized: "Prioritize showcases where your target schools have coaches attending"),
@@ -74,7 +74,7 @@ struct SuggestionHelpContent {
       timeline: String(localized: "Register during junior year. Begin process early to avoid delays.")
     ),
     "formal-outreach": SuggestionHelpContent(
-      title: String(localized: "Begin Formal Coach Outreach"),
+      title: String(localized: "Begin formal coach outreach"),
       whyItMatters: String(localized: "Coaches expect consistent communication from interested athletes. Monthly touchpoints keep you on their radar and demonstrate genuine interest. The more they hear from you, the more likely they'll remain engaged in recruiting you."),
       howToComplete: [
         String(localized: "Identify 10-15 priority schools (A and B tier)"),
@@ -93,7 +93,7 @@ struct SuggestionHelpContent {
       timeline: String(localized: "Begin in junior year spring. Maintain through senior year.")
     ),
     "official-visit": SuggestionHelpContent(
-      title: String(localized: "Schedule Official Visits"),
+      title: String(localized: "Schedule official visits"),
       // swiftlint:disable:next line_length
       whyItMatters: String(localized: "Official visits are critical for late-stage recruiting (junior/senior year). They give coaches the chance to evaluate you academically and athletically at their campus, and they give you the chance to assess whether the school is truly a fit. Many scholarship decisions happen during or after official visits."),
       howToComplete: [
@@ -113,7 +113,7 @@ struct SuggestionHelpContent {
       timeline: String(localized: "Schedule during junior or senior year. Plan 2-3 visits per year.")
     ),
     "missing-video": SuggestionHelpContent(
-      title: String(localized: "Create a Highlight Video"),
+      title: String(localized: "Create a highlight video"),
       whyItMatters: String(localized: "A highlight video is your #1 recruiting tool. Coaches use video to evaluate your skills, athleticism, and game intelligence. Without film, you severely limit your recruiting opportunities even if scouts see you in person."),
       howToComplete: [
         String(localized: "Compile 30-40 plays showcasing your best performances"),
@@ -131,7 +131,7 @@ struct SuggestionHelpContent {
       timeline: String(localized: "Complete by sophomore year. Update annually or after major competitions.")
     ),
     "interaction-gap": SuggestionHelpContent(
-      title: String(localized: "Stay in Touch with Priority Schools"),
+      title: String(localized: "Stay in touch with priority schools"),
       whyItMatters: String(localized: "Out of sight, out of mind. Priority coaches have many athletes competing for their attention. Regular contact keeps you visible and shows coaches you're genuinely interested. Coaches notice athletes who maintain consistent communication."),
       howToComplete: [
         String(localized: "Identify which priority schools you haven't contacted in 3+ weeks"),

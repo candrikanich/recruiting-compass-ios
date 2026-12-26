@@ -24,11 +24,16 @@ final class AddCoachViewModel {
 
   // MARK: - State
 
-  var formState = CoachFormState()
+  var formState = CoachFormState() {
+    didSet { clearCorrectedErrors() }
+  }
   var formErrors = CoachFormErrors.empty
   var schools: [School] = []
   var isLoadingSchools = false
   var isSubmitting = false
+  let writeGate = WriteGate()
+  /// Counts saves stopped by a field check, so the form can move to the problem each time.
+  private(set) var refusedSaves = 0
   var submitError: String?
 
   /// Drives the error alert directly, without a view-local Binding(get:set:) wrapper.
@@ -58,7 +63,7 @@ final class AddCoachViewModel {
   }
 
   var submitButtonTitle: String {
-    isSubmitting ? String(localized: "Adding...") : String(localized: "Add Coach")
+    isSubmitting ? String(localized: "Adding...") : String(localized: "Add coach")
   }
 
   // MARK: - Init
@@ -150,6 +155,14 @@ final class AddCoachViewModel {
     }
   }
 
+  /// Reloads the picker after a school was added from this form, and chooses it.
+  func useNewSchool(_ school: School) async {
+    await loadSchools()
+    // The school is saved even if the reload failed; without it here, people would add it again.
+    if !schools.contains(where: { $0.id == school.id }) { schools.append(school) }
+    formState.selectedSchoolId = school.id
+  }
+
   /// Validates a single form field (called on blur/submit)
   /// - Parameters:
   ///   - field: KeyPath to the field in CoachFormState
@@ -180,6 +193,7 @@ final class AddCoachViewModel {
   /// Submits the coach form after full validation
   /// - Returns: The newly created Coach on success, nil on failure
   func submitCoach() async -> Coach? {
+    guard await !writeGate.blocksWrite() else { return nil }
     logger.debug("Submitting coach form")
 
     // 1. Full validation
@@ -188,6 +202,7 @@ final class AddCoachViewModel {
     guard !formErrors.hasErrors else {
       logger.warning("Form validation failed: \(self.formErrors.allErrors.count) errors")
       announceErrorsForAccessibility()
+      refusedSaves += 1
       return nil
     }
 
@@ -239,10 +254,11 @@ final class AddCoachViewModel {
 
     } catch {
       logger.error("Failed to create coach: \(error.localizedDescription)")
-      submitError = "Failed to create coach. Please try again."
+      let message = await writeGate.explanation(for: error) ?? "Failed to create coach. Please try again."
+      submitError = message
 
       // Error announcement with haptic feedback
-      announcer.announce("Failed to create coach. Please try again.")
+      announcer.announce(message)
 
       return nil
     }
@@ -263,6 +279,20 @@ final class AddCoachViewModel {
       instagramHandle: FieldValidator.validateInstagramHandle(formState.instagramHandle),
       notes: FieldValidator.validateNotes(formState.notes)
     )
+  }
+
+  /// A refused field is cleared as soon as it is right, so Add comes back without leaving the field. Nothing is
+  /// ever added here: new errors wait for the field to be left, or for a save.
+  private func clearCorrectedErrors() {
+    guard formErrors.hasErrors else { return }
+    let current = validateAllFields()
+    if current.firstName == nil { formErrors.firstName = nil }
+    if current.lastName == nil { formErrors.lastName = nil }
+    if current.email == nil { formErrors.email = nil }
+    if current.phone == nil { formErrors.phone = nil }
+    if current.twitterHandle == nil { formErrors.twitterHandle = nil }
+    if current.instagramHandle == nil { formErrors.instagramHandle = nil }
+    if current.notes == nil { formErrors.notes = nil }
   }
 
   /// Announces form errors for VoiceOver users

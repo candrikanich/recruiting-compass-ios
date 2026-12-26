@@ -12,14 +12,19 @@ import SwiftUI
 struct MoreMenuView: View {
   @State private var path = NavigationPath()
   @Binding var externalPath: [MorePath]
+  /// The section on screen, nil at the menu root; lets the root move it to the sidebar on a size change.
+  @Binding var visibleSection: MoreMenuSection?
   var notificationsViewModel: NotificationsListViewModel
-  @Environment(FamilyManager.self) private var familyManager
-  @Environment(AuthManager.self) private var authManager
   @Environment(FeatureFlagStore.self) private var featureFlags: FeatureFlagStore?
 
-  init(notificationsViewModel: NotificationsListViewModel, path: Binding<[MorePath]>? = nil) {
+  init(
+    notificationsViewModel: NotificationsListViewModel,
+    path: Binding<[MorePath]>? = nil,
+    visibleSection: Binding<MoreMenuSection?>? = nil
+  ) {
     self.notificationsViewModel = notificationsViewModel
     self._externalPath = path ?? .constant([])
+    self._visibleSection = visibleSection ?? .constant(nil)
   }
 
   var body: some View {
@@ -27,11 +32,17 @@ struct MoreMenuView: View {
       moreMenuList
         .navigationTitle("More")
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear { visibleSection = nil }
         .navigationDestination(for: MorePath.self) { morePath in
-          destinationView(for: morePath)
+          MorePathDestination(morePath: morePath, notificationsViewModel: notificationsViewModel)
+            .onAppear {
+              if case .section(let section) = morePath { visibleSection = section }
+              if let name = morePath.screenName { Analytics.screen(name) }
+            }
         }
     }
-    .onChange(of: externalPath) { _, newPath in
+    // initial: a path set before this tab was first built (a push tap, or a size change) still applies.
+    .onChange(of: externalPath, initial: true) { _, newPath in
       guard !newPath.isEmpty else { return }
       path = NavigationPath()
       newPath.forEach { path.append($0) }
@@ -39,20 +50,13 @@ struct MoreMenuView: View {
     }
   }
 
-  private var recruitingItems: [MoreMenuSection] {
-    var items: [MoreMenuSection] = [
-      .timeline, .events, .deadlines, .documents, .offers, .performance, .analytics, .activity
-    ]
-    if featureFlags.isEnabled(.inboundDrafts) { items.append(.inboundDrafts) }
-    return items
-  }
-
+  /// Same items and grouping as the iPad sidebar, so the two layouts never drift apart.
   @ViewBuilder
   private var moreMenuList: some View {
     List {
-      menuSectionView("More Recruiting Resources", items: recruitingItems)
-      menuSectionView("Player Settings", items: [.settings, .notifications, .publicProfile])
-      menuSectionView("Support", items: [.helpCenter])
+      ForEach(AppDestination.SidebarSection.allCases.filter { $0 != .main }, id: \.self) { section in
+        menuSectionView(section.header ?? "", items: section.destinations(flags: featureFlags).compactMap(\.moreSection))
+      }
     }
   }
 
@@ -62,60 +66,6 @@ struct MoreMenuView: View {
       ForEach(items) { (item: MoreMenuSection) in
         MoreMenuSectionRow(section: item, unreadCount: notificationsViewModel.unreadCount)
       }
-    }
-  }
-
-  @ViewBuilder
-  private func destinationView(for morePath: MorePath) -> some View {
-    switch morePath {
-    case .section(let menuSection):
-      sectionDestination(menuSection)
-    case .eventDetail(let eventId):
-      EventDetailView(eventId: eventId)
-    case .offerDetail(let offerId):
-      OfferDetailView(offerId: offerId)
-    case .familyManagement:
-      FamilyManagementView()
-    case .helpSection(let slug):
-      let helpSection = HelpSection(slug: slug) ?? .gettingStarted
-      HelpSectionDetailView(section: helpSection)
-    }
-  }
-
-  @ViewBuilder
-  private func sectionDestination(_ section: MoreMenuSection) -> some View {
-    switch section {
-    case .timeline:
-      RecruitingTimelineView()
-    case .events:
-      EventsListView()
-    case .deadlines:
-      DeadlinesListView()
-    case .documents:
-      DocumentsListView()
-    case .offers:
-      OffersListView()
-    case .performance:
-      PerformanceDashboardView()
-    case .analytics:
-      AnalyticsDashboardView()
-    case .activity:
-      ActivityFeedView()
-        .activityNavigation()
-    case .inboundDrafts:
-      InboundDraftsView()
-    case .helpCenter:
-      HelpCenterView()
-    case .publicProfile:
-      PublicTab(targetUserId: PublicProfileTarget.userId(
-        user: authManager.user, selectedAthleteUserId: familyManager.selectedAthlete?.userId))
-        .id(familyManager.selectedAthleteId)
-        .navigationTitle("Public profile")
-        .navigationBarTitleDisplayMode(.inline)
-    case .notifications:
-      NotificationsListView(viewModel: notificationsViewModel)
-    case .settings:
-      SettingsView()
     }
   }
 }
@@ -171,7 +121,7 @@ private struct MoreMenuRow: View {
               .foregroundStyle(.white)
               .padding(.horizontal, 8)
               .padding(.vertical, 4)
-              .background(Color.red)
+              .background(Color.Brand.red600)
               .clipShape(Capsule())
           }
         }

@@ -7,7 +7,7 @@ final class QuickCommunicationResolveTests: XCTestCase {
 
   private func coach() -> Coach {
     Coach(id: "c1", firstName: "Sam", lastName: "Smith", email: "s@x.com",
-          phone: nil, position: "Head Coach", schoolId: "s1",
+          phone: nil, position: "Head coach", schoolId: "s1",
           createdAt: "", updatedAt: "")
   }
   private func registry() -> [TemplateVariableDef] {

@@ -24,9 +24,9 @@ struct InfoRow: View {
 
 #Preview {
   VStack(spacing: 12) {
-    InfoRow(label: "Campus Address", value: "123 College Ave, Boston, MA 02115")
+    InfoRow(label: "Campus address", value: "123 College Ave, Boston, MA 02115")
     InfoRow(label: "Mascot", value: "Eagles")
-    InfoRow(label: "Undergrad Size", value: "5,000 students")
+    InfoRow(label: "Undergrad size", value: "5,000 students")
   }
   .padding()
 }

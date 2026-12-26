@@ -13,7 +13,7 @@ struct CollegeDataSection: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       HStack {
-        Text("College Data")
+        Text("College data")
           .font(.brand(.headline))
           .accessibilityAddTraits(.isHeader)
 
@@ -53,19 +53,19 @@ struct CollegeDataSection: View {
       if let info = school.academicInfo {
         VStack(alignment: .leading, spacing: 10) {
           if let size = info.undergradSize {
-            InfoRow(label: "Undergrad Size", value: size)
+            InfoRow(label: "Undergrad size", value: size)
           }
 
           if let admissionRate = info.admissionRate {
-            InfoRow(label: "Admission Rate", value: "\(Int(admissionRate * 100))%")
+            InfoRow(label: "Admission rate", value: "\(Int(admissionRate * 100))%")
           }
 
           if let tuitionIn = info.tuitionInState {
-            InfoRow(label: "Tuition (In-State)", value: "$\(Int(tuitionIn).formatted())")
+            InfoRow(label: "Tuition (in-state)", value: "$\(Int(tuitionIn).formatted())")
           }
 
           if let tuitionOut = info.tuitionOutOfState {
-            InfoRow(label: "Tuition (Out-of-State)", value: "$\(Int(tuitionOut).formatted())")
+            InfoRow(label: "Tuition (out-of-state)", value: "$\(Int(tuitionOut).formatted())")
           }
 
           if let scholarshipLine {

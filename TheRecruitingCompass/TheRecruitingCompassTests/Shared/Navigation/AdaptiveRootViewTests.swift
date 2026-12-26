@@ -7,7 +7,6 @@ final class AdaptiveRootViewTests: XCTestCase {
   nonisolated deinit {}
 
   func testCompactSizeClassRendersTabView() {
-    // AdaptiveRootView should exist and accept the same bindings as MainTabView
     let view = AdaptiveRootView(pendingPushDestination: .constant(nil))
       .environment(\.horizontalSizeClass, .compact)
     XCTAssertNotNil(view)

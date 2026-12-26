@@ -40,12 +40,12 @@ final class SkeletonListTests: XCTestCase {
   // MARK: - Reduce Motion and placeholder colour (values)
 
   func test_shimmer_stopsUnderReduceMotion() {
-    XCTAssertNil(ShimmerModifier.pulse(reduceMotion: true))
-    XCTAssertNotNil(ShimmerModifier.pulse(reduceMotion: false))
+    XCTAssertFalse(ShimmerModifier.sweeps(reduceMotion: true))
+    XCTAssertTrue(ShimmerModifier.sweeps(reduceMotion: false))
   }
 
-  /// Opacity the shimmer dims to; pinned to `ShimmerModifier.body` by `SkeletonSourceGuardTests`.
-  private let dimmestShimmerOpacity = 0.4
+  /// Opacity the shimmer rests at away from its highlight.
+  private let dimmestShimmerOpacity = ShimmerModifier.restingOpacity
 
   /// Visible against the page at the dimmest pulse, yet quieter than the content it stands in for
   /// (`slate100` is a near-white disc in dark mode, ~3.5:1).

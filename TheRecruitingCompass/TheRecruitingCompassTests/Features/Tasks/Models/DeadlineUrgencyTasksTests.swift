@@ -48,15 +48,15 @@ final class DeadlineUrgencyTasksTests: XCTestCase {
   }
 
   func testLabel_Critical() {
-    XCTAssertEqual(TaskDeadlineUrgency.critical.label, "Overdue / Due Soon")
+    XCTAssertEqual(TaskDeadlineUrgency.critical.label, "Overdue / due soon")
   }
 
   func testLabel_Urgent() {
-    XCTAssertEqual(TaskDeadlineUrgency.urgent.label, "Due This Week")
+    XCTAssertEqual(TaskDeadlineUrgency.urgent.label, "Due this week")
   }
 
   func testLabel_Upcoming() {
-    XCTAssertEqual(TaskDeadlineUrgency.upcoming.label, "Due In 2 Weeks")
+    XCTAssertEqual(TaskDeadlineUrgency.upcoming.label, "Due in 2 weeks")
   }
 
   func testLabel_NoneAndFuture_Nil() {

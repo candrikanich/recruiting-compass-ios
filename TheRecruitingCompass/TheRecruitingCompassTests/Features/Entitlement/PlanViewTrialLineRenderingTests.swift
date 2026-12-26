@@ -25,9 +25,35 @@ final class PlanViewTrialLineRenderingTests: XCTestCase {
     XCTAssertGreaterThan(parent, athlete + trialLineMinHeight)
   }
 
+  /// PlanView must pass the signed-in role to `footerCopy(for:)`: the parent footer adds the support-email sentence,
+  /// so it wraps taller than the athlete's one-sentence footer. The hosted list exposes no text, hence the height.
+  func test_parentFooterIsTallerThanAthleteFooter() throws {
+    let parent = try footerHeight(role: .parent)
+    let athlete = try footerHeight(role: .player)
+    XCTAssertGreaterThan(parent, athlete + 10, "parent \(parent), athlete \(athlete)")
+  }
+
   // MARK: - Hosting
 
   private func currentPlanCellHeight(role: UserRole, countdownVisible: Bool) throws -> CGFloat {
+    try withHostedPlan(role: role, countdownVisible: countdownVisible) { window in
+      let list = try XCTUnwrap(Self.first(UICollectionView.self, in: window))
+      return try XCTUnwrap(list.cellForItem(at: IndexPath(item: 0, section: 0))).bounds.height
+    }
+  }
+
+  /// Height of the first section's footer, the only place PlanView shows the plan coverage copy.
+  func footerHeight(role: UserRole) throws -> CGFloat {
+    try withHostedPlan(role: role, countdownVisible: true) { window in
+      let list = try XCTUnwrap(Self.first(UICollectionView.self, in: window))
+      let footers = list.visibleSupplementaryViews(ofKind: UICollectionView.elementKindSectionFooter)
+      return try XCTUnwrap(footers.map(\.bounds.height).max(), "no section footer was rendered")
+    }
+  }
+
+  private func withHostedPlan<Result>(
+    role: UserRole, countdownVisible: Bool, _ measure: (UIWindow) throws -> Result
+  ) throws -> Result {
     let root = NavigationStack { PlanView() }
       .environment(makeStore(countdownVisible: countdownVisible))
       .environment(makeAuth(role: role))
@@ -41,9 +67,7 @@ final class PlanViewTrialLineRenderingTests: XCTestCase {
     // PlanView's `.task` loads the plan from the mock; give it and the List time to settle.
     RunLoop.main.run(until: Date().addingTimeInterval(1.5))
     window.layoutIfNeeded()
-
-    let list = try XCTUnwrap(Self.first(UICollectionView.self, in: window))
-    return try XCTUnwrap(list.cellForItem(at: IndexPath(item: 0, section: 0))).bounds.height
+    return try measure(window)
   }
 
   private func makeStore(countdownVisible: Bool) -> EntitlementStore {

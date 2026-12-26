@@ -32,6 +32,19 @@ struct InviteDetails: Codable, Sendable, Equatable {
 
   var memberRole: UserRole? { UserRole(rawValue: role) }
 
+  /// "Who invited you, as what" line. A role this build doesn't know is left out, never shown raw.
+  var invitationMessage: String {
+    let joiningAs: String? = switch memberRole {
+    case .player: "an athlete"
+    case .parent: "a parent"
+    case nil: nil
+    }
+    guard let joiningAs else {
+      return inviterName.map { "\($0) invited you to join." } ?? "You've been invited to join."
+    }
+    return inviterName.map { "\($0) invited you as \(joiningAs)." } ?? "You've been invited to join as \(joiningAs)."
+  }
+
   enum CodingKeys: String, CodingKey {
     case invitationId
     case email = "invitedEmail"

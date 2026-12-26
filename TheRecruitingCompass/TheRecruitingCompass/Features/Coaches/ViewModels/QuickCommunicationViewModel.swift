@@ -19,6 +19,7 @@ final class QuickCommunicationViewModel {
 
   /// Set true after a confirmed send is logged. Drives the parent success toast.
   var didLogSend = false
+  let writeGate = WriteGate()
   /// Success toast copy for a confirmed, logged send (nil until one is logged).
   var successMessage: String?
 
@@ -297,6 +298,16 @@ final class QuickCommunicationViewModel {
     /// `false` for the specificity fields the athlete must answer in their own voice —
     /// a parent viewing the sheet sees them locked with an "ask the athlete" note.
     let editableByParent: Bool
+    /// Starter text seeded once into an untouched editor; the athlete edits it from there.
+    var prefill: String?
+    /// Warning shown while the editor still holds the unedited `prefill`.
+    var flag: String?
+
+    /// Generic on purpose and flagged until edited; the send-time reuse check still blocks it
+    /// going to a second program. Mirrors web `PROGRAM_NOTE_STARTER` (utils/communication/missingInfo.ts).
+    static let programNoteStarter =
+      "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+    static let personalizeFlag = String(localized: "Personalize this for each school")
   }
 
   /// The template's UNRESOLVED needs as ordered rows (missing-only). Empty when the template
@@ -322,7 +333,8 @@ final class QuickCommunicationViewModel {
     if authoredRef("programNote") {
       rows.append(.init(id: "programNote", title: String(localized: "Why this program?"),
         prompt: String(localized: "What draws you to this program specifically?"),
-        editor: .text(multiline: true), editableByParent: false))
+        editor: .text(multiline: true), editableByParent: false,
+        prefill: MissingInfoField.programNoteStarter, flag: MissingInfoField.personalizeFlag))
     }
     if authoredRef("fitReason") {
       rows.append(.init(id: "fitReason", title: String(localized: "Why does it fit you?"),
@@ -344,6 +356,30 @@ final class QuickCommunicationViewModel {
 
   /// Whether the "Complete your info" step has anything to collect for this template.
   var hasMissingInfo: Bool { !missingInfoFields.isEmpty }
+
+  /// Rows shown on the step, pinned when it opens. `missingInfoFields` is live (missing-only),
+  /// so without the pin a row drops off the screen as soon as its value resolves — the
+  /// seeded starter, or the athlete's first keystroke.
+  private(set) var missingInfoStepFields: [MissingInfoField] = []
+
+  /// Pin the step's rows and seed starter text into editors the athlete hasn't touched.
+  /// Keeps rows pinned on an earlier visit to the same template (back, then forward again).
+  func beginMissingInfoStep(isParent: Bool) {
+    let pinned = Set(missingInfoStepFields.map(\.id))
+    missingInfoStepFields += missingInfoFields.filter { !pinned.contains($0.id) }
+    for field in missingInfoStepFields {
+      guard let prefill = field.prefill, authoredValues[field.id] == nil,
+            !isParent || field.editableByParent else { continue }
+      authoredValues[field.id] = prefill
+    }
+  }
+
+  /// True while a row's editor still holds its unedited starter text.
+  func isUneditedStarter(_ field: MissingInfoField) -> Bool {
+    guard field.flag != nil, let prefill = field.prefill else { return false }
+    let current = (authoredValues[field.id] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+    return current == prefill
+  }
 
   // MARK: - Intended-major pre-send prompt
 
@@ -411,6 +447,7 @@ final class QuickCommunicationViewModel {
   /// handled either way so the ensuing send proceeds.
   func confirmQuestionnaireCompleted() async {
     questionnairePromptHandled = true
+    guard await !writeGate.blocksWrite() else { return }
     do {
       try await schoolsService.updateQuestionnaireCompleted(id: coach.schoolId, completed: true)
       await loadResolverInputs()
@@ -561,6 +598,7 @@ final class QuickCommunicationViewModel {
     questionnairePromptHandled = false
     questionnaireMarkedCompleted = false
     intendedMajorDraft = ""
+    missingInfoStepFields = []
   }
 
   /// Toggled by the questionnaire row on the unified step; `commitMissingInfo` persists

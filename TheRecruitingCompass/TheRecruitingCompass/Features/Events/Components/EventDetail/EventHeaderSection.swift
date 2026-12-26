@@ -36,14 +36,14 @@ struct EventHeaderSection: View {
           .accessibilityLabel(String(localized: "Source: \(EventSource(rawValue: source)?.displayName ?? source)"))
       }
     } header: {
-      Text("Event Info")
+      Text("Event info")
     }
   }
 
   private var statusLabel: String {
     if event.attended { return "Attended" }
     if event.registered { return "Registered" }
-    return "Not Registered"
+    return "Not registered"
   }
 
   private var timeRangeText: String? {

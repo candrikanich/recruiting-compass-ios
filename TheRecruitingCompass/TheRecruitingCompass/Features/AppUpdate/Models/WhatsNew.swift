@@ -25,7 +25,7 @@ enum WhatsNewCatalog {
       highlights: [
         WhatsNewHighlight(
           systemImage: "person.2",
-          title: "Switch Families",
+          title: "Switch families",
           detail: "Parents in more than one family can now switch between them from the Dashboard."
         )
       ]
@@ -35,7 +35,7 @@ enum WhatsNewCatalog {
       highlights: [
         WhatsNewHighlight(
           systemImage: "person.badge.plus",
-          title: "Start Before Your Athlete",
+          title: "Start before your athlete",
           detail: "Parents can sign up first, add a school and see next steps before their athlete joins."
         )
       ]
@@ -45,8 +45,58 @@ enum WhatsNewCatalog {
       highlights: [
         WhatsNewHighlight(
           systemImage: "square.and.arrow.up",
-          title: "Share Your Offers",
+          title: "Share your offers",
           detail: "Share an offer or commitment as an image: open the school and tap Share."
+        )
+      ]
+    ),
+    WhatsNewRelease(
+      version: AppVersion(major: 1, minor: 0, patch: 10),
+      highlights: [
+        WhatsNewHighlight(
+          systemImage: "eye",
+          title: "Choose what's public",
+          detail: "Show or hide athletic details and social links on your Public profile screen."
+        )
+      ]
+    ),
+    WhatsNewRelease(
+      version: AppVersion(major: 1, minor: 0, patch: 11),
+      highlights: [
+        WhatsNewHighlight(
+          systemImage: "bookmark",
+          title: "Saved searches",
+          detail: "Save a search on Schools or Coaches and bring it back from the new Saved menu."
+        ),
+        WhatsNewHighlight(
+          systemImage: "magnifyingglass",
+          title: "Search everything",
+          detail: "Tap the magnifying glass on your Dashboard to find schools, coaches, interactions and events."
+        )
+      ]
+    ),
+    WhatsNewRelease(
+      version: AppVersion(major: 1, minor: 0, patch: 12),
+      highlights: [
+        WhatsNewHighlight(
+          systemImage: "list.bullet",
+          title: "Next up",
+          detail: "Home starts with your most useful next steps, and a new widget puts the first one on your Home Screen."
+        ),
+        WhatsNewHighlight(
+          systemImage: "square.and.arrow.up",
+          title: "Share it here",
+          detail: "On a camp page, a video or a PDF in Files, tap Share, then myCompass. Review it in the app to add it."
+        ),
+        WhatsNewHighlight(
+          systemImage: "calendar",
+          title: "One Calendar",
+          detail: "Events and deadlines are now together, with a month view."
+        ),
+        WhatsNewHighlight(
+          systemImage: "envelope",
+          title: "Recommendation letters",
+          detail: "Track who you've asked and when each letter is due, under Documents."
         )
       ]
     )

@@ -7,9 +7,9 @@ enum CoachRole: String, Codable, CaseIterable, Sendable {
 
   var displayName: String {
     switch self {
-    case .head: return String(localized: "Head Coach")
-    case .assistant: return String(localized: "Assistant Coach")
-    case .recruiting: return String(localized: "Recruiting Coordinator")
+    case .head: return String(localized: "Head coach")
+    case .assistant: return String(localized: "Assistant coach")
+    case .recruiting: return String(localized: "Recruiting coordinator")
     }
   }
 

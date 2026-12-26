@@ -4,7 +4,7 @@ import XCTest
 final class DocumentTypeTests: XCTestCase {
 
   func testLabel_highlightVideo() {
-    XCTAssertEqual(DocumentType.highlightVideo.label, "Highlight Video")
+    XCTAssertEqual(DocumentType.highlightVideo.label, "Highlight video")
   }
 
   func testLabel_allCases_haveNonEmptyLabels() {

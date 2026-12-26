@@ -499,7 +499,7 @@ final class AddInteractionViewModelTests: XCTestCase {
   // MARK: - Computed Properties Tests
 
   func testPageTitle() {
-    XCTAssertEqual(viewModel.pageTitle, "Log Interaction")
+    XCTAssertEqual(viewModel.pageTitle, "Log interaction")
   }
 
   // MARK: - Auto-advance toast (contactedAdvanceMessage)
@@ -544,7 +544,7 @@ final class AddInteractionViewModelTests: XCTestCase {
 
   func testSubmitButtonTitle_Default() {
     viewModel.isSubmitting = false
-    XCTAssertEqual(viewModel.submitButtonTitle, "Log Interaction")
+    XCTAssertEqual(viewModel.submitButtonTitle, "Log interaction")
   }
 
   func testSubmitButtonTitle_Submitting() {
@@ -666,7 +666,7 @@ final class AddInteractionViewModelTests: XCTestCase {
     let draftsAPI = MockInboundDraftsAPIService()
     let viewModel = makeDraftConfirmViewModel(draft: makeDraft(), draftsAPIService: draftsAPI)
 
-    XCTAssertEqual(viewModel.pageTitle, "Review Coach Email")
+    XCTAssertEqual(viewModel.pageTitle, "Review forwarded email")
   }
 
   func testLoadFormData_PrefillsFromMatchedDraft() async {

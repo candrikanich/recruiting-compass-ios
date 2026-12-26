@@ -5,6 +5,7 @@ import SwiftUI
 struct GuardianClaimView: View {
   @State private var viewModel: GuardianClaimViewModel
   @FocusState private var focusedField: String?
+  @State private var presentedLegal: LegalDocument?
   @Environment(\.dismiss) private var dismiss
 
   init(viewModel: GuardianClaimViewModel) {
@@ -22,7 +23,7 @@ struct GuardianClaimView: View {
               .padding(.top, 40)
           case .error(let message):
             Text(message)
-              .foregroundStyle(.red)
+              .foregroundStyle(Color.errorRed)
           case .confirmed:
             confirmedContent
           case .loaded(let details):
@@ -31,7 +32,7 @@ struct GuardianClaimView: View {
         }
         .padding(24)
       }
-      .navigationTitle("Confirm Account")
+      .navigationTitle("Confirm account")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
@@ -39,6 +40,7 @@ struct GuardianClaimView: View {
         }
       }
       .task { await viewModel.load() }
+      .sheet(item: $presentedLegal) { $0.view }
     }
   }
 
@@ -47,7 +49,7 @@ struct GuardianClaimView: View {
     VStack(alignment: .leading, spacing: 12) {
       Label("You're connected!", systemImage: "checkmark.circle.fill")
         .font(.brand(.title3, weight: .semibold))
-        .foregroundStyle(.green)
+        .foregroundStyle(Color.successGreen)
       Text("Your athlete's account is confirmed. They now have full access to coach messaging and profile publishing.")
         .foregroundStyle(.secondary)
       Button("Done") { dismiss() }
@@ -64,14 +66,14 @@ struct GuardianClaimView: View {
       if let errorMessage = viewModel.errorMessage {
         Text(errorMessage)
           .font(.brand(.caption))
-          .foregroundStyle(.red)
+          .foregroundStyle(Color.errorRed)
       }
 
       if viewModel.isAuthenticated && !viewModel.isAuthenticatedAsGuardian {
         Text("You're signed in with a different account than \(details.guardianEmail). Sign out to confirm with the right one.")
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
-        Button("Sign Out") { Task { await viewModel.signOutToSwitchAccount() } }
+        SignOutButton(role: .destructive, action: viewModel.signOutToSwitchAccount) { Text("Sign out") }
           .buttonStyle(.bordered)
       } else if viewModel.isAuthenticated {
         Button(action: { Task { await viewModel.confirm() } }) {
@@ -83,59 +85,176 @@ struct GuardianClaimView: View {
         }
         .buttonStyle(.borderedProminent)
         .disabled(viewModel.isConfirming)
+      } else if viewModel.isCreatingAccount {
+        createAccountForm(details)
       } else {
-        Text("Sign in with \(details.guardianEmail) to confirm.")
-          .font(.brand(.subheadline))
-          .foregroundStyle(.secondary)
+        signInForm(details)
+      }
+    }
+  }
 
-        LoginFormField(
-          label: String(localized: "Email"),
-          placeholder: "your.email@example.com",
-          icon: "envelope",
-          text: $viewModel.loginEmail,
-          error: .constant(nil),
-          isSecure: false,
-          keyboardType: .emailAddress,
-          textContentType: .emailAddress,
-          onBlur: {},
-          focusedField: $focusedField,
-          fieldID: "email"
-        )
-        .onSubmit { focusedField = "password" }
-        LoginFormField(
-          label: String(localized: "Password"),
-          placeholder: "Password",
-          icon: "lock",
-          text: $viewModel.loginPassword,
-          error: .constant(nil),
-          isSecure: true,
-          keyboardType: .default,
-          textContentType: .password,
-          onBlur: {},
-          focusedField: $focusedField,
-          fieldID: "password",
-          submitLabel: .done
-        )
-        .onSubmit {
-          focusedField = nil
-          Task { await viewModel.confirm() }
+  @ViewBuilder
+  private func signInForm(_ details: GuardianClaimDetails) -> some View {
+    VStack(alignment: .leading, spacing: 16) {
+      Text("Sign in with \(details.guardianEmail) to confirm.")
+        .font(.brand(.subheadline))
+        .foregroundStyle(.secondary)
+
+      LoginFormField(
+        label: String(localized: "Email"),
+        placeholder: "your.email@example.com",
+        icon: "envelope",
+        text: $viewModel.loginEmail,
+        error: .constant(nil),
+        isSecure: false,
+        keyboardType: .emailAddress,
+        textContentType: .emailAddress,
+        onBlur: {},
+        focusedField: $focusedField,
+        fieldID: "email"
+      )
+      .onSubmit { focusedField = "password" }
+      LoginFormField(
+        label: String(localized: "Password"),
+        placeholder: "Password",
+        icon: "lock",
+        text: $viewModel.loginPassword,
+        error: .constant(nil),
+        isSecure: true,
+        keyboardType: .default,
+        textContentType: .password,
+        onBlur: {},
+        focusedField: $focusedField,
+        fieldID: "password",
+        submitLabel: .done
+      )
+      .onSubmit {
+        focusedField = nil
+        Task { await viewModel.confirm() }
+      }
+
+      Button(action: { Task { await viewModel.confirm() } }) {
+        if viewModel.isConfirming {
+          ProgressView().tint(.white)
+        } else {
+          Text("Sign in & confirm")
         }
+      }
+      .buttonStyle(.borderedProminent)
+      .disabled(viewModel.isConfirming || viewModel.loginEmail.isEmpty || viewModel.loginPassword.isEmpty)
 
-        Button(action: { Task { await viewModel.confirm() } }) {
+      Button("New here? Create an account") {
+        viewModel.errorMessage = nil
+        viewModel.isCreatingAccount = true
+      }
+      .font(.brand(.footnote))
+      .accessibilityIdentifier("guardianClaim.showCreateAccount")
+    }
+    .keyboardFieldNavigation(focusedField: $focusedField, order: ["email", "password"])
+  }
+
+  @ViewBuilder
+  private func createAccountForm(_ details: GuardianClaimDetails) -> some View {
+    VStack(alignment: .leading, spacing: 16) {
+      Text("Create your account with \(details.guardianEmail) to confirm.")
+        .font(.brand(.subheadline))
+        .foregroundStyle(.secondary)
+
+      LoginFormField(
+        label: String(localized: "First name"),
+        placeholder: "John",
+        icon: "person",
+        text: $viewModel.signupFirstName,
+        error: .constant(nil),
+        isSecure: false,
+        keyboardType: .default,
+        textContentType: .givenName,
+        onBlur: {},
+        focusedField: $focusedField,
+        fieldID: "firstName"
+      )
+      .onSubmit { focusedField = "lastName" }
+      LoginFormField(
+        label: String(localized: "Last name"),
+        placeholder: "Smith",
+        icon: "person",
+        text: $viewModel.signupLastName,
+        error: .constant(nil),
+        isSecure: false,
+        keyboardType: .default,
+        textContentType: .familyName,
+        onBlur: {},
+        focusedField: $focusedField,
+        fieldID: "lastName"
+      )
+      .onSubmit { focusedField = "signupPassword" }
+      signupPasswordFields
+
+      TermsCheckbox(
+        isChecked: $viewModel.signupAgreeToTerms,
+        onTermsPressed: { presentedLegal = .termsOfService },
+        onPrivacyPressed: { presentedLegal = .privacyPolicy }
+      )
+
+      Button(
+        action: { Task { await viewModel.createAccountAndConfirm() } },
+        label: {
           if viewModel.isConfirming {
             ProgressView().tint(.white)
           } else {
-            Text("Sign In & Confirm")
+            Text("Create account & confirm")
           }
         }
-        .buttonStyle(.borderedProminent)
-        .disabled(viewModel.isConfirming || viewModel.loginEmail.isEmpty || viewModel.loginPassword.isEmpty)
+      )
+      .buttonStyle(.borderedProminent)
+      .disabled(viewModel.isConfirming)
+      .accessibilityIdentifier("guardianClaim.createAccount")
 
-        Text("Don't have an account yet? Create one with this same email from the app's sign-in screen, then come back to this link.")
-          .font(.brand(.caption))
-          .foregroundStyle(.secondary)
+      Button("Already have an account? Sign in") {
+        viewModel.errorMessage = nil
+        viewModel.isCreatingAccount = false
       }
+      .font(.brand(.footnote))
+      .accessibilityIdentifier("guardianClaim.showSignIn")
     }
-    .keyboardFieldNavigation(focusedField: $focusedField, order: ["email", "password"])
+    .keyboardFieldNavigation(
+      focusedField: $focusedField,
+      order: ["firstName", "lastName", "signupPassword", "signupConfirmPassword"]
+    )
+  }
+
+  @ViewBuilder
+  private var signupPasswordFields: some View {
+    LoginFormField(
+      label: String(localized: "Password"),
+      placeholder: "Create a strong password",
+      icon: "lock",
+      text: $viewModel.signupPassword,
+      error: .constant(nil),
+      isSecure: true,
+      keyboardType: .default,
+      textContentType: .newPassword,
+      onBlur: {},
+      focusedField: $focusedField,
+      fieldID: "signupPassword"
+    )
+    .onSubmit { focusedField = "signupConfirmPassword" }
+    PasswordStrengthIndicator(password: viewModel.signupPassword)
+      .padding(.horizontal, 16)
+    LoginFormField(
+      label: String(localized: "Confirm password"),
+      placeholder: "Re-enter your password",
+      icon: "lock.fill",
+      text: $viewModel.signupConfirmPassword,
+      error: .constant(nil),
+      isSecure: true,
+      keyboardType: .default,
+      textContentType: .newPassword,
+      onBlur: {},
+      focusedField: $focusedField,
+      fieldID: "signupConfirmPassword",
+      submitLabel: .done
+    )
+    .onSubmit { focusedField = nil }
   }
 }

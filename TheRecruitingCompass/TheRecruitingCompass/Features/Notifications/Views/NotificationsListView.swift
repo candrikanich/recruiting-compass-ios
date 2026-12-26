@@ -2,6 +2,7 @@ import SwiftUI
 
 struct NotificationsListView: View {
   @State private var viewModel: NotificationsListViewModel
+  @Environment(AuthManager.self) private var authManager
   @Environment(FamilyManager.self) private var familyManager
   @Environment(FeatureFlagStore.self) private var featureFlags: FeatureFlagStore?
 
@@ -82,7 +83,7 @@ struct NotificationsListView: View {
       .task {
         await viewModel.fetchNotifications()
       }
-      .alert("Delete Notification", isPresented: $showDeleteAlert) {
+      .alert("Delete notification", isPresented: $showDeleteAlert) {
         Button("Cancel", role: .cancel) {
           pendingDeleteId = nil
         }
@@ -95,7 +96,7 @@ struct NotificationsListView: View {
       } message: {
         Text("Are you sure you want to delete this notification?")
       }
-      .alert("Clear Read Notifications", isPresented: $showClearReadAlert) {
+      .alert("Clear read notifications", isPresented: $showClearReadAlert) {
         Button("Cancel", role: .cancel) {}
         Button("Clear", role: .destructive) {
           Task { await viewModel.deleteAllRead() }
@@ -115,12 +116,7 @@ struct NotificationsListView: View {
       SchoolDetailView(schoolId: id)
 
     case .interactionDetail(let id):
-      if let familyUnitId = familyManager.familyUnitId {
-        InteractionDetailView(interactionId: id, familyUnitId: familyUnitId)
-      } else {
-        Text("Unable to load interaction details")
-          .foregroundStyle(.secondary)
-      }
+      interactionDetail(id: id)
 
     case .offerDetail(let id):
       OfferDetailView(offerId: id)
@@ -134,8 +130,24 @@ struct NotificationsListView: View {
     case .familyManagement:
       FamilyManagementView()
 
+    case .profileContacts:
+      PlayerDetailsInboxDestination()
+
+    case .recommendationLetters:
+      RecommendationLettersView()
+
     case .notificationsList:
       EmptyView()
+    }
+  }
+
+  @ViewBuilder
+  private func interactionDetail(id: String) -> some View {
+    if let familyUnitId = familyManager.familyUnitId {
+      InteractionDetailView(interactionId: id, familyUnitId: familyUnitId)
+    } else {
+      Text("Unable to load interaction details")
+        .foregroundStyle(.secondary)
     }
   }
 }

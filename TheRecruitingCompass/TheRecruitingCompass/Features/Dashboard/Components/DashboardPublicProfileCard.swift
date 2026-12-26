@@ -38,8 +38,8 @@ struct DashboardPublicProfileCard: View {
     .frame(maxWidth: .infinity, alignment: .leading)
     .background(Color.Surface.card)
     .clipShape(RoundedRectangle(cornerRadius: 16))
-    .task { await vm.load() }
-    .sheet(isPresented: $showEditor, onDismiss: { Task { await vm.load() } }) {
+    .task { await vm.load(includeSchools: false) }
+    .sheet(isPresented: $showEditor, onDismiss: { Task { await vm.load(includeSchools: false) } }) {
       NavigationStack {
         PublicTab(targetUserId: targetUserId)
           .navigationTitle("Public profile")

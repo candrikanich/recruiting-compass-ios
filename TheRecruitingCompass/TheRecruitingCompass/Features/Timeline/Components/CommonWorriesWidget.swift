@@ -10,6 +10,7 @@ struct CommonWorriesWidget: View {
   let phase: TimelinePhase
 
   @State private var expandedIDs: Set<String> = []
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
     let worries = ParentWorry.forPhase(phase)
@@ -28,7 +29,7 @@ struct CommonWorriesWidget: View {
             worry: worry,
             isExpanded: expandedIDs.contains(worry.id),
             onToggle: {
-              withAnimation(.easeInOut(duration: 0.2)) {
+              Motion.withMotion(Motion.expand, reduceMotion: reduceMotion) {
                 if expandedIDs.contains(worry.id) {
                   expandedIDs.remove(worry.id)
                 } else {

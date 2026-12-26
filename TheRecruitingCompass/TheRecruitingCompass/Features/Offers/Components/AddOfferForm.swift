@@ -10,7 +10,7 @@ struct AddOfferForm: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
-      Text("Log New Offer")
+      Text("Log new offer")
         .font(.brand(.headline))
         .accessibilityAddTraits(.isHeader)
 
@@ -20,7 +20,7 @@ struct AddOfferForm: View {
         isDisabled: isSubmitting
       )
 
-      Picker("Offer Type", selection: $formState.offerType) {
+      Picker("Offer type", selection: $formState.offerType) {
         ForEach(OfferType.selectableCases, id: \.self) { type in
           Text(type.displayName).tag(type)
         }
@@ -44,7 +44,7 @@ struct AddOfferForm: View {
       }
 
       VStack(alignment: .leading, spacing: 4) {
-        Text("Scholarship Amount")
+        Text("Scholarship amount")
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
 
@@ -55,10 +55,10 @@ struct AddOfferForm: View {
           .accessibilityLabel(String(localized: "Scholarship amount in dollars"))
       }
 
-      DatePicker("Offer Date", selection: $formState.offerDate, displayedComponents: .date)
+      DatePicker("Offer date", selection: $formState.offerDate, displayedComponents: .date)
         .accessibilityLabel(String(localized: "Offer date"))
 
-      Toggle("Has Deadline", isOn: $formState.hasDeadline)
+      Toggle("Has deadline", isOn: $formState.hasDeadline)
         .accessibilityLabel(String(localized: "Offer has a deadline"))
 
       if formState.hasDeadline {
@@ -110,7 +110,7 @@ struct AddOfferForm: View {
             ProgressView()
               .frame(minWidth: 44, minHeight: 44)
           } else {
-            Text("Save Offer")
+            Text("Save offer")
               .fontWeight(.semibold)
               .frame(minHeight: 44)
           }

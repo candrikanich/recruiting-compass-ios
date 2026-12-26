@@ -18,12 +18,12 @@ final class CoachDetailSendProfileRenderTests: XCTestCase {
     func testRenderedCoachScreenLoadsSendProfileStateForItsOwnCoach() async {
         let auth = MockAuthManager()
         auth.setMockUser(User(
-            id: "u1", email: "o@x.com", emailConfirmedAt: nil, fullName: "Owen Andrikanich",
+            id: "u1", email: "o@x.com", emailConfirmedAt: nil, fullName: "Sam Carter",
             createdAt: "", updatedAt: "", role: nil, dateOfBirth: nil
         ))
         let service = MockPublicProfileManaging()
         service.stubProfile = PlayerProfile(
-            id: "p1", userId: "u1", familyUnitId: "f1", hashSlug: "ab", vanitySlug: "owen", isPublished: true,
+            id: "p1", userId: "u1", familyUnitId: "f1", hashSlug: "ab", vanitySlug: "sam", isPublished: true,
             bio: nil, headerColor: "slate", showAcademics: true, showAthletic: true, showFilm: true,
             showSchools: true, createdAt: "", updatedAt: ""
         )

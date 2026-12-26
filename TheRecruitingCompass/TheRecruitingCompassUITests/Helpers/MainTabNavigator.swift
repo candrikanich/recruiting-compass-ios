@@ -1,7 +1,7 @@
 import XCTest
 
-/// Centralized navigation for the 5-tab `MainTabView`
-/// (Dashboard / Schools / Coaches / Interactions / More).
+/// Centralized navigation for the compact tab bar of `AdaptiveRootView`
+/// (Home / Schools / Coaches / Interactions / More). Search opens from the Home header.
 ///
 /// Tab-bar buttons report `isHittable == false` while a tall scroll view (e.g.
 /// the Dashboard) is on screen, so a plain `.tap()` silently no-ops. Every tap
@@ -12,7 +12,7 @@ struct MainTabNavigator {
   let app: XCUIApplication
 
   enum Tab: String {
-    case dashboard = "Dashboard"
+    case dashboard = "Home"
     case schools = "Schools"
     case coaches = "Coaches"
     case interactions = "Interactions"
@@ -53,7 +53,7 @@ struct MainTabNavigator {
     let row = app.buttons.matching(
       NSPredicate(format: "label BEGINSWITH %@", title)
     ).firstMatch
-    // Lower sections (e.g. "Player Settings") aren't in the lazy List until scrolled to.
+    // Lower sections (e.g. "Account") aren't in the lazy List until scrolled to.
     for _ in 0..<6 where !(row.waitForExistence(timeout: 2) && row.isHittable) {
       app.swipeUp()
     }
@@ -62,11 +62,9 @@ struct MainTabNavigator {
     return app.navigationBars[navigationTitle ?? title].waitForExistence(timeout: 10)
   }
 
-  /// The More row for Settings is titled "Player details" (`MoreMenuSection`), but the
-  /// screen it pushes is still titled "Settings".
   @discardableResult
   func goToSettings() -> Bool {
-    goToMoreSection("Player details", navigationTitle: "Settings")
+    goToMoreSection("Settings")
   }
 
   /// Taps even when XCUITest reports the element as not hittable.

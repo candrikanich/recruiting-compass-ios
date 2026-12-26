@@ -175,10 +175,107 @@ struct FamilyManagerTests {
     let sut = FamilyManager(familyService: service, authManager: auth, inboundDraftsService: inbound)
 
     await sut.loadFamilyData()
+    await sut.familyLabelsLoad?.value
 
     #expect(sut.familyLabels == ["family-a": "Alex's Family"])
     sut.reset()
     #expect(sut.familyLabels.isEmpty)
+  }
+
+  // MARK: - Family label cache (#842)
+
+  private final class TestClock: @unchecked Sendable {
+    var current = Date(timeIntervalSince1970: 1_000_000)
+    func advance(_ seconds: TimeInterval) { current = current.addingTimeInterval(seconds) }
+  }
+
+  private struct LabelRig {
+    let sut: FamilyManager
+    let service: MockFamilyService
+    let inbound: MockInboundDraftsAPIService
+    let clock: TestClock
+  }
+
+  private func labelRig(familyIds: [String] = ["family-a"]) -> LabelRig {
+    let service = MockFamilyService()
+    let auth = MockAuthManager()
+    auth.setMockUser(user("parent-a", role: .parent))
+    let inbound = MockInboundDraftsAPIService()
+    inbound.addressesToReturn = familyIds.map {
+      InboundFamilyAddress(familyUnitId: $0, familyName: "My Family", familyLabel: "Label \($0)", address: "x")
+    }
+    service.stubbedMemberships = familyIds.map { member(id: "m-\($0)", userId: "parent-a", familyUnitId: $0, role: "parent") }
+    let clock = TestClock()
+    let sut = FamilyManager(
+      familyService: service, authManager: auth, inboundDraftsService: inbound, now: { clock.current }
+    )
+    return LabelRig(sut: sut, service: service, inbound: inbound, clock: clock)
+  }
+
+  private func load(_ rig: LabelRig, forceFresh: Bool = false) async {
+    await rig.sut.loadFamilyData(forceFresh: forceFresh)
+    await rig.sut.familyLabelsLoad?.value
+  }
+
+  @Test func repeatedLoadsWithUnchangedFamiliesFetchLabelsOnce() async {
+    let rig = labelRig()
+    await load(rig)
+    await load(rig)
+    await load(rig)
+    #expect(rig.inbound.forwardingAddressCallCount == 1)
+    #expect(rig.sut.familyLabels == ["family-a": "Label family-a"])
+  }
+
+  @Test func changedFamilySetRefetchesLabels() async {
+    let rig = labelRig()
+    await load(rig)
+    rig.service.stubbedMemberships = ["family-a", "family-b"].map {
+      member(id: "m-\($0)", userId: "parent-a", familyUnitId: $0, role: "parent")
+    }
+    await load(rig)
+    #expect(rig.inbound.forwardingAddressCallCount == 2)
+    rig.service.stubbedMemberships = [member(id: "m-family-b", userId: "parent-a", familyUnitId: "family-b", role: "parent")]
+    await load(rig)
+    #expect(rig.inbound.forwardingAddressCallCount == 3)
+  }
+
+  @Test func forceFreshLoadRefetchesLabels() async {
+    let rig = labelRig()
+    await load(rig)
+    await load(rig, forceFresh: true)
+    #expect(rig.inbound.forwardingAddressCallCount == 2)
+  }
+
+  @Test func labelsOlderThanTheTTLAreRefetched() async {
+    let rig = labelRig()
+    await load(rig)
+    rig.clock.advance(FamilyManager.labelsTTL - 1)
+    await load(rig)
+    #expect(rig.inbound.forwardingAddressCallCount == 1)
+    rig.clock.advance(2)
+    await load(rig)
+    #expect(rig.inbound.forwardingAddressCallCount == 2)
+  }
+
+  @Test func resetDropsTheLabelCacheSoTheNextAccountRefetches() async {
+    let rig = labelRig()
+    await load(rig)
+    rig.sut.reset()
+    #expect(rig.sut.familyLabels.isEmpty)
+    await load(rig)
+    #expect(rig.inbound.forwardingAddressCallCount == 2)
+  }
+
+  @Test func failedLabelFetchDoesNotMarkTheCacheFresh() async {
+    let rig = labelRig()
+    rig.inbound.errorToThrow = URLError(.notConnectedToInternet)
+    await load(rig)
+    rig.inbound.errorToThrow = nil
+    await load(rig)
+    #expect(rig.inbound.forwardingAddressCallCount == 2)
+    #expect(rig.sut.familyLabels == ["family-a": "Label family-a"])
+    await load(rig)
+    #expect(rig.inbound.forwardingAddressCallCount == 2)
   }
 
   // MARK: - Family-required gate state (#396)

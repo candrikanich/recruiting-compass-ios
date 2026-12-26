@@ -12,7 +12,7 @@ final class DocumentDetailScreenObject {
   // MARK: - Navigation
 
   var backButton: XCUIElement {
-    app.buttons["Back to Documents"]
+    app.buttons["Back to documents"]
   }
 
   // MARK: - Loading / Error States
@@ -26,7 +26,7 @@ final class DocumentDetailScreenObject {
   }
 
   var returnToDocumentsButton: XCUIElement {
-    app.buttons["Return to Documents"]
+    app.buttons["Return to documents"]
   }
 
   var retryButton: XCUIElement {
@@ -50,7 +50,7 @@ final class DocumentDetailScreenObject {
   // MARK: - Sections
 
   var versionHistoryHeader: XCUIElement {
-    app.staticTexts["Version History"]
+    app.staticTexts["Version history"]
   }
 
   var previewHeader: XCUIElement {
@@ -58,13 +58,13 @@ final class DocumentDetailScreenObject {
   }
 
   var uploadNewVersionButton: XCUIElement {
-    app.buttons["Upload New Version"]
+    app.buttons["Upload new version"]
   }
 
   // MARK: - Delete Confirmation Dialog
 
   var deleteConfirmationTitle: XCUIElement {
-    app.staticTexts["Delete Document"]
+    app.staticTexts["Delete document"]
   }
 
   var deleteConfirmButton: XCUIElement {
@@ -78,7 +78,7 @@ final class DocumentDetailScreenObject {
   // MARK: - Restore Version Dialog
 
   var restoreConfirmationTitle: XCUIElement {
-    app.staticTexts["Restore Version"]
+    app.staticTexts["Restore version"]
   }
 
   var restoreConfirmButton: XCUIElement {
@@ -98,7 +98,7 @@ final class DocumentDetailScreenObject {
   }
 
   func tapFirstDocument() -> Bool {
-    let types = ["Highlight Video", "Transcript", "Resume", "Recommendation Letter", "Questionnaire", "Stats Sheet"]
+    let types = ["Highlight video", "Transcript", "Resume", "Recommendation letter", "Questionnaire", "Stats sheet"]
     for type in types {
       let card = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", type)).firstMatch
       if card.waitForExistence(timeout: 3) {

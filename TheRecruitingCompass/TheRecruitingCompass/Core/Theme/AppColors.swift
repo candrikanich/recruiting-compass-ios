@@ -35,21 +35,24 @@ extension Color {
     static let clay700 = Color(hex: "573719")
     // Emerald — success, completed, inbound
     static let emerald100 = Color(hex: "d1fae5")
-    static let emerald200 = Color(hex: "bbf7d0")
+    static let emerald200 = Color(hex: "a7f3d0")
     static let emerald500 = Color(hex: "10b981")
     static let emerald600 = Color(hex: "059669")
     static let emerald700 = Color(hex: "047857")
     static let emerald800 = Color(hex: "065f46")
     static let emerald900 = Color(hex: "064e3b")
     // Orange — warning, pending, reach
-    static let orange100 = Color(hex: "ffedd5")
+    static let orange100 = Color(hex: "ffeee5")
+    static let orange200 = Color(hex: "fed7aa")
     static let orange500 = Color(hex: "f97316")
     static let orange600 = Color(hex: "ea580c")
     static let orange700 = Color(hex: "c2410c")
     static let orange800 = Color(hex: "9a3412")
+    static let orange900 = Color(hex: "7c2d12")
     // Red — error, danger, destructive, negative
     static let red100 = Color(hex: "fee2e2")
     static let red200 = Color(hex: "fecaca")
+    static let red400 = Color(hex: "f87171")
     static let red500 = Color(hex: "ef4444")
     static let red600 = Color(hex: "dc2626")
     static let red700 = Color(hex: "b91c1c")
@@ -81,9 +84,9 @@ extension Color {
   // MARK: - Semantic Aliases
   enum Semantic {
     static let actionPrimary = Color.accentPrimary
-    static let success = Color.Brand.emerald600
-    static let warning = Color.Brand.orange600
-    static let danger = Color.Brand.red600
+    static let success = Color(light: Color.Brand.emerald600, dark: Color(hex: "2fb386"))
+    static let warning = Color(light: Color.Brand.orange600, dark: Color.Brand.orange500)
+    static let danger = Color(light: Color.Brand.red600, dark: Color.Brand.red400)
     static let muted = Color.Brand.slate500
   }
 
@@ -101,16 +104,17 @@ extension Color {
   static let accentPrimary = Color(light: Color.Brand.forest600, dark: Color.Brand.forest400)
   /// Solid fill behind white text (buttons, avatars). forest-500 in dark keeps white text at 4.9:1.
   static let accentFill = Color(light: Color.Brand.forest600, dark: Color.Brand.forest500)
-  static let errorRed = Color.Brand.red600
-  static let errorBackground = Color.Brand.red100
-  static let errorBorder = Color(hex: "fecaca")
-  static let warningOrange = Color.Brand.orange700
-  static let warningBackground = Color.Brand.orange100
-  static let warningBorder = Color(hex: "fed7aa")
+  // Dark red/orange/green lift to 6:1+ on Surface.card and Surface.background (red600 is 3.6:1 there).
+  static let errorRed = Color(light: Color.Brand.red600, dark: Color.Brand.red400)
+  static let errorBackground = Color(light: Color.Brand.red100, dark: Color.Brand.red900.opacity(0.3))
+  static let errorBorder = Color(light: Color.Brand.red200, dark: Color.Brand.red700.opacity(0.6))
+  static let warningOrange = Color(light: Color.Brand.orange700, dark: Color.Brand.orange500)
+  static let warningBackground = Color(light: Color.Brand.orange100, dark: Color.Brand.orange900.opacity(0.3))
+  static let warningBorder = Color(light: Color.Brand.orange200, dark: Color.Brand.orange800.opacity(0.6))
   static let strengthOrange = Color.Brand.orange500
-  static let amberGold = Color(light: Color(hex: "b45309"), dark: Color(hex: "fbbf24"))
-  static let successGreen = Color.Brand.emerald600
-  // Warning/success banner text (e.g. ParentOnboardingBanner) — paired with Surface.warningTint/successTint.
+  static let amberGold = Color(light: Color(hex: "b45309"), dark: Color(hex: "deb241"))
+  static let successGreen = Color(light: Color.Brand.emerald600, dark: Color(hex: "2fb386"))
+  // Warning/success banner text — paired with Surface.warningTint/successTint.
   static let warningBannerTitle = Color(light: Color(hex: "78350F"), dark: Color(hex: "FDE68A"))
   static let warningBannerBody = Color(light: Color(hex: "92400E"), dark: Color(hex: "FCD34D"))
   static let successBannerIcon = Color(light: Color(hex: "15803D"), dark: Color(hex: "4ADE80"))
@@ -133,10 +137,10 @@ extension Color {
     static let brandTint       = Color(light: Color.Brand.forest50, dark: Color.Brand.forest900)
     static let brandTintBorder = Color(light: Color.Brand.forest200, dark: Color.Brand.forest700)
     static let onBrandTint     = Color(light: Color.Brand.forest700, dark: Color.Brand.forest200)
-    // Tinted status banners (e.g. ParentOnboardingBanner) — light tint on light mode, dark low-luminance tint on dark mode.
+    // Tinted status banners — light tint on light mode, dark low-luminance tint on dark mode.
     static let warningTint   = Color(light: Color(hex: "FFFBEB"), dark: Color(hex: "3A2A0A"))
     static let warningAccent = Color(light: Color(hex: "F59E0B"), dark: Color(hex: "D97706"))
-    static let warningCTA    = Color(light: Color(hex: "D97706"), dark: Color(hex: "F59E0B"))
+    static let warningCTA    = Color(light: Color(hex: "D97706"), dark: Color(hex: "D99727"))
     static let successTint   = Color(light: Color(hex: "F0FDF4"), dark: Color(hex: "0F2E1C"))
     static let successAccent = Color(light: Color(hex: "22C55E"), dark: Color(hex: "16A34A"))
   }

@@ -83,11 +83,16 @@ final class ParentOnboardingWizardViewModel {
     return email.contains("@") && email.contains(".")
   }
 
+  /// The family to invite into. Nil during onboarding, where the parent has only the one they just made.
+  private let familyUnitId: String?
+
   init(
+    familyUnitId: String? = nil,
     familyService: (any FamilyManaging)? = nil,
     authManager: (any AuthManaging)? = nil,
     onboardingService: (any OnboardingManaging)? = nil
   ) {
+    self.familyUnitId = familyUnitId
     self.familyService = familyService ?? FamilyServiceImpl(supabaseManager: .shared)
     self.authManager = authManager ?? AuthManager.shared
     self.onboardingService = onboardingService ?? OnboardingServiceImpl(supabaseManager: .shared)
@@ -120,8 +125,14 @@ final class ParentOnboardingWizardViewModel {
   }
 
   private func existingFamily() async throws -> FamilyUnit {
-    guard let userId = authManager.user?.id,
-          let family = try await familyService.getFamilyUnit(forUserId: userId) else {
+    let family: FamilyUnit? = if let familyUnitId {
+      try await familyService.getFamilyUnit(id: familyUnitId)
+    } else if let userId = authManager.user?.id {
+      try await familyService.getFamilyUnit(forUserId: userId)
+    } else {
+      nil
+    }
+    guard let family else {
       throw FamilyError.serverError("We couldn't find your family. Please sign out and back in.")
     }
     return family
@@ -142,7 +153,7 @@ final class ParentOnboardingWizardViewModel {
 
   /// Single onboarding step (matches production web: create family, save player details, straight to
   /// dashboard — no invite step, no schools-recommendation step). Inviting the athlete happens later,
-  /// from the dashboard's ParentOnboardingBanner (InviteAthleteView).
+  /// from the dashboard's ParentDayOneCard (InviteAthleteView).
   func finishOnboarding() async {
     guard isPlayerDetailsValid, !isFinishing else { return }
 
@@ -219,7 +230,7 @@ final class ParentOnboardingWizardViewModel {
 
   func sendInvite() async {
     guard isInviteStepValid else {
-      errorMessage = "Please enter a valid email address"
+      errorMessage = "Enter a valid email address"
       return
     }
 
@@ -238,7 +249,7 @@ final class ParentOnboardingWizardViewModel {
         email: inviteEmail.trimmingCharacters(in: .whitespaces),
         role: "player",
         pendingPlayerDetails: hasPlayerDetails ? pendingPlayerDetails : nil,
-        familyUnitId: nil
+        familyUnitId: familyUnitId
       )
       successMessage = "Invite sent to \(inviteEmail.trimmingCharacters(in: .whitespaces))!"
       showSuccessToast = true

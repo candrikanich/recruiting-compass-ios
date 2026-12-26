@@ -7,7 +7,7 @@ struct ProItem: View {
   var body: some View {
     HStack(spacing: 8) {
       Image(systemName: "checkmark.circle.fill")
-        .foregroundStyle(.green)
+        .foregroundStyle(Color.successGreen)
         .font(.brand(.caption))
         .accessibilityHidden(true)
 
@@ -25,7 +25,7 @@ struct ProItem: View {
     }
     .padding(.horizontal, 12)
     .padding(.vertical, 8)
-    .background(Color.green.opacity(0.1))
+    .background(Color.successGreen.opacity(0.1))
     .clipShape(.rect(cornerRadius: 8))
   }
 }

@@ -31,7 +31,7 @@ struct PrivacyPolicyView: View {
     ScrollView {
       VStack(alignment: .leading, spacing: 24) {
         if !viewModel.lastUpdated.isEmpty {
-          Text("Last Updated: \(viewModel.lastUpdated)")
+          Text("Last updated: \(viewModel.lastUpdated)")
             .font(.brand(.caption))
             .foregroundStyle(Color.secondaryText)
             .frame(maxWidth: .infinity)

@@ -9,7 +9,7 @@ struct SchoolQuickActions: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      Label("Quick Actions", systemImage: "bolt")
+      Label("Quick actions", systemImage: "bolt")
         .font(.brand(.headline))
         .foregroundStyle(.primary)
         .accessibilityAddTraits(.isHeader)
@@ -17,7 +17,7 @@ struct SchoolQuickActions: View {
       HStack(spacing: 12) {
         QuickActionButton(
           icon: "plus.message.fill",
-          title: String(localized: "Log Interaction"),
+          title: String(localized: "Log interaction"),
           style: .primary,
           action: onLogInteraction
         )
@@ -25,7 +25,7 @@ struct SchoolQuickActions: View {
         if featureFlags.isEnabled(.athleteMessages) {
           QuickActionButton(
           icon: "envelope.badge.fill",
-          title: String(localized: "Quick Comm"),
+          title: String(localized: "Quick comm"),
           style: .neutral,
           action: onQuickComm,
           isDisabled: coachCount == 0
@@ -34,7 +34,7 @@ struct SchoolQuickActions: View {
 
         QuickActionButton(
           icon: "person.2.fill",
-          title: String(localized: "Manage Coaches"),
+          title: String(localized: "Manage coaches"),
           style: .neutral,
           action: onManageCoaches
         )

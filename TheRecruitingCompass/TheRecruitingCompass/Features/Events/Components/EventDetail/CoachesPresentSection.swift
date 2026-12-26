@@ -54,7 +54,7 @@ struct CoachesPresentSection: View {
               Task { await onRemoveCoach(coach.id) }
             } label: {
               Image(systemName: "minus.circle.fill")
-                .foregroundStyle(.red)
+                .foregroundStyle(Color.errorRed)
             }
             .buttonStyle(.plain)
             .frame(minWidth: 44, minHeight: 44)
@@ -64,7 +64,7 @@ struct CoachesPresentSection: View {
         }
 
         if canAddCoach {
-          Picker("Add Coach", selection: Binding(
+          Picker("Add coach", selection: Binding(
             get: { selectedCoachId ?? "" },
             set: { selectedCoachId = $0.isEmpty ? nil : $0 }
           )) {
@@ -83,7 +83,7 @@ struct CoachesPresentSection: View {
       }
     } header: {
       HStack {
-        Text("Coaches Present")
+        Text("Coaches present")
         Spacer()
         Text("\(coachesAtEvent.count)")
           .font(.brand(.caption))

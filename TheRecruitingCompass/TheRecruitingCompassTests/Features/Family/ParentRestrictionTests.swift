@@ -11,10 +11,12 @@ final class ParentRestrictionTests: XCTestCase {
     XCTAssertFalse(message.lowercased().contains("denied"))
   }
 
-  func testBannerDetail_saysEditsAreSharedAndNotReadOnly() {
-    let detail = ParentRestriction.bannerDetail(athleteName: "Jordan")
-    XCTAssertTrue(detail.contains("shared with the whole family"))
-    XCTAssertFalse(detail.lowercased().contains("read-only"))
+  func testViewingLine_usesTheFirstNameAndNeverTheParentsOrAnEmail() {
+    XCTAssertEqual(ViewingAthleteBar.line(athleteFullName: "Sam Rivera"), "Viewing Sam's recruiting")
+    for name in [nil, "", "  ", "sam@example.com"] {
+      XCTAssertEqual(ViewingAthleteBar.line(athleteFullName: name), "Viewing your athlete's recruiting")
+    }
+    XCTAssertEqual(ViewingAthleteBar.taskNote(athleteFullName: "Sam Rivera"), "Only Sam can mark tasks complete.")
   }
 
   func testTimelineMarkComplete_parent_isRestrictedWithFriendlyNotice() async {
@@ -38,23 +40,6 @@ final class ParentRestrictionTests: XCTestCase {
     XCTAssertEqual(tasks.updateTaskStatusCallCount, 0)
     XCTAssertEqual(sut.restrictionNotice, ParentRestriction.completeTaskMessage(athleteName: "your athlete"))
     XCTAssertNil(sut.errorMessage)
-  }
-
-  func testTasksListMarkComplete_parent_surfacesSameNotice() async {
-    let tasks = MockTasksService()
-    let auth = MockAuthManager()
-    let family = ParentViewingAthleteFixture.makeFamilyManager(authManager: auth)
-    let sut = TasksListViewModel(
-      tasksService: tasks, authManager: auth, familyManager: family, cache: InMemoryCache(),
-      preferenceService: MockPreferenceService())
-    tasks.stubbedTasks = [TaskWithStatus(
-      id: "t1", title: "T", gradeLevel: 10, category: "c", required: true, hasIncompletePrerequisites: false)]
-    await sut.loadTasks()
-
-    await sut.markComplete(taskId: "t1")
-
-    XCTAssertEqual(tasks.updateTaskStatusCallCount, 0)
-    XCTAssertEqual(sut.restrictionNotice, ParentRestriction.completeTaskMessage(athleteName: "your athlete"))
   }
 
   func testTimelineMarkComplete_athlete_stillCompletes() async {

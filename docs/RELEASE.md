@@ -49,6 +49,8 @@ Copy into the release PR description.
 - [ ] Screenshots: re-shot only if the UI in them changed (`planning/app-store/`, `fastlane push_screenshots`).
 - [ ] Backend: every server change this build depends on is **already deployed to prod** (see
       "Backend compatibility").
+- [ ] Sync the checkout you run fastlane from: `git switch main && git pull --ff-only`. Both lanes read the
+      version and notes locally, and `prepare_release` refuses unless `HEAD` matches `origin/main`.
 - [ ] `fastlane prepare_release` → creates the App Store version, uploads notes, enables phased release.
 - [ ] `fastlane submit_release build:<N>` → attaches the Xcode Cloud build and submits.
 - [ ] Immediately after `submit_release`: `fastlane bump_version type:patch` on a branch → PR → merge, so `main`
@@ -168,6 +170,7 @@ entry point to a killed feature shows "Temporarily Unavailable" instead of openi
 | `guardian_claim` | The guardian-claim deep link (`/guardian/claim/<token>`) no longer opens the claim sheet |
 | `family_invites` | "Invite by Email" cards in Family Management, the dashboard parent-invite banner, the invite deep link |
 | `athlete_messages` | All coach outreach actions: email, text and Instagram on coach cards, the coach detail menu and rail, the dashboard follow-up widget, the School detail Quick Comm action and coach picker, the Event coach card email button, Coach Details "Send Profile" (section hidden, composer unreachable), and the Quick Communication menu items. Quick Communication itself refuses to open while off. No `mailto:`/`sms:` fallback anywhere (the event card now opens Quick Communication, so the guardian lock applies), so the guardian lock and send guardrails can't be bypassed. Call and the Twitter profile link stay. |
+| `share_inbox` | More-menu and sidebar "Shared items" and the Home card; the list itself refuses to open. It can't remove the app from the system share sheet. |
 
 ```sql
 -- Switch a feature off

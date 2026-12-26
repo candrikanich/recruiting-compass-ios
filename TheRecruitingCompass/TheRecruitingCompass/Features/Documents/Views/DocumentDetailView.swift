@@ -50,19 +50,22 @@ struct DocumentDetailView: View {
     .refreshable {
       await viewModel.loadDocument()
     }
+    .writeGated(by: viewModel.writeGate)
     .sheet(isPresented: $viewModel.showEditSheet) {
       DocumentEditSheet(viewModel: viewModel)
+        .errorAlert($viewModel.errorMessage)
     }
     .sheet(isPresented: $viewModel.showShareModal) {
       DocumentShareSheet(viewModel: viewModel)
+        .errorAlert($viewModel.errorMessage)
     }
-    .confirmationDialog("Delete Document", isPresented: $viewModel.showDeleteConfirmation, titleVisibility: .visible) {
+    .confirmationDialog("Delete document", isPresented: $viewModel.showDeleteConfirmation, titleVisibility: .visible) {
       Button("Delete", role: .destructive) { Task { await viewModel.deleteDocument() } }
       Button("Cancel", role: .cancel) {}
     } message: {
       Text("Are you sure you want to delete this document? This action cannot be undone.")
     }
-    .confirmationDialog("Restore Version", isPresented: $viewModel.showRestoreConfirmation, titleVisibility: .visible) {
+    .confirmationDialog("Restore version", isPresented: $viewModel.showRestoreConfirmation, titleVisibility: .visible) {
       Button("Restore") { Task { await viewModel.restoreVersion() } }
       Button("Cancel", role: .cancel) {
         viewModel.versionToRestore = nil
@@ -72,7 +75,7 @@ struct DocumentDetailView: View {
     }
     .alert("Error", isPresented: $viewModel.isShowingErrorAlert) {
       Button("Retry") { Task { await viewModel.loadDocument() } }
-      Button("OK", role: .cancel) { viewModel.clearError() }
+      Button("Got it", role: .cancel) { viewModel.clearError() }
     } message: {
       Text(viewModel.errorMessage ?? "")
     }
@@ -128,7 +131,7 @@ struct DocumentDetailView: View {
     } description: {
       Text("This document may have been deleted or moved.")
     } actions: {
-      Button("Return to Documents") { dismiss() }
+      Button("Return to documents") { dismiss() }
         .accessibilityLabel(String(localized: "Return to Documents"))
     }
   }
@@ -154,7 +157,7 @@ struct DocumentDetailView: View {
   @ToolbarContentBuilder
   private var toolbarContent: some ToolbarContent {
     ToolbarItem(placement: .cancellationAction) {
-      Button("Back to Documents") { dismiss() }
+      Button("Back to documents") { dismiss() }
         .accessibilityLabel(String(localized: "Back to Documents"))
     }
   }
@@ -184,7 +187,10 @@ struct DocumentDetailView: View {
           versions: viewModel.versions,
           isUploadingNewVersion: viewModel.isUploadingNewVersion,
           uploadProgress: viewModel.uploadProgress,
-          onUploadTap: { showFileImporter = true },
+          onUploadTap: {
+            guard !viewModel.writeGate.blocksWrite() else { return }
+            showFileImporter = true
+          },
           onRestore: { viewModel.confirmRestore(version: $0) }
         )
       }

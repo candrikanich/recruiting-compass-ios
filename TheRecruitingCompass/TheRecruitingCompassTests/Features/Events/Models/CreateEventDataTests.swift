@@ -213,8 +213,8 @@ final class CreateEventDataTests: XCTestCase {
   func testEventType_displayNames() {
     XCTAssertEqual(EventType.showcase.displayName, "Showcase")
     XCTAssertEqual(EventType.camp.displayName, "Camp")
-    XCTAssertEqual(EventType.officialVisit.displayName, "Official Visit")
-    XCTAssertEqual(EventType.unofficialVisit.displayName, "Unofficial Visit")
+    XCTAssertEqual(EventType.officialVisit.displayName, "Official visit")
+    XCTAssertEqual(EventType.unofficialVisit.displayName, "Unofficial visit")
     XCTAssertEqual(EventType.game.displayName, "Game")
   }
 
@@ -236,7 +236,7 @@ final class CreateEventDataTests: XCTestCase {
   func testEventSource_displayNames() {
     XCTAssertEqual(EventSource.email.displayName, "Email")
     XCTAssertEqual(EventSource.flyer.displayName, "Flyer")
-    XCTAssertEqual(EventSource.webSearch.displayName, "Web Search")
+    XCTAssertEqual(EventSource.webSearch.displayName, "Web search")
     XCTAssertEqual(EventSource.recommendation.displayName, "Recommendation")
     XCTAssertEqual(EventSource.friend.displayName, "Friend")
     XCTAssertEqual(EventSource.other.displayName, "Other")
@@ -352,7 +352,7 @@ final class CreateEventDataTests: XCTestCase {
     let json = """
     {
       "id": "s1",
-      "name": "Unknown School",
+      "name": "Unknown school",
       "location": null
     }
     """.data(using: .utf8)!

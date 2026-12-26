@@ -9,11 +9,14 @@ struct OtherCoachSheet: View {
   var body: some View {
     NavigationStack {
       Form {
-        Section("Coach Name") {
-          TextField("Enter coach name", text: $coachName)
-            .textContentType(.name)
-            .accessibilityLabel(String(localized: "Coach name field"))
-            .accessibilityHint("Enter the name of a coach not in the system")
+        Section("Coach name") {
+          LabeledContent("Coach name") {
+            TextField("Enter coach name", text: $coachName)
+              .textContentType(.name)
+              .accessibilityLabel(String(localized: "Coach name field"))
+              .accessibilityHint("Enter the name of a coach not in the system")
+              .multilineTextAlignment(.trailing)
+          }
         }
 
         Section {
@@ -26,7 +29,7 @@ struct OtherCoachSheet: View {
           .frame(maxWidth: .infinity)
         }
       }
-      .navigationTitle("Other Coach")
+      .navigationTitle("Other coach")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {

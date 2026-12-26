@@ -24,7 +24,8 @@ enum FaqEntries {
         It's free right now. Every family that signs up by January 31, 2027 keeps full access free for \
         life — no card, no catch. Sibling families added to a founding family by January 31, 2027 are free for \
         life too. After the founding window closes, new families get a 30-day free trial, then pricing is per \
-        player: each player's family has its own plan, and each sibling's family costs less.
+        athlete: $99/year or $12.99/month for one athlete, and $147.99/year or $19.49/month for two athletes. \
+        These are US prices. For three or more athletes, email support@therecruitingcompass.com.
         """
     ),
     FaqEntry(
@@ -42,8 +43,7 @@ enum FaqEntries {
       question: "What's the difference between the web app and the iOS app?",
       answer: """
         Same account, same data, synced automatically — use whichever is handy. The iOS app covers everyday \
-        recruiting work; a few tools (reports, advanced search, recommendation letters) are web-only for \
-        now.
+        recruiting work; the Reports page is web-only.
         """
     ),
     FaqEntry(
@@ -94,8 +94,18 @@ enum FaqEntries {
       answer: """
         Yes. Parents and athletes join one family account — by email invite or Family Code — and see the \
         same schools, coaches, interactions, and timeline. Each family is built around one \
-        athlete; a parent with more than one athlete joins each athlete's family and switches between them \
-        from the header.
+        athlete; a parent with more than one athlete joins each athlete's family and taps Switch on \
+        Home to move between them.
+        """
+    ),
+    FaqEntry(
+      id: "parent-before-athlete",
+      category: "family",
+      question: "I signed up before my athlete. What do I see?",
+      answer: """
+        Home shows what you can do now: add schools, coaches, camps and showcases, and invite your \
+        athlete. It also shows the steps for their grade, which are read-only for you. Once your athlete joins, \
+        they see everything you added, and anything they enter themselves replaces the details you gave.
         """
     ),
     FaqEntry(
@@ -114,7 +124,7 @@ enum FaqEntries {
       category: "account",
       question: "Is my data private?",
       answer: """
-        Your recruiting data is private to your family, and we don't sell it. A public player profile only \
+        Your recruiting data is private to your family, and we don't sell it. A public athlete profile only \
         exists if you publish one, and you choose who gets the link. You can export your data or delete your \
         account anytime — deletion is final after 30 days, and you can cancel it before then.
         """
@@ -173,6 +183,16 @@ enum FaqEntries {
       answer: """
         Uploading a document doesn't share it automatically — you choose which schools can see it. Open the \
         document and add the school under sharing.
+        """
+    ),
+    FaqEntry(
+      id: "analytics-opt-out",
+      category: "account",
+      question: "Can I turn off analytics?",
+      answer: """
+        Yes. Turn off Share usage analytics in Settings → Privacy. We stop collecting how you use the app, \
+        and it was never used for advertising. Error reports still reach us so we can fix problems. The \
+        setting follows your account.
         """
     )
   ]

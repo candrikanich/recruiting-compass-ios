@@ -79,7 +79,7 @@ private struct SignupBackButtonView: View {
           Text("Back")
             .font(.brand(.footnote, weight: .semibold))
         }
-        .foregroundStyle(Color.darkSlate)
+        .foregroundStyle(.white)
       }
       .accessibilityLabel(String(localized: "Back to welcome screen"))
       Spacer()
@@ -107,15 +107,11 @@ private struct SignupRoleSelectionView: View {
         .scaleEffect(sizeCategory >= .extraLarge ? 1.08 : 1.0)
         .accessibilityHidden(true)
 
-      VStack(alignment: .leading, spacing: 12) {
-        Text("Select Your Role")
-          .font(.brand(.title3, weight: .semibold))
-          .foregroundStyle(Color.darkSlate)
-
-        Text("Choose the account type that best fits your needs")
-          .font(.brand(.footnote))
-          .foregroundStyle(Color.secondaryText)
-      }
+      Text("Who's signing up?")
+        .font(.brand(.title3, weight: .semibold))
+        .foregroundStyle(Color.darkSlate)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityAddTraits(.isHeader)
 
       ForEach(UserRole.allCases, id: \.self) { role in
         RoleSelectionCard(
@@ -223,7 +219,7 @@ private struct SignupRoleHeaderView: View {
             Image(systemName: "arrow.left")
               .font(.brand(.caption, weight: .semibold))
               .accessibilityHidden(true)
-            Text("Change Role")
+            Text("Change role")
               .font(.brand(.caption))
           }
           .foregroundStyle(Color.accentPrimary)
@@ -271,7 +267,7 @@ private struct SignupFirstNameFieldView: View {
 
   var body: some View {
     LoginFormField(
-      label: String(localized: "First Name"),
+      label: String(localized: "First name"),
       placeholder: "John",
       icon: "person",
       text: $viewModel.firstName,
@@ -298,7 +294,7 @@ private struct SignupLastNameFieldView: View {
 
   var body: some View {
     LoginFormField(
-      label: String(localized: "Last Name"),
+      label: String(localized: "Last name"),
       placeholder: "Smith",
       icon: "person",
       text: $viewModel.lastName,
@@ -326,13 +322,13 @@ private struct SignupDateOfBirthFieldView: View {
         Image(systemName: "calendar")
           .foregroundStyle(Color.darkSlate)
           .accessibilityHidden(true)
-        Text("Date of Birth")
+        Text("Date of birth")
           .font(.brand(.subheadline, weight: .medium))
           .foregroundStyle(Color.darkSlate)
       }
 
       DatePicker(
-        "Date of Birth",
+        "Date of birth",
         selection: $viewModel.dateOfBirth,
         in: ...Date.now,
         displayedComponents: .date
@@ -350,7 +346,7 @@ private struct SignupDateOfBirthFieldView: View {
       if let error = viewModel.fieldErrors[.dateOfBirth] {
         Text(error)
           .font(.brand(.caption))
-          .foregroundStyle(.red)
+          .foregroundStyle(Color.errorRed)
       }
 
     }
@@ -375,11 +371,11 @@ private struct SignupPlayerDetailsFieldsView: View {
         Image(systemName: "sportscourt")
           .foregroundStyle(Color.darkSlate)
           .accessibilityHidden(true)
-        Text("Primary Sport")
+        Text("Primary sport")
           .font(.brand(.subheadline, weight: .medium))
           .foregroundStyle(Color.darkSlate)
       }
-      Picker(String(localized: "Primary Sport"), selection: $viewModel.primarySport) {
+      Picker(String(localized: "Primary sport"), selection: $viewModel.primarySport) {
         Text("Select a sport").tag("")
         ForEach(OnboardingConstants.commonSports, id: \.self) { sport in
           Text(sport).tag(sport)
@@ -389,7 +385,7 @@ private struct SignupPlayerDetailsFieldsView: View {
       if let error = viewModel.fieldErrors[.primarySport] {
         Text(error)
           .font(.brand(.caption))
-          .foregroundStyle(.red)
+          .foregroundStyle(Color.errorRed)
       }
     }
     .padding(.top, 8)
@@ -399,11 +395,11 @@ private struct SignupPlayerDetailsFieldsView: View {
         Image(systemName: "graduationcap")
           .foregroundStyle(Color.darkSlate)
           .accessibilityHidden(true)
-        Text("Graduation Year")
+        Text("Graduation year")
           .font(.brand(.subheadline, weight: .medium))
           .foregroundStyle(Color.darkSlate)
       }
-      Picker(String(localized: "Graduation Year"), selection: $viewModel.graduationYear) {
+      Picker(String(localized: "Graduation year"), selection: $viewModel.graduationYear) {
         Text("Select a year").tag(Int?.none)
         ForEach(OnboardingConstants.graduationYears, id: \.self) { year in
           Text(String(year)).tag(Int?.some(year))
@@ -413,7 +409,7 @@ private struct SignupPlayerDetailsFieldsView: View {
       if let error = viewModel.fieldErrors[.graduationYear] {
         Text(error)
           .font(.brand(.caption))
-          .foregroundStyle(.red)
+          .foregroundStyle(Color.errorRed)
       }
     }
 
@@ -423,7 +419,7 @@ private struct SignupPlayerDetailsFieldsView: View {
           Image(systemName: "person.crop.circle")
             .foregroundStyle(Color.darkSlate)
             .accessibilityHidden(true)
-          Text("Gender (Optional)")
+          Text("Gender (optional)")
             .font(.brand(.subheadline, weight: .medium))
             .foregroundStyle(Color.darkSlate)
         }
@@ -442,12 +438,12 @@ private struct SignupPlayerDetailsFieldsView: View {
         Image(systemName: "mappin.and.ellipse")
           .foregroundStyle(Color.darkSlate)
           .accessibilityHidden(true)
-        Text("Zip Code (Optional)")
+        Text("Zip code (optional)")
           .font(.brand(.subheadline, weight: .medium))
           .foregroundStyle(Color.darkSlate)
       }
       LoginFormField(
-        label: String(localized: "Zip Code (Optional)"),
+        label: String(localized: "Zip code (optional)"),
         placeholder: "12345",
         icon: "mappin.and.ellipse",
         text: $viewModel.zipCode,
@@ -478,7 +474,7 @@ private struct SignupGuardianEmailFieldView: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
       LoginFormField(
-        label: String(localized: "Parent/Guardian Email (optional)"),
+        label: String(localized: "Parent/guardian email (optional)"),
         placeholder: "parent@example.com",
         icon: "envelope.badge.person.crop",
         text: $viewModel.guardianEmail,
@@ -495,7 +491,7 @@ private struct SignupGuardianEmailFieldView: View {
         submitLabel: isLastField ? .done : .next
       )
 
-      Text("Add a parent or guardian now, or invite one later from your dashboard. We'll email them a link — you can start using the app right away, but sending messages to coaches and publishing your profile stay locked until they confirm.")
+      Text("Add a parent or guardian now, or invite one later from Home. We'll email them a link — you can start using the app right away, but sending messages to coaches and publishing your profile stay locked until they confirm.")
         .font(.brand(.caption))
         .foregroundStyle(Color.secondary)
     }
@@ -582,7 +578,7 @@ private struct SignupConfirmPasswordFieldView: View {
 
   var body: some View {
     LoginFormField(
-      label: String(localized: "Confirm Password"),
+      label: String(localized: "Confirm password"),
       placeholder: "Re-enter your password",
       icon: "lock.fill",
       text: $viewModel.confirmPassword,
@@ -609,7 +605,7 @@ private struct SignupFamilyCodeFieldView: View {
   var body: some View {
     if viewModel.selectedRole?.requiresFamilyCode == true {
       LoginFormField(
-        label: String(localized: "Family Code (Optional)"),
+        label: String(localized: "Family Code (optional)"),
         placeholder: "FAM-XXXXXX",
         icon: "person.2",
         text: $viewModel.familyCode,
@@ -657,7 +653,7 @@ private struct SignupCreateAccountButtonView: View {
       }
     }) {
       HStack {
-        Text(viewModel.isLoading ? String(localized: "Creating Account...") : String(localized: "Create Account"))
+        Text(viewModel.isLoading ? String(localized: "Creating Account...") : String(localized: "Create account"))
           .font(.brand(.callout, weight: .semibold))
 
         if viewModel.isLoading {
@@ -692,7 +688,7 @@ private struct SignupSignInSectionView: View {
 
       Button(action: onSignIn) {
         HStack(spacing: 4) {
-          Text("Sign In")
+          Text("Sign in")
             .font(.brand(.footnote, weight: .semibold))
           Image(systemName: "arrow.right")
             .font(.brand(.caption, weight: .semibold))

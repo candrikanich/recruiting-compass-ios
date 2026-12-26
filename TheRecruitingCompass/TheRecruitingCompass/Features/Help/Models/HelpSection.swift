@@ -45,7 +45,7 @@ enum HelpSection: String, CaseIterable, Identifiable, Hashable {
     switch self {
     case .gettingStarted: return String(localized: "Getting Started")
     case .schools: return String(localized: "Schools & Coaches")
-    case .phases: return String(localized: "Phases & Letters")
+    case .phases: return String(localized: "Your plan & letters")
     case .account: return String(localized: "Account & Settings")
     case .glossary: return String(localized: "Glossary")
     case .faq: return String(localized: "FAQ")
@@ -55,9 +55,9 @@ enum HelpSection: String, CaseIterable, Identifiable, Hashable {
   var description: String {
     switch self {
     case .gettingStarted:
-      return String(localized: "Set up your profile and learn the basics of the recruiting dashboard.")
+      return String(localized: "Set up your profile and learn the basics of Home.")
     case .schools: return String(localized: "Add schools, understand fit signals, and track coach interactions.")
-    case .phases: return String(localized: "Navigate recruiting phases and manage recommendation letter requests.")
+    case .phases: return String(localized: "See what each school year is for and manage recommendation letter requests.")
     case .account: return String(localized: "Manage your family, notifications, profile, and account preferences.")
     case .glossary: return String(localized: "Recruiting terms explained in plain language.")
     case .faq: return String(localized: "Quick answers to the questions we hear most.")

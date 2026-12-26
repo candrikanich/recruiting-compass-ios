@@ -27,8 +27,8 @@ struct DocumentFilterSheet: View {
 
         Section("School") {
           Picker("School", selection: $viewModel.selectedSchoolId) {
-            Text("All Schools").tag(nil as String?)
-            Text("General (No School)").tag("general" as String?)
+            Text("All schools").tag(nil as String?)
+            Text("General (no school)").tag("general" as String?)
             ForEach(viewModel.schools, id: \.id) { school in
               Text(school.name).tag(school.id as String?)
             }
@@ -41,7 +41,7 @@ struct DocumentFilterSheet: View {
             .accessibilityLabel(String(localized: "Show only shared documents"))
         }
       }
-      .navigationTitle("Filter Documents")
+      .navigationTitle("Filter documents")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
