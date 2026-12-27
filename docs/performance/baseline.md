@@ -55,7 +55,7 @@ schools and interactions (`useDashboardData.ts`), and serves tasks from a cached
 column list. The web schools store also uses `select("*")`, so finding 3's `schools` payload applies to both
 platforms.
 
-The per-request breakdown the table was built from is in [network-2026-10-02.md](network-2026-10-02.md).
+The per-request breakdown the table was built from is summarized in [docs/history/performance.md](../history/performance.md).
 `select=*` and "no limit" are read from the URL; a limit sent as a `Range` header would not show up.
 
 ## After the fixes for #269, #270, #271 — 2026-10-02
@@ -77,7 +77,7 @@ Same simulator, account and local stack. App → Supabase requests only.
 | 2 — user row (#270) | launch: `users` ×12, `user_preferences` ×6 | launch: `users` ×6, `user_preferences` ×4 | Two full-profile reads (sign-in, then a session refresh a second later) and four single-column reads by separate features; `player` preferences are still read by two features. Short of the 2 + 1 target in the issue |
 | 3 — Schools list (#271) | `interactions` 156.6 KB, `events` 23.5 KB | `interactions` 17.7 KB (two columns), `events` 0.1 KB (visits only, two columns) | `schools` `select=*` (88.0 KB) is unchanged: the same rows feed School Detail, export and the fit calculators |
 
-Per-request breakdown: [network-2026-10-02-after.md](network-2026-10-02-after.md).
+Per-request breakdown: summarized in [docs/history/performance.md](../history/performance.md).
 
 Not shown by this walk, covered by unit tests instead: a cold start with a saved session now reads the profile
 once rather than twice (`AuthManagerSessionRefreshTests`).
