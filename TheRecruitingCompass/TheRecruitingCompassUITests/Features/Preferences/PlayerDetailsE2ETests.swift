@@ -303,50 +303,6 @@ final class PlayerDetailsE2ETests: XCTestCase {
     )
   }
 
-  // MARK: - Contact Information Tests
-
-  /// Test: Player can toggle share permissions
-  @MainActor
-  func testPlayerDetails_toggleSharePermissions_savesPersists() throws {
-    // Given: Logged in and on Player details screen
-    app.loginAsParent(email: "test@example.com", password: "TestPassword1")
-
-    guard app.waitForLogin(timeout: 10) else {
-      throw XCTSkip("Login failed")
-    }
-
-    navigation.navigateToPlayerDetails()
-
-    guard screen.waitForScreenToLoad() else {
-      throw XCTSkip("Screen did not load")
-    }
-
-    add(app.takeScreenshot(name: "24-before-share-toggle"))
-
-    // When: Toggle share permissions
-    screen.toggleSharePermissions(sharePhone: true, shareEmail: true)
-
-    add(app.takeScreenshot(name: "25-share-permissions-toggled"))
-
-    // Then: Save button should be enabled
-    XCTAssertTrue(
-      screen.isSaveButtonEnabled(),
-      "Save button should be enabled after toggling permissions"
-    )
-
-    // When: Save
-    screen.tapSave()
-    _ = screen.waitForSaveToComplete(timeout: 15)
-
-    add(app.takeScreenshot(name: "26-share-permissions-saved"))
-
-    // Then: No errors
-    XCTAssertFalse(
-      screen.errorAlert.exists,
-      "Should not show error after saving share permissions"
-    )
-  }
-
   // MARK: - Error Handling Tests
 
   /// Test: Network error shows retry option

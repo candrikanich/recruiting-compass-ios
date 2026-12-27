@@ -143,10 +143,6 @@ struct BasicsTab: View {
             divider
             handleRow(String(localized: "Email"), placeholder: String(localized: "Email"),
                       keyPath: \.email, keyboardType: .emailAddress, fieldID: "email")
-            divider
-            toggleRow(String(localized: "Share phone with coaches"), keyPath: \.allowSharePhone)
-            divider
-            toggleRow(String(localized: "Share email with coaches"), keyPath: \.allowShareEmail)
         }
     }
 
@@ -218,19 +214,6 @@ struct BasicsTab: View {
             .disabled(viewModel.isReadOnly)
             .focused($focusedField, equals: fieldID)
         }
-        .padding(.horizontal)
-        .padding(.vertical, 12)
-    }
-
-    private func toggleRow(_ label: String, keyPath: WritableKeyPath<PlayerDetails, Bool?>) -> some View {
-        Toggle(label, isOn: Binding(
-            get: { viewModel.details[keyPath: keyPath] ?? false },
-            set: {
-                viewModel.details[keyPath: keyPath] = $0
-                viewModel.markChanged()
-            }
-        ))
-        .disabled(viewModel.isReadOnly)
         .padding(.horizontal)
         .padding(.vertical, 12)
     }

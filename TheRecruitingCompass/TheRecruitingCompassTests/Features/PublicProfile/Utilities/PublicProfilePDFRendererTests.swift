@@ -1,3 +1,4 @@
+import PDFKit
 import XCTest
 import UIKit
 @testable import TheRecruitingCompass
@@ -40,6 +41,14 @@ final class PublicProfilePDFRendererTests: XCTestCase {
     let pdf = try XCTUnwrap(PublicProfilePDFRenderer.render(makeData()))
     XCTAssertFalse(pdf.isEmpty)
     XCTAssertTrue(pdf.starts(with: pdfMagic))
+  }
+
+  /// Nobody verifies coaches, so the profile an athlete shares must not say so.
+  func testRender_doesNotClaimVerifiedCoachAccess() throws {
+    let pdf = try XCTUnwrap(PublicProfilePDFRenderer.render(makeData()))
+    let text = try XCTUnwrap(PDFDocument(data: pdf)?.string)
+    XCTAssertTrue(text.contains("Jordan Sample"), "PDF text should be readable: \(text)")
+    XCTAssertFalse(text.localizedCaseInsensitiveContains("verified coach"), text)
   }
 
   func testRender_minimalProfileStillRenders() throws {
