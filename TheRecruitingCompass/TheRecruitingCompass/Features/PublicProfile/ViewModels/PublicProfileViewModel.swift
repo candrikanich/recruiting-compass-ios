@@ -136,7 +136,7 @@ final class PublicProfileViewModel {
         self.guardianService = guardianService
     }
 
-    private var token: String? { authManager.session?.accessToken }
+    private var token: String? { get async { await authManager.currentAccessToken() } }
 
     /// `token` is read when a request is sent, so a retry is safe only for the account that sent the first try.
     private func isSignedIn(as account: String?) -> Bool { authManager.user?.id == account }
@@ -156,7 +156,7 @@ final class PublicProfileViewModel {
     /// Fails open on any lookup error — a status-check failure must never
     /// fabricate a publish lock.
     func refreshGuardianStatus() async {
-        guard let token else { return }
+        guard let token = await token else { return }
         if let status = try? await guardianService.fetchStatus(accessToken: token) {
             isGuardianPending = status.locked
         }

@@ -13,7 +13,8 @@ protocol AuthManaging: AnyObject {
   var isCheckingSession: Bool { get }
   /// The currently authenticated user, or `nil` when signed out.
   var user: User? { get }
-  /// The live Supabase session (access + refresh tokens), or `nil` when signed out.
+  /// The session saved at sign-in or launch, or `nil` when signed out. Its access token expires while the app stays
+  /// open; send `currentAccessToken()` with a request instead.
   var session: Session? { get }
   /// Whether Face ID / Touch ID unlock is currently enabled for this device.
   var biometricEnabled: Bool { get }
@@ -67,6 +68,9 @@ protocol AuthManaging: AnyObject {
   func logout() async throws
   /// Refreshes the access token using the stored refresh token and returns the updated user.
   func refreshSession() async throws -> User
+  /// The access token to send with a request, renewed if it has expired. `nil` when signed out, or when the account
+  /// changed while it was being renewed.
+  func currentAccessToken() async -> String?
   /// Re-sends the email verification link to the given address.
   func resendVerificationEmail(email: String, captchaToken: String) async throws
   /// Triggers a Supabase password-reset email to the given address.

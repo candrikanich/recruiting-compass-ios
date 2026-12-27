@@ -15,7 +15,7 @@ final class QuickCommunicationGuardrailTests: XCTestCase {
       templatesService: GuardStubTemplates(),
       athleteMessagesService: stub,
       guardianService: guardian ?? MockGuardianService())
-    v.configureContext(loggedBy: "u1", familyUnitId: "f1", athleteUserId: "a1", accessToken: "tok")
+    v.configureContext(loggedBy: "u1", familyUnitId: "f1", athleteUserId: "a1", accessToken: { "tok" })
     return v
   }
 

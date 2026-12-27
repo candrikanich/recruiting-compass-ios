@@ -495,6 +495,20 @@ final class AuthManager: AuthManaging {
   }
 }
 
+// MARK: - Access token
+
+extension AuthManager {
+  func currentAccessToken() async -> String? {
+    guard let saved = session else { return nil }
+    let generation = accountGeneration
+    let renewed = try? await supabaseManager.currentAccountToken()
+    guard generation == accountGeneration else { return nil }
+    // Offline, or a sign-in in progress has already moved the client to another account.
+    guard let renewed, renewed.userId == saved.user.id.lowercased() else { return saved.accessToken }
+    return renewed.accessToken
+  }
+}
+
 // MARK: - Account actions
 
 extension AuthManager {

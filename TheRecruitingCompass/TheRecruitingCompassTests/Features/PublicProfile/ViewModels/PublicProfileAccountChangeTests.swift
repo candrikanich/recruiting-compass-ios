@@ -48,7 +48,24 @@ final class PublicProfileAccountChangeTests: AccountChangeTestCase {
   func testSave_refreshFailingAfterAnotherAccountSignedIn_isNotRetried() async throws {
     backend.tokenLifetime = 5
     let (profile, service) = try await editor()
-    service.rejections = 1
+    backend.tokenRefreshFails = true
+    // The renewal before the first send fails too, so that send falls back to the saved token.
+    let save = try await heldRejection(service) { await profile.save() }
+    backend.hold(.tokenRefresh)
+    service.gate?.open()
+    await waitForHeld(.tokenRefresh)
+    backend.tokenLifetime = 3600
+    try await switchToB()
+
+    backend.release(.tokenRefresh)
+    await save.value
+
+    assertSentOnce(service, profile)
+  }
+
+  func testSave_anotherAccountSignedInDuringTheRenewalBeforeSending_carriesNeitherToken() async throws {
+    backend.tokenLifetime = 5
+    let (profile, service) = try await editor()
     backend.tokenRefreshFails = true
     backend.hold(.tokenRefresh)
     let save = Task { await profile.save() }
@@ -59,7 +76,7 @@ final class PublicProfileAccountChangeTests: AccountChangeTestCase {
     backend.release(.tokenRefresh)
     await save.value
 
-    assertSentOnce(service, profile)
+    XCTAssertEqual(service.sentBy, ["nobody"])
   }
 
   func testSave_rejectionAnsweredAfterAnotherAccountSignedIn_isNotRetried() async throws {

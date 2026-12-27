@@ -368,11 +368,10 @@ final class TimelineViewModel {
   private func fetchSummaryUnchecked(
     for requestedAthleteId: String?, requestedScope: DashboardCacheScope?
   ) async throws {
-    let token = authManager.session?.accessToken
-
     let athleteId = familyManager.selectedAthlete?.userId
     let scope = cacheScope
     async let signalsResult: Void = fetchFirstRunSignals(for: requestedAthleteId)
+    let token = await authManager.currentAccessToken()
 
     let overview = await fetchOverview(
       token: token, athleteId: athleteId, requestedScope: requestedScope, requestedAthleteId: requestedAthleteId)

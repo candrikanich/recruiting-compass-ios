@@ -313,7 +313,7 @@ final class FamilyManager {
   /// Display-only, so a failure leaves the switcher without family text rather than failing the load.
   private func loadFamilyLabels(userId: String, familyIds: Set<String>, session loadSession: Int) async {
     do {
-      let token = authManager.session?.accessToken
+      let token = await authManager.currentAccessToken()
       let addresses = try await inboundDraftsService.fetchForwardingAddress(accessToken: token)
       guard isCurrent(userId, loadSession) else { return }
       familyLabels = Dictionary(

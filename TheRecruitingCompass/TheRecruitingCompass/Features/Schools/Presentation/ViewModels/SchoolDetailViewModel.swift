@@ -535,7 +535,7 @@ final class SchoolDetailViewModel {
 
   // MARK: - Academic Data Lookup (enrich)
 
-  private var accessToken: String? { authManager.session?.accessToken }
+  private var accessToken: String? { get async { await authManager.currentAccessToken() } }
 
   func lookupAcademicData() async {
     guard await !writeGate.blocksWrite() else { return }

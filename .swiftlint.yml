@@ -76,6 +76,14 @@ identifier_name:
 
 # Custom rules — these are the only errors that block commits
 custom_rules:
+  # The saved session's token expires while the app stays open (#987).
+  saved_access_token:
+    name: "Saved access token sent with a request"
+    excluded: ".*Tests/.*"
+    regex: '\bsession\?\.accessToken\b'
+    message: "Use `await authManager.currentAccessToken()`; the saved token expires after an hour in the background."
+    severity: error
+
   # GPA isn't part of any school's fit signals: academic fit compares SAT/ACT
   # with the school's range. Keep copy from claiming otherwise (web mirrors
   # this in tests/unit/copy/gpaClaims.spec.ts).

@@ -255,6 +255,7 @@ final class DashboardViewModel {
 
   #if DEBUG
   var truncatedSessionToken: String {
+    // swiftlint:disable:next saved_access_token
     guard let token = authManager.session?.accessToken else {
       return "No session"
     }
@@ -634,13 +635,13 @@ final class DashboardViewModel {
     let athleteId = familyManager.selectedAthlete?.userId
     do {
       return try await dashboardService.fetchSuggestions(
-        location: "dashboard", athleteId: athleteId, accessToken: authManager.session?.accessToken)
+        location: "dashboard", athleteId: athleteId, accessToken: authManager.currentAccessToken())
     } catch let error as SuggestionsAPIError where error == .unauthorized {
       // Token may be expired; refresh session once and retry with new access token (JWT)
       _ = try await authManager.refreshSession()
       logger.debug("Retrying suggestions after session refresh")
       return try await dashboardService.fetchSuggestions(
-        location: "dashboard", athleteId: athleteId, accessToken: authManager.session?.accessToken)
+        location: "dashboard", athleteId: athleteId, accessToken: authManager.currentAccessToken())
     }
   }
 
@@ -653,7 +654,7 @@ final class DashboardViewModel {
     defer { isReleasingSuggestions = false }
     do {
       try await dashboardService.releaseQueuedSuggestions(
-        athleteId: familyManager.selectedAthlete?.userId, accessToken: authManager.session?.accessToken)
+        athleteId: familyManager.selectedAthlete?.userId, accessToken: authManager.currentAccessToken())
       guard ownerId == targetUserId else { return }
       await fetchSuggestions()
       if ownerId == targetUserId { releaseSuggestionsFailed = suggestionsError != nil }
@@ -664,7 +665,7 @@ final class DashboardViewModel {
   }
 
   func dismissSuggestion(_ id: String) async {
-    let token = authManager.session?.accessToken
+    let token = await authManager.currentAccessToken()
     do {
       try await dashboardService.dismissSuggestion(id: id, accessToken: token)
       suggestions.removeAll { $0.id == id }
@@ -676,7 +677,7 @@ final class DashboardViewModel {
   }
 
   func completeSuggestion(_ id: String) async {
-    let token = authManager.session?.accessToken
+    let token = await authManager.currentAccessToken()
     do {
       try await dashboardService.completeSuggestion(id: id, accessToken: token)
       suggestions.removeAll { $0.id == id }

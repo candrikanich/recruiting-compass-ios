@@ -50,7 +50,7 @@ final class GuardianStatusViewModel {
   }
 
   func refresh() async {
-    guard let token = authManager.session?.accessToken else {
+    guard let token = await authManager.currentAccessToken() else {
       hasLoaded = true
       return
     }
@@ -70,9 +70,10 @@ final class GuardianStatusViewModel {
   private static let resendFailed = "Couldn't resend the confirmation email. Check your connection and try again."
 
   func resend() async {
-    guard !isResending, let token = authManager.session?.accessToken else { return }
+    guard !isResending else { return }
     isResending = true
     defer { isResending = false }
+    guard let token = await authManager.currentAccessToken() else { return }
     do {
       try await guardianService.resend(accessToken: token, guardianEmail: nil)
       resendMessage = "Confirmation email resent."
@@ -97,10 +98,11 @@ final class GuardianStatusViewModel {
   /// validates the address and rate-limits; its message is shown as sent.
   func sendToEnteredEmail() async {
     let email = emailInput.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !isResending, !email.isEmpty, let token = authManager.session?.accessToken else { return }
+    guard !isResending, !email.isEmpty else { return }
     let wasUninvited = needsGuardianInvite
     isResending = true
     defer { isResending = false }
+    guard let token = await authManager.currentAccessToken() else { return }
     do {
       try await guardianService.resend(accessToken: token, guardianEmail: email)
       resendMessage = wasUninvited ? "Invite sent." : "Sent to the new address."
