@@ -152,3 +152,21 @@ This run set file mtimes to the last commit date before scanning.
 | 2026-09-23-issue-140-fuzzy-school-autocomplete.md | schools | Typo-tolerant Add School autocomplete (#140) |
 | 2026-10-22-ios-test-lock.md | testing | One lock for simulator test runs |
 | 2026-08-23-metric-grouping-contract.md | ui | Metric picker grouping for six sports |
+
+## Doc Cleanup Run — 2026-12-27
+- Deleted: 1 files (session debris)
+- Compressed: 10 files -> domain history
+- Kept: 23 files (active/future-looking)
+
+| Doc | Domain | Summary |
+|-----|--------|---------|
+| 2026-08-22-baseball-deprecation-remediation-plan.md | ios | Baseball-to-sport-agnostic remediation (registries, nil-sport fallback fix) — shipped |
+| 2026-08-22-baseball-hardcoding-audit.md | ios | Audit of baseball-hardcoded surfaces that fed the remediation plan — findings fixed |
+| 2026-08-22-phase3-attributes-services-spike.md | ios | Spike deciding per-sport attributes/services registries as flat JSONB — built |
+| 2026-08-claude-local-history.md | ios | Archived session history: Public Profile merge, localization sweep, calendar close-out |
+| 2026-09-28-release-infrastructure-plan.md | infrastructure | Version gate, What's New, Sentry crash reporting — shipped |
+| SPEC_notifications_system.md | general | Unified push/email notifications spec — built as Features/Deadlines + NotificationType |
+| app-store-submission-plan.md | general | Original 1.0 App Store submission checklist — superseded by docs/RELEASE.md |
+| landing-page-content-update.md | marketing | Numbers-driven landing page copy rewrite — landed in FeatureCardData.swift |
+| network-2026-10-02.md | performance | Pre-fix network request breakdown — summarized into baseline.md's fix writeup |
+| network-2026-10-02-after.md | performance | Post-fix network request breakdown — summarized into baseline.md's fix writeup |

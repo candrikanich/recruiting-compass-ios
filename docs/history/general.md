@@ -1,5 +1,11 @@
 # General History
 
+## 2026-08-29 — Initial App Store 1.0 Submission
+Pre-submission checklist for the original 1.0 launch: metadata, screenshots, privacy nutrition label, reviewer notes, and archive/upload steps. The app has since shipped multiple releases through the newer Xcode Cloud / `docs/RELEASE.md` process.
+
+## 2026-03-17 — Unified Notifications System
+Spec for a unified push/email notification system: follow-up reminders and deadline alerts across 4 sources, a weekly digest, `user_deadlines`/`system_calendar` tables, and admin broadcast. Built out as the iOS `NotificationType` enum, a full `Features/Deadlines/` module (AddDeadlineSheet, DeadlinesServiceImpl), and coach follow-up-threshold UI on the coach detail screen.
+
 ## 2026-08-09 — Profile Completeness Canonical Spec
 Canonical cross-platform profile completeness spec: unified 10-field weighted formula (100%) fixing iOS over-count (92%) and web under-count (55%).
 

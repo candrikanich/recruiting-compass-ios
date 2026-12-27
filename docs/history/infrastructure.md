@@ -1,5 +1,8 @@
 # Infrastructure History
 
+## 2026-09-28 — Release Infrastructure (Version Gate, What's New, Sentry)
+Added a server-driven minimum-version gate, an in-app What's New catalog, version headers on requests, and Sentry crash reporting for the 1.0 launch. Shipped as `Features/AppUpdate/` (AppVersion, AppUpdateManager, UpdateRequiredView, AppVersionPolicyService), `WhatsNewCatalog`, and `Core/Services/CrashReporting.swift`; `docs/RELEASE.md` is now the living reference for this process.
+
 ## 2026-03-15 — Push notifications (APNs)
 End-to-end APNs push: NotificationDestinationParser, PushNotificationManager, per-type prefs, `device_tokens` / `notification_preferences` migrations, and a send-push edge function + trigger.
 

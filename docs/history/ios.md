@@ -1,5 +1,11 @@
 # iOS History
 
+## 2026-08-26 — Session History Archive (Public Profile, Localization Sweep, Sport Calendar Close-out)
+Archived three completed efforts in one sweep: the iOS Public Profile feature merge, a Phase 6b sweep localizing 645 literal + 431 passthrough `Text()` call sites (7 commits), and closing out the sport-recruiting-calendar arc with an NCAA division-encoding fix and QA pass. No open follow-ups remained.
+
+## 2026-08-22 — Baseball-to-Sport-Agnostic Remediation
+Audited every baseball-hardcoded surface (registry bypasses, nil-sport fallback, bats/throws, Perfect Game/Prep Baseball IDs, showcase copy), decided the per-sport athlete-attributes and recruiting-services registries would live as flat JSONB keys with football/hockey position-gating, and shipped the remediation. Confirmed landed: `MetricRegistry`/`NewMetricData` no longer fall back to baseball for a nil sport, and `AthleteAttributes.swift`/`RecruitingServices.swift` implement the registries as decided.
+
 ## 2026-12-18 — Global search (#836)
 Search across schools, coaches, interactions and events (no metrics), with recent searches kept on the device. On compact widths it opens as a sheet from the Dashboard header; the iPad sidebar has a Search item. A type that fails to load shows an error, never "no results", and query text is stripped of PostgREST filter syntax before it goes into `or()`.
 
