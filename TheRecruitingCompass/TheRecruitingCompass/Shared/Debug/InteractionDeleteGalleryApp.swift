@@ -65,6 +65,7 @@ private final class OwnerAuthStub: AuthManaging {
   func establishSession(fromTokenHash tokenHash: String) async throws {}
   func logout() async throws {}
   func refreshSession() async throws -> User { user! }
+  func currentAccessToken() async -> String? { nil }
   func resendVerificationEmail(email: String, captchaToken: String) async throws {}
   func resetPasswordForEmail(email: String, captchaToken: String) async throws {}
   func updatePassword(newPassword: String) async throws {}

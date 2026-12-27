@@ -412,7 +412,7 @@ final class AddInteractionViewModel {
         occurredAt: formState.occurredAt,
         subject: formState.subject.isEmpty ? nil : formState.subject,
         content: formState.content.isEmpty ? nil : formState.content,
-        accessToken: authManager.session?.accessToken
+        accessToken: authManager.currentAccessToken()
       )
       logger.info("Confirmed draft \(draft.id) -> interaction \(response.interactionId ?? "nil")")
 

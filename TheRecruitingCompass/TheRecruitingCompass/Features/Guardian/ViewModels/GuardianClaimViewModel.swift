@@ -169,7 +169,7 @@ final class GuardianClaimViewModel {
         let captchaToken = try await turnstileTokenProvider.getToken()
         try await authManager.login(email: loginEmail, password: loginPassword, captchaToken: captchaToken, beforePublish: nil)
       }
-      guard isAuthenticatedAsGuardian, let accessToken = authManager.session?.accessToken else {
+      guard isAuthenticatedAsGuardian, let accessToken = await authManager.currentAccessToken() else {
         errorMessage = "Please sign in with the guardian email this claim was sent to."
         return
       }

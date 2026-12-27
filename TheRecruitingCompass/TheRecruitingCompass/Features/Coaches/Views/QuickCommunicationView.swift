@@ -94,11 +94,16 @@ struct QuickCommunicationView: View {
         }
       }
       .task {
+        let account = authManager.user?.id
         viewModel.configureContext(
-          loggedBy: authManager.user?.id,
+          loggedBy: account,
           familyUnitId: familyManager.currentMember?.familyUnitId,
           athleteUserId: familyManager.selectedAthlete?.userId,
-          accessToken: authManager.session?.accessToken
+          accessToken: {
+            let token = await authManager.currentAccessToken()
+            // The athlete above belongs to the account that opened the sheet.
+            return authManager.user?.id == account ? token : nil
+          }
         )
         await viewModel.loadTemplates()
         await viewModel.loadVideoLinks()

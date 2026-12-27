@@ -43,7 +43,8 @@ final class QuickCommunicationViewModel {
   private var loggedBy: String?
   private var familyUnitId: String?
   private var athleteUserId: String?
-  private var accessToken: String?
+  /// Asked for at each request: the sheet can stay open longer than one token lasts.
+  private var accessToken: () async -> String? = { nil }
 
   // MARK: - Phase 3 send guardrails
 
@@ -84,7 +85,8 @@ final class QuickCommunicationViewModel {
   /// presentation site (the sheet call sites don't inject the ViewModel). Safe to call
   /// before any send; no-ops nothing already set by `init` for tests.
   func configureContext(loggedBy: String?, familyUnitId: String?,
-                        athleteUserId: String? = nil, accessToken: String? = nil) {
+                        athleteUserId: String? = nil,
+                        accessToken: @escaping () async -> String? = { nil }) {
     self.loggedBy = loggedBy
     self.familyUnitId = familyUnitId
     self.athleteUserId = athleteUserId
@@ -97,8 +99,8 @@ final class QuickCommunicationViewModel {
   /// block a legit send on a network hiccup). Shared by `evaluateGuardrails` and the
   /// Instagram path, which opens externally before the template/compose flow runs.
   func checkGuardianLock() async -> Bool {
-    guard athleteUserId != nil, let accessToken else { return true }
-    if let status = try? await guardianService.fetchStatus(accessToken: accessToken), status.locked {
+    guard athleteUserId != nil, let token = await accessToken() else { return true }
+    if let status = try? await guardianService.fetchStatus(accessToken: token), status.locked {
       sendWarning = String(localized: "Your guardian hasn't confirmed your account yet — outreach is locked until they do.")
       return false
     }
@@ -113,7 +115,7 @@ final class QuickCommunicationViewModel {
     guard let check = try? await athleteMessagesService.checkSend(
       SendCheckInput(athleteUserId: athleteUserId, schoolId: coach.schoolId,
                      programNote: authoredValues["programNote"]),
-      accessToken: accessToken) else {
+      accessToken: accessToken()) else {
       sendWarning = nil
       return true
     }
@@ -149,7 +151,7 @@ final class QuickCommunicationViewModel {
       templateSlug: selectedTemplate?.slug, channel: channel == .email ? "email" : "text",
       programNote: authoredValues["programNote"], updateHook: authoredValues["updateHook"],
       subject: channel == .email ? cleanSubject : nil, body: cleanBody),
-      accessToken: accessToken)
+      accessToken: accessToken())
   }
 
   /// Loads the athlete's video links (if `athleteUserId` was supplied via `configureContext`)

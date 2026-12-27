@@ -39,7 +39,7 @@ final class InboundDraftsViewModel {
     self.authManager = authManager ?? AuthManager.shared
   }
 
-  private var accessToken: String? { authManager.session?.accessToken }
+  private var accessToken: String? { get async { await authManager.currentAccessToken() } }
 
   var currentUserId: String? { authManager.user?.id }
 

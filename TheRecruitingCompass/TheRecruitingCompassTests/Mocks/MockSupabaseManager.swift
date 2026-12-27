@@ -10,6 +10,8 @@ final class MockSupabaseManager: SupabaseManaging {
   }
   var currentAuthUserIdResult: String?
   func currentAuthUserId() async throws -> String? { currentAuthUserIdResult }
+  var currentAccountTokenResult: Result<AccountToken, Error> = .failure(AuthError.networkError("Mock: not configured"))
+  func currentAccountToken() async throws -> AccountToken { try currentAccountTokenResult.get() }
   var setSessionError: Error?
   var signInResult: Result<(user: User, session: Session), Error> = .failure(AuthError.networkError("Mock: not configured"))
   var signUpResult: Result<(user: User, session: Session?), Error> = .failure(AuthError.networkError("Mock: not configured"))

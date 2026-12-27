@@ -37,7 +37,7 @@ final class SettingsViewModel {
   /// of Settings, per spec. The section itself only renders once `inboundAddress` is set.
   func loadInboundAddress() async {
     do {
-      inboundAddresses = try await inboundDraftsAPIService.fetchForwardingAddress(accessToken: authManager.session?.accessToken)
+      inboundAddresses = try await inboundDraftsAPIService.fetchForwardingAddress(accessToken: authManager.currentAccessToken())
     } catch {
       logger.error("Failed to fetch inbound forwarding address: \(error.localizedDescription)")
     }

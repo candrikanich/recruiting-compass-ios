@@ -62,13 +62,13 @@ final class SendProfileViewModel {
     /// Load publish state plus any already-generated tracking link for this coach,
     /// so the view can offer copy-link and show view stats (web parity).
     func loadTrackingInfo(for coachId: String) async {
-        let token = authManager.session?.accessToken
         let loadedTarget = target
         loadGeneration += 1
         let generation = loadGeneration
         // Drop the previous athlete's link before any await so it can't be copied while this loads.
         if loadedKey != selectionKey { clearTrackingInfo() }
         loadedKey = selectionKey
+        let token = await authManager.currentAccessToken()
         guard let profile = await fetchSelectedProfile(target: loadedTarget, token: token) else {
             guard isCurrent(generation, loadedTarget) else { return }
             clearTrackingInfo()
@@ -102,8 +102,8 @@ final class SendProfileViewModel {
     func prepare(for coach: Coach) async -> SendProfilePreparation {
         notPublishedPrompt = false
         guardianPendingPrompt = false
-        let token = authManager.session?.accessToken
         let preparedTarget = target
+        let token = await authManager.currentAccessToken()
 
         guard case let .resolved(athleteId) = preparedTarget,
               let profile = await fetchSelectedProfile(target: preparedTarget, token: token),

@@ -59,14 +59,15 @@ final class EmailVerificationBannerViewModel {
   }
 
   func resend() async {
-    guard let token = authManager.session?.accessToken else {
+    let account = authManager.user?.id
+    isResending = true
+    defer { isResending = false }
+    guard let token = await authManager.currentAccessToken() else {
+      guard authManager.user?.id == account else { return }
       resendMessage = "Please sign in again to resend."
       resendFailed = true
       return
     }
-    let account = authManager.user?.id
-    isResending = true
-    defer { isResending = false }
     do {
       try await emailVerificationService.resend(accessToken: token)
       resendMessage = "Sent!"
@@ -86,7 +87,8 @@ final class EmailVerificationBannerViewModel {
       _ = try await authManager.refreshSession()
       // The token below belongs to whoever is signed in now.
       guard authManager.user?.id == account else { return }
-      guard let token = authManager.session?.accessToken else {
+      guard let token = await authManager.currentAccessToken() else {
+        guard authManager.user?.id == account else { return }
         resendMessage = "Please sign in again to resend."
         resendFailed = true
         return

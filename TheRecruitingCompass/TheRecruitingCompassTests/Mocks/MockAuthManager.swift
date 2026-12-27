@@ -216,6 +216,17 @@ class MockAuthManager: AuthManaging {
     }
   }
 
+  /// What the client renewed `session`'s expired token to; nil answers with the session's own.
+  var renewedAccessToken: String?
+  /// Holds a token renewal in flight until opened.
+  var accessTokenGate: AsyncGate?
+
+  func currentAccessToken() async -> String? {
+    await accessTokenGate?.wait()
+    guard let session else { return nil }
+    return renewedAccessToken ?? session.accessToken
+  }
+
   func refreshSession() async throws -> User {
     refreshSessionCallCount += 1
 
@@ -286,6 +297,8 @@ class MockAuthManager: AuthManaging {
   }
 
   func reset() {
+    renewedAccessToken = nil
+    accessTokenGate = nil
     refreshSessionCallCount = 0
     resendEmailCallCount = 0
     loginCallCount = 0

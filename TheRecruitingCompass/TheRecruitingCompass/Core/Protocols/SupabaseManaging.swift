@@ -42,4 +42,6 @@ protocol SupabaseManaging: Sendable {
   func currentUserMetadata() async -> [String: AnyJSON]?
   /// The signed-in account's lowercased id from the local auth session, or `nil` when nobody is signed in.
   func currentAuthUserId() async throws -> String?
+  /// The client's access token, renewed first if it has expired, with the account it belongs to.
+  func currentAccountToken() async throws -> AccountToken
 }

@@ -422,6 +422,10 @@ final class SupabaseManager: SupabaseManaging, @unchecked Sendable {
     return authUserId.uuidString.lowercased()
   }
 
+  func currentAccountToken() async throws -> AccountToken {
+    try await AccountToken.current(in: self)
+  }
+
   func resendVerificationEmail(email: String, captchaToken: String) async throws {
     do {
       try await client.auth.resend(

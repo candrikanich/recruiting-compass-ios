@@ -57,7 +57,7 @@ final class FamilyManagementViewModel {
   /// Called after a leave so app-wide family context (FamilyManager) drops the family and its cached rows.
   var onMembershipChanged: (@MainActor () async -> Void)?
 
-  private var accessToken: String? { authManager.session?.accessToken }
+  private var accessToken: String? { get async { await authManager.currentAccessToken() } }
 
   // MARK: - Computed Properties
   var isPlayer: Bool {

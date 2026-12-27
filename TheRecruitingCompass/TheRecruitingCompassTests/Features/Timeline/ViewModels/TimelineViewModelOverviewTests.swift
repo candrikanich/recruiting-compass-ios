@@ -173,6 +173,37 @@ final class TimelineViewModelOverviewTests: XCTestCase {
     XCTAssertTrue(messages.isEmpty, "a second failure on the same path in one session must not report again")
   }
 
+  // MARK: - Expired saved token (#987)
+
+  private func signInWithExpiredSavedToken() {
+    auth.setMockSession(Session(
+      accessToken: "expired", tokenType: "bearer", expiresIn: 3600,
+      expiresAt: Int(Date().timeIntervalSince1970) - 60, refreshToken: "refresh",
+      user: User(id: "u1", email: "a@example.com", emailConfirmedAt: nil, createdAt: "", updatedAt: "", role: .parent)
+    ))
+    auth.renewedAccessToken = "renewed"
+  }
+
+  func testExpiredSavedToken_overviewSendsTheRenewedOne() async {
+    sut.isOverviewEnabled = { true }
+    signInWithExpiredSavedToken()
+
+    await sut.loadSummary()
+
+    XCTAssertEqual(api.overviewCallCount, 1)
+    XCTAssertEqual(api.lastAccessToken, "renewed")
+  }
+
+  func testExpiredSavedToken_theThreeRoutesSendTheRenewedOne() async {
+    sut.isOverviewEnabled = { false }
+    signInWithExpiredSavedToken()
+
+    await sut.loadSummary()
+
+    XCTAssertEqual(routeRequests, 3)
+    XCTAssertEqual(api.lastAccessToken, "renewed")
+  }
+
   func testFailureMessage_namesTheFieldPathAndNeverTheValue() {
     let context = DecodingError.Context(
       codingPath: [
