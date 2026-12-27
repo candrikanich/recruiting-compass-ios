@@ -24,7 +24,8 @@ final class QuickCommunicationWindowTests: XCTestCase {
       contactWindowService: MockContactWindowService(rules: rules))
     await v.loadResolverInputs()
     v.templates = [tpl("intro-pre", window: "pre", stage: "intro"),
-                   tpl("intro-any", window: "any", stage: "intro"),
+                   tpl("intro-standard", window: "any", stage: "intro"),
+                   tpl("intro-referral", window: "any", stage: "intro"),
                    tpl("followup", window: "any", stage: "followup")]
     return v
   }
@@ -34,21 +35,21 @@ final class QuickCommunicationWindowTests: XCTestCase {
       rules: [ContactWindowRule(sport: "*", division: "D3", ruleKind: "unrestricted",
                                 reference: nil, windowDate: nil, notes: nil)])
     XCTAssertEqual(v.contactWindowState, .open)
-    XCTAssertEqual(v.emailTemplates.map(\.id), ["intro-any", "followup"])
+    XCTAssertEqual(v.emailTemplates.map(\.id), ["intro-standard", "intro-referral", "followup"])
   }
 
-  func test_preState_swapsAnyForPreSibling() async {
+  func test_preState_swapsStandardForPreSibling_keepsReferral() async {
     let v = await makeVM(division: "D1", gradYear: "2030",
       rules: [ContactWindowRule(sport: "baseball", division: "D1", ruleKind: "date_before_grade",
                                 reference: "junior", windowDate: "Aug 1", notes: nil)])
     XCTAssertEqual(v.contactWindowState, .pre)
-    XCTAssertEqual(v.emailTemplates.map(\.id), ["intro-pre", "followup"])
+    XCTAssertEqual(v.emailTemplates.map(\.id), ["intro-pre", "intro-referral", "followup"])
   }
 
   func test_missingContext_failsOpen() async {
     let v = await makeVM(division: nil, gradYear: nil, rules: [])
     XCTAssertEqual(v.contactWindowState, .open)
-    XCTAssertEqual(v.emailTemplates.map(\.id), ["intro-any", "followup"])
+    XCTAssertEqual(v.emailTemplates.map(\.id), ["intro-standard", "intro-referral", "followup"])
   }
 }
 
