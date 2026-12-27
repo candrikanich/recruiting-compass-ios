@@ -3,7 +3,8 @@ import SwiftUI
 struct PlanView: View {
   static let foundingCopy = """
     You joined during our founding period. Your family keeps full access at no \
-    charge for as long as this account is active. Thank you for being early.
+    charge for as long as this account stays active and we offer the service. \
+    Thank you for being early.
     """
   static func footerCopy(for role: UserRole?) -> String {
     let coverage = "Your plan covers one or two athletes."

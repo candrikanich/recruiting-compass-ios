@@ -14,7 +14,8 @@ struct HelpReadOnlyPlan: View {
       HelpSectionHeader(title: String(localized: "When your plan is read-only"))
       paragraph("""
         If a free trial or subscription ends, your family's plan becomes read-only and a message on Home says so. \
-        Nothing you added is deleted. Founding families never lose access.
+        Nothing you added is deleted. This doesn't happen to founding families, who \
+        don't need a subscription.
         """)
       Text("What still works").font(.brand(.subheadline, weight: .medium))
       ForEach(stillWorks, id: \.self) { item in

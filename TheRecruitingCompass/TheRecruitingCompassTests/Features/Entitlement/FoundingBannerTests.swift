@@ -29,6 +29,16 @@ final class FoundingBannerTests: XCTestCase {
 
   func testCopyIsTheWebWording() {
     XCTAssertEqual(FoundingBanner.title, "Founding Family: free for life")
+    XCTAssertEqual(
+      FoundingBanner.condition, "For as long as your family account stays active and we offer the service."
+    )
+  }
+
+  // web#2465: the plan label says "free for life", so the condition must sit with it on the Plan screen.
+  func testPlanScreenStatesTheTermsCondition() {
+    XCTAssertTrue(
+      PlanView.foundingCopy.contains("for as long as this account stays active and we offer the service")
+    )
   }
 
   func testDismissalPersistsPerFamily() throws {
