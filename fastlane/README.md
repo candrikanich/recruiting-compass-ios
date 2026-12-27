@@ -15,6 +15,30 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 
 ## iOS
 
+### ios bump_version
+
+```sh
+[bundle exec] fastlane ios bump_version
+```
+
+Bump MARKETING_VERSION in every configuration. Usage: fastlane bump_version type:patch|minor|major
+
+### ios prepare_release
+
+```sh
+[bundle exec] fastlane ios prepare_release
+```
+
+Create/refresh the App Store version for the current MARKETING_VERSION with release notes + phased release
+
+### ios submit_release
+
+```sh
+[bundle exec] fastlane ios submit_release
+```
+
+Attach an uploaded build to the current version and submit for review. Usage: fastlane submit_release build:34
+
 ### ios pull_metadata
 
 ```sh
