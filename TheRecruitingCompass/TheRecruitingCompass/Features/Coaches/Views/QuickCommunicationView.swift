@@ -162,6 +162,9 @@ struct QuickCommunicationView: View {
   private func detailsScreen(channel: QuickCommChannel) -> some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 20) {
+        if viewModel.usesEvent {
+          QuickCommEventPicker(viewModel: viewModel)
+        }
         if channel == .email {
           QuickCommSubjectField(subject: subjectBinding)
         }
@@ -232,7 +235,7 @@ struct QuickCommunicationView: View {
     }
     .sheet(isPresented: $showEventsSheet, onDismiss: {
       Task { await viewModel.loadResolverInputs() }  // pick up any event just added
-    }) {
+    }, content: {
       if let userId = familyManager.selectedAthlete?.userId ?? authManager.user?.id,
          let familyUnitId = familyManager.familyUnitId {
         NavigationStack {
@@ -241,7 +244,7 @@ struct QuickCommunicationView: View {
           ) { _ in showEventsSheet = false }
         }
       }
-    }
+    })
     .onAppear { triedToContinue = false }
     .safeAreaInset(edge: .bottom) {
       Button {

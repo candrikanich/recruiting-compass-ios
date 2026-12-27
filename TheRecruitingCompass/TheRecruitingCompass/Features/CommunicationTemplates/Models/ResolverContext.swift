@@ -45,7 +45,7 @@ struct TemplateMetricRow: Decodable, Sendable {
 }
 
 /// Minimal event shape for schedule/next-event formatting.
-struct EventLite: Sendable {
+struct EventLite: Sendable, Equatable {
   let name: String?
   let startDate: String?
   let endDate: String?
@@ -53,6 +53,7 @@ struct EventLite: Sendable {
   let city: String?
   let state: String?
   let url: String?
+  var id: String?
 }
 
 /// Gathered athlete + selected-entity context. String values only; nil/empty omitted upstream.
@@ -65,6 +66,10 @@ struct ResolverContext: Sendable {
   var metrics: [TemplateMetricRow]
   var events: [EventLite]
   var now: Date
+  /// False when the athlete's events couldn't be loaded, so the screen can say so.
+  var eventsLoaded = true
+  /// The one event this message is about, picked by the athlete.
+  var selectedEvent: EventLite?
 
   init(tables: [String: [String: String]], prefs: [String: String],
        locationPrefs: [String: String] = [:], authored: [String: String],

@@ -260,10 +260,31 @@ enum TemplateComputed {
 
   static func nextEvent(_ events: [EventLite], now: Date = Date()) -> (name: String?, dates: String?)? {
     guard let next = selectUpcomingEvents(events, now: now, cap: 1).first else { return nil }
-    let start = monthDay(next.startDate)
-    let end = monthDay(next.endDate)
-    let dates: String?
-    if let start, let end, end != start { dates = "\(start)–\(end)" } else { dates = start }
-    return (name: s(next.name), dates: dates)
+    return (name: s(next.name), dates: eventDates(next))
+  }
+
+  /// "Jul 18" or "Jul 18–Jul 19".
+  static func eventDates(_ event: EventLite) -> String? {
+    let start = monthDay(event.startDate)
+    if let start, let end = monthDay(event.endDate), end != start { return "\(start)–\(end)" }
+    return start
+  }
+
+  /// Variables filled from the one event the athlete picks for this message.
+  static let eventDetailKeys = ["eventName", "eventDates", "eventLocation", "rosterLink", "visitDate"]
+
+  /// Values for `eventDetailKeys`. The picked event wins; what the athlete typed fills the
+  /// gaps, so a detail that isn't saved is never made up. Mirrors web `eventDetailValues`.
+  static func eventDetailValues(_ event: EventLite?, typed: [String: String] = [:]) -> [String: String] {
+    let saved: [String: String?] = [
+      "eventName": s(event?.name),
+      "eventDates": event.flatMap(eventDates),
+      "eventLocation": event.flatMap(eventLocation),
+      "rosterLink": s(event?.url),
+      "visitDate": monthDay(event?.startDate)
+    ]
+    return eventDetailKeys.reduce(into: [:]) { values, key in
+      if let value = saved[key].flatMap({ $0 }) ?? s(typed[key]) { values[key] = value }
+    }
   }
 }

@@ -50,6 +50,7 @@ struct TemplateContextService: TemplateContextProviding {
     var positions: [String] = []
     var metrics: [TemplateMetricRow] = []
     var events: [EventLite] = []
+    var eventsLoaded = true
     var gradYear: Int?
     var profileSlug: String?
     var transcriptURL: String?
@@ -64,7 +65,9 @@ struct TemplateContextService: TemplateContextProviding {
       positions = fetchedPrefs.positions
       locationPrefs = (try? await fetchCategoryPrefs(userId: uid, category: "location")) ?? [:]
       metrics = (try? await fetchMetrics(userId: uid)) ?? []
-      events = (try? await fetchEvents(userId: uid)) ?? []
+      let loadedEvents = await loadEvents(userId: uid)
+      events = loadedEvents ?? []
+      eventsLoaded = loadedEvents != nil
       profileSlug = try? await fetchProfileSlug(userId: uid)
       transcriptURL = try? await fetchTranscriptURL(userId: uid)
       if let links = try? await videoLinksService.fetchVideoLinks(userId: uid) {
@@ -76,10 +79,12 @@ struct TemplateContextService: TemplateContextProviding {
       prefs: prefs, positions: positions, metrics: metrics, events: events, profileSlug: profileSlug,
       transcriptURL: transcriptURL, videoPrimaryURL: videoPrimaryURL, gradYear: gradYear, now: now)
 
-    return ResolverContext(
+    var context = ResolverContext(
       tables: ["users": usersTable, "coaches": coachTable, "schools": schoolTable, "events": [:]],
       prefs: prefs, locationPrefs: locationPrefs, authored: authored, derived: derived,
       metrics: metrics, events: events, now: now)
+    context.eventsLoaded = eventsLoaded
+    return context
   }
 
   // MARK: - Raw fetch helpers
@@ -136,8 +141,19 @@ struct TemplateContextService: TemplateContextProviding {
       .from("performance_metrics").select("*").eq("user_id", value: userId).execute().value
   }
 
+  /// nil when the events couldn't be loaded, so the picker can offer a retry.
+  private func loadEvents(userId: String) async -> [EventLite]? {
+    do {
+      return try await fetchEvents(userId: userId)
+    } catch {
+      logger.error("Load events for templates failed: \(error.localizedDescription)")
+      return nil
+    }
+  }
+
   private func fetchEvents(userId: String) async throws -> [EventLite] {
     struct Row: Decodable {
+      let id: String
       let name: String?
       let startDate: String?
       let endDate: String?
@@ -146,16 +162,16 @@ struct TemplateContextService: TemplateContextProviding {
       let state: String?
       let url: String?
       enum CodingKeys: String, CodingKey {
-        case name, location, city, state, url
+        case id, name, location, city, state, url
         case startDate = "start_date"
         case endDate = "end_date"
       }
     }
     let rows: [Row] = try await supabaseManager.client
-      .from("events").select("name, start_date, end_date, location, city, state, url")
+      .from("events").select("id, name, start_date, end_date, location, city, state, url")
       .eq("user_id", value: userId).execute().value
     return rows.map { EventLite(name: $0.name, startDate: $0.startDate, endDate: $0.endDate,
-                                location: $0.location, city: $0.city, state: $0.state, url: $0.url) }
+                                location: $0.location, city: $0.city, state: $0.state, url: $0.url, id: $0.id) }
   }
 
   private func fetchProfileSlug(userId: String) async throws -> String? {
