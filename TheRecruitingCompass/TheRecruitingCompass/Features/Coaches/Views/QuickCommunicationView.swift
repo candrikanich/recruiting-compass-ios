@@ -86,7 +86,8 @@ struct QuickCommunicationView: View {
         }
         ToolbarItem(placement: .primaryAction) {
           NavigationLink(value: QuickCommDestination.manageTemplates) {
-            Text("Manage templates")
+            Text("Templates")
+              .accessibilityLabel("Manage templates")
           }
         }
       }
@@ -214,6 +215,7 @@ struct QuickCommunicationView: View {
         missingInfoGroup("Required", fields: required, isParent: isParent)
         missingInfoGroup("Optional", fields: optional, isParent: isParent)
       }
+      .frame(maxWidth: .infinity, alignment: .leading)
       .padding()
     }
     .navigationTitle(formTitle)

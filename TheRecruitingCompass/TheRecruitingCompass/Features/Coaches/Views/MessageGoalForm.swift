@@ -38,8 +38,7 @@ struct MessageGoalForm: View {
   @ViewBuilder
   private var updateQuestions: some View {
     if choices.injury {
-      Button("Share other news instead") { goals.choose { $0.injury = false } }
-        .frame(minHeight: 44)
+      linkButton("Share other news instead") { goals.choose { $0.injury = false } }
         .accessibilityIdentifier("messageGoalOtherNews")
     } else if goals.composer.channel == .text {
       YesNoQuestion("Is this your first text to this coach?", answer: choices.firstText) { answer in
@@ -53,8 +52,7 @@ struct MessageGoalForm: View {
           }
         }
       }
-      Button("Tell them about an injury") { goals.choose { $0.injury = true } }
-        .frame(minHeight: 44)
+      linkButton("Tell them about an injury") { goals.choose { $0.injury = true } }
         .accessibilityIdentifier("messageGoalInjury")
     }
   }
@@ -93,6 +91,16 @@ struct MessageGoalForm: View {
     }
   }
 
+  private func linkButton(_ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+    Button(action: action) {
+      Text(title)
+        .font(.brand(.body, weight: .medium))
+        .multilineTextAlignment(.leading)
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
+    }
+  }
+
   private func question(
     _ title: LocalizedStringKey, @ViewBuilder options: () -> some View) -> some View {
     VStack(alignment: .leading, spacing: 8) {
@@ -121,6 +129,7 @@ struct MessageGoalForm: View {
         Spacer(minLength: 0)
       }
       .padding(.horizontal, 12)
+      .padding(.vertical, 8)
       .frame(minHeight: 44)
       .background(isOn ? Color.accentPrimary.opacity(0.08) : Color(uiColor: .secondarySystemBackground))
       .clipShape(RoundedRectangle(cornerRadius: 10))
