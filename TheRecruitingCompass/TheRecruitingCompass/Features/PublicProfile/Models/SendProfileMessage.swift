@@ -44,14 +44,12 @@ enum SendProfilePreparation: Equatable {
 
 /// Pure copy + channel-selection logic. No async, no services — trivially testable.
 enum SendProfileCopy {
+    /// Same style as the template library: "Sam Carter · 2028 3B/2B · Recruiting profile".
     static func subject(playerName: String, graduationYear: Int?, positions: String) -> String {
-        let namePrefix = graduationYear.map { "\($0) \(playerName)" } ?? playerName
-        var subject = "\(namePrefix) Recruiting Profile"
-        let trimmedPositions = positions.trimmingCharacters(in: .whitespaces)
-        if !trimmedPositions.isEmpty {
-            subject += " (\(trimmedPositions))"
-        }
-        return subject
+        let recruit = [graduationYear.map(String.init) ?? "", positions.trimmingCharacters(in: .whitespaces)]
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
+        return [playerName, recruit, "Recruiting profile"].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     /// Written by whoever is sending: the athlete says "my", a parent names the athlete.
@@ -59,7 +57,7 @@ enum SendProfileCopy {
         playerName: String, senderName: String?, sentByAthlete: Bool, coachLastName: String, url: URL
     ) -> String {
         let trimmedLastName = coachLastName.trimmingCharacters(in: .whitespaces)
-        let greeting = trimmedLastName.isEmpty ? "Hi Coach," : "Hi Coach \(trimmedLastName),"
+        let greeting = trimmedLastName.isEmpty ? "Coach," : "Coach \(trimmedLastName),"
         let whose = sentByAthlete ? "my" : "\(playerName)'s"
         let signature = senderName.map { "\n\($0)" } ?? ""
         return """
@@ -68,7 +66,7 @@ enum SendProfileCopy {
         I'd like to share \(whose) recruiting profile with you:
         \(url.absoluteString)
 
-        Thank you for your time,\(signature)
+        Thank you,\(signature)
         """
     }
 

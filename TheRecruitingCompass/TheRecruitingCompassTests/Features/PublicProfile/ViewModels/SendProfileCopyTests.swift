@@ -13,21 +13,21 @@ final class SendProfileCopyTests: XCTestCase {
         let subject = SendProfileCopy.subject(
             playerName: "Sam Carter", graduationYear: 2028, positions: "3B/2B"
         )
-        XCTAssertEqual(subject, "2028 Sam Carter Recruiting Profile (3B/2B)")
+        XCTAssertEqual(subject, "Sam Carter · 2028 3B/2B · Recruiting profile")
     }
 
     func testSubjectOmitsGradYearWhenMissing() {
         let subject = SendProfileCopy.subject(
             playerName: "Sam Carter", graduationYear: nil, positions: "3B/2B"
         )
-        XCTAssertEqual(subject, "Sam Carter Recruiting Profile (3B/2B)")
+        XCTAssertEqual(subject, "Sam Carter · 3B/2B · Recruiting profile")
     }
 
     func testSubjectOmitsPositionsWhenEmpty() {
         let subject = SendProfileCopy.subject(
             playerName: "Sam Carter", graduationYear: 2028, positions: ""
         )
-        XCTAssertEqual(subject, "2028 Sam Carter Recruiting Profile")
+        XCTAssertEqual(subject, "Sam Carter · 2028 · Recruiting profile")
     }
 
     // MARK: - Email body
@@ -37,7 +37,7 @@ final class SendProfileCopyTests: XCTestCase {
             playerName: "Sam Carter", senderName: "Pat Carter", sentByAthlete: false,
             coachLastName: "Smith", url: url
         )
-        XCTAssertTrue(body.hasPrefix("Hi Coach Smith,"), body)
+        XCTAssertTrue(body.hasPrefix("Coach Smith,"), body)
         XCTAssertTrue(body.contains("Sam Carter's recruiting profile"), body)
         XCTAssertTrue(body.contains(url.absoluteString), body)
     }
@@ -46,8 +46,8 @@ final class SendProfileCopyTests: XCTestCase {
         let body = SendProfileCopy.emailBody(
             playerName: "Sam Carter", senderName: nil, sentByAthlete: true, coachLastName: "  ", url: url
         )
-        XCTAssertTrue(body.hasPrefix("Hi Coach,"), body)
-        XCTAssertTrue(body.hasSuffix("Thank you for your time,"), body)
+        XCTAssertTrue(body.hasPrefix("Coach,"), body)
+        XCTAssertTrue(body.hasSuffix("Thank you,"), body)
     }
 
     /// Same words as web `sendProfile.spec.ts`.
@@ -57,12 +57,12 @@ final class SendProfileCopyTests: XCTestCase {
             coachLastName: "Smith", url: url
         )
         XCTAssertEqual(body, """
-        Hi Coach Smith,
+        Coach Smith,
 
         I'd like to share my recruiting profile with you:
         \(url.absoluteString)
 
-        Thank you for your time,
+        Thank you,
         Sam Carter
         """)
     }
@@ -73,7 +73,7 @@ final class SendProfileCopyTests: XCTestCase {
             coachLastName: "Smith", url: url
         )
         XCTAssertTrue(body.contains("share Sam Carter's recruiting profile"), body)
-        XCTAssertTrue(body.hasSuffix("Thank you for your time,\nPat Carter"), body)
+        XCTAssertTrue(body.hasSuffix("Thank you,\nPat Carter"), body)
     }
 
     // MARK: - Text body

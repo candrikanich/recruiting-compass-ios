@@ -611,7 +611,7 @@ extension SendProfileViewModelTests {
         let result = await vm.prepare(for: makeCoach(email: "coach@x.edu"))
 
         guard case let .email(message) = result else { return XCTFail("expected .email, got \(result)") }
-        XCTAssertEqual(message.subject, "Athlete Padded Recruiting Profile")
+        XCTAssertEqual(message.subject, "Athlete Padded · Recruiting profile")
     }
 
     func testSuccessfulCopyShowsCopiedStateThatThenResets() async throws {
@@ -664,7 +664,7 @@ extension SendProfileViewModelTests {
         let result = await vm.prepare(for: makeCoach(email: "coach@x.edu"))
 
         guard case let .email(message) = result else { return XCTFail("expected .email, got \(result)") }
-        XCTAssertEqual(message.subject, "Sam Padded Recruiting Profile")
+        XCTAssertEqual(message.subject, "Sam Padded · Recruiting profile")
     }
 
     func testPlayerWithBlankSessionAndLookupNamesIsRefused() async {
