@@ -4,7 +4,7 @@
   "messages": {
     "intro": {
       "subject": "{{playerName}}[[gradYear| · {{gradYear}}]][[position| {{position}}]][[referred| · Referred by {{referrerName}}]][[subjectAvailable| · Still available]][[subjectTool| · {{carryingTool}}]]",
-      "body": "[[coachSalutation|{{coachSalutation}},]]\n\n[[referred|{{referrerName}} suggested I get in touch. ]]I'm a[[gradYear| {{gradYear}}]][[position| {{position}}]][[noPosition| student-athlete]][[highSchool| at {{highSchool}}]][[hometownCity| in {{hometownCity}}]][[hometownState|, {{hometownState}}]][[stillLooking|, and I'm still looking for the right program]].\n\n{{programNote}}\n\n{{metrics}}[[gpaUnweighted|\n- {{gpaUnweighted}} unweighted GPA]][[testScore|\n- {{testLabel}} {{testScore}}]]\n\nFilm: {{videoLink}}\nProfile: {{profileLink}}\n\n{{questionnaireNote}}[[referred|{{referrerName}} can speak to how I work. ]][[askCamps|I know you may not be able to reply yet. I'll send updates as my numbers and film improve. If your staff runs camps before then, I'd like to hear about them.]][[askNeed|Do you still have a need at my position? If not, I'd value your read on what level fits me.]][[askCall|Would you be open to a short call to see if I could be a fit at {{schoolName}}?]][[askFit|What would you want to see from me to be a fit for your program?]]\n\nThank you,\n{{playerName}}[[gradYear| · {{gradYear}}]][[position| {{position}}]][[playerPhone| · {{playerPhone}}]][[playerEmail| · {{playerEmail}}]]",
+      "body": "[[coachSalutation|{{coachSalutation}},]]\n\n[[referred|{{referrerName}} suggested I get in touch. ]]I'm a[[gradYear| {{gradYear}}]][[position| {{position}}]][[noPosition| student-athlete]][[highSchool| at {{highSchool}}]][[hometownCity| in {{hometownCity}}]][[hometownState|, {{hometownState}}]][[stillLooking|, and I'm still looking for the right program]].\n\n{{programNote}}\n\n{{metrics}}[[gpaUnweighted|\n- {{gpaUnweighted}} unweighted GPA]][[testScore|\n- {{testLabel}} {{testScore}}]]\n\nFilm: {{videoLink}}\nProfile: {{profileLink}}\n\n{{questionnaireNote}}[[referred|{{referrerName}} can speak to how I work.\n\n]][[askCamps|I know you may not be able to reply yet. I'll send updates as my numbers and film improve. If your staff runs camps before then, I'd like to hear about them.]][[askNeed|Do you still have a need at my position? If not, I'd value your read on what level fits me.]][[askCall|Would you be open to a short call to see if I could be a fit at {{schoolName}}?]][[askFit|What would you want to see from me to be a fit for your program?]]\n\nThank you,\n{{playerName}}[[gradYear| · {{gradYear}}]][[position| {{position}}]][[playerPhone| · {{playerPhone}}]][[playerEmail| · {{playerEmail}}]]",
       "required": ["programNote"]
     },
     "update": {
@@ -758,7 +758,23 @@
       "expected": {
         "subject": "Sam Rivera · 2028 SS/3B · Still available",
         "body": "Coach Delgado,\n\nI'm a 2028 SS/3B at Northfield HS in Northfield, OH, and I'm still looking for the right program.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nDo you still have a need at my position? If not, I'd value your read on what level fits me.\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
-        "required": ["programNote"]
+        "required": ["programNote", "position"]
+      }
+    },
+    {
+      "name": "senior or graduate with no position: asks about one, so it holds the send",
+      "situation": {
+        "grade": 12,
+        "division": "D2",
+        "beforeContactDate": false,
+        "referred": false
+      },
+      "without": ["position"],
+      "blank": [],
+      "expected": {
+        "subject": "Sam Rivera · 2028 · Still available",
+        "body": "Coach Delgado,\n\nI'm a 2028 {{position}} at Northfield HS in Northfield, OH, and I'm still looking for the right program.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nDo you still have a need at my position? If not, I'd value your read on what level fits me.\n\nThank you,\nSam Rivera · 2028 {{position}} · (440) 555-0134 · sam@example.com",
+        "required": ["programNote", "position"]
       }
     },
     {
@@ -805,7 +821,7 @@
       "blank": [],
       "expected": {
         "subject": "Sam Rivera · 2028 SS/3B · Referred by Marcus Webb",
-        "body": "Coach Delgado,\n\nMarcus Webb suggested I get in touch. I'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nMarcus Webb can speak to how I work. I know you may not be able to reply yet. I'll send updates as my numbers and film improve. If your staff runs camps before then, I'd like to hear about them.\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "body": "Coach Delgado,\n\nMarcus Webb suggested I get in touch. I'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nMarcus Webb can speak to how I work.\n\nI know you may not be able to reply yet. I'll send updates as my numbers and film improve. If your staff runs camps before then, I'd like to hear about them.\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
         "required": ["programNote", "referrerName"]
       }
     },
@@ -821,8 +837,8 @@
       "blank": [],
       "expected": {
         "subject": "Sam Rivera · 2028 SS/3B · Referred by Marcus Webb",
-        "body": "Coach Delgado,\n\nMarcus Webb suggested I get in touch. I'm a 2028 SS/3B at Northfield HS in Northfield, OH, and I'm still looking for the right program.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nMarcus Webb can speak to how I work. Do you still have a need at my position? If not, I'd value your read on what level fits me.\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
-        "required": ["programNote", "referrerName"]
+        "body": "Coach Delgado,\n\nMarcus Webb suggested I get in touch. I'm a 2028 SS/3B at Northfield HS in Northfield, OH, and I'm still looking for the right program.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nMarcus Webb can speak to how I work.\n\nDo you still have a need at my position? If not, I'd value your read on what level fits me.\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "required": ["programNote", "referrerName", "position"]
       }
     },
     {
@@ -837,7 +853,7 @@
       "blank": [],
       "expected": {
         "subject": "Sam Rivera · 2028 SS/3B · Referred by Marcus Webb",
-        "body": "Coach Delgado,\n\nMarcus Webb suggested I get in touch. I'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nMarcus Webb can speak to how I work. Would you be open to a short call to see if I could be a fit at Lakeshore University?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "body": "Coach Delgado,\n\nMarcus Webb suggested I get in touch. I'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nMarcus Webb can speak to how I work.\n\nWould you be open to a short call to see if I could be a fit at Lakeshore University?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
         "required": ["programNote", "referrerName"]
       }
     },
@@ -853,7 +869,7 @@
       "blank": [],
       "expected": {
         "subject": "Sam Rivera · 2028 SS/3B · Referred by Marcus Webb",
-        "body": "Coach Delgado,\n\nMarcus Webb suggested I get in touch. I'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nMarcus Webb can speak to how I work. What would you want to see from me to be a fit for your program?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "body": "Coach Delgado,\n\nMarcus Webb suggested I get in touch. I'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nMarcus Webb can speak to how I work.\n\nWhat would you want to see from me to be a fit for your program?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
         "required": ["programNote", "referrerName"]
       }
     },
@@ -979,7 +995,7 @@
       "blank": ["programNote", "referrerName"],
       "expected": {
         "subject": "Sam Rivera · 2028 SS/3B · Referred by {{referrerName}}",
-        "body": "Coach Delgado,\n\n{{referrerName}} suggested I get in touch. I'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\n{{programNote}}\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\n{{referrerName}} can speak to how I work. Would you be open to a short call to see if I could be a fit at Lakeshore University?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "body": "Coach Delgado,\n\n{{referrerName}} suggested I get in touch. I'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\n{{programNote}}\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\n{{referrerName}} can speak to how I work.\n\nWould you be open to a short call to see if I could be a fit at Lakeshore University?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
         "required": ["programNote", "referrerName"]
       }
     }
@@ -1093,7 +1109,22 @@
       "expected": {
         "subject": "Sam Rivera · 2028 SS/3B · New results",
         "body": "Coach Delgado,\n\nFollowing up on my earlier email with something new.\n\nI hit 92.1 mph on HitTrax last month, up from 87 in the spring.\n\nCurrent numbers:\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n\nFilm: https://hudl.example/v/1\n\nAre you still recruiting my position in the 2028 class?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
-        "required": ["updateHook"]
+        "required": ["updateHook", "position"]
+      }
+    },
+    {
+      "name": "no reply to the last email and no position: asks about one, so it holds the send",
+      "situation": {
+        "items": ["results"],
+        "opening": "followUp",
+        "beforeContactDate": false
+      },
+      "without": ["position"],
+      "blank": [],
+      "expected": {
+        "subject": "Sam Rivera · 2028 · New results",
+        "body": "Coach Delgado,\n\nFollowing up on my earlier email with something new.\n\nI hit 92.1 mph on HitTrax last month, up from 87 in the spring.\n\nCurrent numbers:\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n\nFilm: https://hudl.example/v/1\n\nAre you still recruiting my position in the 2028 class?\n\nThank you,\nSam Rivera · 2028 {{position}} · (440) 555-0134 · sam@example.com",
+        "required": ["updateHook", "position"]
       }
     },
     {

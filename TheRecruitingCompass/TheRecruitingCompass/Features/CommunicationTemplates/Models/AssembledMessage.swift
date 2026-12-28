@@ -95,11 +95,12 @@ extension AssembledMessage {
         ask: true,
         .referred: referred,
         .stillLooking: senior,
-        .noPosition: !has(resolved, "position"),
+        .noPosition: !senior && !has(resolved, "position"),
         .subjectAvailable: senior && !referred,
         .subjectTool: !senior && !referred && has(resolved, "carryingTool")
       ]),
-      required: referred ? ["referrerName"] : [])
+      // "A need at my position" can't be answered without one.
+      required: (referred ? ["referrerName"] : []) + (senior ? ["position"] : []))
   }
 }
 
@@ -170,7 +171,8 @@ extension AssembledMessage {
       ask: true
     ])
     if !ticked.isEmpty { values[.updateTopic] = "New \(list(ticked.map(\.rawValue)))" }
-    return Wording(values: values, required: ticked.flatMap(\.required))
+    return Wording(
+      values: values, required: ticked.flatMap(\.required) + (ask == .askRecruiting ? ["position"] : []))
   }
 
   /// Part of an English message, so not the phone's own list style, which adds a serial comma.
