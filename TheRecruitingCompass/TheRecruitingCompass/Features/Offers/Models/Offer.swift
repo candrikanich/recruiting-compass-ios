@@ -96,11 +96,10 @@ struct Offer: Codable, Identifiable, Equatable, Sendable {
 
   var daysUntilDeadline: Int? {
     guard let deadline = displayDeadlineDate else { return nil }
-    var utcCal = Calendar(identifier: .gregorian)
-    utcCal.timeZone = TimeZone(identifier: "UTC") ?? .current
-    let startToday = utcCal.startOfDay(for: .now)
-    let startDeadline = utcCal.startOfDay(for: deadline)
-    return utcCal.dateComponents([.day], from: startToday, to: startDeadline).day
+    let calendar = Calendar.current
+    let startToday = calendar.startOfDay(for: .now)
+    let startDeadline = calendar.startOfDay(for: deadline)
+    return calendar.dateComponents([.day], from: startToday, to: startDeadline).day
   }
 
   var deadlineUrgency: DeadlineUrgency {
@@ -144,17 +143,9 @@ struct Offer: Codable, Identifiable, Equatable, Sendable {
     return formatter
   }()
 
-  private static let dateOnlyFormatter: DateFormatter = {
-    let formatter = DateFormatter()
-    formatter.dateFormat = "yyyy-MM-dd"
-    formatter.locale = Locale(identifier: "en_US_POSIX")
-    formatter.timeZone = TimeZone(identifier: "UTC")
-    return formatter
-  }()
-
   static func parseDate(_ string: String) -> Date? {
     iso8601Formatter.date(from: string)
       ?? iso8601BasicFormatter.date(from: string)
-      ?? dateOnlyFormatter.date(from: string)
+      ?? DateFormatting.parseDateOnly(string)
   }
 }

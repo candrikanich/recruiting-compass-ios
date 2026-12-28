@@ -86,11 +86,7 @@ struct PerformanceMetric: Codable, Identifiable, Equatable, Sendable {
     if let date = iso8601.date(from: string) {
       return date
     }
-    let dateOnly = DateFormatter()
-    dateOnly.dateFormat = "yyyy-MM-dd"
-    dateOnly.locale = Locale(identifier: "en_US_POSIX")
-    dateOnly.timeZone = TimeZone(identifier: "UTC")
-    return dateOnly.date(from: string)
+    return DateFormatting.parseDateOnly(string)
   }
 
   /// Returns a copy with `isPrimary` toggled — used for optimistic local updates

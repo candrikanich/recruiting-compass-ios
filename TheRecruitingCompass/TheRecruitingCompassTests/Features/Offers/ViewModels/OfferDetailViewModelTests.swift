@@ -320,27 +320,21 @@ final class OfferDetailViewModelTests: XCTestCase {
   }
 
   func testDeadlineDisplayText_FutureDeadline() {
-    let utc = TimeZone(identifier: "UTC")!
-    var cal = Calendar(identifier: .gregorian)
-    cal.timeZone = utc
-    let startOfTodayUTC = cal.startOfDay(for: Date())
-    let futureDate = cal.date(byAdding: .day, value: 10, to: startOfTodayUTC)!
+    let cal = Calendar.current
+    let startOfToday = cal.startOfDay(for: Date())
+    let futureDate = cal.date(byAdding: .day, value: 10, to: startOfToday)!
     let formatter = DateFormatter()
     formatter.dateFormat = "yyyy-MM-dd"
-    formatter.timeZone = utc
     sut.offer = makeTestOffer(id: "1", deadlineDate: formatter.string(from: futureDate))
     XCTAssertEqual(sut.deadlineDisplayText, "10d")
   }
 
   func testDeadlineDisplayText_OverdueDeadline() {
-    let utc = TimeZone(identifier: "UTC")!
-    var cal = Calendar(identifier: .gregorian)
-    cal.timeZone = utc
-    let startOfTodayUTC = cal.startOfDay(for: Date())
-    let pastDate = cal.date(byAdding: .day, value: -5, to: startOfTodayUTC)!
+    let cal = Calendar.current
+    let startOfToday = cal.startOfDay(for: Date())
+    let pastDate = cal.date(byAdding: .day, value: -5, to: startOfToday)!
     let formatter = DateFormatter()
     formatter.dateFormat = "yyyy-MM-dd"
-    formatter.timeZone = utc
     sut.offer = makeTestOffer(id: "1", deadlineDate: formatter.string(from: pastDate))
     XCTAssertEqual(sut.deadlineDisplayText, "5d overdue")
   }

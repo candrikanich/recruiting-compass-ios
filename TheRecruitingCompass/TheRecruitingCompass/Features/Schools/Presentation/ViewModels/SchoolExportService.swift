@@ -14,21 +14,8 @@ struct SchoolExportService {
     return formatter
   }()
 
-  /// `deadline_date` is a date-only DB column (`YYYY-MM-DD`). `Offer.displayDeadlineDate`
-  /// parses it at UTC midnight, which renders a day early in negative-UTC-offset timezones
-  /// (every US timezone) — parse the calendar components directly at LOCAL midnight instead,
-  /// matching web's `parseLocalDateOnly`.
-  private static let deadlineDateOnlyParser: DateFormatter = {
-    let formatter = DateFormatter()
-    formatter.dateFormat = "yyyy-MM-dd"
-    formatter.locale = Locale(identifier: "en_US_POSIX")
-    formatter.timeZone = .current
-    return formatter
-  }()
-
   private func formattedDeadline(_ offer: Offer?) -> String {
-    guard let dateOnly = offer?.deadlineDate?.prefix(10),
-          let date = Self.deadlineDateOnlyParser.date(from: String(dateOnly)) else { return "" }
+    guard let date = offer?.displayDeadlineDate else { return "" }
     return Self.deadlineFormatter.string(from: date)
   }
 
