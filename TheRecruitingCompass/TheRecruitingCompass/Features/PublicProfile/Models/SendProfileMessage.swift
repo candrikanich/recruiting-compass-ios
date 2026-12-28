@@ -45,23 +45,21 @@ enum SendProfilePreparation: Equatable {
 /// Pure copy + channel-selection logic. No async, no services — trivially testable.
 enum SendProfileCopy {
     /// Same style as the template library: "Sam Carter · 2028 3B/2B · Recruiting profile".
-    static func subject(playerName: String, graduationYear: Int?, positions: String) -> String {
+    static func subject(playerName: String?, graduationYear: Int?, positions: String) -> String {
         let recruit = [graduationYear.map(String.init) ?? "", positions.trimmingCharacters(in: .whitespaces)]
             .filter { !$0.isEmpty }
             .joined(separator: " ")
-        return [playerName, recruit, "Recruiting profile"].filter { !$0.isEmpty }.joined(separator: " · ")
+        return [playerName ?? "", recruit, "Recruiting profile"].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
-    /// Written by whoever is sending: the athlete says "my", a parent names the athlete.
+    /// Written by whoever is sending: the athlete says "my", a parent names the athlete when there is a name.
     static func emailBody(
-        playerName: String, senderName: String?, sentByAthlete: Bool, coachLastName: String, url: URL
+        playerName: String?, senderName: String?, sentByAthlete: Bool, coachLastName: String, url: URL
     ) -> String {
-        let trimmedLastName = coachLastName.trimmingCharacters(in: .whitespaces)
-        let greeting = trimmedLastName.isEmpty ? "Coach," : "Coach \(trimmedLastName),"
-        let whose = sentByAthlete ? "my" : "\(playerName)'s"
+        let whose = sentByAthlete ? "my" : "\(playerName ?? "my athlete")'s"
         let signature = senderName.map { "\n\($0)" } ?? ""
         return """
-        \(greeting)
+        \(CoachSalutation.text(lastName: coachLastName)),
 
         I'd like to share \(whose) recruiting profile with you:
         \(url.absoluteString)
@@ -70,7 +68,8 @@ enum SendProfileCopy {
         """
     }
 
-    static func textBody(playerName: String, graduationYear: Int?, url: URL) -> String {
+    static func textBody(playerName: String?, graduationYear: Int?, url: URL) -> String {
+        guard let playerName else { return "Recruiting profile: \(url.absoluteString)" }
         let namePrefix = graduationYear.map { "\($0) \(playerName)" } ?? playerName
         return "\(namePrefix) — recruiting profile: \(url.absoluteString)"
     }

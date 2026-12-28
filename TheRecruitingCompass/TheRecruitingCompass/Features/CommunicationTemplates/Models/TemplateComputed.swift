@@ -61,7 +61,7 @@ enum TemplateComputed {
     },
     "coachSalutation": { c in
       guard let last = s(c.tables["coaches"]?["last_name"]) else { return nil }
-      return "Coach \(last)"
+      return CoachSalutation.text(lastName: last)
     },
     "schoolShortName": { c in
       guard let name = s(c.tables["schools"]?["name"]) else { return nil }
@@ -290,5 +290,15 @@ enum TemplateComputed {
     return eventDetailKeys.reduce(into: [:]) { values, key in
       if let value = saved[key].flatMap({ $0 }) ?? s(typed[key]) { values[key] = value }
     }
+  }
+}
+
+enum CoachSalutation {
+  /// "Coach Smith" for "Smith" or a last name saved as "Coach Smith"; "Coach" without a name. Same as web.
+  static func text(lastName: String?) -> String {
+    let name = (lastName ?? "")
+      .trimmingCharacters(in: .whitespacesAndNewlines)
+      .replacingOccurrences(of: #"^coach\b\s*"#, with: "", options: [.regularExpression, .caseInsensitive])
+    return name.isEmpty ? "Coach" : "Coach \(name)"
   }
 }
