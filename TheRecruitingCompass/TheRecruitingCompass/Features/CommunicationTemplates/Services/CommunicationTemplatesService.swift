@@ -17,6 +17,8 @@ func isMissingTableError(_ error: Error) -> Bool {
 
 protocol CommunicationTemplatesServicing: Sendable {
   func fetchTemplates() async throws -> [CommunicationTemplate]
+  /// The intro and the update, by slug.
+  func fetchAssembledMessages() async throws -> [String: AssembledMessage]
   func createTemplate(formData: TemplateFormData) async throws -> CommunicationTemplate
   func updateTemplate(id: String, formData: TemplateFormData) async throws -> CommunicationTemplate
   func deleteTemplate(id: String) async throws
@@ -75,6 +77,25 @@ final class CommunicationTemplatesServiceImpl: CommunicationTemplatesServicing, 
       }
       logger.error("fetchTemplates failed: \(error.localizedDescription)")
       throw error
+    }
+  }
+
+  func fetchAssembledMessages() async throws -> [String: AssembledMessage] {
+    struct Row: Decodable {
+      let slug: String
+      let subject: String
+      let body: String
+      let requiredVariables: [String]
+      enum CodingKeys: String, CodingKey {
+        case slug, subject, body
+        case requiredVariables = "required_variables"
+      }
+    }
+    let rows: [Row] = try await supabaseManager.client
+      .from("assembled_messages").select("slug, subject, body, required_variables").execute().value
+    return rows.reduce(into: [:]) { messages, row in
+      messages[row.slug] = AssembledMessage(
+        subject: row.subject, body: row.body, requiredVariables: row.requiredVariables)
     }
   }
 

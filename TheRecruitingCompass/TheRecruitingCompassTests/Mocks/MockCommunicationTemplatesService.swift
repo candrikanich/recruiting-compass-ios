@@ -5,6 +5,7 @@ final class MockCommunicationTemplatesService: CommunicationTemplatesServicing, 
   // MARK: - Stubbed Data
 
   var mockTemplates: [CommunicationTemplate] = []
+  var mockAssembled: [String: AssembledMessage] = [:]
   var mockCreatedTemplate: CommunicationTemplate?
   var mockUpdatedTemplate: CommunicationTemplate?
 
@@ -46,6 +47,8 @@ final class MockCommunicationTemplatesService: CommunicationTemplatesServicing, 
     }
     return mockTemplates
   }
+
+  func fetchAssembledMessages() async throws -> [String: AssembledMessage] { mockAssembled }
 
   func createTemplate(formData: TemplateFormData) async throws -> CommunicationTemplate {
     createTemplateCallCount += 1

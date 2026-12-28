@@ -130,6 +130,7 @@ final class QuickCommunicationMissingInfoTests: XCTestCase {
 
 private struct StubTemplates: CommunicationTemplatesServicing {
   func fetchTemplates() async throws -> [CommunicationTemplate] { [] }
+  func fetchAssembledMessages() async throws -> [String: AssembledMessage] { [:] }
   func createTemplate(formData: TemplateFormData) async throws -> CommunicationTemplate { fatalError() }
   func updateTemplate(id: String, formData: TemplateFormData) async throws -> CommunicationTemplate { fatalError() }
   func deleteTemplate(id: String) async throws {}
@@ -170,16 +171,16 @@ extension QuickCommunicationMissingInfoTests {
     await vm.loadResolverInputs()
     vm.selectTemplate(template(body: "{{programNote}}"))
 
-    vm.beginMissingInfoStep(isParent: false)
+    vm.seedStarters(isParent: false)
     XCTAssertEqual(vm.authoredValues["programNote"],
                    QuickCommunicationViewModel.MissingInfoField.programNoteStarter)
-    XCTAssertEqual(vm.missingInfoStepFields.map(\.id), ["programNote"], "row stays once resolved")
-    let row = vm.missingInfoStepFields[0]
+    XCTAssertEqual(vm.missingInfoFields.map(\.id), ["programNote"], "row stays once resolved")
+    let row = vm.missingInfoFields[0]
     XCTAssertTrue(vm.isUneditedStarter(row))
 
     vm.authoredValues["programNote"] = "Your pitching lab is why I'm writing."
     XCTAssertFalse(vm.isUneditedStarter(row))
-    XCTAssertEqual(vm.missingInfoStepFields.map(\.id), ["programNote"])
+    XCTAssertEqual(vm.missingInfoFields.map(\.id), ["programNote"])
   }
 
   func test_beginStep_neverOverwritesOrReseeds() async {
@@ -188,7 +189,7 @@ extension QuickCommunicationMissingInfoTests {
     vm.selectTemplate(template(body: "{{programNote}}"))
     vm.authoredValues["programNote"] = ""   // athlete cleared it on purpose
 
-    vm.beginMissingInfoStep(isParent: false)
+    vm.seedStarters(isParent: false)
     XCTAssertEqual(vm.authoredValues["programNote"], "")
   }
 
@@ -197,18 +198,19 @@ extension QuickCommunicationMissingInfoTests {
     await vm.loadResolverInputs()
     vm.selectTemplate(template(body: "{{programNote}}"))
 
-    vm.beginMissingInfoStep(isParent: true)
+    vm.seedStarters(isParent: true)
     XCTAssertNil(vm.authoredValues["programNote"])
   }
 
-  func test_selectTemplate_clearsPinnedRows() async {
+  func test_selectTemplate_startsClean() async {
     let vm = makeVM()
     await vm.loadResolverInputs()
     vm.selectTemplate(template(body: "{{programNote}}"))
-    vm.beginMissingInfoStep(isParent: false)
+    vm.seedStarters(isParent: false)
 
     vm.selectTemplate(template(body: "{{fitReason}}"))
-    XCTAssertTrue(vm.missingInfoStepFields.isEmpty)
+    XCTAssertEqual(vm.missingInfoFields.map(\.id), ["fitReason"])
+    XCTAssertTrue(vm.authoredValues.isEmpty, "the first message's starter must not carry over")
   }
 }
 
@@ -237,7 +239,7 @@ extension QuickCommunicationMissingInfoTests {
 
   func test_blankRequired_clearsOnceAnswered() async {
     let vm = await requiredVM()
-    vm.beginMissingInfoStep(isParent: false)
+    vm.seedStarters(isParent: false)
     XCTAssertEqual(vm.blankRequiredFields(isParent: false).map(\.id), ["updateHook"])
     vm.authoredValues["updateHook"] = "I ran a 6.71 sixty."
     XCTAssertTrue(vm.blankRequiredFields(isParent: false).isEmpty)
@@ -246,7 +248,7 @@ extension QuickCommunicationMissingInfoTests {
 
   func test_rewordingTheBlankAway_dropsTheRequirement() async {
     let vm = await requiredVM()
-    vm.beginMissingInfoStep(isParent: false)
+    vm.seedStarters(isParent: false)
     vm.editedBody = "Checking in."
     XCTAssertFalse(vm.isSendBlocked)
     XCTAssertFalse(vm.hasMissingInfo)
@@ -257,7 +259,7 @@ extension QuickCommunicationMissingInfoTests {
     let vm = makeVM()
     await vm.loadResolverInputs()
     vm.selectTemplate(template(body: "{{programNote}}", required: ["programNote"]))
-    vm.beginMissingInfoStep(isParent: true)
+    vm.seedStarters(isParent: true)
     XCTAssertTrue(vm.blankRequiredFields(isParent: true).isEmpty)
     XCTAssertTrue(vm.isSendBlocked)
   }

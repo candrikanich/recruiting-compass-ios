@@ -13,7 +13,12 @@ final class QuickCommunicationViewModel {
 
   nonisolated deinit {}
   var templates: [CommunicationTemplate] = []
-  var selectedTemplate: CommunicationTemplate?
+  private(set) var selectedTemplate: CommunicationTemplate?
+  /// Settles wording that depends on the athlete's situation, for the intro and the update.
+  private var wording: (([String: String]) -> AssembledMessage.Wording)?
+  /// Clearer names for this message's fields than the general ones.
+  private var labels: [String: String] = [:]
+  var channel: SendChannel = .email
   var isLoading = false
   var errorMessage: String?
 
@@ -116,7 +121,7 @@ final class QuickCommunicationViewModel {
     guard await checkGuardianLock() else { return false }
     guard let check = try? await athleteMessagesService.checkSend(
       SendCheckInput(athleteUserId: athleteUserId, schoolId: coach.schoolId,
-                     programNote: authoredValues["programNote"]),
+                     programNote: usedAnswers["programNote"]),
       accessToken: accessToken()) else {
       sendWarning = nil
       return true
@@ -151,7 +156,7 @@ final class QuickCommunicationViewModel {
     try? await athleteMessagesService.logSend(LogMessageInput(
       athleteUserId: athleteUserId, schoolId: coach.schoolId, coachId: coach.id,
       templateSlug: selectedTemplate?.slug, channel: channel == .email ? "email" : "text",
-      programNote: authoredValues["programNote"], updateHook: authoredValues["updateHook"],
+      programNote: usedAnswers["programNote"], updateHook: usedAnswers["updateHook"],
       subject: channel == .email ? cleanSubject : nil, body: cleanBody),
       accessToken: accessToken())
   }
@@ -200,10 +205,26 @@ final class QuickCommunicationViewModel {
   private func prefillOutreachNotes() async {
     guard let notes = try? await schoolsService.fetchOutreachNotes(id: coach.schoolId) else { return }
     savedOutreach = notes
-    if (authoredValues["programNote"] ?? "").isEmpty,
-       let w = notes.whyProgram, !w.isEmpty { authoredValues["programNote"] = w }
-    if (authoredValues["fitReason"] ?? "").isEmpty,
-       let f = notes.fitReason, !f.isEmpty { authoredValues["fitReason"] = f }
+    // Nil only: an answer the athlete cleared on purpose stays cleared.
+    for (key, answer) in savedAnswers where authoredValues[key] == nil { authoredValues[key] = answer }
+  }
+
+  private var savedAnswers: [String: String] {
+    ["programNote": savedOutreach?.whyProgram, "fitReason": savedOutreach?.fitReason]
+      .compactMapValues { $0?.isEmpty == false ? $0 : nil }
+  }
+
+  /// Only the answers still in this message. Others can be left from an item that was
+  /// unticked, be the school's saved reason, or have been edited out.
+  private var usedAnswers: [String: String] {
+    func flat(_ text: String) -> String {
+      text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    }
+    let used = Set(referencedVariables.map(\.key))
+    let body = flat(editedBody.map { TemplateResolver.render($0, values: resolvedValues()) } ?? "")
+    return authoredValues.filter { key, answer in
+      used.contains(key) && (editedBody == nil || body.contains(flat(answer)))
+    }
   }
 
   /// Persist the athlete's answers back to the school so they prefill next time and show on
@@ -213,8 +234,9 @@ final class QuickCommunicationViewModel {
       let t = s?.trimmingCharacters(in: .whitespacesAndNewlines)
       return (t?.isEmpty == false) ? t : nil
     }
-    let updated = SchoolOutreachNotes(whyProgram: clean(authoredValues["programNote"]),
-                                      fitReason: clean(authoredValues["fitReason"]))
+    let answers = usedAnswers
+    let updated = SchoolOutreachNotes(whyProgram: clean(answers["programNote"]) ?? savedOutreach?.whyProgram,
+                                      fitReason: clean(answers["fitReason"]) ?? savedOutreach?.fitReason)
     guard !updated.isEmpty, updated != savedOutreach else { return }
     try? await schoolsService.updateOutreachNotes(
       id: coach.schoolId, whyProgram: updated.whyProgram, fitReason: updated.fitReason)
@@ -231,12 +253,6 @@ final class QuickCommunicationViewModel {
       today: Date())).state
   }
 
-  private func windowFiltered(_ list: [CommunicationTemplate]) -> [CommunicationTemplate] {
-    ContactWindow.filterByWindow(list, state: contactWindowState,
-      group: { "\($0.type.rawValue):\($0.stage ?? "")" }, window: { $0.contactWindow },
-      slug: { $0.slug })
-  }
-
   private func resolvedValues() -> [String: String] {
     guard var ctx = resolvedContext else { return [:] }
     ctx.authored = authoredValues
@@ -244,15 +260,27 @@ final class QuickCommunicationViewModel {
     return TemplateResolver.buildValues(registry: registry, context: ctx)
   }
 
+  /// The selected template with its wording settled for this athlete and coach.
+  private var activeTemplate: CommunicationTemplate? {
+    guard let template = selectedTemplate, let wording else { return selectedTemplate }
+    let settled = AssembledMessage(
+      subject: template.subject ?? "", body: template.body, requiredVariables: template.requiredVariables ?? []
+    ).settled(wording(resolvedValues()))
+    return CommunicationTemplate(
+      id: template.id, userId: template.userId, name: template.name, type: template.type, body: settled.body,
+      variables: nil, createdAt: template.createdAt, updatedAt: template.updatedAt, subject: settled.subject,
+      slug: template.slug, requiredVariables: settled.requiredVariables, isPredefined: template.isPredefined)
+  }
+
   /// Selected template subject with registry variables filled (empty when none/no subject).
   var resolvedSubject: String {
-    guard let subject = selectedTemplate?.subject, !subject.isEmpty else { return "" }
+    guard let subject = activeTemplate?.subject, !subject.isEmpty else { return "" }
     return fill(subject)
   }
 
   /// Selected template body with registry variables filled.
   var resolvedBody: String {
-    guard let body = selectedTemplate?.body else { return "" }
+    guard let body = activeTemplate?.body else { return "" }
     return fill(body, requiredKeys: requiredKeys)
   }
 
@@ -263,16 +291,21 @@ final class QuickCommunicationViewModel {
       TemplateResolver.applyOptionalSegments(text, values: values, requiredKeys: requiredKeys), values: values)
   }
 
+  /// What the editor shows: the message as the coach would get it, until the athlete edits it.
+  var editableSubject: String { editedSubject ?? cleanSubject }
+  var editableBody: String { editedBody ?? cleanBody }
+
   /// Preview/send subject+body after applying any user edit over the resolver output.
   var effectiveSubject: String { editedSubject ?? resolvedSubject }
   var effectiveBody: String { editedBody ?? resolvedBody }
 
-  /// The template's own required list plus the keys required everywhere — the ONLY ones
-  /// that block send when unresolved.
-  /// Optional unresolved tokens are stripped by `renderClean`, not gated.
+  /// The ONLY keys that block send when unresolved; optional ones are stripped by `renderClean`.
+  /// A built-in template lists exactly what it needs. A family's own template has no list, so it
+  /// falls back to the details that are usually needed.
   private var requiredKeys: Set<String> {
-    Set(registry.filter { $0.isRequiredDefault }.map { $0.key })
-      .union(selectedTemplate?.requiredVariables ?? [])
+    let template = activeTemplate
+    let general = template?.isPredefined == true ? [] : registry.filter(\.isRequiredDefault).map(\.key)
+    return Set(general).union(template?.requiredVariables ?? [])
   }
 
   /// Subject/body with optional-empty tokens stripped (and label-only lines dropped);
@@ -315,11 +348,11 @@ final class QuickCommunicationViewModel {
     let after = resolvedValues()
     editedSubject = editedSubject.map {
       TemplateResolver.swapEventDetails(
-        in: $0, source: selectedTemplate?.subject ?? "", before: before, after: after)
+        in: $0, source: activeTemplate?.subject ?? "", before: before, after: after)
     }
     editedBody = editedBody.map {
       TemplateResolver.swapEventDetails(
-        in: $0, source: selectedTemplate?.body ?? "", before: before, after: after, requiredKeys: requiredKeys)
+        in: $0, source: activeTemplate?.body ?? "", before: before, after: after, requiredKeys: requiredKeys)
     }
   }
 
@@ -349,6 +382,7 @@ final class QuickCommunicationViewModel {
 
   /// The athlete changed the message, so a picked detail may have no place in it.
   var isReworded: Bool { editedBody != nil }
+  var isEdited: Bool { editedSubject != nil || editedBody != nil }
 
   // MARK: - Unified missing-info step
 
@@ -378,7 +412,7 @@ final class QuickCommunicationViewModel {
     static let personalizeFlag = String(localized: "Personalize this for each school")
   }
 
-  /// The template's UNRESOLVED needs as ordered rows (missing-only), required ones first.
+  /// What the template still needs, plus what was typed for it, required rows first.
   /// Empty when the template resolves fully → the step auto-skips straight to Preview. Once
   /// the athlete rewords the message, only the blanks still in it matter.
   var missingInfoFields: [MissingInfoField] {
@@ -413,7 +447,9 @@ final class QuickCommunicationViewModel {
         editor: .text(multiline: false), editableByParent: true))
     }
 
-    let authored = referencedVariables.filter { $0.isAuthored && !$0.isResolved }
+    // A typed answer keeps its row, so it can still be corrected.
+    func isOpen(_ ref: ReferencedVariable) -> Bool { !ref.isResolved || authoredValues[ref.key] != nil }
+    let authored = referencedVariables.filter { $0.isAuthored && isOpen($0) }
     func authoredRef(_ key: String) -> Bool { authored.contains { $0.key == key } }
     if authoredRef("programNote") {
       rows.append(.init(id: "programNote", title: String(localized: "Why this program?"),
@@ -434,18 +470,18 @@ final class QuickCommunicationViewModel {
         editor: .film, editableByParent: true))
     }
     for ref in authored where !["programNote", "fitReason", "intendedMajor", "filmLink"].contains(ref.key) {
-      rows.append(.init(id: ref.key, title: ref.label, prompt: "",
+      rows.append(.init(id: ref.key, title: labels[ref.key] ?? ref.label, prompt: "",
         editor: .text(multiline: false), editableByParent: true))
     }
 
     for ref in referencedVariables
-      where TemplateComputed.eventDetailKeys.contains(ref.key) && !ref.isResolved {
-      rows.append(.init(id: ref.key, title: label(for: ref.key),
+      where TemplateComputed.eventDetailKeys.contains(ref.key) && isOpen(ref) {
+      rows.append(.init(id: ref.key, title: registryLabel(for: ref.key),
         prompt: String(localized: "Go back to choose a saved event, or type it here"),
         editor: .text(multiline: false), editableByParent: true))
     }
     if referencedVariables.contains(where: { $0.key == "eventSchedule" && !$0.isResolved }) {
-      rows.append(.init(id: "eventSchedule", title: label(for: "eventSchedule"),
+      rows.append(.init(id: "eventSchedule", title: registryLabel(for: "eventSchedule"),
         prompt: String(localized: "Add an event that hasn't happened yet"),
         editor: .eventsLink, editableByParent: true))
     }
@@ -459,7 +495,11 @@ final class QuickCommunicationViewModel {
 
   /// Plain name for a variable, never its key.
   func label(for key: String) -> String {
-    if let title = missingInfoStepFields.first(where: { $0.id == key })?.title { return title }
+    missingInfoFields.first { $0.id == key }?.title ?? registryLabel(for: key)
+  }
+
+  /// The rows build their own titles from this: `label(for:)` reads the rows, so it would never return.
+  private func registryLabel(for key: String) -> String {
     let label = registry.first { $0.key == key }?.label ?? ""
     return label.isEmpty ? String(localized: "Missing detail") : label
   }
@@ -471,7 +511,7 @@ final class QuickCommunicationViewModel {
   /// row can't be filled here, so it never traps the user; the preview still holds the send.
   func blankRequiredFields(isParent: Bool) -> [MissingInfoField] {
     let blocking = Set(unresolvedKeys)
-    return missingInfoStepFields.filter { field in
+    return missingInfoFields.filter { field in
       switch field.editor {
       case .text, .film: break
       case .boolean, .metricLink, .eventsLink: return false
@@ -483,23 +523,9 @@ final class QuickCommunicationViewModel {
   /// Whether the "Complete your info" step has anything to collect for this template.
   var hasMissingInfo: Bool { !missingInfoFields.isEmpty }
 
-  /// Rows shown on the step, pinned when it opens. `missingInfoFields` is live (missing-only),
-  /// so without the pin a row drops off the screen as soon as its value resolves — the
-  /// seeded starter, or the athlete's first keystroke.
-  private(set) var missingInfoStepFields: [MissingInfoField] = []
-
-  /// Pin the step's rows and seed starter text into editors the athlete hasn't touched.
-  /// Keeps rows pinned on an earlier visit to the same template (back, then forward again).
-  func beginMissingInfoStep(isParent: Bool) {
-    // A detail the picked event now fills has nothing left to ask.
-    missingInfoStepFields.removeAll { field in
-      TemplateComputed.eventDetailKeys.contains(field.id)
-        && (authoredValues[field.id] ?? "").isEmpty
-        && !missingInfoFields.contains { $0.id == field.id }
-    }
-    let pinned = Set(missingInfoStepFields.map(\.id))
-    missingInfoStepFields += missingInfoFields.filter { !pinned.contains($0.id) }
-    for field in missingInfoStepFields {
+  /// Seed starter text into editors the athlete hasn't touched.
+  func seedStarters(isParent: Bool) {
+    for field in missingInfoFields {
       guard let prefill = field.prefill, authoredValues[field.id] == nil,
             !isParent || field.editableByParent else { continue }
       authoredValues[field.id] = prefill
@@ -513,28 +539,19 @@ final class QuickCommunicationViewModel {
     return current == prefill
   }
 
-  // MARK: - Intended-major pre-send prompt
+  // MARK: - Intended major
 
-  /// Draft the athlete types into the pre-send "add your intended major" prompt.
+  /// What the athlete types on the form; saved to their profile on Continue.
   var intendedMajorDraft = ""
-  /// Presents the intended-major prompt (bound to the compose sheet).
-  var showIntendedMajorPrompt = false
-  /// Set once the prompt has been answered or skipped, so a second Send tap sends
-  /// instead of re-prompting.
-  private var intendedMajorPromptHandled = false
 
-  /// True when the template references `{{intendedMajor}}`, it's unset, and we haven't
-  /// prompted yet — the send handlers stop and surface the prompt first.
+  /// True when the template references `{{intendedMajor}}` and it's unset.
   var shouldPromptIntendedMajor: Bool {
-    guard !intendedMajorPromptHandled else { return false }
-    return referencedVariables.contains { $0.key == "intendedMajor" && !$0.isResolved }
+    referencedVariables.contains { $0.key == "intendedMajor" && !$0.isResolved }
   }
 
   /// Save the typed major to the athlete's player prefs (fetch-modify-save so other
-  /// prefs are preserved), then re-resolve so `{{intendedMajor}}` fills in. Marks the
-  /// prompt handled either way so the ensuing send proceeds.
+  /// prefs are preserved), then re-resolve so `{{intendedMajor}}` fills in.
   func saveIntendedMajor() async {
-    intendedMajorPromptHandled = true
     let major = intendedMajorDraft.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !major.isEmpty else { return }
     do {
@@ -549,36 +566,21 @@ final class QuickCommunicationViewModel {
     }
   }
 
-  /// Athlete chose to skip — proceed without a major; the `[[intendedMajor|…]]` segment
-  /// drops the clause from the sent message.
-  func skipIntendedMajorPrompt() {
-    intendedMajorPromptHandled = true
-  }
+  // MARK: - Questionnaire
 
-  // MARK: - Questionnaire pre-send prompt
-
-  /// Presents the "did you complete the questionnaire?" prompt (bound to the compose sheet).
-  var showQuestionnairePrompt = false
-  /// Set once the prompt has been answered or skipped, so a second Send tap sends
-  /// instead of re-prompting.
-  private var questionnairePromptHandled = false
-
-  /// True when the selected template references `{{questionnaireNote}}`, the school's
-  /// questionnaire is not yet marked complete, and we haven't prompted this compose.
+  /// True when the selected template references `{{questionnaireNote}}`, and the
+  /// school's questionnaire is not yet marked complete.
   /// `questionnaireNote` is a computed scalar (no registry def), so it never appears in
   /// `referencedVariables` — detect it off the raw template body instead.
   var shouldPromptQuestionnaire: Bool {
-    guard !questionnairePromptHandled,
-          let body = selectedTemplate?.body,
+    guard let body = activeTemplate?.body,
           body.contains("{{questionnaireNote}}") else { return false }
     return resolvedContext?.tables["schools"]?["questionnaire_completed"] != "true"
   }
 
   /// Athlete confirmed completion — persist the flag (reuse the school-detail path) and
-  /// re-resolve so `{{questionnaireNote}}` fills the completion sentence. Marks the prompt
-  /// handled either way so the ensuing send proceeds.
+  /// re-resolve so `{{questionnaireNote}}` fills the completion sentence.
   func confirmQuestionnaireCompleted() async {
-    questionnairePromptHandled = true
     guard await !writeGate.blocksWrite() else { return }
     do {
       try await schoolsService.updateQuestionnaireCompleted(id: coach.schoolId, completed: true)
@@ -588,15 +590,9 @@ final class QuickCommunicationViewModel {
     }
   }
 
-  /// Athlete chose to skip — send without the completion line; the optional
-  /// `{{questionnaireNote}}` token is stripped by `renderClean`.
-  func skipQuestionnairePrompt() {
-    questionnairePromptHandled = true
-  }
-
   /// The selected template's referenced variables (authored/resolved-tagged) for the panel.
   var referencedVariables: [ReferencedVariable] {
-    guard let template = selectedTemplate else { return [] }
+    guard let template = activeTemplate else { return [] }
     return TemplateVariableExtractor.referenced(
       subject: template.subject, body: template.body,
       registry: registry, resolvedValues: resolvedValues())
@@ -608,9 +604,9 @@ final class QuickCommunicationViewModel {
             set: { [weak self] in self?.authoredValues[key] = $0 })
   }
 
-  /// True when a text (`.message`) template's SENT body exceeds the SMS cap.
+  /// True when a text's SENT body exceeds the SMS cap.
   var textBodyOverLimit: Bool {
-    selectedTemplate?.type == .message && cleanBody.count > Self.textLimit
+    channel == .text && cleanBody.count > Self.textLimit
   }
 
   /// How many characters the text body runs over the cap (0 when within limit).
@@ -621,7 +617,7 @@ final class QuickCommunicationViewModel {
   /// The body used for send/preview: cleaned resolver output (optional-empty tokens/lines
   /// removed) when the registry is active, else the legacy 4-var fill.
   var messageBody: String {
-    registry.isEmpty ? filledBody : cleanBody
+    registry.isEmpty && editedBody == nil ? filledBody : cleanBody
   }
 
   /// REQUIRED tokens still unresolved in the cleaned subject+body (deduped). After
@@ -642,14 +638,6 @@ final class QuickCommunicationViewModel {
   var schoolDisplayName: String {
     let name = schoolName?.trimmingCharacters(in: .whitespaces)
     return (name?.isEmpty == false) ? name! : String(localized: "this program")
-  }
-
-  var emailTemplates: [CommunicationTemplate] {
-    windowFiltered(templates.filter { $0.type == .email })
-  }
-
-  var textTemplates: [CommunicationTemplate] {
-    windowFiltered(templates.filter { $0.type == .message })
   }
 
   /// Body with template variables substituted for this coach/school. Uses selected template or empty.
@@ -710,28 +698,34 @@ final class QuickCommunicationViewModel {
 
     do {
       templates = try await templatesService.fetchTemplates()
-      if selectedTemplate != nil, !templates.contains(where: { $0.id == selectedTemplate?.id }) {
-        selectedTemplate = nil
-      }
       logger.info("Loaded \(self.templates.count) templates for quick communication")
     } catch {
+      guard !Task.isCancelled else { return }
       logger.error("Failed to load templates: \(error.localizedDescription)")
       errorMessage = "Failed to load templates. Please try again."
     }
   }
 
-  func selectTemplate(_ template: CommunicationTemplate?) {
+  /// Start a message, or a blank one with `nil`. Nothing carries over from the one before
+  /// except the `answers` and event passed in.
+  func selectTemplate(
+    _ template: CommunicationTemplate?, channel: SendChannel? = nil,
+    wording: (([String: String]) -> AssembledMessage.Wording)? = nil, labels: [String: String] = [:],
+    answers: [String: String]? = nil, eventId: String? = nil) {
     selectedTemplate = template
+    self.channel = channel ?? (template?.type == .message ? .text : .email)
+    self.wording = wording
+    self.labels = labels
+    // An answer cleared on purpose is "", so it still wins over the saved one.
+    authoredValues = (template == nil ? [:] : savedAnswers).merging(answers ?? [:]) { _, given in given }
     editedSubject = nil
     editedBody = nil
-    selectedEventId = nil
+    selectedEventId = eventId
     sendWarning = nil
     sendArmed = false
-    intendedMajorPromptHandled = false
-    questionnairePromptHandled = false
+    guard answers == nil else { return }
     questionnaireMarkedCompleted = false
     intendedMajorDraft = ""
-    missingInfoStepFields = []
   }
 
   /// Toggled by the questionnaire row on the unified step; `commitMissingInfo` persists
@@ -751,20 +745,8 @@ final class QuickCommunicationViewModel {
   /// everything. Authored vars already flow through `authoredValues`, so they need no persist.
   /// Always safe to call: no-ops the fields the current template didn't ask for.
   func commitMissingInfo() async {
-    if shouldPromptQuestionnaire {
-      if questionnaireMarkedCompleted {
-        await confirmQuestionnaireCompleted()
-      } else {
-        skipQuestionnairePrompt()
-      }
-    }
-    if shouldPromptIntendedMajor {
-      if intendedMajorDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-        skipIntendedMajorPrompt()
-      } else {
-        await saveIntendedMajor()
-      }
-    }
+    if shouldPromptQuestionnaire, questionnaireMarkedCompleted { await confirmQuestionnaireCompleted() }
+    if shouldPromptIntendedMajor { await saveIntendedMajor() }
     await loadResolverInputs()
   }
 
@@ -776,10 +758,10 @@ final class QuickCommunicationViewModel {
   func mailtoURL() -> URL? {
     guard let email = coach.email?.trimmingCharacters(in: .whitespaces), !email.isEmpty else { return nil }
     var components = URLComponents(string: "mailto:\(email)")
-    if !messageBody.isEmpty {
-      let body = truncateBodyForURL(messageBody)
-      components?.queryItems = [URLQueryItem(name: "body", value: body)]
-    }
+    var items: [URLQueryItem] = []
+    if !cleanSubject.isEmpty { items.append(URLQueryItem(name: "subject", value: cleanSubject)) }
+    if !messageBody.isEmpty { items.append(URLQueryItem(name: "body", value: truncateBodyForURL(messageBody))) }
+    if !items.isEmpty { components?.queryItems = items }
     return components?.url
   }
 

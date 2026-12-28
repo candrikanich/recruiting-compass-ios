@@ -161,17 +161,23 @@ struct TemplateContextService: TemplateContextProviding {
       let city: String?
       let state: String?
       let url: String?
+      let type: String?
+      let schoolId: String?
+      let registered: Bool?
       enum CodingKeys: String, CodingKey {
-        case id, name, location, city, state, url
+        case id, name, location, city, state, url, type, registered
         case startDate = "start_date"
         case endDate = "end_date"
+        case schoolId = "school_id"
       }
     }
     let rows: [Row] = try await supabaseManager.client
-      .from("events").select("id, name, start_date, end_date, location, city, state, url")
+      .from("events").select("id, name, start_date, end_date, location, city, state, url, type, school_id, registered")
       .eq("user_id", value: userId).execute().value
     return rows.map { EventLite(name: $0.name, startDate: $0.startDate, endDate: $0.endDate,
-                                location: $0.location, city: $0.city, state: $0.state, url: $0.url, id: $0.id) }
+                                location: $0.location, city: $0.city, state: $0.state, url: $0.url, id: $0.id,
+                                type: $0.type.flatMap(EventType.init(rawValue:)), schoolId: $0.schoolId,
+                                registered: $0.registered ?? false) }
   }
 
   private func fetchProfileSlug(userId: String) async throws -> String? {

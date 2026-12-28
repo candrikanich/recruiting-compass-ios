@@ -53,16 +53,6 @@ final class QuickCommunicationViewModelTests: XCTestCase {
     XCTAssertTrue(viewModel.templates.isEmpty)
   }
 
-  func testLoadTemplates_selectedTemplateNoLongerPresent_clearsSelection() async {
-    let stale = makeTemplate(id: "stale", type: .email)
-    viewModel.selectTemplate(stale)
-    mockService.mockTemplates = [makeTemplate(id: "current", type: .email)]
-
-    await viewModel.loadTemplates()
-
-    XCTAssertNil(viewModel.selectedTemplate)
-  }
-
   func testLoadTemplates_selectedTemplateStillPresent_keepsSelection() async {
     let template = makeTemplate(id: "t1", type: .email)
     mockService.mockTemplates = [template]
@@ -72,29 +62,6 @@ final class QuickCommunicationViewModelTests: XCTestCase {
     await viewModel.loadTemplates()
 
     XCTAssertEqual(viewModel.selectedTemplate?.id, "t1")
-  }
-
-  // MARK: - Filtered templates
-
-  func testEmailTemplates_filtersToEmailType() async {
-    mockService.mockTemplates = [
-      makeTemplate(id: "e1", type: .email),
-      makeTemplate(id: "s1", type: .message),
-      makeTemplate(id: "e2", type: .email)
-    ]
-    await viewModel.loadTemplates()
-
-    XCTAssertEqual(viewModel.emailTemplates.map(\.id).sorted(), ["e1", "e2"])
-  }
-
-  func testTextTemplates_filtersToTextType() async {
-    mockService.mockTemplates = [
-      makeTemplate(id: "e1", type: .email),
-      makeTemplate(id: "s1", type: .message)
-    ]
-    await viewModel.loadTemplates()
-
-    XCTAssertEqual(viewModel.textTemplates.map(\.id), ["s1"])
   }
 
   // MARK: - filledBody (variable substitution)
@@ -294,7 +261,7 @@ final class QuickCommunicationViewModelTests: XCTestCase {
 
   // MARK: - Intended-major pre-send prompt
 
-  func testSaveIntendedMajor_persistsToAthletePrefsAndMarksHandled() async {
+  func testSaveIntendedMajor_persistsToAthletePrefs() async {
     let prefs = MockPreferenceService()
     prefs.stubbedPlayerDetails = PlayerDetails()
     let vm = QuickCommunicationViewModel(
@@ -337,12 +304,6 @@ final class QuickCommunicationViewModelTests: XCTestCase {
 
     XCTAssertEqual(prefs.savedPlayerDetails?.highSchool, "Olmsted Falls", "existing prefs kept")
     XCTAssertEqual(prefs.savedPlayerDetails?.intendedMajor, "Kinesiology")
-  }
-
-  func testShouldPromptIntendedMajor_falseAfterSkip() {
-    let vm = QuickCommunicationViewModel(coach: makeCoach(), templatesService: mockService)
-    vm.skipIntendedMajorPrompt()
-    XCTAssertFalse(vm.shouldPromptIntendedMajor, "skip marks the prompt handled")
   }
 
   private func makeTemplate(id: String, type: TemplateType, body: String = "Hi {{coach_name}}") -> CommunicationTemplate {

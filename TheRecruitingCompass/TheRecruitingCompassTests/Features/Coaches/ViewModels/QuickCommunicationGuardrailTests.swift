@@ -101,6 +101,7 @@ final class QuickCommunicationGuardrailTests: XCTestCase {
 
 private struct GuardStubTemplates: CommunicationTemplatesServicing {
   func fetchTemplates() async throws -> [CommunicationTemplate] { [] }
+  func fetchAssembledMessages() async throws -> [String: AssembledMessage] { [:] }
   func createTemplate(formData: TemplateFormData) async throws -> CommunicationTemplate { fatalError() }
   func updateTemplate(id: String, formData: TemplateFormData) async throws -> CommunicationTemplate { fatalError() }
   func deleteTemplate(id: String) async throws {}

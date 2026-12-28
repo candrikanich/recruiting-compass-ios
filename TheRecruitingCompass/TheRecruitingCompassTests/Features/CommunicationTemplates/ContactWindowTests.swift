@@ -61,40 +61,4 @@ final class ContactWindowTests: XCTestCase {
     XCTAssertEqual(res.state, .open)
     XCTAssertNil(res.rule)
   }
-
-  private struct T { let type: String; let stage: String; let window: String?; var slug: String? }
-  private func filt(_ items: [T], _ state: ContactWindowState) -> [T] {
-    ContactWindow.filterByWindow(items, state: state,
-      group: { "\($0.type):\($0.stage)" }, window: { $0.window }, slug: { $0.slug })
-  }
-
-  func test_filter_open_hidesPreTemplates() {
-    let items = [T(type: "email", stage: "intro", window: "pre"),
-                 T(type: "email", stage: "intro", window: "any")]
-    XCTAssertEqual(filt(items, .open).map(\.window), ["any"])
-  }
-
-  private func intro(_ slug: String, _ window: String = "any") -> T {
-    T(type: "email", stage: "intro", window: window, slug: slug)
-  }
-
-  func test_filter_pre_keepsReferralAndReconnect_hidesCallAndLateCycle() {
-    let items = [intro("intro-standard"), intro("intro-pre-window", "pre"), intro("intro-short-call"),
-                 intro("intro-referral"), intro("intro-late-cycle"), intro("reconnect")]
-    XCTAssertEqual(filt(items, .pre).map(\.slug), ["intro-pre-window", "intro-referral", "reconnect"])
-    XCTAssertEqual(filt(items, .open).map(\.slug),
-                   ["intro-standard", "intro-short-call", "intro-referral", "intro-late-cycle", "reconnect"])
-  }
-
-  func test_filter_pre_keepsStandardWithoutPreSibling() {
-    XCTAssertEqual(filt([intro("intro-standard")], .pre).count, 1)
-  }
-
-  func test_filter_pre_hidesStandardWhenPreSiblingExists() {
-    let items = [T(type: "email", stage: "intro", window: "pre"),
-                 T(type: "email", stage: "intro", window: "any", slug: "intro-standard"),
-                 T(type: "email", stage: "followup", window: "any")]
-    let kept = filt(items, .pre)
-    XCTAssertEqual(kept.map { "\($0.stage):\($0.window ?? "")" }, ["intro:pre", "followup:any"])
-  }
 }

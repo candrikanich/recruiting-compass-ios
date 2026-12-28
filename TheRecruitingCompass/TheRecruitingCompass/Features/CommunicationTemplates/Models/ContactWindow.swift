@@ -82,24 +82,4 @@ enum ContactWindow {
     }
     return ContactWindowResult(state: input.today < opensOn ? .pre : .open, opensOn: opensOn, rule: rule)
   }
-
-  /// First-contact emails that don't work before a coach may reply: the pre-window intro
-  /// replaces the standard one, the short intro asks for a call, and the late-cycle one is
-  /// for seniors. Mirrors web `HIDDEN_BEFORE_WINDOW` (utils/contactWindow.ts).
-  static let hiddenBeforeWindow: Set<String> = ["intro-standard", "intro-short-call", "intro-late-cycle"]
-
-  /// Silent swap: in `open`, hide `pre` templates; in `pre`, the intros in `hiddenBeforeWindow`
-  /// give way to a `pre` sibling in the same (type, stage) group. Without one they stay, so
-  /// the athlete always has an intro.
-  static func filterByWindow<T>(_ templates: [T], state: ContactWindowState,
-                                group: (T) -> String, window: (T) -> String?,
-                                slug: (T) -> String?) -> [T] {
-    if state == .open {
-      return templates.filter { window($0) != "pre" }
-    }
-    let groupsWithPre = Set(templates.filter { window($0) == "pre" }.map(group))
-    return templates.filter {
-      !hiddenBeforeWindow.contains(slug($0) ?? "") || !groupsWithPre.contains(group($0))
-    }
-  }
 }

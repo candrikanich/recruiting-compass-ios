@@ -114,7 +114,7 @@ final class QuickCommunicationEventTests: XCTestCase {
 
   func test_typedEventName_isAccepted() async {
     let vm = await makeVM(events: [])
-    vm.beginMissingInfoStep(isParent: false)
+    vm.seedStarters(isParent: false)
     XCTAssertEqual(vm.blankRequiredFields(isParent: false).map(\.id), ["eventName"])
     vm.authoredValues["eventName"] = "Fall Camp"
     XCTAssertEqual(vm.cleanBody, "I registered for Fall Camp.")
@@ -123,10 +123,10 @@ final class QuickCommunicationEventTests: XCTestCase {
 
   func test_pickingAnEventAfterTheStep_dropsItsRows() async {
     let vm = await makeVM(events: [Self.event("Elite Camp", "2020-07-18")])
-    vm.beginMissingInfoStep(isParent: false)
+    vm.seedStarters(isParent: false)
     vm.selectEvent("Elite Camp")
-    vm.beginMissingInfoStep(isParent: false)
-    XCTAssertTrue(vm.missingInfoStepFields.isEmpty)
+    vm.seedStarters(isParent: false)
+    XCTAssertTrue(vm.missingInfoFields.isEmpty)
   }
 
   func test_failedLoad_isReported() async {
@@ -162,6 +162,7 @@ final class QuickCommunicationEventTests: XCTestCase {
 
 private struct EventStubTemplates: CommunicationTemplatesServicing {
   func fetchTemplates() async throws -> [CommunicationTemplate] { [] }
+  func fetchAssembledMessages() async throws -> [String: AssembledMessage] { [:] }
   func createTemplate(formData: TemplateFormData) async throws -> CommunicationTemplate { fatalError() }
   func updateTemplate(id: String, formData: TemplateFormData) async throws -> CommunicationTemplate { fatalError() }
   func deleteTemplate(id: String) async throws {}
