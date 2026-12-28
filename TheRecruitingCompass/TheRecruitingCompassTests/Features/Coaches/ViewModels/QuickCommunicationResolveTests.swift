@@ -62,10 +62,10 @@ final class QuickCommunicationResolveTests: XCTestCase {
       templateVariablesService: StubRegistry(defs: registry()),
       contextService: StubContext(derived: ["coachSalutation": "Coach Smith"]))
     await vm.loadResolverInputs()
-    vm.authoredValues["programNote"] = "loved the camp"
     vm.selectTemplate(CommunicationTemplate(
       id: "t1", userId: "", name: "Intro", type: .email,
       body: "{{coachSalutation}}, {{programNote}}", variables: nil, createdAt: "", updatedAt: ""))
+    vm.authoredValues["programNote"] = "loved the camp"
 
     XCTAssertEqual(vm.resolvedBody, "Coach Smith, loved the camp")
     XCTAssertTrue(vm.unresolvedKeys.isEmpty)
@@ -77,6 +77,7 @@ final class QuickCommunicationResolveTests: XCTestCase {
 
 private struct StubTemplates: CommunicationTemplatesServicing {
   func fetchTemplates() async throws -> [CommunicationTemplate] { [] }
+  func fetchAssembledMessages() async throws -> [String: AssembledMessage] { [:] }
   func createTemplate(formData: TemplateFormData) async throws -> CommunicationTemplate { fatalError() }
   func updateTemplate(id: String, formData: TemplateFormData) async throws -> CommunicationTemplate { fatalError() }
   func deleteTemplate(id: String) async throws {}

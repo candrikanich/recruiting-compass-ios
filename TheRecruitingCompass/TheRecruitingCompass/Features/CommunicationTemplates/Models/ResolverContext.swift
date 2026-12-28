@@ -54,6 +54,10 @@ struct EventLite: Sendable, Equatable {
   let state: String?
   let url: String?
   var id: String?
+  /// Nil for a kind of event this version doesn't know.
+  var type: EventType?
+  var schoolId: String?
+  var registered = false
 }
 
 /// Gathered athlete + selected-entity context. String values only; nil/empty omitted upstream.

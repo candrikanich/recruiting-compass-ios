@@ -181,7 +181,7 @@ final class MarketingClipRecorderTests: XCTestCase {
     pause(2.5)
   }
 
-  /// Coach detail → email → template → fill in → preview of what the coach receives.
+  /// Coach detail → email → introduce myself → preview of what the coach receives.
   private func recordEmailCoach() {
     tapTab("Coaches")
     pause(1)
@@ -189,19 +189,11 @@ final class MarketingClipRecorderTests: XCTestCase {
     pause(1.5)
     let emailRow = app.buttons.matching(NSPredicate(format: "label CONTAINS '@'")).firstMatch
     tapRequired(emailRow, "coach email row")
-    tapRequired(app.buttons["quickCommChannelEmail"], "Email channel", timeout: 10)
-    pause(1.5)
-    let template = app.buttons.matching(NSPredicate(format: "label == %@", "First contact")).firstMatch
-    tapRequired(template, "First contact template")
-    pause(1.2)
-    tapRequired(app.buttons["quickCommTemplateNext"], "Next")
+    tapRequired(app.buttons["messageGoal-intro"], "Introduce myself", timeout: 15)
     pause(2)
     swipe(.up, times: 1)
     pause(1)
-    tapRequired(app.buttons["quickCommPreviewLink"], "Preview & send")
-    // Missing profile fields interrupt with "Complete your info" before the preview; skip past it.
-    let complete = app.buttons["quickCommCompleteInfoContinue"]
-    if complete.waitForExistence(timeout: 3) { pause(1); complete.tap() }
+    tapRequired(app.buttons["quickCommCompleteInfoContinue"], "Continue")
     XCTAssertTrue(app.navigationBars["Preview"].waitForExistence(timeout: 10), "Email preview did not open")
     pause(2)
     swipe(.up, times: 1)

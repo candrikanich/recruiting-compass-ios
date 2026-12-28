@@ -35,8 +35,8 @@ final class QuickCommunicationFilmTests: XCTestCase {
 
   func test_newFilm_asksWhichOne_andHoldsSend_evenWithOneSaved() async {
     let vm = await makeVM(films: [Self.film("old", position: 0)])
-    vm.beginMissingInfoStep(isParent: false)
-    let row = vm.missingInfoStepFields.first
+    vm.seedStarters(isParent: false)
+    let row = vm.missingInfoFields.first
     XCTAssertEqual(row?.title, "Which film?")
     XCTAssertEqual(row?.prompt, "Choose a saved film or paste a link")
     XCTAssertEqual(row?.editor, .film)
@@ -47,7 +47,7 @@ final class QuickCommunicationFilmTests: XCTestCase {
 
   func test_chosenFilm_fillsTheMessage_andReleasesSend() async {
     let vm = await makeVM(films: [Self.film("old", position: 0), Self.film("new", position: 1)])
-    vm.beginMissingInfoStep(isParent: false)
+    vm.seedStarters(isParent: false)
     vm.authoredValues["filmLink"] = vm.savedFilms[1].url
     XCTAssertEqual(vm.cleanBody, "New film: https://example.com/new")
     XCTAssertTrue(vm.blankRequiredFields(isParent: false).isEmpty)

@@ -119,6 +119,7 @@ final class QuickCommunicationQuestionnaireTests: XCTestCase {
 
 private struct StubTemplates: CommunicationTemplatesServicing {
   func fetchTemplates() async throws -> [CommunicationTemplate] { [] }
+  func fetchAssembledMessages() async throws -> [String: AssembledMessage] { [:] }
   func createTemplate(formData: TemplateFormData) async throws -> CommunicationTemplate { fatalError() }
   func updateTemplate(id: String, formData: TemplateFormData) async throws -> CommunicationTemplate { fatalError() }
   func deleteTemplate(id: String) async throws {}

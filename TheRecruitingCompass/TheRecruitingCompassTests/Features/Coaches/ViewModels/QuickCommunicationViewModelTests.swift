@@ -74,29 +74,6 @@ final class QuickCommunicationViewModelTests: XCTestCase {
     XCTAssertEqual(viewModel.selectedTemplate?.id, "t1")
   }
 
-  // MARK: - Filtered templates
-
-  func testEmailTemplates_filtersToEmailType() async {
-    mockService.mockTemplates = [
-      makeTemplate(id: "e1", type: .email),
-      makeTemplate(id: "s1", type: .message),
-      makeTemplate(id: "e2", type: .email)
-    ]
-    await viewModel.loadTemplates()
-
-    XCTAssertEqual(viewModel.emailTemplates.map(\.id).sorted(), ["e1", "e2"])
-  }
-
-  func testTextTemplates_filtersToTextType() async {
-    mockService.mockTemplates = [
-      makeTemplate(id: "e1", type: .email),
-      makeTemplate(id: "s1", type: .message)
-    ]
-    await viewModel.loadTemplates()
-
-    XCTAssertEqual(viewModel.textTemplates.map(\.id), ["s1"])
-  }
-
   // MARK: - filledBody (variable substitution)
 
   func testFilledBody_noSelectedTemplate_returnsEmpty() {
