@@ -237,19 +237,27 @@ final class QuickCommunicationViewModel {
   private func resolvedValues() -> [String: String] {
     guard var ctx = resolvedContext else { return [:] }
     ctx.authored = authoredValues
+    ctx.selectedEvent = selectedEvent
     return TemplateResolver.buildValues(registry: registry, context: ctx)
   }
 
   /// Selected template subject with registry variables filled (empty when none/no subject).
   var resolvedSubject: String {
     guard let subject = selectedTemplate?.subject, !subject.isEmpty else { return "" }
-    return TemplateResolver.render(subject, values: resolvedValues())
+    return fill(subject)
   }
 
   /// Selected template body with registry variables filled.
   var resolvedBody: String {
     guard let body = selectedTemplate?.body else { return "" }
-    return TemplateResolver.render(body, values: resolvedValues())
+    return fill(body, requiredKeys: requiredKeys)
+  }
+
+  /// Optional phrases are settled here, so their markup never shows in the editor.
+  private func fill(_ text: String, requiredKeys: Set<String> = []) -> String {
+    let values = resolvedValues()
+    return TemplateResolver.render(
+      TemplateResolver.applyOptionalSegments(text, values: values, requiredKeys: requiredKeys), values: values)
   }
 
   /// Preview/send subject+body after applying any user edit over the resolver output.
@@ -288,6 +296,56 @@ final class QuickCommunicationViewModel {
       ($0.key == "metrics" || $0.key == "carryingTool") && !$0.isResolved
     }
   }
+
+  // MARK: - Event picker
+
+  /// Id of the event this message is about; nil for none. Cleared with the template.
+  private(set) var selectedEventId: String?
+
+  /// Picks the event and moves an edited message over to it. Details typed so far were
+  /// about the event before, so they go.
+  func selectEvent(_ id: String?) {
+    guard id != selectedEventId else { return }
+    let before = resolvedValues()
+    selectedEventId = id
+    for key in TemplateComputed.eventDetailKeys { authoredValues[key] = nil }
+    let after = resolvedValues()
+    editedSubject = editedSubject.map {
+      TemplateResolver.swapEventDetails(
+        in: $0, source: selectedTemplate?.subject ?? "", before: before, after: after)
+    }
+    editedBody = editedBody.map {
+      TemplateResolver.swapEventDetails(
+        in: $0, source: selectedTemplate?.body ?? "", before: before, after: after, requiredKeys: requiredKeys)
+    }
+  }
+
+  private var selectedEvent: EventLite? {
+    guard let selectedEventId else { return nil }
+    return resolvedContext?.events.first { $0.id == selectedEventId }
+  }
+
+  /// True when the template is about one event, so the athlete can pick which.
+  var usesEvent: Bool {
+    referencedVariables.contains { TemplateComputed.eventDetailKeys.contains($0.key) }
+  }
+
+  var eventsFailed: Bool { resolvedContext?.eventsLoaded == false }
+
+  var upcomingEvents: [EventLite] {
+    guard let context = resolvedContext else { return [] }
+    return TemplateComputed.selectUpcomingEvents(context.events, now: context.now, cap: context.events.count)
+  }
+
+  var pastEvents: [EventLite] {
+    let upcoming = upcomingEvents
+    return (resolvedContext?.events ?? [])
+      .filter { !upcoming.contains($0) }
+      .sorted { ($0.startDate ?? "") > ($1.startDate ?? "") }
+  }
+
+  /// The athlete changed the message, so a picked detail may have no place in it.
+  var isReworded: Bool { editedBody != nil }
 
   // MARK: - Unified missing-info step
 
@@ -370,6 +428,12 @@ final class QuickCommunicationViewModel {
         editor: .text(multiline: false), editableByParent: true))
     }
 
+    for ref in referencedVariables
+      where TemplateComputed.eventDetailKeys.contains(ref.key) && !ref.isResolved {
+      rows.append(.init(id: ref.key, title: label(for: ref.key),
+        prompt: String(localized: "Go back to choose a saved event, or type it here"),
+        editor: .text(multiline: false), editableByParent: true))
+    }
     if referencedVariables.contains(where: { $0.key == "eventSchedule" && !$0.isResolved }) {
       rows.append(.init(id: "eventSchedule", title: label(for: "eventSchedule"),
         prompt: String(localized: "Add an event that hasn't happened yet"),
@@ -414,6 +478,12 @@ final class QuickCommunicationViewModel {
   /// Pin the step's rows and seed starter text into editors the athlete hasn't touched.
   /// Keeps rows pinned on an earlier visit to the same template (back, then forward again).
   func beginMissingInfoStep(isParent: Bool) {
+    // A detail the picked event now fills has nothing left to ask.
+    missingInfoStepFields.removeAll { field in
+      TemplateComputed.eventDetailKeys.contains(field.id)
+        && (authoredValues[field.id] ?? "").isEmpty
+        && !missingInfoFields.contains { $0.id == field.id }
+    }
     let pinned = Set(missingInfoStepFields.map(\.id))
     missingInfoStepFields += missingInfoFields.filter { !pinned.contains($0.id) }
     for field in missingInfoStepFields {
@@ -641,6 +711,7 @@ final class QuickCommunicationViewModel {
     selectedTemplate = template
     editedSubject = nil
     editedBody = nil
+    selectedEventId = nil
     sendWarning = nil
     sendArmed = false
     intendedMajorPromptHandled = false

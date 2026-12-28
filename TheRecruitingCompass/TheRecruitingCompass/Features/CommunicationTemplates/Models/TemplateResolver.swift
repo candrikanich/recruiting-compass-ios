@@ -50,8 +50,11 @@ enum TemplateResolver {
   /// The gate key itself is never printed — it just decides whether the prose
   /// survives. Lets a template drop a sentence like "…feedback on my film…" when
   /// there's no film, where the word "film" is prose with no token to strip.
+  /// A blank gate in `requiredKeys` keeps its text too, so the blank shows in the message
+  /// and holds the send until it's filled or reworded.
   /// Mirrors web `applyOptionalSegments` — keep the two byte-identical.
-  static func applyOptionalSegments(_ body: String, values: [String: String]) -> String {
+  static func applyOptionalSegments(
+    _ body: String, values: [String: String], requiredKeys: Set<String> = []) -> String {
     guard let regex = try? NSRegularExpression(pattern: segmentPattern) else { return body }
     var result = body
     let full = NSRange(body.startIndex..., in: body)
@@ -63,9 +66,57 @@ enum TemplateResolver {
       let gate = String(result[gateRange])
       let text = String(result[textRange])
       let kept = !(values[gate]?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
+        || requiredKeys.contains(gate)
       result.replaceSubrange(matchRange, with: kept ? text : "")
     }
     return result
+  }
+
+  /// Move text the athlete has edited from one event's details to another's. Whole template
+  /// phrases are swapped first, so "in Akron, OH" goes when the new event has no place.
+  /// Mirrors web `swapEventDetails`.
+  static func swapEventDetails(
+    in text: String, source: String, before: [String: String], after: [String: String],
+    requiredKeys: Set<String> = []) -> String {
+    let changed = TemplateComputed.eventDetailKeys.filter {
+      before[$0] != nil && before[$0] != after[$0] && source.contains("{{\($0)}}")
+    }
+    guard !changed.isEmpty, let spans = try? NSRegularExpression(pattern: segmentPattern) else { return text }
+
+    func fill(_ part: String, _ values: [String: String]) -> String {
+      render(applyOptionalSegments(part, values: values, requiredKeys: requiredKeys), values: values)
+    }
+    var swaps: [String: String] = [:]
+    for key in changed {
+      if let old = before[key] { swaps[old] = after[key] ?? "{{\(key)}}" }
+    }
+    for match in spans.matches(in: source, range: NSRange(source.startIndex..., in: source)) {
+      guard let range = Range(match.range, in: source) else { continue }
+      let span = String(source[range])
+      if changed.contains(where: { span.contains("{{\($0)}}") }) { swaps[fill(span, before)] = fill(span, after) }
+    }
+    // The athlete's next event can be the one being swapped out; that line stays.
+    for line in source.components(separatedBy: "\n") where line.contains("{{nextEvent") {
+      swaps[fill(line, before)] = fill(line, before)
+    }
+
+    // One pass, longest first, so a replacement is never replaced again.
+    let pattern = swaps.keys.filter { !$0.isEmpty }.sorted { $0.count > $1.count }.map { old in
+      let lead = old.first.map(isWord) == true ? #"(?<!\w)"# : ""
+      let trail = old.last.map(isWord) == true ? #"(?!\w)"# : ""
+      return lead + NSRegularExpression.escapedPattern(for: old) + trail
+    }.joined(separator: "|")
+    guard let regex = try? NSRegularExpression(pattern: pattern) else { return text }
+    var result = text
+    for match in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)).reversed() {
+      guard let range = Range(match.range, in: result), let new = swaps[String(result[range])] else { continue }
+      result.replaceSubrange(range, with: new)
+    }
+    return result
+  }
+
+  private static func isWord(_ character: Character) -> Bool {
+    character.isLetter || character.isNumber || character == "_"
   }
 
   private static let lineSeparators = CharacterSet(charactersIn: " \t—-|,·•")
@@ -146,6 +197,7 @@ enum TemplateResolver {
         values[def.key] = resolved
       }
     }
+    values.merge(TemplateComputed.eventDetailValues(ctx.selectedEvent, typed: ctx.authored)) { _, event in event }
     return values
   }
 }
