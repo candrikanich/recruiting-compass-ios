@@ -305,13 +305,13 @@ final class QuickCommunicationViewModel {
   /// Id of the event this message is about; nil for none. Cleared with the template.
   private(set) var selectedEventId: String?
 
-  /// Picks the event and moves an edited message over to it. Details typed so far were
-  /// about the event before, so they go.
+  /// Picks the event and moves an edited message over to it. Details typed so far, and the
+  /// film, were about the event before, so they go.
   func selectEvent(_ id: String?) {
     guard id != selectedEventId else { return }
     let before = resolvedValues()
     selectedEventId = id
-    for key in TemplateComputed.eventDetailKeys { authoredValues[key] = nil }
+    for key in TemplateComputed.perEventKeys { authoredValues[key] = nil }
     let after = resolvedValues()
     editedSubject = editedSubject.map {
       TemplateResolver.swapEventDetails(
