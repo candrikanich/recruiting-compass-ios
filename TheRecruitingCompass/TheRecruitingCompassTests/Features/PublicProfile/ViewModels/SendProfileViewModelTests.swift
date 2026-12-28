@@ -127,7 +127,7 @@ final class SendProfileViewModelTests: XCTestCase {
         let result = await vm.prepare(for: makeCoach(email: "coach@x.edu"))
 
         guard case let .email(message) = result else { return XCTFail("expected .email") }
-        XCTAssertEqual(message.subject, "2028 Sam Carter Recruiting Profile (3B/2B)")
+        XCTAssertEqual(message.subject, "Sam Carter · 2028 3B/2B · Recruiting profile")
     }
 
     // MARK: - prepare: parent-sent name lookup
@@ -332,7 +332,7 @@ final class SendProfileViewModelTests: XCTestCase {
         let message = SendProfileMessage(
             coachId: "c1", schoolId: "s1", familyUnitId: "f1",
             coachEmail: "coach@x.edu", coachPhone: nil,
-            subject: "2028 Sam Carter Recruiting Profile (3B/2B)",
+            subject: "Sam Carter · 2028 3B/2B · Recruiting profile",
             emailBody: "body", textBody: "text",
             url: URL(string: "https://app.example.com/p/sam?ref=abcd1234")!
         )
