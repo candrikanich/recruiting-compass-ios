@@ -24,4 +24,10 @@ final class UnresolvedTokenHighlighterTests: XCTestCase {
                         .map { String(a[$0.range].characters) }
     XCTAssertEqual(colored, ["{{a}}", "{{b}}"])
   }
+
+  func test_nameOf_replacesTheKeyWithAPlainName() {
+    let a = UnresolvedTokenHighlighter.attributed(
+      "Hi {{programNote}} bye", tokenColor: .orange, nameOf: { _ in "Why this program?" })
+    XCTAssertEqual(String(a.characters), "Hi [Why this program?] bye")
+  }
 }

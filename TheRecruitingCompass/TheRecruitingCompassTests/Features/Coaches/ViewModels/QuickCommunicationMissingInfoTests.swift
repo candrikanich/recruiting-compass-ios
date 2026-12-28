@@ -14,9 +14,10 @@ final class QuickCommunicationMissingInfoTests: XCTestCase {
           createdAt: "", updatedAt: "")
   }
 
-  private func template(body: String) -> CommunicationTemplate {
+  private func template(body: String, required: [String]? = nil) -> CommunicationTemplate {
     CommunicationTemplate(id: "t1", userId: "", name: "Intro", type: .email,
-                          body: body, variables: nil, createdAt: "", updatedAt: "")
+                          body: body, variables: nil, createdAt: "", updatedAt: "",
+                          requiredVariables: required)
   }
 
   /// Registry covering each collectible source kind: computed questionnaire, prefs-backed
@@ -208,5 +209,56 @@ extension QuickCommunicationMissingInfoTests {
 
     vm.selectTemplate(template(body: "{{fitReason}}"))
     XCTAssertTrue(vm.missingInfoStepFields.isEmpty)
+  }
+}
+
+// MARK: - Required details
+
+@MainActor
+extension QuickCommunicationMissingInfoTests {
+  private func requiredVM() async -> QuickCommunicationViewModel {
+    let vm = makeVM()
+    await vm.loadResolverInputs()
+    vm.selectTemplate(template(body: "New: {{updateHook}} {{fitReason}}", required: ["updateHook"]))
+    return vm
+  }
+
+  func test_requiredRowsComeFirst_andAreMarked() async {
+    let vm = await requiredVM()
+    XCTAssertEqual(vm.missingInfoFields.map(\.id), ["updateHook", "fitReason"])
+    XCTAssertEqual(vm.missingInfoFields.map(\.isRequired), [true, false])
+  }
+
+  func test_templateRequiredList_holdsSend_inPlainWords() async {
+    let vm = await requiredVM()
+    XCTAssertTrue(vm.isSendBlocked)
+    XCTAssertEqual(vm.missingRequiredNames, ["Recent update"])
+  }
+
+  func test_blankRequired_clearsOnceAnswered() async {
+    let vm = await requiredVM()
+    vm.beginMissingInfoStep(isParent: false)
+    XCTAssertEqual(vm.blankRequiredFields(isParent: false).map(\.id), ["updateHook"])
+    vm.authoredValues["updateHook"] = "I ran a 6.71 sixty."
+    XCTAssertTrue(vm.blankRequiredFields(isParent: false).isEmpty)
+    XCTAssertFalse(vm.isSendBlocked)
+  }
+
+  func test_rewordingTheBlankAway_dropsTheRequirement() async {
+    let vm = await requiredVM()
+    vm.beginMissingInfoStep(isParent: false)
+    vm.editedBody = "Checking in."
+    XCTAssertFalse(vm.isSendBlocked)
+    XCTAssertFalse(vm.hasMissingInfo)
+    XCTAssertTrue(vm.blankRequiredFields(isParent: false).isEmpty)
+  }
+
+  func test_athleteOnlyRequiredAnswer_doesNotTrapAParent() async {
+    let vm = makeVM()
+    await vm.loadResolverInputs()
+    vm.selectTemplate(template(body: "{{programNote}}", required: ["programNote"]))
+    vm.beginMissingInfoStep(isParent: true)
+    XCTAssertTrue(vm.blankRequiredFields(isParent: true).isEmpty)
+    XCTAssertTrue(vm.isSendBlocked)
   }
 }

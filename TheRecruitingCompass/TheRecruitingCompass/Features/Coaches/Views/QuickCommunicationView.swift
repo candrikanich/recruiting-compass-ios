@@ -16,6 +16,10 @@ struct QuickCommunicationView: View {
   @State private var showInfoToast = false
   @State private var infoMessage: String?
   @State private var showMetricsSheet = false
+  @State private var showEventsSheet = false
+  /// Errors on "Complete your info" stay quiet until the first try to continue.
+  @State private var triedToContinue = false
+  @FocusState private var focusedField: String?
   @Environment(\.openURL) private var openURL
   @Environment(\.dismiss) private var dismiss
   @Environment(FamilyManager.self) private var familyManager
@@ -206,19 +210,16 @@ struct QuickCommunicationView: View {
     let isParent = familyManager.currentMember?.isParent == true
     ScrollView {
       VStack(alignment: .leading, spacing: 16) {
-        Text("A few details make this message land with \(viewModel.schoolDisplayName).")
+        let required = viewModel.missingInfoStepFields.filter(\.isRequired)
+        let optional = viewModel.missingInfoStepFields.filter { !$0.isRequired }
+        Text(required.isEmpty
+          ? "These are optional. They make your message stronger."
+          : "Your message needs the required details before you can send it. The optional ones make it stronger.")
           .font(.brand(.caption))
           .foregroundStyle(.secondary)
 
-        ForEach(viewModel.missingInfoStepFields) { field in
-          missingInfoRow(field, isParent: isParent)
-        }
-
-        if isParent && viewModel.missingInfoStepFields.contains(where: { !$0.editableByParent }) {
-          Text("Ask the athlete to answer these.")
-            .font(.brand(.caption2))
-            .foregroundStyle(.tertiary)
-        }
+        missingInfoGroup("Required", fields: required, isParent: isParent)
+        missingInfoGroup("Optional", fields: optional, isParent: isParent)
       }
       .padding()
     }
@@ -229,8 +230,28 @@ struct QuickCommunicationView: View {
     }) {
       NavigationStack { PerformanceDashboardView() }
     }
+    .sheet(isPresented: $showEventsSheet, onDismiss: {
+      Task { await viewModel.loadResolverInputs() }  // pick up any event just added
+    }) {
+      if let userId = familyManager.selectedAthlete?.userId ?? authManager.user?.id,
+         let familyUnitId = familyManager.familyUnitId {
+        NavigationStack {
+          CreateEventView(
+            eventsService: EventsServiceImpl(), userId: userId, familyUnitId: familyUnitId
+          ) { _ in showEventsSheet = false }
+        }
+      }
+    }
+    .onAppear { triedToContinue = false }
     .safeAreaInset(edge: .bottom) {
       Button {
+        if let blank = viewModel.blankRequiredFields(isParent: isParent).first {
+          triedToContinue = true
+          focusedField = blank.id
+          AccessibilityNotification.Announcement(
+            String(localized: "\(blank.title). Add this to send your message.")).post()
+          return
+        }
         // Navigate FIRST so this screen leaves instantly — committing before navigating lets
         // the async re-resolve flip `shouldPromptQuestionnaire` while this screen is still
         // on top, dropping the questionnaire row mid-commit (a phantom "second page"). Authored
@@ -250,6 +271,37 @@ struct QuickCommunicationView: View {
     }
   }
 
+  private var athleteName: String {
+    familyManager.selectedAthlete?.user?.fullName ?? ParentRestriction.fallbackAthleteName
+  }
+
+  @ViewBuilder
+  private func missingInfoGroup(
+    _ heading: LocalizedStringKey, fields: [QuickCommunicationViewModel.MissingInfoField],
+    isParent: Bool) -> some View {
+    if !fields.isEmpty {
+      Text(heading)
+        .font(.brand(.headline))
+        .accessibilityAddTraits(.isHeader)
+      ForEach(fields) { field in
+        missingInfoRow(field, isParent: isParent)
+        if isParent && !field.editableByParent {
+          Text(field.isRequired
+            ? "Required. Ask \(athleteName) to add this."
+            : "Ask \(athleteName) to add this.")
+            .font(.brand(.caption))
+            .foregroundStyle(.secondary)
+        } else if triedToContinue
+          && viewModel.blankRequiredFields(isParent: isParent).contains(where: { $0.id == field.id }) {
+          Text("Add this to send your message.")
+            .font(.brand(.caption, weight: .medium))
+            .foregroundStyle(Color.errorRed)
+            .accessibilityIdentifier("quickCommRequiredError")
+        }
+      }
+    }
+  }
+
   /// Renders one missing-info field with the editor its descriptor calls for.
   @ViewBuilder
   private func missingInfoRow(
@@ -262,7 +314,10 @@ struct QuickCommunicationView: View {
         text: viewModel.missingInfoBinding(for: field),
         disabled: isParent && !field.editableByParent,
         singleLine: !multiline,
-        flag: viewModel.isUneditedStarter(field) ? field.flag : nil)
+        isRequired: field.isRequired,
+        flag: viewModel.isUneditedStarter(field) ? field.flag : nil,
+        fieldId: field.id,
+        focusedField: $focusedField)
     case .boolean:
       QuickCommQuestionnaireField(
         title: field.title,
@@ -270,6 +325,18 @@ struct QuickCommunicationView: View {
         completed: $viewModel.questionnaireMarkedCompleted)
     case .metricLink:
       QuickCommAddMetricCTA { showMetricsSheet = true }
+    case .eventsLink:
+      VStack(alignment: .leading, spacing: 6) {
+        Text(field.title)
+          .font(.brand(.subheadline, weight: .medium))
+        Text(field.prompt)
+          .font(.brand(.caption))
+          .foregroundStyle(.secondary)
+        Button("Add an event") { showEventsSheet = true }
+          .frame(minHeight: 44)
+          .disabled(familyManager.familyUnitId == nil)
+          .accessibilityIdentifier("quickCommAddEvent")
+      }
     }
   }
 
@@ -279,16 +346,18 @@ struct QuickCommunicationView: View {
   private func previewScreen(channel: QuickCommChannel) -> some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 16) {
-        QuickCommBodyPreview(
-          preview: UnresolvedTokenHighlighter.attributed(
-            viewModel.cleanBody, tokenColor: .warningOrange),
-          plainBody: viewModel.cleanBody
-        )
-        if !viewModel.unresolvedKeys.isEmpty {
-          Text("Fill these before sending: \(viewModel.unresolvedKeys.joined(separator: ", "))")
+        let preview = UnresolvedTokenHighlighter.attributed(
+          viewModel.cleanBody, tokenColor: .warningOrange, nameOf: viewModel.label(for:))
+        QuickCommBodyPreview(preview: preview, plainBody: String(preview.characters))
+        if !viewModel.missingRequiredNames.isEmpty {
+          Text("Add this to send your message: \(viewModel.missingRequiredNames.joined(separator: ", "))")
             .font(.brand(.caption))
             .foregroundStyle(Color.warningOrange)
             .accessibilityIdentifier("quickCommUnresolvedNotice")
+          Button("Fill in missing details") { path.removeLast() }
+            .font(.brand(.caption, weight: .medium))
+            .frame(minHeight: 44)
+            .accessibilityIdentifier("quickCommFillMissing")
         }
         if viewModel.textBodyOverLimit {
           Text("Text is \(viewModel.textOverLimitCount) characters over the \(QuickCommunicationViewModel.textLimit)-character limit — shorten it to send.")
@@ -621,8 +690,11 @@ private struct QuickCommSpecificityField: View {
   @Binding var text: String
   let disabled: Bool
   var singleLine: Bool = false
+  var isRequired: Bool = false
   /// Shown while the editor holds unedited starter text — generic copy coaches delete on sight.
   var flag: String?
+  let fieldId: String
+  let focusedField: FocusState<String?>.Binding
 
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
@@ -636,6 +708,7 @@ private struct QuickCommSpecificityField: View {
             .lineLimit(3...6)
         }
       }
+      .focused(focusedField, equals: fieldId)
       .textFieldStyle(.roundedBorder)
       .disabled(disabled)
       if let flag {
@@ -646,7 +719,8 @@ private struct QuickCommSpecificityField: View {
       }
     }
     .accessibilityElement(children: .combine)
-    .accessibilityLabel(flag.map { "\(title). \($0)" } ?? title)
+    .accessibilityLabel([title, isRequired ? String(localized: "Required") : nil, flag]
+      .compactMap { $0 }.joined(separator: ". "))
   }
 }
 

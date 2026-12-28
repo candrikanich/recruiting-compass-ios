@@ -230,7 +230,8 @@ final class QuickCommunicationViewModel {
 
   private func windowFiltered(_ list: [CommunicationTemplate]) -> [CommunicationTemplate] {
     ContactWindow.filterByWindow(list, state: contactWindowState,
-      group: { "\($0.type.rawValue):\($0.stage ?? "")" }, window: { $0.contactWindow })
+      group: { "\($0.type.rawValue):\($0.stage ?? "")" }, window: { $0.contactWindow },
+      slug: { $0.slug })
   }
 
   private func resolvedValues() -> [String: String] {
@@ -255,10 +256,12 @@ final class QuickCommunicationViewModel {
   var effectiveSubject: String { editedSubject ?? resolvedSubject }
   var effectiveBody: String { editedBody ?? resolvedBody }
 
-  /// Registry keys marked required — the ONLY ones that block send when unresolved.
+  /// The template's own required list plus the keys required everywhere — the ONLY ones
+  /// that block send when unresolved.
   /// Optional unresolved tokens are stripped by `renderClean`, not gated.
   private var requiredKeys: Set<String> {
     Set(registry.filter { $0.isRequiredDefault }.map { $0.key })
+      .union(selectedTemplate?.requiredVariables ?? [])
   }
 
   /// Subject/body with optional-empty tokens stripped (and label-only lines dropped);
@@ -292,7 +295,7 @@ final class QuickCommunicationViewModel {
   /// template needs, mapped to a consistent editor. Replaces the old scattered surfaces
   /// (inline vars panel, metrics sheet CTA, separate specificity step, two pre-send alerts).
   struct MissingInfoField: Identifiable, Equatable {
-    enum Editor: Equatable { case text(multiline: Bool), boolean, metricLink }
+    enum Editor: Equatable { case text(multiline: Bool), boolean, metricLink, eventsLink }
     let id: String            // token key
     let title: String
     let prompt: String
@@ -300,6 +303,8 @@ final class QuickCommunicationViewModel {
     /// `false` for the specificity fields the athlete must answer in their own voice —
     /// a parent viewing the sheet sees them locked with an "ask the athlete" note.
     let editableByParent: Bool
+    /// The message can't be sent without it.
+    var isRequired = false
     /// Starter text seeded once into an untouched editor; the athlete edits it from there.
     var prefill: String?
     /// Warning shown while the editor still holds the unedited `prefill`.
@@ -312,10 +317,27 @@ final class QuickCommunicationViewModel {
     static let personalizeFlag = String(localized: "Personalize this for each school")
   }
 
-  /// The template's UNRESOLVED needs as ordered rows (missing-only). Empty when the template
-  /// resolves fully → the step auto-skips straight to Preview. Order is fixed here (not
-  /// first-seen in the text) so the step reads the same regardless of template authoring.
+  /// The template's UNRESOLVED needs as ordered rows (missing-only), required ones first.
+  /// Empty when the template resolves fully → the step auto-skips straight to Preview. Once
+  /// the athlete rewords the message, only the blanks still in it matter.
   var missingInfoFields: [MissingInfoField] {
+    let inMessage = editedBody.map { Set(TemplateResolver.findUnresolved($0)) }
+    let rows = missingInfoRows
+      .filter { row in
+        guard let inMessage else { return true }
+        return inMessage.contains(row.id) || (row.id == "metrics" && inMessage.contains("carryingTool"))
+      }
+      .map { row in
+        var row = row
+        row.isRequired = requiredKeys.contains(row.id)
+        return row
+      }
+    return rows.filter(\.isRequired) + rows.filter { !$0.isRequired }
+  }
+
+  /// Order within each group is fixed here (not first-seen in the text) so the step reads
+  /// the same regardless of template authoring.
+  private var missingInfoRows: [MissingInfoField] {
     guard selectedTemplate != nil else { return [] }
     var rows: [MissingInfoField] = []
 
@@ -348,12 +370,37 @@ final class QuickCommunicationViewModel {
         editor: .text(multiline: false), editableByParent: true))
     }
 
+    if referencedVariables.contains(where: { $0.key == "eventSchedule" && !$0.isResolved }) {
+      rows.append(.init(id: "eventSchedule", title: label(for: "eventSchedule"),
+        prompt: String(localized: "Add an event that hasn't happened yet"),
+        editor: .eventsLink, editableByParent: true))
+    }
     if suggestsAddingMetrics {
       rows.append(.init(id: "metrics", title: String(localized: "Add a performance metric"),
         prompt: String(localized: "Coaches want to see your numbers."),
         editor: .metricLink, editableByParent: true))
     }
     return rows
+  }
+
+  /// Plain name for a variable, never its key.
+  func label(for key: String) -> String {
+    if let title = missingInfoStepFields.first(where: { $0.id == key })?.title { return title }
+    let label = registry.first { $0.key == key }?.label ?? ""
+    return label.isEmpty ? String(localized: "Missing detail") : label
+  }
+
+  /// What still holds the send, in plain words.
+  var missingRequiredNames: [String] { unresolvedKeys.map(label(for:)) }
+
+  /// Rows the athlete can answer on this step that still hold the send. A locked or linked
+  /// row can't be filled here, so it never traps the user; the preview still holds the send.
+  func blankRequiredFields(isParent: Bool) -> [MissingInfoField] {
+    let blocking = Set(unresolvedKeys)
+    return missingInfoStepFields.filter { field in
+      guard case .text = field.editor else { return false }
+      return blocking.contains(field.id) && (!isParent || field.editableByParent)
+    }
   }
 
   /// Whether the "Complete your info" step has anything to collect for this template.
