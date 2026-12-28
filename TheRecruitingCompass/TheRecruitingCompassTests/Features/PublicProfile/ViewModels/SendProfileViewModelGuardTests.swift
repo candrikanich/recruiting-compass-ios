@@ -667,6 +667,24 @@ extension SendProfileViewModelTests {
         XCTAssertEqual(message.subject, "Sam Padded · Recruiting profile")
     }
 
+    /// Signup stores the email as the name when none was given.
+    func testParentNeverSendsTheAthletesEmailAsTheirName() async {
+        let service = MockPublicProfileManaging()
+        service.stubProfile = makeProfile(userId: athleteUserId)
+        let photo = MockProfilePhotoService()
+        photo.stubbedFullName = "athlete@example.com"
+        let auth = MockAuthManager()
+        let family = ParentViewingAthleteFixture.makeFamilyManager(authManager: auth)
+        let vm = makeVM(service: service, authManager: auth, photo: photo, familyManager: family)
+
+        let result = await vm.prepare(for: makeCoach(email: "coach@x.edu"))
+
+        guard case let .email(message) = result else { return XCTFail("expected .email, got \(result)") }
+        XCTAssertEqual(message.subject, "Recruiting profile")
+        XCTAssertTrue(message.emailBody.contains("share my athlete's recruiting profile"), message.emailBody)
+        XCTAssertTrue(message.textBody.hasPrefix("Recruiting profile: https"), message.textBody)
+    }
+
     func testPlayerWithBlankSessionAndLookupNamesIsRefused() async {
         let service = MockPublicProfileManaging()
         service.stubProfile = makeProfile()

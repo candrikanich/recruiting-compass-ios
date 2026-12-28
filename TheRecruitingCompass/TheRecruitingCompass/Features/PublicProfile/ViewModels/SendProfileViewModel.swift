@@ -129,9 +129,10 @@ final class SendProfileViewModel {
             return .guardianPending
         }
 
-        guard let playerName = await resolvePlayerName(athleteUserId: profile.userId) else {
+        guard let accountName = await resolvePlayerName(athleteUserId: profile.userId) else {
             return failSend()
         }
+        let playerName = Self.realName(accountName)
         let details: PlayerDetails? = try? await preferenceService.fetchPreferences(
             category: .player, userId: profile.userId
         )
@@ -170,7 +171,7 @@ final class SendProfileViewModel {
             ),
             emailBody: SendProfileCopy.emailBody(
                 playerName: playerName,
-                senderName: Self.senderName(authManager.user?.fullName),
+                senderName: Self.realName(authManager.user?.fullName),
                 sentByAthlete: Self.sameUser(profile.userId, authManager.user?.id),
                 coachLastName: coach.lastName, url: url
             ),
@@ -295,7 +296,7 @@ final class SendProfileViewModel {
         lastViewedAt = nil
     }
 
-    /// The athlete's display name, or nil when it can't be determined — a coach must never get a blank
+    /// The athlete's account name, or nil when it can't be determined — a coach must never get a blank
     /// name. A parent sends the athlete's profile, so the session name (the parent's) is never used for them.
     private func resolvePlayerName(athleteUserId: String) async -> String? {
         if Self.sameUser(athleteUserId, authManager.user?.id),
@@ -305,8 +306,8 @@ final class SendProfileViewModel {
         return (try? await photoService.fullName(userId: athleteUserId)).nonBlankTrimmed
     }
 
-    /// Accounts made without a name hold the email there, which is no way to sign off.
-    private static func senderName(_ fullName: String?) -> String? {
+    /// Accounts made without a name hold the email there, which a coach should never see as a name.
+    private static func realName(_ fullName: String?) -> String? {
         guard let name = fullName.nonBlankTrimmed, !name.contains("@") else { return nil }
         return name
     }

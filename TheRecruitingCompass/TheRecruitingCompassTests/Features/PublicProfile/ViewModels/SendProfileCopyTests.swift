@@ -76,6 +76,25 @@ final class SendProfileCopyTests: XCTestCase {
         XCTAssertTrue(body.hasSuffix("Thank you,\nPat Carter"), body)
     }
 
+    func testEmailBodyDoesNotDoubleCoachWhenItIsSavedInTheLastName() {
+        for lastName in ["Coach Smith", " coach  Smith ", "Smith"] {
+            let body = SendProfileCopy.emailBody(
+                playerName: "Sam Carter", senderName: nil, sentByAthlete: true, coachLastName: lastName, url: url
+            )
+            XCTAssertTrue(body.hasPrefix("Coach Smith,"), body)
+        }
+        XCTAssertEqual(CoachSalutation.text(lastName: "Coachman"), "Coach Coachman")
+    }
+
+    /// Library templates greet the coach through this value.
+    func testTemplateSalutationDoesNotDoubleCoach() {
+        let context = ResolverContext(
+            tables: ["coaches": ["last_name": "Coach Smith"]], prefs: [:], authored: [:], derived: [:],
+            metrics: [], events: [], now: Date()
+        )
+        XCTAssertEqual(TemplateComputed.scalars["coachSalutation"]?(context), "Coach Smith")
+    }
+
     // MARK: - Text body
 
     func testTextBodyIsShortAndIncludesURL() {
