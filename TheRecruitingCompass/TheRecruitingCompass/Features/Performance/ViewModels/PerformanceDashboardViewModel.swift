@@ -51,14 +51,6 @@ final class PerformanceDashboardViewModel {
   /// Loaded alongside metrics in `loadMetrics()`; a fetch failure leaves this
   /// nil, which falls back to `MetricRegistry`'s default baseball order.
   private(set) var playerSport: String?
-  private static let dateFormatter: DateFormatter = {
-    let formatter = DateFormatter()
-    formatter.dateFormat = "yyyy-MM-dd"
-    formatter.locale = Locale(identifier: "en_US_POSIX")
-    formatter.timeZone = TimeZone(identifier: "UTC")
-    return formatter
-  }()
-
   // MARK: - Computed Properties
 
   /// Cached derived state — recomputed via `recomputeDerivedMetrics()` whenever
@@ -232,7 +224,7 @@ final class PerformanceDashboardViewModel {
       metricType: metricKey,
       value: parsedValue,
       unit: addFormState.unit.isEmpty ? type.defaultUnit : addFormState.unit,
-      recordedDate: Self.dateFormatter.string(from: addFormState.recordedDate),
+      recordedDate: DateFormatting.dateOnlyString(from: addFormState.recordedDate),
       verified: addFormState.verified,
       notes: addFormState.notes.isEmpty ? nil : addFormState.notes
     )
@@ -275,7 +267,7 @@ final class PerformanceDashboardViewModel {
       metricType: metricKey,
       value: parsedValue,
       unit: editFormState.unit.isEmpty ? type.defaultUnit : editFormState.unit,
-      recordedDate: Self.dateFormatter.string(from: editFormState.recordedDate),
+      recordedDate: DateFormatting.dateOnlyString(from: editFormState.recordedDate),
       verified: editFormState.verified,
       notes: editFormState.notes.isEmpty ? nil : editFormState.notes
     )

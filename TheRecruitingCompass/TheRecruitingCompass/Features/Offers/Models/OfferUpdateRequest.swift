@@ -21,19 +21,13 @@ struct OfferUpdateRequest: Codable, Sendable {
     case notes
   }
 
-  private static let dateFormatter: DateFormatter = {
-    let formatter = DateFormatter()
-    formatter.dateFormat = "yyyy-MM-dd"
-    return formatter
-  }()
-
   init(from editData: OfferEditData) {
     self.offerType = editData.offerType
     self.status = editData.status
     self.scholarshipAmount = editData.scholarshipAmount
     self.scholarshipPercentage = editData.scholarshipPercentage
-    self.offerDate = Self.dateFormatter.string(from: editData.offerDate)
-    self.deadlineDate = editData.deadlineDate.map { Self.dateFormatter.string(from: $0) }
+    self.offerDate = DateFormatting.dateOnlyString(from: editData.offerDate)
+    self.deadlineDate = editData.deadlineDate.map { DateFormatting.dateOnlyString(from: $0) }
     self.conditions = editData.conditions.isEmpty ? nil : editData.conditions
     self.notes = editData.notes.isEmpty ? nil : editData.notes
   }

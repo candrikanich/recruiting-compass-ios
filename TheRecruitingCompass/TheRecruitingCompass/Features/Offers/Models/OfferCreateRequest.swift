@@ -33,12 +33,6 @@ struct OfferCreateRequest: Codable, Sendable {
     case notes
   }
 
-  private static let dateFormatter: DateFormatter = {
-    let formatter = DateFormatter()
-    formatter.dateFormat = "yyyy-MM-dd"
-    return formatter
-  }()
-
   init(userId: String, familyUnitId: String? = nil, form: NewOfferFormState) {
     self.userId = userId
     self.familyUnitId = familyUnitId
@@ -53,8 +47,8 @@ struct OfferCreateRequest: Codable, Sendable {
     self.offerType = form.offerType
     self.scholarshipAmount = Double(form.scholarshipAmount)
     self.scholarshipPercentage = form.scholarshipPercentage > 0 ? form.scholarshipPercentage : nil
-    self.offerDate = Self.dateFormatter.string(from: form.offerDate)
-    self.deadlineDate = form.hasDeadline ? Self.dateFormatter.string(from: form.deadlineDate) : nil
+    self.offerDate = DateFormatting.dateOnlyString(from: form.offerDate)
+    self.deadlineDate = form.hasDeadline ? DateFormatting.dateOnlyString(from: form.deadlineDate) : nil
     self.status = form.status
     self.conditions = nil
     self.notes = form.notes.isEmpty ? nil : form.notes
