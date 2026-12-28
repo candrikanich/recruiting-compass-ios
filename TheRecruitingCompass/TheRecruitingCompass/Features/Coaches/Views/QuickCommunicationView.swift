@@ -109,8 +109,8 @@ struct QuickCommunicationView: View {
       }
       .task {
         goals.isParent = isParent
-        // Runs again on the way back from a message; what's loaded still stands.
-        guard !goals.isReady else { return }
+        // Runs again on the way back; only the templates can have been edited in the meantime.
+        guard !goals.isReady else { return await viewModel.loadTemplates() }
         let account = authManager.user?.id
         viewModel.configureContext(
           loggedBy: account,

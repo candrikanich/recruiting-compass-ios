@@ -83,6 +83,8 @@ final class MessageGoalsViewModel {
     _ = await (templates, films, inputs)
     assembled = await messages
     contacts = await past
+    // Leaving the screen cuts the requests short, so what came back can't be trusted.
+    guard !Task.isCancelled else { return }
     loadFailed = assembled["intro"] == nil || assembled["update"] == nil
       || template(TemplateChoice.showcase.email) == nil || composer.registry.isEmpty
     isReady = true
@@ -139,8 +141,10 @@ final class MessageGoalsViewModel {
     return [suggested] + available.filter { $0 != suggested }
   }
 
+  /// None without the registry: a blank detail would reach the coach as a raw placeholder.
   var savedTemplates: [CommunicationTemplate] {
-    composer.templates.filter { template in
+    guard !composer.registry.isEmpty else { return [] }
+    return composer.templates.filter { template in
       template.isPredefined != true && (template.type == .message ? hasPhone : template.type == .email && hasEmail)
     }
   }

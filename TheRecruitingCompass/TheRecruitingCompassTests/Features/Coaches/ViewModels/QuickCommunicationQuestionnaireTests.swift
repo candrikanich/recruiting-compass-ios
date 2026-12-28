@@ -3,7 +3,7 @@ import XCTest
 
 /// Item 1d — send-time recruiting-questionnaire prompt. Mirrors the web amber-banner gate
 /// natively: prompt when a template uses `{{questionnaireNote}}` and the school's flag is
-/// still false, persist on confirm (reusing the school-detail path), send bare on skip.
+/// still false, persist on confirm (reusing the school-detail path), send bare when left off.
 @MainActor
 final class QuickCommunicationQuestionnaireTests: XCTestCase {
   nonisolated deinit {}
@@ -62,7 +62,7 @@ final class QuickCommunicationQuestionnaireTests: XCTestCase {
     XCTAssertFalse(vm.shouldPromptQuestionnaire)
   }
 
-  func test_confirm_persistsFlagAndClearsPrompt() async {
+  func test_confirm_persistsFlag() async {
     let (vm, schools) = makeVM(questionnaireCompleted: false)
     await vm.loadResolverInputs()
     vm.selectTemplate(template(body: bodyWithToken))
@@ -72,29 +72,19 @@ final class QuickCommunicationQuestionnaireTests: XCTestCase {
 
     XCTAssertEqual(schools.updateQuestionnaireCompletedCallCount, 1)
     XCTAssertEqual(schools.lastQuestionnaireCompleted, true)
-    XCTAssertFalse(vm.shouldPromptQuestionnaire, "prompt must not re-fire after confirm")
   }
 
-  func test_skip_clearsPromptWithoutPersisting() async {
+  func test_leftOff_canStillBeAnsweredAfterThePreview() async {
     let (vm, schools) = makeVM(questionnaireCompleted: false)
     await vm.loadResolverInputs()
     vm.selectTemplate(template(body: bodyWithToken))
-
-    vm.skipQuestionnairePrompt()
-
+    await vm.commitMissingInfo()
     XCTAssertEqual(schools.updateQuestionnaireCompletedCallCount, 0)
-    XCTAssertFalse(vm.shouldPromptQuestionnaire)
-  }
+    XCTAssertEqual(vm.missingInfoFields.map(\.id), ["questionnaireNote"])
 
-  func test_selectTemplate_resetsPromptState() async {
-    let (vm, _) = makeVM(questionnaireCompleted: false)
-    await vm.loadResolverInputs()
-    vm.selectTemplate(template(body: bodyWithToken))
-    vm.skipQuestionnairePrompt()
-    XCTAssertFalse(vm.shouldPromptQuestionnaire)
-
-    vm.selectTemplate(template(body: bodyWithToken))
-    XCTAssertTrue(vm.shouldPromptQuestionnaire, "a fresh template re-arms the prompt")
+    vm.questionnaireMarkedCompleted = true
+    await vm.commitMissingInfo()
+    XCTAssertEqual(schools.updateQuestionnaireCompletedCallCount, 1)
   }
 
   func test_completeSchool_rendersCompletionSentence() async {

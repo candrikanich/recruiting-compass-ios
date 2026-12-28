@@ -78,18 +78,19 @@ final class MessageGoalsViewModelTests: XCTestCase {
   private func makeGoals(
     email: String? = "s@x.com", phone: String? = "4405550134", events: [EventLite] = [],
     contacts: [Interaction] = [], isParent: Bool = false,
-    messages: CapturingMessages = CapturingMessages()) async -> MessageGoalsViewModel {
+    messages: CapturingMessages = CapturingMessages(), registry: GoalStubRegistry = GoalStubRegistry(),
+    loaded: Bool = true) async -> MessageGoalsViewModel {
     coaches.stubbedInteractions = contacts
     let composer = QuickCommunicationViewModel(
       coach: Coach(id: "c1", firstName: "Sam", lastName: "Smith", email: email, phone: phone,
                    position: "Head coach", schoolId: "s1", createdAt: "", updatedAt: ""),
       schoolName: "Duke University", templatesService: templates,
-      templateVariablesService: GoalStubRegistry(), contextService: GoalStubContext(events: events),
+      templateVariablesService: registry, contextService: GoalStubContext(events: events),
       schoolsService: schools, athleteMessagesService: messages, guardianService: MockGuardianService())
     let goals = MessageGoalsViewModel(
       composer: composer, templatesService: templates, coachesService: coaches, today: { Self.today })
     goals.isParent = isParent
-    await goals.load()
+    if loaded { await goals.load() }
     return goals
   }
 
@@ -147,6 +148,40 @@ final class MessageGoalsViewModelTests: XCTestCase {
     XCTAssertEqual(both.savedTemplates.map(\.type), [.email, .message])
     let emailOnly = await makeGoals(phone: nil)
     XCTAssertEqual(emailOnly.savedTemplates.map(\.type), [.email])
+  }
+
+  func test_savedTemplates_areHeldBack_whenTheirDetailsCannotBeFilledIn() async {
+    templates.mockTemplates.append(ownTemplate(.email, body: "Hi, {{programNote}}"))
+    let goals = await makeGoals(registry: GoalStubRegistry(fails: true))
+    XCTAssertTrue(goals.loadFailed)
+    XCTAssertTrue(goals.savedTemplates.isEmpty, "a coach would get the raw placeholder")
+  }
+
+  func test_anInterruptedLoad_startsAgain() async {
+    let gate = AsyncGate()
+    templates.fetchGate = gate
+    let goals = await makeGoals(loaded: false)
+    let loading = Task { await goals.load() }
+    await Task.yield()
+    loading.cancel()
+    await gate.open()
+    await loading.value
+    XCTAssertFalse(goals.isReady)
+    XCTAssertTrue(harness.transport.events.isEmpty)
+
+    templates.fetchGate = nil
+    await goals.load()
+    XCTAssertTrue(goals.isReady)
+    XCTAssertFalse(goals.loadFailed)
+  }
+
+  func test_reloadingTemplates_showsNewOnes_andKeepsTheOpenMessage() async {
+    let goals = await makeGoals()
+    goals.begin(.intro)
+    templates.mockTemplates.append(ownTemplate(.email))
+    await goals.composer.loadTemplates()
+    XCTAssertEqual(goals.savedTemplates.map(\.id), ["own-email"])
+    XCTAssertEqual(goals.composer.selectedTemplate?.slug, "intro")
   }
 
   // MARK: - Intro and update
@@ -283,6 +318,24 @@ final class MessageGoalsViewModelTests: XCTestCase {
     goals.choose { $0.event = .saved("Elite Camp") }
     XCTAssertFalse(goals.asksRegistration)
     XCTAssertEqual(goals.composer.selectedTemplate?.slug, "event-camp-registered")
+  }
+
+  func test_invite_ownCamp_usesTheSchoolsSavedReason_notTheStarter() async {
+    schools.stubbedOutreachNotes = SchoolOutreachNotes(whyProgram: "Saved reason.", fitReason: nil)
+    templates.mockTemplates.removeAll { $0.slug == "event-camp-registered" }
+    templates.mockTemplates.append(builtIn("event-camp-registered", "{{programNote}}", required: ["programNote"]))
+    let goals = await makeGoals(
+      events: [event("Elite Camp", "2999-07-01", type: .camp, schoolId: "s1", registered: true)])
+    goals.begin(.invite)
+    goals.choose { $0.event = .saved("Elite Camp") }
+    XCTAssertEqual(goals.composer.cleanBody, "Saved reason.")
+    await goals.composer.persistOutreachNotes()
+    XCTAssertNil(schools.lastSavedOutreachNotes)
+
+    goals.composer.authoredValues["programNote"] = ""
+    goals.setChannel(.text)
+    goals.setChannel(.email)
+    XCTAssertEqual(goals.composer.authoredValues["programNote"], "", "cleared on purpose stays cleared")
   }
 
   // MARK: - Thanks and replies
@@ -439,7 +492,10 @@ private final class CapturingMessages: AthleteMessagesServicing, @unchecked Send
 }
 
 private struct GoalStubRegistry: TemplateVariablesServicing {
+  var fails = false
+
   func fetchRegistry() async throws -> [TemplateVariableDef] {
+    if fails { throw URLError(.notConnectedToInternet) }
     func authored(_ key: String, _ label: String, usuallyRequired: Bool = false) -> TemplateVariableDef {
       TemplateVariableDef(
         key: key, label: label, category: "authored", sourceType: .authored, isRequiredDefault: usuallyRequired)

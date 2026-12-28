@@ -539,28 +539,19 @@ final class QuickCommunicationViewModel {
     return current == prefill
   }
 
-  // MARK: - Intended-major pre-send prompt
+  // MARK: - Intended major
 
-  /// Draft the athlete types into the pre-send "add your intended major" prompt.
+  /// What the athlete types on the form; saved to their profile on Continue.
   var intendedMajorDraft = ""
-  /// Presents the intended-major prompt (bound to the compose sheet).
-  var showIntendedMajorPrompt = false
-  /// Set once the prompt has been answered or skipped, so a second Send tap sends
-  /// instead of re-prompting.
-  private var intendedMajorPromptHandled = false
 
-  /// True when the template references `{{intendedMajor}}`, it's unset, and we haven't
-  /// prompted yet — the send handlers stop and surface the prompt first.
+  /// True when the template references `{{intendedMajor}}` and it's unset.
   var shouldPromptIntendedMajor: Bool {
-    guard !intendedMajorPromptHandled else { return false }
-    return referencedVariables.contains { $0.key == "intendedMajor" && !$0.isResolved }
+    referencedVariables.contains { $0.key == "intendedMajor" && !$0.isResolved }
   }
 
   /// Save the typed major to the athlete's player prefs (fetch-modify-save so other
-  /// prefs are preserved), then re-resolve so `{{intendedMajor}}` fills in. Marks the
-  /// prompt handled either way so the ensuing send proceeds.
+  /// prefs are preserved), then re-resolve so `{{intendedMajor}}` fills in.
   func saveIntendedMajor() async {
-    intendedMajorPromptHandled = true
     let major = intendedMajorDraft.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !major.isEmpty else { return }
     do {
@@ -575,36 +566,21 @@ final class QuickCommunicationViewModel {
     }
   }
 
-  /// Athlete chose to skip — proceed without a major; the `[[intendedMajor|…]]` segment
-  /// drops the clause from the sent message.
-  func skipIntendedMajorPrompt() {
-    intendedMajorPromptHandled = true
-  }
+  // MARK: - Questionnaire
 
-  // MARK: - Questionnaire pre-send prompt
-
-  /// Presents the "did you complete the questionnaire?" prompt (bound to the compose sheet).
-  var showQuestionnairePrompt = false
-  /// Set once the prompt has been answered or skipped, so a second Send tap sends
-  /// instead of re-prompting.
-  private var questionnairePromptHandled = false
-
-  /// True when the selected template references `{{questionnaireNote}}`, the school's
-  /// questionnaire is not yet marked complete, and we haven't prompted this compose.
+  /// True when the selected template references `{{questionnaireNote}}`, and the
+  /// school's questionnaire is not yet marked complete.
   /// `questionnaireNote` is a computed scalar (no registry def), so it never appears in
   /// `referencedVariables` — detect it off the raw template body instead.
   var shouldPromptQuestionnaire: Bool {
-    guard !questionnairePromptHandled,
-          let body = activeTemplate?.body,
+    guard let body = activeTemplate?.body,
           body.contains("{{questionnaireNote}}") else { return false }
     return resolvedContext?.tables["schools"]?["questionnaire_completed"] != "true"
   }
 
   /// Athlete confirmed completion — persist the flag (reuse the school-detail path) and
-  /// re-resolve so `{{questionnaireNote}}` fills the completion sentence. Marks the prompt
-  /// handled either way so the ensuing send proceeds.
+  /// re-resolve so `{{questionnaireNote}}` fills the completion sentence.
   func confirmQuestionnaireCompleted() async {
-    questionnairePromptHandled = true
     guard await !writeGate.blocksWrite() else { return }
     do {
       try await schoolsService.updateQuestionnaireCompleted(id: coach.schoolId, completed: true)
@@ -612,12 +588,6 @@ final class QuickCommunicationViewModel {
     } catch {
       logger.error("Failed to set questionnaire_completed: \(error.localizedDescription)")
     }
-  }
-
-  /// Athlete chose to skip — send without the completion line; the optional
-  /// `{{questionnaireNote}}` token is stripped by `renderClean`.
-  func skipQuestionnairePrompt() {
-    questionnairePromptHandled = true
   }
 
   /// The selected template's referenced variables (authored/resolved-tagged) for the panel.
@@ -728,11 +698,9 @@ final class QuickCommunicationViewModel {
 
     do {
       templates = try await templatesService.fetchTemplates()
-      if selectedTemplate != nil, !templates.contains(where: { $0.id == selectedTemplate?.id }) {
-        selectedTemplate = nil
-      }
       logger.info("Loaded \(self.templates.count) templates for quick communication")
     } catch {
+      guard !Task.isCancelled else { return }
       logger.error("Failed to load templates: \(error.localizedDescription)")
       errorMessage = "Failed to load templates. Please try again."
     }
@@ -748,14 +716,13 @@ final class QuickCommunicationViewModel {
     self.channel = channel ?? (template?.type == .message ? .text : .email)
     self.wording = wording
     self.labels = labels
-    authoredValues = answers ?? (template == nil ? [:] : savedAnswers)
+    // An answer cleared on purpose is "", so it still wins over the saved one.
+    authoredValues = (template == nil ? [:] : savedAnswers).merging(answers ?? [:]) { _, given in given }
     editedSubject = nil
     editedBody = nil
     selectedEventId = eventId
     sendWarning = nil
     sendArmed = false
-    intendedMajorPromptHandled = false
-    questionnairePromptHandled = false
     guard answers == nil else { return }
     questionnaireMarkedCompleted = false
     intendedMajorDraft = ""
@@ -778,20 +745,8 @@ final class QuickCommunicationViewModel {
   /// everything. Authored vars already flow through `authoredValues`, so they need no persist.
   /// Always safe to call: no-ops the fields the current template didn't ask for.
   func commitMissingInfo() async {
-    if shouldPromptQuestionnaire {
-      if questionnaireMarkedCompleted {
-        await confirmQuestionnaireCompleted()
-      } else {
-        skipQuestionnairePrompt()
-      }
-    }
-    if shouldPromptIntendedMajor {
-      if intendedMajorDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-        skipIntendedMajorPrompt()
-      } else {
-        await saveIntendedMajor()
-      }
-    }
+    if shouldPromptQuestionnaire, questionnaireMarkedCompleted { await confirmQuestionnaireCompleted() }
+    if shouldPromptIntendedMajor { await saveIntendedMajor() }
     await loadResolverInputs()
   }
 
