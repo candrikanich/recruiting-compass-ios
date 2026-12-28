@@ -53,6 +53,7 @@ final class VideoLinksServiceImpl: VideoLinksManaging, Sendable {
       .select()
       .eq("user_id", value: userId)
       .order("position", ascending: true)
+      .order("created_at", ascending: true)
       .execute()
       .value
 

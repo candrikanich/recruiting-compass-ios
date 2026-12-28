@@ -326,6 +326,15 @@ struct QuickCommunicationView: View {
         title: field.title,
         prompt: field.prompt,
         completed: $viewModel.questionnaireMarkedCompleted)
+    case .film:
+      QuickCommFilmField(
+        title: field.title,
+        prompt: field.prompt,
+        films: viewModel.savedFilms,
+        link: viewModel.missingInfoBinding(for: field),
+        isRequired: field.isRequired,
+        fieldId: field.id,
+        focusedField: $focusedField)
     case .metricLink:
       QuickCommAddMetricCTA { showMetricsSheet = true }
     case .eventsLink:

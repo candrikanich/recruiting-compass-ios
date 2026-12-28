@@ -169,7 +169,10 @@ final class SendProfileViewModel {
                 playerName: playerName, graduationYear: details?.graduationYear, positions: positions
             ),
             emailBody: SendProfileCopy.emailBody(
-                playerName: playerName, coachLastName: coach.lastName, url: url
+                playerName: playerName,
+                senderName: Self.senderName(authManager.user?.fullName),
+                sentByAthlete: Self.sameUser(profile.userId, authManager.user?.id),
+                coachLastName: coach.lastName, url: url
             ),
             textBody: SendProfileCopy.textBody(
                 playerName: playerName, graduationYear: details?.graduationYear, url: url
@@ -300,6 +303,12 @@ final class SendProfileViewModel {
             return own
         }
         return (try? await photoService.fullName(userId: athleteUserId)).nonBlankTrimmed
+    }
+
+    /// Accounts made without a name hold the email there, which is no way to sign off.
+    private static func senderName(_ fullName: String?) -> String? {
+        guard let name = fullName.nonBlankTrimmed, !name.contains("@") else { return nil }
+        return name
     }
 
     private func buildURL(profile: PlayerProfile, refToken: String) -> URL? {
