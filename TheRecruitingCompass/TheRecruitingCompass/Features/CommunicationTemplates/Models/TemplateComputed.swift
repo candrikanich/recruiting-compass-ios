@@ -273,6 +273,10 @@ enum TemplateComputed {
   /// Variables filled from the one event the athlete picks for this message.
   static let eventDetailKeys = ["eventName", "eventDates", "eventLocation", "rosterLink", "visitDate"]
 
+  /// What goes stale when the athlete switches events: the event's details, and a film
+  /// picked for the event before. Mirrors web `PER_EVENT_KEYS`.
+  static let perEventKeys = eventDetailKeys + ["filmLink"]
+
   /// Values for `eventDetailKeys`. The picked event wins; what the athlete typed fills the
   /// gaps, so a detail that isn't saved is never made up. Mirrors web `eventDetailValues`.
   static func eventDetailValues(_ event: EventLite?, typed: [String: String] = [:]) -> [String: String] {

@@ -34,7 +34,8 @@ final class SendProfileCopyTests: XCTestCase {
 
     func testEmailBodyGreetsCoachByLastNameAndIncludesURL() {
         let body = SendProfileCopy.emailBody(
-            playerName: "Sam Carter", coachLastName: "Smith", url: url
+            playerName: "Sam Carter", senderName: "Pat Carter", sentByAthlete: false,
+            coachLastName: "Smith", url: url
         )
         XCTAssertTrue(body.hasPrefix("Hi Coach Smith,"), body)
         XCTAssertTrue(body.contains("Sam Carter's recruiting profile"), body)
@@ -43,9 +44,36 @@ final class SendProfileCopyTests: XCTestCase {
 
     func testEmailBodyFallsBackToGenericGreetingWhenLastNameBlank() {
         let body = SendProfileCopy.emailBody(
-            playerName: "Sam Carter", coachLastName: "  ", url: url
+            playerName: "Sam Carter", senderName: nil, sentByAthlete: true, coachLastName: "  ", url: url
         )
         XCTAssertTrue(body.hasPrefix("Hi Coach,"), body)
+        XCTAssertTrue(body.hasSuffix("Thank you for your time,"), body)
+    }
+
+    /// Same words as web `sendProfile.spec.ts`.
+    func testEmailBodyIsInTheAthletesOwnWordsWhenTheySendIt() {
+        let body = SendProfileCopy.emailBody(
+            playerName: "Sam Carter", senderName: "Sam Carter", sentByAthlete: true,
+            coachLastName: "Smith", url: url
+        )
+        XCTAssertEqual(body, """
+        Hi Coach Smith,
+
+        I'd like to share my recruiting profile with you:
+        \(url.absoluteString)
+
+        Thank you for your time,
+        Sam Carter
+        """)
+    }
+
+    func testEmailBodyIsSignedByTheParentWhenTheySendIt() {
+        let body = SendProfileCopy.emailBody(
+            playerName: "Sam Carter", senderName: "Pat Carter", sentByAthlete: false,
+            coachLastName: "Smith", url: url
+        )
+        XCTAssertTrue(body.contains("share Sam Carter's recruiting profile"), body)
+        XCTAssertTrue(body.hasSuffix("Thank you for your time,\nPat Carter"), body)
     }
 
     // MARK: - Text body

@@ -17,7 +17,8 @@ final class QuickCommunicationEventTests: XCTestCase {
       TemplateVariableDef(key: "eventName", label: "Event name", category: "event",
                           sourceType: .column, sourcePath: "column:events.name"),
       TemplateVariableDef(key: "visitDate", label: "Visit date", category: "event",
-                          sourceType: .column, sourcePath: "column:events.start_date")
+                          sourceType: .column, sourcePath: "column:events.start_date"),
+      TemplateVariableDef(key: "filmLink", label: "Which film?", category: "authored", sourceType: .authored)
     ]
     let vm = QuickCommunicationViewModel(
       coach: Coach(id: "c1", firstName: "Sam", lastName: "Smith", email: "s@x.com", phone: nil,
@@ -80,6 +81,22 @@ final class QuickCommunicationEventTests: XCTestCase {
     vm.authoredValues = ["eventLocation": "Akron, OH", "programNote": "Keep me"]
     vm.selectEvent("Elite Camp")
     XCTAssertEqual(vm.authoredValues, ["programNote": "Keep me"])
+  }
+
+  func test_switchingEvents_dropsTheFilmPickedForTheEventBefore() async {
+    let vm = await makeVM(events: [
+      Self.event("Elite Camp", "2020-07-18"), Self.event("Fall Camp", "2020-10-02")])
+    vm.selectTemplate(CommunicationTemplate(
+      id: "t2", userId: "", name: "After", type: .email,
+      body: "Following up on {{eventName}}.\nEvent film: {{filmLink}}",
+      variables: nil, createdAt: "", updatedAt: "", requiredVariables: ["eventName"]))
+    vm.selectEvent("Elite Camp")
+    vm.authoredValues["filmLink"] = "https://example.com/a"
+    vm.editedBody = vm.effectiveBody + " Thanks!"
+    XCTAssertTrue(vm.effectiveBody.contains("https://example.com/a"))
+    vm.selectEvent("Fall Camp")
+    XCTAssertNil(vm.authoredValues["filmLink"])
+    XCTAssertEqual(vm.effectiveBody, "Following up on Fall Camp.\nEvent film: {{filmLink}} Thanks!")
   }
 
   func test_swapEventDetails_replacesWholePhrases_andLeavesTheNextEventAlone() {

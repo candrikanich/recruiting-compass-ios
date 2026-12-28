@@ -54,16 +54,21 @@ enum SendProfileCopy {
         return subject
     }
 
-    static func emailBody(playerName: String, coachLastName: String, url: URL) -> String {
+    /// Written by whoever is sending: the athlete says "my", a parent names the athlete.
+    static func emailBody(
+        playerName: String, senderName: String?, sentByAthlete: Bool, coachLastName: String, url: URL
+    ) -> String {
         let trimmedLastName = coachLastName.trimmingCharacters(in: .whitespaces)
         let greeting = trimmedLastName.isEmpty ? "Hi Coach," : "Hi Coach \(trimmedLastName),"
+        let whose = sentByAthlete ? "my" : "\(playerName)'s"
+        let signature = senderName.map { "\n\($0)" } ?? ""
         return """
         \(greeting)
 
-        I'd like to share \(playerName)'s recruiting profile with you:
+        I'd like to share \(whose) recruiting profile with you:
         \(url.absoluteString)
 
-        Thank you for your time.
+        Thank you for your time,\(signature)
         """
     }
 

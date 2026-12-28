@@ -79,6 +79,8 @@ final class QuickCommunicationViewModel {
   /// properties (not fetched inline in `substitutionValues`) since that computed property
   /// must stay synchronous for `filledBody`/`mailtoURL`/`smsURL` call sites.
   private var filmLinksValue: String = ""
+  /// The athlete's saved films in their own order, for a message about one of them.
+  private(set) var savedFilms: [VideoLink] = []
   private var primaryFilmLinkValue: String = ""
 
   /// Supply the signed-in user + family context resolved from the environment at the
@@ -161,6 +163,7 @@ final class QuickCommunicationViewModel {
     guard let athleteUserId else { return }
     do {
       let links = try await videoLinksService.fetchVideoLinks(userId: athleteUserId)
+      savedFilms = links
       primaryFilmLinkValue = (links.first { $0.healthStatus == .healthy } ?? links.first)?.url ?? ""
       filmLinksValue = links
         .map { "\($0.title ?? $0.url) (\($0.platform.displayName.uppercased())): \($0.url)" }
@@ -302,13 +305,13 @@ final class QuickCommunicationViewModel {
   /// Id of the event this message is about; nil for none. Cleared with the template.
   private(set) var selectedEventId: String?
 
-  /// Picks the event and moves an edited message over to it. Details typed so far were
-  /// about the event before, so they go.
+  /// Picks the event and moves an edited message over to it. Details typed so far, and the
+  /// film, were about the event before, so they go.
   func selectEvent(_ id: String?) {
     guard id != selectedEventId else { return }
     let before = resolvedValues()
     selectedEventId = id
-    for key in TemplateComputed.eventDetailKeys { authoredValues[key] = nil }
+    for key in TemplateComputed.perEventKeys { authoredValues[key] = nil }
     let after = resolvedValues()
     editedSubject = editedSubject.map {
       TemplateResolver.swapEventDetails(
@@ -353,7 +356,7 @@ final class QuickCommunicationViewModel {
   /// template needs, mapped to a consistent editor. Replaces the old scattered surfaces
   /// (inline vars panel, metrics sheet CTA, separate specificity step, two pre-send alerts).
   struct MissingInfoField: Identifiable, Equatable {
-    enum Editor: Equatable { case text(multiline: Bool), boolean, metricLink, eventsLink }
+    enum Editor: Equatable { case text(multiline: Bool), boolean, metricLink, eventsLink, film }
     let id: String            // token key
     let title: String
     let prompt: String
@@ -423,7 +426,14 @@ final class QuickCommunicationViewModel {
         prompt: String(localized: "How do you fit their style, level, or needs?"),
         editor: .text(multiline: true), editableByParent: false))
     }
-    for ref in authored where !["programNote", "fitReason", "intendedMajor"].contains(ref.key) {
+    if let film = authored.first(where: { $0.key == "filmLink" }) {
+      rows.append(.init(id: film.key, title: film.label,
+        prompt: savedFilms.isEmpty
+          ? String(localized: "Paste a link to the film")
+          : String(localized: "Choose a saved film or paste a link"),
+        editor: .film, editableByParent: true))
+    }
+    for ref in authored where !["programNote", "fitReason", "intendedMajor", "filmLink"].contains(ref.key) {
       rows.append(.init(id: ref.key, title: ref.label, prompt: "",
         editor: .text(multiline: false), editableByParent: true))
     }
@@ -462,7 +472,10 @@ final class QuickCommunicationViewModel {
   func blankRequiredFields(isParent: Bool) -> [MissingInfoField] {
     let blocking = Set(unresolvedKeys)
     return missingInfoStepFields.filter { field in
-      guard case .text = field.editor else { return false }
+      switch field.editor {
+      case .text, .film: break
+      case .boolean, .metricLink, .eventsLink: return false
+      }
       return blocking.contains(field.id) && (!isParent || field.editableByParent)
     }
   }

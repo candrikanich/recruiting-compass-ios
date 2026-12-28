@@ -78,7 +78,7 @@ enum TemplateResolver {
   static func swapEventDetails(
     in text: String, source: String, before: [String: String], after: [String: String],
     requiredKeys: Set<String> = []) -> String {
-    let changed = TemplateComputed.eventDetailKeys.filter {
+    let changed = TemplateComputed.perEventKeys.filter {
       before[$0] != nil && before[$0] != after[$0] && source.contains("{{\($0)}}")
     }
     guard !changed.isEmpty, let spans = try? NSRegularExpression(pattern: segmentPattern) else { return text }
