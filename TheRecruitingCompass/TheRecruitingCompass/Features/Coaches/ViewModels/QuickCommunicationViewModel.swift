@@ -485,6 +485,13 @@ final class QuickCommunicationViewModel {
         prompt: String(localized: "Add an event that hasn't happened yet"),
         editor: .eventsLink, editableByParent: true))
     }
+    // Typed here: not every sport has a list to choose from in the profile, and this can hold the send.
+    if requiredKeys.contains("position"),
+       referencedVariables.contains(where: { $0.key == "position" && isOpen($0) }) {
+      rows.append(.init(id: "position", title: registryLabel(for: "position"),
+        prompt: String(localized: "Type it here, or save it in your profile to use it every time"),
+        editor: .text(multiline: false), editableByParent: true))
+    }
     if suggestsAddingMetrics {
       rows.append(.init(id: "metrics", title: String(localized: "Add a performance metric"),
         prompt: String(localized: "Coaches want to see your numbers."),

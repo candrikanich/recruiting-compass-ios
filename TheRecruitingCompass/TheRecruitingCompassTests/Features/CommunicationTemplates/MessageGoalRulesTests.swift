@@ -164,10 +164,13 @@ final class MessageGoalRulesTests: XCTestCase {
     let source = try XCTUnwrap(cases.messages[slug])
     let message = AssembledMessage(
       subject: source.subject, body: source.body, requiredVariables: source.required).settled(wording)
-    func clean(_ text: String) -> String {
-      TemplateResolver.renderClean(text, values: values, requiredKeys: Set(message.requiredVariables))
-    }
+    let required = Set(message.requiredVariables)
+    // As the composer does it: a required blank keeps its phrase in the body, so it can hold the
+    // send. The subject drops the phrase instead.
+    let body = TemplateResolver.applyOptionalSegments(message.body, values: values, requiredKeys: required)
     return Fixture.Message(
-      subject: clean(message.subject), body: clean(message.body), required: message.requiredVariables)
+      subject: TemplateResolver.renderClean(message.subject, values: values, requiredKeys: required),
+      body: TemplateResolver.renderClean(body, values: values, requiredKeys: required),
+      required: message.requiredVariables)
   }
 }

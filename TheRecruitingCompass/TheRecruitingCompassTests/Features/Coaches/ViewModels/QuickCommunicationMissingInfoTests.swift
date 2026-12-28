@@ -37,6 +37,8 @@ final class QuickCommunicationMissingInfoTests: XCTestCase {
                           sourceType: .authored),
       TemplateVariableDef(key: "metrics", label: "", category: "player",
                           sourceType: .computed, isRequiredDefault: false),
+      TemplateVariableDef(key: "position", label: "Position / event", category: "player",
+                          sourceType: .computed, isRequiredDefault: false),
       TemplateVariableDef(key: "schoolCity", label: "City", category: "program",
                           sourceType: .column, sourcePath: "column:schools.city")
     ]
@@ -147,6 +149,47 @@ private struct TablesStubContext: TemplateContextProviding {
                     authored: [String: String], now: Date) async -> ResolverContext {
     ResolverContext(tables: ["schools": schools], prefs: [:], authored: authored,
                     derived: [:], metrics: [], events: [], now: now)
+  }
+}
+
+// MARK: - Position
+
+@MainActor
+extension QuickCommunicationMissingInfoTests {
+
+  func test_requiredPosition_holdsTheSend_untilTyped() async {
+    let vm = makeVM()
+    await vm.loadResolverInputs()
+    vm.selectTemplate(template(
+      body: "I'm a[[position| {{position}}]]. Do you still have a need at my position?", required: ["position"]))
+
+    XCTAssertEqual(vm.missingInfoFields.map(\.id), ["position"])
+    XCTAssertEqual(vm.missingInfoFields.first?.editor, .text(multiline: false))
+    XCTAssertEqual(vm.missingInfoFields.first?.isRequired, true)
+    XCTAssertTrue(vm.isSendBlocked)
+    XCTAssertEqual(vm.missingRequiredNames, ["Position / event"])
+    XCTAssertEqual(vm.blankRequiredFields(isParent: true).map(\.id), ["position"])
+
+    vm.authoredValues["position"] = "Shortstop"
+    XCTAssertFalse(vm.isSendBlocked)
+    XCTAssertEqual(vm.cleanBody, "I'm a Shortstop. Do you still have a need at my position?")
+    XCTAssertEqual(vm.missingInfoFields.map(\.id), ["position"], "a typed answer can still be corrected")
+  }
+
+  func test_savedPosition_winsOverATypedOne() {
+    let ctx = ResolverContext(
+      tables: [:], prefs: [:], authored: ["position": "Pitcher"], derived: ["position": "SS"], metrics: [],
+      events: [], now: Date())
+    XCTAssertEqual(TemplateResolver.buildValues(registry: registry(), context: ctx)["position"], "SS")
+  }
+
+  func test_optionalPosition_hasNoRow_andDoesNotHoldTheSend() async {
+    let vm = makeVM()
+    await vm.loadResolverInputs()
+    vm.selectTemplate(template(body: "I'm a[[position| {{position}}]] athlete.", required: []))
+
+    XCTAssertTrue(vm.missingInfoFields.isEmpty)
+    XCTAssertFalse(vm.isSendBlocked)
   }
 }
 

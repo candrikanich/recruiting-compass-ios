@@ -197,6 +197,10 @@ enum TemplateResolver {
         values[def.key] = resolved
       }
     }
+    // The saved position wins; a typed one fills the gap.
+    if values["position"] == nil {
+      values["position"] = ctx.authored["position"].nonBlankTrimmed
+    }
     values.merge(TemplateComputed.eventDetailValues(ctx.selectedEvent, typed: ctx.authored)) { _, event in event }
     return values
   }
