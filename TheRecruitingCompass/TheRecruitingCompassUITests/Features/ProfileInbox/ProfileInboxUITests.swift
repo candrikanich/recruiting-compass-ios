@@ -29,7 +29,7 @@ final class ProfileInboxUITests: XCTestCase {
     XCTAssertTrue(element("inbox-stat-contact").label.contains("1"))
 
     let interest = summary("l1").label
-    for text in ["Interest", "Needs coach", "Dana Reyes", "Women's soccer · State University", "Today"] {
+    for text in ["Interest", "Needs coach", "Dana Reyes", "Head coach · Women's soccer · State University", "Today"] {
       XCTAssertTrue(interest.contains(text), "\(text) missing from \"\(interest)\"")
     }
     XCTAssertTrue(
@@ -45,6 +45,24 @@ final class ProfileInboxUITests: XCTestCase {
     app.buttons["All"].tap()
     XCTAssertTrue(summary("l4").waitForExistence(timeout: 5), "All shows dismissed leads")
     XCTAssertFalse(app.buttons["inbox-dismiss-l4"].exists, "a dismissed lead offers no actions")
+  }
+
+  @MainActor
+  func testTheFamilyCanReadTheCoachEmailAndOpenALongMessage() {
+    launch()
+    XCTAssertTrue(summary("l1").waitForExistence(timeout: 15))
+
+    XCTAssertTrue(element("inbox-unverified-note").exists)
+    XCTAssertEqual(element("inbox-email-l1").label, "dana.reyes@example.edu")
+    XCTAssertEqual(element("inbox-email-l2").label, "No email left")
+    XCTAssertFalse(app.buttons["inbox-note-toggle-l2"].exists, "a short message needs no toggle")
+
+    let toggle = app.buttons["inbox-note-toggle-l1"]
+    XCTAssertGreaterThanOrEqual(toggle.frame.height, 44)
+    let closedHeight = element("inbox-note-l1").frame.height
+    toggle.tap()
+    XCTAssertTrue(toggle.label.hasPrefix("Show less"))
+    XCTAssertGreaterThan(element("inbox-note-l1").frame.height, closedHeight)
   }
 
   @MainActor

@@ -15,13 +15,13 @@ final class RecruitingCalendarGenericMilestonesTests: XCTestCase {
     }
 
     func testGenericMilestoneCountMatchesPort() {
-        // SAT (8) + ACT (7) + NCAA (1) + NAIA (1) + college application/FAFSA (6) = 23
-        XCTAssertEqual(RecruitingCalendarData.genericMilestones.count, 23)
+        // SAT (10) + ACT (11) + NCAA (1) + NAIA (1) + college application/FAFSA (6) = 29
+        XCTAssertEqual(RecruitingCalendarData.genericMilestones.count, 29)
     }
 
     func testSATDatesAreRealPortedValues() {
         let sat = RecruitingCalendarData.genericMilestones.filter { $0.title.contains("SAT") }
-        XCTAssertEqual(sat.count, 8)
+        XCTAssertEqual(sat.count, 10)
         XCTAssertTrue(sat.contains { $0.date == "2026-10-03" })
     }
 

@@ -76,7 +76,12 @@ struct ProfileInboxView: View {
         icon: "tray", title: String(localized: "No leads yet"),
         message: String(localized: "Coach interest and messages from your public profile will show up here."))
     case .loaded:
-      LazyVStack(spacing: 12) {
+      LazyVStack(alignment: .leading, spacing: 12) {
+        Text("We don't verify who sends these. Check that the email matches the school before you reply.")
+          .font(.brand(.footnote))
+          .foregroundStyle(.secondary)
+          .fixedSize(horizontal: false, vertical: true)
+          .accessibilityIdentifier("inbox-unverified-note")
         ForEach(viewModel.visibleLeads) { lead in
           LeadRow(
             lead: lead, isBusy: viewModel.busyLeadIds.contains(lead.id), error: viewModel.rowErrors[lead.id],
@@ -118,6 +123,7 @@ private struct LeadRow: View {
   let onAssign: () -> Void
   let onDismiss: () -> Void
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @State private var isNoteExpanded = false
 
   private var typeText: String {
     lead.type == .interest ? String(localized: "Interest") : String(localized: "Contact")
@@ -136,6 +142,8 @@ private struct LeadRow: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
       summary
+      email
+      note
       actions
       if let error {
         Text(error)
@@ -149,7 +157,46 @@ private struct LeadRow: View {
     .background(Color(.tertiarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
   }
 
-  /// One VoiceOver element: type, status, coach, program and school, date.
+  /// Plain text, not a mail link: replies go through Quick Communication, which holds the guardian lock.
+  @ViewBuilder
+  private var email: some View {
+    Text(lead.replyEmail ?? String(localized: "No email left"))
+      .font(.brand(.subheadline))
+      .foregroundStyle(.secondary)
+      .fixedSize(horizontal: false, vertical: true)
+      .textSelection(.enabled)
+      .accessibilityIdentifier("inbox-email-\(lead.id)")
+  }
+
+  @ViewBuilder
+  private var note: some View {
+    if let note = lead.note, !note.isEmpty {
+      VStack(alignment: .leading, spacing: 0) {
+        Text(note)
+          .font(.brand(.subheadline))
+          .foregroundStyle(.secondary)
+          .lineLimit(lead.hasLongNote && !isNoteExpanded ? 2 : nil)
+          .fixedSize(horizontal: false, vertical: true)
+          .accessibilityIdentifier("inbox-note-\(lead.id)")
+        if lead.hasLongNote {
+          Button { isNoteExpanded.toggle() } label: {
+            Text(isNoteExpanded ? "Show less" : "Show more")
+              .font(.brand(.subheadline, weight: .semibold))
+              .frame(minHeight: 44)
+              .contentShape(Rectangle())
+          }
+          .accessibilityLabel(
+            isNoteExpanded
+              ? String(localized: "Show less of the message from \(lead.coachName)")
+              : String(localized: "Show more of the message from \(lead.coachName)"))
+          .accessibilityIdentifier("inbox-note-toggle-\(lead.id)")
+        }
+      }
+    }
+  }
+
+  /// One VoiceOver element: type, status, coach, title, program and school, date. The email and note are their own
+  /// elements so each can be selected or opened.
   @ViewBuilder
   private var summary: some View {
     VStack(alignment: .leading, spacing: 6) {
@@ -166,11 +213,8 @@ private struct LeadRow: View {
         }
       }
       Text(lead.coachName).font(.brand(.headline)).fixedSize(horizontal: false, vertical: true)
-      if let programAndSchool = lead.programAndSchool {
-        Text(programAndSchool).font(.brand(.subheadline)).foregroundStyle(.secondary)
-      }
-      if let note = lead.note, !note.isEmpty {
-        Text(note).font(.brand(.subheadline)).foregroundStyle(.secondary).lineLimit(2)
+      if let details = lead.details {
+        Text(details).font(.brand(.subheadline)).foregroundStyle(.secondary)
       }
     }
     .accessibilityElement(children: .ignore)
@@ -178,9 +222,9 @@ private struct LeadRow: View {
     .accessibilityIdentifier("inbox-summary-\(lead.id)")
   }
 
-  /// Type, status, coach, program and school, note, date: the order the screen's spec asks VoiceOver to read.
+  /// Type, status, coach, details, date: the order the screen's spec asks VoiceOver to read.
   private var spokenSummary: String {
-    [typeText, statusText, lead.coachName, lead.programAndSchool, lead.note, dateText]
+    [typeText, statusText, lead.coachName, lead.details, dateText]
       .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")
   }
 

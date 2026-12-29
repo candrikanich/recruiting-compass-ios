@@ -5,10 +5,11 @@ enum InboxFixtures {
   static func lead(
     id: String = "l1", type: ProfileLead.LeadType = .contact, name: String = "Dana Reyes",
     status: ProfileLead.Status = .pending, school: String? = "State University", program: String? = "Soccer",
-    note: String? = "Saw your film", interactionId: String? = nil, createdAt: String = "2026-12-18T12:00:00.123456+00:00"
+    note: String? = "Saw your film", interactionId: String? = nil, createdAt: String = "2026-12-18T12:00:00.123456+00:00",
+    email: String? = "dana@state.edu", title: String? = nil
   ) -> ProfileLead {
     ProfileLead(
-      id: id, type: type, coachName: name, coachEmail: "dana@state.edu", coachTitle: nil, schoolName: school,
+      id: id, type: type, coachName: name, coachEmail: email, coachTitle: title, schoolName: school,
       program: program, note: note, matchedCoachId: nil, status: status, interactionId: interactionId,
       createdAt: createdAt)
   }
