@@ -39,7 +39,7 @@ final class MockEventsService: EventsManaging, @unchecked Sendable {
   var lastFetchMetricsEventId: String?
   var lastCreateMetricRequest: CreateMetricRequest?
   var lastDeleteMetricId: String?
-  var lastCreateInteractionRequest: CreateInteractionRequest?
+  var lastCreateInteractionRequest: InteractionCreateRequest?
 
   // MARK: - Error Flags
 
@@ -273,7 +273,7 @@ final class MockEventsService: EventsManaging, @unchecked Sendable {
     }
   }
 
-  func createInteraction(_ request: CreateInteractionRequest) async throws {
+  func createInteraction(_ request: InteractionCreateRequest) async throws {
     createInteractionCallCount += 1
     lastCreateInteractionRequest = request
     if shouldThrowCreateInteraction {

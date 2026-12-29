@@ -163,10 +163,10 @@ final class EventDetailViewModelTests: XCTestCase {
   // MARK: - Mark as Attended
 
   func testMarkAsAttended_updatesEventAndShowsModal() async {
-    mockService.stubbedFetchedEvent = .mock(attended: false)
+    mockService.stubbedFetchedEvent = .mock(schoolId: "school-1", attended: false)
     await sut.loadAll()
 
-    let updatedEvent = FullEvent.mock(attended: true)
+    let updatedEvent = FullEvent.mock(schoolId: "school-1", attended: true)
     mockService.stubbedUpdatedEvent = updatedEvent
 
     await sut.markAsAttended()
@@ -358,6 +358,50 @@ final class EventDetailViewModelTests: XCTestCase {
 
   // MARK: - Quick Log Interaction
 
+  func testLogInteraction_sendsEveryColumnTheDatabaseRequires() async throws {
+    mockService.stubbedFetchedEvent = .mock(startDate: "2026-04-15", schoolId: "school-1")
+    await sut.loadAll()
+    sut.startQuickLog()
+    sut.interactionData.notes = "Met coach"
+
+    await sut.logInteraction()
+
+    let request = try XCTUnwrap(mockService.lastCreateInteractionRequest)
+    let sent = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(request)) as? [String: Any])
+    let columns: Set = [
+      "school_id", "coach_id", "event_id", "type", "direction", "occurred_at", "subject", "content", "sentiment",
+      "logged_by", "family_unit_id"
+    ]
+    XCTAssertTrue(Set(sent.keys).isSubset(of: columns), "Unknown columns: \(Set(sent.keys).subtracting(columns))")
+    for required in ["school_id", "type", "direction", "occurred_at", "logged_by"] {
+      XCTAssertNotNil(sent[required], "Missing \(required)")
+    }
+    XCTAssertEqual(sent["content"] as? String, "Met coach")
+    XCTAssertEqual(sent["subject"] as? String, "Interaction at Spring Showcase 2026")
+  }
+
+  func testLogInteraction_upcomingEvent_isNotDatedInTheFuture() async throws {
+    mockService.stubbedFetchedEvent = .mock(startDate: "2999-01-01", schoolId: "school-1")
+    await sut.loadAll()
+    sut.startQuickLog()
+
+    await sut.logInteraction()
+
+    let occurredAt = try XCTUnwrap(mockService.lastCreateInteractionRequest?.occurredAt)
+    XCTAssertFalse(occurredAt.hasPrefix("2999") || occurredAt.hasPrefix("2998"))
+  }
+
+  func testEventWithoutSchool_doesNotOfferLogging() async {
+    mockService.stubbedFetchedEvent = .mock(attended: false)
+    mockService.stubbedUpdatedEvent = .mock(attended: true)
+    await sut.loadAll()
+    XCTAssertFalse(sut.canLogInteraction)
+
+    await sut.markAsAttended()
+
+    XCTAssertFalse(sut.showQuickLogSheet)
+  }
+
   func testStartQuickLog_resetsDataAndShowsSheet() {
     sut.interactionData.notes = "old notes"
     sut.startQuickLog()
@@ -370,7 +414,7 @@ final class EventDetailViewModelTests: XCTestCase {
   }
 
   func testLogInteraction_success_closesModal() async {
-    mockService.stubbedFetchedEvent = .mock()
+    mockService.stubbedFetchedEvent = .mock(schoolId: "school-1")
     await sut.loadAll()
     sut.startQuickLog()
     sut.interactionData.notes = "Met coach at showcase"
@@ -386,7 +430,7 @@ final class EventDetailViewModelTests: XCTestCase {
     XCTAssertTrue(sut.showSuccessToast)
     XCTAssertEqual(mockService.createInteractionCallCount, 1)
     XCTAssertEqual(mockService.lastCreateInteractionRequest?.eventId, "test-event-id")
-    XCTAssertEqual(mockService.lastCreateInteractionRequest?.userId, "test-user-id")
+    XCTAssertEqual(mockService.lastCreateInteractionRequest?.loggedBy, "test-user-id")
     XCTAssertEqual(mockService.lastCreateInteractionRequest?.type, "in_person_visit")
     XCTAssertEqual(mockService.lastCreateInteractionRequest?.direction, "outbound")
     XCTAssertEqual(mockService.lastCreateInteractionRequest?.sentiment, "positive")
@@ -403,7 +447,7 @@ final class EventDetailViewModelTests: XCTestCase {
   }
 
   func testLogInteraction_failure_setsError() async {
-    mockService.stubbedFetchedEvent = .mock()
+    mockService.stubbedFetchedEvent = .mock(schoolId: "school-1")
     await sut.loadAll()
     mockService.shouldThrowCreateInteraction = true
     sut.startQuickLog()
@@ -417,14 +461,14 @@ final class EventDetailViewModelTests: XCTestCase {
   }
 
   func testLogInteraction_emptyNotes_sendsNilNotes() async {
-    mockService.stubbedFetchedEvent = .mock()
+    mockService.stubbedFetchedEvent = .mock(schoolId: "school-1")
     await sut.loadAll()
     sut.startQuickLog()
     sut.interactionData.notes = ""
 
     await sut.logInteraction()
 
-    XCTAssertNil(mockService.lastCreateInteractionRequest?.notes)
+    XCTAssertNil(mockService.lastCreateInteractionRequest?.content)
   }
 
   // MARK: - Metrics

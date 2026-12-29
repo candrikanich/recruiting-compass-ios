@@ -26,24 +26,6 @@ final class UnknownEnumWriteBackTests: XCTestCase {
     XCTAssertEqual(Direction.inbound.serverValue, "inbound")
   }
 
-  func testCreateInteractionRequest_omitsUnknownSentiment() throws {
-    let request = CreateInteractionRequest(
-      userId: "u", familyUnitId: nil, eventId: "e", coachId: nil, type: "email",
-      direction: Direction.inbound.serverValue, sentiment: Sentiment.unknown.serverValue, notes: nil)
-    let encoded = try keys(request)
-    XCTAssertFalse(encoded.contains("sentiment"))
-    XCTAssertTrue(encoded.contains("direction"))
-  }
-
-  func testCreateInteractionRequest_omitsUnknownDirection() throws {
-    let request = CreateInteractionRequest(
-      userId: "u", familyUnitId: nil, eventId: "e", coachId: nil, type: "email",
-      direction: Direction.unknown.serverValue, sentiment: Sentiment.neutral.serverValue, notes: nil)
-    let encoded = try keys(request)
-    XCTAssertFalse(encoded.contains("direction"))
-    XCTAssertTrue(encoded.contains("sentiment"))
-  }
-
   func testInteractionCreateRequest_omitsUnknownSentiment() throws {
     let request = try InteractionCreateRequest(
       schoolId: nil, coachId: nil, type: .email, direction: .outbound, occurredAt: .now,
@@ -129,13 +111,6 @@ final class UnknownEnumWriteBackTests: XCTestCase {
       schoolId: nil, coachId: nil, type: .phoneCall, direction: .outbound, occurredAt: .now,
       subject: nil, content: nil, sentiment: nil, loggedBy: "u", familyUnitId: "f")
     XCTAssertTrue(try keys(known).contains("type"))
-  }
-
-  func testCreateInteractionRequest_omitsUnknownType() throws {
-    let request = CreateInteractionRequest(
-      userId: "u", familyUnitId: nil, eventId: "e", coachId: nil, type: InteractionType.unknown.serverValue,
-      direction: nil, sentiment: nil, notes: nil)
-    XCTAssertFalse(try keys(request).contains("type"))
   }
 
   func testInboundDraftConfirmRequest_omitsUnknownDirectionAndType() throws {

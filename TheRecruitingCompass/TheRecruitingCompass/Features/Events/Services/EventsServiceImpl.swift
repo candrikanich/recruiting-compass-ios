@@ -184,14 +184,14 @@ final class EventsServiceImpl: EventsManaging, Sendable {
     }
   }
 
-  func createInteraction(_ request: CreateInteractionRequest) async throws {
-    logger.debug("Creating interaction for event: \(request.eventId)")
+  func createInteraction(_ request: InteractionCreateRequest) async throws {
+    logger.debug("Creating interaction for event: \(request.eventId ?? "none")")
     do {
       try await supabaseManager.client
         .from("interactions")
         .insert(request)
         .execute()
-      logger.info("Interaction created for event: \(request.eventId)")
+      logger.info("Interaction created for event: \(request.eventId ?? "none")")
       RecordAnalytics.interactionLogged(type: request.type)
     } catch {
       logger.error("createInteraction failed: \(error.localizedDescription)")

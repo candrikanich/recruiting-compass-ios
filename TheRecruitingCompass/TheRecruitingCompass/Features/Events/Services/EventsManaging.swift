@@ -53,5 +53,5 @@ protocol EventsManaging: Sendable {
   /// Deletes a performance metric by ID.
   func deleteMetric(id: String) async throws
   /// Logs a coach interaction generated during or after an event.
-  func createInteraction(_ request: CreateInteractionRequest) async throws
+  func createInteraction(_ request: InteractionCreateRequest) async throws
 }

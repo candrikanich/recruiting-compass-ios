@@ -189,6 +189,6 @@ private struct GalleryEventsService: EventsManaging {
   func fetchMetrics(eventId: String, userId: String) async throws -> [PerformanceMetric] { throw NotInGalleryError() }
   func createMetric(_ request: CreateMetricRequest) async throws -> PerformanceMetric { throw NotInGalleryError() }
   func deleteMetric(id: String) async throws { throw NotInGalleryError() }
-  func createInteraction(_ request: CreateInteractionRequest) async throws { throw NotInGalleryError() }
+  func createInteraction(_ request: InteractionCreateRequest) async throws { throw NotInGalleryError() }
 }
 #endif

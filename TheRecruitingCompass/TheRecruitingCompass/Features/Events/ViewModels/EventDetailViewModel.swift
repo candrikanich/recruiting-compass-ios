@@ -264,7 +264,7 @@ final class EventDetailViewModel {
         event = updated
         hapticSuccessTrigger += 1
         showSuccess(String(localized: "Marked as attended"))
-        showQuickLogSheet = true
+        showQuickLogSheet = canLogInteraction
         logger.info("Event marked as attended: \(self.eventId)")
         await invalidateEventsListCache()
       } catch {
@@ -327,6 +327,11 @@ final class EventDetailViewModel {
 
   // MARK: - Quick Log Interaction
 
+  /// Every interaction belongs to a school, so an event without one has nowhere to log to.
+  var canLogInteraction: Bool {
+    event?.schoolId?.isEmpty == false
+  }
+
   func startQuickLog() {
     guard !writeGate.blocksWrite() else { return }
     interactionData = InteractionData()
@@ -334,23 +339,23 @@ final class EventDetailViewModel {
   }
 
   func logInteraction() async {
-    guard let userId else { return }
-    guard let familyUnitId = familyManager.resolvedFamilyUnitId else {
-      errorMessage = FamilyUnitID.MissingError.missing.errorDescription
-      return
-    }
+    // Logged by whoever is signed in, even when a parent is viewing the athlete's event; the database refuses otherwise.
+    guard !isLoggingInteraction, let userId, let loggedBy = authManager.user?.id else { return }
+    guard let event, canLogInteraction else { return }
     await ViewModelHelpers.withLoading(set: { self.isLoggingInteraction = $0 }) {
       do {
-        assert(interactionData.type != .unknown, "InteractionType.unknown is decode-only")
-        let request = CreateInteractionRequest(
-          userId: userId,
-          familyUnitId: familyUnitId,
-          eventId: eventId,
+        let request = try InteractionCreateRequest(
+          schoolId: event.schoolId,
           coachId: interactionData.coachId,
-          type: interactionData.type.serverValue,
-          direction: interactionData.direction.serverValue,
-          sentiment: interactionData.sentiment.serverValue,
-          notes: interactionData.notes.isEmpty ? nil : interactionData.notes
+          eventId: eventId,
+          type: interactionData.type,
+          direction: interactionData.direction,
+          occurredAt: min(DateFormatting.parseDateOnly(event.startDate) ?? .now, .now),
+          subject: "Interaction at \(event.name)",
+          content: interactionData.notes,
+          sentiment: interactionData.sentiment,
+          loggedBy: loggedBy,
+          familyUnitId: familyManager.resolvedFamilyUnitId
         )
         try await eventsService.createInteraction(request)
         showQuickLogSheet = false
@@ -364,6 +369,8 @@ final class EventDetailViewModel {
         if let familyUnitId = familyManager.familyUnitId {
           await InMemoryCache.shared.remove(forKey: ListCacheKeys.interactionsForFamily(familyUnitId: familyUnitId))
         }
+      } catch let error as FamilyUnitID.MissingError {
+        errorMessage = error.errorDescription
       } catch {
         await reportWriteFailure(error, fallback: String(localized: "Failed to log interaction. Please try again."))
         hapticErrorTrigger += 1
