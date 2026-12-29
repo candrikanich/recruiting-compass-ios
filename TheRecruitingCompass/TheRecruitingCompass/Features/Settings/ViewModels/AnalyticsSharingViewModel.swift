@@ -19,8 +19,8 @@ final class AnalyticsSharingViewModel {
   static let footer = String(
     localized: """
     Share which features you use, plus your role and graduation year, so we can improve \
-    The Recruiting Compass. It's never used for advertising. We still receive error reports \
-    either way, so we can fix problems.
+    The Recruiting Compass. It's never used for advertising. It's off for athletes under 18 \
+    unless they turn it on. We still receive error reports either way, so we can fix problems.
     """
   )
 

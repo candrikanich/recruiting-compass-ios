@@ -194,11 +194,17 @@ final class ProfileViewModel {
                 dateOfBirth: dobVal.isEmpty ? nil : dobVal
             )
             updateCachedUser(for: requester) { user in
-                user.withProfile(
+                let updated = user.withProfile(
                     fullName: trimmedName,
                     dateOfBirth: dobVal.isEmpty ? nil : dobVal,
                     profilePhotoUrl: user.profilePhotoUrl
                 )
+                // The database turns analytics off when a date of birth first makes someone under 18
+                // (web#2478); mirror it so this device stops now, not at the next launch.
+                let wasMinor = user.dateOfBirth.map { COPPAHelper.requiresGuardianInvite($0) } ?? false
+                guard !wasMinor, COPPAHelper.requiresGuardianInvite(dobVal) else { return updated }
+                Analytics.applyConsent(optOut: true)
+                return updated.withAnalyticsOptOut(true)
             }
             personalInfoMessage = .success("Saved!")
             try? await Task.sleep(for: .seconds(2))

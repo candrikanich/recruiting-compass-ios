@@ -277,7 +277,9 @@ final class AuthManager: AuthManaging {
     } catch {
       // The account was created even though the follow-up sign-in failed, so it still counts. The error
       // carries no user ID, so this one event stays anonymous.
-      if case AuthError.accountCreatedButSignInFailed = error {
+      // Not for a minor joining by invite: analytics starts off for under-18s (web#2478).
+      if case AuthError.accountCreatedButSignInFailed = error,
+         !(dateOfBirth.map { COPPAHelper.requiresGuardianInvite($0) } ?? false) {
         OnboardingAnalytics.signupCompleted(role: role)
       }
       // A later step failed after identify: don't let the next account on this device log under this one.

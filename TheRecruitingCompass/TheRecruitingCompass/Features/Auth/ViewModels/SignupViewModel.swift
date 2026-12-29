@@ -452,9 +452,9 @@ final class SignupViewModel {
         gender: draftsStep1 ? (derivedGender ?? (gender.isEmpty ? nil : gender)) : nil,
         zipCode: draftsStep1 && !trimmedZipCode.isEmpty ? trimmedZipCode : nil
       )
-      // The account exists from here on, even if the session step below fails. Deferred so the event
-      // lands after establishSession/login identify the user instead of on the anonymous ID.
-      defer { OnboardingAnalytics.signupCompleted(role: .player) }
+      // Analytics starts off for under-18s (web#2478). The account row says so too, but only once it has
+      // loaded, so stop here: no signup event, and nothing sent while the sign-in below runs or if it fails.
+      Analytics.applyConsent(optOut: true)
       if let tokenHash = result.tokenHash {
         try await authManager.establishSession(fromTokenHash: tokenHash)
       } else {
