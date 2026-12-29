@@ -33,12 +33,13 @@ struct ForgotPasswordView: View {
             }
             .foregroundStyle(Color.darkSlate)
           }
+          .buttonStyle(.tapTarget)
           .accessibilityLabel(String(localized: "Back to login screen"))
           .accessibilityHint("Returns to the sign in screen")
           Spacer()
         }
         .padding(.horizontal, 24)
-        .padding(.vertical, 16)
+        .padding(.vertical, 4)
 
         ScrollView {
           if viewModel.emailSent {

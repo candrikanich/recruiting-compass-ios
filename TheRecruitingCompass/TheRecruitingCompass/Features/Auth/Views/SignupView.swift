@@ -81,11 +81,12 @@ private struct SignupBackButtonView: View {
         }
         .foregroundStyle(.white)
       }
+      .buttonStyle(.tapTarget)
       .accessibilityLabel(String(localized: "Back to welcome screen"))
       Spacer()
     }
     .padding(.horizontal, 24)
-    .padding(.vertical, 16)
+    .padding(.vertical, 4)
   }
 }
 
@@ -235,6 +236,7 @@ private struct SignupRoleHeaderView: View {
           }
           .foregroundStyle(Color.accentPrimary)
         }
+        .buttonStyle(.tapTarget)
         .accessibilityLabel(String(localized: "Change role selection"))
         .accessibilityHint("Return to role selection screen")
 
