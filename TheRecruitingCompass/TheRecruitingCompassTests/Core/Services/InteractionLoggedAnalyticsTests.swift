@@ -67,7 +67,7 @@ final class InteractionLoggedAnalyticsTests: XCTestCase {
       schoolId: "s1", coachId: "c1", eventId: "e1", type: .camp, direction: .outbound, occurredAt: .now,
       subject: "Private subject", content: "Private notes", sentiment: nil, loggedBy: "u1", familyUnitId: "f1"
     )
-    try await EventsServiceImpl(supabaseManager: manager(stub(status: status, body: failureBody)))
+    try await EventsServiceImpl(supabaseManager: manager(stub(status: status, body: status == 201 ? interactionJSON : failureBody)))
       .createInteraction(request)
   }
 

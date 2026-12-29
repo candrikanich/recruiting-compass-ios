@@ -304,6 +304,45 @@ final class AddInteractionViewModelTests: XCTestCase {
     XCTAssertTrue(viewModel.newCoachForm.firstName.isEmpty)
   }
 
+  func testCreateNewCoach_reopeningTheSheetStartsANewRecord() async {
+    viewModel.formState.schoolId = "school1"
+    mockService.shouldSucceed = false
+    func attempt() async -> String? {
+      viewModel.newCoachForm.firstName = "John"
+      viewModel.newCoachForm.lastName = "Smith"
+      _ = await viewModel.createNewCoach()
+      return mockService.lastCreatedCoachRequest?.id
+    }
+    viewModel.showAddCoachSheet = true
+    let first = await attempt()
+    let retry = await attempt()
+    viewModel.showAddCoachSheet = false
+    viewModel.showAddCoachSheet = true
+    let next = await attempt()
+
+    XCTAssertNotNil(first)
+    XCTAssertEqual(retry, first)
+    XCTAssertNotEqual(next, first)
+  }
+
+  func testCreateNewCoach_ignoresASecondTapWhileSaving() async {
+    viewModel.formState.schoolId = "school1"
+    viewModel.newCoachForm.firstName = "John"
+    viewModel.newCoachForm.lastName = "Smith"
+    var secondTap: Bool?
+    mockService.onCreateCoach = { [viewModel, mockService] in
+      mockService?.onCreateCoach = nil
+      secondTap = await viewModel?.createNewCoach()
+    }
+
+    let firstTap = await viewModel.createNewCoach()
+
+    XCTAssertTrue(firstTap)
+    XCTAssertEqual(secondTap, false)
+    XCTAssertEqual(viewModel.allCoaches.count, 1)
+    XCTAssertFalse(viewModel.isCreatingCoach)
+  }
+
   func testCreateNewCoach_FailsWhenFormInvalid() async {
     // Given
     viewModel.formState.schoolId = "school1"

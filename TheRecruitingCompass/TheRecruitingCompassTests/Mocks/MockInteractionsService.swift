@@ -3,6 +3,8 @@ import Foundation
 
 final class MockInteractionsService: InteractionsManaging, @unchecked Sendable {
   var shouldSucceed = true
+  /// Runs while a coach is being saved, so a test can act before the save returns.
+  var onCreateCoach: (@MainActor () async -> Void)?
   var simpleDeleteShouldFail = false
   var mockInteractions: [Interaction] = []
   var mockSchools: [School] = []
@@ -95,9 +97,10 @@ final class MockInteractionsService: InteractionsManaging, @unchecked Sendable {
   }
 
   func createCoach(_ coach: CoachCreateRequest) async throws -> Coach {
+    lastCreatedCoachRequest = coach
+    await onCreateCoach?()
     if !shouldSucceed { throw NSError(domain: "test", code: -1) }
     createCoachCallCount += 1
-    lastCreatedCoachRequest = coach
 
     if let mock = mockCreatedCoach {
       return mock
