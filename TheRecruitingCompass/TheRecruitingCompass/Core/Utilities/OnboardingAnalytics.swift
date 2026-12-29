@@ -31,12 +31,10 @@ enum OnboardingAnalytics {
     onboardingStarted(role: role, userId: user.id)
   }
 
-  static func step1Complete(sport: String, gradYear: Int) {
-    logger.info("onboarding_v2_step1_complete sport=\(sport) gradYear=\(gradYear)")
-    Analytics.capture("onboarding_v2_step1_complete", properties: [
-      "sport": sport,
-      "gradYear": gradYear
-    ])
+  /// No answers are sent: docs/analytics-events.md in the web repo allows neither sport nor graduation year here.
+  static func step1Complete() {
+    logger.info("onboarding_v2_step1_complete")
+    Analytics.capture("onboarding_v2_step1_complete")
   }
 
   /// School names are not sent: product analytics don't need which school a user picked.

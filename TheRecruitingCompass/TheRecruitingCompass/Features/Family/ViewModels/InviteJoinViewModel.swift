@@ -33,7 +33,8 @@ final class InviteJoinViewModel {
 
   var signupFirstName: String = ""
   var signupLastName: String = ""
-  var signupDateOfBirth: Date = Calendar.current.date(byAdding: .year, value: -18, to: .now) ?? .now {
+  /// Nil until picked: assuming 18 would treat an invited minor as an adult.
+  var signupDateOfBirth: Date? {
     didSet { if signupDateOfBirth != oldValue { signupMarketingOptIn = false } }
   }
   var signupPassword: String = ""
@@ -171,7 +172,7 @@ final class InviteJoinViewModel {
     let first = signupFirstName.trimmingCharacters(in: .whitespaces)
     let last = signupLastName.trimmingCharacters(in: .whitespaces)
     let role = UserRole(rawValue: invite.role) ?? .player
-    let dobString = Self.dateOnlyFormatter.string(from: signupDateOfBirth)
+    let dobString = signupDateOfBirth.map { Self.dateOnlyFormatter.string(from: $0) }
 
     if let validationError = signupValidationError(first: first, last: last, role: role, dobString: dobString) {
       signupError = validationError
@@ -247,9 +248,12 @@ final class InviteJoinViewModel {
     }
   }
 
-  private func signupValidationError(first: String, last: String, role: UserRole, dobString: String) -> String? {
+  private func signupValidationError(first: String, last: String, role: UserRole, dobString: String?) -> String? {
     if first.isEmpty || last.isEmpty { return "Please enter your first and last name" }
-    if role == .player && COPPAHelper.isUnderAge(dobString) { return "Athletes must be 13 or older" }
+    if role == .player {
+      guard let dobString else { return "Enter your date of birth" }
+      if COPPAHelper.isUnderAge(dobString) { return "Athletes must be 13 or older" }
+    }
     if signupPassword != signupConfirmPassword { return "Passwords don't match" }
     if signupPassword.count < 8 { return "Password must be at least 8 characters" }
     if !signupAgreeToTerms { return "Please agree to the Terms and Privacy Policy" }
@@ -276,9 +280,8 @@ final class InviteJoinViewModel {
        let date = Self.dateOnlyFormatter.date(from: dobString) {
       confirmedDateOfBirth = date
       dateOfBirthWasPrefilled = true
-    } else {
-      // No parent-entered value to prefill — fall back to whatever the player already
-      // entered (or left at the default) on the signup form.
+    } else if let signupDateOfBirth {
+      // No parent-entered value to prefill — use what the player entered on the signup form.
       confirmedDateOfBirth = signupDateOfBirth
       dateOfBirthWasPrefilled = false
     }
