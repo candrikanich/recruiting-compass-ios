@@ -57,7 +57,9 @@ final class InboundDraftsAPIService: InboundDraftsAPIManaging, Sendable {
       ),
       accessToken: accessToken
     )
-    return try decode(InboundDraftConfirmResponse.self, from: data)
+    let response = try decode(InboundDraftConfirmResponse.self, from: data)
+    RecordAnalytics.interactionLogged(type: type.serverValue)
+    return response
   }
 
   func discardDraft(id: String, accessToken: String?) async throws -> InboundDraftDiscardResponse {
