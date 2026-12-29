@@ -145,7 +145,6 @@ struct FamilyManagementPlayerView: View {
         TextField("parent@example.com", text: $viewModel.inviteEmail)
           .textFieldStyle(.roundedBorder)
           .keyboardType(.emailAddress)
-          .textContentType(.emailAddress)
           .autocapitalization(.none)
           .accessibilityLabel(String(localized: "Parent email address"))
 

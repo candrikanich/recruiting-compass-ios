@@ -24,7 +24,6 @@ struct InviteAthleteView: View {
               .font(.brand(.subheadline, weight: .medium))
             TextField("athlete@example.com", text: $viewModel.inviteEmail)
               .keyboardType(.emailAddress)
-              .textContentType(.emailAddress)
               .autocapitalization(.none)
               .accessibilityLabel(String(localized: "Athlete email for invite"))
               .formFieldStyle()

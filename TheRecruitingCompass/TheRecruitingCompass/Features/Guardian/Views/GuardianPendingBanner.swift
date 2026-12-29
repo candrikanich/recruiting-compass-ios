@@ -92,7 +92,6 @@ struct GuardianPendingBanner: View {
   private var emailForm: some View {
     VStack(alignment: .leading, spacing: 8) {
       TextField("Parent or guardian email", text: $viewModel.emailInput)
-        .textContentType(.emailAddress)
         .keyboardType(.emailAddress)
         .textInputAutocapitalization(.never)
         .autocorrectionDisabled()

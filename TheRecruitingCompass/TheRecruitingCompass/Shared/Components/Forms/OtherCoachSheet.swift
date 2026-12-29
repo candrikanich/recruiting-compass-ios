@@ -12,7 +12,6 @@ struct OtherCoachSheet: View {
         Section("Coach name") {
           LabeledContent("Coach name") {
             TextField("Enter coach name", text: $coachName)
-              .textContentType(.name)
               .accessibilityLabel(String(localized: "Coach name field"))
               .accessibilityHint("Enter the name of a coach not in the system")
               .multilineTextAlignment(.trailing)

@@ -16,14 +16,12 @@ struct AddCoachSheet: View {
         Section("Coach information") {
           LabeledContent("First name") {
             TextField("First name", text: $firstName, prompt: Text(""))
-              .textContentType(.givenName)
               .accessibilityLabel(String(localized: "First name field"))
               .multilineTextAlignment(.trailing)
           }
 
           LabeledContent("Last name") {
             TextField("Last name", text: $lastName, prompt: Text(""))
-              .textContentType(.familyName)
               .accessibilityLabel(String(localized: "Last name field"))
               .multilineTextAlignment(.trailing)
           }
@@ -31,7 +29,6 @@ struct AddCoachSheet: View {
           LabeledContent("Email (optional)") {
             TextField("Email (optional)", text: $email, prompt: Text(""))
               .keyboardType(.emailAddress)
-              .textContentType(.emailAddress)
               .textInputAutocapitalization(.never)
               .autocorrectionDisabled()
               .accessibilityLabel(String(localized: "Email field, optional"))
