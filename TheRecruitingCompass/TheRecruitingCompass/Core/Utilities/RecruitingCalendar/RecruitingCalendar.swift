@@ -253,8 +253,8 @@ enum RecruitingCalendar {
     }
 
     /// Upcoming milestones for `sport`/`division`, filtered by future date
-    /// (`>= dateISO`) and by `graduationYear`'s grad-year bucket (when provided —
-    /// see ``milestoneTypes(forGraduationYear:currentYear:)``), sorted ascending.
+    /// (`>= dateISO`) and by the grade `graduationYear` puts the athlete in on that day
+    /// (when provided — see ``milestoneTypes(forGrade:)``), sorted ascending.
     /// Generic milestones (SAT/ACT/FAFSA/application) are capped at `limit`
     /// (default 5); sport-calendar milestones always surface, so an athlete's
     /// signing / NCAA-period dates aren't starved out by nearer generic dates.
@@ -271,8 +271,9 @@ enum RecruitingCalendar {
         let genericForDivision = RecruitingCalendarData.genericMilestones.filter { matchesDivision($0, division) }
 
         let allowedTypes: Set<MilestoneType>? = {
-            guard let graduationYear, let currentYear = Int(dateISO.prefix(4)) else { return nil }
-            return milestoneTypes(forGraduationYear: graduationYear, currentYear: currentYear)
+            guard let graduationYear, let today = DateFormatting.parseDateOnly(dateISO) else { return nil }
+            return milestoneTypes(forGrade: GradeLevelHelper.calculateCurrentGrade(
+                graduationYear: graduationYear, referenceDate: today))
         }()
 
         func passes(_ milestone: CalendarMilestone) -> Bool {
@@ -296,21 +297,12 @@ enum RecruitingCalendar {
             .sorted { $0.date < $1.date }
     }
 
-    /// Grad-year milestone bucket rule. Swift mirror of web
-    /// `resolver.ts`'s `getUpcomingMilestones` phase buckets — byte-identical
-    /// cutoffs: senior year (`graduationYear == currentYear + 3`) sees
-    /// test/application/signing/ncaa-period milestones; junior year
-    /// (`currentYear + 2`) sees test/deadline/ncaa-period/application; any
-    /// other grad year (freshman/sophomore, or anything outside those two
-    /// windows) sees only test/ncaa-period — signing dates are withheld from
-    /// underclassmen.
-    static func milestoneTypes(forGraduationYear graduationYear: Int, currentYear: Int) -> Set<MilestoneType> {
-        if graduationYear == currentYear + 3 {
-            return [.test, .application, .signing, .ncaaPeriod]
-        } else if graduationYear == currentYear + 2 {
-            return [.test, .deadline, .ncaaPeriod, .application]
-        } else {
-            return [.test, .ncaaPeriod]
+    /// Milestone types worth showing each grade. Mirrors `gradeTypeFilter` in web's `resolver.ts`.
+    static func milestoneTypes(forGrade grade: Int) -> Set<MilestoneType> {
+        switch grade {
+        case 12: [.test, .application, .signing, .ncaaPeriod]
+        case 11: [.test, .deadline, .ncaaPeriod, .application]
+        default: [.test, .ncaaPeriod]
         }
     }
 }
