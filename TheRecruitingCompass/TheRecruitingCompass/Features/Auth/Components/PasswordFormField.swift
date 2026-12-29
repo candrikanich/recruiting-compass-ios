@@ -31,7 +31,9 @@ struct PasswordFormField: View {
     .autocorrectionDisabled()
     .textInputAutocapitalization(.never)
     .modifier(FocusableFieldModifier(focusedField: focusedField, fieldID: fieldID, submitLabel: submitLabel))
-    .onSubmit(onBlur)
+    .modifier(ValidateOnBlurModifier(
+      text: text, hasError: error != nil, isPasswordVisible: isPasswordVisible, onBlur: onBlur
+    ))
   }
 
   var body: some View {

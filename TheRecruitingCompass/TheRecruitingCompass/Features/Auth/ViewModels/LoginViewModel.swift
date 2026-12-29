@@ -34,7 +34,7 @@ final class LoginViewModel {
   }
 
   var isButtonDisabled: Bool {
-    isLoading || !isFormValid
+    isLoading
   }
 
   init(
@@ -86,14 +86,6 @@ final class LoginViewModel {
     fieldErrors[field] = validator()
   }
 
-  func fieldDidLoseFocus(_ fieldID: String?) {
-    switch fieldID {
-    case "email": validateEmail()
-    case "password": validatePassword()
-    default: break
-    }
-  }
-
   func validateEmail() { validate(.email) { formValidator.validateEmail(email) } }
   func validatePassword() { validate(.password) { formValidator.validatePassword(password) } }
 
@@ -108,10 +100,7 @@ final class LoginViewModel {
     validateEmail()
     validatePassword()
 
-    guard isFormValid else {
-      errorMessage = "Please fix the errors above"
-      return
-    }
+    guard isFormValid else { return }
 
     if rememberMe {
       cacheEmail(email)

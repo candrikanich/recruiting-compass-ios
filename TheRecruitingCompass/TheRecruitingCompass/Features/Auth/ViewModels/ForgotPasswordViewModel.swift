@@ -8,7 +8,9 @@ final class ForgotPasswordViewModel {
 
   nonisolated deinit {}
   var state: ForgotPasswordState = .form
-  var email = ""
+  var email = "" {
+    didSet { if fieldErrors[.email] != nil { validateEmail() } }
+  }
   var fieldErrors: [FormFieldKey: String] = [:]
   var resendCooldownSeconds = 0
   var canResendEmail = true
@@ -48,7 +50,7 @@ final class ForgotPasswordViewModel {
   }
 
   var isButtonDisabled: Bool {
-    isLoading || !isFormValid
+    isLoading
   }
 
   init(

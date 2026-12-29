@@ -156,14 +156,14 @@ final class SignupFlowE2ETests: XCTestCase {
   /// The account is auto-confirmed and signed in on success, so there is no
   /// "Verify your email" screen to wait for either.
   @MainActor
-  func testCompletedParentFormEnablesCreateAccount() throws {
+  func testCompletedParentFormCanBeSubmitted() throws {
     let userData = TestUserData.uniqueParent()
 
     screen.navigateToSignup()
     screen.selectRole(.parent)
     add(app.takeScreenshot(name: "09-parent-selected"))
 
-    XCTAssertFalse(screen.createAccountButton.isEnabled, "Create account should start disabled")
+    XCTAssertTrue(screen.submitBlocker.waitForExistence(timeout: 5), "The form should say what it still needs")
 
     screen.fillSignupForm(with: userData)
     add(app.takeScreenshot(name: "10-form-filled"))
@@ -171,13 +171,9 @@ final class SignupFlowE2ETests: XCTestCase {
     screen.acceptTerms()
     add(app.takeScreenshot(name: "11-terms-accepted"))
 
-    let enabled = XCTNSPredicateExpectation(
-      predicate: NSPredicate(format: "isEnabled == true"),
-      object: screen.createAccountButton
-    )
-    XCTAssertEqual(
-      XCTWaiter.wait(for: [enabled], timeout: 5), .completed,
-      "Create account should be enabled once every required field and the terms box are filled"
+    XCTAssertTrue(
+      screen.submitBlocker.waitForNonExistence(timeout: 5),
+      "Nothing should be missing once every required field and the terms box are filled"
     )
   }
 

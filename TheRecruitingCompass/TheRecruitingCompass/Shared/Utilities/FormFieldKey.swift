@@ -1,4 +1,5 @@
-enum FormFieldKey: Hashable {
+/// Raw values double as the fields' focus IDs.
+enum FormFieldKey: String {
   case email
   case password
   case firstName
@@ -11,4 +12,11 @@ enum FormFieldKey: Hashable {
   case graduationYear
   case zipCode
   case guardianEmail
+}
+
+extension [FormFieldKey: String] {
+  /// The first field showing an error, in on-screen order.
+  func firstInvalid(in order: [FormFieldKey]) -> FormFieldKey? {
+    order.first { self[$0] != nil }
+  }
 }

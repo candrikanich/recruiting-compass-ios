@@ -15,8 +15,15 @@ final class ResetPasswordViewModel {
 
   nonisolated deinit {}
   var state: ResetPasswordState = .form
-  var newPassword = ""
-  var confirmPassword = ""
+  var newPassword = "" {
+    didSet {
+      if fieldErrors[.newPassword] != nil { validateStrength() }
+      if fieldErrors[.confirmPassword] != nil { validateConfirmPassword() }
+    }
+  }
+  var confirmPassword = "" {
+    didSet { if fieldErrors[.confirmPassword] != nil { validateConfirmPassword() } }
+  }
   var isPasswordVisible = false
   var fieldErrors: [FormFieldKey: String] = [:]
   var successCountdown = 3
@@ -43,7 +50,7 @@ final class ResetPasswordViewModel {
   }
 
   var isButtonDisabled: Bool {
-    isLoading || !isFormValid
+    isLoading
   }
 
   init(
@@ -54,13 +61,12 @@ final class ResetPasswordViewModel {
     self.config = config ?? .default
   }
 
+  private func validateStrength() {
+    fieldErrors[.newPassword] = passwordStrength.isValid ? nil : "Password does not meet requirements"
+  }
+
   func validateNewPassword() {
-    let result = FormValidator.validatePasswordStrength(newPassword)
-    if !result.isValid {
-      fieldErrors[.newPassword] = "Password does not meet requirements"
-    } else {
-      fieldErrors[.newPassword] = nil
-    }
+    validateStrength()
 
     if !confirmPassword.isEmpty {
       validateConfirmPassword()

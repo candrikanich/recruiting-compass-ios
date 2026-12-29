@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ForgotPasswordView: View {
   @State private var viewModel: ForgotPasswordViewModel
+  @FocusState private var focusedField: String?
   @Environment(\.dismiss) var dismiss
   @Environment(\.sizeCategory) var sizeCategory
   @Environment(\.horizontalSizeClass) private var sizeClass
@@ -102,13 +103,17 @@ struct ForgotPasswordView: View {
         isSecure: false,
         keyboardType: .emailAddress,
         textContentType: .emailAddress,
-        onBlur: viewModel.validateEmail
+        onBlur: viewModel.validateEmail,
+        focusedField: $focusedField,
+        fieldID: FormFieldKey.email.rawValue,
+        submitLabel: .done
       )
       .disabled(viewModel.isLoading)
 
       Button(action: {
         Task {
           await viewModel.sendResetLink()
+          if let field = viewModel.fieldErrors.firstInvalid(in: [.email]) { focusedField = field.rawValue }
         }
       }) {
         HStack {

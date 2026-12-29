@@ -84,6 +84,8 @@ struct ResetPasswordView: View {
 
   // MARK: - Form State
 
+  private let fieldOrder: [FormFieldKey] = [.newPassword, .confirmPassword]
+
   @ViewBuilder
   private var formContent: some View {
     VStack(spacing: 24) {
@@ -112,10 +114,10 @@ struct ResetPasswordView: View {
         isPasswordVisible: $viewModel.isPasswordVisible,
         onBlur: viewModel.validateNewPassword,
         focusedField: $focusedField,
-        fieldID: "newPassword"
+        fieldID: FormFieldKey.newPassword.rawValue
       )
       .disabled(viewModel.isLoading)
-      .onSubmit { focusedField = "confirmPassword" }
+      .onSubmit { focusedField = FormFieldKey.confirmPassword.rawValue }
 
       PasswordStrengthIndicator(password: viewModel.newPassword)
         .padding(.horizontal, 16)
@@ -128,7 +130,7 @@ struct ResetPasswordView: View {
         isPasswordVisible: $viewModel.isPasswordVisible,
         onBlur: viewModel.validateConfirmPassword,
         focusedField: $focusedField,
-        fieldID: "confirmPassword",
+        fieldID: FormFieldKey.confirmPassword.rawValue,
         submitLabel: .done
       )
       .disabled(viewModel.isLoading)
@@ -141,6 +143,7 @@ struct ResetPasswordView: View {
       Button(action: {
         Task {
           await viewModel.resetPassword()
+          if let field = viewModel.fieldErrors.firstInvalid(in: fieldOrder) { focusedField = field.rawValue }
         }
       }) {
         HStack {
@@ -165,7 +168,7 @@ struct ResetPasswordView: View {
       .accessibilityLabel(viewModel.isLoading ? String(localized: "Resetting password") : String(localized: "Reset password"))
       .accessibilityHint("Sets your new password")
     }
-    .keyboardFieldNavigation(focusedField: $focusedField, order: ["newPassword", "confirmPassword"])
+    .keyboardFieldNavigation(focusedField: $focusedField, order: fieldOrder.map(\.rawValue))
     .padding(32)
   }
 

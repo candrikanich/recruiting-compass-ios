@@ -24,6 +24,8 @@ struct LoginFormField: View {
   let keyboardType: UIKeyboardType
   /// Semantic type for autofill/suggestions. Set to fix truncated or overlapping iOS suggestion bubbles.
   var textContentType: UITextContentType?
+  /// `.words` for people's names; everything else here must be typed exactly.
+  var capitalization: TextInputAutocapitalization = .never
   /// Optional identifier for UI testing (E2E).
   var accessibilityIdentifier: String?
   let onBlur: () -> Void
@@ -47,10 +49,10 @@ struct LoginFormField: View {
     .accessibilityLabel(label)
     .accessibilityValue(error.map { "Error: \($0)" } ?? "")
     .autocorrectionDisabled()
-    .textInputAutocapitalization(.never)
+    .textInputAutocapitalization(capitalization)
     .modifier(TextContentTypeModifier(contentType: textContentType))
     .modifier(FocusableFieldModifier(focusedField: focusedField, fieldID: fieldID, submitLabel: submitLabel))
-    .onSubmit(onBlur)
+    .modifier(ValidateOnBlurModifier(text: text, hasError: error != nil, onBlur: onBlur))
   }
 
   var body: some View {

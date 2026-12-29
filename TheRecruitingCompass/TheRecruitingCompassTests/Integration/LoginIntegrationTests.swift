@@ -119,7 +119,7 @@ final class LoginIntegrationTests: XCTestCase {
   }
 
   @MainActor
-  func testButtonDisabledWhenFormInvalid() async {
+  func testButtonStaysEnabledWhenFormInvalid() async {
     // Arrange
     loginViewModel.email = "invalid"
     loginViewModel.password = "short"
@@ -128,7 +128,7 @@ final class LoginIntegrationTests: XCTestCase {
     loginViewModel.isLoading = false
 
     // Assert
-    XCTAssertTrue(loginViewModel.isButtonDisabled)
+    XCTAssertFalse(loginViewModel.isButtonDisabled)
   }
 
   @MainActor

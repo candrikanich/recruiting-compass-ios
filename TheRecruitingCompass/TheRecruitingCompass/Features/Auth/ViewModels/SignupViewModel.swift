@@ -19,16 +19,34 @@ final class SignupViewModel {
 
   // MARK: - Form Fields
 
-  var firstName = ""
-  var lastName = ""
-  var email = ""
+  var firstName = "" {
+    didSet { recheck(.firstName, validateFirstName) }
+  }
+  var lastName = "" {
+    didSet { recheck(.lastName, validateLastName) }
+  }
+  var email = "" {
+    didSet {
+      recheck(.email, validateEmail)
+      recheck(.guardianEmail, validateGuardianEmail)
+    }
+  }
   /// Nil until picked: an assumed date would route an adult through the minor signup (ios#277).
   var dateOfBirth: Date? {
     didSet { if dateOfBirth != oldValue { marketingOptIn = false } }
   }
-  var password = ""
-  var confirmPassword = ""
-  var familyCode = ""
+  var password = "" {
+    didSet {
+      recheck(.password, validatePassword)
+      recheck(.confirmPassword, validateConfirmPassword)
+    }
+  }
+  var confirmPassword = "" {
+    didSet { recheck(.confirmPassword, validateConfirmPassword) }
+  }
+  var familyCode = "" {
+    didSet { recheck(.familyCode, validateFamilyCode) }
+  }
   var termsAccepted = false
   /// Marketing email consent (web #1066): optional, unchecked by default, and cleared whenever
   /// role or DOB changes so a choice made under one eligibility state never carries to another.
@@ -36,19 +54,25 @@ final class SignupViewModel {
   /// Only shown for players aged 13-17 (see `isMinorSignup`) — optional. A
   /// player who leaves this blank can invite a guardian later from the
   /// dashboard (parity with web's guardian-optional signup wizard).
-  var guardianEmail = ""
+  var guardianEmail = "" {
+    didSet { recheck(.guardianEmail, validateGuardianEmail) }
+  }
 
   // Player-only onboarding step 1, captured here so a confirming player isn't re-asked.
   // See planning/iOS_SPEC_preconfirm-onboarding-step1-2026-09-11.md.
   var graduationYear: Int?
   var primarySport = ""
   var gender = ""
-  var zipCode = ""
+  var zipCode = "" {
+    didSet { recheck(.zipCode, validateZipCode) }
+  }
 
   // MARK: - UI State
 
   var isLoading = false
   var errorMessage: String?
+  /// Turns the blocker into an error once someone has tried to submit past it.
+  var submitWasBlocked = false
   var fieldErrors: [FormFieldKey: String] = [:]
   var shouldNavigateToVerifyEmail = false
 
@@ -159,10 +183,10 @@ final class SignupViewModel {
   var draftedGraduationYear: Int? { hasDraftedOnboardingStep1 ? graduationYear : nil }
 
   var isButtonDisabled: Bool {
-    isLoading || !isFormValid
+    isLoading
   }
 
-  /// Why "Create account" is disabled, in web's words (`continueBlocker` in SignupForm.vue). Skips a field that is
+  /// What "Create account" still needs, in web's words (`continueBlocker` in SignupForm.vue). Skips a field that is
   /// already showing its own error. Nil when the form can be submitted.
   var submitBlocker: String? {
     guard let role = selectedRole, !isFormValid else { return nil }
@@ -249,9 +273,15 @@ final class SignupViewModel {
     guardianEmail = ""
     fieldErrors = [:]
     errorMessage = nil
+    submitWasBlocked = false
   }
 
   // MARK: - Validation
+
+  /// While a field shows an error, every edit re-checks it so a fix clears at once.
+  private func recheck(_ field: FormFieldKey, _ validator: () -> Void) {
+    if fieldErrors[field] != nil { validator() }
+  }
 
   private func validate(_ field: FormFieldKey, using validator: () -> String?) {
     fieldErrors[field] = validator()
@@ -329,18 +359,14 @@ final class SignupViewModel {
     )
   }
 
-  func validateTerms() {
-    if !termsAccepted {
-      errorMessage = "You must accept the terms and conditions"
-    } else {
-      errorMessage = nil
-    }
-  }
-
   // MARK: - Actions
 
   func signup() async {
     guard !isLoading else { return }
+    guard let role = selectedRole else {
+      errorMessage = "Please select a role"
+      return
+    }
     isLoading = true
     errorMessage = nil
     defer { isLoading = false }
@@ -355,21 +381,8 @@ final class SignupViewModel {
     validateZipCode()
     validateGuardianEmail()
 
-    guard isFormValid else {
-      if !fieldErrors.isEmpty {
-        errorMessage = "Please fix the errors below"
-      } else if !termsAccepted {
-        errorMessage = "You must accept the terms and conditions"
-      } else {
-        errorMessage = "Please fix the errors below"
-      }
-      return
-    }
-
-    guard let role = selectedRole else {
-      errorMessage = "Please select a role"
-      return
-    }
+    submitWasBlocked = !isFormValid
+    guard isFormValid else { return }
 
     if isMinorSignup, let dobString {
       await signupMinor(dateOfBirth: dobString)

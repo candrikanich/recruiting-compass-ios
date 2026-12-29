@@ -135,28 +135,39 @@ private struct SignupFormView: View {
 
   /// Visible text fields in on-screen order, gated by the same conditionals as `body` — drives
   /// keyboard "next" chaining so it skips fields the current role/minor-status hides.
-  private var fieldOrder: [String] {
-    var ids = ["firstName", "lastName", "email"]
+  private var fieldOrder: [FormFieldKey] {
+    var ids: [FormFieldKey] = [.firstName, .lastName, .email]
     if viewModel.selectedRole == .player {
-      ids.append("zipCode")
+      ids.append(.zipCode)
     }
     if viewModel.isMinorSignup {
-      ids.append("guardianEmail")
+      ids.append(.guardianEmail)
     }
-    ids.append(contentsOf: ["password", "confirmPassword"])
+    ids.append(contentsOf: [.password, .confirmPassword])
     if viewModel.selectedRole?.requiresFamilyCode == true {
-      ids.append("familyCode")
+      ids.append(.familyCode)
     }
     return ids
   }
 
-  private func advanceFocus(from fieldID: String) {
-    guard let index = fieldOrder.firstIndex(of: fieldID) else {
+  private func advanceFocus(from field: FormFieldKey) {
+    guard let index = fieldOrder.firstIndex(of: field) else {
       focusedField = nil
       return
     }
     let nextIndex = index + 1
-    focusedField = nextIndex < fieldOrder.count ? fieldOrder[nextIndex] : nil
+    focusedField = nextIndex < fieldOrder.count ? fieldOrder[nextIndex].rawValue : nil
+  }
+
+  private func submit() {
+    Task {
+      await viewModel.signup()
+      guard viewModel.submitWasBlocked, let blocker = viewModel.submitBlocker else { return }
+      if let field = viewModel.fieldErrors.firstInvalid(in: fieldOrder) {
+        focusedField = field.rawValue
+      }
+      AccessibilityNotification.Announcement(blocker).post()
+    }
   }
 
   var body: some View {
@@ -165,44 +176,44 @@ private struct SignupFormView: View {
       SignupErrorBannerView(viewModel: viewModel)
       SignupFirstNameFieldView(
         viewModel: viewModel, focusedField: $focusedField, onAdvance: advanceFocus,
-        isLastField: fieldOrder.last == "firstName"
+        isLastField: fieldOrder.last == .firstName
       )
       SignupLastNameFieldView(
         viewModel: viewModel, focusedField: $focusedField, onAdvance: advanceFocus,
-        isLastField: fieldOrder.last == "lastName"
+        isLastField: fieldOrder.last == .lastName
       )
       SignupEmailFieldView(
         viewModel: viewModel, focusedField: $focusedField, onAdvance: advanceFocus,
-        isLastField: fieldOrder.last == "email"
+        isLastField: fieldOrder.last == .email
       )
       if viewModel.selectedRole == .player {
         SignupDateOfBirthFieldView(viewModel: viewModel)
         SignupPlayerDetailsFieldsView(
           viewModel: viewModel, focusedField: $focusedField, onAdvance: advanceFocus,
-          isLastField: fieldOrder.last == "zipCode"
+          isLastField: fieldOrder.last == .zipCode
         )
       }
       if viewModel.isMinorSignup {
         SignupGuardianEmailFieldView(
           viewModel: viewModel, focusedField: $focusedField, onAdvance: advanceFocus,
-          isLastField: fieldOrder.last == "guardianEmail"
+          isLastField: fieldOrder.last == .guardianEmail
         )
       }
       SignupPasswordSectionView(
         viewModel: viewModel, focusedField: $focusedField, onAdvance: advanceFocus,
-        isLastField: fieldOrder.last == "password"
+        isLastField: fieldOrder.last == .password
       )
       SignupConfirmPasswordFieldView(
         viewModel: viewModel, focusedField: $focusedField, onAdvance: advanceFocus,
-        isLastField: fieldOrder.last == "confirmPassword"
+        isLastField: fieldOrder.last == .confirmPassword
       )
       SignupFamilyCodeFieldView(viewModel: viewModel, focusedField: $focusedField, onAdvance: advanceFocus)
       SignupTermsSectionView(viewModel: viewModel, presentedLegal: $presentedLegal)
-      SignupCreateAccountButtonView(viewModel: viewModel)
+      SignupCreateAccountButtonView(viewModel: viewModel, onSubmit: submit)
       SignupSignInSectionView(onSignIn: onSignIn)
     }
     .padding(32)
-    .keyboardFieldNavigation(focusedField: $focusedField, order: fieldOrder)
+    .keyboardFieldNavigation(focusedField: $focusedField, order: fieldOrder.map(\.rawValue))
   }
 }
 
@@ -262,7 +273,7 @@ private struct SignupErrorBannerView: View {
 private struct SignupFirstNameFieldView: View {
   @Bindable var viewModel: SignupViewModel
   var focusedField: FocusState<String?>.Binding
-  let onAdvance: (String) -> Void
+  let onAdvance: (FormFieldKey) -> Void
   let isLastField: Bool
 
   var body: some View {
@@ -275,21 +286,20 @@ private struct SignupFirstNameFieldView: View {
       isSecure: false,
       keyboardType: .default,
       textContentType: .givenName,
-      onBlur: {
-        viewModel.validateFirstName()
-        onAdvance("firstName")
-      },
+      capitalization: .words,
+      onBlur: viewModel.validateFirstName,
       focusedField: focusedField,
-      fieldID: "firstName",
+      fieldID: FormFieldKey.firstName.rawValue,
       submitLabel: isLastField ? .done : .next
     )
+    .onSubmit { onAdvance(.firstName) }
   }
 }
 
 private struct SignupLastNameFieldView: View {
   @Bindable var viewModel: SignupViewModel
   var focusedField: FocusState<String?>.Binding
-  let onAdvance: (String) -> Void
+  let onAdvance: (FormFieldKey) -> Void
   let isLastField: Bool
 
   var body: some View {
@@ -302,14 +312,13 @@ private struct SignupLastNameFieldView: View {
       isSecure: false,
       keyboardType: .default,
       textContentType: .familyName,
-      onBlur: {
-        viewModel.validateLastName()
-        onAdvance("lastName")
-      },
+      capitalization: .words,
+      onBlur: viewModel.validateLastName,
       focusedField: focusedField,
-      fieldID: "lastName",
+      fieldID: FormFieldKey.lastName.rawValue,
       submitLabel: isLastField ? .done : .next
     )
+    .onSubmit { onAdvance(.lastName) }
   }
 }
 
@@ -351,7 +360,7 @@ private struct SignupDateOfBirthFieldView: View {
 private struct SignupPlayerDetailsFieldsView: View {
   @Bindable var viewModel: SignupViewModel
   var focusedField: FocusState<String?>.Binding
-  let onAdvance: (String) -> Void
+  let onAdvance: (FormFieldKey) -> Void
   let isLastField: Bool
 
   private var showGenderField: Bool {
@@ -443,14 +452,13 @@ private struct SignupPlayerDetailsFieldsView: View {
         error: viewModel.errorBinding(for: .zipCode),
         isSecure: false,
         keyboardType: .numberPad,
-        onBlur: {
-          viewModel.validateZipCode()
-          onAdvance("zipCode")
-        },
+        textContentType: .postalCode,
+        onBlur: viewModel.validateZipCode,
         focusedField: focusedField,
-        fieldID: "zipCode",
+        fieldID: FormFieldKey.zipCode.rawValue,
         submitLabel: isLastField ? .done : .next
       )
+      .onSubmit { onAdvance(.zipCode) }
       .onChange(of: viewModel.zipCode) { _, newValue in
         viewModel.zipCode = String(newValue.prefix(5))
       }
@@ -461,7 +469,7 @@ private struct SignupPlayerDetailsFieldsView: View {
 private struct SignupGuardianEmailFieldView: View {
   @Bindable var viewModel: SignupViewModel
   var focusedField: FocusState<String?>.Binding
-  let onAdvance: (String) -> Void
+  let onAdvance: (FormFieldKey) -> Void
   let isLastField: Bool
 
   var body: some View {
@@ -475,14 +483,12 @@ private struct SignupGuardianEmailFieldView: View {
         isSecure: false,
         keyboardType: .emailAddress,
         textContentType: .emailAddress,
-        onBlur: {
-          viewModel.validateGuardianEmail()
-          onAdvance("guardianEmail")
-        },
+        onBlur: viewModel.validateGuardianEmail,
         focusedField: focusedField,
-        fieldID: "guardianEmail",
+        fieldID: FormFieldKey.guardianEmail.rawValue,
         submitLabel: isLastField ? .done : .next
       )
+      .onSubmit { onAdvance(.guardianEmail) }
 
       Text("Add a parent or guardian now, or invite one later from Home. We'll email them a link — you can start using the app right away, but sending messages to coaches and publishing your profile stay locked until they confirm.")
         .font(.brand(.caption))
@@ -494,7 +500,7 @@ private struct SignupGuardianEmailFieldView: View {
 private struct SignupEmailFieldView: View {
   @Bindable var viewModel: SignupViewModel
   var focusedField: FocusState<String?>.Binding
-  let onAdvance: (String) -> Void
+  let onAdvance: (FormFieldKey) -> Void
   let isLastField: Bool
 
   var body: some View {
@@ -507,21 +513,19 @@ private struct SignupEmailFieldView: View {
       isSecure: false,
       keyboardType: .emailAddress,
       textContentType: .emailAddress,
-      onBlur: {
-        viewModel.validateEmail()
-        onAdvance("email")
-      },
+      onBlur: viewModel.validateEmail,
       focusedField: focusedField,
-      fieldID: "email",
+      fieldID: FormFieldKey.email.rawValue,
       submitLabel: isLastField ? .done : .next
     )
+    .onSubmit { onAdvance(.email) }
   }
 }
 
 private struct SignupPasswordSectionView: View {
   @Bindable var viewModel: SignupViewModel
   var focusedField: FocusState<String?>.Binding
-  let onAdvance: (String) -> Void
+  let onAdvance: (FormFieldKey) -> Void
   let isLastField: Bool
 
   // Suppress iOS "Use Strong Password?" sheet during UI testing.
@@ -543,14 +547,12 @@ private struct SignupPasswordSectionView: View {
         isSecure: true,
         keyboardType: .default,
         textContentType: passwordTextContentType,
-        onBlur: {
-          viewModel.validatePassword()
-          onAdvance("password")
-        },
+        onBlur: viewModel.validatePassword,
         focusedField: focusedField,
-        fieldID: "password",
+        fieldID: FormFieldKey.password.rawValue,
         submitLabel: isLastField ? .done : .next
       )
+      .onSubmit { onAdvance(.password) }
 
       PasswordStrengthIndicator(password: viewModel.password)
         .padding(.horizontal, 16)
@@ -562,7 +564,7 @@ private struct SignupPasswordSectionView: View {
 private struct SignupConfirmPasswordFieldView: View {
   @Bindable var viewModel: SignupViewModel
   var focusedField: FocusState<String?>.Binding
-  let onAdvance: (String) -> Void
+  let onAdvance: (FormFieldKey) -> Void
   let isLastField: Bool
 
   private var passwordTextContentType: UITextContentType? {
@@ -579,21 +581,19 @@ private struct SignupConfirmPasswordFieldView: View {
       isSecure: true,
       keyboardType: .default,
       textContentType: passwordTextContentType,
-      onBlur: {
-        viewModel.validateConfirmPassword()
-        onAdvance("confirmPassword")
-      },
+      onBlur: viewModel.validateConfirmPassword,
       focusedField: focusedField,
-      fieldID: "confirmPassword",
+      fieldID: FormFieldKey.confirmPassword.rawValue,
       submitLabel: isLastField ? .done : .next
     )
+    .onSubmit { onAdvance(.confirmPassword) }
   }
 }
 
 private struct SignupFamilyCodeFieldView: View {
   @Bindable var viewModel: SignupViewModel
   var focusedField: FocusState<String?>.Binding
-  let onAdvance: (String) -> Void
+  let onAdvance: (FormFieldKey) -> Void
 
   var body: some View {
     if viewModel.selectedRole?.requiresFamilyCode == true {
@@ -605,14 +605,12 @@ private struct SignupFamilyCodeFieldView: View {
         error: viewModel.errorBinding(for: .familyCode),
         isSecure: false,
         keyboardType: .default,
-        onBlur: {
-          viewModel.validateFamilyCode()
-          onAdvance("familyCode")
-        },
+        onBlur: viewModel.validateFamilyCode,
         focusedField: focusedField,
-        fieldID: "familyCode",
+        fieldID: FormFieldKey.familyCode.rawValue,
         submitLabel: .done
       )
+      .onSubmit { onAdvance(.familyCode) }
     }
   }
 }
@@ -638,20 +636,17 @@ private struct SignupTermsSectionView: View {
 
 private struct SignupCreateAccountButtonView: View {
   @Bindable var viewModel: SignupViewModel
+  let onSubmit: () -> Void
 
   var body: some View {
     if let blocker = viewModel.submitBlocker {
       Text(blocker)
         .font(.brand(.footnote))
-        .foregroundStyle(Color.darkSlate)
+        .foregroundStyle(viewModel.submitWasBlocked ? Color.errorRed : Color.darkSlate)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityIdentifier("signupBlocker")
     }
-    Button(action: {
-      Task {
-        await viewModel.signup()
-      }
-    }) {
+    Button(action: onSubmit) {
       HStack {
         Text(viewModel.isLoading ? String(localized: "Creating Account...") : String(localized: "Create account"))
           .font(.brand(.callout, weight: .semibold))

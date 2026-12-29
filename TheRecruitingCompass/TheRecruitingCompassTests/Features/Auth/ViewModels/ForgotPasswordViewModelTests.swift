@@ -89,9 +89,21 @@ final class ForgotPasswordViewModelTests: XCTestCase {
     XCTAssertTrue(sut.isButtonDisabled)
   }
 
-  func testButtonDisabledWhenFormInvalid() {
-    sut.email = ""
-    XCTAssertTrue(sut.isButtonDisabled)
+  func testSubmittingAnEmptyFormShowsTheErrorAndSendsNothing() async {
+    XCTAssertFalse(sut.isButtonDisabled)
+    await sut.sendResetLink()
+    XCTAssertNotNil(sut.fieldErrors[.email])
+    XCTAssertEqual(mockAuthManager.resetEmailCallCount, 0)
+  }
+
+  func testFixingTheEmailClearsItsErrorWhileTyping() {
+    sut.email = "abc"
+    XCTAssertTrue(sut.fieldErrors.isEmpty, "No error before the first check")
+    sut.validateEmail()
+    XCTAssertNotNil(sut.fieldErrors[.email])
+    sut.email = "abc@example.com"
+    XCTAssertNil(sut.fieldErrors[.email])
+    XCTAssertTrue(sut.isFormValid)
   }
 
   func testButtonEnabledWhenFormValid() {

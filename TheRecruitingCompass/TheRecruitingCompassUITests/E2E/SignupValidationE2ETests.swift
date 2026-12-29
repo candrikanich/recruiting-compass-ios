@@ -96,8 +96,6 @@ final class SignupValidationE2ETests: XCTestCase {
     screen.confirmPasswordField.tap()
     screen.confirmPasswordField.typeText("differentpass3")
 
-    // Press Return to trigger .onSubmit(onBlur) → validateConfirmPassword()
-    // (tapping another field does NOT fire .onSubmit)
     screen.confirmPasswordField.typeText("\n")
 
     let mismatchError = screen.errorBanner(containing: "do not match")
@@ -107,17 +105,48 @@ final class SignupValidationE2ETests: XCTestCase {
     add(app.takeScreenshot(name: "validation-04-password-mismatch"))
   }
 
-  // MARK: - Create Account Button Disabled State
+  // MARK: - Error Timing
 
   @MainActor
-  func testCreateAccountButtonDisabledWithEmptyForm() throws {
-    // Button should be disabled (opacity 0.5) when form is empty
-    XCTAssertTrue(screen.createAccountButton.exists,
-                  "Create Account button should exist")
+  func testLeavingAFieldShowsItsErrorAndFixingItClearsIt() throws {
+    let error = screen.errorBanner(containing: "valid email")
+    screen.emailField.tap()
+    screen.emailField.typeText("abc")
+    XCTAssertFalse(error.exists, "No error while still typing")
 
-    // The button should not be hittable when disabled
-    // (SwiftUI disabled modifier makes it not interactive)
-    add(app.takeScreenshot(name: "validation-05-button-disabled-empty-form"))
+    app.buttons["Previous field"].tap()
+    XCTAssertTrue(error.waitForExistence(timeout: 5), "Leaving the field should check it without pressing Return")
+
+    app.buttons["Next field"].tap()
+    screen.emailField.typeText("@example.com")
+    XCTAssertTrue(error.waitForNonExistence(timeout: 5), "Fixing the field should clear its error straight away")
+  }
+
+  // MARK: - Create Account On An Empty Form
+
+  @MainActor
+  func testCreateAccountOnAnEmptyFormShowsWhatIsMissing() throws {
+    for _ in 0..<6 where !screen.createAccountButton.isHittable {
+      app.scrollViews.firstMatch.swipeUp(velocity: .slow)
+    }
+    XCTAssertTrue(screen.createAccountButton.isEnabled)
+    XCTAssertTrue(screen.submitBlocker.label.contains("first name"))
+    screen.createAccountButton.tap()
+
+    let focused = XCTNSPredicateExpectation(
+      predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: screen.firstNameField)
+    XCTAssertEqual(XCTWaiter.wait(for: [focused], timeout: 5), .completed, "The first empty field should get focus")
+    add(app.takeScreenshot(name: "validation-05-empty-form-submitted"))
+  }
+
+  /// Typed in lowercase, so the capital can only come from the keyboard's own shift state.
+  @MainActor
+  func testNameKeyboardStartsInCapitals() throws {
+    screen.firstNameField.tap()
+    XCTAssertTrue(app.keyboards.keys["J"].waitForExistence(timeout: 5), "Name fields should start with a capital")
+    app.buttons["Next field"].tap()
+    app.buttons["Next field"].tap()
+    XCTAssertTrue(app.keyboards.keys["j"].waitForExistence(timeout: 5), "Email should start in lowercase")
   }
 
   @MainActor

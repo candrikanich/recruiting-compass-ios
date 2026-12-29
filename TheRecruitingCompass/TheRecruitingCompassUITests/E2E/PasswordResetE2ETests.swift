@@ -160,9 +160,8 @@ final class PasswordResetE2ETests: XCTestCase {
       let weakIndicator = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'weak' OR label CONTAINS 'not meet'"))
       XCTAssertTrue(weakIndicator.firstMatch.exists)
 
-      // Button should be disabled
-      let resetButton = app.buttons["Reset password"]
-      XCTAssertFalse(resetButton.isEnabled)
+      app.buttons["Reset password"].tap()
+      XCTAssertTrue(newPasswordField.exists, "An invalid password should not be submitted")
     }
   }
 
@@ -180,9 +179,8 @@ final class PasswordResetE2ETests: XCTestCase {
       let mismatchError = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'match' OR label CONTAINS 'same'"))
       XCTAssertTrue(mismatchError.firstMatch.exists)
 
-      // Button should be disabled
-      let resetButton = app.buttons["Reset password"]
-      XCTAssertFalse(resetButton.isEnabled)
+      app.buttons["Reset password"].tap()
+      XCTAssertTrue(newPasswordField.exists, "An invalid password should not be submitted")
     }
   }
 

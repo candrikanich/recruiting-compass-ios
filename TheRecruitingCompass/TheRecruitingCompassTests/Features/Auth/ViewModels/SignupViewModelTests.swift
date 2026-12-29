@@ -250,18 +250,62 @@ final class SignupViewModelTests: XCTestCase {
     XCTAssertNil(sut.fieldErrors[.familyCode])
   }
 
-  func testValidateTerms() {
-    sut.termsAccepted = true
-    sut.validateTerms()
+  // MARK: - Submitting an incomplete form (ios#600)
 
+  func testSubmittingWithOnlyTermsMissing_namesThemWithoutABanner() async {
+    fillValidForm(role: .parent)
+    sut.termsAccepted = false
+
+    await sut.signup()
+
+    XCTAssertTrue(sut.submitWasBlocked)
+    XCTAssertEqual(sut.submitBlocker, "Agree to the terms to continue")
     XCTAssertNil(sut.errorMessage)
+    XCTAssertEqual(mockAuthManager.signupCallCount, 0)
   }
 
-  func testValidateTermsNotAccepted() {
+  func testCompletingTheFormAfterABlockedSubmit_signsUp() async {
+    fillValidForm(role: .parent)
     sut.termsAccepted = false
-    sut.validateTerms()
+    await sut.signup()
+    sut.termsAccepted = true
 
-    XCTAssertNotNil(sut.errorMessage)
+    await sut.signup()
+
+    XCTAssertFalse(sut.submitWasBlocked)
+    XCTAssertEqual(mockAuthManager.signupCallCount, 1)
+  }
+
+  func testFixingEachFieldClearsItsErrorWhileTyping() async {
+    fillValidForm(role: .parent)
+    sut.firstName = ""
+    sut.lastName = ""
+    sut.email = "abc"
+    sut.password = "weak"
+    XCTAssertTrue(sut.fieldErrors.isEmpty, "No error before the first check")
+    await sut.signup()
+    let order: [FormFieldKey] = [.firstName, .lastName, .email, .password, .confirmPassword]
+    XCTAssertEqual(Set(sut.fieldErrors.keys), Set(order))
+    XCTAssertEqual(sut.fieldErrors.firstInvalid(in: order), .firstName)
+
+    sut.firstName = "John"
+    XCTAssertEqual(sut.fieldErrors.firstInvalid(in: order), .lastName)
+    sut.lastName = "Doe"
+    sut.email = "john@example.com"
+    sut.password = "StrongPass123"
+
+    XCTAssertTrue(sut.fieldErrors.isEmpty, "The matching confirmation clears with the password")
+    XCTAssertTrue(sut.isFormValid)
+  }
+
+  func testChangingYourOwnEmailClearsAGuardianEmailClash() {
+    fillValidForm(role: .player)
+    sut.dateOfBirth = Calendar.current.date(byAdding: .year, value: -15, to: .now)
+    sut.guardianEmail = sut.email
+    sut.validateGuardianEmail()
+    XCTAssertNotNil(sut.fieldErrors[.guardianEmail])
+    sut.email = "someone.else@example.com"
+    XCTAssertNil(sut.fieldErrors[.guardianEmail])
   }
 
   // MARK: - Form Validity Tests
@@ -374,10 +418,11 @@ final class SignupViewModelTests: XCTestCase {
 
   // MARK: - isButtonDisabled Tests
 
-  func testIsButtonDisabledWhenFormInvalid() {
-    sut.selectedRole = nil
+  func testButtonStaysEnabledWhenFormInvalid() {
+    sut.selectRole(.player)
 
-    XCTAssertTrue(sut.isButtonDisabled)
+    XCTAssertFalse(sut.isFormValid)
+    XCTAssertFalse(sut.isButtonDisabled)
   }
 
   func testIsButtonDisabledWhenLoading() {
@@ -664,7 +709,7 @@ final class SignupViewModelTests: XCTestCase {
     XCTAssertFalse(sut.shouldNavigateToVerifyEmail)
   }
 
-  func testSignupWithInvalidFormSetsErrorMessage() async {
+  func testSignupWithInvalidFormShowsFieldErrorsOnly() async {
     sut.selectRole(.parent)
     sut.firstName = ""
     sut.lastName = ""
@@ -675,7 +720,8 @@ final class SignupViewModelTests: XCTestCase {
 
     await sut.signup()
 
-    XCTAssertNotNil(sut.errorMessage)
+    XCTAssertNil(sut.errorMessage)
+    XCTAssertNotNil(sut.fieldErrors[.email])
     XCTAssertEqual(mockAuthManager.signupCallCount, 0)
   }
 

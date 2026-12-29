@@ -109,9 +109,30 @@ final class ResetPasswordViewModelTests: XCTestCase {
     XCTAssertTrue(sut.isButtonDisabled)
   }
 
-  func testButtonDisabledWhenFormInvalid() {
-    sut.newPassword = ""
-    XCTAssertTrue(sut.isButtonDisabled)
+  func testSubmittingAnEmptyFormShowsErrorsAndSavesNothing() async {
+    XCTAssertFalse(sut.isButtonDisabled)
+    await sut.resetPassword()
+    XCTAssertNotNil(sut.fieldErrors[.newPassword])
+    XCTAssertEqual(mockAuthManager.updatePasswordCallCount, 0)
+  }
+
+  func testFixingEitherPasswordClearsTheMismatchWhileTyping() {
+    sut.newPassword = "StrongPass1"
+    sut.confirmPassword = "StrongPass2"
+    XCTAssertTrue(sut.fieldErrors.isEmpty, "No error before the first check")
+    sut.validateConfirmPassword()
+    XCTAssertNotNil(sut.fieldErrors[.confirmPassword])
+    sut.newPassword = "StrongPass2"
+    XCTAssertNil(sut.fieldErrors[.confirmPassword])
+    XCTAssertTrue(sut.isFormValid)
+  }
+
+  func testFixingAWeakPasswordDoesNotFlagAConfirmationNotYetChecked() {
+    sut.newPassword = "weak"
+    sut.validateNewPassword()
+    sut.confirmPassword = "Strong"
+    sut.newPassword = "StrongPass1"
+    XCTAssertTrue(sut.fieldErrors.isEmpty)
   }
 
   func testButtonEnabledWhenFormValid() {
