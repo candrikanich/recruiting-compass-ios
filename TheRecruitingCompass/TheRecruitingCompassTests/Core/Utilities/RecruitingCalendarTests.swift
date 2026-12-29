@@ -12,7 +12,7 @@ final class RecruitingCalendarTests: XCTestCase {
         XCTAssertEqual(RecruitingCalendar.resolveKey(sport: "Basketball", gender: "Female"), .WBB) // case-insensitive
         XCTAssertEqual(RecruitingCalendar.resolveKey(sport: "Lacrosse", gender: "female"), .WLA)
         XCTAssertEqual(RecruitingCalendar.resolveKey(sport: "Golf", gender: "male"), .MGO)
-        XCTAssertEqual(RecruitingCalendar.resolveKey(sport: "Golf", gender: "female"), .other)
+        XCTAssertEqual(RecruitingCalendar.resolveKey(sport: "Golf", gender: "female"), .otherWGOLF)
         XCTAssertEqual(RecruitingCalendar.resolveKey(sport: "Football"), .FBS)
         XCTAssertEqual(RecruitingCalendar.resolveKey(sport: "Football", footballSubdivision: "FCS"), .FCS)
         XCTAssertEqual(RecruitingCalendar.resolveKey(sport: "Track & Field"), .XCTF)
@@ -41,9 +41,8 @@ final class RecruitingCalendarTests: XCTestCase {
         for key in NcaaCalendarKey.allCases {
             let cal = RecruitingCalendar.calendarFor(key: key)
             XCTAssertTrue(cal.source.contains("ncaaorg.s3.amazonaws.com"), "\(key)")
-            // Most calendars share the file constant (2026-08-23); OTHER_WGYM was
-            // transcribed later (2026-08-25) and football was re-checked for 2027 (2026-12-29).
-            XCTAssertTrue(["2026-08-23", "2026-08-25", "2026-12-29"].contains(cal.verifiedOn), "\(key) \(cal.verifiedOn)")
+            // The original pass, then the re-check of every file the NCAA replaced after it.
+            XCTAssertTrue(["2026-08-23", "2026-12-29"].contains(cal.verifiedOn), "\(key) \(cal.verifiedOn)")
             for p in cal.periods {
                 XCTAssertTrue(p.start <= p.end, "\(key) \(p.description)")
                 XCTAssertEqual(p.start.count, 10) // yyyy-MM-dd
