@@ -11,8 +11,8 @@ enum RecruitingCalendarData {
     /// dataset is stale and the widget shows the L6b staleness banner.
     static let seasonEnd = "2027-07-31"
     private static let verifiedOn = "2026-08-23"
-    // Re-checked after the NCAA added a 2027 page to both football PDFs.
-    private static let footballVerifiedOn = "2026-12-29"
+    // Re-checked after the NCAA replaced these files mid-season.
+    private static let revisionVerifiedOn = "2026-12-29"
     private static let bucket = "https://ncaaorg.s3.amazonaws.com/compliance/recruiting/calendar/\(season)"
 
     // The "Other" bundle PDF's filename uses an EN DASH (U+2013) in "2026–27",
@@ -58,7 +58,7 @@ enum RecruitingCalendarData {
                 description: "Athletes sign a Written Offer of Athletics Aid (replaced the NLI in Oct 2024) — Class of 2027"),
         ],
         source: "\(bucket)/\(season)D1Rec_MBARecruitingCalendar.pdf",
-        verifiedOn: verifiedOn
+        verifiedOn: revisionVerifiedOn
     )
 
     // MARK: - WSB — Division I Softball
@@ -96,7 +96,7 @@ enum RecruitingCalendarData {
         ],
         milestones: [],
         source: "\(bucket)/\(season)D1Rec_WSBRecruitingCalendar.pdf",
-        verifiedOn: verifiedOn
+        verifiedOn: revisionVerifiedOn
     )
 
     // MARK: - MBB — Division I Men's Basketball
@@ -121,7 +121,10 @@ enum RecruitingCalendarData {
             RecruitingPeriod(type: .evaluation, start: "2027-05-14", end: "2027-05-16",
                 description: "Evaluation Period — NCAA certified events only and regularly scheduled international scholastic/nonscholastic team practice and competition; begins Friday 8 AM, ends Sunday 4 PM",
                 confidence: .HIGH),
-            RecruitingPeriod(type: .dead, start: "2027-05-26", end: "2027-06-06", description: "Dead Period", confidence: .HIGH),
+            RecruitingPeriod(type: .dead, start: "2027-05-22", end: "2027-06-02", description: "Dead Period", confidence: .HIGH),
+            RecruitingPeriod(type: .evaluation, start: "2027-06-09", end: "2027-06-10",
+                description: "Evaluation Period — for the NBPA Top 100 Camp only",
+                confidence: .HIGH),
             RecruitingPeriod(type: .evaluation, start: "2027-06-11", end: "2027-06-13",
                 description: "Evaluation Period — for approved NCAA, NFHS and applicable two-year college governing body scholastic events",
                 confidence: .HIGH),
@@ -129,19 +132,30 @@ enum RecruitingCalendarData {
             RecruitingPeriod(type: .evaluation, start: "2027-06-25", end: "2027-06-27",
                 description: "Evaluation Period — for approved NCAA, NFHS and applicable two-year college governing body scholastic events",
                 confidence: .HIGH),
-            RecruitingPeriod(type: .dead, start: "2027-07-01", end: "2027-07-31",
-                description: "Dead Period (a PSA may not make an unofficial visit in July unless already signed/deposited); contains a carved-out Evaluation sub-window Jul 8–11, 15–18",
+            // The PDF nests July's evaluation and quiet days inside a Jul 1–31 dead period.
+            // They are split here because the app shows the strictest period covering a day.
+            RecruitingPeriod(type: .dead, start: "2027-07-01", end: "2027-07-07",
+                description: "Dead Period (an athlete may not make an unofficial visit in July unless already signed/deposited)",
                 confidence: .HIGH),
-            RecruitingPeriod(type: .evaluation, start: "2027-07-08", end: "2027-07-18",
-                description: "Evaluation Period (active only Jul 8–11 and Jul 15–18, carved out of the Jul1–31 dead period) — NCAA certified events, institutional camps, permissible governing body events, and regularly scheduled international scholastic/nonscholastic team practice and competition; begins Thursday 8 AM, ends Sunday 6 PM",
+            RecruitingPeriod(type: .evaluation, start: "2027-07-08", end: "2027-07-11",
+                description: "Evaluation Period — NCAA certified events, institutional camps, permissible governing body events, and regularly scheduled international scholastic/nonscholastic team practice and competition; begins Thursday 8 AM, ends Sunday 6 PM",
+                confidence: .HIGH),
+            RecruitingPeriod(type: .dead, start: "2027-07-12", end: "2027-07-14",
+                description: "Dead Period (an athlete may not make an unofficial visit in July unless already signed/deposited)",
+                confidence: .HIGH),
+            RecruitingPeriod(type: .evaluation, start: "2027-07-15", end: "2027-07-18",
+                description: "Evaluation Period — NCAA certified events, institutional camps, permissible governing body events, and regularly scheduled international scholastic/nonscholastic team practice and competition; begins Thursday 8 AM, ends Sunday 6 PM",
                 confidence: .HIGH),
             RecruitingPeriod(type: .quiet, start: "2027-07-19", end: "2027-07-25", description: "Quiet Period", confidence: .HIGH),
+            RecruitingPeriod(type: .dead, start: "2027-07-26", end: "2027-07-31",
+                description: "Dead Period (an athlete may not make an unofficial visit in July unless already signed/deposited)",
+                confidence: .HIGH),
             RecruitingPeriod(type: .dead, start: "2027-08-01", end: "2027-08-18", description: "Dead Period", confidence: .HIGH),
             RecruitingPeriod(type: .quiet, start: "2027-08-19", end: "2027-08-31", description: "Quiet Period", confidence: .HIGH),
         ],
         milestones: [],
         source: "\(bucket)/\(season)D1Rec_MBBRecruitingCalendar.pdf",
-        verifiedOn: verifiedOn
+        verifiedOn: revisionVerifiedOn
     )
 
     // MARK: - WBB — Division I Women's Basketball
@@ -233,7 +247,7 @@ enum RecruitingCalendarData {
                 description: "First Wednesday of February; no NCAA-wide end date — varies by institution's own scholarship-award policy"),
         ],
         source: "\(bucket)/\(season)D1Rec_FBSRecruitingCalendar.pdf",
-        verifiedOn: footballVerifiedOn
+        verifiedOn: revisionVerifiedOn
     )
 
     // MARK: - FCS — Division I Football Championship Subdivision
@@ -276,7 +290,7 @@ enum RecruitingCalendarData {
                 description: "First Wednesday of February; no NCAA-wide end date"),
         ],
         source: "\(bucket)/\(season)D1Rec_FCSRecruitingCalendar.pdf",
-        verifiedOn: footballVerifiedOn
+        verifiedOn: revisionVerifiedOn
     )
 
     // MARK: - XCTF — Division I Cross Country / Track & Field (combined)
@@ -314,27 +328,36 @@ enum RecruitingCalendarData {
                 description: "Contact Period — off-campus in-person contact/evaluation permitted", confidence: .MEDIUM),
             RecruitingPeriod(type: .dead, start: "2026-11-09", end: "2026-11-12",
                 description: "Dead Period — no contact/evaluation/visits, nested inside the Sep–Nov contact window", confidence: .HIGH),
-            RecruitingPeriod(type: .quiet, start: "2026-12-01", end: "2027-01-14",
+            RecruitingPeriod(type: .quiet, start: "2026-12-01", end: "2027-01-31",
                 description: "Quiet Period — AVCA awards-banquet incidental contact with honorees is permitted (no recruiting conversation)",
                 confidence: .MEDIUM),
             RecruitingPeriod(type: .dead, start: "2026-12-17", end: "2027-01-01",
                 description: "Dead Period — Thursday of the NCAA D1 WVB Championship through the Sunday immediately following; 1-day/1-event evaluation exception within 30-mile radius of championship site",
                 confidence: .HIGH),
-            RecruitingPeriod(type: .contact, start: "2027-01-15", end: "2027-07-31",
-                description: "Contact Period — off-campus in-person contact/evaluation permitted, minus 6 quiet-period carve-outs", confidence: .MEDIUM),
-            RecruitingPeriod(type: .quiet, start: "2027-03-01", end: "2027-03-04",
-                description: "Quiet Period (carve-out within the Jan–Jul contact window)", confidence: .MEDIUM),
-            RecruitingPeriod(type: .quiet, start: "2027-03-08", end: "2027-03-11", description: "Quiet Period (carve-out)", confidence: .MEDIUM),
-            RecruitingPeriod(type: .quiet, start: "2027-03-15", end: "2027-03-18", description: "Quiet Period (carve-out)", confidence: .MEDIUM),
-            RecruitingPeriod(type: .quiet, start: "2027-03-22", end: "2027-03-25", description: "Quiet Period (carve-out)", confidence: .MEDIUM),
-            RecruitingPeriod(type: .quiet, start: "2027-03-29", end: "2027-04-01", description: "Quiet Period (carve-out)", confidence: .MEDIUM),
-            RecruitingPeriod(type: .quiet, start: "2027-04-05", end: "2027-04-08", description: "Quiet Period (carve-out)", confidence: .MEDIUM),
-            RecruitingPeriod(type: .quiet, start: "2027-05-01", end: "2027-06-03",
-                description: "Quiet Period (carve-out; final one of the year)", confidence: .MEDIUM),
+            RecruitingPeriod(type: .contact, start: "2027-02-01", end: "2027-05-31",
+                description: "Contact Period — off-campus in-person contact/evaluation permitted",
+                confidence: .HIGH),
+            // The PDF nests two contact periods inside a Jun 1–Jul 31 quiet period. They are
+            // split here because the app shows the strictest period covering a day.
+            RecruitingPeriod(type: .quiet, start: "2027-06-01", end: "2027-06-24",
+                description: "Quiet Period — in-person contact only on campus",
+                confidence: .HIGH),
+            RecruitingPeriod(type: .contact, start: "2027-06-25", end: "2027-06-28",
+                description: "Contact Period — off-campus in-person contact/evaluation permitted",
+                confidence: .HIGH),
+            RecruitingPeriod(type: .quiet, start: "2027-06-29", end: "2027-07-01",
+                description: "Quiet Period — in-person contact only on campus",
+                confidence: .HIGH),
+            RecruitingPeriod(type: .contact, start: "2027-07-02", end: "2027-07-05",
+                description: "Contact Period — off-campus in-person contact/evaluation permitted",
+                confidence: .HIGH),
+            RecruitingPeriod(type: .quiet, start: "2027-07-06", end: "2027-07-31",
+                description: "Quiet Period — in-person contact only on campus",
+                confidence: .HIGH),
         ],
         milestones: [],
         source: "\(bucket)/\(season)D1Rec_WVBRecruitingCalendar.pdf",
-        verifiedOn: verifiedOn
+        verifiedOn: revisionVerifiedOn
     )
 
     // MARK: - MGO — Division I Men's Golf
@@ -463,7 +486,7 @@ enum RecruitingCalendarData {
         ],
         milestones: [],
         source: otherSource,
-        verifiedOn: verifiedOn
+        verifiedOn: revisionVerifiedOn
     )
 
     // MARK: - OTHER_* — per-sport sub-calendars enumerated within the D1 "Other" bundle PDF
@@ -481,7 +504,7 @@ enum RecruitingCalendarData {
         ],
         milestones: [],
         source: otherSource,
-        verifiedOn: verifiedOn
+        verifiedOn: revisionVerifiedOn
     )
 
     private static let otherWSoccer = SportCalendar(
@@ -494,12 +517,12 @@ enum RecruitingCalendarData {
             RecruitingPeriod(type: .dead, start: "2026-12-16", end: "2027-01-06",
                 description: "Dead Period, Dec 16–Jan 6, 2027 (label only)", confidence: .HIGH),
             RecruitingPeriod(type: .dead, start: "2027-07-28", end: "2027-07-31",
-                description: "For four-year prospective student-athletes, three (3) consecutive weeks starting 21 days following the final date to provide notification of transfer",
-                confidence: .MEDIUM),
+                description: "Dead Period",
+                confidence: .HIGH),
         ],
         milestones: [],
         source: otherSource,
-        verifiedOn: verifiedOn
+        verifiedOn: revisionVerifiedOn
     )
 
     private static let otherSwim = SportCalendar(
@@ -517,7 +540,7 @@ enum RecruitingCalendarData {
         ],
         milestones: [],
         source: otherSource,
-        verifiedOn: verifiedOn
+        verifiedOn: revisionVerifiedOn
     )
 
     private static let otherMIceHockey = SportCalendar(
@@ -531,7 +554,7 @@ enum RecruitingCalendarData {
         ],
         milestones: [],
         source: otherSource,
-        verifiedOn: verifiedOn
+        verifiedOn: revisionVerifiedOn
     )
 
     private static let otherWIceHockey = SportCalendar(
@@ -548,7 +571,7 @@ enum RecruitingCalendarData {
         ],
         milestones: [],
         source: otherSource,
-        verifiedOn: verifiedOn
+        verifiedOn: revisionVerifiedOn
     )
 
     private static let otherRowing = SportCalendar(
@@ -561,7 +584,7 @@ enum RecruitingCalendarData {
         ],
         milestones: [],
         source: otherSource,
-        verifiedOn: verifiedOn
+        verifiedOn: revisionVerifiedOn
     )
 
     private static let otherFieldHockey = SportCalendar(
@@ -573,7 +596,7 @@ enum RecruitingCalendarData {
         ],
         milestones: [],
         source: otherSource,
-        verifiedOn: verifiedOn
+        verifiedOn: revisionVerifiedOn
     )
 
     private static let otherMWrestling = SportCalendar(
@@ -585,10 +608,15 @@ enum RecruitingCalendarData {
                 description: "Recruiting Shutdown, Dec 24–26 (label only)", confidence: .HIGH),
             RecruitingPeriod(type: .recruitingShutdown, start: "2027-03-16", end: "2027-03-21",
                 description: "Recruiting Shutdown — Tuesday through Sunday of the NCAA Division I Wrestling Championships", confidence: .HIGH),
+            // Omitted: a three-week dead period for four-year transfers. The PDF gives a
+            // formula (21 days after the transfer notification deadline) but no dates.
+            RecruitingPeriod(type: .dead, start: "2027-07-26", end: "2027-08-01",
+                description: "Dead Period — Monday before the National Wrestling Coaches Association Convention through the day of adjournment of the convention",
+                confidence: .HIGH),
         ],
         milestones: [],
         source: otherSource,
-        verifiedOn: verifiedOn
+        verifiedOn: revisionVerifiedOn
     )
 
     private static let otherWWrestling = SportCalendar(
@@ -606,16 +634,14 @@ enum RecruitingCalendarData {
         ],
         milestones: [],
         source: otherSource,
-        verifiedOn: verifiedOn
+        verifiedOn: revisionVerifiedOn
     )
 
     // MARK: - OTHER_WGYM — Women's Gymnastics (its own table in the D1 "Other" bundle PDF)
 
     // Enumerated as its own table in the D1 "Other" bundle PDF (unlike Beach
     // Volleyball and Men's Gymnastics, which the PDF folds into "All Other
-    // Sports" — they stay on the generic OTHER default). Transcribed 2026-08-25
-    // directly from the live PDF (source "Updated: August 4, 2026"), so this
-    // calendar carries its own `verifiedOn` distinct from the file constant.
+    // Sports" — they stay on the generic OTHER default).
     private static let otherWGym = SportCalendar(
         periods: [
             RecruitingPeriod(type: .dead, start: "2026-11-09", end: "2026-11-12",
@@ -637,7 +663,29 @@ enum RecruitingCalendarData {
         ],
         milestones: [],
         source: otherSource,
-        verifiedOn: "2026-08-25"
+        verifiedOn: revisionVerifiedOn
+    )
+
+    // MARK: - OTHER_WGOLF — Women's Golf (its own table in the D1 "Other" bundle PDF)
+
+    private static let otherWGolf = SportCalendar(
+        periods: [
+            RecruitingPeriod(type: .dead, start: "2026-11-09", end: "2026-11-12",
+                description: "Dead Period — Monday through Thursday of the initial week for the fall signing date for athletics aid agreements",
+                confidence: .HIGH),
+            RecruitingPeriod(type: .dead, start: "2026-11-26", end: "2026-11-29",
+                description: "Dead Period — Thanksgiving Day through the Sunday immediately after Thanksgiving Day",
+                confidence: .HIGH),
+            RecruitingPeriod(type: .dead, start: "2026-12-08", end: "2026-12-10",
+                description: "Dead Period — Women's Golf Coaches Association National Convention; coaches may still recruit at the showcase and combine held alongside it",
+                confidence: .HIGH),
+            RecruitingPeriod(type: .dead, start: "2026-12-24", end: "2026-12-27",
+                description: "Dead Period",
+                confidence: .HIGH),
+        ],
+        milestones: [],
+        source: otherSource,
+        verifiedOn: revisionVerifiedOn
     )
 
     static let d1Calendars: [NcaaCalendarKey: SportCalendar] = [
@@ -648,6 +696,7 @@ enum RecruitingCalendarData {
         .OTHER_ROWING: otherRowing, .OTHER_FIELDHOCKEY: otherFieldHockey,
         .OTHER_MWRESTLING: otherMWrestling, .OTHER_WWRESTLING: otherWWrestling,
         .otherWGYM: otherWGym,
+        .otherWGOLF: otherWGolf,
     ]
 
     // MARK: - D2 — "All Other Sports" track

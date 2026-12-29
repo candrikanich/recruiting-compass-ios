@@ -28,6 +28,11 @@ final class TapTargetTests: XCTestCase {
     assertTappable(FilterChip(label: "D1", style: .filled) {})
   }
 
+  func testTermsCheckbox_givesTheCheckboxAndTheLinksTheirOwn44PointRows() {
+    let checkbox = TermsCheckbox(isChecked: .constant(false), onTermsPressed: {}, onPrivacyPressed: {})
+    XCTAssertGreaterThanOrEqual(size(checkbox).height, 88)
+  }
+
   // MARK: - Scatter chart points
 
   func testScatterTap_picksTheNearestPointWithinReach() {

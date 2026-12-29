@@ -132,6 +132,7 @@ final class AnalyticsSharingViewModelTests: XCTestCase {
     XCTAssertTrue(footer.contains("never used for advertising"))
     XCTAssertTrue(footer.contains("We still receive error reports either way"))
     XCTAssertTrue(footer.contains("role and graduation year"))
+    XCTAssertTrue(footer.contains("off for athletes under 18 unless they turn it on"))
   }
 
   func testFooter_dropsTheRetiredCopy() {

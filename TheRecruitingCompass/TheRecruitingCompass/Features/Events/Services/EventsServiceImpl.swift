@@ -17,13 +17,7 @@ final class EventsServiceImpl: EventsManaging, Sendable {
   func createEvent(_ request: CreateEventRequest) async throws -> FullEvent {
     logger.debug("Creating event: \(request.name)")
     do {
-      let result: FullEvent = try await supabaseManager.client
-        .from("events")
-        .insert(request)
-        .select()
-        .single()
-        .execute()
-        .value
+      let result: FullEvent = try await supabaseManager.client.insertOrRetry(request, into: "events")
       logger.info("Event created: \(result.id)")
       return result
     } catch {
@@ -187,10 +181,7 @@ final class EventsServiceImpl: EventsManaging, Sendable {
   func createInteraction(_ request: InteractionCreateRequest) async throws {
     logger.debug("Creating interaction for event: \(request.eventId ?? "none")")
     do {
-      try await supabaseManager.client
-        .from("interactions")
-        .insert(request)
-        .execute()
+      let _: Interaction = try await supabaseManager.client.insertOrRetry(request, into: "interactions")
       logger.info("Interaction created for event: \(request.eventId ?? "none")")
       RecordAnalytics.interactionLogged(type: request.type)
     } catch {

@@ -44,6 +44,7 @@ final class AddCoachViewModel {
 
   // MARK: - Dependencies
 
+  private var retryID = CoachCreateRequest.newID()
   private let coachesService: CoachesManaging
   private let familyUnitId: String?
   private let userId: String
@@ -213,7 +214,7 @@ final class AddCoachViewModel {
     }
 
     // 2. Prepare data with sanitization
-    let request: CoachCreateRequest
+    var request: CoachCreateRequest
     do {
       guard let prepared = try CoachCreateRequest.from(
         form: formState,
@@ -231,6 +232,7 @@ final class AddCoachViewModel {
       return nil
     }
 
+    request.id = retryID
     logger.debug("Prepared request: \(request.firstName) \(request.lastName) (\(request.role))")
 
     // 3. Submit to API
@@ -240,6 +242,7 @@ final class AddCoachViewModel {
 
     do {
       let newCoach = try await coachesService.createCoach(request: request)
+      retryID = CoachCreateRequest.newID()
       logger.info("Coach created successfully: \(newCoach.id)")
 
       // Invalidate CoachesListViewModel's cached list (Phase 3.6) so the new

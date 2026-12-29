@@ -51,13 +51,7 @@ final class CoachesServiceImpl: CoachesManaging, Sendable {
   func createCoach(request: CoachCreateRequest) async throws -> Coach {
     logger.debug("Creating coach: \(request.firstName) \(request.lastName)")
 
-    let result: Coach = try await supabaseManager.client
-      .from("coaches")
-      .insert(request)
-      .select()
-      .single()
-      .execute()
-      .value
+    let result: Coach = try await supabaseManager.client.insertOrRetry(request, into: "coaches")
 
     logger.info("Coach created: \(result.id)")
     RecordAnalytics.coachAdded()

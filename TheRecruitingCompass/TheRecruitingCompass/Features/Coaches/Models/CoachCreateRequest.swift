@@ -1,7 +1,8 @@
 import Foundation
 
 /// Request model for creating a new coach
-struct CoachCreateRequest: Encodable, Sendable {
+struct CoachCreateRequest: RetryableCreate {
+  var id: String?
   let schoolId: String
   let userId: String
   let familyUnitId: String
@@ -16,7 +17,12 @@ struct CoachCreateRequest: Encodable, Sendable {
   let tags: [String]
   let source: String?
 
-  enum CodingKeys: String, CodingKey {
+  static let ownerColumns: Set = ["user_id", "family_unit_id"]
+  static let columns = CodingKeys.allCases.map(\.rawValue)
+  var retryMatch: [String: String] { ["user_id": userId, "family_unit_id": familyUnitId] }
+
+  enum CodingKeys: String, CodingKey, CaseIterable {
+    case id
     case schoolId = "school_id"
     case userId = "user_id"
     case familyUnitId = "family_unit_id"

@@ -4,13 +4,14 @@ import Foundation
 /// (contact-period rules differ per sport/gender/subdivision). `.Other` covers
 /// app sports that have no published NCAA recruiting calendar. Swift mirror of
 /// web `utils/recruitingCalendar/types.ts` `NcaaCalendarKey` — byte-identical
-/// 22-key set.
+/// 23-key set.
 enum NcaaCalendarKey: String, CaseIterable {
     case MBA, WSB, MBB, WBB, FBS, FCS, XCTF, WVB, MGO, MLA, WLA
     case other = "Other"
     case OTHER_MSOCCER, OTHER_WSOCCER, OTHER_SWIM, OTHER_MICEHOCKEY, OTHER_WICEHOCKEY
     case OTHER_ROWING, OTHER_FIELDHOCKEY, OTHER_MWRESTLING, OTHER_WWRESTLING
     case otherWGYM = "OTHER_WGYM"
+    case otherWGOLF = "OTHER_WGOLF"
 }
 
 /// One NCAA recruiting-period window. 5-type taxonomy (spike finding): baseball
@@ -77,7 +78,7 @@ struct SportCalendar {
 
 /// Sport-aware NCAA recruiting-calendar registry + resolver. Swift mirror of
 /// web `utils/recruitingCalendar/{calendarData,resolver}.ts` — byte-identical
-/// 21 calendars, resolver semantics, and query functions. Registry pattern
+/// 23 calendars, resolver semantics, and query functions. Registry pattern
 /// mirrors `CanonicalPositions`/`MetricRegistry`: enum namespace + static data
 /// + thin static query functions.
 enum RecruitingCalendar {
@@ -140,7 +141,7 @@ enum RecruitingCalendar {
         }
 
         if sport == "Golf" {
-            return isMen(gender) ? .MGO : .other
+            return isMen(gender) ? .MGO : .otherWGOLF
         }
 
         if let split = genderSplitSports[sport] {
