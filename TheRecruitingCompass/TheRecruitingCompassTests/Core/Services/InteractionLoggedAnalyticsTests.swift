@@ -63,9 +63,9 @@ final class InteractionLoggedAnalyticsTests: XCTestCase {
   }
 
   private func saveFromEvent(status: Int) async throws {
-    let request = CreateInteractionRequest(
-      userId: "u1", familyUnitId: "f1", eventId: "e1", coachId: "c1", type: "camp", direction: "outbound",
-      sentiment: nil, notes: "Private notes"
+    let request = try InteractionCreateRequest(
+      schoolId: "s1", coachId: "c1", eventId: "e1", type: .camp, direction: .outbound, occurredAt: .now,
+      subject: "Private subject", content: "Private notes", sentiment: nil, loggedBy: "u1", familyUnitId: "f1"
     )
     try await EventsServiceImpl(supabaseManager: manager(stub(status: status, body: failureBody)))
       .createInteraction(request)

@@ -158,8 +158,10 @@ struct EventDetailView: View {
           Button(action: { viewModel.openEditForm() }) {
             Label("Edit event", systemImage: "pencil")
           }
-          Button(action: { viewModel.startQuickLog() }) {
-            Label("Log interaction", systemImage: "bubble.left.and.text.bubble.right")
+          if viewModel.canLogInteraction {
+            Button(action: { viewModel.startQuickLog() }) {
+              Label("Log interaction", systemImage: "bubble.left.and.text.bubble.right")
+            }
           }
           Button(action: { viewModel.startAddMetric() }) {
             Label("Add metric", systemImage: "chart.bar")

@@ -28,7 +28,7 @@ final class FamilyIdInsertGuardSecondaryTests: XCTestCase {
     let vm = EventDetailViewModel(
       eventsService: service, familyManager: fixture, authManager: auth, eventId: "e1"
     )
-    service.stubbedFetchedEvent = .mock()
+    service.stubbedFetchedEvent = .mock(schoolId: "school-1")
     await vm.loadAll()
     fixture.currentMember = nil
     fixture.familyUnit = nil
