@@ -52,6 +52,7 @@ struct PerformanceMetricsWidget: View {
             }
             .foregroundStyle(Color.accentPrimary)
           }
+          .buttonStyle(.tapTarget)
           .accessibilityLabel(String(localized: isShowingAll
             ? "Show fewer metrics"
             : "Show all \(recentMetrics.count) metrics"))

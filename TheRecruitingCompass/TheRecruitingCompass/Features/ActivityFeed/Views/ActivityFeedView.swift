@@ -108,8 +108,8 @@ struct ActivityFeedView: View {
         Label("Previous", systemImage: "chevron.left")
           .font(.brand(.subheadline))
       }
+      .buttonStyle(.tapTarget)
       .disabled(!viewModel.hasPreviousPage)
-      .frame(minWidth: 44, minHeight: 44)
       .accessibilityIdentifier("activity-feed-previous-page")
 
       Spacer()
@@ -130,8 +130,8 @@ struct ActivityFeedView: View {
           .font(.brand(.subheadline))
           .labelStyle(.trailingIcon)
       }
+      .buttonStyle(.tapTarget)
       .disabled(!viewModel.hasNextPage)
-      .frame(minWidth: 44, minHeight: 44)
       .accessibilityIdentifier("activity-feed-next-page")
     }
     .padding(12)

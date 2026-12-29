@@ -22,7 +22,8 @@ final class SignupViewModel {
   var firstName = ""
   var lastName = ""
   var email = ""
-  var dateOfBirth: Date = Calendar.current.date(byAdding: .year, value: -15, to: .now) ?? .now {
+  /// Nil until picked: an assumed date would route an adult through the minor signup (ios#277).
+  var dateOfBirth: Date? {
     didSet { if dateOfBirth != oldValue { marketingOptIn = false } }
   }
   var password = ""
@@ -81,8 +82,8 @@ final class SignupViewModel {
 
   private static let dobFormatter = COPPAHelper.makeDateOfBirthFormatter()
 
-  private var dobString: String {
-    Self.dobFormatter.string(from: dateOfBirth)
+  private var dobString: String? {
+    dateOfBirth.map { Self.dobFormatter.string(from: $0) }
   }
 
   var isFormValid: Bool {
@@ -97,7 +98,7 @@ final class SignupViewModel {
     let passwordStrengthValid = formValidator.validatePasswordStrength(password).isValid
     // DOB is only required for players (COPPA); parents don't provide their own DOB at signup.
     let hasValidDOB = role == .player
-      ? !COPPAHelper.isUnderAge(dobString)
+      ? dobString.map { !COPPAHelper.isUnderAge($0) } ?? false
       : true
     // Grad year + primary sport are required for players, same as DOB — mirrors web's
     // onboardingStep1 guard (both must be present, gender/zip stay optional).
@@ -161,16 +162,42 @@ final class SignupViewModel {
     isLoading || !isFormValid
   }
 
+  /// Why "Create account" is disabled, in web's words (`continueBlocker` in SignupForm.vue). Skips a field that is
+  /// already showing its own error. Nil when the form can be submitted.
+  var submitBlocker: String? {
+    guard let role = selectedRole, !isFormValid else { return nil }
+    let isPlayer = role == .player
+    let fields: [(key: FormFieldKey, missing: String?)] = [
+      (.firstName, trimmedFirstName.isEmpty ? "first name" : nil),
+      (.lastName, trimmedLastName.isEmpty ? "last name" : nil),
+      (.email, email.trimmingCharacters(in: .whitespaces).isEmpty ? "email" : nil),
+      (.dateOfBirth, isPlayer && dateOfBirth == nil ? "date of birth" : nil),
+      (.primarySport, isPlayer && primarySport.isEmpty ? "primary sport" : nil),
+      (.graduationYear, isPlayer && graduationYear == nil ? "graduation year" : nil),
+      (.password, password.isEmpty ? "password" : nil)
+    ]
+    let missing = fields.compactMap { fieldErrors[$0.key] == nil ? $0.missing : nil }
+    if !missing.isEmpty {
+      return "Enter your \(missing.formatted(.list(type: .and).locale(Locale(identifier: "en_US")))) to continue"
+    }
+    if fieldErrors[.confirmPassword] == nil {
+      if confirmPassword.isEmpty { return "Confirm your password to continue" }
+      if password != confirmPassword { return "Passwords don't match" }
+    }
+    if fieldErrors.isEmpty, !termsAccepted { return "Agree to the terms to continue" }
+    return "Fix the errors above to continue"
+  }
+
   /// True when the player is under 13 (COPPA). Players 13+ can sign up independently.
   var isUnderCOPPAAge: Bool {
-    selectedRole == .player && COPPAHelper.isUnderAge(dobString)
+    selectedRole == .player && (dobString.map { COPPAHelper.isUnderAge($0) } ?? false)
   }
 
   /// True for a 13-17 player: they self-signup and name a guardian instead of
   /// waiting to be invited by one (parity with web PR #784). 18+ players and
   /// parents are unaffected.
   var isMinorSignup: Bool {
-    selectedRole == .player && COPPAHelper.requiresGuardianInvite(dobString)
+    selectedRole == .player && (dobString.map { COPPAHelper.requiresGuardianInvite($0) } ?? false)
   }
 
   /// Parents always; players only when the entered DOB makes them 18+ (web #1066).
@@ -209,7 +236,7 @@ final class SignupViewModel {
     firstName = ""
     lastName = ""
     email = ""
-    dateOfBirth = Calendar.current.date(byAdding: .year, value: -15, to: .now) ?? .now
+    dateOfBirth = nil
     password = ""
     confirmPassword = ""
     familyCode = ""
@@ -236,6 +263,7 @@ final class SignupViewModel {
 
   func validateDateOfBirth() {
     validate(.dateOfBirth) {
+      guard let dobString else { return "Enter your date of birth" }
       if COPPAHelper.isUnderAge(dobString) {
         return "You must be 13 or older to create an account"
       }
@@ -343,8 +371,8 @@ final class SignupViewModel {
       return
     }
 
-    if isMinorSignup {
-      await signupMinor()
+    if isMinorSignup, let dobString {
+      await signupMinor(dateOfBirth: dobString)
       return
     }
 
@@ -391,7 +419,7 @@ final class SignupViewModel {
   /// and sessioned immediately though (parity with the adult path, #167) —
   /// establishSession(fromTokenHash:) below lands the player on the
   /// dashboard, where GuardianPendingBanner/EmailVerificationBanner show.
-  private func signupMinor() async {
+  private func signupMinor(dateOfBirth: String) async {
     do {
       let captchaToken = try await turnstileTokenProvider.getToken()
       // Same onboarding-step-1 guard as the ordinary signup path: both grad
@@ -403,7 +431,7 @@ final class SignupViewModel {
         password: password,
         firstName: trimmedFirstName,
         lastName: trimmedLastName,
-        dateOfBirth: dobString,
+        dateOfBirth: dateOfBirth,
         guardianEmail: trimmedGuardianEmail.isEmpty ? nil : trimmedGuardianEmail,
         captchaToken: captchaToken,
         graduationYear: draftsStep1 ? graduationYear : nil,

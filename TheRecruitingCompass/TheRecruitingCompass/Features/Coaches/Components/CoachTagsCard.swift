@@ -30,7 +30,7 @@ struct CoachTagsCard: View {
   }
 
   private func chip(_ tag: String) -> some View {
-    HStack(spacing: 4) {
+    HStack(spacing: 0) {
       Text(tag).font(.brand(.footnote))
       Button {
         onRemove(tag)
@@ -38,10 +38,11 @@ struct CoachTagsCard: View {
         Image(systemName: "xmark")
           .font(.system(size: 9, weight: .bold))
       }
+      .buttonStyle(.plainTapTarget)
       .accessibilityLabel("Remove tag \(tag)")
     }
     .foregroundStyle(Color.Brand.slate600)
-    .padding(.horizontal, 10).padding(.vertical, 6)
+    .padding(.leading, 12)
     .background(Color.Brand.slate100)
     .clipShape(Capsule())
   }
@@ -54,6 +55,7 @@ struct CoachTagsCard: View {
         .font(.brand(.footnote, weight: .semibold))
         .foregroundStyle(Color.accentPrimary)
     }
+    .buttonStyle(.tapTarget)
     .accessibilityLabel("Add tag")
   }
 }

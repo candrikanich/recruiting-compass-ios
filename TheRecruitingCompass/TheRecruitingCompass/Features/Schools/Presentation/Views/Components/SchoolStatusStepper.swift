@@ -96,6 +96,7 @@ struct SchoolStatusStepper: View {
         Button("Reactivate") {
           Task { await onSelect(.researching) }
         }
+        .buttonStyle(.tapTarget)
         .font(.brand(.subheadline, weight: .semibold))
         .disabled(isUpdating)
       }
@@ -110,6 +111,7 @@ struct SchoolStatusStepper: View {
         Label("Mark not pursuing", systemImage: "xmark.circle")
           .font(.brand(.subheadline))
       }
+      .buttonStyle(.tapTarget)
       .disabled(isUpdating)
       .accessibilityHint(Text("Removes this school from the active recruiting funnel"))
     }

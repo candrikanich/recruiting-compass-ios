@@ -15,6 +15,7 @@ struct NotificationBulkActions: View {
         Label(markAllReadAccessibilityLabel, systemImage: "checkmark.circle")
           .font(.brand(.subheadline, weight: .medium))
       }
+      .buttonStyle(.tapTarget)
       .disabled(!hasUnread)
       .accessibilityIdentifier("Mark all as read")
       .accessibilityLabel(markAllReadAccessibilityLabel)
@@ -25,6 +26,7 @@ struct NotificationBulkActions: View {
         Label(clearReadAccessibilityLabel, systemImage: "trash")
           .font(.brand(.subheadline, weight: .medium))
       }
+      .buttonStyle(.tapTarget)
       .disabled(!hasRead)
       .accessibilityIdentifier("Clear read notifications")
       .accessibilityLabel(clearReadAccessibilityLabel)

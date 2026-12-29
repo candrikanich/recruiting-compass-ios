@@ -127,7 +127,7 @@ struct TemplateEditorView: View {
               .background(Color.accentPrimary.opacity(0.1))
               .clipShape(Capsule())
           }
-          .buttonStyle(.plain)
+          .buttonStyle(.plainTapTarget)
           .accessibilityLabel(String(localized: "Insert \(variable.name) variable"))
         }
       }

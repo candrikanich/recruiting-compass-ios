@@ -77,7 +77,7 @@ struct RecentActivityWidget: View {
             .font(.brand(.subheadline))
             .foregroundStyle(Color.accentPrimary)
         }
-        .frame(minWidth: 44, minHeight: 44)
+        .buttonStyle(.tapTarget)
         .accessibilityLabel(refreshAccessibilityLabel)
         .accessibilityIdentifier("recent-activity-refresh")
       }

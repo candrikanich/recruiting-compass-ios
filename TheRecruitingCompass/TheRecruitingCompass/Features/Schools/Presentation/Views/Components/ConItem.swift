@@ -21,7 +21,7 @@ struct ConItem: View {
           .font(.brand(.caption))
           .accessibilityHidden(true)
       }
-      .frame(minWidth: 44, minHeight: 44)
+      .buttonStyle(.tapTarget)
       .accessibilityLabel(String(localized: "Remove con: \(text)"))
       .accessibilityHint("Double tap to remove this con")
     }

@@ -55,6 +55,7 @@ struct UpcomingEventsWidget: View {
                 .foregroundStyle(Color.accentPrimary)
             }
           }
+          .buttonStyle(.tapTarget)
           .disabled(createEventLaunch.isWaiting)
           .accessibilityHint("Opens the form to create a new event")
         }
@@ -80,6 +81,7 @@ struct UpcomingEventsWidget: View {
             }
             .foregroundStyle(Color.accentPrimary)
           }
+          .buttonStyle(.tapTarget)
           .accessibilityLabel(String(localized: isShowingAll
             ? "Show fewer events"
             : "Show all \(sortedEvents.count) events"))
@@ -93,6 +95,7 @@ struct UpcomingEventsWidget: View {
             .font(.brand(.caption, weight: .semibold))
             .foregroundStyle(Color.accentPrimary)
         }
+        .buttonStyle(.tapTarget)
         .accessibilityHint("Opens your events in Calendar")
       }
     }

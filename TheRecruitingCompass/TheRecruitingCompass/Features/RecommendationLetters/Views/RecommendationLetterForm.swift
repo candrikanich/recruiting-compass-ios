@@ -57,7 +57,6 @@ struct RecommendationLetterForm: View {
       LabeledContent("Name") {
         TextField("Required", text: $draft.writerName)
           .multilineTextAlignment(.trailing)
-          .textContentType(.name)
           .accessibilityLabel(String(localized: "Writer name, required"))
           .accessibilityIdentifier("letter_writer_name")
       }
@@ -74,7 +73,6 @@ struct RecommendationLetterForm: View {
       LabeledContent("Email") {
         TextField("Optional", text: $draft.writerEmail)
           .multilineTextAlignment(.trailing)
-          .textContentType(.emailAddress)
           .keyboardType(.emailAddress)
           .textInputAutocapitalization(.never)
           .autocorrectionDisabled()

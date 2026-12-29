@@ -169,7 +169,8 @@ final class FamilyFailureCopyTests: XCTestCase {
       service.mockError = error
       let sut = makeWizard(service)
       sut.playerFirstName = "Alex"
-      sut.hasConfirmedDateOfBirth = true
+      sut.playerGraduationYear = 2028
+      sut.playerSport = "Baseball"
       sut.playerDateOfBirth = Calendar.current.date(byAdding: .year, value: -16, to: .now) ?? .now
 
       await sut.finishOnboarding()

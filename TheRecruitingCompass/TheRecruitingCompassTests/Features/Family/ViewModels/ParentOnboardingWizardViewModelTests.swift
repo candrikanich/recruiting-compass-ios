@@ -36,18 +36,23 @@ final class ParentOnboardingWizardViewModelTests: XCTestCase {
     mockOnboardingService = nil
   }
 
-  // MARK: - onSportChange / onDateOfBirthChange
+  private func yearsAgo(_ years: Int) -> Date {
+    Calendar.current.date(byAdding: .year, value: -years, to: .now) ?? .now
+  }
+
+  private func fillValidDetails() {
+    viewModel.playerFirstName = "Alex"
+    viewModel.playerDateOfBirth = yearsAgo(16)
+    viewModel.playerGraduationYear = 2028
+    viewModel.playerSport = "Baseball"
+  }
+
+  // MARK: - onSportChange
 
   func testOnSportChange_resetsPosition() {
     viewModel.playerPosition = "Pitcher"
     viewModel.onSportChange()
     XCTAssertEqual(viewModel.playerPosition, "")
-  }
-
-  func testOnDateOfBirthChange_setsConfirmedFlag() {
-    XCTAssertFalse(viewModel.hasConfirmedDateOfBirth)
-    viewModel.onDateOfBirthChange()
-    XCTAssertTrue(viewModel.hasConfirmedDateOfBirth)
   }
 
   // MARK: - isPlayerUnderAge
@@ -62,32 +67,53 @@ final class ParentOnboardingWizardViewModelTests: XCTestCase {
     XCTAssertFalse(viewModel.isPlayerUnderAge)
   }
 
-  // MARK: - isPlayerDetailsValid
+  func testIsPlayerUnderAge_noDateChosen_isFalse() {
+    XCTAssertNil(viewModel.playerDateOfBirth, "no date may be assumed for the athlete")
+    XCTAssertFalse(viewModel.isPlayerUnderAge)
+  }
 
-  func testIsPlayerDetailsValid_emptyFirstName_isFalse() {
+  // MARK: - isPlayerDetailsValid / missingDetailsMessage (wording matches web's onboarding/parent.vue)
+
+  func testUntouchedForm_namesEverythingRequired() {
+    XCTAssertFalse(viewModel.isPlayerDetailsValid)
+    XCTAssertEqual(
+      viewModel.missingDetailsMessage,
+      "Enter your athlete's date of birth, graduation year, and primary sport to continue"
+    )
+  }
+
+  func testEachMissingCombination_isNamedAndBlocks() {
+    let combinations: [[String]] = [
+      ["date of birth"],
+      ["graduation year"],
+      ["primary sport"],
+      ["date of birth", "graduation year"],
+      ["date of birth", "primary sport"],
+      ["graduation year", "primary sport"]
+    ]
+    for missing in combinations {
+      viewModel.playerDateOfBirth = missing.contains("date of birth") ? nil : yearsAgo(16)
+      viewModel.playerGraduationYear = missing.contains("graduation year") ? nil : 2028
+      viewModel.playerSport = missing.contains("primary sport") ? "" : "Baseball"
+      let expected = "Enter your athlete's \(missing.joined(separator: " and ")) to continue"
+      XCTAssertFalse(viewModel.isPlayerDetailsValid, expected)
+      XCTAssertEqual(viewModel.missingDetailsMessage, expected)
+    }
+  }
+
+  func testEmptyName_isAllowed() {
+    fillValidDetails()
     viewModel.playerFirstName = ""
-    viewModel.hasConfirmedDateOfBirth = true
-    XCTAssertFalse(viewModel.isPlayerDetailsValid)
-  }
-
-  func testIsPlayerDetailsValid_dobNotConfirmed_isFalse() {
-    viewModel.playerFirstName = "Alex"
-    viewModel.hasConfirmedDateOfBirth = false
-    XCTAssertFalse(viewModel.isPlayerDetailsValid)
-  }
-
-  func testIsPlayerDetailsValid_underage_isFalse() {
-    viewModel.playerFirstName = "Alex"
-    viewModel.hasConfirmedDateOfBirth = true
-    viewModel.playerDateOfBirth = Calendar.current.date(byAdding: .year, value: -10, to: .now) ?? .now
-    XCTAssertFalse(viewModel.isPlayerDetailsValid)
-  }
-
-  func testIsPlayerDetailsValid_validState_isTrue() {
-    viewModel.playerFirstName = "Alex"
-    viewModel.hasConfirmedDateOfBirth = true
-    viewModel.playerDateOfBirth = Calendar.current.date(byAdding: .year, value: -16, to: .now) ?? .now
     XCTAssertTrue(viewModel.isPlayerDetailsValid)
+    XCTAssertNil(viewModel.missingDetailsMessage)
+  }
+
+  func testUnderThirteen_blocksWithoutAMissingMessage() {
+    fillValidDetails()
+    viewModel.playerDateOfBirth = yearsAgo(10)
+    XCTAssertFalse(viewModel.isPlayerDetailsValid)
+    XCTAssertTrue(viewModel.isPlayerUnderAge)
+    XCTAssertNil(viewModel.missingDetailsMessage, "the date field explains it")
   }
 
   // MARK: - isInviteStepValid
@@ -223,22 +249,48 @@ final class ParentOnboardingWizardViewModelTests: XCTestCase {
 
   // MARK: - finishOnboarding (single step, matches production web: no invite, no schools step)
 
-  func testFinishOnboarding_invalidDetails_isNoOpAndSkipsFamilyCreation() async {
-    viewModel.playerFirstName = ""
+  func testFinishOnboarding_invalidDetails_savesNothing() async {
+    fillValidDetails()
+    viewModel.playerDateOfBirth = nil
 
     await viewModel.finishOnboarding()
 
-    XCTAssertEqual(mockFamilyService.createFamilyCallCount, 0)
+    XCTAssertEqual(mockFamilyService.savePlayerDetailsCallCount, 0)
     XCTAssertFalse(viewModel.didComplete)
+  }
+
+  func testFinishOnboarding_emptyName_savesTheRest() async {
+    fillValidDetails()
+    viewModel.playerFirstName = "  "
+    mockFamilyService.stubbedFamilyUnit = makeFamilyUnit(id: "family-42")
+
+    await viewModel.finishOnboarding()
+
+    XCTAssertEqual(mockFamilyService.lastSavePlayerDetails?.firstName, "")
+    XCTAssertEqual(mockFamilyService.lastSavePlayerDetails?.sport, "Baseball")
+    XCTAssertEqual(mockFamilyService.lastSavePlayerDetails?.graduationYear, 2028)
+    XCTAssertTrue(viewModel.didComplete)
+  }
+
+  func testFinishOnboarding_failure_keepsEverythingTyped() async {
+    fillValidDetails()
+    let chosen = viewModel.playerDateOfBirth
+    mockFamilyService.shouldSucceed = false
+
+    await viewModel.finishOnboarding()
+
+    XCTAssertNotNil(viewModel.errorMessage)
+    XCTAssertEqual(viewModel.playerFirstName, "Alex")
+    XCTAssertEqual(viewModel.playerDateOfBirth, chosen)
+    XCTAssertEqual(viewModel.playerGraduationYear, 2028)
+    XCTAssertEqual(viewModel.playerSport, "Baseball")
   }
 
   func testFinishOnboarding_success_firesParentOnboardingCompleteOnce() async {
     let harness = AnalyticsHarness()
     defer { harness.restore() }
     let transport = harness.transport
-    viewModel.playerFirstName = "Alex"
-    viewModel.hasConfirmedDateOfBirth = true
-    viewModel.playerDateOfBirth = Calendar.current.date(byAdding: .year, value: -16, to: .now) ?? .now
+    fillValidDetails()
     mockFamilyService.stubbedFamilyUnit = makeFamilyUnit(id: "family-42")
 
     await viewModel.finishOnboarding()
@@ -254,9 +306,7 @@ final class ParentOnboardingWizardViewModelTests: XCTestCase {
     let harness = AnalyticsHarness()
     defer { harness.restore() }
     let transport = harness.transport
-    viewModel.playerFirstName = "Alex"
-    viewModel.hasConfirmedDateOfBirth = true
-    viewModel.playerDateOfBirth = Calendar.current.date(byAdding: .year, value: -16, to: .now) ?? .now
+    fillValidDetails()
     mockFamilyService.stubbedFamilyUnit = makeFamilyUnit(id: "family-42")
 
     async let first: Void = viewModel.finishOnboarding()
@@ -268,9 +318,7 @@ final class ParentOnboardingWizardViewModelTests: XCTestCase {
   }
 
   func testFinishOnboarding_whileAnInviteIsInFlight_stillRuns() async {
-    viewModel.playerFirstName = "Alex"
-    viewModel.hasConfirmedDateOfBirth = true
-    viewModel.playerDateOfBirth = Calendar.current.date(byAdding: .year, value: -16, to: .now) ?? .now
+    fillValidDetails()
     mockFamilyService.stubbedFamilyUnit = makeFamilyUnit(id: "family-42")
     viewModel.isLoading = true
 
@@ -283,9 +331,7 @@ final class ParentOnboardingWizardViewModelTests: XCTestCase {
     let harness = AnalyticsHarness()
     defer { harness.restore() }
     let transport = harness.transport
-    viewModel.playerFirstName = "Alex"
-    viewModel.hasConfirmedDateOfBirth = true
-    viewModel.playerDateOfBirth = Calendar.current.date(byAdding: .year, value: -16, to: .now) ?? .now
+    fillValidDetails()
     mockFamilyService.stubbedFamilyUnit = nil
 
     await viewModel.finishOnboarding()
@@ -299,7 +345,6 @@ final class ParentOnboardingWizardViewModelTests: XCTestCase {
     viewModel.playerSport = "Baseball"
     viewModel.playerPosition = "Pitcher"
     viewModel.playerGraduationYear = 2028
-    viewModel.hasConfirmedDateOfBirth = true
     viewModel.playerDateOfBirth = Calendar.current.date(byAdding: .year, value: -16, to: .now) ?? .now
     mockFamilyService.stubbedFamilyUnit = makeFamilyUnit(id: "family-42")
 
@@ -326,9 +371,7 @@ final class ParentOnboardingWizardViewModelTests: XCTestCase {
   }
 
   func testFinishOnboarding_completeOnboardingFails_stillCompletesLocally() async {
-    viewModel.playerFirstName = "Alex"
-    viewModel.hasConfirmedDateOfBirth = true
-    viewModel.playerDateOfBirth = Calendar.current.date(byAdding: .year, value: -16, to: .now) ?? .now
+    fillValidDetails()
     mockOnboardingService.shouldThrowError = true
     mockFamilyService.stubbedFamilyUnit = makeFamilyUnit()
 
@@ -341,9 +384,7 @@ final class ParentOnboardingWizardViewModelTests: XCTestCase {
   }
 
   func testFinishOnboarding_noFamily_setsErrorAndNeverCreatesOne() async {
-    viewModel.playerFirstName = "Alex"
-    viewModel.hasConfirmedDateOfBirth = true
-    viewModel.playerDateOfBirth = Calendar.current.date(byAdding: .year, value: -16, to: .now) ?? .now
+    fillValidDetails()
     mockFamilyService.stubbedFamilyUnit = nil
 
     await viewModel.finishOnboarding()
@@ -355,9 +396,7 @@ final class ParentOnboardingWizardViewModelTests: XCTestCase {
   }
 
   func testFinishOnboarding_familyLookupFails_setsErrorAndSkipsCompletion() async {
-    viewModel.playerFirstName = "Alex"
-    viewModel.hasConfirmedDateOfBirth = true
-    viewModel.playerDateOfBirth = Calendar.current.date(byAdding: .year, value: -16, to: .now) ?? .now
+    fillValidDetails()
     mockFamilyService.shouldSucceed = false
     mockFamilyService.mockError = FamilyError.notAuthenticated
 
@@ -447,9 +486,7 @@ final class ParentOnboardingWizardViewModelTests: XCTestCase {
   }
 
   func testFinishOnboarding_afterSuccess_cannotBeTappedAgainWhileTheExitResolves() async {
-    viewModel.playerFirstName = "Alex"
-    viewModel.hasConfirmedDateOfBirth = true
-    viewModel.playerDateOfBirth = Calendar.current.date(byAdding: .year, value: -16, to: .now) ?? .now
+    fillValidDetails()
     mockFamilyService.stubbedFamilyUnit = makeFamilyUnit(id: "family-42")
 
     await viewModel.finishOnboarding()

@@ -39,8 +39,11 @@ struct AddOfferForm: View {
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
 
-        Stepper("\(formState.scholarshipPercentage)%", value: $formState.scholarshipPercentage, in: 0...100, step: 5)
-          .accessibilityLabel(String(localized: "Scholarship percentage, \(formState.scholarshipPercentage) percent"))
+        TextField("e.g. 50", text: $formState.scholarshipPercentageText)
+          .keyboardType(.numberPad)
+          .textFieldStyle(.roundedBorder)
+          .focused($focusedField, equals: "percentage")
+          .accessibilityLabel(String(localized: "Scholarship percentage, enter 0 to 100"))
       }
 
       VStack(alignment: .leading, spacing: 4) {
@@ -123,6 +126,6 @@ struct AddOfferForm: View {
     .padding(16)
     .background(Color(.secondarySystemBackground))
     .clipShape(.rect(cornerRadius: 12))
-    .keyboardFieldNavigation(focusedField: $focusedField, order: ["amount", "notes"])
+    .keyboardFieldNavigation(focusedField: $focusedField, order: ["percentage", "amount", "notes"])
   }
 }

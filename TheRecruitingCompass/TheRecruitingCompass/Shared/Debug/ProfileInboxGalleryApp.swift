@@ -57,16 +57,21 @@ private actor GalleryInboxService: ProfileInboxServicing {
   private static func seed() -> [ProfileLead] {
     func lead(
       _ id: String, _ type: ProfileLead.LeadType, _ name: String, _ status: ProfileLead.Status, hoursAgo: Double,
-      program: String, school: String, interactionId: String? = nil
+      program: String, school: String, interactionId: String? = nil, email: String? = nil, title: String? = nil,
+      note: String = "Saw your film and would like to talk about a visit."
     ) -> ProfileLead {
       ProfileLead(
-        id: id, type: type, coachName: name, coachEmail: nil, coachTitle: nil, schoolName: school, program: program,
-        note: "Saw your film and would like to talk about a visit.", matchedCoachId: nil, status: status,
+        id: id, type: type, coachName: name, coachEmail: email, coachTitle: title, schoolName: school, program: program,
+        note: note, matchedCoachId: nil, status: status,
         interactionId: interactionId,
         createdAt: ISO8601DateFormatter().string(from: Date().addingTimeInterval(-hoursAgo * 3600)))
     }
     return [
-      lead("l1", .interest, "Dana Reyes", .pending, hoursAgo: 2, program: "Women's soccer", school: "State University"),
+      lead(
+        "l1", .interest, "Dana Reyes", .pending, hoursAgo: 2, program: "Women's soccer", school: "State University",
+        email: "dana.reyes@example.edu", title: "Head coach",
+        note: "Saw your film from the fall showcase and liked how you read the game. We have a camp in March and I'd "
+          + "like to talk with you and your family about a visit. What does your spring schedule look like?"),
       lead("l2", .contact, "Lee Park", .pending, hoursAgo: 72, program: "Baseball", school: "Tech College"),
       lead("l3", .contact, "Sam Ortiz", .resolved, hoursAgo: 240, program: "Softball", school: "Valley State", interactionId: "i1"),
       lead("l4", .interest, "Pat Kim", .dismissed, hoursAgo: 48, program: "Volleyball", school: "Coastal University")
