@@ -219,6 +219,31 @@ final class InviteJoinViewModelTests: XCTestCase {
     XCTAssertEqual(mockAuthManager.signupCallCount, 0)
   }
 
+  func testSignupAndConnect_playerWithNoDateChosen_isAskedForIt() async {
+    mockFamilyService.stubbedInviteDetails = makeInviteDetails(role: "player")
+    await viewModel.loadInvite()
+    XCTAssertNil(viewModel.signupDateOfBirth, "an assumed 18th birthday would skip a minor's protections")
+    setValidSignupFields()
+    viewModel.signupDateOfBirth = nil
+
+    await viewModel.signupAndConnect()
+
+    XCTAssertEqual(viewModel.signupError, "Enter your date of birth")
+    XCTAssertEqual(mockAuthManager.signupCallCount, 0)
+  }
+
+  func testSignupAndConnect_parentWithNoDate_isNotAskedForIt() async {
+    mockFamilyService.stubbedInviteDetails = makeInviteDetails(role: "parent")
+    await viewModel.loadInvite()
+    setValidSignupFields()
+    viewModel.signupDateOfBirth = nil
+
+    await viewModel.signupAndConnect()
+
+    XCTAssertNil(viewModel.signupError)
+    XCTAssertEqual(mockAuthManager.signupCallCount, 1)
+  }
+
   func testSignupAndConnect_passwordMismatch_setsError() async {
     mockFamilyService.stubbedInviteDetails = makeInviteDetails()
     await viewModel.loadInvite()

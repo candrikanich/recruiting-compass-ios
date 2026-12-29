@@ -327,14 +327,7 @@ private struct SignupDateOfBirthFieldView: View {
           .foregroundStyle(Color.darkSlate)
       }
 
-      DatePicker(
-        "Date of birth",
-        selection: $viewModel.dateOfBirth,
-        in: ...Date.now,
-        displayedComponents: .date
-      )
-      .datePickerStyle(.compact)
-      .labelsHidden()
+      RequiredDateOfBirthField(date: $viewModel.dateOfBirth, accessibilityLabel: String(localized: "Date of birth"))
       .onChange(of: viewModel.dateOfBirth) { _, _ in
         viewModel.validateDateOfBirth()
       }
@@ -647,6 +640,13 @@ private struct SignupCreateAccountButtonView: View {
   @Bindable var viewModel: SignupViewModel
 
   var body: some View {
+    if let blocker = viewModel.submitBlocker {
+      Text(blocker)
+        .font(.brand(.footnote))
+        .foregroundStyle(Color.darkSlate)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityIdentifier("signupBlocker")
+    }
     Button(action: {
       Task {
         await viewModel.signup()
@@ -673,7 +673,7 @@ private struct SignupCreateAccountButtonView: View {
       .disabled(viewModel.isButtonDisabled)
     }
     .accessibilityLabel(viewModel.isLoading ? String(localized: "Creating account, please wait") : String(localized: "Create account"))
-    .accessibilityHint("Double tap to create your account")
+    .accessibilityHint(viewModel.submitBlocker ?? String(localized: "Double tap to create your account"))
   }
 }
 
