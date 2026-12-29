@@ -16,7 +16,6 @@ struct SchoolBasicInfoSheet: View {
             .textContentType(.fullStreetAddress)
 
           TextField("Phone", text: $info.phone)
-            .textContentType(.telephoneNumber)
             .keyboardType(.phonePad)
 
           TextField("Website", text: $info.website)

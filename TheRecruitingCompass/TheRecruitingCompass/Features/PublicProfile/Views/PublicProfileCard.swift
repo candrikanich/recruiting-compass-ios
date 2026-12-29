@@ -180,6 +180,16 @@ struct PublicProfileCard: View {
     }
 
     @ViewBuilder
+    private var initialPlaceholder: some View {
+        ZStack {
+            Color.white.opacity(0.15)
+            Text(String(data.playerName.prefix(1)))
+                .font(.system(size: 44, weight: .semibold))
+                .foregroundStyle(.white)
+        }
+    }
+
+    @ViewBuilder
     private var heroPhoto: some View {
         Group {
             if let photoOverride {
@@ -188,17 +198,14 @@ struct PublicProfileCard: View {
                 AsyncImage(url: url) { phase in
                     if let image = phase.image {
                         image.resizable().scaledToFill()
+                    } else if phase.error != nil {
+                        initialPlaceholder
                     } else {
                         Color.white.opacity(0.15)
                     }
                 }
             } else {
-                ZStack {
-                    Color.white.opacity(0.15)
-                    Text(String(data.playerName.prefix(1)))
-                        .font(.system(size: 44, weight: .semibold))
-                        .foregroundStyle(.white)
-                }
+                initialPlaceholder
             }
         }
         .frame(width: 112, height: 112)

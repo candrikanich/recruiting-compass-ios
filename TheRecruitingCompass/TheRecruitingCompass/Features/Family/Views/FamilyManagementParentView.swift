@@ -116,7 +116,6 @@ struct FamilyManagementParentView: View {
         )
           .textFieldStyle(.roundedBorder)
           .keyboardType(.emailAddress)
-          .textContentType(.emailAddress)
           .autocapitalization(.none)
           .accessibilityLabel(String(localized: "Family member email address"))
 
