@@ -300,6 +300,7 @@ struct PublicTab: View {
                             } label: {
                                 Image(systemName: "xmark.circle.fill")
                             }
+                            .buttonStyle(.tapTarget)
                             .accessibilityLabel(String(localized: "Remove \(tag)"))
                         }
                     }
@@ -337,6 +338,7 @@ struct PublicTab: View {
                     } label: {
                         Image(systemName: "xmark.circle.fill")
                     }
+                    .buttonStyle(.tapTarget)
                     .accessibilityLabel(String(localized: "Remove \(award.title)"))
                 }
             }
@@ -414,6 +416,7 @@ struct PublicTab: View {
                 } label: {
                     Image(systemName: "chevron.up")
                 }
+                .buttonStyle(.tapTarget)
                 .disabled(index == 0)
                 Button {
                     guard index < vm.sections.count - 1 else { return }
@@ -422,6 +425,7 @@ struct PublicTab: View {
                 } label: {
                     Image(systemName: "chevron.down")
                 }
+                .buttonStyle(.tapTarget)
                 .disabled(index == vm.sections.count - 1)
             }
             .font(.brand(.caption))
@@ -437,6 +441,7 @@ struct PublicTab: View {
             } label: {
                 Image(systemName: section.visible ? "eye" : "eye.slash")
             }
+            .buttonStyle(.tapTarget)
             .accessibilityLabel(String(localized: section.visible ? "Hide \(section.key.label)" : "Show \(section.key.label)"))
         }
         .padding(10)

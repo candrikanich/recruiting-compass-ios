@@ -108,7 +108,7 @@ struct CoachDetailHeader: View {
       }
       .contentShape(Rectangle())
     }
-    .buttonStyle(.plain)
+    .buttonStyle(.plainTapTarget)
     .accessibilityLabel(text)
   }
 
@@ -125,7 +125,7 @@ struct CoachDetailHeader: View {
       }
       .contentShape(Rectangle())
     }
-    .buttonStyle(.plain)
+    .buttonStyle(.plainTapTarget)
     .accessibilityLabel("Open \(handle)")
   }
 
@@ -140,6 +140,7 @@ struct CoachDetailHeader: View {
         .background(bg)
         .clipShape(RoundedRectangle(cornerRadius: 10))
     }
+    .buttonStyle(.tapTarget)
     .accessibilityLabel(label)
   }
 }

@@ -51,6 +51,7 @@ struct InboundDraftsView: View {
         Text(errorMessage)
       } actions: {
         Button("Retry") { Task { await viewModel.loadDrafts() } }
+          .buttonStyle(.tapTarget)
       }
     } else if viewModel.drafts.isEmpty {
       emptyState

@@ -32,8 +32,8 @@ struct CollegeDataSection: View {
               .font(.brand(.subheadline))
           }
         }
+        .buttonStyle(.tapTarget)
         .disabled(isLookingUp)
-        .frame(minHeight: 44)
         .accessibilityLabel(String(localized: "Lookup college data from College Scorecard"))
       }
 

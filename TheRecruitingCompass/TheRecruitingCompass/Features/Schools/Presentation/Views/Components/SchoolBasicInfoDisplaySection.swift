@@ -39,6 +39,8 @@ struct SchoolBasicInfoDisplaySection: View {
               Image(systemName: "safari")
                 .font(.brand(.subheadline))
             }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
           }
         } else {
           Text(handle)
@@ -116,6 +118,8 @@ struct SchoolBasicInfoDisplaySection: View {
                 Image(systemName: "safari")
                   .font(.brand(.subheadline))
               }
+              .frame(minHeight: 44)
+              .contentShape(Rectangle())
             }
           } else {
             Text(website)
@@ -163,6 +167,8 @@ struct SchoolBasicInfoDisplaySection: View {
               Image(systemName: "safari")
                 .font(.brand(.subheadline))
             }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
           }
         }
         .accessibilityElement(children: .combine)
@@ -189,6 +195,8 @@ struct SchoolBasicInfoDisplaySection: View {
                 Image(systemName: "safari")
                   .font(.brand(.subheadline))
               }
+              .frame(minHeight: 44)
+              .contentShape(Rectangle())
             }
           } else {
             Text(athleticsUrl)

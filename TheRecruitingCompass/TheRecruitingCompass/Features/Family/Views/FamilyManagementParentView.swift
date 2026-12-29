@@ -46,19 +46,20 @@ struct FamilyManagementParentView: View {
           .accessibilityHint("Enter a code like FAM-XXXXXX")
 
         Button(action: { Task { await viewModel.joinFamily() } }) {
-          if viewModel.isLoading {
-            ProgressView()
-              .progressViewStyle(.circular)
-              .tint(.white)
-          } else {
-            Text("Join family")
+          Group {
+            if viewModel.isLoading {
+              ProgressView()
+                .progressViewStyle(.circular)
+                .tint(.white)
+            } else {
+              Text("Join family")
+            }
           }
+          .frame(maxWidth: .infinity, minHeight: 44)
+          .background(viewModel.isCodeInputValid && !viewModel.isLoading ? Color.accentFill : Color.Brand.slate500)
+          .foregroundStyle(.white)
+          .clipShape(.rect(cornerRadius: 8))
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, FamilyConstants.Spacing.small)
-        .background(viewModel.isCodeInputValid && !viewModel.isLoading ? Color.accentFill : Color.Brand.slate500)
-        .foregroundStyle(.white)
-        .clipShape(.rect(cornerRadius: 8))
         .disabled(!viewModel.isCodeInputValid || viewModel.isLoading)
         .accessibilityLabel(String(localized: "Join family button"))
         .accessibilityHint(
@@ -122,17 +123,19 @@ struct FamilyManagementParentView: View {
         Button {
           Task { await viewModel.sendEmailInvite() }
         } label: {
-          if viewModel.isLoading {
-            ProgressView().tint(.white)
-          } else {
-            Text("Send")
+          Group {
+            if viewModel.isLoading {
+              ProgressView().tint(.white)
+            } else {
+              Text("Send")
+            }
           }
+          .padding(.horizontal, 12)
+          .frame(minWidth: 44, minHeight: 44)
+          .background(viewModel.isEmailInviteValid ? Color.accentColor : Color.Brand.slate500)
+          .foregroundStyle(.white)
+          .clipShape(.rect(cornerRadius: 8))
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(viewModel.isEmailInviteValid ? Color.accentColor : Color.Brand.slate500)
-        .foregroundStyle(.white)
-        .clipShape(.rect(cornerRadius: 8))
         .disabled(!viewModel.isEmailInviteValid || viewModel.isLoading)
         .accessibilityLabel(String(localized: "Send invite"))
         .accessibilityHint(viewModel.isEmailInviteValid
@@ -172,16 +175,16 @@ struct FamilyManagementParentView: View {
             Button("Resend") {
               Task { await viewModel.resendInvitation(invite) }
             }
+            .buttonStyle(.borderedTapTarget)
             .font(.brand(.caption))
-            .buttonStyle(.bordered)
             .accessibilityLabel(String(localized: "Resend invite to \(invite.invitedEmail)"))
 
             Button("Revoke") {
               Task { await viewModel.revokeInvitation(invite) }
             }
+            .buttonStyle(.borderedTapTarget)
             .font(.brand(.caption))
             .foregroundStyle(Color.errorRed)
-            .buttonStyle(.bordered)
             .tint(Color.errorRed)
             .accessibilityLabel(String(localized: "Revoke invite to \(invite.invitedEmail)"))
           }

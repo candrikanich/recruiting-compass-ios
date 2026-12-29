@@ -75,7 +75,7 @@ struct SettingsView: View {
                 Text(showCodeCopied ? String(localized: "Copied!") : String(localized: "Copy"))
                   .font(.brand(.caption, weight: .medium))
               }
-              .buttonStyle(.bordered)
+              .buttonStyle(.borderedTapTarget)
               .disabled(showCodeCopied)
               .accessibilityLabel(
                 showCodeCopied ? String(localized: "Copied to clipboard") : String(localized: "Copy Family Code")
@@ -210,7 +210,7 @@ struct SettingsView: View {
                   Text(copiedFamilyUnitId == entry.familyUnitId ? String(localized: "Copied!") : String(localized: "Copy"))
                     .font(.brand(.caption, weight: .medium))
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.borderedTapTarget)
                 .disabled(copiedFamilyUnitId == entry.familyUnitId)
                 .accessibilityLabel(copiedFamilyUnitId == entry.familyUnitId ? String(localized: "Copied to clipboard") : String(localized: "Copy forwarding address"))
               }

@@ -144,12 +144,14 @@ struct OfferEditForm: View {
           Button("Clear") {
             editData.deadlineDate = nil
           }
+          .buttonStyle(.tapTarget)
           .font(.brand(.caption))
           .foregroundStyle(Color.errorRed)
         } else {
           Button("Set deadline") {
             editData.deadlineDate = .now
           }
+          .buttonStyle(.tapTarget)
           .font(.brand(.subheadline))
         }
       }

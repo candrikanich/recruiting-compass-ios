@@ -20,7 +20,7 @@ struct MetricTypeFilterBar: View {
               .foregroundStyle(isSelected(type) ? .white : .primary)
               .clipShape(Capsule())
           }
-          .frame(minHeight: 44)
+          .buttonStyle(.tapTarget)
           .accessibilityLabel(String(localized: "\(type.displayName) filter"))
           .accessibilityHint(isSelected(type) ? "Currently selected" : "Double tap to filter by \(type.displayName)")
           .accessibilityAddTraits(isSelected(type) ? .isSelected : [])

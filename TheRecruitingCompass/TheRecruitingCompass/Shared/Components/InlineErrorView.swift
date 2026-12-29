@@ -33,7 +33,7 @@ struct InlineErrorView: View {
       if let onRetry {
         Button("Retry", action: onRetry)
           .buttonStyle(.borderedProminent)
-          .frame(minWidth: 44, minHeight: 44)
+          .controlSize(.large)
           .accessibilityLabel(String(localized: "Retry"))
           .accessibilityHint(retryAccessibilityHint ?? "Attempts to load again")
       }

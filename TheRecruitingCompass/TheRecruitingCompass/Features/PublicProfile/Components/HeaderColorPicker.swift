@@ -5,7 +5,7 @@ struct HeaderColorPicker: View {
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 12) {
+            HStack(spacing: 0) {
                 ForEach(HeaderColor.setupSwatches, id: \.self) { color in
                     Circle()
                         .fill(color.color)
@@ -14,12 +14,13 @@ struct HeaderColorPicker: View {
                             Circle()
                                 .strokeBorder(.primary, lineWidth: selection == color ? 3 : 0)
                         )
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                         .onTapGesture { selection = color }
                         .accessibilityLabel(Text(color.label))
                         .accessibilityAddTraits(selection == color ? [.isSelected] : [])
                 }
             }
-            .padding(.vertical, 4)
         }
     }
 }
