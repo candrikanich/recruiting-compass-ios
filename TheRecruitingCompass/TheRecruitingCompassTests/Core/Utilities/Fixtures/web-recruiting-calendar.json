@@ -4,7 +4,7 @@
   "d1Calendars": {
     "MBA": {
       "source": "https://ncaaorg.s3.amazonaws.com/compliance/recruiting/calendar/2026-27/2026-27D1Rec_MBARecruitingCalendar.pdf",
-      "verifiedOn": "2026-08-23",
+      "verifiedOn": "2026-12-29",
       "periods": [
         {
           "type": "contact",
@@ -102,7 +102,7 @@
     },
     "WSB": {
       "source": "https://ncaaorg.s3.amazonaws.com/compliance/recruiting/calendar/2026-27/2026-27D1Rec_WSBRecruitingCalendar.pdf",
-      "verifiedOn": "2026-08-23",
+      "verifiedOn": "2026-12-29",
       "periods": [
         {
           "type": "contact",
@@ -200,7 +200,7 @@
     },
     "MBB": {
       "source": "https://ncaaorg.s3.amazonaws.com/compliance/recruiting/calendar/2026-27/2026-27D1Rec_MBBRecruitingCalendar.pdf",
-      "verifiedOn": "2026-08-23",
+      "verifiedOn": "2026-12-29",
       "periods": [
         {
           "type": "dead",
@@ -267,9 +267,16 @@
         },
         {
           "type": "dead",
-          "start": "2027-05-26",
-          "end": "2027-06-06",
+          "start": "2027-05-22",
+          "end": "2027-06-02",
           "description": "Dead Period",
+          "confidence": "HIGH"
+        },
+        {
+          "type": "evaluation",
+          "start": "2027-06-09",
+          "end": "2027-06-10",
+          "description": "Evaluation Period — for the NBPA Top 100 Camp only",
           "confidence": "HIGH"
         },
         {
@@ -296,15 +303,29 @@
         {
           "type": "dead",
           "start": "2027-07-01",
-          "end": "2027-07-31",
-          "description": "Dead Period (a PSA may not make an unofficial visit in July unless already signed/deposited); contains a carved-out Evaluation sub-window Jul 8–11, 15–18",
+          "end": "2027-07-07",
+          "description": "Dead Period (an athlete may not make an unofficial visit in July unless already signed/deposited)",
           "confidence": "HIGH"
         },
         {
           "type": "evaluation",
           "start": "2027-07-08",
+          "end": "2027-07-11",
+          "description": "Evaluation Period — NCAA certified events, institutional camps, permissible governing body events, and regularly scheduled international scholastic/nonscholastic team practice and competition; begins Thursday 8 AM, ends Sunday 6 PM",
+          "confidence": "HIGH"
+        },
+        {
+          "type": "dead",
+          "start": "2027-07-12",
+          "end": "2027-07-14",
+          "description": "Dead Period (an athlete may not make an unofficial visit in July unless already signed/deposited)",
+          "confidence": "HIGH"
+        },
+        {
+          "type": "evaluation",
+          "start": "2027-07-15",
           "end": "2027-07-18",
-          "description": "Evaluation Period (active only Jul 8–11 and Jul 15–18, carved out of the Jul1–31 dead period) — NCAA certified events, institutional camps, permissible governing body events, and regularly scheduled international scholastic/nonscholastic team practice and competition; begins Thursday 8 AM, ends Sunday 6 PM",
+          "description": "Evaluation Period — NCAA certified events, institutional camps, permissible governing body events, and regularly scheduled international scholastic/nonscholastic team practice and competition; begins Thursday 8 AM, ends Sunday 6 PM",
           "confidence": "HIGH"
         },
         {
@@ -312,6 +333,13 @@
           "start": "2027-07-19",
           "end": "2027-07-25",
           "description": "Quiet Period",
+          "confidence": "HIGH"
+        },
+        {
+          "type": "dead",
+          "start": "2027-07-26",
+          "end": "2027-07-31",
+          "description": "Dead Period (an athlete may not make an unofficial visit in July unless already signed/deposited)",
           "confidence": "HIGH"
         },
         {
@@ -842,7 +870,7 @@
     },
     "WVB": {
       "source": "https://ncaaorg.s3.amazonaws.com/compliance/recruiting/calendar/2026-27/2026-27D1Rec_WVBRecruitingCalendar.pdf",
-      "verifiedOn": "2026-08-23",
+      "verifiedOn": "2026-12-29",
       "periods": [
         {
           "type": "quiet",
@@ -868,7 +896,7 @@
         {
           "type": "quiet",
           "start": "2026-12-01",
-          "end": "2027-01-14",
+          "end": "2027-01-31",
           "description": "Quiet Period — AVCA awards-banquet incidental contact with honorees is permitted (no recruiting conversation)",
           "confidence": "MEDIUM"
         },
@@ -881,59 +909,45 @@
         },
         {
           "type": "contact",
-          "start": "2027-01-15",
+          "start": "2027-02-01",
+          "end": "2027-05-31",
+          "description": "Contact Period — off-campus in-person contact/evaluation permitted",
+          "confidence": "HIGH"
+        },
+        {
+          "type": "quiet",
+          "start": "2027-06-01",
+          "end": "2027-06-24",
+          "description": "Quiet Period — in-person contact only on campus",
+          "confidence": "HIGH"
+        },
+        {
+          "type": "contact",
+          "start": "2027-06-25",
+          "end": "2027-06-28",
+          "description": "Contact Period — off-campus in-person contact/evaluation permitted",
+          "confidence": "HIGH"
+        },
+        {
+          "type": "quiet",
+          "start": "2027-06-29",
+          "end": "2027-07-01",
+          "description": "Quiet Period — in-person contact only on campus",
+          "confidence": "HIGH"
+        },
+        {
+          "type": "contact",
+          "start": "2027-07-02",
+          "end": "2027-07-05",
+          "description": "Contact Period — off-campus in-person contact/evaluation permitted",
+          "confidence": "HIGH"
+        },
+        {
+          "type": "quiet",
+          "start": "2027-07-06",
           "end": "2027-07-31",
-          "description": "Contact Period — off-campus in-person contact/evaluation permitted, minus 6 quiet-period carve-outs",
-          "confidence": "MEDIUM"
-        },
-        {
-          "type": "quiet",
-          "start": "2027-03-01",
-          "end": "2027-03-04",
-          "description": "Quiet Period (carve-out within the Jan–Jul contact window)",
-          "confidence": "MEDIUM"
-        },
-        {
-          "type": "quiet",
-          "start": "2027-03-08",
-          "end": "2027-03-11",
-          "description": "Quiet Period (carve-out)",
-          "confidence": "MEDIUM"
-        },
-        {
-          "type": "quiet",
-          "start": "2027-03-15",
-          "end": "2027-03-18",
-          "description": "Quiet Period (carve-out)",
-          "confidence": "MEDIUM"
-        },
-        {
-          "type": "quiet",
-          "start": "2027-03-22",
-          "end": "2027-03-25",
-          "description": "Quiet Period (carve-out)",
-          "confidence": "MEDIUM"
-        },
-        {
-          "type": "quiet",
-          "start": "2027-03-29",
-          "end": "2027-04-01",
-          "description": "Quiet Period (carve-out)",
-          "confidence": "MEDIUM"
-        },
-        {
-          "type": "quiet",
-          "start": "2027-04-05",
-          "end": "2027-04-08",
-          "description": "Quiet Period (carve-out)",
-          "confidence": "MEDIUM"
-        },
-        {
-          "type": "quiet",
-          "start": "2027-05-01",
-          "end": "2027-06-03",
-          "description": "Quiet Period (carve-out; final one of the year)",
-          "confidence": "MEDIUM"
+          "description": "Quiet Period — in-person contact only on campus",
+          "confidence": "HIGH"
         }
       ],
       "milestones": []
@@ -1248,7 +1262,7 @@
     },
     "Other": {
       "source": "https://ncaaorg.s3.amazonaws.com/compliance/recruiting/calendar/2026-27/2026–27D1Rec_OtherRecruitingCalendar.pdf",
-      "verifiedOn": "2026-08-23",
+      "verifiedOn": "2026-12-29",
       "periods": [
         {
           "type": "dead",
@@ -1262,7 +1276,7 @@
     },
     "OTHER_MSOCCER": {
       "source": "https://ncaaorg.s3.amazonaws.com/compliance/recruiting/calendar/2026-27/2026–27D1Rec_OtherRecruitingCalendar.pdf",
-      "verifiedOn": "2026-08-23",
+      "verifiedOn": "2026-12-29",
       "periods": [
         {
           "type": "dead",
@@ -1290,7 +1304,7 @@
     },
     "OTHER_WSOCCER": {
       "source": "https://ncaaorg.s3.amazonaws.com/compliance/recruiting/calendar/2026-27/2026–27D1Rec_OtherRecruitingCalendar.pdf",
-      "verifiedOn": "2026-08-23",
+      "verifiedOn": "2026-12-29",
       "periods": [
         {
           "type": "dead",
@@ -1317,15 +1331,15 @@
           "type": "dead",
           "start": "2027-07-28",
           "end": "2027-07-31",
-          "description": "For four-year prospective student-athletes, three (3) consecutive weeks starting 21 days following the final date to provide notification of transfer",
-          "confidence": "MEDIUM"
+          "description": "Dead Period",
+          "confidence": "HIGH"
         }
       ],
       "milestones": []
     },
     "OTHER_SWIM": {
       "source": "https://ncaaorg.s3.amazonaws.com/compliance/recruiting/calendar/2026-27/2026–27D1Rec_OtherRecruitingCalendar.pdf",
-      "verifiedOn": "2026-08-23",
+      "verifiedOn": "2026-12-29",
       "periods": [
         {
           "type": "recruiting_shutdown",
@@ -1360,7 +1374,7 @@
     },
     "OTHER_MICEHOCKEY": {
       "source": "https://ncaaorg.s3.amazonaws.com/compliance/recruiting/calendar/2026-27/2026–27D1Rec_OtherRecruitingCalendar.pdf",
-      "verifiedOn": "2026-08-23",
+      "verifiedOn": "2026-12-29",
       "periods": [
         {
           "type": "dead",
@@ -1381,7 +1395,7 @@
     },
     "OTHER_WICEHOCKEY": {
       "source": "https://ncaaorg.s3.amazonaws.com/compliance/recruiting/calendar/2026-27/2026–27D1Rec_OtherRecruitingCalendar.pdf",
-      "verifiedOn": "2026-08-23",
+      "verifiedOn": "2026-12-29",
       "periods": [
         {
           "type": "dead",
@@ -1409,7 +1423,7 @@
     },
     "OTHER_ROWING": {
       "source": "https://ncaaorg.s3.amazonaws.com/compliance/recruiting/calendar/2026-27/2026–27D1Rec_OtherRecruitingCalendar.pdf",
-      "verifiedOn": "2026-08-23",
+      "verifiedOn": "2026-12-29",
       "periods": [
         {
           "type": "dead",
@@ -1430,7 +1444,7 @@
     },
     "OTHER_FIELDHOCKEY": {
       "source": "https://ncaaorg.s3.amazonaws.com/compliance/recruiting/calendar/2026-27/2026–27D1Rec_OtherRecruitingCalendar.pdf",
-      "verifiedOn": "2026-08-23",
+      "verifiedOn": "2026-12-29",
       "periods": [
         {
           "type": "quiet",
@@ -1451,7 +1465,7 @@
     },
     "OTHER_MWRESTLING": {
       "source": "https://ncaaorg.s3.amazonaws.com/compliance/recruiting/calendar/2026-27/2026–27D1Rec_OtherRecruitingCalendar.pdf",
-      "verifiedOn": "2026-08-23",
+      "verifiedOn": "2026-12-29",
       "periods": [
         {
           "type": "dead",
@@ -1473,13 +1487,20 @@
           "end": "2027-03-21",
           "description": "Recruiting Shutdown — Tuesday through Sunday of the NCAA Division I Wrestling Championships",
           "confidence": "HIGH"
+        },
+        {
+          "type": "dead",
+          "start": "2027-07-26",
+          "end": "2027-08-01",
+          "description": "Dead Period — Monday before the National Wrestling Coaches Association Convention through the day of adjournment of the convention",
+          "confidence": "HIGH"
         }
       ],
       "milestones": []
     },
     "OTHER_WWRESTLING": {
       "source": "https://ncaaorg.s3.amazonaws.com/compliance/recruiting/calendar/2026-27/2026–27D1Rec_OtherRecruitingCalendar.pdf",
-      "verifiedOn": "2026-08-23",
+      "verifiedOn": "2026-12-29",
       "periods": [
         {
           "type": "dead",
@@ -1500,7 +1521,7 @@
     },
     "OTHER_WGYM": {
       "source": "https://ncaaorg.s3.amazonaws.com/compliance/recruiting/calendar/2026-27/2026–27D1Rec_OtherRecruitingCalendar.pdf",
-      "verifiedOn": "2026-08-25",
+      "verifiedOn": "2026-12-29",
       "periods": [
         {
           "type": "dead",
@@ -1553,6 +1574,41 @@
         }
       ],
       "milestones": []
+    },
+    "OTHER_WGOLF": {
+      "source": "https://ncaaorg.s3.amazonaws.com/compliance/recruiting/calendar/2026-27/2026–27D1Rec_OtherRecruitingCalendar.pdf",
+      "verifiedOn": "2026-12-29",
+      "periods": [
+        {
+          "type": "dead",
+          "start": "2026-11-09",
+          "end": "2026-11-12",
+          "description": "Dead Period — Monday through Thursday of the initial week for the fall signing date for athletics aid agreements",
+          "confidence": "HIGH"
+        },
+        {
+          "type": "dead",
+          "start": "2026-11-26",
+          "end": "2026-11-29",
+          "description": "Dead Period — Thanksgiving Day through the Sunday immediately after Thanksgiving Day",
+          "confidence": "HIGH"
+        },
+        {
+          "type": "dead",
+          "start": "2026-12-08",
+          "end": "2026-12-10",
+          "description": "Dead Period — Women's Golf Coaches Association National Convention; coaches may still recruit at the showcase and combine held alongside it",
+          "confidence": "HIGH"
+        },
+        {
+          "type": "dead",
+          "start": "2026-12-24",
+          "end": "2026-12-27",
+          "description": "Dead Period",
+          "confidence": "HIGH"
+        }
+      ],
+      "milestones": []
     }
   },
   "d2AllSports": {
@@ -1571,7 +1627,7 @@
   },
   "d3Fallback": {
     "source": "https://ncaaorg.s3.amazonaws.com/compliance/recruiting/calendar/2026-27/2026–27D1Rec_OtherRecruitingCalendar.pdf",
-    "verifiedOn": "2026-08-23",
+    "verifiedOn": "2026-12-29",
     "periods": [
       {
         "type": "dead",
