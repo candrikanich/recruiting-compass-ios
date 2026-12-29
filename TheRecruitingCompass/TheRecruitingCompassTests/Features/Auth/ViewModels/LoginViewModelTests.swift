@@ -91,27 +91,20 @@ final class LoginViewModelTests: XCTestCase {
     XCTAssertTrue(sut.fieldErrors.isEmpty)
   }
 
-  func testBlurringEmailValidatesEmailOnly() {
-    sut.email = "abc"
-    sut.password = ""
-    sut.fieldDidLoseFocus("email")
+  func testFieldErrorsNeverShowTheBanner() async {
+    await sut.login()
     XCTAssertNotNil(sut.fieldErrors[.email])
-    XCTAssertNil(sut.fieldErrors[.password])
-  }
-
-  func testBlurringPasswordValidatesPasswordOnly() {
-    sut.email = "abc"
-    sut.password = ""
-    sut.fieldDidLoseFocus("password")
     XCTAssertNotNil(sut.fieldErrors[.password])
-    XCTAssertNil(sut.fieldErrors[.email])
+    XCTAssertNil(sut.errorMessage)
+    XCTAssertEqual(mockAuthManager.loginCallCount, 0)
   }
 
-  func testBlurWithNothingFocusedDoesNothing() {
-    sut.email = "abc"
-    sut.password = ""
-    sut.fieldDidLoseFocus(nil)
-    XCTAssertTrue(sut.fieldErrors.isEmpty)
+  func testServerErrorStaysWhenFieldErrorsClear() {
+    sut.errorMessage = "Invalid email or password"
+    sut.validateEmail()
+    sut.email = "user@example.com"
+    XCTAssertNil(sut.fieldErrors[.email])
+    XCTAssertEqual(sut.errorMessage, "Invalid email or password")
   }
 
   func testEditingToStillInvalidValueKeepsError() {
@@ -206,11 +199,11 @@ final class LoginViewModelTests: XCTestCase {
     XCTAssertEqual(sut.fieldErrors[.password], "Password is required")
   }
 
-  func testSignInButtonDisabledWhenFormInvalid() {
+  func testSignInButtonStaysEnabledWhenFormInvalid() {
     sut.email = ""
     sut.password = ""
 
-    XCTAssertTrue(sut.isButtonDisabled)
+    XCTAssertFalse(sut.isButtonDisabled)
   }
 
   func testSignInButtonEnabledWhenFormValid() {
@@ -631,7 +624,6 @@ final class LoginViewModelTests: XCTestCase {
     sut.validatePassword()
 
     XCTAssertFalse(sut.isFormValid)
-    XCTAssertTrue(sut.isButtonDisabled)
 
     await sut.login()
 

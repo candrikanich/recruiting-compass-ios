@@ -76,6 +76,20 @@ iOS 26; any API newer than iOS 18 needs an `#available` check with a fallback, a
 
 ---
 
+## Forms & Touch
+
+- Validate on blur (`ValidateOnBlurModifier`), never in `onChange` of the text. Re-check while typing only once an error shows
+  (`didSet` on the view model field). Validate everything on submit and focus the first field in `firstInvalid(in:)`.
+- Error banners are for request and server errors only; field errors sit under their field.
+- Disable Submit only while saving, never for a missing or invalid field.
+- Every submit handler starts with `guard !isLoading`; disabling the button is not enough.
+- Clear a form only after the save succeeds. Show every failure on screen, not only in logs or to VoiceOver.
+- Tap targets are at least 44x44pt without overlapping.
+- Long user text truncates or wraps, with the full value reachable by tap. Check large Dynamic Type sizes.
+- Set `keyboardType`, `textContentType`, capitalization and autocorrection on every field. Turn off autofill for someone
+  else's details.
+- Images have fixed dimensions and a fallback.
+
 ## Creating New Screens
 
 **Xcode project:** This repo uses `PBXFileSystemSynchronizedRootGroup`; new .swift files are included automatically. Do **not** run `scripts/add_files_to_xcode.rb` — it corrupts the project file.

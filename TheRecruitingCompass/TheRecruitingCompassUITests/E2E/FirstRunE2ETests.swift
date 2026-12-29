@@ -190,10 +190,8 @@ final class FirstRunE2ETests: XCTestCase {
       _ = XCTWaiter.wait(for: [XCTestExpectation(description: "focus moves")], timeout: 0.7)
     }
     screen.acceptTerms()
-    let enabled = XCTNSPredicateExpectation(
-      predicate: NSPredicate(format: "isEnabled == true"), object: screen.createAccountButton)
-    if XCTWaiter.wait(for: [enabled], timeout: 10) != .completed {
-      XCTFail("Create account never enabled. Screen was:\n\(String(app.debugDescription.prefix(9000)))")
+    if !screen.submitBlocker.waitForNonExistence(timeout: 10) {
+      XCTFail("The signup form never completed. Screen was:\n\(String(app.debugDescription.prefix(9000)))")
     }
     screen.createAccountButton.tap()
   }
@@ -263,9 +261,7 @@ final class FirstRunE2ETests: XCTestCase {
     screen.selectRole(.parent)
     fillByKeyboard(parent)
     screen.acceptTerms()
-    let enabled = XCTNSPredicateExpectation(
-      predicate: NSPredicate(format: "isEnabled == true"), object: screen.createAccountButton)
-    XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 10), .completed, "Create account never enabled")
+    XCTAssertTrue(screen.submitBlocker.waitForNonExistence(timeout: 10), "The signup form never completed")
     screen.createAccountButton.tap()
   }
 

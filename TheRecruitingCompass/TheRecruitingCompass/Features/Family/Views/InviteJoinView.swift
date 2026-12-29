@@ -352,6 +352,7 @@ private struct InviteJoinSignupSection: View {
           isSecure: false,
           keyboardType: .default,
           textContentType: .givenName,
+          capitalization: .words,
           onBlur: {},
           focusedField: $focusedField,
           fieldID: "firstName"
@@ -367,6 +368,7 @@ private struct InviteJoinSignupSection: View {
           isSecure: false,
           keyboardType: .default,
           textContentType: .familyName,
+          capitalization: .words,
           onBlur: {},
           focusedField: $focusedField,
           fieldID: "lastName"

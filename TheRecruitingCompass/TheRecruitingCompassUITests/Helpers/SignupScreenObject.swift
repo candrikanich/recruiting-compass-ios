@@ -91,6 +91,11 @@ final class SignupScreenObject {
     ).firstMatch
   }
 
+  /// Names what the form still needs; gone once it can be submitted.
+  var submitBlocker: XCUIElement {
+    app.staticTexts["signupBlocker"]
+  }
+
   var signInLink: XCUIElement {
     app.buttons["Sign in to existing account"]
   }

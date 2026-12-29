@@ -89,9 +89,21 @@ final class ForgotPasswordViewModelTests: XCTestCase {
     XCTAssertTrue(sut.isButtonDisabled)
   }
 
-  func testButtonDisabledWhenFormInvalid() {
-    sut.email = ""
-    XCTAssertTrue(sut.isButtonDisabled)
+  func testSubmittingAnEmptyFormShowsTheErrorAndSendsNothing() async {
+    XCTAssertFalse(sut.isButtonDisabled)
+    await sut.sendResetLink()
+    XCTAssertNotNil(sut.fieldErrors[.email])
+    XCTAssertEqual(mockAuthManager.resetEmailCallCount, 0)
+  }
+
+  func testFixingTheEmailClearsItsErrorWhileTyping() {
+    sut.email = "abc"
+    XCTAssertTrue(sut.fieldErrors.isEmpty, "No error before the first check")
+    sut.validateEmail()
+    XCTAssertNotNil(sut.fieldErrors[.email])
+    sut.email = "abc@example.com"
+    XCTAssertNil(sut.fieldErrors[.email])
+    XCTAssertTrue(sut.isFormValid)
   }
 
   func testButtonEnabledWhenFormValid() {
@@ -304,6 +316,18 @@ final class ForgotPasswordViewModelTests: XCTestCase {
     XCTAssertEqual(mockAuthManager.resetEmailCallCount, 3)
     XCTAssertTrue(sut.emailSent)
     XCTAssertEqual(sut.submittedEmail, "user@example.com")
+  }
+
+  // MARK: - Double Submit
+
+  func testSendResetLinkIsIgnoredWhileOneIsSending() async {
+    sut.email = "user@example.com"
+    sut.state = .sending
+
+    await sut.sendResetLink()
+
+    XCTAssertEqual(mockAuthManager.resetEmailCallCount, 0)
+    XCTAssertEqual(sut.state, .sending)
   }
 
   // MARK: - Error Mapping

@@ -44,8 +44,7 @@ struct LoginView: View {
             .padding(.bottom, 32)
           }
           .scrollDismissesKeyboard(.interactively)
-          .keyboardFieldNavigation(focusedField: $focusedField, order: ["email", "password"])
-          .onChange(of: focusedField) { previous, _ in viewModel.fieldDidLoseFocus(previous) }
+          .keyboardFieldNavigation(focusedField: $focusedField, order: fieldOrder.map(\.rawValue))
           .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
             Motion.withMotion(Motion.reveal, reduceMotion: reduceMotion) {
               proxy.scrollTo(LoginView.ScrollAnchor.signInButton, anchor: .bottom)
@@ -69,6 +68,15 @@ struct LoginView: View {
     }
     .navigationDestination(isPresented: $showSignup) {
       SignupView()
+    }
+  }
+
+  private let fieldOrder: [FormFieldKey] = [.email, .password]
+
+  private func signIn() {
+    Task {
+      await viewModel.login()
+      if let field = viewModel.fieldErrors.firstInvalid(in: fieldOrder) { focusedField = field.rawValue }
     }
   }
 
@@ -141,10 +149,10 @@ struct LoginView: View {
       textContentType: .emailAddress,
       onBlur: viewModel.validateEmail,
       focusedField: $focusedField,
-      fieldID: "email"
+      fieldID: FormFieldKey.email.rawValue
     )
     .disabled(viewModel.isLoading)
-    .onSubmit { focusedField = "password" }
+    .onSubmit { focusedField = FormFieldKey.password.rawValue }
   }
 
   @ViewBuilder
@@ -160,14 +168,12 @@ struct LoginView: View {
       textContentType: .password,
       onBlur: viewModel.validatePassword,
       focusedField: $focusedField,
-      fieldID: "password",
+      fieldID: FormFieldKey.password.rawValue,
       submitLabel: .done
     )
     .disabled(viewModel.isLoading)
     .onSubmit {
-      Task {
-        await viewModel.login()
-      }
+      signIn()
     }
   }
 
@@ -210,13 +216,13 @@ struct LoginView: View {
       title: String(localized: "Sign in"),
       loadingTitle: String(localized: "Signing in..."),
       isLoading: viewModel.isLoading,
-      isDisabled: !viewModel.isFormValid,
+      isDisabled: viewModel.isButtonDisabled,
       accessibilityLabelOverride: String(localized: "Sign in to account"),
       loadingAccessibilityLabel: String(localized: "Signing in"),
       accessibilityHint: String(localized: "Sign in with your email and password"),
       loadingAccessibilityHint: String(localized: "Please wait while we verify your credentials")
     ) {
-      Task { await viewModel.login() }
+      signIn()
     }
   }
 

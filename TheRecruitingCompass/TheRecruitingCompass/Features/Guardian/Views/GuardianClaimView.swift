@@ -169,6 +169,7 @@ struct GuardianClaimView: View {
         isSecure: false,
         keyboardType: .default,
         textContentType: .givenName,
+        capitalization: .words,
         onBlur: {},
         focusedField: $focusedField,
         fieldID: "firstName"
@@ -183,6 +184,7 @@ struct GuardianClaimView: View {
         isSecure: false,
         keyboardType: .default,
         textContentType: .familyName,
+        capitalization: .words,
         onBlur: {},
         focusedField: $focusedField,
         fieldID: "lastName"
