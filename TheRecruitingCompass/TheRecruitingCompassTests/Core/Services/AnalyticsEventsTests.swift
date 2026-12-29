@@ -173,6 +173,20 @@ final class AnalyticsEventsTests: XCTestCase {
     XCTAssertEqual(transport.events(named: "signup_completed").first?.properties["role"] as? String, "parent")
   }
 
+  // An invited 13-17: analytics starts off for under-18s (web#2478).
+  func testInvitedMinorSignup_signInFailed_sendsNothing() async {
+    let (auth, supabase) = makeAuthManager()
+    supabase.signUpResult = .failure(AuthError.accountCreatedButSignInFailed("sign-in failed"))
+    let birthday = Calendar.current.date(byAdding: .year, value: -15, to: .now)!
+
+    try? await auth.signup(
+      email: "a@example.com", password: "password123", fullName: "A B", role: .player, familyCode: nil,
+      dateOfBirth: COPPAHelper.makeDateOfBirthFormatter().string(from: birthday), captchaToken: "t"
+    )
+
+    XCTAssertTrue(transport.events(named: "signup_completed").isEmpty)
+  }
+
   func testAdultPlayerSignup_reportsPlayerRole() async throws {
     let (auth, _) = makeAuthManager()
 
@@ -392,7 +406,8 @@ final class AnalyticsEventsTests: XCTestCase {
     return sut
   }
 
-  func testMinorAccountCreated_sessionStepFails_stillCountsOnce() async {
+  // Analytics starts off for under-18s (web#2478), even when the sign-in after signup fails.
+  func testMinorAccountCreated_sessionStepFails_sendsNothingAndStaysOff() async {
     let auth = MockAuthManager()
     auth.shouldThrowEstablishSessionError = true
     let sut = minorSignupViewModel(auth: auth)
@@ -401,7 +416,8 @@ final class AnalyticsEventsTests: XCTestCase {
 
     XCTAssertEqual(auth.establishSessionCallCount, 1, "must reach the session step")
     XCTAssertNotNil(sut.errorMessage)
-    XCTAssertEqual(transport.events(named: "signup_completed").count, 1)
+    XCTAssertTrue(transport.events(named: "signup_completed").isEmpty)
+    XCTAssertTrue(Analytics.isOptedOut)
   }
 
   func testOnboardingStarted_secondAccountOnSameDeviceStillCounts() {

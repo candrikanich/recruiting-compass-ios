@@ -535,7 +535,8 @@ final class SignupViewModelTests: XCTestCase {
     XCTAssertFalse(sut.shouldNavigateToVerifyEmail)
   }
 
-  func testSignupMinor_firesSignupCompletedOnceForPlayer() async {
+  // Analytics starts off for under-18s (web#2478).
+  func testSignupMinor_stopsAnalyticsBeforeSigningInAndSendsNothing() async {
     let harness = AnalyticsHarness()
     defer { harness.restore() }
     let transport = harness.transport
@@ -545,9 +546,10 @@ final class SignupViewModelTests: XCTestCase {
 
     await sut.signup()
 
-    let fired = transport.events(named: "signup_completed")
-    XCTAssertEqual(fired.count, 1)
-    XCTAssertEqual(fired.first?.properties["role"] as? String, "player")
+    XCTAssertEqual(mockAuthManager.establishSessionCallCount, 1)
+    XCTAssertTrue(Analytics.isOptedOut)
+    XCTAssertTrue(transport.events(named: "signup_completed").isEmpty)
+    XCTAssertFalse(transport.order.contains("identify"))
   }
 
   func testSignupMinor_signupCompletedNotFiredWhenGuardianCallThrows() async {

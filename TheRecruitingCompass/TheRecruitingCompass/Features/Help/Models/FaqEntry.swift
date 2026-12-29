@@ -193,8 +193,8 @@ enum FaqEntries {
       question: "Can I turn off analytics?",
       answer: """
         Yes. Turn off Share usage analytics in Settings → Privacy. We stop collecting how you use the app, \
-        and it was never used for advertising. Error reports still reach us so we can fix problems. The \
-        setting follows your account.
+        and it was never used for advertising. Error reports still reach us so we can fix problems. It \
+        starts off for athletes under 18. The setting follows your account.
         """
     )
   ]
