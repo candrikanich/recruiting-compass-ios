@@ -30,10 +30,21 @@ struct ProfileLead: Decodable, Identifiable, Equatable, Sendable {
     case createdAt = "created_at"
   }
 
-  /// "Program · School", skipping whichever is missing; nil when both are.
-  var programAndSchool: String? {
-    let parts = [program, schoolName].compactMap { $0?.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+  /// "Title · Program · School", skipping whichever is missing; nil when all are.
+  var details: String? {
+    let parts = [coachTitle, program, schoolName].compactMap { $0?.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
     return parts.isEmpty ? nil : parts.joined(separator: " · ")
+  }
+
+  var replyEmail: String? {
+    let email = coachEmail?.trimmingCharacters(in: .whitespaces) ?? ""
+    return email.isEmpty ? nil : email
+  }
+
+  /// Same limits as web `ProfileInbox.vue`: shorter notes show in full, so "Show more" never opens nothing.
+  var hasLongNote: Bool {
+    guard let note else { return false }
+    return note.count > 140 || note.components(separatedBy: "\n").count > 3
   }
 }
 
