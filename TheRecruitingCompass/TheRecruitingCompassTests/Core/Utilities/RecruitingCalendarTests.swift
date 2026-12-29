@@ -99,23 +99,41 @@ final class RecruitingCalendarTests: XCTestCase {
     // milestone, and `dateISO`'s year (2026) stands in for "currentYear".
     func test_upcomingMilestones_underclassman_excludesSigning() {
         let milestones = RecruitingCalendar.upcomingMilestones(
-            "2026-01-01", sport: "Baseball", division: "D1", graduationYear: 2030 // frosh: 2026+4
+            "2026-01-01", sport: "Baseball", division: "D1", graduationYear: 2029 // freshman in January 2026
         )
         XCTAssertFalse(milestones.contains { $0.type == .signing })
     }
 
-    func test_upcomingMilestones_senior_includesSigning() {
-        let milestones = RecruitingCalendar.upcomingMilestones(
-            "2026-01-01", sport: "Baseball", division: "D1", graduationYear: 2029 // senior: 2026+3
-        )
-        XCTAssertTrue(milestones.contains { $0.type == .signing })
+    private func milestoneTypes(classOf graduationYear: Int, on dateISO: String) -> Set<MilestoneType> {
+        Set(RecruitingCalendar.upcomingMilestones(
+            dateISO, sport: "Baseball", division: "D1", graduationYear: graduationYear, limit: 50
+        ).map(\.type))
     }
 
-    func test_upcomingMilestones_junior_excludesSigning() {
-        let milestones = RecruitingCalendar.upcomingMilestones(
-            "2026-01-01", sport: "Baseball", division: "D1", graduationYear: 2028 // junior: 2026+2
-        )
-        XCTAssertFalse(milestones.contains { $0.type == .signing })
+    func test_upcomingMilestones_senior_getsSigningAndApplications() {
+        let types = milestoneTypes(classOf: 2027, on: "2026-09-01")
+        XCTAssertTrue(types.isSuperset(of: [.signing, .application]))
+    }
+
+    func test_upcomingMilestones_junior_getsApplicationsNotSigning() {
+        let types = milestoneTypes(classOf: 2028, on: "2026-09-01")
+        XCTAssertTrue(types.contains(.application))
+        XCTAssertFalse(types.contains(.signing))
+    }
+
+    func test_upcomingMilestones_underclassmen_getTestsOnly() {
+        for year in [2029, 2030] {
+            XCTAssertEqual(milestoneTypes(classOf: year, on: "2026-09-01"), [.test], "class of \(year)")
+        }
+    }
+
+    func test_upcomingMilestones_seniorStaysSeniorAfterNewYear() {
+        XCTAssertTrue(milestoneTypes(classOf: 2027, on: "2027-01-05").contains(.application))
+    }
+
+    func test_upcomingMilestones_classMovesUpOnJuly1() {
+        XCTAssertFalse(milestoneTypes(classOf: 2027, on: "2026-06-30").contains(.signing))
+        XCTAssertTrue(milestoneTypes(classOf: 2027, on: "2026-07-01").contains(.signing))
     }
 
     func test_upcomingMilestones_noGraduationYear_unfiltered() {
