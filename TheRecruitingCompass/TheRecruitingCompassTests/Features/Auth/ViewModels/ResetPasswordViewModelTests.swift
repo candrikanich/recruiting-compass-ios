@@ -374,6 +374,19 @@ final class ResetPasswordViewModelTests: XCTestCase {
     XCTAssertEqual(sut.state, .success)
   }
 
+  // MARK: - Double Submit
+
+  func testResetPasswordIsIgnoredWhileOneIsSaving() async {
+    sut.newPassword = "StrongPass1"
+    sut.confirmPassword = "StrongPass1"
+    sut.state = .resetting
+
+    await sut.resetPassword()
+
+    XCTAssertEqual(mockAuthManager.updatePasswordCallCount, 0)
+    XCTAssertEqual(sut.state, .resetting)
+  }
+
   // MARK: - Error Messages
 
   func testErrorMessageContentForDifferentErrors() async {

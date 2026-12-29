@@ -318,6 +318,18 @@ final class ForgotPasswordViewModelTests: XCTestCase {
     XCTAssertEqual(sut.submittedEmail, "user@example.com")
   }
 
+  // MARK: - Double Submit
+
+  func testSendResetLinkIsIgnoredWhileOneIsSending() async {
+    sut.email = "user@example.com"
+    sut.state = .sending
+
+    await sut.sendResetLink()
+
+    XCTAssertEqual(mockAuthManager.resetEmailCallCount, 0)
+    XCTAssertEqual(sut.state, .sending)
+  }
+
   // MARK: - Error Mapping
 
   func testErrorMappingForDifferentAuthErrors() async {

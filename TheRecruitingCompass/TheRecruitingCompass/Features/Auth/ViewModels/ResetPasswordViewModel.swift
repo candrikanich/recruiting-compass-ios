@@ -88,6 +88,7 @@ final class ResetPasswordViewModel {
   }
 
   func resetPassword() async {
+    guard !isLoading else { return }
     guard validateAndPrepareForm() else {
       state = .form
       return

@@ -75,6 +75,7 @@ final class ForgotPasswordViewModel {
   }
 
   func sendResetLink() async {
+    guard !isLoading else { return }
     guard validateAndPrepareForm() else { return }
 
     state = .sending
