@@ -18,20 +18,17 @@ final class RecruitingCalendarWidgetTests: XCTestCase {
   }
 
   func test_currentPeriod_showsLooserDaysTheNCAACutsOutOfStricterOnes() {
-    let expected: [(NcaaCalendarKey, String, PeriodType)] = [
-      (.MBB, "2027-07-07", .dead),
-      (.MBB, "2027-07-08", .evaluation),
-      (.MBB, "2027-07-13", .dead),
-      (.MBB, "2027-07-20", .quiet),
-      (.WVB, "2027-06-24", .quiet),
-      (.WVB, "2027-06-25", .contact),
-      (.WVB, "2027-07-06", .quiet),
-      (.OTHER_MWRESTLING, "2027-07-26", .dead)
+    let expected: [NcaaCalendarKey: [String: PeriodType]] = [
+      .MBB: ["2027-07-07": .dead, "2027-07-08": .evaluation, "2027-07-13": .dead, "2027-07-20": .quiet],
+      .WVB: ["2027-06-24": .quiet, "2027-06-25": .contact, "2027-07-06": .quiet],
+      .OTHER_MWRESTLING: ["2027-07-26": .dead]
     ]
-    for (key, day, type) in expected {
+    for (key, days) in expected {
       let periods = RecruitingCalendar.calendarFor(key: key).periods
-      XCTAssertEqual(
-        RecruitingCalendarWidget.currentPeriod(in: periods, todayISO: day)?.type, type, "\(key) \(day)")
+      for (day, type) in days {
+        XCTAssertEqual(
+          RecruitingCalendarWidget.currentPeriod(in: periods, todayISO: day)?.type, type, "\(key) \(day)")
+      }
     }
   }
 
