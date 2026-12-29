@@ -5,8 +5,8 @@ import SwiftUI
 struct GuardianClaimView: View {
   @State private var viewModel: GuardianClaimViewModel
   @FocusState private var focusedField: String?
-  @State private var presentedLegal: LegalDocument?
   @Environment(\.dismiss) private var dismiss
+  private static let errorID = "guardianClaim.error"
 
   init(viewModel: GuardianClaimViewModel) {
     _viewModel = State(initialValue: viewModel)
@@ -14,23 +14,29 @@ struct GuardianClaimView: View {
 
   var body: some View {
     NavigationStack {
-      ScrollView {
-        VStack(alignment: .leading, spacing: 16) {
-          switch viewModel.state {
-          case .loading:
-            ProgressView()
-              .frame(maxWidth: .infinity)
-              .padding(.top, 40)
-          case .error(let message):
-            Text(message)
-              .foregroundStyle(Color.errorRed)
-          case .confirmed:
-            confirmedContent
-          case .loaded(let details):
-            loadedContent(details)
+      ScrollViewReader { scroll in
+        ScrollView {
+          VStack(alignment: .leading, spacing: 16) {
+            switch viewModel.state {
+            case .loading:
+              ProgressView()
+                .frame(maxWidth: .infinity)
+                .padding(.top, 40)
+            case .error(let message):
+              Text(message)
+                .foregroundStyle(Color.errorRed)
+            case .confirmed:
+              confirmedContent
+            case .loaded(let details):
+              loadedContent(details)
+            }
           }
+          .padding(24)
         }
-        .padding(24)
+        // A request error sits at the top, out of sight of the button that caused it.
+        .onChange(of: viewModel.errorMessage) { _, message in
+          if message != nil { withAnimation { scroll.scrollTo(Self.errorID, anchor: .top) } }
+        }
       }
       .navigationTitle("Confirm account")
       .navigationBarTitleDisplayMode(.inline)
@@ -40,7 +46,6 @@ struct GuardianClaimView: View {
         }
       }
       .task { await viewModel.load() }
-      .sheet(item: $presentedLegal) { $0.view }
     }
   }
 
@@ -67,6 +72,7 @@ struct GuardianClaimView: View {
         Text(errorMessage)
           .font(.brand(.caption))
           .foregroundStyle(Color.errorRed)
+          .id(Self.errorID)
       }
 
       if viewModel.isAuthenticated && !viewModel.isAuthenticatedAsGuardian {
@@ -76,6 +82,7 @@ struct GuardianClaimView: View {
         SignOutButton(role: .destructive, action: viewModel.signOutToSwitchAccount) { Text("Sign out") }
           .buttonStyle(.bordered)
       } else if viewModel.isAuthenticated {
+        consent(details)
         Button(action: { Task { await viewModel.confirm() } }) {
           if viewModel.isConfirming {
             ProgressView().tint(.white)
@@ -91,6 +98,14 @@ struct GuardianClaimView: View {
         signInForm(details)
       }
     }
+  }
+
+  private func consent(_ details: GuardianClaimDetails) -> some View {
+    GuardianConsentView(
+      athleteName: details.playerName,
+      isAccepted: $viewModel.consentAccepted,
+      error: viewModel.consentError
+    )
   }
 
   @ViewBuilder
@@ -132,6 +147,8 @@ struct GuardianClaimView: View {
         focusedField = nil
         Task { await viewModel.confirm() }
       }
+
+      consent(details)
 
       Button(action: { Task { await viewModel.confirm() } }) {
         if viewModel.isConfirming {
@@ -192,11 +209,7 @@ struct GuardianClaimView: View {
       .onSubmit { focusedField = "signupPassword" }
       signupPasswordFields
 
-      TermsCheckbox(
-        isChecked: $viewModel.signupAgreeToTerms,
-        onTermsPressed: { presentedLegal = .termsOfService },
-        onPrivacyPressed: { presentedLegal = .privacyPolicy }
-      )
+      consent(details)
 
       Button(
         action: { Task { await viewModel.createAccountAndConfirm() } },

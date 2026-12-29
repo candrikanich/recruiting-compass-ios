@@ -29,6 +29,7 @@ final class MockGuardianService: GuardianManaging, @unchecked Sendable {
   private(set) var capturedResolveClaimToken: String?
   private(set) var capturedAcceptClaimToken: String?
   private(set) var capturedResendEmails: [String?] = []
+  private(set) var capturedAcceptClaimConsents: [Bool] = []
 
   private(set) var capturedSignupMinorGraduationYear: Int?
   private(set) var capturedSignupMinorPrimarySport: String?
@@ -73,8 +74,9 @@ final class MockGuardianService: GuardianManaging, @unchecked Sendable {
     return mockClaimDetails
   }
 
-  func acceptClaim(token: String, accessToken: String) async throws -> GuardianClaimAcceptResult {
+  func acceptClaim(token: String, accessToken: String, consentAccepted: Bool) async throws -> GuardianClaimAcceptResult {
     acceptClaimCallCount += 1
+    capturedAcceptClaimConsents.append(consentAccepted)
     capturedAcceptClaimToken = token
     if shouldThrowAcceptClaimError { throw mockErrorToThrow }
     return mockAcceptResult

@@ -41,12 +41,94 @@ final class GuardianClaimViewTests: XCTestCase {
     XCTAssertFalse(texts.contains("First name"), "Got \(texts)")
   }
 
+  // MARK: - Consent block (ios#878)
+
+  private static let statement = "I am Alex Player's parent or legal guardian. I consent to their use of "
+    + "The Recruiting Compass, and I agree to the Terms and Privacy Policy for myself and on their behalf."
+  private static let consentTexts = [
+    "What you're agreeing to", "Once you confirm, Alex Player can:", "message college coaches",
+    "publish a recruiting profile that anyone with the link can view", "Read the", "Terms", "Privacy Policy",
+    statement
+  ]
+  private static let oldLabel = "I agree to the Terms of Service and Privacy Policy"
+
+  private func signedInViewModel(email: String = "guardian@example.com") -> GuardianClaimViewModel {
+    let auth = MockAuthManager()
+    auth.isAuthenticated = true
+    auth.user = User(
+      id: "g1", email: email, emailConfirmedAt: nil, fullName: "Guardian",
+      createdAt: "2026-01-01T00:00:00Z", updatedAt: "2026-01-01T00:00:00Z", role: .parent, dateOfBirth: nil)
+    let service = MockGuardianService()
+    service.mockClaimDetails = details
+    let viewModel = GuardianClaimViewModel(
+      token: "t", guardianService: service, authManager: auth,
+      turnstileTokenProvider: MockTurnstileTokenProvider(), announcer: MockAccessibilityAnnouncer())
+    viewModel.state = .loaded(details)
+    return viewModel
+  }
+
+  private func assertShowsConsentBlock(
+    _ viewModel: GuardianClaimViewModel, _ path: String, file: StaticString = #filePath, line: UInt = #line
+  ) {
+    let texts = renderedTexts(of: GuardianClaimView(viewModel: viewModel))
+    for expected in Self.consentTexts {
+      XCTAssertTrue(texts.contains(expected), "\(path) is missing \(expected), got \(texts)", file: file, line: line)
+    }
+    XCTAssertFalse(texts.contains(Self.oldLabel), "\(path) still shows the old checkbox", file: file, line: line)
+  }
+
+  func testConsentBlockShowsWhenAlreadySignedIn() {
+    assertShowsConsentBlock(signedInViewModel(), "Signed in")
+  }
+
+  func testConsentBlockShowsOnTheSignInForm() {
+    assertShowsConsentBlock(makeViewModel(creatingAccount: false), "Sign in")
+  }
+
+  func testConsentBlockShowsOnTheCreateAccountForm() {
+    assertShowsConsentBlock(makeViewModel(creatingAccount: true), "Create account")
+  }
+
+  func testNoConsentBlockForTheWrongAccount() {
+    let texts = renderedTexts(of: GuardianClaimView(viewModel: signedInViewModel(email: "other@example.com")))
+
+    XCTAssertFalse(texts.contains(Self.statement), "Got \(texts)")
+  }
+
+  func testNoConsentBlockForAnUnusableLink() {
+    let service = MockGuardianService()
+    service.shouldThrowResolveClaimError = true
+    let viewModel = GuardianClaimViewModel(
+      token: "t", guardianService: service, authManager: MockAuthManager(),
+      turnstileTokenProvider: MockTurnstileTokenProvider())
+
+    let texts = renderedTexts(of: GuardianClaimView(viewModel: viewModel))
+
+    XCTAssertFalse(texts.contains("What you're agreeing to"), "Got \(texts)")
+  }
+
+  func testMissingConsentErrorIsShown() async {
+    let viewModel = signedInViewModel()
+    await viewModel.confirm()
+
+    let texts = renderedTexts(of: GuardianClaimView(viewModel: viewModel))
+
+    XCTAssertTrue(texts.contains("Please tick the box to confirm Alex Player's account."), "Got \(texts)")
+  }
+
+  func testSignupCheckboxWordingIsUnchanged() {
+    let texts = renderedTexts(of: TermsCheckbox(
+      isChecked: .constant(false), onTermsPressed: {}, onPrivacyPressed: {}))
+
+    XCTAssertTrue(texts.contains(Self.oldLabel), "Got \(texts)")
+  }
+
   // MARK: - Helpers
 
   private func renderedTexts(of view: some View) -> [String] {
     AccessibilityAutomation.require()
     let host = UIHostingController(rootView: view)
-    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 2400))
     window.rootViewController = host
     window.makeKeyAndVisible()
     host.view.layoutIfNeeded()

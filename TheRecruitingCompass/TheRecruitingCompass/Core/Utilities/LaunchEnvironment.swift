@@ -116,4 +116,17 @@ enum LaunchEnvironment {
     nil
     #endif
   }
+
+  /// Debug-only: `--guardian-claim-gallery signedIn|signedOut` launches the guardian claim screen over a made-up claim,
+  /// no backend. Nil in Release, so the argument is inert there.
+  static func guardianClaimGalleryScenario(arguments: [String]) -> String? {
+    #if DEBUG
+    guard let flag = arguments.firstIndex(of: "--guardian-claim-gallery"), arguments.indices.contains(flag + 1) else {
+      return nil
+    }
+    return arguments[flag + 1]
+    #else
+    nil
+    #endif
+  }
 }

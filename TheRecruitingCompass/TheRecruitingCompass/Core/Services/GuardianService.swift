@@ -46,6 +46,10 @@ private struct SignupMinorBody: Encodable {
   let zipCode: String?
 }
 
+private struct AcceptClaimBody: Encodable {
+  let consentAccepted: Bool
+}
+
 private struct ResendBody: Encodable {
   let guardianEmail: String?
 }
@@ -71,8 +75,8 @@ protocol GuardianManaging: Sendable {
   func resolveClaim(token: String) async throws -> GuardianClaimDetails
 
   /// Confirms a claim. Requires the guardian to be signed in with the
-  /// matching email — enforced server-side.
-  func acceptClaim(token: String, accessToken: String) async throws -> GuardianClaimAcceptResult
+  /// matching email — enforced server-side. `consentAccepted` is the consent box as it stands.
+  func acceptClaim(token: String, accessToken: String, consentAccepted: Bool) async throws -> GuardianClaimAcceptResult
 }
 
 /// REST client for the guardian-linked-signup feature, hitting this app's
@@ -119,9 +123,11 @@ struct GuardianServiceImpl: GuardianManaging {
     return try JSONDecoder().decode(GuardianClaimDetails.self, from: data)
   }
 
-  func acceptClaim(token: String, accessToken: String) async throws -> GuardianClaimAcceptResult {
+  func acceptClaim(token: String, accessToken: String, consentAccepted: Bool) async throws -> GuardianClaimAcceptResult {
     let escaped = token.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? token
-    let data = try await request("api/guardian/claim/\(escaped)/accept", method: "POST", body: Optional<Int>.none, accessToken: accessToken)
+    let data = try await request(
+      "api/guardian/claim/\(escaped)/accept", method: "POST",
+      body: AcceptClaimBody(consentAccepted: consentAccepted), accessToken: accessToken)
     return try JSONDecoder().decode(GuardianClaimAcceptResult.self, from: data)
   }
 
