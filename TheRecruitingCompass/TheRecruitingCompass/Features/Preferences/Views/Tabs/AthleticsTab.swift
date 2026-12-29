@@ -359,7 +359,7 @@ struct AthleticsTab: View {
             } label: {
                 Image(systemName: "chevron.up")
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainTapTarget)
             .disabled(index == 0 || viewModel.isReadOnly)
             .accessibilityLabel(String(localized: "Move \(pos) up"))
 
@@ -368,7 +368,7 @@ struct AthleticsTab: View {
             } label: {
                 Image(systemName: "chevron.down")
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainTapTarget)
             .disabled(index == count - 1 || viewModel.isReadOnly)
             .accessibilityLabel(String(localized: "Move \(pos) down"))
         }

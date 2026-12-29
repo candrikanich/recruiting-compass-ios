@@ -152,17 +152,19 @@ struct FamilyManagementPlayerView: View {
         Button {
           Task { await viewModel.sendEmailInvite() }
         } label: {
-          if viewModel.isLoading {
-            ProgressView().tint(.white)
-          } else {
-            Text("Send")
+          Group {
+            if viewModel.isLoading {
+              ProgressView().tint(.white)
+            } else {
+              Text("Send")
+            }
           }
+          .padding(.horizontal, 12)
+          .frame(minWidth: 44, minHeight: 44)
+          .background(viewModel.isEmailInviteValid ? Color.accentColor : Color.Brand.slate500)
+          .foregroundStyle(.white)
+          .clipShape(.rect(cornerRadius: 8))
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(viewModel.isEmailInviteValid ? Color.accentColor : Color.Brand.slate500)
-        .foregroundStyle(.white)
-        .clipShape(.rect(cornerRadius: 8))
         .disabled(!viewModel.isEmailInviteValid || viewModel.isLoading)
         .accessibilityLabel(String(localized: "Send invite"))
         .accessibilityHint(viewModel.isEmailInviteValid
@@ -202,16 +204,16 @@ struct FamilyManagementPlayerView: View {
             Button("Resend") {
               Task { await viewModel.resendInvitation(invite) }
             }
+            .buttonStyle(.borderedTapTarget)
             .font(.brand(.caption))
-            .buttonStyle(.bordered)
             .accessibilityLabel(String(localized: "Resend invite to \(invite.invitedEmail)"))
 
             Button("Revoke") {
               Task { await viewModel.revokeInvitation(invite) }
             }
+            .buttonStyle(.borderedTapTarget)
             .font(.brand(.caption))
             .foregroundStyle(Color.errorRed)
-            .buttonStyle(.bordered)
             .tint(Color.errorRed)
             .accessibilityLabel(String(localized: "Revoke invite to \(invite.invitedEmail)"))
           }

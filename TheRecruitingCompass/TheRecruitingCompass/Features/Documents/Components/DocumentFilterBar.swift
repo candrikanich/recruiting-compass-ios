@@ -25,7 +25,7 @@ struct DocumentFilterBar: View {
               .font(.brand(.caption))
           }
           .padding(.horizontal, 12)
-          .padding(.vertical, 8)
+          .frame(minHeight: 44)
           .background(Color(.systemGray5))
           .clipShape(.rect(cornerRadius: 8))
         }
@@ -49,6 +49,7 @@ struct DocumentFilterBar: View {
           }
           .font(.brand(.subheadline))
         }
+        .buttonStyle(.tapTarget)
         .accessibilityLabel(String(localized: activeFilterCount > 0 ? "Filter documents. \(activeFilterCount) filters active." : "Filter documents"))
 
         Spacer()
@@ -84,6 +85,7 @@ struct DocumentFilterBar: View {
         Button("Clear filters", role: .destructive) {
           onClearFilters()
         }
+        .buttonStyle(.tapTarget)
         .font(.brand(.caption))
       }
     }

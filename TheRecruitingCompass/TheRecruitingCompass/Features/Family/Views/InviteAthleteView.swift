@@ -39,18 +39,19 @@ struct InviteAthleteView: View {
           Button {
             Task { await viewModel.sendInvite() }
           } label: {
-            if viewModel.isLoading {
-              ProgressView().tint(.white)
-            } else {
-              Text("Send invite")
-                .font(.brand(.callout, weight: .semibold))
+            Group {
+              if viewModel.isLoading {
+                ProgressView().tint(.white)
+              } else {
+                Text("Send invite")
+                  .font(.brand(.callout, weight: .semibold))
+              }
             }
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .foregroundStyle(.white)
+            .background(Color.accentFill)
+            .clipShape(.rect(cornerRadius: 8))
           }
-          .frame(maxWidth: .infinity)
-          .frame(minHeight: 48)
-          .foregroundStyle(.white)
-          .background(Color.accentFill)
-          .clipShape(.rect(cornerRadius: 8))
           .opacity(!viewModel.isInviteStepValid || viewModel.isLoading ? 0.5 : 1)
           .disabled(!viewModel.isInviteStepValid || viewModel.isLoading)
           .accessibilityLabel(String(localized: "Send invite"))

@@ -56,9 +56,7 @@ struct CoachesPresentSection: View {
               Image(systemName: "minus.circle.fill")
                 .foregroundStyle(Color.errorRed)
             }
-            .buttonStyle(.plain)
-            .frame(minWidth: 44, minHeight: 44)
-            .contentShape(Rectangle())
+            .buttonStyle(.plainTapTarget)
             .accessibilityLabel(String(localized: "Remove \(coach.fullName)"))
           }
         }

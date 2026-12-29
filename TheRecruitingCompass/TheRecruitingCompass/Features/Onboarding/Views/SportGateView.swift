@@ -126,17 +126,18 @@ struct SportGateView: View {
             }
           }
         } label: {
-          if viewModel.isSaving {
-            ProgressView().tint(.white)
-          } else {
-            Text("Continue")
+          Group {
+            if viewModel.isSaving {
+              ProgressView().tint(.white)
+            } else {
+              Text("Continue")
+            }
           }
+          .frame(maxWidth: .infinity, minHeight: 48)
+          .background(viewModel.canSave ? Color.accentColor : Color.Brand.slate500)
+          .foregroundStyle(.white)
+          .clipShape(RoundedRectangle(cornerRadius: 8))
         }
-        .frame(maxWidth: .infinity)
-        .frame(height: 48)
-        .background(viewModel.canSave ? Color.accentColor : Color.Brand.slate500)
-        .foregroundStyle(.white)
-        .clipShape(RoundedRectangle(cornerRadius: 8))
         .disabled(!viewModel.canSave)
 
         Spacer()

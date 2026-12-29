@@ -38,35 +38,18 @@ struct MetricHistoryCard: View {
         Spacer()
 
         HStack(spacing: 8) {
-          Button(action: onTogglePrimary) {
+          rowButton(
+            tint: metric.isPrimary ? Color.accentPrimary : Color.secondary,
+            fill: Color.accentPrimary.opacity(metric.isPrimary ? 0.18 : 0.1),
+            action: onTogglePrimary
+          ) {
             Image(systemName: metric.isPrimary ? "star.fill" : "star")
           }
-          .font(.brand(.caption))
-          .fontWeight(.semibold)
-          .padding(.horizontal, 10)
-          .padding(.vertical, 6)
-          .background(Color.accentPrimary.opacity(metric.isPrimary ? 0.18 : 0.1))
-          .foregroundStyle(metric.isPrimary ? Color.accentPrimary : Color.secondary)
-          .clipShape(RoundedRectangle(cornerRadius: 8))
           .accessibilityLabel(primaryButtonLabel)
 
-          Button("Edit", action: onEdit)
-            .font(.brand(.caption))
-            .fontWeight(.semibold)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .background(Color.accentPrimary.opacity(0.1))
-            .foregroundStyle(Color.accentPrimary)
-            .clipShape(RoundedRectangle(cornerRadius: 8))
+          rowButton(tint: .accentPrimary, fill: Color.accentPrimary.opacity(0.1), action: onEdit) { Text("Edit") }
 
-          Button("Delete", action: onDelete)
-            .font(.brand(.caption))
-            .fontWeight(.semibold)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .background(Color.errorRed.opacity(0.1))
-            .foregroundStyle(Color.errorRed)
-            .clipShape(RoundedRectangle(cornerRadius: 8))
+          rowButton(tint: .errorRed, fill: Color.errorRed.opacity(0.1), action: onDelete) { Text("Delete") }
         }
       }
 
@@ -111,5 +94,20 @@ struct MetricHistoryCard: View {
         ? String(localized: "\(metric.displayName), \(metric.formattedValue), headline metric, recorded \(metric.formattedDate)")
         : String(localized: "\(metric.displayName), \(metric.formattedValue), recorded \(metric.formattedDate)")
     )
+  }
+
+  private func rowButton<Label: View>(
+    tint: Color, fill: Color, action: @escaping () -> Void, @ViewBuilder label: () -> Label
+  ) -> some View {
+    Button(action: action) {
+      label()
+        .font(.brand(.caption))
+        .fontWeight(.semibold)
+        .padding(.horizontal, 10)
+        .frame(minWidth: 44, minHeight: 44)
+        .background(fill)
+        .foregroundStyle(tint)
+        .clipShape(RoundedRectangle(cornerRadius: 8))
+    }
   }
 }

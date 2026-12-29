@@ -22,7 +22,7 @@ struct DateRangeToolbar: View {
               .foregroundStyle(isSelected(range) ? .white : Color.darkSlate)
               .clipShape(Capsule())
           }
-          .frame(minHeight: 44)
+          .buttonStyle(.tapTarget)
           .accessibilityLabel(String(localized: "Filter by \(range.displayName)"))
           .accessibilityHint(isSelected(range) ? "Currently selected" : "Double tap to filter by \(range.displayName)")
           .accessibilityAddTraits(isSelected(range) ? .isSelected : [])
@@ -43,7 +43,7 @@ struct DateRangeToolbar: View {
           .foregroundStyle(isCustomSelected ? .white : Color.darkSlate)
           .clipShape(Capsule())
         }
-        .frame(minHeight: 44)
+        .buttonStyle(.tapTarget)
         .accessibilityLabel(String(localized: "Select custom date range"))
         .accessibilityHint(isCustomSelected ? "Currently selected" : "Double tap to select a custom date range")
         .accessibilityAddTraits(isCustomSelected ? .isSelected : [])
