@@ -42,6 +42,7 @@ struct FilterChipContainer<Content: View>: View {
     Button("Clear all") {
       onClearAll()
     }
+    .buttonStyle(.tapTarget)
     .font(.brand(.subheadline))
     .fontWeight(style == .filled ? .medium : .regular)
     .foregroundStyle(clearAllColor)

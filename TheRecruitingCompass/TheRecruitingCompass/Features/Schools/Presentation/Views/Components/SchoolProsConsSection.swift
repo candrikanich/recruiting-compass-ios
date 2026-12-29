@@ -56,8 +56,8 @@ struct SchoolProsConsSection: View {
                   .accessibilityHidden(true)
               }
             }
+            .buttonStyle(.tapTarget)
             .accessibilityIdentifier("add-pro-button")
-            .frame(minWidth: 44, minHeight: 44)
             .disabled(newPro.trimmingCharacters(in: .whitespaces).isEmpty || isAddingPro)
             .accessibilityLabel(isAddingPro ? String(localized: "Adding pro") : String(localized: "Add pro"))
           }
@@ -101,8 +101,8 @@ struct SchoolProsConsSection: View {
                   .accessibilityHidden(true)
               }
             }
+            .buttonStyle(.tapTarget)
             .accessibilityIdentifier("add-con-button")
-            .frame(minWidth: 44, minHeight: 44)
             .disabled(newCon.trimmingCharacters(in: .whitespaces).isEmpty || isAddingCon)
             .accessibilityLabel(isAddingCon ? String(localized: "Adding con") : String(localized: "Add con"))
           }

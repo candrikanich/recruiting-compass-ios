@@ -11,6 +11,15 @@ struct NewOfferFormState: Sendable {
   var deadlineDate: Date = Calendar.current.date(byAdding: .month, value: 1, to: Date.now) ?? Date.now
   var notes: String = ""
 
+  /// The percentage as typed. Blank means none, and anything over 100 is kept so validation can say so.
+  var scholarshipPercentageText: String {
+    get { scholarshipPercentage == 0 ? "" : String(scholarshipPercentage) }
+    set {
+      let whole = newValue.prefix { $0 != "." && $0 != "," }
+      scholarshipPercentage = Int(whole.filter(\.isNumber).prefix(4)) ?? 0
+    }
+  }
+
   var validationErrors: [String] {
     var errors: [String] = []
     if schoolId == nil {

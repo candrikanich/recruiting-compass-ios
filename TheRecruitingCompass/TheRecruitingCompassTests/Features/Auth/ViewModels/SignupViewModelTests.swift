@@ -40,9 +40,7 @@ final class SignupViewModelTests: XCTestCase {
     sut.password = "StrongPass123"
     sut.confirmPassword = "StrongPass123"
     sut.termsAccepted = true
-    // Default to an unambiguous adult DOB — the view model's own default
-    // (15 years ago) now lands in the 13-17 guardian-signup band. Tests that
-    // specifically exercise minor/adult routing set dateOfBirth explicitly.
+    // An unambiguous adult. Tests that exercise minor/adult routing set dateOfBirth explicitly.
     if role == .player {
       sut.graduationYear = 2028
       sut.primarySport = "Soccer"
@@ -65,6 +63,64 @@ final class SignupViewModelTests: XCTestCase {
     XCTAssertFalse(sut.isLoading)
     XCTAssertNil(sut.errorMessage)
     XCTAssertTrue(sut.fieldErrors.isEmpty)
+  }
+
+  // MARK: - Date of birth starts unset (ios#277)
+
+  func testPlayer_untouchedDateOfBirth_isNotAMinorAndCannotSubmit() async {
+    fillValidForm(role: .player)
+    sut.dateOfBirth = nil
+
+    XCTAssertFalse(sut.isFormValid)
+    XCTAssertFalse(sut.isMinorSignup, "no date is not evidence of a minor")
+    XCTAssertFalse(sut.isUnderCOPPAAge)
+
+    await sut.signup()
+
+    XCTAssertEqual(sut.fieldErrors[.dateOfBirth], "Enter your date of birth")
+    XCTAssertEqual(mockAuthManager.signupCallCount, 0)
+    XCTAssertEqual(mockGuardianService.signupMinorCallCount, 0)
+  }
+
+  func testDateOfBirth_startsUnsetAndClearsOnBackToRoleSelection() {
+    XCTAssertNil(sut.dateOfBirth)
+    fillValidForm(role: .player)
+    sut.backToRoleSelection()
+    XCTAssertNil(sut.dateOfBirth)
+  }
+
+  func testSubmitBlocker_namesTheMissingDateOfBirth() {
+    fillValidForm(role: .player)
+    XCTAssertNil(sut.submitBlocker)
+    sut.dateOfBirth = nil
+    XCTAssertEqual(sut.submitBlocker, "Enter your date of birth to continue")
+    sut.primarySport = ""
+    sut.graduationYear = nil
+    XCTAssertEqual(
+      sut.submitBlocker, "Enter your date of birth, primary sport, and graduation year to continue")
+  }
+
+  func testSubmitBlocker_afterEveryFieldIsFilled() {
+    fillValidForm(role: .parent)
+    sut.termsAccepted = false
+    XCTAssertEqual(sut.submitBlocker, "Agree to the terms to continue")
+    sut.confirmPassword = "Different123"
+    XCTAssertEqual(sut.submitBlocker, "Passwords don't match")
+    sut.confirmPassword = ""
+    XCTAssertEqual(sut.submitBlocker, "Confirm your password to continue")
+  }
+
+  func testSubmitBlocker_underThirteen_pointsAtTheFieldError() {
+    fillValidForm(role: .player)
+    sut.dateOfBirth = Calendar.current.date(byAdding: .year, value: -10, to: .now)
+    sut.validateDateOfBirth()
+    XCTAssertEqual(sut.submitBlocker, "Fix the errors above to continue")
+  }
+
+  func testParent_needsNoDateOfBirth() {
+    fillValidForm(role: .parent)
+    XCTAssertNil(sut.dateOfBirth)
+    XCTAssertTrue(sut.isFormValid)
   }
 
   // MARK: - Two-Step Flow Tests

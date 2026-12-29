@@ -101,26 +101,44 @@ struct ScatterChartView: View {
       let width = geometry.size.width
       let height = geometry.size.height
 
-      ForEach(dataSet.points) { point in
-        let xPos = normalizeX(point.x) * width
-        let yPos = height - normalizeY(point.y) * height
-
-        Circle()
-          .fill(point.color)
-          .frame(width: 12, height: 12)
-          .shadow(color: point.color.opacity(0.3), radius: 2)
-          .position(x: xPos, y: yPos)
-          .onTapGesture {
-            if reduceMotion {
-              selectedPoint = selectedPoint?.id == point.id ? nil : point
-            } else {
-              withAnimation(.easeInOut(duration: 0.2)) {
-                selectedPoint = selectedPoint?.id == point.id ? nil : point
-              }
-            }
-          }
-          .accessibilityHidden(true)
+      let positions = dataSet.points.map { point in
+        CGPoint(x: normalizeX(point.x) * width, y: height - normalizeY(point.y) * height)
       }
+
+      ZStack {
+        ForEach(Array(zip(dataSet.points, positions)), id: \.0.id) { point, position in
+          Circle()
+            .fill(point.color)
+            .frame(width: 12, height: 12)
+            .shadow(color: point.color.opacity(0.3), radius: 2)
+            .position(position)
+            .accessibilityHidden(true)
+        }
+      }
+      .contentShape(Rectangle())
+      .onTapGesture { location in
+        guard let index = Self.nearestIndex(to: location, in: positions) else { return }
+        select(dataSet.points[index])
+      }
+    }
+  }
+
+  /// Points can sit closer together than a fingertip, so a tap picks the nearest one instead of giving each its own
+  /// 44pt area for the others to cover.
+  static func nearestIndex(to tap: CGPoint, in positions: [CGPoint], reach: CGFloat = 22) -> Int? {
+    positions.indices
+      .map { (index: $0, distance: hypot(positions[$0].x - tap.x, positions[$0].y - tap.y)) }
+      .filter { $0.distance <= reach }
+      .min { $0.distance < $1.distance }?
+      .index
+  }
+
+  private func select(_ point: ScatterDataPoint) {
+    let next = selectedPoint?.id == point.id ? nil : point
+    if reduceMotion {
+      selectedPoint = next
+    } else {
+      withAnimation(.easeInOut(duration: 0.2)) { selectedPoint = next }
     }
   }
 

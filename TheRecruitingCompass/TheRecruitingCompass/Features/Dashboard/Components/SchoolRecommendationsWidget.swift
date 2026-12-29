@@ -60,7 +60,7 @@ struct SchoolRecommendationsWidget: View {
         }
         .foregroundStyle(Color.accentPrimary)
       }
-      .buttonStyle(.plain)
+      .buttonStyle(.plainTapTarget)
       .accessibilityLabel(String(localized: "See all schools"))
     }
   }

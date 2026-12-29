@@ -353,24 +353,27 @@ struct AthleticsTab: View {
             Text(CanonicalPositions.abbreviation(sport: viewModel.details.primarySport, pos))
                 .font(.brand(.caption).monospaced())
                 .foregroundStyle(.tertiary)
-            Spacer()
-            Button {
-                viewModel.movePosition(index, .up)
-            } label: {
-                Image(systemName: "chevron.up")
+            Spacer(minLength: 0)
+            HStack(spacing: 0) {
+                Button {
+                    viewModel.movePosition(index, .up)
+                } label: {
+                    Image(systemName: "chevron.up")
+                }
+                .buttonStyle(.plainTapTarget)
+                .disabled(index == 0 || viewModel.isReadOnly)
+                .accessibilityLabel(String(localized: "Move \(pos) up"))
+                Button {
+                    viewModel.movePosition(index, .down)
+                } label: {
+                    Image(systemName: "chevron.down")
+                }
+                .buttonStyle(.plainTapTarget)
+                .disabled(index == count - 1 || viewModel.isReadOnly)
+                .accessibilityLabel(String(localized: "Move \(pos) down"))
             }
-            .buttonStyle(.plain)
-            .disabled(index == 0 || viewModel.isReadOnly)
-            .accessibilityLabel(String(localized: "Move \(pos) up"))
-
-            Button {
-                viewModel.movePosition(index, .down)
-            } label: {
-                Image(systemName: "chevron.down")
-            }
-            .buttonStyle(.plain)
-            .disabled(index == count - 1 || viewModel.isReadOnly)
-            .accessibilityLabel(String(localized: "Move \(pos) down"))
+            // Lines the arrows up with the card's edge, and leaves long position names room on a small phone.
+            .padding(.trailing, -12)
         }
         .font(.brand(.footnote, weight: .semibold))
         .foregroundStyle(.secondary)
@@ -396,6 +399,7 @@ struct AthleticsTab: View {
     private func badgeLabel(_ text: String, background: Color, foreground: Color) -> some View {
         Text(text)
             .font(.brand(.caption2, weight: .bold))
+            .fixedSize()
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
             .background(background)

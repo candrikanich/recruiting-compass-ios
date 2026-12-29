@@ -62,6 +62,7 @@ private struct PositionChip: View {
                 .foregroundStyle(isSelected ? Color.white : Color.primary)
                 .clipShape(Capsule())
         }
+        .buttonStyle(.tapTarget)
         .disabled(isDisabled)
         .accessibilityLabel(String(localized: "\(title), \(isSelected ? "selected" : "not selected")"))
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])

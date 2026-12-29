@@ -163,7 +163,7 @@ final class FirstRunE2ETests: XCTestCase {
 
   // MARK: - Driving the app
 
-  /// Fills the player form. `birthYear` nil keeps the form's default date of birth (15 years ago, a minor, who may
+  /// Fills the player form. `birthYear` nil accepts the date the picker opens on (16 years ago, a minor, who may
   /// leave the guardian email blank); a year makes an adult.
   private func signUpPlayer(_ player: TestUserData, birthYear: Int?, guardianEmail: String = "") {
     screen.navigateToSignup()
@@ -171,7 +171,7 @@ final class FirstRunE2ETests: XCTestCase {
     let nameParts = player.fullName.split(separator: " ", maxSplits: 1).map(String.init)
     // Pickers first: a secure field that is focused again after a popover or menu closes loses what was typed.
     require(screen.firstNameField, "the signup form")
-    if let birthYear { setBirthYear(birthYear) }
+    pickDateOfBirth(year: birthYear)
     choose("Primary sport", option: "Baseball")
     chooseFirstGraduationYear()
     for _ in 0..<6 where !screen.firstNameField.isHittable { app.scrollViews.firstMatch.swipeDown(velocity: .slow) }
@@ -224,30 +224,18 @@ final class FirstRunE2ETests: XCTestCase {
     year.tap()
   }
 
-  /// Opens the compact date picker, switches to its month and year wheels, and sets the year.
-  private func setBirthYear(_ year: Int) {
-    let picker = app.datePickers.firstMatch
-    require(picker, "the date of birth picker")
-    scrollTo(picker)
-    picker.tap()
-    let monthYear = app.buttons["Show year picker"].exists
-      ? app.buttons["Show year picker"]
-      : app.buttons.matching(NSPredicate(format: "label MATCHES '[A-Za-z]+ [0-9]{4}'")).firstMatch
-    require(monthYear, "the month and year button in the date picker")
-    monthYear.tap()
-    let wheels = app.pickerWheels
-    require(wheels.element(boundBy: 1), "the year wheel")
-    wheels.element(boundBy: 1).adjust(toPickerWheelValue: String(year))
-    dismissPopover()
-  }
-
-  /// A tap outside the date picker's popover closes it. Where outside is safe differs by screen, so the spots are
-  /// tried in turn until the popover's month button is gone.
-  private func dismissPopover() {
-    for offset in [CGVector(dx: 0.9, dy: 0.03), CGVector(dx: 0.5, dy: 0.2), CGVector(dx: 0.1, dy: 0.1)] {
-      app.coordinate(withNormalizedOffset: offset).tap()
-      if app.buttons["DatePicker.Show"].waitForNonExistence(timeout: 2) { return }
-    }
+  /// Opens the date of birth sheet, sets the year when given one, and confirms. Nothing is saved before Done.
+  private func pickDateOfBirth(year: Int?) {
+    let field = app.buttons["dateOfBirthField"]
+    require(field, "the date of birth field")
+    scrollTo(field)
+    field.tap()
+    let yearWheel = app.pickerWheels.element(boundBy: 2)
+    require(yearWheel, "the year wheel")
+    if let year { yearWheel.adjust(toPickerWheelValue: String(year)) }
+    let done = app.buttons["dateOfBirthDone"]
+    done.tap()
+    XCTAssertTrue(done.waitForNonExistence(timeout: 5), "The date of birth sheet should close")
   }
 
   /// A player's onboarding after signup: the sport and graduation year came with the form, so the school step is
@@ -294,33 +282,21 @@ final class FirstRunE2ETests: XCTestCase {
     }
   }
 
-  /// The wizard's one step: the athlete's name and date of birth (an untouched date does not count, so the
-  /// day is changed), then Get started.
+  /// The wizard's one step: the athlete's name (optional) and the three required details, then Get started.
   private func completeParentWizard(athleteFirstName: String) {
     let nameField = app.textFields["Athlete first name"]
     require(nameField, "the parent wizard's athlete name field")
     nameField.tap()
     nameField.typeText(athleteFirstName)
 
-    let dobPicker = app.datePickers.firstMatch
-    require(dobPicker, "the athlete date of birth picker")
-    changeDay(of: dobPicker)
+    pickDateOfBirth(year: nil)
+    choose("Athlete graduation year", option: String(Calendar.current.component(.year, from: .now) + 1))
+    choose("Athlete sport", option: "Baseball")
 
     let getStarted = app.buttons["Get started"]
     let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: getStarted)
     XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 10), .completed, "Get started never enabled")
     getStarted.tap()
-  }
-
-  /// Opens the compact date picker and taps a different day of the shown month than today's.
-  private func changeDay(of picker: XCUIElement) {
-    picker.tap()
-    let today = Calendar.current.component(.day, from: .now)
-    let day = today == 10 ? 11 : 10
-    let target = app.buttons.matching(NSPredicate(format: "label MATCHES %@", ".*, [A-Za-z]+ \(day)")).firstMatch
-    require(target, "day \(day) in the date picker (calendar buttons read like \"Monday, November 10\")")
-    target.tap()
-    dismissPopover()
   }
 
   private func pickFirstRunSchool() {

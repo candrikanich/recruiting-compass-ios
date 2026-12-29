@@ -19,6 +19,7 @@ struct CoachInteractionsLogSection: View {
         Spacer()
         if viewModel.hasActiveFilters {
           Button("Clear") { viewModel.clearFilters() }
+            .buttonStyle(.tapTarget)
             .font(.brand(.footnote))
         }
       }
@@ -137,6 +138,8 @@ struct CoachInteractionsLogSection: View {
       .background(isActive ? BadgeColor.blue.backgroundColor : Color(.systemGray6))
       .foregroundStyle(isActive ? BadgeColor.blue.foregroundColor : Color.primary)
       .clipShape(Capsule())
+      .frame(minHeight: 44)
+      .contentShape(Rectangle())
     }
   }
 
@@ -285,8 +288,7 @@ private struct ExpandableInteractionRow: View {
               Label("Delete", systemImage: "trash")
                 .font(.brand(.caption))
             }
-            .buttonStyle(.bordered)
-            .controlSize(.small)
+            .buttonStyle(.borderedTapTarget)
           }
         }
       }

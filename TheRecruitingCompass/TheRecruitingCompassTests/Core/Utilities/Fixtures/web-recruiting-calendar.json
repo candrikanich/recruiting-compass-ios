@@ -1461,13 +1461,25 @@
       "division": "ALL"
     },
     {
-      "date": "2027-01-23",
+      "date": "2026-12-05",
       "title": "SAT Test Date",
       "type": "test",
       "division": "ALL"
     },
     {
-      "date": "2027-03-13",
+      "date": "2027-03-06",
+      "title": "SAT Test Date",
+      "type": "test",
+      "division": "ALL"
+    },
+    {
+      "date": "2027-05-01",
+      "title": "SAT Test Date",
+      "type": "test",
+      "division": "ALL"
+    },
+    {
+      "date": "2027-06-05",
       "title": "SAT Test Date",
       "type": "test",
       "division": "ALL"
@@ -1498,19 +1510,43 @@
       "division": "ALL"
     },
     {
-      "date": "2026-09-12",
+      "date": "2026-09-19",
       "title": "ACT Test Date",
       "type": "test",
       "division": "ALL"
     },
     {
-      "date": "2026-10-10",
+      "date": "2026-10-17",
       "title": "ACT Test Date",
       "type": "test",
       "division": "ALL"
     },
     {
-      "date": "2027-02-06",
+      "date": "2026-12-12",
+      "title": "ACT Test Date",
+      "type": "test",
+      "division": "ALL"
+    },
+    {
+      "date": "2027-02-27",
+      "title": "ACT Test Date",
+      "type": "test",
+      "division": "ALL"
+    },
+    {
+      "date": "2027-04-10",
+      "title": "ACT Test Date",
+      "type": "test",
+      "division": "ALL"
+    },
+    {
+      "date": "2027-06-12",
+      "title": "ACT Test Date",
+      "type": "test",
+      "division": "ALL"
+    },
+    {
+      "date": "2027-07-10",
       "title": "ACT Test Date",
       "type": "test",
       "division": "ALL"

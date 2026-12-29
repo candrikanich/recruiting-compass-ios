@@ -20,7 +20,7 @@ struct ProItem: View {
           .foregroundStyle(.secondary)
           .font(.brand(.caption))
       }
-      .frame(minWidth: 44, minHeight: 44)
+      .buttonStyle(.tapTarget)
       .accessibilityLabel(String(localized: "Remove \(text)"))
     }
     .padding(.horizontal, 12)

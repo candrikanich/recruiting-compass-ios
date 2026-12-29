@@ -35,8 +35,7 @@ struct EmailVerificationBanner: View {
           Image(systemName: "xmark")
             .foregroundStyle(.secondary)
         }
-        .frame(minWidth: 44, minHeight: 44)
-        .contentShape(Rectangle())
+        .buttonStyle(.tapTarget)
         .accessibilityLabel("Dismiss")
       }
 
@@ -58,8 +57,7 @@ struct EmailVerificationBanner: View {
             .font(.brand(.caption, weight: .semibold))
         }
       }
-      .frame(minWidth: 44, minHeight: 44)
-      .contentShape(Rectangle())
+      .buttonStyle(.tapTarget)
       .disabled(viewModel.isResending)
     }
     .padding(12)

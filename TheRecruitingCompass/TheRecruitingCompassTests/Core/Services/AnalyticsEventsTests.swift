@@ -145,6 +145,13 @@ final class AnalyticsEventsTests: XCTestCase {
     XCTAssertEqual(transport.order.first, "identify", "identify must precede signup_completed")
   }
 
+  func testStep1Complete_carriesNoSportOrGraduationYear() {
+    OnboardingAnalytics.step1Complete()
+    let fired = transport.events(named: "onboarding_v2_step1_complete")
+    XCTAssertEqual(fired.count, 1)
+    XCTAssertEqual(Set(fired.first?.properties.keys.map { $0 } ?? []), ["platform"])
+  }
+
   func testOnboardingAnalytics_schoolAddedCarriesNoSchoolName() {
     OnboardingAnalytics.schoolAdded()
 

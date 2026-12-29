@@ -15,14 +15,10 @@ final class ParentOnboardingWizardViewModel {
   var playerSport: String = ""
   var playerPosition: String = ""
   var playerGraduationYear: Int?
-  /// COPPA gate; persisted into PendingPlayerDetails.playerDob once confirmed so the invited
+  /// COPPA gate; persisted into PendingPlayerDetails.playerDob so the invited
   /// player can be prefilled with it at signup.
-  var playerDateOfBirth: Date = Calendar.current.date(
-    byAdding: .year,
-    value: -16,
-    to: .now
-  ) ?? .now
-  var hasConfirmedDateOfBirth = false
+  /// Nil until the parent picks one: an assumed date would decide the athlete's age for them.
+  var playerDateOfBirth: Date?
 
   var inviteEmail: String = ""
 
@@ -59,7 +55,7 @@ final class ParentOnboardingWizardViewModel {
   // selected calendar day, so formatting must use the device's local timezone too (matching
   // COPPAHelper's parser) — forcing GMT here shifts the day for any device not on UTC.
   private var playerDateOfBirthString: String? {
-    COPPAHelper.makeDateOfBirthFormatter().string(from: playerDateOfBirth)
+    playerDateOfBirth.map { COPPAHelper.makeDateOfBirthFormatter().string(from: $0) }
   }
 
   var isPlayerUnderAge: Bool {
@@ -68,14 +64,23 @@ final class ParentOnboardingWizardViewModel {
   }
 
   var isPlayerDetailsValid: Bool {
-    let first = playerFirstName.trimmingCharacters(in: .whitespaces)
-    guard !first.isEmpty else { return false }
-    guard hasConfirmedDateOfBirth,
-          let dob = playerDateOfBirthString,
-          !COPPAHelper.isUnderAge(dob) else {
-      return false
-    }
-    return true
+    missingDetails.isEmpty && !isPlayerUnderAge
+  }
+
+  private var missingDetails: [String] {
+    [
+      playerDateOfBirth == nil ? "date of birth" : nil,
+      playerGraduationYear == nil ? "graduation year" : nil,
+      playerSport.isEmpty ? "primary sport" : nil
+    ].compactMap { $0 }
+  }
+
+  /// Why "Get started" is disabled, in web's words (`dashboardBlocker` in pages/onboarding/parent.vue). Nil when
+  /// nothing is missing; an under-13 date is explained on the field itself.
+  var missingDetailsMessage: String? {
+    guard !missingDetails.isEmpty else { return nil }
+    let list = missingDetails.formatted(.list(type: .and).locale(Locale(identifier: "en_US")))
+    return "Enter your athlete's \(list) to continue"
   }
 
   var isInviteStepValid: Bool {
@@ -105,10 +110,6 @@ final class ParentOnboardingWizardViewModel {
 
   func onSportChange() {
     playerPosition = ""
-  }
-
-  func onDateOfBirthChange() {
-    hasConfirmedDateOfBirth = true
   }
 
   /// The family-required gate guarantees a family before onboarding, so this only reads it; it never creates one.
@@ -147,7 +148,7 @@ final class ParentOnboardingWizardViewModel {
       sport: playerSport.isEmpty ? nil : playerSport,
       position: playerPosition.isEmpty ? nil : playerPosition,
       graduationYear: playerGraduationYear,
-      playerDob: hasConfirmedDateOfBirth ? playerDateOfBirthString : nil
+      playerDob: playerDateOfBirthString
     )
   }
 

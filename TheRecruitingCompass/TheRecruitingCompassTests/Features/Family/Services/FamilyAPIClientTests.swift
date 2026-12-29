@@ -171,6 +171,20 @@ final class FamilyAPIClientTests: XCTestCase {
     XCTAssertEqual(Set(json.keys), ["playerName"])
   }
 
+  func test_savePlayerDetails_emptyName_isSentAsAnEmptyStringLikeWeb() async throws {
+    nonisolated(unsafe) var capturedBody: Data?
+    respond(200, #"{"success":true}"#) { capturedBody = $0.httpBodyStream.flatMap { Self.read($0) } ?? $0.httpBody }
+    let details = PendingPlayerDetails(
+      firstName: "", lastName: "", sport: "Soccer", position: nil, graduationYear: 2028, playerDob: "2010-04-02"
+    )
+
+    try await makeClient().savePlayerDetails(familyId: "fam-1", details: details)
+
+    let json = try XCTUnwrap(JSONSerialization.jsonObject(with: XCTUnwrap(capturedBody)) as? [String: Any])
+    XCTAssertEqual(json["playerName"] as? String, "")
+    XCTAssertEqual(json["graduationYear"] as? Int, 2028)
+  }
+
   func test_savePlayerDetails_404_throwsLikeAnyOtherFailure() async {
     respond(404, #"{"statusCode":404,"message":"Page not found: /api/family/player-details"}"#)
 

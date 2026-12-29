@@ -52,6 +52,37 @@ final class SignupFlowE2ETests: XCTestCase {
     add(app.takeScreenshot(name: "03-all-roles-visible"))
   }
 
+  /// ios#277: an athlete nobody asked for a date of birth must never be given one.
+  @MainActor
+  func testDateOfBirth_staysUnsetUntilDone() throws {
+    screen.navigateToSignup()
+    screen.selectRole(.player)
+    let field = app.buttons["dateOfBirthField"]
+    XCTAssertTrue(field.waitForExistence(timeout: 10))
+    for _ in 0..<6 where !field.isHittable { app.scrollViews.firstMatch.swipeUp(velocity: .slow) }
+    XCTAssertEqual(field.value as? String, "Not set")
+    let blocker = app.staticTexts["signupBlocker"]
+    XCTAssertTrue(blocker.label.contains("date of birth"), "The dimmed button must say what is missing")
+    add(app.takeScreenshot(name: "dob-unset"))
+
+    field.tap()
+    let done = app.buttons["dateOfBirthDone"]
+    XCTAssertTrue(done.waitForExistence(timeout: 5), "The date sheet should open")
+    add(app.takeScreenshot(name: "dob-sheet"))
+    app.buttons["Cancel"].firstMatch.tap()
+    XCTAssertTrue(done.waitForNonExistence(timeout: 5))
+    XCTAssertEqual(field.value as? String, "Not set", "Cancel must not save the date the wheels opened on")
+
+    field.tap()
+    XCTAssertTrue(done.waitForExistence(timeout: 5))
+    app.pickerWheels.element(boundBy: 2).adjust(toPickerWheelValue: "2000")
+    done.tap()
+    XCTAssertTrue(done.waitForNonExistence(timeout: 5))
+    XCTAssertTrue((field.value as? String ?? "").contains("2000"), "Done saves the chosen date")
+    XCTAssertFalse(blocker.label.contains("date of birth"))
+    add(app.takeScreenshot(name: "dob-chosen"))
+  }
+
   @MainActor
   func testSelectParentRoleShowsForm() throws {
     screen.navigateToSignup()

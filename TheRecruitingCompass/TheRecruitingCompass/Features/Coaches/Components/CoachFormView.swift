@@ -132,7 +132,6 @@ struct CoachFormView: View {
     FormFieldWrapper(label: "First name", isRequired: true, error: formErrors.firstName) {
       TextField("e.g., John", text: $formState.firstName)
         .textFieldStyle(.roundedBorder)
-        .textContentType(.givenName)
         .autocapitalization(.words)
         .disabled(isDisabled)
         .focused($focusedField, equals: .firstName)
@@ -150,7 +149,6 @@ struct CoachFormView: View {
     FormFieldWrapper(label: "Last name", isRequired: true, error: formErrors.lastName) {
       TextField("e.g., Smith", text: $formState.lastName)
         .textFieldStyle(.roundedBorder)
-        .textContentType(.familyName)
         .autocapitalization(.words)
         .disabled(isDisabled)
         .focused($focusedField, equals: .lastName)
@@ -171,7 +169,6 @@ struct CoachFormView: View {
       TextField("john.smith@university.edu", text: $formState.email)
         .textFieldStyle(.roundedBorder)
         .keyboardType(.emailAddress)
-        .textContentType(.emailAddress)
         .autocapitalization(.none)
         .disabled(isDisabled)
         .focused($focusedField, equals: .email)
@@ -190,7 +187,6 @@ struct CoachFormView: View {
       TextField("(555) 123-4567", text: $formState.phone)
         .textFieldStyle(.roundedBorder)
         .keyboardType(.phonePad)
-        .textContentType(.telephoneNumber)
         .disabled(isDisabled)
         .focused($focusedField, equals: .phone)
         .accessibilityFocused($accessibilityField, equals: .phone)

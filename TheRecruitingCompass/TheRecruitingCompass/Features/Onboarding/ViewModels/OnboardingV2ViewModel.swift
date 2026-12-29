@@ -207,8 +207,7 @@ final class OnboardingV2ViewModel {
         _ = try await preferenceService.savePreferences(category: .location, data: location)
       }
 
-      OnboardingAnalytics.step1Complete(sport: primarySport, gradYear: graduationYear ?? 0)
-      logger.info("Onboarding v2 Step 1 saved: sport=\(self.primarySport), gradYear=\(self.graduationYear ?? 0)")
+      OnboardingAnalytics.step1Complete()
       return true
     } catch {
       logger.error("Failed to save Step 1: \(error.localizedDescription)")
