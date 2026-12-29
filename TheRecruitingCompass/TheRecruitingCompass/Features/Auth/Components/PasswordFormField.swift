@@ -57,8 +57,7 @@ struct PasswordFormField: View {
             .foregroundStyle(Color.secondary)
             .frame(width: iconWidth)
         }
-        .frame(minWidth: 44, minHeight: 44)
-        .contentShape(Rectangle())
+        .buttonStyle(.tapTarget)
         .accessibilityLabel(isPasswordVisible ? String(localized: "Hide password") : String(localized: "Show password"))
         .accessibilityHint("Toggle to \(isPasswordVisible ? "hide" : "show") password characters")
       }

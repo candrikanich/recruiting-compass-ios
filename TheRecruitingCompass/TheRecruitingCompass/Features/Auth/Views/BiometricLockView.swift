@@ -73,8 +73,8 @@ struct BiometricLockView: View {
           Text("Use password instead")
             .font(.brand(.footnote))
             .foregroundStyle(Color.Brand.forest100)
-            .frame(minHeight: 44)
         }
+        .buttonStyle(.tapTarget)
         .accessibilityLabel(String(localized: "Sign in with password"))
         .accessibilityHint("Returns to the login form")
       }

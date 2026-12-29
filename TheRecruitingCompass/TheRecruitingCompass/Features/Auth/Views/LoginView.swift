@@ -95,12 +95,13 @@ struct LoginView: View {
         }
         .foregroundStyle(Color.darkSlate)
       }
+      .buttonStyle(.tapTarget)
       .accessibilityLabel(String(localized: "Back to welcome screen"))
       .accessibilityHint("Returns to the login screen")
       Spacer()
     }
     .padding(.horizontal, 24)
-    .padding(.vertical, 16)
+    .padding(.vertical, 4)
   }
 
   @ViewBuilder
@@ -190,8 +191,8 @@ struct LoginView: View {
             .font(.brand(.footnote))
             .foregroundStyle(Color.primary)
         }
-        .frame(minHeight: 44)
       }
+      .buttonStyle(.tapTarget)
       .accessibilityLabel(String(localized: "Remember me"))
       .accessibilityValue(viewModel.rememberMe ? "checked" : "unchecked")
       .accessibilityHint("Check to save your email for next login")
