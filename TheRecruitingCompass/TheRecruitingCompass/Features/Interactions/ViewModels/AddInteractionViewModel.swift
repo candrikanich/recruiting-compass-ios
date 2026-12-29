@@ -22,6 +22,7 @@ final class AddInteractionViewModel {
   var allCoaches: [Coach] = []
   var isLoading = false
   var isSubmitting = false
+  private(set) var isCreatingCoach = false
   let writeGate = WriteGate()
   var errorMessage: String?
 
@@ -199,6 +200,7 @@ final class AddInteractionViewModel {
   // MARK: - Coach Management
 
   func createNewCoach() async -> Bool {
+    guard !isCreatingCoach else { return false }
     guard newCoachForm.isValid else {
       logger.warning("New coach form is invalid")
       return false
@@ -211,6 +213,8 @@ final class AddInteractionViewModel {
     }
 
     logger.debug("Creating new coach: \(self.newCoachForm.fullName)")
+    isCreatingCoach = true
+    defer { isCreatingCoach = false }
 
     do {
       var request = try CoachCreateRequest(

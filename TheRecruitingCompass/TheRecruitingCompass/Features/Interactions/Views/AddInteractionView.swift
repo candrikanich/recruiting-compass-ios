@@ -77,7 +77,7 @@ struct AddInteractionView: View {
           lastName: $viewModel.newCoachForm.lastName,
           email: $viewModel.newCoachForm.email,
           role: $viewModel.newCoachForm.role,
-          isValid: viewModel.newCoachForm.isValid,
+          isValid: viewModel.newCoachForm.isValid && !viewModel.isCreatingCoach,
           onSave: {
             Task {
               let success = await viewModel.createNewCoach()

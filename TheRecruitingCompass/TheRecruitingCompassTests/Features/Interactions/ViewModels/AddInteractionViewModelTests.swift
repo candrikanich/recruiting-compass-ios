@@ -325,6 +325,24 @@ final class AddInteractionViewModelTests: XCTestCase {
     XCTAssertNotEqual(next, first)
   }
 
+  func testCreateNewCoach_ignoresASecondTapWhileSaving() async {
+    viewModel.formState.schoolId = "school1"
+    viewModel.newCoachForm.firstName = "John"
+    viewModel.newCoachForm.lastName = "Smith"
+    var secondTap: Bool?
+    mockService.onCreateCoach = { [viewModel, mockService] in
+      mockService?.onCreateCoach = nil
+      secondTap = await viewModel?.createNewCoach()
+    }
+
+    let firstTap = await viewModel.createNewCoach()
+
+    XCTAssertTrue(firstTap)
+    XCTAssertEqual(secondTap, false)
+    XCTAssertEqual(viewModel.allCoaches.count, 1)
+    XCTAssertFalse(viewModel.isCreatingCoach)
+  }
+
   func testCreateNewCoach_FailsWhenFormInvalid() async {
     // Given
     viewModel.formState.schoolId = "school1"
