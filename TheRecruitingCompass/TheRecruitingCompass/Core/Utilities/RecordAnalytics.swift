@@ -14,6 +14,11 @@ enum RecordAnalytics {
     Analytics.capture("coach_added")
   }
 
+  /// `interaction_logged`, matching web: the type only. Never the coach, school, subject or message.
+  static func interactionLogged(type: String?) {
+    Analytics.capture("interaction_logged", properties: type.map { ["type": $0] } ?? [:])
+  }
+
   /// `next_up_opened`, matching web: which kind of step was opened and where it ranked. Nothing personal.
   static func nextUpOpened(_ item: NextUpItem, position: Int) {
     let (source, name): (String, String) = switch item.source {

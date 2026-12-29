@@ -108,7 +108,7 @@ struct CoachFollowupWidget: View {
               .font(.brand(.caption))
               .foregroundStyle(Color.accentPrimary)
           }
-          .frame(minHeight: 44)
+          .buttonStyle(.tapTarget)
         }
       }
     }
@@ -168,7 +168,7 @@ struct CoachFollowupWidget: View {
           .font(.brand(.caption, weight: .semibold))
       }
       .buttonStyle(.borderedProminent)
-      .frame(minHeight: 44)
+      .controlSize(.large)
     }
     .padding(.vertical)
   }

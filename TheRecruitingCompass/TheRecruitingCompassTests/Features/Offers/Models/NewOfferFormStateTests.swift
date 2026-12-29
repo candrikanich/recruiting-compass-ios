@@ -131,4 +131,46 @@ final class NewOfferFormStateTests: XCTestCase {
 
     XCTAssertFalse(form.isValid)
   }
+
+  // MARK: - Typed percentage
+
+  func testPercentageText_acceptsAnyWholePercentage() {
+    var form = NewOfferFormState()
+    form.schoolId = "s1"
+    form.scholarshipPercentageText = "33"
+    XCTAssertEqual(form.scholarshipPercentage, 33)
+    XCTAssertEqual(form.scholarshipPercentageText, "33")
+    XCTAssertTrue(form.isValid)
+  }
+
+  func testPercentageText_blankMeansNone() {
+    var form = NewOfferFormState()
+    form.scholarshipPercentageText = "50"
+    form.scholarshipPercentageText = ""
+    XCTAssertEqual(form.scholarshipPercentage, 0)
+    XCTAssertEqual(form.scholarshipPercentageText, "")
+  }
+
+  func testPercentageText_over100IsRefusedNotChanged() {
+    var form = NewOfferFormState()
+    form.schoolId = "s1"
+    form.scholarshipPercentageText = "150"
+    XCTAssertEqual(form.scholarshipPercentageText, "150")
+    XCTAssertFalse(form.isValid)
+  }
+
+  func testPercentageText_neverTurnsIntoAnotherValidNumber() {
+    var form = NewOfferFormState()
+    form.schoolId = "s1"
+    form.scholarshipPercentageText = "1000"
+    XCTAssertFalse(form.isValid)
+    form.scholarshipPercentageText = "7.5"
+    XCTAssertEqual(form.scholarshipPercentage, 7)
+  }
+
+  func testPercentageText_ignoresPastedSymbols() {
+    var form = NewOfferFormState()
+    form.scholarshipPercentageText = "33%"
+    XCTAssertEqual(form.scholarshipPercentage, 33)
+  }
 }

@@ -136,6 +136,7 @@ struct CommunicationTemplatesView: View {
         .background(isSelected ? Color.accentPrimary : Color(.tertiarySystemFill))
         .clipShape(Capsule())
     }
+    .buttonStyle(.tapTarget)
     .accessibilityLabel(String(localized: "Filter by \(label), \(count) templates"))
     .accessibilityAddTraits(isSelected ? .isSelected : [])
     .accessibilityIdentifier(identifier)

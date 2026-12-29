@@ -23,6 +23,7 @@ struct QuickTaskWidget: View {
           Button("Clear completed") {
             onClearCompleted()
           }
+          .buttonStyle(.tapTarget)
           .font(.brand(.caption))
           .foregroundStyle(Color.accentPrimary)
           .accessibilityLabel(String(localized: "Clear completed tasks"))
@@ -45,6 +46,7 @@ struct QuickTaskWidget: View {
         Button("Add") {
           submitTask()
         }
+        .buttonStyle(.tapTarget)
         .disabled(newTaskText.isEmpty)
         .accessibilityLabel(String(localized: "Add task"))
         .accessibilityHint("Adds the typed task to your list")

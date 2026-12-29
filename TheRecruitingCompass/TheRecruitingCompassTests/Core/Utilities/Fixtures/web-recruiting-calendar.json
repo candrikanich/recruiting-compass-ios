@@ -508,7 +508,7 @@
     },
     "FBS": {
       "source": "https://ncaaorg.s3.amazonaws.com/compliance/recruiting/calendar/2026-27/2026-27D1Rec_FBSRecruitingCalendar.pdf",
-      "verifiedOn": "2026-08-23",
+      "verifiedOn": "2026-12-29",
       "periods": [
         {
           "type": "dead",
@@ -537,6 +537,76 @@
           "end": "2026-12-31",
           "description": "Dead Period (encompasses the Dec 2–4, 2026 early signing period)",
           "confidence": "HIGH"
+        },
+        {
+          "type": "quiet",
+          "start": "2027-01-01",
+          "end": "2027-01-13",
+          "description": "Quiet Period",
+          "confidence": "HIGH"
+        },
+        {
+          "type": "contact",
+          "start": "2027-01-14",
+          "end": "2027-01-31",
+          "description": "Contact Period",
+          "confidence": "HIGH"
+        },
+        {
+          "type": "dead",
+          "start": "2027-02-01",
+          "end": "2027-02-28",
+          "description": "Dead Period",
+          "confidence": "HIGH"
+        },
+        {
+          "type": "quiet",
+          "start": "2027-03-01",
+          "end": "2027-03-28",
+          "description": "Quiet Period",
+          "confidence": "HIGH"
+        },
+        {
+          "type": "contact",
+          "start": "2027-03-29",
+          "end": "2027-05-23",
+          "description": "Contact Period",
+          "confidence": "HIGH"
+        },
+        {
+          "type": "dead",
+          "start": "2027-05-24",
+          "end": "2027-06-02",
+          "description": "Dead Period",
+          "confidence": "HIGH"
+        },
+        {
+          "type": "quiet",
+          "start": "2027-06-03",
+          "end": "2027-06-27",
+          "description": "Quiet Period",
+          "confidence": "HIGH"
+        },
+        {
+          "type": "dead",
+          "start": "2027-06-28",
+          "end": "2027-08-31",
+          "description": "Dead Period, except a quiet period from 48 hours before a home game through 48 hours after it",
+          "confidence": "HIGH"
+        },
+        {
+          "type": "evaluation",
+          "start": "2027-09-01",
+          "end": "2027-11-28",
+          "description": "Evaluation Period",
+          "confidence": "HIGH"
+        },
+        {
+          "type": "dead",
+          "start": "2027-11-29",
+          "end": "2027-12-31",
+          "description": "Dead Period",
+          "confidence": "HIGH"
         }
       ],
       "milestones": [
@@ -556,7 +626,7 @@
     },
     "FCS": {
       "source": "https://ncaaorg.s3.amazonaws.com/compliance/recruiting/calendar/2026-27/2026-27D1Rec_FCSRecruitingCalendar.pdf",
-      "verifiedOn": "2026-08-23",
+      "verifiedOn": "2026-12-29",
       "periods": [
         {
           "type": "dead",
@@ -605,6 +675,97 @@
           "start": "2026-12-21",
           "end": "2026-12-31",
           "description": "Dead Period (year-end)",
+          "confidence": "HIGH"
+        },
+        {
+          "type": "quiet",
+          "start": "2027-01-01",
+          "end": "2027-01-13",
+          "description": "Quiet Period",
+          "confidence": "HIGH"
+        },
+        {
+          "type": "contact",
+          "start": "2027-01-14",
+          "end": "2027-01-31",
+          "description": "Contact Period",
+          "confidence": "HIGH"
+        },
+        {
+          "type": "dead",
+          "start": "2027-02-01",
+          "end": "2027-02-28",
+          "description": "Dead Period",
+          "confidence": "HIGH"
+        },
+        {
+          "type": "quiet",
+          "start": "2027-03-01",
+          "end": "2027-03-28",
+          "description": "Quiet Period",
+          "confidence": "HIGH"
+        },
+        {
+          "type": "contact",
+          "start": "2027-03-29",
+          "end": "2027-05-23",
+          "description": "Contact Period",
+          "confidence": "HIGH"
+        },
+        {
+          "type": "dead",
+          "start": "2027-05-24",
+          "end": "2027-06-02",
+          "description": "Dead Period",
+          "confidence": "HIGH"
+        },
+        {
+          "type": "quiet",
+          "start": "2027-06-03",
+          "end": "2027-07-31",
+          "description": "Quiet Period",
+          "confidence": "HIGH"
+        },
+        {
+          "type": "dead",
+          "start": "2027-08-01",
+          "end": "2027-08-22",
+          "description": "Dead Period",
+          "confidence": "HIGH"
+        },
+        {
+          "type": "contact",
+          "start": "2027-08-23",
+          "end": "2027-11-28",
+          "description": "Contact Period",
+          "confidence": "HIGH"
+        },
+        {
+          "type": "dead",
+          "start": "2027-11-29",
+          "end": "2027-12-02",
+          "description": "Dead Period",
+          "confidence": "HIGH"
+        },
+        {
+          "type": "contact",
+          "start": "2027-12-03",
+          "end": "2027-12-16",
+          "description": "Contact Period",
+          "confidence": "HIGH"
+        },
+        {
+          "type": "quiet",
+          "start": "2027-12-17",
+          "end": "2027-12-19",
+          "description": "Quiet Period",
+          "confidence": "HIGH"
+        },
+        {
+          "type": "dead",
+          "start": "2027-12-20",
+          "end": "2027-12-31",
+          "description": "Dead Period",
           "confidence": "HIGH"
         }
       ],

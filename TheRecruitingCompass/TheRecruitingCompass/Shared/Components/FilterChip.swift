@@ -23,30 +23,26 @@ struct FilterChip: View {
   }
 
   var body: some View {
-    HStack(spacing: 4) {
-      Text(label)
-        .font(.brand(.subheadline))
-        .fontWeight(style == .filled ? .medium : .regular)
+    Button(action: onRemove) {
+      HStack(spacing: 4) {
+        Text(label)
+          .font(.brand(.subheadline))
+          .fontWeight(style == .filled ? .medium : .regular)
 
-      Button {
-        onRemove()
-      } label: {
         removeIcon
           .font(iconFont)
           .bold()
           .frame(minWidth: 24, minHeight: 24)
-          .contentShape(Rectangle())
       }
-      .accessibilityLabel(String(localized: "Remove \(label) filter"))
-      .accessibilityHint(style == .filled ? "Double tap to remove this filter" : "")
+      .foregroundStyle(foregroundColor)
+      .padding(.horizontal, horizontalPadding)
+      .padding(.vertical, verticalPadding)
+      .frame(minHeight: minHeight)
+      .background(backgroundColor)
+      .clipShape(Capsule())
     }
-    .foregroundStyle(foregroundColor)
-    .padding(.horizontal, horizontalPadding)
-    .padding(.vertical, verticalPadding)
-    .frame(minHeight: minHeight)
-    .background(backgroundColor)
-    .clipShape(Capsule())
-    .accessibilityElement(children: style == .filled ? .combine : .contain)
+    .buttonStyle(.plainTapTarget)
+    .accessibilityLabel(String(localized: "Remove \(label) filter"))
   }
 
   private var removeIcon: Image {

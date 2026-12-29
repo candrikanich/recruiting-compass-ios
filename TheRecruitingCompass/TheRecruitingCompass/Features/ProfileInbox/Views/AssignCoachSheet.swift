@@ -83,13 +83,10 @@ struct AssignCoachSheet: View {
     if viewModel.isCreatingCoach {
       Section("New coach") {
         TextField("First name", text: $viewModel.firstName)
-          .textContentType(.givenName)
           .accessibilityIdentifier("assign-first-name")
         TextField("Last name", text: $viewModel.lastName)
-          .textContentType(.familyName)
           .accessibilityIdentifier("assign-last-name")
         TextField("Email", text: $viewModel.email)
-          .textContentType(.emailAddress)
           .keyboardType(.emailAddress)
           .textInputAutocapitalization(.never)
           .autocorrectionDisabled()

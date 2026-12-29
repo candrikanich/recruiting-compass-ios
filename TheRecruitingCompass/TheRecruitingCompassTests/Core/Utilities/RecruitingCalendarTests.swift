@@ -42,8 +42,8 @@ final class RecruitingCalendarTests: XCTestCase {
             let cal = RecruitingCalendar.calendarFor(key: key)
             XCTAssertTrue(cal.source.contains("ncaaorg.s3.amazonaws.com"), "\(key)")
             // Most calendars share the file constant (2026-08-23); OTHER_WGYM was
-            // transcribed later (2026-08-25) and carries its own verification date.
-            XCTAssertTrue(["2026-08-23", "2026-08-25"].contains(cal.verifiedOn), "\(key) \(cal.verifiedOn)")
+            // transcribed later (2026-08-25) and football was re-checked for 2027 (2026-12-29).
+            XCTAssertTrue(["2026-08-23", "2026-08-25", "2026-12-29"].contains(cal.verifiedOn), "\(key) \(cal.verifiedOn)")
             for p in cal.periods {
                 XCTAssertTrue(p.start <= p.end, "\(key) \(p.description)")
                 XCTAssertEqual(p.start.count, 10) // yyyy-MM-dd
@@ -65,6 +65,18 @@ final class RecruitingCalendarTests: XCTestCase {
     func test_isDeadPeriod_sportSpecific() {
         XCTAssertTrue(RecruitingCalendar.isDeadPeriod("2027-07-04", sport: "Baseball", division: "D1"))
         XCTAssertFalse(RecruitingCalendar.isDeadPeriod("2027-07-04", sport: "Tennis", division: "D1"))
+    }
+
+    func testFootball_hasThe2027DeadPeriods() {
+        for subdivision in ["FBS", "FCS"] {
+            let isDead = { (date: String) in
+                RecruitingCalendar.isDeadPeriod(date, sport: "Football", division: "D1", footballSubdivision: subdivision)
+            }
+            XCTAssertFalse(isDead("2027-01-31"), subdivision)
+            XCTAssertTrue(isDead("2027-02-01"), subdivision)
+            XCTAssertTrue(isDead("2027-02-28"), subdivision)
+            XCTAssertFalse(isDead("2027-03-01"), subdivision)
+        }
     }
 
     // women's gymnastics resolves to its dedicated OTHER_WGYM windows; men's gymnastics

@@ -108,7 +108,7 @@ struct PlayerDetailsView: View {
                                 )
                             )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.plainTapTarget)
                     .accessibilityLabel(Text(title))
                     .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
                 }

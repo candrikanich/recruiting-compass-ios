@@ -116,6 +116,7 @@ final class InteractionsServiceImpl: InteractionsManaging, Sendable {
         .execute()
         .value
       logger.info("Created interaction: \(result.id)")
+      RecordAnalytics.interactionLogged(type: interaction.type)
       return result
     } catch {
       logger.error("createInteraction failed: \(error.localizedDescription)")

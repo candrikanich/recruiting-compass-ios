@@ -11,6 +11,8 @@ enum RecruitingCalendarData {
     /// dataset is stale and the widget shows the L6b staleness banner.
     static let seasonEnd = "2027-07-31"
     private static let verifiedOn = "2026-08-23"
+    // Re-checked after the NCAA added a 2027 page to both football PDFs.
+    private static let footballVerifiedOn = "2026-12-29"
     private static let bucket = "https://ncaaorg.s3.amazonaws.com/compliance/recruiting/calendar/\(season)"
 
     // The "Other" bundle PDF's filename uses an EN DASH (U+2013) in "2026–27",
@@ -209,6 +211,20 @@ enum RecruitingCalendarData {
                 description: "Evaluation Period — 33 (42 for U.S. service academies) evaluation days within this window", confidence: .HIGH),
             RecruitingPeriod(type: .dead, start: "2026-11-30", end: "2026-12-31",
                 description: "Dead Period (encompasses the Dec 2–4, 2026 early signing period)", confidence: .HIGH),
+            // 2027: page 2 of the same PDF, a calendar-year schedule updated Nov 5, 2026.
+            RecruitingPeriod(type: .quiet, start: "2027-01-01", end: "2027-01-13", description: "Quiet Period", confidence: .HIGH),
+            RecruitingPeriod(type: .contact, start: "2027-01-14", end: "2027-01-31", description: "Contact Period", confidence: .HIGH),
+            RecruitingPeriod(type: .dead, start: "2027-02-01", end: "2027-02-28", description: "Dead Period", confidence: .HIGH),
+            RecruitingPeriod(type: .quiet, start: "2027-03-01", end: "2027-03-28", description: "Quiet Period", confidence: .HIGH),
+            RecruitingPeriod(type: .contact, start: "2027-03-29", end: "2027-05-23", description: "Contact Period", confidence: .HIGH),
+            RecruitingPeriod(type: .dead, start: "2027-05-24", end: "2027-06-02", description: "Dead Period", confidence: .HIGH),
+            RecruitingPeriod(type: .quiet, start: "2027-06-03", end: "2027-06-27", description: "Quiet Period", confidence: .HIGH),
+            RecruitingPeriod(type: .dead, start: "2027-06-28", end: "2027-08-31",
+                description: "Dead Period, except a quiet period from 48 hours before a home game through 48 hours after it",
+                confidence: .HIGH),
+            RecruitingPeriod(type: .evaluation, start: "2027-09-01", end: "2027-11-28",
+                description: "Evaluation Period", confidence: .HIGH),
+            RecruitingPeriod(type: .dead, start: "2027-11-29", end: "2027-12-31", description: "Dead Period", confidence: .HIGH),
         ],
         milestones: [
             CalendarMilestone(date: "2026-12-02", title: "Early Signing Period Opens (Football)", type: .signing,
@@ -217,7 +233,7 @@ enum RecruitingCalendarData {
                 description: "First Wednesday of February; no NCAA-wide end date — varies by institution's own scholarship-award policy"),
         ],
         source: "\(bucket)/\(season)D1Rec_FBSRecruitingCalendar.pdf",
-        verifiedOn: verifiedOn
+        verifiedOn: footballVerifiedOn
     )
 
     // MARK: - FCS — Division I Football Championship Subdivision
@@ -238,6 +254,20 @@ enum RecruitingCalendarData {
             RecruitingPeriod(type: .quiet, start: "2026-12-18", end: "2026-12-20",
                 description: "Quiet Period (short transition window before year-end dead period)", confidence: .HIGH),
             RecruitingPeriod(type: .dead, start: "2026-12-21", end: "2026-12-31", description: "Dead Period (year-end)", confidence: .HIGH),
+            // 2027: page 2 of the same PDF, a calendar-year schedule updated Nov 5, 2026.
+            RecruitingPeriod(type: .quiet, start: "2027-01-01", end: "2027-01-13", description: "Quiet Period", confidence: .HIGH),
+            RecruitingPeriod(type: .contact, start: "2027-01-14", end: "2027-01-31", description: "Contact Period", confidence: .HIGH),
+            RecruitingPeriod(type: .dead, start: "2027-02-01", end: "2027-02-28", description: "Dead Period", confidence: .HIGH),
+            RecruitingPeriod(type: .quiet, start: "2027-03-01", end: "2027-03-28", description: "Quiet Period", confidence: .HIGH),
+            RecruitingPeriod(type: .contact, start: "2027-03-29", end: "2027-05-23", description: "Contact Period", confidence: .HIGH),
+            RecruitingPeriod(type: .dead, start: "2027-05-24", end: "2027-06-02", description: "Dead Period", confidence: .HIGH),
+            RecruitingPeriod(type: .quiet, start: "2027-06-03", end: "2027-07-31", description: "Quiet Period", confidence: .HIGH),
+            RecruitingPeriod(type: .dead, start: "2027-08-01", end: "2027-08-22", description: "Dead Period", confidence: .HIGH),
+            RecruitingPeriod(type: .contact, start: "2027-08-23", end: "2027-11-28", description: "Contact Period", confidence: .HIGH),
+            RecruitingPeriod(type: .dead, start: "2027-11-29", end: "2027-12-02", description: "Dead Period", confidence: .HIGH),
+            RecruitingPeriod(type: .contact, start: "2027-12-03", end: "2027-12-16", description: "Contact Period", confidence: .HIGH),
+            RecruitingPeriod(type: .quiet, start: "2027-12-17", end: "2027-12-19", description: "Quiet Period", confidence: .HIGH),
+            RecruitingPeriod(type: .dead, start: "2027-12-20", end: "2027-12-31", description: "Dead Period", confidence: .HIGH),
         ],
         milestones: [
             CalendarMilestone(date: "2026-12-02", title: "Early Signing Period Opens (Football)", type: .signing,
@@ -246,7 +276,7 @@ enum RecruitingCalendarData {
                 description: "First Wednesday of February; no NCAA-wide end date"),
         ],
         source: "\(bucket)/\(season)D1Rec_FCSRecruitingCalendar.pdf",
-        verifiedOn: verifiedOn
+        verifiedOn: footballVerifiedOn
     )
 
     // MARK: - XCTF — Division I Cross Country / Track & Field (combined)

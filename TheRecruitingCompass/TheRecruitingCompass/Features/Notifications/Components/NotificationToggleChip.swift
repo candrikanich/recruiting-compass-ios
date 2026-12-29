@@ -29,6 +29,7 @@ struct NotificationToggleChip: View {
         )
         .clipShape(.rect(cornerRadius: 8))
     }
+    .buttonStyle(.tapTarget)
     .accessibilityLabel(NotificationToggleChip.accessibilityLabel(for: label, isActive: isActive))
     .accessibilityAddTraits(isActive ? [.isButton, .isSelected] : .isButton)
   }
