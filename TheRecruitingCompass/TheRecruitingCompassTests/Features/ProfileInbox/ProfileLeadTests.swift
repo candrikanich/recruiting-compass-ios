@@ -20,11 +20,27 @@ final class ProfileLeadTests: XCTestCase {
     XCTAssertNil(lead.note)
   }
 
-  func test_programAndSchool_joinsWhatIsPresent() {
-    XCTAssertEqual(InboxFixtures.lead(school: "State", program: "Soccer").programAndSchool, "Soccer · State")
-    XCTAssertEqual(InboxFixtures.lead(school: "State", program: nil).programAndSchool, "State")
-    XCTAssertEqual(InboxFixtures.lead(school: nil, program: "Soccer").programAndSchool, "Soccer")
-    XCTAssertNil(InboxFixtures.lead(school: nil, program: nil).programAndSchool)
-    XCTAssertNil(InboxFixtures.lead(school: " ", program: "").programAndSchool)
+  func test_details_joinsWhatIsPresent() {
+    XCTAssertEqual(
+      InboxFixtures.lead(school: "State", program: "Soccer", title: "Head coach").details, "Head coach · Soccer · State")
+    XCTAssertEqual(InboxFixtures.lead(school: "State", program: "Soccer").details, "Soccer · State")
+    XCTAssertEqual(InboxFixtures.lead(school: "State", program: nil).details, "State")
+    XCTAssertEqual(InboxFixtures.lead(school: nil, program: "Soccer").details, "Soccer")
+    XCTAssertNil(InboxFixtures.lead(school: nil, program: nil).details)
+    XCTAssertNil(InboxFixtures.lead(school: " ", program: "", title: " ").details)
+  }
+
+  func test_replyEmail_isNilWhenTheCoachLeftNone() {
+    XCTAssertEqual(InboxFixtures.lead(email: " dana@state.edu ").replyEmail, "dana@state.edu")
+    XCTAssertNil(InboxFixtures.lead(email: nil).replyEmail)
+    XCTAssertNil(InboxFixtures.lead(email: " ").replyEmail)
+  }
+
+  func test_hasLongNote_matchesWebsThreshold() {
+    XCTAssertFalse(InboxFixtures.lead(note: nil).hasLongNote)
+    XCTAssertFalse(InboxFixtures.lead(note: String(repeating: "a", count: 140)).hasLongNote)
+    XCTAssertTrue(InboxFixtures.lead(note: String(repeating: "a", count: 141)).hasLongNote)
+    XCTAssertFalse(InboxFixtures.lead(note: "Hi\nCall\nCoach").hasLongNote)
+    XCTAssertTrue(InboxFixtures.lead(note: "Hi\nCall me\nThursday\nCoach").hasLongNote)
   }
 }
