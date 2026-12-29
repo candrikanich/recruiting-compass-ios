@@ -653,7 +653,7 @@ enum RecruitingCalendarData {
     /// `RecruitingCalendar.upcomingMilestones` via `matchesDivision`.
     // swiftlint:disable:next line_length
     static let genericMilestones: [CalendarMilestone] = [
-        // SAT_TEST_DATES_2026 (8)
+        // SAT_TEST_DATES_2026 (10)
         CalendarMilestone(date: "2026-03-14", title: "SAT Test Date", type: .test,
             url: "https://collegereadiness.collegeboard.org/sat/register/dates-deadlines"),
         CalendarMilestone(date: "2026-05-02", title: "SAT Test Date", type: .test),
@@ -661,18 +661,24 @@ enum RecruitingCalendarData {
         CalendarMilestone(date: "2026-08-29", title: "SAT Test Date", type: .test),
         CalendarMilestone(date: "2026-10-03", title: "SAT Test Date", type: .test),
         CalendarMilestone(date: "2026-11-07", title: "SAT Test Date", type: .test),
-        CalendarMilestone(date: "2027-01-23", title: "SAT Test Date", type: .test),
-        CalendarMilestone(date: "2027-03-13", title: "SAT Test Date", type: .test),
+        CalendarMilestone(date: "2026-12-05", title: "SAT Test Date", type: .test),
+        CalendarMilestone(date: "2027-03-06", title: "SAT Test Date", type: .test),
+        CalendarMilestone(date: "2027-05-01", title: "SAT Test Date", type: .test),
+        CalendarMilestone(date: "2027-06-05", title: "SAT Test Date", type: .test),
 
-        // ACT_TEST_DATES_2026 (7)
+        // ACT_TEST_DATES_2026 (11)
         CalendarMilestone(date: "2026-02-07", title: "ACT Test Date", type: .test,
             url: "https://www.act.org/content/act/en/students/register-for-the-act.html"),
         CalendarMilestone(date: "2026-04-11", title: "ACT Test Date", type: .test),
         CalendarMilestone(date: "2026-06-13", title: "ACT Test Date", type: .test),
         CalendarMilestone(date: "2026-07-18", title: "ACT Test Date", type: .test),
-        CalendarMilestone(date: "2026-09-12", title: "ACT Test Date", type: .test),
-        CalendarMilestone(date: "2026-10-10", title: "ACT Test Date", type: .test),
-        CalendarMilestone(date: "2027-02-06", title: "ACT Test Date", type: .test),
+        CalendarMilestone(date: "2026-09-19", title: "ACT Test Date", type: .test),
+        CalendarMilestone(date: "2026-10-17", title: "ACT Test Date", type: .test),
+        CalendarMilestone(date: "2026-12-12", title: "ACT Test Date", type: .test),
+        CalendarMilestone(date: "2027-02-27", title: "ACT Test Date", type: .test),
+        CalendarMilestone(date: "2027-04-10", title: "ACT Test Date", type: .test),
+        CalendarMilestone(date: "2027-06-12", title: "ACT Test Date", type: .test),
+        CalendarMilestone(date: "2027-07-10", title: "ACT Test Date", type: .test),
 
         // NCAA_DEADLINES_2026 (1)
         CalendarMilestone(date: "2026-04-01", title: "NCAA Eligibility Center Registration - Juniors", type: .deadline,
