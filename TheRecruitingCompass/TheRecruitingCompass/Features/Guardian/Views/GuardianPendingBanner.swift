@@ -77,14 +77,12 @@ struct GuardianPendingBanner: View {
           Text("Resend email").font(.brand(.caption, weight: .semibold))
         }
       }
-      .frame(minWidth: 44, minHeight: 44)
-      .contentShape(Rectangle())
+      .buttonStyle(.tapTarget)
       .disabled(viewModel.isResending)
 
       Button("Change email") { viewModel.beginChangingEmail() }
+        .buttonStyle(.tapTarget)
         .font(.brand(.caption, weight: .semibold))
-        .frame(minWidth: 44, minHeight: 44)
-        .contentShape(Rectangle())
     }
   }
 
@@ -108,15 +106,13 @@ struct GuardianPendingBanner: View {
             Text(viewModel.needsGuardianInvite ? "Send invite" : "Send").font(.brand(.caption, weight: .semibold))
           }
         }
-        .frame(minWidth: 44, minHeight: 44)
-        .contentShape(Rectangle())
+        .buttonStyle(.tapTarget)
         .disabled(!viewModel.canSendEnteredEmail)
 
         if viewModel.isChangingEmail {
           Button("Cancel") { viewModel.cancelChangingEmail() }
+            .buttonStyle(.tapTarget)
             .font(.brand(.caption))
-            .frame(minWidth: 44, minHeight: 44)
-            .contentShape(Rectangle())
         }
       }
     }

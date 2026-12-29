@@ -103,6 +103,7 @@ struct MetricHistoryCard: View {
       label()
         .font(.brand(.caption))
         .fontWeight(.semibold)
+        .fixedSize()
         .padding(.horizontal, 10)
         .frame(minWidth: 44, minHeight: 44)
         .background(fill)
