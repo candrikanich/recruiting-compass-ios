@@ -192,6 +192,7 @@ final class EventsServiceImpl: EventsManaging, Sendable {
         .insert(request)
         .execute()
       logger.info("Interaction created for event: \(request.eventId)")
+      RecordAnalytics.interactionLogged(type: request.type)
     } catch {
       logger.error("createInteraction failed: \(error.localizedDescription)")
       throw error
