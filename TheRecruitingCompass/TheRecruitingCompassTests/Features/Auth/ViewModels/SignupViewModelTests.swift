@@ -292,7 +292,7 @@ final class SignupViewModelTests: XCTestCase {
     XCTAssertEqual(sut.fieldErrors.firstInvalid(in: order), .lastName)
     sut.lastName = "Doe"
     sut.email = "john@example.com"
-    sut.password = "StrongPass123"
+    sut.password = sut.confirmPassword
 
     XCTAssertTrue(sut.fieldErrors.isEmpty, "The matching confirmation clears with the password")
     XCTAssertTrue(sut.isFormValid)
