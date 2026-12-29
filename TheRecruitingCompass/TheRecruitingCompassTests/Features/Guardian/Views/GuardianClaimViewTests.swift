@@ -116,6 +116,15 @@ final class GuardianClaimViewTests: XCTestCase {
     XCTAssertTrue(texts.contains("Please tick the box to confirm Alex Player's account."), "Got \(texts)")
   }
 
+  /// The accessibility value alone can't show that sighted guardians see the tick.
+  func testTickedBoxIsDrawnFilled() throws {
+    let unticked = try accentArea(isAccepted: false)
+    let ticked = try accentArea(isAccepted: true)
+
+    // An outlined 20pt box covers far less than half of its area; a filled one covers most of it.
+    XCTAssertGreaterThan(ticked - unticked, 200, "Ticked \(ticked), unticked \(unticked)")
+  }
+
   func testSignupCheckboxWordingIsUnchanged() {
     let texts = renderedTexts(of: TermsCheckbox(
       isChecked: .constant(false), onTermsPressed: {}, onPrivacyPressed: {}))
@@ -124,6 +133,33 @@ final class GuardianClaimViewTests: XCTestCase {
   }
 
   // MARK: - Helpers
+
+  /// Square points of the consent block drawn in the accent color.
+  private func accentArea(isAccepted: Bool) throws -> Double {
+    let view = GuardianConsentView(athleteName: "Alex", isAccepted: .constant(isAccepted), error: nil)
+      .frame(width: 350)
+      .background(Color.white)
+      .environment(\.colorScheme, .light)
+    let scale = 2
+    let renderer = ImageRenderer(content: view)
+    renderer.scale = CGFloat(scale)
+    let image = try XCTUnwrap(renderer.cgImage)
+    let accent = UIColor(Color.accentPrimary).resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
+    var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0
+    XCTAssertTrue(accent.getRed(&red, green: &green, blue: &blue, alpha: nil))
+    let expected = [red, green, blue].map { Int(($0 * 255).rounded()) }
+
+    var pixels = [UInt8](repeating: 0, count: image.width * image.height * 4)
+    let context = try XCTUnwrap(CGContext(
+      data: &pixels, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: image.width * 4,
+      space: XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB)),
+      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+    context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+    let matching = stride(from: 0, to: pixels.count, by: 4).filter { offset in
+      (0..<3).allSatisfy { abs(Int(pixels[offset + $0]) - expected[$0]) <= 6 }
+    }
+    return Double(matching.count) / Double(scale * scale)
+  }
 
   private func renderedTexts(of view: some View) -> [String] {
     AccessibilityAutomation.require()

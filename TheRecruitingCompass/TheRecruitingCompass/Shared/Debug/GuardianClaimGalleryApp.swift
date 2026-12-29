@@ -2,7 +2,8 @@
 import SwiftUI
 
 /// Debug-only launch target (`--guardian-claim-gallery signedIn|signedOut`): the real guardian claim screen over a
-/// made-up claim. The service and captcha are stand-ins, so nothing reaches a backend. Compiled out of Release.
+/// made-up claim. The claim service is a stand-in and the captcha always fails, so signing in or up stops before the
+/// real `AuthManager` is called and nothing reaches a backend. Compiled out of Release.
 /// `--guardian-claim-long-name` swaps in a very long athlete name.
 struct GuardianClaimGalleryApp: App {
   @State private var viewModel = Self.makeViewModel()
@@ -30,7 +31,7 @@ struct GuardianClaimGalleryApp: App {
       auth.isAuthenticated = true
     }
     let name = arguments.contains("--guardian-claim-long-name")
-      ? "Maximiliana-Persephone Vanderschoot-Oyelaran Castellanos III" : "Alex Player"
+      ? "Maximiliana-Persephone Vanderschoot-Oyelaran Castellanos III" : "Alex Athlete"
     return GuardianClaimViewModel(
       token: "gallery", guardianService: GalleryGuardianService(playerName: name, guardianEmail: guardianEmail),
       authManager: auth, turnstileTokenProvider: GalleryTurnstile())
@@ -79,6 +80,6 @@ private final class GalleryGuardianService: GuardianManaging, @unchecked Sendabl
 }
 
 private final class GalleryTurnstile: TurnstileTokenProviding {
-  func getToken() async throws -> String { "gallery" }
+  func getToken() async throws -> String { throw AuthError.networkError("No sign-in in the gallery") }
 }
 #endif

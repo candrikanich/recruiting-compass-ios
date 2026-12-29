@@ -99,11 +99,38 @@ final class GuardianConsentViewModelTests: XCTestCase {
     XCTAssertNil(sut.consentError)
   }
 
-  func testEveryPathSendsTheTickedBox() async {
+  func testSignedInSendsTheTickedBox() async {
     signIn()
     sut.consentAccepted = true
 
     await sut.confirm()
+
+    XCTAssertEqual(service.capturedAcceptClaimConsents, [true])
+    XCTAssertEqual(sut.state, .confirmed)
+  }
+
+  func testSignInSendsTheTickedBox() async {
+    sut.consentAccepted = true
+
+    await sut.confirm()
+
+    XCTAssertEqual(auth.loginCallCount, 1)
+    XCTAssertEqual(service.capturedAcceptClaimConsents, [true])
+    XCTAssertEqual(sut.state, .confirmed)
+  }
+
+  func testCreateAccountFailureKeepsTheBoxTickedAndRetryWorks() async {
+    sut.consentAccepted = true
+    auth.shouldThrowSignupError = true
+
+    await sut.createAccountAndConfirm()
+
+    XCTAssertTrue(sut.consentAccepted)
+    XCTAssertEqual(service.acceptClaimCallCount, 0)
+
+    auth.shouldThrowSignupError = false
+    auth.mockUserToReturn = guardian
+    await sut.createAccountAndConfirm()
 
     XCTAssertEqual(service.capturedAcceptClaimConsents, [true])
     XCTAssertEqual(sut.state, .confirmed)

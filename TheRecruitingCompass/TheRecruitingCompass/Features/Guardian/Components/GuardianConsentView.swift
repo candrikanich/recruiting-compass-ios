@@ -120,7 +120,7 @@ struct GuardianConsentView: View {
   @Previewable @State var isAccepted = false
 
   return ScrollView {
-    GuardianConsentView(athleteName: "Alex Player", isAccepted: $isAccepted, error: nil)
+    GuardianConsentView(athleteName: "Alex Athlete", isAccepted: $isAccepted, error: nil)
       .padding()
   }
 }
