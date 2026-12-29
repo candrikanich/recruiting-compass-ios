@@ -1,6 +1,7 @@
 import Foundation
 
-struct CreateEventRequest: Encodable, Sendable {
+struct CreateEventRequest: RetryableCreate {
+  var id: String?
   let type: String
   let name: String
   let startDate: String
@@ -23,8 +24,13 @@ struct CreateEventRequest: Encodable, Sendable {
   let userId: String
   let familyUnitId: String?
 
-  enum CodingKeys: String, CodingKey {
-    case type, name, location, address, city, state, url, description, cost, registered, attended
+  static let ownerColumns: Set = ["user_id", "family_unit_id"]
+  static let columns = CodingKeys.allCases.map(\.rawValue)
+  /// Not `user_id`: a trigger can hand a parent's event to the athlete.
+  var retryMatch: [String: String] { familyUnitId.map { ["family_unit_id": $0] } ?? ["user_id": userId] }
+
+  enum CodingKeys: String, CodingKey, CaseIterable {
+    case id, type, name, location, address, city, state, url, description, cost, registered, attended
     case startDate = "start_date"
     case endDate = "end_date"
     case startTime = "start_time"

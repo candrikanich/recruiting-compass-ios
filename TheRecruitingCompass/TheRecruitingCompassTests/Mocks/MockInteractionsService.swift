@@ -95,9 +95,9 @@ final class MockInteractionsService: InteractionsManaging, @unchecked Sendable {
   }
 
   func createCoach(_ coach: CoachCreateRequest) async throws -> Coach {
+    lastCreatedCoachRequest = coach
     if !shouldSucceed { throw NSError(domain: "test", code: -1) }
     createCoachCallCount += 1
-    lastCreatedCoachRequest = coach
 
     if let mock = mockCreatedCoach {
       return mock

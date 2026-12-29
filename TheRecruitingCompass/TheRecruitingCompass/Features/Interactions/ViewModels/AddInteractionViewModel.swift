@@ -30,7 +30,9 @@ final class AddInteractionViewModel {
     get { errorMessage != nil && !showAddCoachSheet }
     set { if !newValue { errorMessage = nil } }
   }
-  var showAddCoachSheet = false
+  var showAddCoachSheet = false {
+    didSet { if showAddCoachSheet, !oldValue { coachRetryID = CoachCreateRequest.newID() } }
+  }
   var showOtherCoachSheet = false
   var showAddSchoolSheet = false
   var newCoachForm = NewCoachFormState()
@@ -43,6 +45,8 @@ final class AddInteractionViewModel {
 
   // MARK: - Dependencies
 
+  private var interactionRetryID = InteractionCreateRequest.newID()
+  private var coachRetryID = CoachCreateRequest.newID()
   private let interactionsService: any InteractionsManaging
   private let familyUnitId: String?
   private let userId: String
@@ -209,7 +213,7 @@ final class AddInteractionViewModel {
     logger.debug("Creating new coach: \(self.newCoachForm.fullName)")
 
     do {
-      let request = try CoachCreateRequest(
+      var request = try CoachCreateRequest(
         schoolId: formState.schoolId,
         userId: userId,
         familyUnitId: familyUnitId,
@@ -223,7 +227,9 @@ final class AddInteractionViewModel {
         notes: nil
       )
 
+      request.id = coachRetryID
       let newCoach = try await interactionsService.createCoach(request)
+      coachRetryID = CoachCreateRequest.newID()
       logger.info("Created coach: \(newCoach.id)")
 
       // Invalidate CoachesListViewModel's cached list (Phase 3.6) so the new
@@ -351,7 +357,7 @@ final class AddInteractionViewModel {
       } ?? false
 
       // Create request
-      let request = try InteractionCreateRequest(
+      var request = try InteractionCreateRequest(
         schoolId: formState.schoolId.isEmpty ? nil : formState.schoolId,
         coachId: formState.coachId,
         eventId: nil,
@@ -365,7 +371,9 @@ final class AddInteractionViewModel {
         familyUnitId: familyUnitId
       )
 
+      request.id = interactionRetryID
       let interaction = try await interactionsService.createInteraction(request)
+      interactionRetryID = InteractionCreateRequest.newID()
       logger.info("Created interaction: \(interaction.id)")
 
       // Invalidate InteractionsListViewModel's cached list (Phase 3.6) for both
@@ -432,6 +440,8 @@ final class AddInteractionViewModel {
   // MARK: - Reset
 
   func reset() {
+    interactionRetryID = InteractionCreateRequest.newID()
+    coachRetryID = CoachCreateRequest.newID()
     formState.reset()
     calibration.reset()
     newCoachForm.reset()

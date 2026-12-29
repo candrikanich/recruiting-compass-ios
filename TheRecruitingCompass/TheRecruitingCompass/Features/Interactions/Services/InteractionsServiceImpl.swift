@@ -108,13 +108,7 @@ final class InteractionsServiceImpl: InteractionsManaging, Sendable {
   func createInteraction(_ interaction: InteractionCreateRequest) async throws -> Interaction {
     logger.debug("Creating interaction")
     do {
-      let result: Interaction = try await supabaseManager.client
-        .from("interactions")
-        .insert(interaction)
-        .select()
-        .single()
-        .execute()
-        .value
+      let result: Interaction = try await supabaseManager.client.insertOrRetry(interaction, into: "interactions")
       logger.info("Created interaction: \(result.id)")
       RecordAnalytics.interactionLogged(type: interaction.type)
       return result
@@ -127,13 +121,7 @@ final class InteractionsServiceImpl: InteractionsManaging, Sendable {
   func createCoach(_ coach: CoachCreateRequest) async throws -> Coach {
     logger.debug("Creating coach: \(coach.firstName) \(coach.lastName)")
     do {
-      let result: Coach = try await supabaseManager.client
-        .from("coaches")
-        .insert(coach)
-        .select()
-        .single()
-        .execute()
-        .value
+      let result: Coach = try await supabaseManager.client.insertOrRetry(coach, into: "coaches")
       logger.info("Created coach: \(result.id)")
       RecordAnalytics.coachAdded()
       return result

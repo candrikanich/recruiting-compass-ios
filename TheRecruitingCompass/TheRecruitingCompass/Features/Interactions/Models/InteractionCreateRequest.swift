@@ -1,7 +1,8 @@
 import Foundation
 
 /// Request model for creating a new interaction
-struct InteractionCreateRequest: Codable, Sendable {
+struct InteractionCreateRequest: Codable, RetryableCreate {
+  var id: String?
   let schoolId: String?
   let coachId: String?
   let eventId: String?
@@ -14,7 +15,12 @@ struct InteractionCreateRequest: Codable, Sendable {
   let loggedBy: String
   let familyUnitId: String
 
-  enum CodingKeys: String, CodingKey {
+  static let ownerColumns: Set = ["logged_by", "family_unit_id"]
+  static let columns = CodingKeys.allCases.map(\.rawValue)
+  var retryMatch: [String: String] { ["logged_by": loggedBy, "family_unit_id": familyUnitId] }
+
+  enum CodingKeys: String, CodingKey, CaseIterable {
+    case id
     case schoolId = "school_id"
     case coachId = "coach_id"
     case eventId = "event_id"

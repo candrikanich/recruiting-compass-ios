@@ -421,6 +421,23 @@ final class CreateEventViewModelTests: XCTestCase {
     XCTAssertNotNil(sut.errorMessage)
   }
 
+  func testCreateEvent_retryReusesItsID_thenRenewsIt() async {
+    sut.formData.type = .showcase
+    sut.formData.name = "Test Event"
+    sut.formData.startDate = date("2026-04-15")
+    mockService.shouldThrowCreateEvent = true
+    _ = await sut.createEvent()
+    let first = mockService.lastCreateEventRequest?.id
+
+    mockService.shouldThrowCreateEvent = false
+    _ = await sut.createEvent()
+    XCTAssertNotNil(first)
+    XCTAssertEqual(mockService.lastCreateEventRequest?.id, first)
+
+    _ = await sut.createEvent()
+    XCTAssertNotEqual(mockService.lastCreateEventRequest?.id, first)
+  }
+
   func testCreateEvent_stampsFamilyUnitIdOnRequest() async {
     sut.formData.type = .showcase
     sut.formData.name = "Test Event"

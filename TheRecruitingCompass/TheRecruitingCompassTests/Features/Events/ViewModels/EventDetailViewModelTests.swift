@@ -369,7 +369,7 @@ final class EventDetailViewModelTests: XCTestCase {
     let request = try XCTUnwrap(mockService.lastCreateInteractionRequest)
     let sent = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(request)) as? [String: Any])
     let columns: Set = [
-      "school_id", "coach_id", "event_id", "type", "direction", "occurred_at", "subject", "content", "sentiment",
+      "id", "school_id", "coach_id", "event_id", "type", "direction", "occurred_at", "subject", "content", "sentiment",
       "logged_by", "family_unit_id"
     ]
     XCTAssertTrue(Set(sent.keys).isSubset(of: columns), "Unknown columns: \(Set(sent.keys).subtracting(columns))")
@@ -458,6 +458,23 @@ final class EventDetailViewModelTests: XCTestCase {
     XCTAssertNotNil(sut.errorMessage)
     XCTAssertTrue(sut.errorMessage!.contains("Failed to log interaction"))
     XCTAssertFalse(sut.isLoggingInteraction)
+  }
+
+  func testLogInteraction_retryReusesItsID_untilTheSheetOpensAgain() async {
+    mockService.stubbedFetchedEvent = .mock(schoolId: "school-1")
+    await sut.loadAll()
+    mockService.shouldThrowCreateInteraction = true
+    sut.startQuickLog()
+    await sut.logInteraction()
+    let first = mockService.lastCreateInteractionRequest?.id
+    await sut.logInteraction()
+    XCTAssertNotNil(first)
+    XCTAssertEqual(mockService.lastCreateInteractionRequest?.id, first)
+
+    sut.showQuickLogSheet = false
+    sut.startQuickLog()
+    await sut.logInteraction()
+    XCTAssertNotEqual(mockService.lastCreateInteractionRequest?.id, first)
   }
 
   func testLogInteraction_emptyNotes_sendsNilNotes() async {

@@ -102,6 +102,7 @@ final class CreateEventViewModel {
 
   let writeGate = WriteGate()
 
+  private var retryID = CreateEventRequest.newID()
   private let eventsService: any EventsManaging
   private let userId: String
   private let familyUnitId: String
@@ -328,13 +329,15 @@ final class CreateEventViewModel {
     errorMessage = nil
     defer { isSaving = false }
 
-    let request = CreateEventRequest.from(
+    var request = CreateEventRequest.from(
       formData: formData,
       userId: userId,
       familyUnitId: familyUnitId
     )
+    request.id = retryID
     do {
       let event = try await eventsService.createEvent(request)
+      retryID = CreateEventRequest.newID()
       logger.info("Event created successfully: \(event.id)")
 
       // Invalidate EventsListViewModel's cached list (Phase 3.6) so the new
