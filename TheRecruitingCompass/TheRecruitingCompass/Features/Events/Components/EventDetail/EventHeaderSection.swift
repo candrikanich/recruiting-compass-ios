@@ -11,10 +11,10 @@ struct EventHeaderSection: View {
       HStack {
         EventTypeBadge(type: event.type)
         Spacer()
-        EventStatusBadge(registered: event.registered, attended: event.attended)
+        EventStatusBadge(status: event.status())
       }
       .accessibilityElement(children: .combine)
-      .accessibilityLabel(String(localized: "\(event.name), \(EventType(rawValue: event.type)?.displayName ?? event.type), \(formattedDateRange), \(statusLabel)"))
+      .accessibilityLabel(String(localized: "\(event.name), \(EventType(rawValue: event.type)?.displayName ?? event.type), \(formattedDateRange), \(event.status().label)"))
 
       Label(formattedDateRange, systemImage: "calendar")
         .accessibilityLabel(String(localized: "Date: \(formattedDateRange)"))
@@ -38,12 +38,6 @@ struct EventHeaderSection: View {
     } header: {
       Text("Event info")
     }
-  }
-
-  private var statusLabel: String {
-    if event.attended { return "Attended" }
-    if event.registered { return "Registered" }
-    return "Not registered"
   }
 
   private var timeRangeText: String? {

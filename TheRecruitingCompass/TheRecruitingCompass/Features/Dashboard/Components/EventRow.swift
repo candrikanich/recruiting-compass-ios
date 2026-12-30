@@ -51,7 +51,7 @@ struct EventRow: View {
     case "visit", "official_visit", "unofficial_visit": return "building.2"
     case "camp": return "figure.run"
     case "showcase": return "star.circle"
-    case "game": return "sportscourt"
+    case "game", "tournament": return "sportscourt"
     default: return "calendar"
     }
   }

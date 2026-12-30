@@ -10,7 +10,7 @@ struct EventRowView: View {
         ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
       badges {
         typeBadge
-        statusBadge
+        EventStatusBadge(status: event.status())
       }
 
       Text(event.name)
@@ -64,29 +64,13 @@ struct EventRowView: View {
       .clipShape(Capsule())
   }
 
-  @ViewBuilder
-  private var statusBadge: some View {
-    let label = event.attended
-      ? String(localized: "Attended")
-      : event.registered ? String(localized: "Registered") : String(localized: "Not registered")
-    let color: Color = event.attended ? Color.successGreen : event.registered ? Color.accentPrimary : Color.Category.slate
-    Text(label)
-      .font(.brand(.caption))
-      .fontWeight(.semibold)
-      .padding(.horizontal, 8)
-      .padding(.vertical, 3)
-      .background(color.opacity(0.12))
-      .foregroundStyle(color)
-      .clipShape(Capsule())
-  }
-
   private var typeColor: Color {
     switch EventType(rawValue: event.type) {
     case .showcase: return Color.Category.gold
     case .camp: return .green
     case .officialVisit: return Color.accentPrimary
     case .unofficialVisit: return Color.Category.clay
-    case .game: return .orange
+    case .game, .tournament: return .orange
     case nil: return Color.Category.slate
     }
   }

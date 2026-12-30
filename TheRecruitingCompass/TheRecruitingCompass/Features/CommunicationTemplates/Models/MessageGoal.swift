@@ -101,7 +101,7 @@ extension MessageGoal {
     let startDate: String
   }
 
-  static let playing: Set<EventType> = [.showcase, .camp, .game]
+  static let playing: Set<EventType> = [.showcase, .camp, .tournament, .game]
   private static let thanksDays = 2
   private static let inviteDays = 14
 
