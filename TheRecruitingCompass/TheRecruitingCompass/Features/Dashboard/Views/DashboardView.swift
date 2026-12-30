@@ -12,7 +12,7 @@ struct DashboardView: View {
   @State private var realtimeDebouncer = RefreshDebouncer()
   @State private var guardianStatusViewModel = GuardianStatusViewModel()
   @State private var emailVerificationBannerViewModel = EmailVerificationBannerViewModel()
-  @State private var athleteConfirmationViewModel = AthleteConfirmationViewModel()
+  @State private var athleteConfirmationViewModel: AthleteConfirmationViewModel
   @Environment(FamilyManager.self) private var familyManager
   @Environment(AuthManager.self) private var authManager
   @Environment(FeatureFlagStore.self) private var featureFlags: FeatureFlagStore?
@@ -47,11 +47,12 @@ struct DashboardView: View {
 
   init(
     viewModel: DashboardViewModel? = nil, emailVerificationBannerViewModel: EmailVerificationBannerViewModel? = nil,
-    nuxProgressManager: NuxProgressManager? = nil,
+    nuxProgressManager: NuxProgressManager? = nil, athleteConfirmationViewModel: AthleteConfirmationViewModel? = nil,
     pendingNextUp: Binding<NextUpDestination?> = .constant(nil)
   ) {
     self.nuxProgressManager = nuxProgressManager ?? .shared
     _pendingNextUp = pendingNextUp
+    _athleteConfirmationViewModel = State(initialValue: athleteConfirmationViewModel ?? AthleteConfirmationViewModel())
     if let viewModel {
       _viewModel = State(initialValue: viewModel)
     }
@@ -92,14 +93,13 @@ struct DashboardView: View {
         )
 
         ScrollView {
-          Group {
+          AthleteConfirmationHeaded(viewModel: athleteConfirmationViewModel, emailBanner: emailVerificationBannerViewModel) {
             if sizeClass == .regular {
               dashboardRegularLayout
             } else {
               dashboardCompactLayout
             }
           }
-          .headedByAthleteConfirmation(athleteConfirmationViewModel, emailBanner: emailVerificationBannerViewModel)
         }
         .refreshable {
           // Independent reads; run together so the spinner lasts as long as the slowest, not the sum.

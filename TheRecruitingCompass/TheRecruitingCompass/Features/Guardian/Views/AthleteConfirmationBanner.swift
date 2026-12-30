@@ -120,18 +120,20 @@ struct AthleteConfirmationBanner: View {
   }
 }
 
-extension View {
-  /// Puts the confirmation prompt at the top of scrolling content: with several athletes at large text sizes it
-  /// would not fit in a fixed banner.
-  ///
-  /// It loads for whoever is signed in, clearing the last account's on sign-out or switch, and again when the app
-  /// returns, as the parent may be back from the verification link.
-  func headedByAthleteConfirmation(
-    _ viewModel: AthleteConfirmationViewModel, emailBanner: EmailVerificationBannerViewModel
-  ) -> some View {
+/// Puts the confirmation prompt at the top of scrolling content: with several athletes at large text sizes it would
+/// not fit in a fixed banner.
+///
+/// It loads for whoever is signed in, clearing the last account's on sign-out or switch, and again when the app
+/// returns, as the parent may be back from the verification link.
+struct AthleteConfirmationHeaded<Content: View>: View {
+  let viewModel: AthleteConfirmationViewModel
+  let emailBanner: EmailVerificationBannerViewModel
+  @ViewBuilder let content: Content
+
+  var body: some View {
     VStack(spacing: 0) {
       AthleteConfirmationBanner(viewModel: viewModel)
-      self
+      content
     }
     .task(id: viewModel.parentAccountId) { await viewModel.load() }
     .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
