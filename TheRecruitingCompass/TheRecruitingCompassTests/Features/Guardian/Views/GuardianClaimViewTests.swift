@@ -126,13 +126,17 @@ final class GuardianClaimViewTests: XCTestCase {
     XCTAssertGreaterThan(ticked - unticked, 200, "Ticked \(ticked), unticked \(unticked)")
   }
 
-  /// A gray filled tick on an unticked box would read as consent already given.
+  /// A gray tick on an unticked box, filled or outlined, would read as consent already given. The outlined tick adds
+  /// only about 14 square points, and runtimes draw the box differently, so compare with a real empty box.
   func testUntickedBoxIsDrawnEmpty() throws {
     let unticked = try drawnArea(of: .iconGray, isAccepted: false)
     let ticked = try drawnArea(of: .iconGray, isAccepted: true)
+    let emptyBox = try drawnArea(of: .iconGray, in: Image(systemName: "square")
+      .font(.system(size: 20))
+      .foregroundStyle(Color.iconGray))
 
-    XCTAssertGreaterThan(unticked - ticked, 20, "The outline should be drawn, got \(unticked) against \(ticked)")
-    XCTAssertLessThan(unticked - ticked, 200, "Only an outline should be drawn, got \(unticked) against \(ticked)")
+    XCTAssertGreaterThan(emptyBox, 20, "The reference box should be drawn")
+    XCTAssertEqual(unticked - ticked, emptyBox, accuracy: 5, "Unticked \(unticked), ticked \(ticked)")
   }
 
   func testSignupCheckboxWordingIsUnchanged() {
@@ -146,12 +150,15 @@ final class GuardianClaimViewTests: XCTestCase {
 
   /// Square points of the consent block drawn in `color`.
   private func drawnArea(of color: Color, isAccepted: Bool) throws -> Double {
-    let view = GuardianConsentView(athleteName: "Alex", isAccepted: .constant(isAccepted), error: nil)
-      .frame(width: 350)
-      .background(Color.white)
-      .environment(\.colorScheme, .light)
+    try drawnArea(
+      of: color,
+      in: GuardianConsentView(athleteName: "Alex", isAccepted: .constant(isAccepted), error: nil).frame(width: 350))
+  }
+
+  /// Square points of `view` drawn in `color`.
+  private func drawnArea(of color: Color, in view: some View) throws -> Double {
     let scale = 2
-    let renderer = ImageRenderer(content: view)
+    let renderer = ImageRenderer(content: view.background(Color.white).environment(\.colorScheme, .light))
     renderer.scale = CGFloat(scale)
     let image = try XCTUnwrap(renderer.cgImage)
     let wanted = UIColor(color).resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
