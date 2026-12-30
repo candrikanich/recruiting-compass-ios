@@ -215,12 +215,7 @@ struct TermsOfServiceView: View {
         "The Service is not directed to children under the age of 13. We do not knowingly collect personal information from anyone under 13. " +
           "If we discover that a child under 13 has provided personal information, we will delete it immediately."
       )
-      LegalBodyText(text:
-        "Athletes aged 13 to 17 may use the Service only with the consent and supervision of a parent or legal guardian. A parent or guardian must " +
-          "agree to these Terms on the minor's behalf — either by creating the family unit and inviting the minor, or by consenting to the minor's " +
-          "account at registration. The parent or guardian is the responsible party for the minor's account and use of the Service, and any agreement " +
-          "to arbitration or other provisions in these Terms is entered into by that parent or guardian on the minor's behalf."
-      )
+      LegalBodyText(text: TermsOfServiceContent.minorsClause)
       LegalBodyText(text:
         "If you are a parent or guardian and believe your child under 13 has registered for the Service, or you wish to review, correct, or delete " +
           "information relating to your minor, please contact us at support@therecruitingcompass.com."

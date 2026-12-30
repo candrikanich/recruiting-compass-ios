@@ -54,9 +54,9 @@ final class TermsOfServiceE2ETests: XCTestCase {
     screen.termsOfServiceLink.waitAndTap()
 
     let lastUpdated = app.staticTexts.matching(
-      NSPredicate(format: "label == %@", "Last updated: December 23, 2026")
+      NSPredicate(format: "label == %@", "Last updated: December 29, 2026")
     ).firstMatch
-    XCTAssertTrue(lastUpdated.waitForExistence(timeout: 5), "Terms should show Last updated: December 23, 2026")
+    XCTAssertTrue(lastUpdated.waitForExistence(timeout: 5), "Terms should show Last updated: December 29, 2026")
 
     let refunds = "(f) Refunds. Refunds for App Store purchases are governed by Apple's policies, and you request "
       + "them from Apple. We do not give prorated refunds for a partial billing period unless the law requires "

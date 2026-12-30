@@ -211,6 +211,14 @@ final class TermsOfServiceContentTests: XCTestCase {
       "For price changes, the notice terms in Section 22(h) control over this section."))
   }
 
+  func testSection11NamesEachWayAParentAgreesForAMinor() {
+    XCTAssertTrue(TermsOfServiceContent.minorsClause.contains(
+      "A parent or guardian must agree to these Terms on the minor's behalf by confirming the minor's account, " +
+        "either through the link we email them or in the app, or by inviting the minor to their family from an " +
+        "account with a verified email address."))
+    XCTAssertTrue(allContentText.contains(TermsOfServiceContent.minorsClause))
+  }
+
   func testSection12MinorOptOutAndIntellectualPropertyCarveOut() {
     XCTAssertTrue(TermsOfServiceContent.arbitrationClauses.contains(
       "Minors: A parent or guardian may opt a minor out of this arbitration agreement and class-action waiver in " +
