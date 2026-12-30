@@ -128,6 +128,8 @@ struct MetricFormView: View {
           }
         }
 
+        MetricSourceField(source: $formState.source)
+
         Toggle("Verified by third party", isOn: $formState.verified)
           .font(.brand(.subheadline))
           .accessibilityLabel(String(localized: "Verified by third party"))

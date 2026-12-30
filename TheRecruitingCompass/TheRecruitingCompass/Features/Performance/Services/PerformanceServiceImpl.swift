@@ -44,7 +44,8 @@ final class PerformanceServiceImpl: PerformanceManaging, Sendable {
       unit: request.unit,
       recordedDate: request.recordedDate,
       verified: request.verified,
-      notes: request.notes
+      notes: request.notes,
+      source: request.source
     )
 
     let result: PerformanceMetric = try await supabaseManager.client
@@ -122,6 +123,7 @@ struct MetricInsertPayload: Encodable {
   let recordedDate: String
   let verified: Bool
   let notes: String?
+  var source: String?
 
   enum CodingKeys: String, CodingKey {
     case userId = "user_id"
@@ -129,6 +131,6 @@ struct MetricInsertPayload: Encodable {
     case metricType = "metric_type"
     case value, unit
     case recordedDate = "recorded_date"
-    case verified, notes
+    case verified, notes, source
   }
 }

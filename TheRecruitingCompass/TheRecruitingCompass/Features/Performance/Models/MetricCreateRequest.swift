@@ -7,6 +7,7 @@ struct MetricCreateRequest: Codable, Sendable {
   let recordedDate: String
   let verified: Bool
   let notes: String?
+  var source: String?
 
   enum CodingKeys: String, CodingKey {
     case metricType = "metric_type"
@@ -15,5 +16,6 @@ struct MetricCreateRequest: Codable, Sendable {
     case recordedDate = "recorded_date"
     case verified
     case notes
+    case source
   }
 }

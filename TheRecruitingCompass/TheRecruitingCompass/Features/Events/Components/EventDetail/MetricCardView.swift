@@ -31,7 +31,7 @@ struct MetricCardView: View {
           .foregroundStyle(.primary)
       }
 
-      Text(metric.formattedDate)
+      Text(metric.sourceAndDate)
         .font(.brand(.caption))
         .foregroundStyle(.secondary)
 
@@ -51,6 +51,6 @@ struct MetricCardView: View {
 
   private var metricAccessibilityLabel: String {
     let verifiedStatus = metric.verified ? String(localized: "Verified") : String(localized: "Not verified")
-    return String(localized: "\(metric.displayName), \(metric.formattedValue), \(verifiedStatus)")
+    return String(localized: "\(metric.displayName), \(metric.formattedValue), \(metric.sourceAndDate), \(verifiedStatus)")
   }
 }

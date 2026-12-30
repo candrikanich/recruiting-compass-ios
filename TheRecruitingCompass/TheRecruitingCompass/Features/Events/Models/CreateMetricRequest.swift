@@ -10,9 +10,10 @@ struct CreateMetricRequest: Encodable, Sendable {
   let eventId: String?
   let verified: Bool
   let notes: String?
+  var source: String?
 
   enum CodingKeys: String, CodingKey {
-    case value, unit, verified, notes
+    case value, unit, verified, notes, source
     case userId = "user_id"
     case familyUnitId = "family_unit_id"
     case metricType = "metric_type"
