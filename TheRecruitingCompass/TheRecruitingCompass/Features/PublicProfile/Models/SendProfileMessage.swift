@@ -57,6 +57,8 @@ enum SendProfileCopy {
         playerName: String?, senderName: String?, sentByAthlete: Bool, coachLastName: String, url: URL
     ) -> String {
         let whose = sentByAthlete ? "my" : "\(playerName ?? "my athlete")'s"
+        // The athlete's question to ask, not a parent's.
+        let question = sentByAthlete ? "What would you want to see from me next?\n\n" : ""
         let signature = senderName.map { "\n\($0)" } ?? ""
         return """
         \(CoachSalutation.text(lastName: coachLastName)),
@@ -64,7 +66,7 @@ enum SendProfileCopy {
         I'd like to share \(whose) recruiting profile with you:
         \(url.absoluteString)
 
-        Thank you,\(signature)
+        \(question)Thank you,\(signature)
         """
     }
 
