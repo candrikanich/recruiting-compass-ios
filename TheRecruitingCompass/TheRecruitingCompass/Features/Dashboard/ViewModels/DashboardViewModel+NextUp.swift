@@ -33,6 +33,7 @@ extension DashboardViewModel {
       schoolCount: stats?.schoolCount,
       coachCount: stats?.coachCount,
       countsFailed: statsLoadFailed,
+      coachSchool: timeline.coachSchool,
       isParent: isParent,
       athleteFullName: athleteFullName
     ))

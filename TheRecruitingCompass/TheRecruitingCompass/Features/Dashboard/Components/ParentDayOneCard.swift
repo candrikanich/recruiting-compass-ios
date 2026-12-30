@@ -32,6 +32,7 @@ struct ParentDayOneCard: View {
   let phase: Phase
   let athleteFirstName: String?
   var favoriteSchoolName: String?
+  var coachSchool: FirstCoachSchool?
   var invite: Invite?
   var athleteSteps: [WhatMattersItem] = []
   var athleteStepsHeading = ""
@@ -108,7 +109,7 @@ struct ParentDayOneCard: View {
   }
 
   private func row(_ step: ParentDayOne.Step, isMain: Bool, position: Int) -> some View {
-    let item = ParentDayOne.item(step, athleteFirstName: athleteFirstName)
+    let item = ParentDayOne.item(step, athleteFirstName: athleteFirstName, coachSchool: coachSchool)
     let isStacked = isMain || dynamicTypeSize.isAccessibilitySize
     let layout = isStacked
       ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))

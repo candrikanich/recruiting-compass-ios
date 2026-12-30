@@ -73,6 +73,17 @@ final class DeepLinkHandlerTests: XCTestCase {
     XCTAssertEqual(DeepLinkHandler.parse(url), .nextUp(.task(id: id)))
   }
 
+  func testNextUpAddCoachLink_opensTheFormOnThatSchool() {
+    let form = URL(string: "recruiting-compass://next-up/add-coach")!
+    let onSchool = URL(string: "recruiting-compass://next-up/add-coach?school=3f2b8c1e-0a4d")!
+    XCTAssertEqual(DeepLinkHandler.url(for: .addCoach(schoolId: nil)), form)
+    XCTAssertEqual(DeepLinkHandler.parse(form), .nextUp(.addCoach(schoolId: nil)))
+    XCTAssertEqual(DeepLinkHandler.url(for: .addCoach(schoolId: "3f2b8c1e-0a4d")), onSchool)
+    XCTAssertEqual(DeepLinkHandler.parse(onSchool), .nextUp(.addCoach(schoolId: "3f2b8c1e-0a4d")))
+    let unusable = URL(string: "recruiting-compass://next-up/add-coach?school=../x")!
+    XCTAssertEqual(DeepLinkHandler.parse(unusable), .nextUp(.addCoach(schoolId: nil)))
+  }
+
   func testNextUpTaskLink_unusableTask_stillOpensTimeline() {
     for query in ["?task=", "?task", "?task=a%20b", "?task=../x", "?other=1"] {
       let url = URL(string: "recruiting-compass://next-up/timeline\(query)")!

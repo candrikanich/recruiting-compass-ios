@@ -64,7 +64,7 @@ final class NextUpRankingTests: XCTestCase {
 
   func test_everySetupStep_andTask_leadsToWhereItIsDone() {
     let expected: [NuxChecklistKey: NextUpDestination] = [
-      .sport: .settings, .firstSchool: .addSchool, .academics: .settings, .firstCoach: .coaches,
+      .sport: .settings, .firstSchool: .addSchool, .academics: .settings, .firstCoach: .addCoach(schoolId: nil),
       .inviteFamily: .settings, .profile80: .settings, .previewTemplate: .coaches, .checkTimeline: .timeline
     ]
     for step in NextUpSetupStep.all(isParent: false, athleteName: "") {
