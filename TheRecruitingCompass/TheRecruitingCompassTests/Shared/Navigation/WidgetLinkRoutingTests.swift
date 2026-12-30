@@ -31,7 +31,11 @@ final class WidgetLinkRoutingTests: XCTestCase {
     window = nil
   }
 
-  private func open(_ link: NextUpDestination, from start: RootPlace) async throws -> (Spy, UIViewController) {
+  /// Waits for `hasLanded` instead of a fixed time, which a busy machine outlasts (#990). Then waits a little more, so
+  /// a second screen or sheet opening on top is still caught.
+  private func open(
+    _ link: NextUpDestination, from start: RootPlace, until hasLanded: (Spy, UIViewController) -> Bool
+  ) async throws -> (Spy, UIViewController) {
     let spy = Spy(link: link, place: start)
     let root = AdaptiveRootContent(
       pendingPushDestination: .constant(nil),
@@ -48,7 +52,11 @@ final class WidgetLinkRoutingTests: XCTestCase {
     window.rootViewController = host
     window.makeKeyAndVisible()
     self.window = window
-    try await Task.sleep(for: .seconds(1.5))
+    let started = ContinuousClock.now
+    while !hasLanded(spy, host), ContinuousClock.now - started < .seconds(30) {
+      try await Task.sleep(for: .milliseconds(50))
+    }
+    try await Task.sleep(for: .milliseconds(500))
     return (spy, host)
   }
 
@@ -69,7 +77,9 @@ final class WidgetLinkRoutingTests: XCTestCase {
     for start in [RootPlace(), schools] {
       for landing in expected {
         let link = landing.link
-        let (spy, host) = try await open(link, from: start)
+        let (spy, host) = try await open(link, from: start) { spy, host in
+          spy.link == nil && spy.place.selection == landing.tab && pushedScreens(in: host) == landing.pushed
+        }
         XCTAssertEqual(spy.place.selection, landing.tab, "\(link)")
         XCTAssertNil(spy.link, "\(link) would open again")
         XCTAssertEqual(pushedScreens(in: host), landing.pushed, "\(link)")
@@ -78,8 +88,8 @@ final class WidgetLinkRoutingTests: XCTestCase {
   }
 
   func test_aWaitingLink_opensItsSheetOnHome() async throws {
-    for link in [NextUpDestination.addSchool, .logInteraction, .videoLinks, .metrics] {
-      let (spy, host) = try await open(link, from: RootPlace())
+    for link in [NextUpDestination.addSchool, .addCoach(schoolId: "s1"), .logInteraction, .videoLinks, .metrics] {
+      let (spy, host) = try await open(link, from: RootPlace()) { _, host in host.presentedViewController != nil }
       XCTAssertEqual(spy.place, RootPlace(), "\(link)")
       XCTAssertNotNil(host.presentedViewController, "\(link) opened no sheet")
       host.dismiss(animated: false)

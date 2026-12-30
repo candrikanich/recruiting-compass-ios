@@ -17,6 +17,7 @@ final class PendingAthleteViewModel {
   private(set) var athleteFirstName: String?
   private(set) var steps: [WhatMattersItem] = []
   private(set) var favoriteSchoolName: String?
+  private(set) var coachSchool: FirstCoachSchool?
   private(set) var isLoaded = false
   private(set) var grade: Int?
   /// The athlete's pending invite, if one was sent.
@@ -56,10 +57,10 @@ final class PendingAthleteViewModel {
     loadedFamilyUnitId = familyUnitId
     guard let familyUnitId else { return }
 
-    async let favoriteRead = readFavoriteSchoolName(familyUnitId: familyUnitId)
+    async let schoolsRead = readSchools(familyUnitId: familyUnitId)
     async let invitationRead = readInvitation(familyUnitId: familyUnitId)
     let athlete = await readAthlete(familyUnitId: familyUnitId, referenceDate: referenceDate)
-    let favorite = await favoriteRead
+    let schools = await schoolsRead
     let invite = await invitationRead
 
     guard sequence == loadSequence, !Task.isCancelled else { return }
@@ -70,7 +71,10 @@ final class PendingAthleteViewModel {
       grade = athlete.grade
     }
     if case .success(let invite) = invite { invitation = invite }
-    if case .success(let favorite) = favorite { favoriteSchoolName = favorite }
+    if case .success(let schools) = schools {
+      favoriteSchoolName = schools.favoriteSchoolName
+      coachSchool = schools.coachSchool
+    }
     isLoaded = true
   }
 
@@ -107,6 +111,7 @@ final class PendingAthleteViewModel {
     resendOutcome = nil
     steps = []
     favoriteSchoolName = nil
+    coachSchool = nil
     isLoaded = false
   }
 
@@ -137,9 +142,9 @@ final class PendingAthleteViewModel {
     }
   }
 
-  private func readFavoriteSchoolName(familyUnitId: String) async -> Result<String?, any Error> {
+  private func readSchools(familyUnitId: String) async -> Result<FirstRunSignals, any Error> {
     await reading("school") {
-      try await dashboardService.fetchFirstRunSignals(familyUnitId: familyUnitId).favoriteSchoolName
+      try await dashboardService.fetchFirstRunSignals(familyUnitId: familyUnitId)
     }
   }
 

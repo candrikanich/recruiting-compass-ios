@@ -6,13 +6,22 @@ struct NextUpSetupStep: Equatable, Sendable {
   let label: String
   let why: String
   let action: String
+  let destination: NextUpDestination
 
   /// Every step in checklist order. A parent's wording names the athlete, never the parent.
-  static func all(isParent: Bool, athleteName: String) -> [NextUpSetupStep] {
+  /// - Parameter coachSchool: named in the coach step, when there is one to name.
+  static func all(
+    isParent: Bool, athleteName: String, coachSchool: FirstCoachSchool? = nil
+  ) -> [NextUpSetupStep] {
     NuxChecklistKey.allCases.map { key in
       let copy = copy(for: key, athleteName: athleteName)
+      let school = key == .firstCoach ? coachSchool : nil
       return NextUpSetupStep(
-        key: key, label: isParent ? copy.parent : copy.player, why: copy.why, action: copy.action)
+        key: key,
+        label: school?.stepTitle ?? (isParent ? copy.parent : copy.player),
+        why: copy.why,
+        action: copy.action,
+        destination: school.map { .addCoach(schoolId: $0.id) } ?? NextUpDestination(key))
     }
   }
 
@@ -85,6 +94,7 @@ struct NextUpItem: Identifiable {
   let title: String
   let why: String?
   let action: String
+  let destination: NextUpDestination
 
   var id: String {
     switch source {
@@ -100,20 +110,12 @@ struct NextUpItem: Identifiable {
     return nil
   }
 
-  var destination: NextUpDestination {
-    switch source {
-    case .suggestion(let suggestion): return NextUpDestination(suggestion)
-    case .setup(let key): return NextUpDestination(key)
-    case .task(let task): return .task(id: task.taskId)
-    case .readiness(let key): return NextUpDestination(key)
-    }
-  }
-
   init(_ suggestion: Suggestion) {
     source = .suggestion(suggestion)
     title = suggestion.message
     why = nil
     action = Self.label(for: suggestion)
+    destination = NextUpDestination(suggestion)
   }
 
   private static func label(for suggestion: Suggestion) -> String {
@@ -123,7 +125,7 @@ struct NextUpItem: Identifiable {
     case .events: return String(localized: "Open events")
     case .videoLinks where suggestion.actionType == "update_video": return String(localized: "Update video")
     case .videoLinks: return String(localized: "Add video")
-    case .logInteraction, .coaches, .settings, .metrics, .task: return String(localized: "Log interaction")
+    case .logInteraction, .addCoach, .coaches, .settings, .metrics, .task: return String(localized: "Log interaction")
     }
   }
 
@@ -132,6 +134,7 @@ struct NextUpItem: Identifiable {
     title = step.label
     why = step.why
     action = step.action
+    destination = step.destination
   }
 
   init(_ task: WhatMattersItem) {
@@ -139,6 +142,7 @@ struct NextUpItem: Identifiable {
     title = task.title
     why = task.whyItMatters
     action = String(localized: "Open task")
+    destination = .task(id: task.taskId)
   }
 
   init(_ readiness: ReadinessItem) {
@@ -147,12 +151,15 @@ struct NextUpItem: Identifiable {
     title = String(localized: "Before you write to a coach: \(name)")
     why = readiness.detail
     action = String(localized: "Add it")
+    destination = NextUpDestination(readiness.key)
   }
 }
 
 /// Where an item's button leads.
 enum NextUpDestination: Hashable {
   case addSchool
+  /// The add-coach form, on this school when there is one.
+  case addCoach(schoolId: String?)
   case coaches
   case settings
   case timeline
@@ -189,7 +196,8 @@ enum NextUpDestination: Hashable {
   init(_ key: NuxChecklistKey) {
     switch key {
     case .firstSchool: self = .addSchool
-    case .firstCoach, .previewTemplate: self = .coaches
+    case .firstCoach: self = .addCoach(schoolId: nil)
+    case .previewTemplate: self = .coaches
     case .checkTimeline: self = .timeline
     case .sport, .academics, .inviteFamily, .profile80: self = .settings
     }

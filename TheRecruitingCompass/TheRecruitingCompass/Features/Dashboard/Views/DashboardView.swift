@@ -24,7 +24,7 @@ struct DashboardView: View {
   @Environment(\.switchTab) private var switchTab
   @Binding private var pendingNextUp: NextUpDestination?
   @State private var nextUpSheet: NextUpSheet?
-  @State private var dayOneSheet: DayOneSheet?
+  @State private var formSheet: HomeFormSheet?
   @Environment(\.horizontalSizeClass) private var sizeClass
 
   private let nuxProgressManager: NuxProgressManager
@@ -136,10 +136,11 @@ struct DashboardView: View {
         }
       )
       // Here rather than on the card, which goes away when the athlete joins and would take a half-filled form with it.
-      .sheet(item: $dayOneSheet, onDismiss: { Task { await reloadDayOne() } }, content: { sheet in
+      .sheet(item: $formSheet, onDismiss: { Task { await reloadDayOne() } }, content: { sheet in
         switch sheet {
-        case .coach:
-          NewCoachSheet(familyUnitId: viewModel.currentFamilyUnitId, userId: viewModel.actingUserId)
+        case .coach(let schoolId):
+          NewCoachSheet(
+            familyUnitId: viewModel.currentFamilyUnitId, userId: viewModel.actingUserId, schoolId: schoolId)
         case .event:
           if let familyUnitId = viewModel.currentFamilyUnitId {
             NavigationStack {
@@ -147,7 +148,7 @@ struct DashboardView: View {
                 eventsService: EventsServiceImpl(),
                 userId: viewModel.actingUserId,
                 familyUnitId: familyUnitId,
-                onEventCreated: { _ in dayOneSheet = nil }
+                onEventCreated: { _ in formSheet = nil }
               )
             }
           }
@@ -420,11 +421,6 @@ struct DashboardView: View {
 // MARK: - Parent before the athlete joins
 
 extension DashboardView {
-  fileprivate enum DayOneSheet: String, Identifiable {
-    case coach, event
-    var id: String { rawValue }
-  }
-
   fileprivate func switchFamily(to familyId: String) {
     Task { await familyManager.switchFamily(to: familyId) }
   }
@@ -445,6 +441,7 @@ extension DashboardView {
       phase: dayOnePhase,
       athleteFirstName: pending.athleteFirstName,
       favoriteSchoolName: pending.favoriteSchoolName,
+      coachSchool: pending.coachSchool,
       invite: invitation.map {
         .init(
           email: $0.invitedEmail, isExpired: $0.isExpired, canResend: $0.invitedBy == viewModel.actingUserId,
@@ -472,8 +469,7 @@ extension DashboardView {
       // A parent can be in several families, and the invite must go to the one on screen.
       parentOnboardingWizardViewModel = ParentOnboardingWizardViewModel(familyUnitId: familyManager.familyUnitId)
       showParentWizard = true
-    case .coach: dayOneSheet = .coach
-    case .event: dayOneSheet = .event
+    case .coach, .event: formSheet = HomeFormSheet(step, coachSchool: pendingAthleteViewModel.coachSchool)
     }
   }
 
@@ -566,6 +562,7 @@ extension DashboardView {
   private func openNextUp(_ destination: NextUpDestination) {
     switch destination {
     case .addSchool: showAddSchool = true
+    case .addCoach: formSheet = HomeFormSheet(destination)
     case .coaches: switchTab(.coaches)
     case .settings: openMoreSection(.settings)
     case .timeline: openMoreSection(.timeline)

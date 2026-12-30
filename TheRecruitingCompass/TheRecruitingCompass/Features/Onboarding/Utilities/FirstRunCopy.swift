@@ -66,6 +66,11 @@ enum FirstRunCopy {
 
   static let pendingTopSchoolLabel = "Top school so far: "
 
+  static let helpFirstCoach =
+    "Don't know a coach yet? The coach step on Home names your favorite school, or your only one, and opens the "
+    + "form with it selected. Most programs list coaches on their athletics site, and the form links to it when we "
+    + "have the address."
+
   static let helpParentBeforeAthlete =
     "If you sign up before your athlete does, you can start right away. Home shows what to do next: add a "
     + "school, invite your athlete, add a coach you know, or add a camp or showcase. Everything you add is saved, and "

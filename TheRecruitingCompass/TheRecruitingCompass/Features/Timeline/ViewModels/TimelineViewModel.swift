@@ -564,3 +564,7 @@ extension TimelineViewModel {
     tasksByGrade.first { $0.value.contains { $0.id == taskId } }?.key
   }
 }
+
+extension TimelineViewModel {
+  var coachSchool: FirstCoachSchool? { isLoadedForAthleteOnScreen ? firstRunSignals?.coachSchool : nil }
+}
