@@ -104,6 +104,9 @@ struct PlayerProfile: Codable, Equatable, Sendable {
     var athleticHiddenNoticeDismissedAt: String?
     /// Readiness items the family marked as not fitting this athlete. Nil from a server that doesn't have them yet.
     var readinessNotApplicable: [String]?
+    /// Clubs, jobs and service for the resume. Nil from a server that doesn't have them yet, or when they hold
+    /// something this version can't read, so an edit here can't wipe it.
+    var activities: [ProfileActivity]?
     let createdAt: String
     let updatedAt: String
 
@@ -170,6 +173,7 @@ struct PlayerProfile: Codable, Equatable, Sendable {
         case athleticHiddenNoticeAt = "athletic_hidden_notice_at"
         case athleticHiddenNoticeDismissedAt = "athletic_hidden_notice_dismissed_at"
         case readinessNotApplicable = "readiness_not_applicable"
+        case activities
         case createdAt = "created_at"
         case updatedAt = "updated_at"
     }
@@ -200,6 +204,7 @@ struct PlayerProfile: Codable, Equatable, Sendable {
         athleticHiddenNoticeAt = try c.decodeIfPresent(String.self, forKey: .athleticHiddenNoticeAt)
         athleticHiddenNoticeDismissedAt = try c.decodeIfPresent(String.self, forKey: .athleticHiddenNoticeDismissedAt)
         readinessNotApplicable = try c.decodeIfPresent([String].self, forKey: .readinessNotApplicable)
+        activities = try? c.decodeIfPresent([ProfileActivity].self, forKey: .activities)
         let rawSections = try c.decodeIfPresent([ProfileSection].self, forKey: .sectionConfig) ?? []
         sectionConfig = Self.resolveSections(
             raw: rawSections, showMetrics: showMetrics, showFilm: showFilm, showAcademics: showAcademics
@@ -276,6 +281,7 @@ struct UpdateProfilePayload: Encodable, Equatable {
     /// Asks the server to stamp `athletic_hidden_notice_dismissed_at`; only ever sent as `true`.
     var dismissAthleticNotice: Bool?
     var readinessNotApplicable: [String]?
+    var activities: [ProfileActivity]?
     /// Parent delegate writes: the athlete whose row to update. nil = the caller's own row (player accounts).
     var athleteId: String?
 
@@ -286,7 +292,8 @@ struct UpdateProfilePayload: Encodable, Equatable {
         valuesTags: [String]? = nil, awards: [ProfileAward]? = nil,
         commitmentStatus: CommitmentStatus? = nil, committedSchoolId: String?? = nil,
         sectionConfig: [ProfileSection]? = nil, showAthletic: Bool? = nil,
-        dismissAthleticNotice: Bool? = nil, readinessNotApplicable: [String]? = nil, athleteId: String? = nil
+        dismissAthleticNotice: Bool? = nil, readinessNotApplicable: [String]? = nil,
+        activities: [ProfileActivity]? = nil, athleteId: String? = nil
     ) {
         self.bio = bio
         self.isPublished = isPublished
@@ -302,6 +309,7 @@ struct UpdateProfilePayload: Encodable, Equatable {
         self.showAthletic = showAthletic
         self.dismissAthleticNotice = dismissAthleticNotice
         self.readinessNotApplicable = readinessNotApplicable
+        self.activities = activities
         self.athleteId = athleteId
     }
 
@@ -320,6 +328,7 @@ struct UpdateProfilePayload: Encodable, Equatable {
         case showAthletic = "show_athletic"
         case dismissAthleticNotice = "dismiss_athletic_notice"
         case readinessNotApplicable = "readiness_not_applicable"
+        case activities
         case athleteId
     }
 
@@ -340,6 +349,7 @@ struct UpdateProfilePayload: Encodable, Equatable {
         try container.encodeIfPresent(showAthletic, forKey: .showAthletic)
         try container.encodeIfPresent(dismissAthleticNotice, forKey: .dismissAthleticNotice)
         try container.encodeIfPresent(readinessNotApplicable, forKey: .readinessNotApplicable)
+        try container.encodeIfPresent(activities, forKey: .activities)
         try container.encodeIfPresent(athleteId, forKey: .athleteId)
     }
 }

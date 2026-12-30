@@ -11,6 +11,7 @@ private enum SettingsDestination: Hashable {
   case notificationPreferences
   case communicationTemplates
   case videoLinks
+  case resume
   case inboundDrafts
   case about
 }
@@ -126,6 +127,16 @@ struct SettingsView: View {
               color: Color.accentPrimary
             )
           }
+
+          NavigationLink(value: SettingsDestination.resume) {
+            SettingsRow(
+              icon: "doc.richtext.fill",
+              title: String(localized: "Resume"),
+              description: String(localized: "One page from the profile, to share or save as a PDF"),
+              color: Color.successGreen
+            )
+          }
+          .accessibilityIdentifier("settingsResume")
         } header: {
           Text("Athlete info")
         }
@@ -351,6 +362,13 @@ struct SettingsView: View {
             familyUnitId: familyManager.currentMember?.familyUnitId,
             isReadOnly: false
           )
+        case .resume:
+          ResumeView(
+            athleteId: PublicProfileTarget.userId(
+              user: authManager.user, selectedAthleteUserId: familyManager.selectedAthlete?.userId),
+            isParent: authManager.user?.role == .parent
+          )
+          .id(familyManager.selectedAthleteId)
         case .inboundDrafts:
           InboundDraftsView()
         case .about:

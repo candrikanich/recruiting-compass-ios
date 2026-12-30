@@ -157,6 +157,12 @@ enum TemplateComputed {
     return "\(months[cal.component(.month, from: d) - 1]) \(cal.component(.year, from: d))"
   }
 
+  /// "Nov 14, 2026"
+  static func fullDate(_ iso: String?) -> String? {
+    guard let iso, let day = monthDay(iso), let date = parseDate(iso) else { return nil }
+    return "\(day), \(utcCalendar().component(.year, from: date))"
+  }
+
   /// Collapses multiple rows of the same metric_type down to the single most
   /// recent by `recorded_date`. Ties fall back to verified, then primary, then
   /// input order — so an athlete with several 60-times shows only their latest.

@@ -69,13 +69,13 @@ enum PublicProfilePDFRenderer {
   }
 
   /// Safe filename for the export, e.g. "Jordan Sample" → "Jordan_Sample_Profile.pdf".
-  static func filename(for playerName: String) -> String {
+  static func filename(for playerName: String, kind: String = "Profile") -> String {
     let base = playerName
       .components(separatedBy: CharacterSet.alphanumerics.union(.whitespaces).inverted)
       .joined()
       .trimmingCharacters(in: .whitespaces)
       .replacingOccurrences(of: " ", with: "_")
     let safe = base.isEmpty ? "Athlete" : base
-    return "\(safe)_Profile.pdf"
+    return "\(safe)_\(kind).pdf"
   }
 }
