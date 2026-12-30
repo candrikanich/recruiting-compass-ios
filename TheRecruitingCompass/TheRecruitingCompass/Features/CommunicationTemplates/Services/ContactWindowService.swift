@@ -22,7 +22,7 @@ actor ContactWindowServiceImpl: ContactWindowServicing {
     self.fetch = {
       try await supabaseManager.client
         .from("contact_window_rules")
-        .select("sport, division, rule_kind, reference, window_date, notes")
+        .select("sport, division, gender, rule_kind, reference, window_date, notes, source_url, last_verified_on")
         .execute()
         .value
     }

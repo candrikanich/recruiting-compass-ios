@@ -3,8 +3,13 @@
   "today": "2026-12-28",
   "messages": {
     "intro": {
-      "subject": "{{playerName}}[[gradYear| · {{gradYear}}]][[position| {{position}}]][[referred| · Referred by {{referrerName}}]][[subjectAvailable| · Still available]][[subjectTool| · {{carryingTool}}]]",
-      "body": "[[coachSalutation|{{coachSalutation}},]]\n\n[[referred|{{referrerName}} suggested I get in touch. ]]I'm a[[gradYear| {{gradYear}}]][[position| {{position}}]][[noPosition| student-athlete]][[highSchool| at {{highSchool}}]][[hometownCity| in {{hometownCity}}]][[hometownState|, {{hometownState}}]][[stillLooking|, and I'm still looking for the right program]].\n\n{{programNote}}\n\n{{metrics}}[[gpaUnweighted|\n- {{gpaUnweighted}} unweighted GPA]][[testScore|\n- {{testLabel}} {{testScore}}]]\n\nFilm: {{videoLink}}\nProfile: {{profileLink}}\n\n{{questionnaireNote}}[[referred|{{referrerName}} can speak to how I work.\n\n]][[askCamps|I know you may not be able to reply yet. I'll send updates as my numbers and film improve. If your staff runs camps before then, I'd like to hear about them.]][[askNeed|Do you still have a need at my position? If not, I'd value your read on what level fits me.]][[askCall|Would you be open to a short call to see if I could be a fit at {{schoolName}}?]][[askFit|What would you want to see from me to be a fit for your program?]]\n\nThank you,\n{{playerName}}[[gradYear| · {{gradYear}}]][[position| {{position}}]][[playerPhone| · {{playerPhone}}]][[playerEmail| · {{playerEmail}}]]",
+      "subject": "{{playerName}}[[subjectRole|, {{subjectRole}}]][[standout|, {{standout}}]]",
+      "body": "[[coachSalutation|{{coachSalutation}},]]\n\n[[referred|{{referrerName}} suggested I get in touch. ]]I'm a[[gradYear| {{gradYear}}]][[position| {{position}}]][[noPosition| student-athlete]][[highSchool| at {{highSchool}}]][[hometownCity| in {{hometownCity}}]][[hometownState|, {{hometownState}}]][[stillLooking|, and I'm still looking for the right program]].\n\n{{programNote}}\n\n{{metrics}}[[gpaUnweighted|\n- {{gpaUnweighted}} unweighted GPA]][[testScore|\n- {{testLabel}} {{testScore}}]]\n\nFilm: {{videoLink}}\nProfile: {{profileLink}}\n\n{{questionnaireNote}}[[referred|{{referrerName}} can speak to how I work.\n\n]][[askCamps|I know you may not be able to reply yet. I'll send updates as my numbers and film improve. If your staff runs camps before then, I'd like to hear about them.]][[askInfo|Could you send me your recruiting questionnaire and any camp dates you have coming up?]][[askCampDates|Could you send me any camp dates you have coming up?]][[askNeed|Do you still have a need at my position? If not, I'd value your read on what level fits me.]][[askCall|Would you be open to a short call?]][[callTimes| I'm free {{callTimes}}.]][[askEvent|I'll be competing at {{eventName}}]][[eventLocation| in {{eventLocation}}]][[eventDates|, {{eventDates}}]][[askEvent|. Would you or someone on your staff be able to come watch?]][[askPosition|What do you look for most in recruits at my position?]][[askFit|What would you want to see from me to be a fit for your program?]]\n\nThank you,\n{{playerName}}[[gradYear| · {{gradYear}}]][[position| {{position}}]][[playerPhone| · {{playerPhone}}]][[playerEmail| · {{playerEmail}}]]",
+      "required": ["programNote"]
+    },
+    "roster-need": {
+      "subject": "{{playerName}}[[subjectRole|, {{subjectRole}}]][[standout|, {{standout}}]]",
+      "body": "[[coachSalutation|Hi {{coachSalutation}},]]\n\n[[referred|{{referrerName}} suggested I get in touch. ]]I'm {{playerName}}, a[[gradYear| {{gradYear}}]][[position| {{position}}]][[noPosition| student-athlete]][[highSchool| at {{highSchool}}]][[hometownCity| in {{hometownCity}}]][[hometownState|, {{hometownState}}]][[stillLooking|, and I'm still looking for the right program]].[[rosterNeedNote| {{rosterNeedNote}}]]\n\n{{programNote}}\n\n[[hasSnapshot|A quick snapshot:\n]]{{metrics}}[[gpaUnweighted|\n- {{gpaUnweighted}} unweighted GPA]][[testScore|\n- {{testLabel}} {{testScore}}]]\n\nVideo: {{videoLink}}\n\n{{questionnaireNote}}[[askCamps|I know you may not be able to reply yet. I'll send updates as my numbers and film improve. If your staff runs camps before then, I'd like to hear about them.]][[askInfo|Could you send me your recruiting questionnaire and any camp dates you have coming up?]][[askCampDates|Could you send me any camp dates you have coming up?]][[askNeed|Do you still have a need at my position? If not, I'd value your read on what level fits me.]][[askCall|Would you be open to a short call?]][[callTimes| I'm free {{callTimes}}.]][[askEvent|I'll be competing at {{eventName}}]][[eventLocation| in {{eventLocation}}]][[eventDates|, {{eventDates}}]][[askEvent|. Would you or someone on your staff be able to come watch?]][[askPosition|What do you look for most in recruits at my position?]][[askFit|What would you want to see from me to be a fit for your program?]]\n\nThank you for your time,\n{{playerName}}[[gradYear| · {{gradYear}}]][[position| {{position}}]][[playerPhone| · {{playerPhone}}]][[playerEmail| · {{playerEmail}}]]",
       "required": ["programNote"]
     },
     "update": {
@@ -40,7 +45,11 @@
     "filmLink": "https://hudl.example/v/2",
     "filmDescription": "Open-side hitting first, then infield reps.",
     "academicNote": "I got my ACT score back: a 29, up from 26.",
-    "roleChange": "I moved from third base to shortstop full time this fall."
+    "roleChange": "I moved from third base to shortstop full time this fall.",
+    "rosterNeedNote": "Your roster lists two senior shortstops graduating this spring.",
+    "eventName": "Midwest Prospect Showcase",
+    "eventLocation": "Westfield, IN",
+    "eventDates": "Jan 30–Jan 31"
   },
   "templates": {
     "thanks": {
@@ -733,233 +742,292 @@
       "name": "coach can't reply yet",
       "situation": {
         "grade": 10,
-        "division": "D1",
-        "beforeContactDate": true,
-        "referred": false
+        "referred": false,
+        "contact": "before",
+        "ask": null,
+        "hasEvent": false,
+        "callTimes": "",
+        "standout": null
       },
       "without": [],
       "blank": [],
       "expected": {
-        "subject": "Sam Rivera · 2028 SS/3B · 92.1 mph Exit Velocity",
+        "subject": "Sam Rivera, 2028 SS/3B, 92.1 mph Exit Velocity",
         "body": "Coach Delgado,\n\nI'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nI know you may not be able to reply yet. I'll send updates as my numbers and film improve. If your staff runs camps before then, I'd like to hear about them.\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
         "required": ["programNote"]
-      }
+      },
+      "message": "intro"
     },
     {
       "name": "senior or graduate",
       "situation": {
         "grade": 12,
-        "division": "D2",
-        "beforeContactDate": false,
-        "referred": false
+        "referred": false,
+        "contact": "open",
+        "ask": null,
+        "hasEvent": false,
+        "callTimes": "",
+        "standout": null
       },
       "without": [],
       "blank": [],
       "expected": {
-        "subject": "Sam Rivera · 2028 SS/3B · Still available",
+        "subject": "Sam Rivera, 2028 SS/3B, Still available",
         "body": "Coach Delgado,\n\nI'm a 2028 SS/3B at Northfield HS in Northfield, OH, and I'm still looking for the right program.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nDo you still have a need at my position? If not, I'd value your read on what level fits me.\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
         "required": ["programNote", "position"]
-      }
+      },
+      "message": "intro"
     },
     {
       "name": "senior or graduate with no position: asks about one, so it holds the send",
       "situation": {
         "grade": 12,
-        "division": "D2",
-        "beforeContactDate": false,
-        "referred": false
+        "referred": false,
+        "contact": "open",
+        "ask": null,
+        "hasEvent": false,
+        "callTimes": "",
+        "standout": null
       },
       "without": ["position"],
       "blank": [],
       "expected": {
-        "subject": "Sam Rivera · 2028 · Still available",
+        "subject": "Sam Rivera, 2028, Still available",
         "body": "Coach Delgado,\n\nI'm a 2028 {{position}} at Northfield HS in Northfield, OH, and I'm still looking for the right program.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nDo you still have a need at my position? If not, I'd value your read on what level fits me.\n\nThank you,\nSam Rivera · 2028 {{position}} · (440) 555-0134 · sam@example.com",
         "required": ["programNote", "position"]
-      }
+      },
+      "message": "intro"
     },
     {
       "name": "junior",
       "situation": {
         "grade": 11,
-        "division": "D2",
-        "beforeContactDate": false,
-        "referred": false
+        "referred": false,
+        "contact": "open",
+        "ask": null,
+        "hasEvent": false,
+        "callTimes": "",
+        "standout": null
       },
       "without": [],
       "blank": [],
       "expected": {
-        "subject": "Sam Rivera · 2028 SS/3B · 92.1 mph Exit Velocity",
-        "body": "Coach Delgado,\n\nI'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nWould you be open to a short call to see if I could be a fit at Lakeshore University?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "subject": "Sam Rivera, 2028 SS/3B, 92.1 mph Exit Velocity",
+        "body": "Coach Delgado,\n\nI'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nWould you be open to a short call?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
         "required": ["programNote"]
-      }
+      },
+      "message": "intro"
     },
     {
       "name": "younger, at a school with no contact date",
       "situation": {
         "grade": 10,
-        "division": "D3",
-        "beforeContactDate": false,
-        "referred": false
+        "referred": false,
+        "contact": "open",
+        "ask": null,
+        "hasEvent": false,
+        "callTimes": "",
+        "standout": null
       },
       "without": [],
       "blank": [],
       "expected": {
-        "subject": "Sam Rivera · 2028 SS/3B · 92.1 mph Exit Velocity",
-        "body": "Coach Delgado,\n\nI'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nWhat would you want to see from me to be a fit for your program?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "subject": "Sam Rivera, 2028 SS/3B, 92.1 mph Exit Velocity",
+        "body": "Coach Delgado,\n\nI'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nWhat do you look for most in recruits at my position?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
         "required": ["programNote"]
-      }
+      },
+      "message": "intro"
     },
     {
       "name": "coach can't reply yet, referred",
       "situation": {
         "grade": 10,
-        "division": "D1",
-        "beforeContactDate": true,
-        "referred": true
+        "referred": true,
+        "contact": "before",
+        "ask": null,
+        "hasEvent": false,
+        "callTimes": "",
+        "standout": null
       },
       "without": [],
       "blank": [],
       "expected": {
-        "subject": "Sam Rivera · 2028 SS/3B · Referred by Marcus Webb",
+        "subject": "Sam Rivera, 2028 SS/3B, Referred by Marcus Webb",
         "body": "Coach Delgado,\n\nMarcus Webb suggested I get in touch. I'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nMarcus Webb can speak to how I work.\n\nI know you may not be able to reply yet. I'll send updates as my numbers and film improve. If your staff runs camps before then, I'd like to hear about them.\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
         "required": ["programNote", "referrerName"]
-      }
+      },
+      "message": "intro"
     },
     {
       "name": "senior or graduate, referred",
       "situation": {
         "grade": 12,
-        "division": "D2",
-        "beforeContactDate": false,
-        "referred": true
+        "referred": true,
+        "contact": "open",
+        "ask": null,
+        "hasEvent": false,
+        "callTimes": "",
+        "standout": null
       },
       "without": [],
       "blank": [],
       "expected": {
-        "subject": "Sam Rivera · 2028 SS/3B · Referred by Marcus Webb",
+        "subject": "Sam Rivera, 2028 SS/3B, Referred by Marcus Webb",
         "body": "Coach Delgado,\n\nMarcus Webb suggested I get in touch. I'm a 2028 SS/3B at Northfield HS in Northfield, OH, and I'm still looking for the right program.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nMarcus Webb can speak to how I work.\n\nDo you still have a need at my position? If not, I'd value your read on what level fits me.\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
         "required": ["programNote", "referrerName", "position"]
-      }
+      },
+      "message": "intro"
     },
     {
       "name": "junior, referred",
       "situation": {
         "grade": 11,
-        "division": "D2",
-        "beforeContactDate": false,
-        "referred": true
+        "referred": true,
+        "contact": "open",
+        "ask": null,
+        "hasEvent": false,
+        "callTimes": "",
+        "standout": null
       },
       "without": [],
       "blank": [],
       "expected": {
-        "subject": "Sam Rivera · 2028 SS/3B · Referred by Marcus Webb",
-        "body": "Coach Delgado,\n\nMarcus Webb suggested I get in touch. I'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nMarcus Webb can speak to how I work.\n\nWould you be open to a short call to see if I could be a fit at Lakeshore University?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "subject": "Sam Rivera, 2028 SS/3B, Referred by Marcus Webb",
+        "body": "Coach Delgado,\n\nMarcus Webb suggested I get in touch. I'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nMarcus Webb can speak to how I work.\n\nWould you be open to a short call?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
         "required": ["programNote", "referrerName"]
-      }
+      },
+      "message": "intro"
     },
     {
       "name": "younger, at a school with no contact date, referred",
       "situation": {
         "grade": 10,
-        "division": "D3",
-        "beforeContactDate": false,
-        "referred": true
+        "referred": true,
+        "contact": "open",
+        "ask": null,
+        "hasEvent": false,
+        "callTimes": "",
+        "standout": null
       },
       "without": [],
       "blank": [],
       "expected": {
-        "subject": "Sam Rivera · 2028 SS/3B · Referred by Marcus Webb",
-        "body": "Coach Delgado,\n\nMarcus Webb suggested I get in touch. I'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nMarcus Webb can speak to how I work.\n\nWhat would you want to see from me to be a fit for your program?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "subject": "Sam Rivera, 2028 SS/3B, Referred by Marcus Webb",
+        "body": "Coach Delgado,\n\nMarcus Webb suggested I get in touch. I'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nMarcus Webb can speak to how I work.\n\nWhat do you look for most in recruits at my position?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
         "required": ["programNote", "referrerName"]
-      }
+      },
+      "message": "intro"
     },
     {
       "name": "a senior whose coach can't reply yet: the contact date wins",
       "situation": {
         "grade": 12,
-        "division": "D1",
-        "beforeContactDate": true,
-        "referred": false
+        "referred": false,
+        "contact": "before",
+        "ask": null,
+        "hasEvent": false,
+        "callTimes": "",
+        "standout": null
       },
       "without": [],
       "blank": [],
       "expected": {
-        "subject": "Sam Rivera · 2028 SS/3B · 92.1 mph Exit Velocity",
+        "subject": "Sam Rivera, 2028 SS/3B, 92.1 mph Exit Velocity",
         "body": "Coach Delgado,\n\nI'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nI know you may not be able to reply yet. I'll send updates as my numbers and film improve. If your staff runs camps before then, I'd like to hear about them.\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
         "required": ["programNote"]
-      }
+      },
+      "message": "intro"
     },
     {
       "name": "no graduation year: safe wording",
       "situation": {
         "grade": null,
-        "division": "D1",
-        "beforeContactDate": false,
-        "referred": false
+        "referred": false,
+        "contact": "unknown",
+        "ask": null,
+        "hasEvent": false,
+        "callTimes": "",
+        "standout": null
       },
       "without": ["gradYear"],
       "blank": [],
       "expected": {
-        "subject": "Sam Rivera SS/3B · 92.1 mph Exit Velocity",
-        "body": "Coach Delgado,\n\nI'm a SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nWhat would you want to see from me to be a fit for your program?\n\nThank you,\nSam Rivera SS/3B · (440) 555-0134 · sam@example.com",
+        "subject": "Sam Rivera, SS/3B, 92.1 mph Exit Velocity",
+        "body": "Coach Delgado,\n\nI'm a SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nCould you send me your recruiting questionnaire and any camp dates you have coming up?\n\nThank you,\nSam Rivera SS/3B · (440) 555-0134 · sam@example.com",
         "required": ["programNote"]
-      }
+      },
+      "message": "intro"
     },
     {
       "name": "no division: safe wording, even for a senior",
       "situation": {
         "grade": 12,
-        "division": null,
-        "beforeContactDate": false,
-        "referred": false
+        "referred": false,
+        "contact": "unknown",
+        "ask": null,
+        "hasEvent": false,
+        "callTimes": "",
+        "standout": null
       },
       "without": [],
       "blank": [],
       "expected": {
-        "subject": "Sam Rivera · 2028 SS/3B · 92.1 mph Exit Velocity",
-        "body": "Coach Delgado,\n\nI'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nWhat would you want to see from me to be a fit for your program?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "subject": "Sam Rivera, 2028 SS/3B, Still available",
+        "body": "Coach Delgado,\n\nI'm a 2028 SS/3B at Northfield HS in Northfield, OH, and I'm still looking for the right program.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nCould you send me your recruiting questionnaire and any camp dates you have coming up?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
         "required": ["programNote"]
-      }
+      },
+      "message": "intro"
     },
     {
       "name": "no position yet",
       "situation": {
         "grade": 11,
-        "division": "D2",
-        "beforeContactDate": false,
-        "referred": false
+        "referred": false,
+        "contact": "open",
+        "ask": null,
+        "hasEvent": false,
+        "callTimes": "",
+        "standout": null
       },
       "without": ["position"],
       "blank": [],
       "expected": {
-        "subject": "Sam Rivera · 2028 · 92.1 mph Exit Velocity",
-        "body": "Coach Delgado,\n\nI'm a 2028 student-athlete at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nWould you be open to a short call to see if I could be a fit at Lakeshore University?\n\nThank you,\nSam Rivera · 2028 · (440) 555-0134 · sam@example.com",
+        "subject": "Sam Rivera, 2028, 92.1 mph Exit Velocity",
+        "body": "Coach Delgado,\n\nI'm a 2028 student-athlete at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nWould you be open to a short call?\n\nThank you,\nSam Rivera · 2028 · (440) 555-0134 · sam@example.com",
         "required": ["programNote"]
-      }
+      },
+      "message": "intro"
     },
     {
       "name": "nothing measured yet",
       "situation": {
         "grade": 11,
-        "division": "D2",
-        "beforeContactDate": false,
-        "referred": false
+        "referred": false,
+        "contact": "open",
+        "ask": null,
+        "hasEvent": false,
+        "callTimes": "",
+        "standout": null
       },
       "without": ["metrics", "carryingTool", "testLabel", "testScore"],
       "blank": [],
       "expected": {
-        "subject": "Sam Rivera · 2028 SS/3B",
-        "body": "Coach Delgado,\n\nI'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- 3.68 unweighted GPA\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nWould you be open to a short call to see if I could be a fit at Lakeshore University?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "subject": "Sam Rivera, 2028 SS/3B",
+        "body": "Coach Delgado,\n\nI'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- 3.68 unweighted GPA\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nWould you be open to a short call?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
         "required": ["programNote"]
-      }
+      },
+      "message": "intro"
     },
     {
       "name": "nothing but a name and class year",
       "situation": {
         "grade": 10,
-        "division": "D3",
-        "beforeContactDate": false,
-        "referred": false
+        "referred": false,
+        "contact": "open",
+        "ask": null,
+        "hasEvent": false,
+        "callTimes": "",
+        "standout": null
       },
       "without": [
         "position",
@@ -978,25 +1046,429 @@
       ],
       "blank": [],
       "expected": {
-        "subject": "Sam Rivera · 2028",
+        "subject": "Sam Rivera, 2028",
         "body": "Coach Delgado,\n\nI'm a 2028 student-athlete.\n\nYour staff has developed three all-conference infielders in four years.\n\nWhat would you want to see from me to be a fit for your program?\n\nThank you,\nSam Rivera · 2028",
         "required": ["programNote"]
-      }
+      },
+      "message": "intro"
     },
     {
       "name": "why this program and the referrer still blank: both hold the send",
       "situation": {
         "grade": 11,
-        "division": "D2",
-        "beforeContactDate": false,
-        "referred": true
+        "referred": true,
+        "contact": "open",
+        "ask": null,
+        "hasEvent": false,
+        "callTimes": "",
+        "standout": null
       },
       "without": [],
       "blank": ["programNote", "referrerName"],
       "expected": {
-        "subject": "Sam Rivera · 2028 SS/3B · Referred by {{referrerName}}",
-        "body": "Coach Delgado,\n\n{{referrerName}} suggested I get in touch. I'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\n{{programNote}}\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\n{{referrerName}} can speak to how I work.\n\nWould you be open to a short call to see if I could be a fit at Lakeshore University?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "subject": "Sam Rivera, 2028 SS/3B",
+        "body": "Coach Delgado,\n\n{{referrerName}} suggested I get in touch. I'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\n{{programNote}}\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\n{{referrerName}} can speak to how I work.\n\nWould you be open to a short call?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
         "required": ["programNote", "referrerName"]
+      },
+      "message": "intro"
+    },
+    {
+      "name": "contact date unknown: invites the coach to the next event",
+      "message": "intro",
+      "situation": {
+        "grade": 11,
+        "contact": "unknown",
+        "referred": false,
+        "ask": null,
+        "hasEvent": true,
+        "callTimes": "",
+        "standout": null
+      },
+      "without": [],
+      "blank": [],
+      "expected": {
+        "subject": "Sam Rivera, 2028 SS/3B, 92.1 mph Exit Velocity",
+        "body": "Coach Delgado,\n\nI'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nI'll be competing at Midwest Prospect Showcase in Westfield, IN, Jan 30–Jan 31. Would you or someone on your staff be able to come watch?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "required": ["programNote", "eventName"]
+      }
+    },
+    {
+      "name": "contact date unknown, no event: asks for the questionnaire and camps",
+      "message": "intro",
+      "situation": {
+        "grade": 11,
+        "contact": "unknown",
+        "referred": false,
+        "ask": null,
+        "hasEvent": false,
+        "callTimes": "",
+        "standout": null
+      },
+      "without": [],
+      "blank": [],
+      "expected": {
+        "subject": "Sam Rivera, 2028 SS/3B, 92.1 mph Exit Velocity",
+        "body": "Coach Delgado,\n\nI'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nCould you send me your recruiting questionnaire and any camp dates you have coming up?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "required": ["programNote"]
+      }
+    },
+    {
+      "name": "contact date unknown, a senior: still says so, never assumes a call",
+      "message": "intro",
+      "situation": {
+        "grade": 12,
+        "contact": "unknown",
+        "referred": false,
+        "ask": null,
+        "hasEvent": true,
+        "callTimes": "",
+        "standout": null
+      },
+      "without": [],
+      "blank": [],
+      "expected": {
+        "subject": "Sam Rivera, 2028 SS/3B, Still available",
+        "body": "Coach Delgado,\n\nI'm a 2028 SS/3B at Northfield HS in Northfield, OH, and I'm still looking for the right program.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nI'll be competing at Midwest Prospect Showcase in Westfield, IN, Jan 30–Jan 31. Would you or someone on your staff be able to come watch?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "required": ["programNote", "eventName"]
+      }
+    },
+    {
+      "name": "before the contact date with an event coming up",
+      "message": "intro",
+      "situation": {
+        "grade": 10,
+        "contact": "before",
+        "referred": false,
+        "ask": null,
+        "hasEvent": true,
+        "callTimes": "",
+        "standout": null
+      },
+      "without": [],
+      "blank": [],
+      "expected": {
+        "subject": "Sam Rivera, 2028 SS/3B, 92.1 mph Exit Velocity",
+        "body": "Coach Delgado,\n\nI'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nI'll be competing at Midwest Prospect Showcase in Westfield, IN, Jan 30–Jan 31. Would you or someone on your staff be able to come watch?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "required": ["programNote", "eventName"]
+      }
+    },
+    {
+      "name": "picked a call with two times",
+      "message": "intro",
+      "situation": {
+        "grade": 11,
+        "contact": "open",
+        "referred": false,
+        "ask": "call",
+        "hasEvent": false,
+        "callTimes": "Tue, Jan 12, 4:00–5:00 PM or Thu, Jan 14, 7:00–8:00 PM ET",
+        "standout": null
+      },
+      "without": [],
+      "blank": [],
+      "expected": {
+        "subject": "Sam Rivera, 2028 SS/3B, 92.1 mph Exit Velocity",
+        "body": "Coach Delgado,\n\nI'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nWould you be open to a short call? I'm free Tue, Jan 12, 4:00–5:00 PM or Thu, Jan 14, 7:00–8:00 PM ET.\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "required": ["programNote"]
+      }
+    },
+    {
+      "name": "picked a call before the contact date: still allowed",
+      "message": "intro",
+      "situation": {
+        "grade": 10,
+        "contact": "before",
+        "referred": false,
+        "ask": "call",
+        "hasEvent": false,
+        "callTimes": "",
+        "standout": null
+      },
+      "without": [],
+      "blank": [],
+      "expected": {
+        "subject": "Sam Rivera, 2028 SS/3B, 92.1 mph Exit Velocity",
+        "body": "Coach Delgado,\n\nI'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nWould you be open to a short call?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "required": ["programNote"]
+      }
+    },
+    {
+      "name": "picked an event with no place or dates",
+      "message": "intro",
+      "situation": {
+        "grade": 11,
+        "contact": "open",
+        "referred": false,
+        "ask": "event",
+        "hasEvent": true,
+        "callTimes": "",
+        "standout": null
+      },
+      "without": ["eventLocation", "eventDates"],
+      "blank": [],
+      "expected": {
+        "subject": "Sam Rivera, 2028 SS/3B, 92.1 mph Exit Velocity",
+        "body": "Coach Delgado,\n\nI'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nI'll be competing at Midwest Prospect Showcase. Would you or someone on your staff be able to come watch?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "required": ["programNote", "eventName"]
+      }
+    },
+    {
+      "name": "picked an event that isn't named yet: holds the send",
+      "message": "intro",
+      "situation": {
+        "grade": 11,
+        "contact": "open",
+        "referred": false,
+        "ask": "event",
+        "hasEvent": true,
+        "callTimes": "",
+        "standout": null
+      },
+      "without": ["eventName", "eventLocation", "eventDates"],
+      "blank": [],
+      "expected": {
+        "subject": "Sam Rivera, 2028 SS/3B, 92.1 mph Exit Velocity",
+        "body": "Coach Delgado,\n\nI'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nI'll be competing at {{eventName}}. Would you or someone on your staff be able to come watch?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "required": ["programNote", "eventName"]
+      }
+    },
+    {
+      "name": "picked the questionnaire, already done: only asks about camps",
+      "message": "intro",
+      "situation": {
+        "grade": 11,
+        "contact": "open",
+        "referred": false,
+        "ask": "info",
+        "hasEvent": false,
+        "callTimes": "",
+        "standout": null
+      },
+      "without": [],
+      "blank": [],
+      "values": {
+        "questionnaireNote": "I've completed your recruiting questionnaire. "
+      },
+      "expected": {
+        "subject": "Sam Rivera, 2028 SS/3B, 92.1 mph Exit Velocity",
+        "body": "Coach Delgado,\n\nI'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nI've completed your recruiting questionnaire. Could you send me any camp dates you have coming up?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "required": ["programNote"]
+      }
+    },
+    {
+      "name": "picked what the coach looks for",
+      "message": "intro",
+      "situation": {
+        "grade": 11,
+        "contact": "open",
+        "referred": false,
+        "ask": "fit",
+        "hasEvent": false,
+        "callTimes": "",
+        "standout": null
+      },
+      "without": [],
+      "blank": [],
+      "expected": {
+        "subject": "Sam Rivera, 2028 SS/3B, 92.1 mph Exit Velocity",
+        "body": "Coach Delgado,\n\nI'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nWhat do you look for most in recruits at my position?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "required": ["programNote"]
+      }
+    },
+    {
+      "name": "picked what the coach looks for, no position",
+      "message": "intro",
+      "situation": {
+        "grade": 11,
+        "contact": "open",
+        "referred": false,
+        "ask": "fit",
+        "hasEvent": false,
+        "callTimes": "",
+        "standout": null
+      },
+      "without": ["position"],
+      "blank": [],
+      "expected": {
+        "subject": "Sam Rivera, 2028, 92.1 mph Exit Velocity",
+        "body": "Coach Delgado,\n\nI'm a 2028 student-athlete at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nWhat would you want to see from me to be a fit for your program?\n\nThank you,\nSam Rivera · 2028 · (440) 555-0134 · sam@example.com",
+        "required": ["programNote"]
+      }
+    },
+    {
+      "name": "picked GPA for the subject",
+      "message": "intro",
+      "situation": {
+        "grade": 11,
+        "contact": "open",
+        "referred": false,
+        "ask": null,
+        "hasEvent": false,
+        "callTimes": "",
+        "standout": "3.68 GPA"
+      },
+      "without": [],
+      "blank": [],
+      "expected": {
+        "subject": "Sam Rivera, 2028 SS/3B, 3.68 GPA",
+        "body": "Coach Delgado,\n\nI'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nWould you be open to a short call?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "required": ["programNote"]
+      }
+    },
+    {
+      "name": "picked nothing for the subject",
+      "message": "intro",
+      "situation": {
+        "grade": 11,
+        "contact": "open",
+        "referred": false,
+        "ask": null,
+        "hasEvent": false,
+        "callTimes": "",
+        "standout": ""
+      },
+      "without": [],
+      "blank": [],
+      "expected": {
+        "subject": "Sam Rivera, 2028 SS/3B",
+        "body": "Coach Delgado,\n\nI'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nWould you be open to a short call?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "required": ["programNote"]
+      }
+    },
+    {
+      "name": "a picked standout wins over the referral",
+      "message": "intro",
+      "situation": {
+        "grade": 11,
+        "contact": "open",
+        "referred": true,
+        "ask": null,
+        "hasEvent": false,
+        "callTimes": "",
+        "standout": "ACT 29"
+      },
+      "without": [],
+      "blank": [],
+      "expected": {
+        "subject": "Sam Rivera, 2028 SS/3B, ACT 29",
+        "body": "Coach Delgado,\n\nMarcus Webb suggested I get in touch. I'm a 2028 SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nFilm: https://hudl.example/v/1\nProfile: https://myrecruitingcompass.com/p/sam-rivera\n\nMarcus Webb can speak to how I work.\n\nWould you be open to a short call?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "required": ["programNote", "referrerName"]
+      }
+    },
+    {
+      "name": "roster need",
+      "message": "roster-need",
+      "situation": {
+        "grade": 11,
+        "contact": "unknown",
+        "referred": false,
+        "ask": null,
+        "hasEvent": true,
+        "callTimes": "",
+        "standout": null
+      },
+      "without": [],
+      "blank": [],
+      "expected": {
+        "subject": "Sam Rivera, 2028 SS/3B, 92.1 mph Exit Velocity",
+        "body": "Hi Coach Delgado,\n\nI'm Sam Rivera, a 2028 SS/3B at Northfield HS in Northfield, OH. Your roster lists two senior shortstops graduating this spring.\n\nYour staff has developed three all-conference infielders in four years.\n\nA quick snapshot:\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nVideo: https://hudl.example/v/1\n\nI'll be competing at Midwest Prospect Showcase in Westfield, IN, Jan 30–Jan 31. Would you or someone on your staff be able to come watch?\n\nThank you for your time,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "required": ["programNote", "eventName"]
+      }
+    },
+    {
+      "name": "roster need, referred",
+      "message": "roster-need",
+      "situation": {
+        "grade": 11,
+        "contact": "open",
+        "referred": true,
+        "ask": null,
+        "hasEvent": false,
+        "callTimes": "",
+        "standout": null
+      },
+      "without": [],
+      "blank": [],
+      "expected": {
+        "subject": "Sam Rivera, 2028 SS/3B, Referred by Marcus Webb",
+        "body": "Hi Coach Delgado,\n\nMarcus Webb suggested I get in touch. I'm Sam Rivera, a 2028 SS/3B at Northfield HS in Northfield, OH. Your roster lists two senior shortstops graduating this spring.\n\nYour staff has developed three all-conference infielders in four years.\n\nA quick snapshot:\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nVideo: https://hudl.example/v/1\n\nWould you be open to a short call?\n\nThank you for your time,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "required": ["programNote", "referrerName"]
+      }
+    },
+    {
+      "name": "roster need, senior",
+      "message": "roster-need",
+      "situation": {
+        "grade": 12,
+        "contact": "open",
+        "referred": false,
+        "ask": null,
+        "hasEvent": false,
+        "callTimes": "",
+        "standout": null
+      },
+      "without": [],
+      "blank": [],
+      "expected": {
+        "subject": "Sam Rivera, 2028 SS/3B, Still available",
+        "body": "Hi Coach Delgado,\n\nI'm Sam Rivera, a 2028 SS/3B at Northfield HS in Northfield, OH, and I'm still looking for the right program. Your roster lists two senior shortstops graduating this spring.\n\nYour staff has developed three all-conference infielders in four years.\n\nA quick snapshot:\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nVideo: https://hudl.example/v/1\n\nDo you still have a need at my position? If not, I'd value your read on what level fits me.\n\nThank you for your time,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "required": ["programNote", "position"]
+      }
+    },
+    {
+      "name": "roster need, no note written: the sentence goes",
+      "message": "roster-need",
+      "situation": {
+        "grade": 11,
+        "contact": "open",
+        "referred": false,
+        "ask": "info",
+        "hasEvent": false,
+        "callTimes": "",
+        "standout": null
+      },
+      "without": ["rosterNeedNote"],
+      "blank": [],
+      "expected": {
+        "subject": "Sam Rivera, 2028 SS/3B, 92.1 mph Exit Velocity",
+        "body": "Hi Coach Delgado,\n\nI'm Sam Rivera, a 2028 SS/3B at Northfield HS in Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\nA quick snapshot:\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n- 60-Yard Dash: 6.88 sec (Perfect Game, Oct 2026)\n- 3.68 unweighted GPA\n- ACT 29\n\nVideo: https://hudl.example/v/1\n\nCould you send me your recruiting questionnaire and any camp dates you have coming up?\n\nThank you for your time,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "required": ["programNote"]
+      }
+    },
+    {
+      "name": "roster need, almost nothing saved",
+      "message": "roster-need",
+      "situation": {
+        "grade": null,
+        "contact": "unknown",
+        "referred": false,
+        "ask": null,
+        "hasEvent": false,
+        "callTimes": "",
+        "standout": null
+      },
+      "without": [
+        "gradYear",
+        "position",
+        "highSchool",
+        "hometownCity",
+        "hometownState",
+        "metrics",
+        "carryingTool",
+        "gpaUnweighted",
+        "testLabel",
+        "testScore",
+        "videoLink",
+        "profileLink",
+        "playerPhone",
+        "playerEmail",
+        "rosterNeedNote"
+      ],
+      "blank": [],
+      "expected": {
+        "subject": "Sam Rivera",
+        "body": "Hi Coach Delgado,\n\nI'm Sam Rivera, a student-athlete.\n\nYour staff has developed three all-conference infielders in four years.\n\nCould you send me your recruiting questionnaire and any camp dates you have coming up?\n\nThank you for your time,\nSam Rivera",
+        "required": ["programNote"]
       }
     }
   ],
@@ -1273,6 +1745,1683 @@
         "body": "Coach Delgado,\n\nFilm: https://hudl.example/v/1\n\nWhat would you want to see from me next?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
         "required": []
       }
+    }
+  ],
+  "standouts": [
+    {
+      "name": "rate stats have no leading zero, whatever text was saved with them",
+      "metrics": [
+        {
+          "metric_type": "batting_avg",
+          "value": 0.412,
+          "display_value": "0.412",
+          "unit": "unit",
+          "recorded_date": "2026-11-02",
+          "is_primary": false,
+          "verified": false
+        },
+        {
+          "metric_type": "on_base_pct",
+          "value": 0.5,
+          "display_value": null,
+          "unit": null,
+          "recorded_date": "2026-11-02",
+          "is_primary": false,
+          "verified": false
+        }
+      ],
+      "values": {},
+      "expected": [
+        {
+          "id": "metric:batting_avg",
+          "text": ".412 Batting Average"
+        },
+        {
+          "id": "metric:on_base_pct",
+          "text": ".500 On-Base Percentage"
+        }
+      ]
+    },
+    {
+      "name": "an edited stat uses the new number, not the text saved before",
+      "metrics": [
+        {
+          "metric_type": "velocity",
+          "value": 88.2,
+          "display_value": "84.0 mph",
+          "unit": "mph",
+          "recorded_date": "2026-11-02",
+          "is_primary": true,
+          "verified": false
+        }
+      ],
+      "values": {},
+      "expected": [
+        {
+          "id": "metric:velocity",
+          "text": "88.2 mph Fastball Velocity"
+        }
+      ]
+    },
+    {
+      "name": "a stat from another sport, with grades",
+      "metrics": [
+        {
+          "metric_type": "save_pct",
+          "value": 0.812,
+          "display_value": null,
+          "unit": "",
+          "recorded_date": "2026-11-02",
+          "is_primary": false,
+          "verified": false
+        },
+        {
+          "metric_type": "clean_sheets",
+          "value": 9,
+          "display_value": null,
+          "unit": "count",
+          "recorded_date": "2026-11-02",
+          "is_primary": false,
+          "verified": false
+        }
+      ],
+      "values": {
+        "gpaUnweighted": "3.68",
+        "testLabel": "ACT",
+        "testScore": "29"
+      },
+      "expected": [
+        {
+          "id": "metric:save_pct",
+          "text": ".812 Save %"
+        },
+        {
+          "id": "metric:clean_sheets",
+          "text": "9 Clean Sheets"
+        },
+        {
+          "id": "gpa",
+          "text": "3.68 GPA"
+        },
+        {
+          "id": "test",
+          "text": "ACT 29"
+        }
+      ]
+    },
+    {
+      "name": "primary first, newest of each, four at most",
+      "metrics": [
+        {
+          "metric_type": "exit_velo",
+          "value": 90,
+          "display_value": null,
+          "unit": null,
+          "recorded_date": "2026-11-02",
+          "is_primary": false,
+          "verified": false
+        },
+        {
+          "metric_type": "exit_velo",
+          "value": 92.1,
+          "display_value": null,
+          "unit": null,
+          "recorded_date": "2026-12-01",
+          "is_primary": false,
+          "verified": false
+        },
+        {
+          "metric_type": "sixty_time",
+          "value": 6.88,
+          "display_value": null,
+          "unit": null,
+          "recorded_date": "2026-11-02",
+          "is_primary": false,
+          "verified": false
+        },
+        {
+          "metric_type": "pop_time",
+          "value": 1.95,
+          "display_value": null,
+          "unit": null,
+          "recorded_date": "2026-11-02",
+          "is_primary": false,
+          "verified": false
+        },
+        {
+          "metric_type": "era",
+          "value": 0.95,
+          "display_value": null,
+          "unit": null,
+          "recorded_date": "2026-11-02",
+          "is_primary": false,
+          "verified": false
+        },
+        {
+          "metric_type": "whip",
+          "value": 1.02,
+          "display_value": null,
+          "unit": null,
+          "recorded_date": "2026-11-02",
+          "is_primary": true,
+          "verified": false
+        }
+      ],
+      "values": {},
+      "expected": [
+        {
+          "id": "metric:whip",
+          "text": "1.02 WHIP"
+        },
+        {
+          "id": "metric:exit_velo",
+          "text": "92.1 mph Exit Velocity"
+        },
+        {
+          "id": "metric:sixty_time",
+          "text": "6.88 sec 60-Yard Dash"
+        },
+        {
+          "id": "metric:pop_time",
+          "text": "1.95 sec Pop Time"
+        }
+      ]
+    },
+    {
+      "name": "nothing saved",
+      "metrics": [],
+      "values": {},
+      "expected": []
+    }
+  ],
+  "callTimes": [
+    {
+      "name": "two times",
+      "windows": [
+        {
+          "date": "2027-01-12",
+          "start": "16:00",
+          "end": "17:00"
+        },
+        {
+          "date": "2027-01-14",
+          "start": "19:00",
+          "end": "20:30"
+        }
+      ],
+      "timeZone": "ET",
+      "expected": "Tue, Jan 12, 4:00–5:00 PM or Thu, Jan 14, 7:00–8:30 PM ET"
+    },
+    {
+      "name": "morning into afternoon, midnight and noon",
+      "windows": [
+        {
+          "date": "2027-01-16",
+          "start": "11:30",
+          "end": "12:15"
+        },
+        {
+          "date": "2027-01-17",
+          "start": "00:00",
+          "end": "00:30"
+        }
+      ],
+      "timeZone": "CT",
+      "expected": "Sat, Jan 16, 11:30 AM–12:15 PM or Sun, Jan 17, 12:00–12:30 AM CT"
+    },
+    {
+      "name": "one finished, one half filled in",
+      "windows": [
+        {
+          "date": "2027-01-12",
+          "start": "16:00",
+          "end": "17:00"
+        },
+        {
+          "date": "2027-01-14",
+          "start": "19:00",
+          "end": ""
+        }
+      ],
+      "timeZone": "PT",
+      "expected": "Tue, Jan 12, 4:00–5:00 PM PT"
+    },
+    {
+      "name": "ends before it starts",
+      "windows": [
+        {
+          "date": "2027-01-12",
+          "start": "17:00",
+          "end": "16:00"
+        },
+        {
+          "date": "",
+          "start": "",
+          "end": ""
+        }
+      ],
+      "timeZone": "ET",
+      "expected": ""
+    },
+    {
+      "name": "no time zone: a time the coach can't keep is left out",
+      "windows": [
+        {
+          "date": "2027-01-12",
+          "start": "16:00",
+          "end": "17:00"
+        },
+        {
+          "date": "",
+          "start": "",
+          "end": ""
+        }
+      ],
+      "timeZone": "",
+      "expected": ""
+    }
+  ],
+  "contactRulesNote": "Made-up rules for testing the logic. Not NCAA dates.",
+  "contacts": [
+    {
+      "name": "before the date",
+      "rules": [
+        {
+          "sport": "*",
+          "division": "D1",
+          "gender": null,
+          "rule_kind": "date_after_grade",
+          "reference": "sophomore",
+          "window_date": "Jun 15",
+          "source_url": "https://rules.example/d1",
+          "last_verified_on": "2026-12-01"
+        }
+      ],
+      "input": {
+        "sport": "Soccer",
+        "division": "D1",
+        "gender": null,
+        "gradYear": 2029
+      },
+      "expected": "before"
+    },
+    {
+      "name": "after the date",
+      "rules": [
+        {
+          "sport": "*",
+          "division": "D1",
+          "gender": null,
+          "rule_kind": "date_after_grade",
+          "reference": "sophomore",
+          "window_date": "Jun 15",
+          "source_url": "https://rules.example/d1",
+          "last_verified_on": "2026-12-01"
+        }
+      ],
+      "input": {
+        "sport": "Soccer",
+        "division": "D1",
+        "gender": null,
+        "gradYear": 2028
+      },
+      "expected": "open"
+    },
+    {
+      "name": "on the date itself",
+      "rules": [
+        {
+          "sport": "*",
+          "division": "D1",
+          "gender": null,
+          "rule_kind": "date_after_grade",
+          "reference": "sophomore",
+          "window_date": "Dec 28",
+          "source_url": "https://rules.example/d1",
+          "last_verified_on": "2026-12-01"
+        }
+      ],
+      "input": {
+        "sport": "Soccer",
+        "division": "D1",
+        "gender": null,
+        "gradYear": 2028
+      },
+      "expected": "open"
+    },
+    {
+      "name": "nobody has checked the rule against its source",
+      "rules": [
+        {
+          "sport": "*",
+          "division": "D1",
+          "gender": null,
+          "rule_kind": "date_after_grade",
+          "reference": "sophomore",
+          "window_date": "Jun 15",
+          "source_url": null,
+          "last_verified_on": null
+        }
+      ],
+      "input": {
+        "sport": "Soccer",
+        "division": "D1",
+        "gender": null,
+        "gradYear": 2029
+      },
+      "expected": "unknown"
+    },
+    {
+      "name": "no rule for the division",
+      "rules": [
+        {
+          "sport": "*",
+          "division": "D1",
+          "gender": null,
+          "rule_kind": "date_after_grade",
+          "reference": "sophomore",
+          "window_date": "Jun 15",
+          "source_url": "https://rules.example/d1",
+          "last_verified_on": "2026-12-01"
+        }
+      ],
+      "input": {
+        "sport": "Soccer",
+        "division": "NAIA",
+        "gender": null,
+        "gradYear": 2029
+      },
+      "expected": "unknown"
+    },
+    {
+      "name": "no graduation year",
+      "rules": [
+        {
+          "sport": "*",
+          "division": "D1",
+          "gender": null,
+          "rule_kind": "date_after_grade",
+          "reference": "sophomore",
+          "window_date": "Jun 15",
+          "source_url": "https://rules.example/d1",
+          "last_verified_on": "2026-12-01"
+        }
+      ],
+      "input": {
+        "sport": "Soccer",
+        "division": "D1",
+        "gender": null,
+        "gradYear": null
+      },
+      "expected": "unknown"
+    },
+    {
+      "name": "no division",
+      "rules": [
+        {
+          "sport": "*",
+          "division": "D1",
+          "gender": null,
+          "rule_kind": "date_after_grade",
+          "reference": "sophomore",
+          "window_date": "Jun 15",
+          "source_url": "https://rules.example/d1",
+          "last_verified_on": "2026-12-01"
+        }
+      ],
+      "input": {
+        "sport": "Soccer",
+        "division": null,
+        "gender": null,
+        "gradYear": 2029
+      },
+      "expected": "unknown"
+    },
+    {
+      "name": "a date nobody can read",
+      "rules": [
+        {
+          "sport": "*",
+          "division": "D1",
+          "gender": null,
+          "rule_kind": "date_after_grade",
+          "reference": "sophomore",
+          "window_date": "summer",
+          "source_url": "https://rules.example/d1",
+          "last_verified_on": "2026-12-01"
+        }
+      ],
+      "input": {
+        "sport": "Soccer",
+        "division": "D1",
+        "gender": null,
+        "gradYear": 2029
+      },
+      "expected": "unknown"
+    },
+    {
+      "name": "no restriction, checked",
+      "rules": [
+        {
+          "sport": "*",
+          "division": "D1",
+          "gender": null,
+          "rule_kind": "unrestricted",
+          "reference": null,
+          "window_date": null,
+          "source_url": "https://rules.example/d1",
+          "last_verified_on": "2026-12-01"
+        }
+      ],
+      "input": {
+        "sport": "Soccer",
+        "division": "D1",
+        "gender": null,
+        "gradYear": 2029
+      },
+      "expected": "open"
+    },
+    {
+      "name": "no restriction, never checked",
+      "rules": [
+        {
+          "sport": "*",
+          "division": "D1",
+          "gender": null,
+          "rule_kind": "unrestricted",
+          "reference": null,
+          "window_date": null,
+          "source_url": null,
+          "last_verified_on": null
+        }
+      ],
+      "input": {
+        "sport": "Soccer",
+        "division": "D1",
+        "gender": null,
+        "gradYear": 2029
+      },
+      "expected": "unknown"
+    },
+    {
+      "name": "the sport's own rule wins",
+      "rules": [
+        {
+          "sport": "*",
+          "division": "D1",
+          "gender": null,
+          "rule_kind": "date_after_grade",
+          "reference": "sophomore",
+          "window_date": "Jun 15",
+          "source_url": "https://rules.example/d1",
+          "last_verified_on": "2026-12-01"
+        },
+        {
+          "sport": "soccer",
+          "division": "D1",
+          "gender": null,
+          "rule_kind": "date_after_grade",
+          "reference": "freshman",
+          "window_date": "Jan 1",
+          "source_url": "https://rules.example/d1",
+          "last_verified_on": "2026-12-01"
+        }
+      ],
+      "input": {
+        "sport": "Soccer",
+        "division": "D1",
+        "gender": null,
+        "gradYear": 2029
+      },
+      "expected": "open"
+    },
+    {
+      "name": "a rule for the athlete's gender wins",
+      "rules": [
+        {
+          "sport": "soccer",
+          "division": "D1",
+          "gender": null,
+          "rule_kind": "date_after_grade",
+          "reference": "sophomore",
+          "window_date": "Jun 15",
+          "source_url": "https://rules.example/d1",
+          "last_verified_on": "2026-12-01"
+        },
+        {
+          "sport": "soccer",
+          "division": "D1",
+          "gender": "female",
+          "rule_kind": "date_after_grade",
+          "reference": "freshman",
+          "window_date": "Jan 1",
+          "source_url": "https://rules.example/d1",
+          "last_verified_on": "2026-12-01"
+        }
+      ],
+      "input": {
+        "sport": "Soccer",
+        "division": "D1",
+        "gender": "female",
+        "gradYear": 2029
+      },
+      "expected": "open"
+    },
+    {
+      "name": "a rule for the other gender doesn't apply",
+      "rules": [
+        {
+          "sport": "soccer",
+          "division": "D1",
+          "gender": null,
+          "rule_kind": "date_after_grade",
+          "reference": "sophomore",
+          "window_date": "Jun 15",
+          "source_url": "https://rules.example/d1",
+          "last_verified_on": "2026-12-01"
+        },
+        {
+          "sport": "soccer",
+          "division": "D1",
+          "gender": "female",
+          "rule_kind": "date_after_grade",
+          "reference": "freshman",
+          "window_date": "Jan 1",
+          "source_url": "https://rules.example/d1",
+          "last_verified_on": "2026-12-01"
+        }
+      ],
+      "input": {
+        "sport": "Soccer",
+        "division": "D1",
+        "gender": "male",
+        "gradYear": 2029
+      },
+      "expected": "before"
+    },
+    {
+      "name": "gender not saved: the rule for everyone",
+      "rules": [
+        {
+          "sport": "soccer",
+          "division": "D1",
+          "gender": "female",
+          "rule_kind": "date_after_grade",
+          "reference": "freshman",
+          "window_date": "Jan 1",
+          "source_url": "https://rules.example/d1",
+          "last_verified_on": "2026-12-01"
+        },
+        {
+          "sport": "soccer",
+          "division": "D1",
+          "gender": null,
+          "rule_kind": "date_after_grade",
+          "reference": "sophomore",
+          "window_date": "Jun 15",
+          "source_url": "https://rules.example/d1",
+          "last_verified_on": "2026-12-01"
+        }
+      ],
+      "input": {
+        "sport": "Soccer",
+        "division": "D1",
+        "gender": null,
+        "gradYear": 2029
+      },
+      "expected": "before"
+    }
+  ],
+  "preSend": [
+    {
+      "name": "nothing to fix",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Ohio State University", "Ohio University", "Duke"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": []
+    },
+    {
+      "name": "a blank left in",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\n{{callTimes}}\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Ohio State University", "Ohio University", "Duke"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": ["block:placeholder"]
+    },
+    {
+      "name": "a bracketed placeholder in the body",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nI play for [team name].\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Ohio State University", "Ohio University", "Duke"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": ["block:placeholder"]
+    },
+    {
+      "name": "a bracketed placeholder in the subject",
+      "input": {
+        "subject": "[Your name], 2028",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Ohio State University", "Ohio University", "Duke"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": ["block:placeholder"]
+    },
+    {
+      "name": "another school by its full name",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nI want to play at Duke.\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Ohio State University", "Ohio University", "Duke"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": ["block:wrongSchool"]
+    },
+    {
+      "name": "another school in the subject",
+      "input": {
+        "subject": "Sam Rivera, future Ohio State University Buckeye",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Ohio State University", "Ohio University", "Duke"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": ["block:wrongSchool"]
+    },
+    {
+      "name": "a longer name isn't read as the shorter one",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nI love Ohio State.\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Ohio State University", "Ohio University", "Duke"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": ["warn:maybeWrongSchool"]
+    },
+    {
+      "name": "this school, by either name",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nLakeshore University is my first choice. Lakeshore feels like home.\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Ohio State University", "Ohio University", "Duke"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": []
+    },
+    {
+      "name": "this school shares a word with another",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nOhio State is my first choice.\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Ohio State University",
+        "otherSchools": ["Ohio University"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": []
+    },
+    {
+      "name": "a coach, town or event that shares a school's name",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nI'm from Northfield and I'll play in the Duke Classic.\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Duke", "Delgado", "Northfield"],
+        "knownNames": ["Delgado", "Northfield", "Duke Classic"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": []
+    },
+    {
+      "name": "a common word that's also a school",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nI cook rice.\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Rice"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": []
+    },
+    {
+      "name": "a school's name inside a link",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nSee https://Duke.example/roster\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Duke"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": []
+    },
+    {
+      "name": "other schools couldn't be loaded",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": null,
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": ["warn:schoolsUnchecked"]
+    },
+    {
+      "name": "the coach isn't named",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Hi,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Ohio State University", "Ohio University", "Duke"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": ["warn:coachName"]
+    },
+    {
+      "name": "the coach has no last name saved",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nThank you,\nSam Rivera",
+        "coachLastName": "",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Ohio State University", "Ohio University", "Duke"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": ["warn:coachName"]
+    },
+    {
+      "name": "no reason for this program",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Ohio State University", "Ohio University", "Duke"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": " ",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": ["warn:noteMissing"]
+    },
+    {
+      "name": "the starter sentence, unchanged",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nI've been following your program and I'm very interested in learning more about the opportunity to compete there.\n\nVideo: https://hudl.example/v/1\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Ohio State University", "Ohio University", "Duke"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "I've been following your program and I'm very interested in learning more about the opportunity to compete there.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": ["warn:noteStarter"]
+    },
+    {
+      "name": "a message with no place for a reason",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Ohio State University", "Ohio University", "Duke"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": null,
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": []
+    },
+    {
+      "name": "no video link",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Ohio State University", "Ohio University", "Duke"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": ["warn:filmMissing"]
+    },
+    {
+      "name": "the video link was edited out",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Ohio State University", "Ohio University", "Duke"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": ["warn:filmMissing"]
+    },
+    {
+      "name": "a link with no https",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: hudl.example/v/1\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Ohio State University", "Ohio University", "Duke"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": ["warn:filmMalformed"]
+    },
+    {
+      "name": "words where the link goes",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: see attached\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Ohio State University", "Ohio University", "Duke"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": ["warn:filmMalformed"]
+    },
+    {
+      "name": "swapped for another good link",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://youtu.example/watch?v=9\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Ohio State University", "Ohio University", "Duke"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": []
+    },
+    {
+      "name": "a link that stopped working",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Ohio State University", "Ohio University", "Duke"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": true
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": ["warn:filmBroken"]
+    },
+    {
+      "name": "a message with no place for a video",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Ohio State University", "Ohio University", "Duke"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": null,
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": []
+    },
+    {
+      "name": "a call time that has passed",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nI'm free Tue, Dec 22, 4:00–5:00 PM ET.\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Ohio State University", "Ohio University", "Duke"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": ["warn:pastDate"]
+    },
+    {
+      "name": "a call time next month, across the new year",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nI'm free Tue, Jan 12, 4:00–5:00 PM ET.\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Ohio State University", "Ohio University", "Duke"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": []
+    },
+    {
+      "name": "today still counts",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nI'm free Mon, Dec 28, 4:00–5:00 PM ET.\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Ohio State University", "Ohio University", "Duke"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": []
+    },
+    {
+      "name": "an event that's over",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nI'll be competing at Lake Classic, Dec 5–Dec 6.\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Ohio State University", "Ohio University", "Duke"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": ["warn:pastDate"]
+    },
+    {
+      "name": "an event under way",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nI'll be competing at Lake Classic, Dec 27–29.\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Ohio State University", "Ohio University", "Duke"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": []
+    },
+    {
+      "name": "a past year, written out",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nI'll be there January 30, 2026.\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Ohio State University", "Ohio University", "Duke"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": ["warn:pastDate"]
+    },
+    {
+      "name": "a past date in the athlete's own reason",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nI saw your win on Dec 5.\n\nVideo: https://hudl.example/v/1\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Ohio State University", "Ohio University", "Duke"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "I saw your win on Dec 5.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["I saw your win on Dec 5."]
+      },
+      "expected": []
+    },
+    {
+      "name": "a stat's month and year isn't a date",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\n- Exit Velocity: 92.1 mph (HitTrax, Nov 2026)\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Ohio State University", "Ohio University", "Duke"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": []
+    },
+    {
+      "name": "a thank-you can name a past date",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nThanks for your time on Dec 22.\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Ohio State University", "Ohio University", "Duke"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": false,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": []
+    },
+    {
+      "name": "several at once",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Hi [coach],\n\nDuke is great.\n\nVideo: https://hudl.example/v/1",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Ohio State University", "Ohio University", "Duke"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": ["block:placeholder", "block:wrongSchool", "warn:coachName"]
+    },
+    {
+      "name": "a listed name inside this school's own name",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nI'd love to play at the University of Alabama Huntsville.\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "University of Alabama in Huntsville",
+        "otherSchools": ["University of Alabama"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": ["warn:maybeWrongSchool"]
+    },
+    {
+      "name": "this school's own name written in full",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nI'd love to play at the University of Alabama in Huntsville.\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "University of Alabama in Huntsville",
+        "otherSchools": ["University of Alabama"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": []
+    },
+    {
+      "name": "a listed name that ends a longer school name",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nI played at West Virginia State University's camp.\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Virginia State University"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": ["warn:maybeWrongSchool"]
+    },
+    {
+      "name": "a listed name that starts a longer school name",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nI toured Purdue Fort Wayne.\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Purdue"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": ["warn:maybeWrongSchool"]
+    },
+    {
+      "name": "a longer school name with a hyphen",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nI toured Colorado State-Pueblo.\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Colorado State"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": ["warn:maybeWrongSchool"]
+    },
+    {
+      "name": "a longer school name with at",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nI toured Auburn at Montgomery.\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Auburn"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": ["warn:maybeWrongSchool"]
+    },
+    {
+      "name": "the wrong school after The",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nThe University of Alabama is my first choice.\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["University of Alabama"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": ["block:wrongSchool"]
+    },
+    {
+      "name": "the wrong school before its sport",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nI want to play Purdue Baseball.\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Purdue"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": ["block:wrongSchool"]
+    },
+    {
+      "name": "the wrong school before a month",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nI'll visit Purdue in February.\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Purdue"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": ["block:wrongSchool"]
+    },
+    {
+      "name": "the wrong school named once clearly and once not",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nI toured Purdue Fort Wayne. I want to play at Purdue.\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Purdue"],
+        "knownNames": ["Dana", "Delgado", "Sam Rivera", "Northfield HS"],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": ["block:wrongSchool"]
+    },
+    {
+      "name": "a saved event name with brackets",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nI'll be at Fall Showcase [14U-18U].\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Ohio State University", "Ohio University", "Duke"],
+        "knownNames": [
+          "Dana",
+          "Delgado",
+          "Sam Rivera",
+          "Northfield HS",
+          "Fall Showcase [14U-18U]"
+        ],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": []
+    },
+    {
+      "name": "a blank beside a saved event name with brackets",
+      "input": {
+        "subject": "Sam Rivera, 2028 SS",
+        "body": "Coach Delgado,\n\nYour staff develops infielders.\n\nVideo: https://hudl.example/v/1\n\nI'll be at Fall Showcase [14U-18U] with [team name].\n\nThank you,\nSam Rivera",
+        "coachLastName": "Delgado",
+        "schoolName": "Lakeshore University",
+        "otherSchools": ["Ohio State University", "Ohio University", "Duke"],
+        "knownNames": [
+          "Dana",
+          "Delgado",
+          "Sam Rivera",
+          "Northfield HS",
+          "Fall Showcase [14U-18U]"
+        ],
+        "note": {
+          "text": "Your staff develops infielders.",
+          "starter": "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+        },
+        "film": {
+          "url": "https://hudl.example/v/1",
+          "isBroken": false
+        },
+        "looksAhead": true,
+        "notes": ["Your staff develops infielders."]
+      },
+      "expected": ["block:placeholder"]
+    }
+  ],
+  "subjectLengths": [
+    {
+      "subject": "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+      "mayTruncate": false
+    },
+    {
+      "subject": "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+      "mayTruncate": true
     }
   ]
 }

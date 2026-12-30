@@ -34,6 +34,15 @@ final class MessageGoalsViewModel {
 
   struct Choices: Equatable {
     var referred = false
+    /// Write about a need the athlete saw on this school's roster.
+    var rosterNeed = false
+    /// The closing request, or nil for the one that suits them.
+    var ask: AssembledMessage.IntroAsk?
+    /// The id of a `standouts` option, or nil for the usual one.
+    var standout: String?
+    var calls = [CallWindow(), CallWindow()]
+    /// How the zone reads in the message, from `CallTimeZone`. Blank until there's one.
+    var timeZone = ""
     var items: Set<AssembledMessage.UpdateItem> = []
     var injury = false
     var firstText = false
@@ -80,7 +89,8 @@ final class MessageGoalsViewModel {
     async let inputs: Void = composer.loadResolverInputs()
     async let messages = loadAssembled()
     async let past = loadContacts()
-    _ = await (templates, films, inputs)
+    async let schools: Void = composer.loadOtherSchools()
+    _ = await (templates, films, inputs, schools)
     assembled = await messages
     contacts = await past
     // Leaving the screen cuts the requests short, so what came back can't be trusted.
@@ -176,6 +186,51 @@ final class MessageGoalsViewModel {
     return templates(for: invited, registered: invited.registered) == nil
   }
 
+  // MARK: - The intro's options
+
+  static let usualStandout = "usual"
+  static let noStandout = "none"
+
+  var hasRosterNeed: Bool { assembled[Self.rosterNeedSlug] != nil }
+  private static let rosterNeedSlug = "roster-need"
+
+  /// A game, showcase or tournament. A camp is the coach's to run, not to visit.
+  var introEvents: [EventLite] { invitable.filter { $0.type != .camp } }
+
+  var closing: AssembledMessage.IntroAsk { introSituation.closing }
+  var mayNotReplyYet: Bool { composer.contactStatus != .open }
+
+  private var introSituation: AssembledMessage.IntroSituation {
+    AssembledMessage.IntroSituation(
+      grade: composer.resolvedContext?.tables["users"]?["graduation_year"].flatMap(Int.init)
+        .map { GradeLevelHelper.calculateCurrentGrade(graduationYear: $0) },
+      contact: composer.contactStatus, referred: choices.referred, ask: choices.ask, hasEvent: !introEvents.isEmpty,
+      callTimes: CallWindow.text(for: choices.calls, timeZone: choices.timeZone))
+  }
+
+  /// What the subject can lead with, and which one it's using.
+  var standouts: (options: [SubjectStandout], selected: String) {
+    let values = composer.resolvedValues()
+    let options = SubjectStandout.options(metrics: composer.resolvedContext?.metrics ?? [], resolved: values)
+    let usual = AssembledMessage.usualStandout(introSituation, resolved: values)
+    let same = options.first { $0.text == usual }
+    let extra = same != nil || (usual.isEmpty && !choices.referred)
+      ? nil
+      : SubjectStandout(
+        id: Self.usualStandout, text: usual.isEmpty ? String(localized: "Who referred me") : usual)
+    return (
+      [extra].compactMap { $0 } + options + [.init(id: Self.noStandout, text: String(localized: "Nothing"))],
+      choices.standout ?? extra?.id ?? same?.id ?? Self.noStandout)
+  }
+
+  private var standoutText: String? {
+    switch choices.standout {
+    case nil, Self.usualStandout: return nil
+    case Self.noStandout: return ""
+    case let id: return standouts.options.first { $0.id == id }?.text
+    }
+  }
+
   /// Library templates for the choices so far; nil until there's one to use.
   private var choice: TemplateChoice? {
     switch start {
@@ -231,6 +286,10 @@ final class MessageGoalsViewModel {
 
   func begin(_ next: MessageGoal) {
     open(.goal(next), channel: hasEmail ? .email : .text)
+    if next == .intro {
+      choices.event = introEvents.first?.id.map(EventChoice.saved)
+      choices.timeZone = CallTimeZone(identifier: TimeZone.current.identifier)?.rawValue ?? ""
+    }
     if next == .thanks, suggested == .thanks { choices.thanks = thanksForLastContact }
     rewrite()
   }
@@ -241,7 +300,7 @@ final class MessageGoalsViewModel {
 
   func beginSaved(_ template: CommunicationTemplate) {
     open(.saved, channel: template.type == .message ? .text : .email)
-    composer.selectTemplate(template)
+    composer.selectTemplate(template, looksAhead: false)
     composer.seedStarters(isParent: isParent)
   }
 
@@ -269,6 +328,7 @@ final class MessageGoalsViewModel {
   func choose(_ change: (inout Choices) -> Void) {
     let before = choices
     change(&choices)
+    if choices.ask == .event, choices.event == nil { choices.event = .unsaved }
     guard choices != before else { return }
     var answers: [String: String]? = composer.authoredValues
     if choices.event != before.event {
@@ -300,7 +360,8 @@ final class MessageGoalsViewModel {
       composer.selectTemplate(nil, channel: channel, answers: answers)
       return
     }
-    let slug = start == .goal(.intro) ? "intro" : (channel == .text ? choice?.text : choice?.email)
+    let introSlug = choices.rosterNeed ? Self.rosterNeedSlug : "intro"
+    let slug = start == .goal(.intro) ? introSlug : (channel == .text ? choice?.text : choice?.email)
     guard let slug, let template = assembledTemplate(slug) ?? template(slug) else {
       composer.selectTemplate(nil, channel: channel, answers: answers)
       failure = String(localized: "Couldn't load this message. Close it and try again.")
@@ -309,29 +370,29 @@ final class MessageGoalsViewModel {
     composer.selectTemplate(
       template, channel: channel, wording: wording(for: slug),
       labels: slug == "update" ? ["updateHook": String(localized: "Your new results")] : [:],
-      answers: answers, eventId: eventId ?? invited?.id)
+      looksAhead: start != .goal(.thanks) && start != .goal(.update),
+      answers: answers, eventId: eventId ?? (isAboutEvent ? invited?.id : nil))
     composer.seedStarters(isParent: isParent)
   }
+
+  /// The intro keeps its event while another closing is picked, but only an invitation is about it.
+  private var isAboutEvent: Bool { start != .goal(.intro) || closing == .event }
 
   private func assembledTemplate(_ slug: String) -> CommunicationTemplate? {
     guard let message = assembled[slug] else { return nil }
     return CommunicationTemplate(
       id: slug, userId: "",
-      name: slug == "intro" ? String(localized: "Introduction") : String(localized: "Update"),
+      name: slug == "update" ? String(localized: "Update") : String(localized: "Introduction"),
       type: .email, body: message.body, variables: nil, createdAt: "", updatedAt: "",
       subject: message.subject, slug: slug, requiredVariables: message.requiredVariables, isPredefined: true)
   }
 
   private func wording(for slug: String) -> (([String: String]) -> AssembledMessage.Wording)? {
-    let tables = composer.resolvedContext?.tables
     let beforeContactDate = composer.contactWindowState == .pre
     switch slug {
-    case "intro":
-      let situation = AssembledMessage.IntroSituation(
-        grade: tables?["users"]?["graduation_year"].flatMap(Int.init)
-          .map { GradeLevelHelper.calculateCurrentGrade(graduationYear: $0) },
-        division: tables?["schools"]?["division"],
-        beforeContactDate: beforeContactDate, referred: choices.referred)
+    case "intro", Self.rosterNeedSlug:
+      var situation = introSituation
+      situation.standout = standoutText
       return { AssembledMessage.introWording(situation, resolved: $0) }
     case "update":
       let situation = AssembledMessage.UpdateSituation(
@@ -342,6 +403,11 @@ final class MessageGoalsViewModel {
     default:
       return nil
     }
+  }
+
+  /// Which kind of detail led the subject, never the detail.
+  private var standoutKind: String {
+    standouts.selected.split(separator: ":").first.map(String.init) ?? Self.noStandout
   }
 
   /// The message was handed to Mail or Messages.
@@ -356,6 +422,7 @@ final class MessageGoalsViewModel {
     if case .goal = start { variant = composer.selectedTemplate?.slug } else { variant = start.analyticsName }
     MessageGoalAnalytics.handedOff(
       goal: start.analyticsName, channel: composer.channel == .email ? "email" : "text",
-      variant: variant, addOns: addOns)
+      variant: variant, addOns: addOns,
+      intro: start == .goal(.intro) ? (closing: closing.rawValue, standout: standoutKind) : nil)
   }
 }

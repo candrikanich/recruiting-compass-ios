@@ -190,7 +190,7 @@ final class SchoolsRepositoryImpl: SchoolsRepository, Sendable {
   func fetchOutreachNotes(id: String) async throws -> SchoolOutreachNotes {
     let notes: SchoolOutreachNotes = try await supabaseManager.client
       .from("schools")
-      .select("why_program, fit_reason")
+      .select("why_program, fit_reason, roster_need_note")
       .eq("id", value: id)
       .single()
       .execute()
@@ -198,12 +198,11 @@ final class SchoolsRepositoryImpl: SchoolsRepository, Sendable {
     return notes
   }
 
-  func updateOutreachNotes(id: String, whyProgram: String?, fitReason: String?) async throws {
-    struct OutreachUpdate: Encodable { let why_program: String?; let fit_reason: String? }
+  func updateOutreachNotes(id: String, changes: [String: String?]) async throws {
     logger.debug("Updating outreach notes for school: \(id)")
     _ = try await supabaseManager.client
       .from("schools")
-      .update(OutreachUpdate(why_program: whyProgram, fit_reason: fitReason))
+      .update(changes)
       .eq("id", value: id)
       .executeChangingRows()
     logger.info("Outreach notes updated for school: \(id)")

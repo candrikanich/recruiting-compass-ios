@@ -423,7 +423,7 @@ final class SpySchoolsRepository: SchoolsRepository, @unchecked Sendable {
   func reactivateSchool(id: String, familyUnitId: String, userId: String) async throws -> School { Self.placeholder }
   func updateNotes(id: String, notes: String) async throws -> School { Self.placeholder }
   func fetchOutreachNotes(id: String) async throws -> SchoolOutreachNotes { SchoolOutreachNotes(whyProgram: nil, fitReason: nil) }
-  func updateOutreachNotes(id: String, whyProgram: String?, fitReason: String?) async throws {}
+  func updateOutreachNotes(id: String, changes: [String: String?]) async throws {}
   func updateQuestionnaireCompleted(id: String, completed: Bool) async throws {}
   func addPro(id: String, familyUnitId: String, text: String) async throws -> School { Self.placeholder }
   func removePro(id: String, familyUnitId: String, index: Int) async throws -> School { Self.placeholder }

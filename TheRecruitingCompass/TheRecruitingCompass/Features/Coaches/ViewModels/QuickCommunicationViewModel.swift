@@ -18,6 +18,11 @@ final class QuickCommunicationViewModel {
   private var wording: (([String: String]) -> AssembledMessage.Wording)?
   /// Clearer names for this message's fields than the general ones.
   private var labels: [String: String] = [:]
+  /// False when the message is about something that already happened, so past dates belong.
+  private var looksAhead = true
+  /// The family's other schools, for catching the wrong name in a message. Nil when they
+  /// couldn't be loaded.
+  private(set) var otherSchools: [String]? = []
   var channel: SendChannel = .email
   var isLoading = false
   var errorMessage: String?
@@ -196,6 +201,12 @@ final class QuickCommunicationViewModel {
     await prefillOutreachNotes()
   }
 
+  func loadOtherSchools() async {
+    guard let familyUnitId else { return }
+    otherSchools = try? await schoolsService.fetchSchools(familyUnitId: familyUnitId)
+      .filter { $0.id != coach.schoolId }.map(\.name)
+  }
+
   /// Saved per-school "why program / why fit" answers, so `persistOutreachNotes` only
   /// writes when the athlete actually changed them.
   private var savedOutreach: SchoolOutreachNotes?
@@ -210,7 +221,8 @@ final class QuickCommunicationViewModel {
   }
 
   private var savedAnswers: [String: String] {
-    ["programNote": savedOutreach?.whyProgram, "fitReason": savedOutreach?.fitReason]
+    ["programNote": savedOutreach?.whyProgram, "fitReason": savedOutreach?.fitReason,
+     "rosterNeedNote": savedOutreach?.rosterNeedNote]
       .compactMapValues { $0?.isEmpty == false ? $0 : nil }
   }
 
@@ -236,24 +248,31 @@ final class QuickCommunicationViewModel {
     }
     let answers = usedAnswers
     let updated = SchoolOutreachNotes(whyProgram: clean(answers["programNote"]) ?? savedOutreach?.whyProgram,
-                                      fitReason: clean(answers["fitReason"]) ?? savedOutreach?.fitReason)
+                                      fitReason: clean(answers["fitReason"]) ?? savedOutreach?.fitReason,
+                                      rosterNeedNote: clean(answers["rosterNeedNote"]) ?? savedOutreach?.rosterNeedNote)
     guard !updated.isEmpty, updated != savedOutreach else { return }
     try? await schoolsService.updateOutreachNotes(
-      id: coach.schoolId, whyProgram: updated.whyProgram, fitReason: updated.fitReason)
+      id: coach.schoolId, changes: updated.changes(from: savedOutreach ?? SchoolOutreachNotes()))
     savedOutreach = updated
   }
 
   /// Current pre/open window state for this athlete+school (fail-open `.open`).
-  var contactWindowState: ContactWindowState {
-    guard let ctx = resolvedContext else { return .open }
+  var contactWindowState: ContactWindowState { contactWindow?.state ?? .open }
+
+  /// Whether this coach may reply yet; unknown unless a checked rule says so.
+  var contactStatus: ContactStatus { contactWindow?.status ?? .unknown }
+
+  private var contactWindow: ContactWindowResult? {
+    guard let ctx = resolvedContext else { return nil }
     return ContactWindow.evaluate(rules: contactWindowRules, input: ContactWindowInput(
       sport: ctx.derived["sport"],
       division: ctx.tables["schools"]?["division"],
+      gender: ctx.prefs["gender"],
       gradYear: ctx.tables["users"]?["graduation_year"].flatMap(Int.init),
-      today: Date())).state
+      today: Date()))
   }
 
-  private func resolvedValues() -> [String: String] {
+  func resolvedValues() -> [String: String] {
     guard var ctx = resolvedContext else { return [:] }
     ctx.authored = authoredValues
     ctx.selectedEvent = selectedEvent
@@ -409,6 +428,11 @@ final class QuickCommunicationViewModel {
     /// going to a second program. Mirrors web `PROGRAM_NOTE_STARTER` (utils/communication/missingInfo.ts).
     static let programNoteStarter =
       "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+    static var rosterNeedHelp: String {
+      String(localized: """
+        Check the roster. Is anyone at your position graduating? Only mention what you've verified.
+        """)
+    }
     static let personalizeFlag = String(localized: "Personalize this for each school")
   }
 
@@ -457,6 +481,11 @@ final class QuickCommunicationViewModel {
         editor: .text(multiline: true), editableByParent: false,
         prefill: MissingInfoField.programNoteStarter, flag: MissingInfoField.personalizeFlag))
     }
+    // No starter text: a claim about a roster has to be the athlete's own.
+    if authoredRef("rosterNeedNote") {
+      rows.append(.init(id: "rosterNeedNote", title: String(localized: "What do they need at your position?"),
+        prompt: MissingInfoField.rosterNeedHelp, editor: .text(multiline: true), editableByParent: false))
+    }
     if authoredRef("fitReason") {
       rows.append(.init(id: "fitReason", title: String(localized: "Why does it fit you?"),
         prompt: String(localized: "How do you fit their style, level, or needs?"),
@@ -469,7 +498,8 @@ final class QuickCommunicationViewModel {
           : String(localized: "Choose a saved film or paste a link"),
         editor: .film, editableByParent: true))
     }
-    for ref in authored where !["programNote", "fitReason", "intendedMajor", "filmLink"].contains(ref.key) {
+    let shown = ["programNote", "rosterNeedNote", "fitReason", "intendedMajor", "filmLink"]
+    for ref in authored where !shown.contains(ref.key) {
       rows.append(.init(id: ref.key, title: labels[ref.key] ?? ref.label, prompt: "",
         editor: .text(multiline: false), editableByParent: true))
     }
@@ -635,7 +665,37 @@ final class QuickCommunicationViewModel {
   }
 
   /// True when required tokens remain or a text body is over the cap — blocks send.
-  var isSendBlocked: Bool { !unresolvedKeys.isEmpty || textBodyOverLimit }
+  var isSendBlocked: Bool {
+    !unresolvedKeys.isEmpty || textBodyOverLimit || preSendIssues.contains { $0.severity == .block }
+  }
+
+  /// What to look at before sending. Blanks have their own notice, with a way back to fill them in.
+  var preSendIssues: [PreSendIssue] {
+    let covered = unresolvedKeys.isEmpty ? [] : ["placeholder", "noteMissing"]
+    return preSendCheck.issues.filter { !covered.contains($0.kind) }
+  }
+
+  private var preSendCheck: PreSendCheck {
+    let keys = Set(referencedVariables.map(\.key))
+    let values = resolvedValues()
+    let events = resolvedContext?.events ?? []
+    let known = ["playerName", "highSchool", "hometownCity", "hsCoachName", "referrerName", "eventName", "eventLocation"]
+    let filmKey = ["filmLink", "videoLink"].first(where: keys.contains)
+    let filmURL = filmKey.flatMap { values[$0] } ?? ""
+    return PreSendCheck(
+      subject: channel == .email ? cleanSubject : "", body: cleanBody, today: LocalDateString.today(),
+      coachLastName: coach.lastName, schoolName: schoolName ?? values["schoolName"] ?? "", otherSchools: otherSchools,
+      knownNames: [coach.firstName, coach.lastName, coach.fullName] + known.compactMap { values[$0] }
+        + events.flatMap { [$0.name, $0.location].compactMap { $0 } },
+      // Reworded, the reason can be anywhere in the message.
+      note: keys.contains("programNote")
+        ? .init(text: isReworded ? cleanBody : authoredValues["programNote"] ?? "", starter: MissingInfoField.programNoteStarter)
+        : nil,
+      film: filmKey == nil
+        ? nil : .init(url: filmURL, isBroken: savedFilms.first { $0.url == filmURL }?.healthStatus == .broken),
+      looksAhead: looksAhead,
+      notes: authoredValues.filter { !TemplateComputed.eventDetailKeys.contains($0.key) }.map(\.value))
+  }
 
   var recipientLine: String {
     "\(coach.fullName) – \(coach.role.displayName)"
@@ -718,11 +778,12 @@ final class QuickCommunicationViewModel {
   func selectTemplate(
     _ template: CommunicationTemplate?, channel: SendChannel? = nil,
     wording: (([String: String]) -> AssembledMessage.Wording)? = nil, labels: [String: String] = [:],
-    answers: [String: String]? = nil, eventId: String? = nil) {
+    looksAhead: Bool = true, answers: [String: String]? = nil, eventId: String? = nil) {
     selectedTemplate = template
     self.channel = channel ?? (template?.type == .message ? .text : .email)
     self.wording = wording
     self.labels = labels
+    self.looksAhead = looksAhead
     // An answer cleared on purpose is "", so it still wins over the saved one.
     authoredValues = (template == nil ? [:] : savedAnswers).merging(answers ?? [:]) { _, given in given }
     editedSubject = nil
