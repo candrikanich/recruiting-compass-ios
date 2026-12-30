@@ -38,7 +38,7 @@ final class DashboardServiceFirstRunSignalsTests: XCTestCase {
         url: request.url!, statusCode: 200, httpVersion: nil,
         headerFields: ["Content-Type": "application/json", "Content-Range": range]
       )!
-      return (response, Data(isSchools ? #"[{"name":"Duke"}]"#.utf8 : "[]".utf8))
+      return (response, Data(isSchools ? #"[{"id":"duke","name":"Duke","is_favorite":true}]"#.utf8 : "[]".utf8))
     }
   }
 
@@ -97,9 +97,25 @@ final class DashboardServiceFirstRunSignalsTests: XCTestCase {
     let signals = try await makeService().fetchFirstRunSignals(familyUnitId: "fam-A")
 
     XCTAssertEqual(signals.favoriteSchoolName, "Duke")
+    XCTAssertEqual(signals.coachSchool, FirstCoachSchool(id: "duke", name: "Duke"))
+    XCTAssertEqual(requests(forTable: "schools").count, 1)
     let request = try XCTUnwrap(requests(forTable: "schools").first)
     XCTAssertEqual(params(request)["family_unit_id"], "eq.fam-A")
-    XCTAssertEqual(params(request)["is_favorite"], "eq.true")
+    // Two rows are enough to tell the only school from one of several.
+    XCTAssertEqual(params(request)["order"], "is_favorite.desc.nullslast,name.asc.nullslast")
+    XCTAssertEqual(params(request)["limit"], "2")
+  }
+
+  func testFetchFirstRunSignals_theOnlySchool_isNamedForTheCoachStepButIsNoTopSchool() async throws {
+    StubURLProtocol.handler = { request in
+      let isSchools = request.url?.lastPathComponent == "schools"
+      let response = HTTPURLResponse(
+        url: request.url!, statusCode: 200, httpVersion: nil, headerFields: ["Content-Range": "*/0"])!
+      return (response, Data(isSchools ? #"[{"id":"kent","name":"Kent State","is_favorite":null}]"#.utf8 : "[]".utf8))
+    }
+    let signals = try await makeService().fetchFirstRunSignals(familyUnitId: "fam-A")
+    XCTAssertNil(signals.favoriteSchoolName)
+    XCTAssertEqual(signals.coachSchool?.id, "kent")
   }
 
   func testExactCount_returnsTheTotalFromTheContentRangeHeader() async throws {

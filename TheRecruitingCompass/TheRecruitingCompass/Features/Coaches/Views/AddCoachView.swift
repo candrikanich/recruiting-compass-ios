@@ -26,13 +26,15 @@ struct AddCoachView: View {
     userId: String,
     navigationPath: Binding<NavigationPath>,
     preselectedSchoolId: String? = nil,
+    locksPreselectedSchool: Bool = true,
     onSaved: ((Coach) -> Void)? = nil
   ) {
     _viewModel = State(initialValue: AddCoachViewModel(
       coachesService: coachesService,
       familyUnitId: familyUnitId,
       userId: userId,
-      preselectedSchoolId: preselectedSchoolId
+      preselectedSchoolId: preselectedSchoolId,
+      locksPreselectedSchool: locksPreselectedSchool
     ))
     _navigationPath = navigationPath
     self.familyUnitId = familyUnitId
@@ -122,6 +124,11 @@ struct AddCoachView: View {
         )
         .onChange(of: viewModel.formState.selectedSchoolId) {
           announceSchoolSelection()
+        }
+
+        if viewModel.selectedSchool != nil {
+          FindCoachesHint(link: viewModel.coachSource)
+            .task(id: viewModel.formState.selectedSchoolId) { await viewModel.findMissingAthleticsSite() }
         }
       }
     }

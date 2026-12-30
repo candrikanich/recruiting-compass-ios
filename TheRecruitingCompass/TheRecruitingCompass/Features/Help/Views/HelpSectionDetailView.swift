@@ -117,12 +117,7 @@ private struct HelpGettingStartedContent: View {
         ])
       }
 
-      sectionBlock {
-        HelpSectionHeader(title: "Your first school")
-        Text(FirstRunCopy.helpFirstSchool)
-          .font(.brand(.subheadline))
-          .foregroundStyle(.secondary)
-      }
+      sectionBlock { HelpFirstSteps() }
 
       sectionBlock { HelpSharingSteps() }
 

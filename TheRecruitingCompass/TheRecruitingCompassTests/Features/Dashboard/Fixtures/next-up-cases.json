@@ -142,5 +142,86 @@
       "tasks": [],
       "expected": []
     }
+  ],
+  "coachStep": [
+    {
+      "name": "the favorite, when there are several schools",
+      "schools": [
+        {
+          "id": "kent",
+          "name": "Kent State",
+          "is_favorite": false
+        },
+        {
+          "id": "osu",
+          "name": "Ohio State",
+          "is_favorite": true
+        }
+      ],
+      "expected": {
+        "title": "Add a coach from Ohio State",
+        "to": "/coaches/new?schoolId=osu"
+      }
+    },
+    {
+      "name": "the only school",
+      "schools": [
+        {
+          "id": "osu",
+          "name": "Ohio State",
+          "is_favorite": false
+        }
+      ],
+      "expected": {
+        "title": "Add a coach from Ohio State",
+        "to": "/coaches/new?schoolId=osu"
+      }
+    },
+    {
+      "name": "the first by name of several favorites",
+      "schools": [
+        {
+          "id": "kent",
+          "name": "Kent State",
+          "is_favorite": true
+        },
+        {
+          "id": "osu",
+          "name": "Ohio State",
+          "is_favorite": true
+        }
+      ],
+      "expected": {
+        "title": "Add a coach from Kent State",
+        "to": "/coaches/new?schoolId=kent"
+      }
+    },
+    {
+      "name": "several schools and no favorite: the person chooses",
+      "schools": [
+        {
+          "id": "kent",
+          "name": "Kent State",
+          "is_favorite": false
+        },
+        {
+          "id": "osu",
+          "name": "Ohio State",
+          "is_favorite": false
+        }
+      ],
+      "expected": {
+        "title": "Add your first coach",
+        "to": "/coaches/new"
+      }
+    },
+    {
+      "name": "no school yet",
+      "schools": [],
+      "expected": {
+        "title": "Add your first coach",
+        "to": "/coaches/new"
+      }
+    }
   ]
 }

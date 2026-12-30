@@ -26,19 +26,25 @@ enum DeepLinkHandler {
 
   /// Part of links the widget has already saved, which can still be tapped after an update: don't rename them.
   private static let nextUpPaths: [String: NextUpDestination] = [
-    "add-school": .addSchool, "coaches": .coaches, "settings": .settings, "timeline": .timeline,
+    "add-school": .addSchool, "add-coach": .addCoach(schoolId: nil), "coaches": .coaches, "settings": .settings, "timeline": .timeline,
     "events": .events, "log-interaction": .logInteraction, "video-links": .videoLinks
   ]
 
   /// recruiting-compass://next-up/timeline, or recruiting-compass://next-up/timeline?task=<id> for one task.
+  /// recruiting-compass://next-up/add-coach?school=<id> opens the form on that school.
   static func url(for destination: NextUpDestination) -> URL {
     var components = URLComponents()
     components.scheme = scheme
     components.host = nextUpHost
     var screen = destination
-    if case .task(let id) = destination {
+    switch destination {
+    case .task(let id):
       screen = .timeline
       components.queryItems = [URLQueryItem(name: "task", value: id)]
+    case .addCoach(let schoolId?):
+      screen = .addCoach(schoolId: nil)
+      components.queryItems = [URLQueryItem(name: "school", value: schoolId)]
+    default: break
     }
     guard let name = nextUpPaths.first(where: { $0.value == screen })?.key else {
       preconditionFailure("No Next up link for \(destination)")
@@ -50,12 +56,15 @@ enum DeepLinkHandler {
 
   private static func parseNextUp(_ url: URL) -> DeepLinkRoute {
     guard let screen = nextUpPaths[String(url.path.dropFirst())] else { return .unknown }
-    guard screen == .timeline,
-          let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
-          let id = query.first(where: { $0.name == "task" })?.value, isValidToken(id) else {
-      return .nextUp(screen)
+    func id(_ name: String) -> String? {
+      URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?
+        .first { $0.name == name }?.value.flatMap { isValidToken($0) ? $0 : nil }
     }
-    return .nextUp(.task(id: id))
+    switch screen {
+    case .timeline: return .nextUp(id("task").map { .task(id: $0) } ?? screen)
+    case .addCoach: return .nextUp(.addCoach(schoolId: id("school")))
+    default: return .nextUp(screen)
+    }
   }
 
   static func parse(_ url: URL) -> DeepLinkRoute {
