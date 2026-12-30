@@ -51,6 +51,7 @@ final class TimelineViewModel {
 
   var isStatusScoreVisible: Bool { isLoadedForAthleteOnScreen && firstRunSignals?.isStatusScoreVisible ?? false }
   var favoriteSchoolName: String? { isLoadedForAthleteOnScreen ? firstRunSignals?.favoriteSchoolName : nil }
+  var coachSchool: FirstCoachSchool? { isLoadedForAthleteOnScreen ? firstRunSignals?.coachSchool : nil }
 
   /// The next one to three steps for the athlete's grade; empty until the phase is known.
   var nextSteps: [WhatMattersItem] {

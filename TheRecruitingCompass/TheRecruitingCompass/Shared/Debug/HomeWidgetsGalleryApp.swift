@@ -168,6 +168,7 @@ struct HomeWidgetsGalleryView: View {
         : .ready(ParentDayOne.steps(schools: invited ? 1 : 0, coaches: 0, events: 0, invited: invited)),
       athleteFirstName: "Sam",
       favoriteSchoolName: invited ? "State University" : nil,
+      coachSchool: invited ? FirstCoachSchool(id: "state", name: "State University") : nil,
       invite: invited ? .init(email: "sam@example.com", isExpired: false, canResend: true, outcome: .sent) : nil,
       athleteSteps: scenario == .parentFailed
         ? []

@@ -26,6 +26,7 @@ struct NextUpContent {
     var schoolCount: Int?
     var coachCount: Int?
     var countsFailed = false
+    var coachSchool: FirstCoachSchool?
     var isParent = false
     /// The athlete being viewed; nil when there is no usable name.
     var athleteFullName: String?
@@ -43,7 +44,8 @@ struct NextUpContent {
   init(_ input: Input) {
     let firstName = input.athleteFullName?.split(separator: " ").first.map(String.init)
     let steps = NextUpSetupStep.all(
-      isParent: input.isParent, athleteName: firstName ?? String(localized: "your athlete"))
+      isParent: input.isParent, athleteName: firstName ?? String(localized: "your athlete"),
+      coachSchool: input.coachSchool)
     let open = steps.filter { step in
       switch step.key {
       case _ where input.progress.isItemCompleted(step.key): return false

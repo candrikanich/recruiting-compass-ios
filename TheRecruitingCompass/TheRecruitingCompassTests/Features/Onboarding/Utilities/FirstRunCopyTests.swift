@@ -72,6 +72,11 @@ struct FirstRunCopyTests {
     }
   }
 
+  @Test func helpSaysWhereToFindACoach() {
+    #expect(FirstRunCopy.helpFirstCoach.contains("your favorite school, or your only one"))
+    #expect(FirstRunCopy.helpFirstCoach.contains(CoachSourceLink.hint.dropLast()))
+  }
+
   @Test func helpExplainsTheParentBeforeAthletePath() {
     #expect(FirstRunCopy.helpParentBeforeAthlete.contains("before your athlete does"))
     #expect(FirstRunCopy.helpParentBeforeAthlete.contains("read them but not complete them"))

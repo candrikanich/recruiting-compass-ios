@@ -6,6 +6,7 @@ struct FirstRunSignals: Equatable, Sendable {
   let coachCount: Int
   let conversationCount: Int
   let favoriteSchoolName: String?
+  var coachSchool: FirstCoachSchool?
 
   /// A brand-new account scores 8 ("at risk") before the family has done anything, so the number stays hidden
   /// until there is at least one coach and one logged conversation behind it. Display rule only: the status
