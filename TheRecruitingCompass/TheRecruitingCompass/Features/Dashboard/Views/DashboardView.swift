@@ -457,8 +457,7 @@ extension DashboardView {
       // A parent can be in several families, and the invite must go to the one on screen.
       parentOnboardingWizardViewModel = ParentOnboardingWizardViewModel(familyUnitId: familyManager.familyUnitId)
       showParentWizard = true
-    case .coach: formSheet = .coach(schoolId: pendingAthleteViewModel.coachSchool?.id)
-    case .event: formSheet = .event
+    case .coach, .event: formSheet = HomeFormSheet(step, coachSchool: pendingAthleteViewModel.coachSchool)
     }
   }
 
@@ -548,7 +547,7 @@ extension DashboardView {
   private func openNextUp(_ destination: NextUpDestination) {
     switch destination {
     case .addSchool: showAddSchool = true
-    case .addCoach(let schoolId): formSheet = .coach(schoolId: schoolId)
+    case .addCoach: formSheet = HomeFormSheet(destination)
     case .coaches: switchTab(.coaches)
     case .settings: openMoreSection(.settings)
     case .timeline: openMoreSection(.timeline)

@@ -70,3 +70,21 @@ struct FirstCoachSchoolTests {
     #expect(!ids(coaches: 1).contains("setup:first_coach"))
   }
 }
+
+@Suite("Home's coach form opens with the named school")
+struct HomeFormSheetTests {
+  private let osu = FirstCoachSchool(id: "osu", name: "Ohio State")
+
+  @Test func fromNextUp() {
+    #expect(HomeFormSheet(.addCoach(schoolId: "osu")) == .coach(schoolId: "osu"))
+    #expect(HomeFormSheet(.addCoach(schoolId: nil)) == .coach(schoolId: nil))
+    #expect(HomeFormSheet(.coaches) == nil)
+  }
+
+  @Test func fromTheParentCard() {
+    #expect(HomeFormSheet(.coach, coachSchool: osu) == .coach(schoolId: "osu"))
+    #expect(HomeFormSheet(.coach, coachSchool: nil) == .coach(schoolId: nil))
+    #expect(HomeFormSheet(.event, coachSchool: osu) == .event)
+    #expect(HomeFormSheet(.invite, coachSchool: osu) == nil)
+  }
+}
