@@ -296,6 +296,8 @@ struct CoachTextReplyView: View {
             notice("Still needed: \(composer.missingRequiredNames.joined(separator: ", "))")
           } else if composer.textBodyOverLimit {
             notice("Your reply is \(composer.textOverLimitCount) characters too long. Shorten it to send.")
+          } else if let reason = model.blockedReason {
+            notice("\(reason)").accessibilityIdentifier("coachTextReplyBlocked")
           } else if !model.canHandOff {
             notice("Finish your reply before you send it. Take out any {{ }} or [[ ]].")
           }

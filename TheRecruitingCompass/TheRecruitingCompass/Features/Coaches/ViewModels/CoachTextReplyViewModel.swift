@@ -180,6 +180,12 @@ final class CoachTextReplyViewModel {
       && !body.contains("{{") && !body.contains("[[")
   }
 
+  /// What the shared pre-send check says has to be fixed first. Other schools are never loaded
+  /// here: a coach may ask which ones, so naming them is a fair answer, not a mix-up.
+  var blockedReason: String? {
+    composer.preSendIssues.first { $0.severity == .block }?.message
+  }
+
   var needsParentConfirmation: Bool { isParent && !parentConfirmed }
 
   /// The composer's warning, without its "Tap Send again": this screen can also copy.

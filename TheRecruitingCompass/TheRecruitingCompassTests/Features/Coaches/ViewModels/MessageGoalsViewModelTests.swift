@@ -7,11 +7,11 @@ import XCTest
 final class MessageGoalsViewModelTests: XCTestCase {
   nonisolated deinit {}
 
-  private static let today = "2999-06-10"
-  private var harness: AnalyticsHarness!
-  private let templates = MockCommunicationTemplatesService()
-  private let coaches = MockCoachesService()
-  private let schools = MockSchoolsService()
+  static let today = "2999-06-10"
+  var harness: AnalyticsHarness!
+  let templates = MockCommunicationTemplatesService()
+  let coaches = MockCoachesService()
+  let schools = MockSchoolsService()
 
   override func setUp() {
     super.setUp()
@@ -47,20 +47,20 @@ final class MessageGoalsViewModelTests: XCTestCase {
     super.tearDown()
   }
 
-  private func builtIn(
+  func builtIn(
     _ slug: String, _ body: String, type: TemplateType = .email, required: [String] = []) -> CommunicationTemplate {
     CommunicationTemplate(
       id: slug, userId: "", name: slug, type: type, body: body, variables: nil, createdAt: "", updatedAt: "",
       slug: slug, requiredVariables: required, isPredefined: true)
   }
 
-  private func ownTemplate(_ type: TemplateType, body: String = "Mine") -> CommunicationTemplate {
+  func ownTemplate(_ type: TemplateType, body: String = "Mine") -> CommunicationTemplate {
     CommunicationTemplate(
       id: "own-\(type.rawValue)", userId: "u1", name: "Mine", type: type, body: body, variables: nil,
       createdAt: "", updatedAt: "")
   }
 
-  private func event(
+  func event(
     _ id: String, _ start: String, type: EventType? = .showcase, schoolId: String? = nil, registered: Bool = false
   ) -> EventLite {
     EventLite(
@@ -68,14 +68,14 @@ final class MessageGoalsViewModelTests: XCTestCase {
       type: type, schoolId: schoolId, registered: registered)
   }
 
-  private func contact(_ type: InteractionType, _ day: String, _ direction: Direction = .outbound) -> Interaction {
+  func contact(_ type: InteractionType, _ day: String, _ direction: Direction = .outbound) -> Interaction {
     Interaction(
       id: "\(type.rawValue)-\(day)", type: type, direction: direction, schoolId: "s1", coachId: "c1", subject: nil,
       content: nil, sentiment: nil, occurredAt: "\(day)T17:00:00Z", loggedBy: nil, attachments: nil,
       familyUnitId: "f1", createdAt: "\(day)T17:00:00Z", updatedAt: nil)
   }
 
-  private func makeGoals(
+  func makeGoals(
     email: String? = "s@x.com", phone: String? = "4405550134", events: [EventLite] = [],
     contacts: [Interaction] = [], isParent: Bool = false,
     messages: CapturingMessages = CapturingMessages(), registry: GoalStubRegistry = GoalStubRegistry(),
@@ -330,7 +330,7 @@ final class MessageGoalsViewModelTests: XCTestCase {
     goals.choose { $0.event = .saved("Elite Camp") }
     XCTAssertEqual(goals.composer.cleanBody, "Saved reason.")
     await goals.composer.persistOutreachNotes()
-    XCTAssertNil(schools.lastSavedOutreachNotes)
+    XCTAssertNil(schools.lastSavedOutreachChanges)
 
     goals.composer.authoredValues["programNote"] = ""
     goals.setChannel(.text)
@@ -455,7 +455,7 @@ final class MessageGoalsViewModelTests: XCTestCase {
     await goals.composer.persistOutreachNotes()
     XCTAssertNil(messages.checkedNote)
     XCTAssertNil(messages.loggedNote)
-    XCTAssertNil(schools.lastSavedOutreachNotes)
+    XCTAssertNil(schools.lastSavedOutreachChanges)
   }
 
   // MARK: - Analytics
@@ -478,7 +478,7 @@ final class MessageGoalsViewModelTests: XCTestCase {
   }
 }
 
-private final class CapturingMessages: AthleteMessagesServicing, @unchecked Sendable {
+final class CapturingMessages: AthleteMessagesServicing, @unchecked Sendable {
   private(set) var checkedNote: String?
   private(set) var loggedNote: String?
 
@@ -491,7 +491,7 @@ private final class CapturingMessages: AthleteMessagesServicing, @unchecked Send
   func logSend(_ input: LogMessageInput, accessToken: String?) async throws { loggedNote = input.programNote }
 }
 
-private struct GoalStubRegistry: TemplateVariablesServicing {
+struct GoalStubRegistry: TemplateVariablesServicing {
   var fails = false
 
   func fetchRegistry() async throws -> [TemplateVariableDef] {
@@ -507,13 +507,15 @@ private struct GoalStubRegistry: TemplateVariablesServicing {
                           sourcePath: "column:events.name"),
       authored("programNote", "Program note", usuallyRequired: true),
       authored("updateHook", "What's new", usuallyRequired: true),
+      TemplateVariableDef(key: "eventDates", label: "Event dates", category: "event", sourceType: .computed),
+      authored("rosterNeedNote", "Their roster need"),
       authored("referrerName", "Referrer"), authored("filmLink", "Which film?"),
       authored("filmDescription", "Film description"), authored("callNote", "Something specific")
     ]
   }
 }
 
-private struct GoalStubContext: TemplateContextProviding {
+struct GoalStubContext: TemplateContextProviding {
   let events: [EventLite]
   func buildContext(coach: Coach, school: School?, athleteUserId: String?,
                     authored: [String: String], now: Date) async -> ResolverContext {

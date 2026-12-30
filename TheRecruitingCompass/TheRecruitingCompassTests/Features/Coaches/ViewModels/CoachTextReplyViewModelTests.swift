@@ -160,6 +160,26 @@ final class CoachTextReplyViewModelTests: XCTestCase {
     XCTAssertNil(messages.checked)
   }
 
+  func test_aBlankLeftInTheText_holdsTheSend_andSaysWhich() async {
+    let reply = await makeReply()
+    reply.pick(.interest)
+    fill(reply, .programDetail, "Your team plays hard.")
+    XCTAssertNil(reply.blockedReason)
+    reply.composer.editedBody = "Thanks. Could we talk [your time]?"
+    XCTAssertFalse(reply.canHandOff)
+    XCTAssertEqual(reply.blockedReason?.contains("[your time]"), true)
+  }
+
+  func test_namingAnotherSchool_isAFairAnswer() async {
+    let reply = await makeReply()
+    reply.pick(.question)
+    fill(reply, .answerTheirQuestion, "I'm also talking to Lakeshore University.")
+    fill(reply, .programDetail, "Your team plays hard.")
+    XCTAssertEqual(reply.composer.otherSchools, [], "loading them would block this answer")
+    XCTAssertNil(reply.blockedReason)
+    XCTAssertTrue(reply.canHandOff)
+  }
+
   func test_missingTemplatesOrVariables_failTheLoad() async {
     let noRegistry = await makeReply(registry: ReplyRegistry(keys: ["questionBack"]))
     XCTAssertTrue(noRegistry.loadFailed)

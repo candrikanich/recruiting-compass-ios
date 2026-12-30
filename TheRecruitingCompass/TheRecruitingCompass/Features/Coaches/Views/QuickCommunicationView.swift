@@ -194,7 +194,7 @@ struct QuickCommunicationView: View {
             .foregroundStyle(Color.errorRed)
             .accessibilityIdentifier("messageGoalBlocked")
         }
-        if viewModel.usesEvent && goals.start != .goal(.invite) {
+        if viewModel.usesEvent && goals.start != .goal(.invite) && goals.start != .goal(.intro) {
           QuickCommEventPicker(viewModel: viewModel)
         }
         if viewModel.isEdited {
@@ -389,6 +389,7 @@ struct QuickCommunicationView: View {
             .foregroundStyle(Color.warningOrange)
             .accessibilityIdentifier("quickCommOverLimitNotice")
         }
+        PreSendCheckSection(issues: viewModel.preSendIssues)
         if let warning = viewModel.sendWarning {
           Text(warning)
             .font(.brand(.caption))

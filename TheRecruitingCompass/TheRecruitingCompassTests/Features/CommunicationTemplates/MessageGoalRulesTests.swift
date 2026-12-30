@@ -21,12 +21,50 @@ private struct Fixture: Decodable {
   }
   struct Invite: Decodable { let name: String; let event: Event?; let schoolId: String?; let expected: Choice? }
   struct Opening: Decodable { let name: String; let contacts: [Contact]; let expected: String? }
-  struct IntroSituation: Decodable { let grade: Int?; let division: String?; let beforeContactDate, referred: Bool }
+  struct IntroSituation: Decodable {
+    let grade: Int?
+    let contact: String
+    let referred, hasEvent: Bool
+    let ask, standout: String?
+    let callTimes: String
+  }
+  struct Standout: Decodable, Equatable { let id, text: String }
+  struct Standouts: Decodable {
+    let name: String
+    let metrics: [TemplateMetricRow]
+    let values: [String: String]
+    let expected: [Standout]
+  }
+  struct SubjectLength: Decodable { let subject: String; let mayTruncate: Bool }
+  struct Window: Decodable { let date, start, end: String }
+  struct CallTimes: Decodable { let name: String; let windows: [Window]; let timeZone, expected: String }
+  struct ContactInput: Decodable { let sport, division, gender: String?; let gradYear: Int? }
+  struct ContactCase: Decodable {
+    let name: String
+    let rules: [ContactWindowRule]
+    let input: ContactInput
+    let expected: String
+  }
+  struct PreSendInput: Decodable {
+    struct Note: Decodable { let text, starter: String }
+    struct Film: Decodable { let url: String; let isBroken: Bool }
+    let subject, body, coachLastName, schoolName: String
+    let otherSchools: [String]?
+    let knownNames, notes: [String]
+    let note: Note?
+    let film: Film?
+    let looksAhead: Bool
+  }
+  struct PreSend: Decodable { let name: String; let input: PreSendInput; let expected: [String] }
   struct UpdateSituation: Decodable { let items: [String]; let opening: String?; let beforeContactDate: Bool }
   struct Case<Situation: Decodable>: Decodable {
     let name: String
     let situation: Situation
     let without, blank: [String]
+    /// Which of `messages`; only the intros say.
+    let message: String?
+    /// Saved details that differ from `profile` in this case.
+    let values: [String: String]?
     let expected: Message
   }
 
@@ -55,6 +93,11 @@ private struct Fixture: Decodable {
   let intros: [Case<IntroSituation>]
   let updates: [Case<UpdateSituation>]
   let coachTextReplies: CoachTextReplies
+  let standouts: [Standouts]
+  let subjectLengths: [SubjectLength]
+  let callTimes: [CallTimes]
+  let contacts: [ContactCase]
+  let preSend: [PreSend]
 }
 
 /// Runs the same cases as web's `goals.spec.ts` and `assembledMessages.spec.ts`, so both platforms
@@ -124,16 +167,69 @@ final class MessageGoalRulesTests: XCTestCase {
 
   func test_intros_readTheSameAsWeb() throws {
     let cases = try fixture()
-    XCTAssertGreaterThan(cases.intros.count, 10)
+    XCTAssertGreaterThan(cases.intros.count, 30)
     for testCase in cases.intros {
       let resolved = resolved(cases, missing: testCase.without + testCase.blank)
+        .merging(testCase.values ?? [:]) { $1 }
       let situation = testCase.situation
       let wording = AssembledMessage.introWording(
         .init(
-          grade: situation.grade, division: situation.division,
-          beforeContactDate: situation.beforeContactDate, referred: situation.referred),
+          grade: situation.grade, contact: try XCTUnwrap(ContactStatus(rawValue: situation.contact)),
+          referred: situation.referred, ask: situation.ask.flatMap(AssembledMessage.IntroAsk.init(rawValue:)),
+          hasEvent: situation.hasEvent, callTimes: situation.callTimes, standout: situation.standout),
         resolved: resolved)
-      XCTAssertEqual(try render("intro", wording, resolved, cases), testCase.expected, testCase.name)
+      XCTAssertEqual(try render(XCTUnwrap(testCase.message), wording, resolved, cases), testCase.expected, testCase.name)
+    }
+  }
+
+  func test_standouts_matchWeb() throws {
+    let cases = try fixture()
+    XCTAssertGreaterThan(cases.standouts.count, 4)
+    for testCase in cases.standouts {
+      let options = SubjectStandout.options(metrics: testCase.metrics, resolved: testCase.values)
+      XCTAssertEqual(options.map { Fixture.Standout(id: $0.id, text: $0.text) }, testCase.expected, testCase.name)
+    }
+    for testCase in cases.subjectLengths {
+      XCTAssertEqual(SubjectStandout.mayTruncateOnPhone(testCase.subject), testCase.mayTruncate)
+    }
+  }
+
+  func test_callTimes_matchWeb() throws {
+    let cases = try fixture()
+    XCTAssertGreaterThan(cases.callTimes.count, 4)
+    for testCase in cases.callTimes {
+      let windows = testCase.windows.map { CallWindow(date: $0.date, start: $0.start, end: $0.end) }
+      XCTAssertEqual(CallWindow.text(for: windows, timeZone: testCase.timeZone), testCase.expected, testCase.name)
+    }
+  }
+
+  func test_contactStatus_matchesWeb() throws {
+    let cases = try fixture()
+    XCTAssertGreaterThan(cases.contacts.count, 10)
+    let today = try XCTUnwrap(DateComponents(
+      calendar: Calendar(identifier: .gregorian), year: Int(cases.today.prefix(4)),
+      month: Int(cases.today.dropFirst(5).prefix(2)), day: Int(cases.today.suffix(2)), hour: 12).date)
+    for testCase in cases.contacts {
+      let result = ContactWindow.evaluate(rules: testCase.rules, input: ContactWindowInput(
+        sport: testCase.input.sport, division: testCase.input.division, gender: testCase.input.gender,
+        gradYear: testCase.input.gradYear, today: today))
+      XCTAssertEqual(result.status.rawValue, testCase.expected, testCase.name)
+    }
+  }
+
+  func test_preSendChecks_matchWeb() throws {
+    let cases = try fixture()
+    XCTAssertGreaterThan(cases.preSend.count, 30)
+    for testCase in cases.preSend {
+      let input = testCase.input
+      let check = PreSendCheck(
+        subject: input.subject, body: input.body, today: cases.today, coachLastName: input.coachLastName,
+        schoolName: input.schoolName, otherSchools: input.otherSchools, knownNames: input.knownNames,
+        note: input.note.map { .init(text: $0.text, starter: $0.starter) },
+        film: input.film.map { .init(url: $0.url, isBroken: $0.isBroken) },
+        looksAhead: input.looksAhead, notes: input.notes)
+      XCTAssertEqual(
+        check.issues.map { "\($0.severity.rawValue):\($0.kind)" }, testCase.expected, testCase.name)
     }
   }
 
@@ -200,6 +296,7 @@ final class MessageGoalRulesTests: XCTestCase {
   private func render(
     _ slug: String, _ wording: AssembledMessage.Wording, _ values: [String: String], _ cases: Fixture
   ) throws -> Fixture.Message {
+    let values = values.filter { !wording.drop.contains($0.key) }
     let source = try XCTUnwrap(cases.messages[slug])
     let message = AssembledMessage(
       subject: source.subject, body: source.body, requiredVariables: source.required).settled(wording)

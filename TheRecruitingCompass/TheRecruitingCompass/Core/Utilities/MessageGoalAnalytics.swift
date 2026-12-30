@@ -10,9 +10,12 @@ enum MessageGoalAnalytics {
     Analytics.capture("message_goal_picked", properties: ["goal": goal, "suggested": suggested])
   }
 
-  static func handedOff(goal: String, channel: String, variant: String?, addOns: [String]) {
+  static func handedOff(
+    goal: String, channel: String, variant: String?, addOns: [String],
+    intro: (closing: String, standout: String)? = nil) {
     var properties: [String: Any] = ["goal": goal, "channel": channel, "add_ons": addOns]
     if let variant { properties["variant"] = variant }
+    if let intro { properties.merge(["closing": intro.closing, "standout": intro.standout]) { $1 } }
     Analytics.capture("message_opened", properties: properties)
   }
 }

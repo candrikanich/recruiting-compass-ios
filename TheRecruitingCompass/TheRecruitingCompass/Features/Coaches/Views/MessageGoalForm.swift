@@ -16,6 +16,13 @@ struct MessageGoalForm: View {
           YesNoQuestion("Did someone refer you to this coach?", answer: choices.referred) { answer in
             goals.choose { $0.referred = answer }
           }
+          if goals.hasRosterNeed {
+            YesNoQuestion("Do they need someone at your position?", answer: choices.rosterNeed) { answer in
+              goals.choose { $0.rosterNeed = answer }
+            }
+          }
+          SubjectBuilder(goals: goals)
+          ClosingPicker(goals: goals)
         case .update: updateQuestions
         case .invite: inviteQuestions
         case .thanks:
@@ -114,10 +121,24 @@ struct MessageGoalForm: View {
   private func option(
     _ label: LocalizedStringKey, isOn: Bool, isMultiple: Bool = false, action: @escaping () -> Void
   ) -> some View {
-    let symbol = isMultiple
-      ? (isOn ? "checkmark.square.fill" : "square")
-      : (isOn ? "largecircle.fill.circle" : "circle")
-    return Button(action: action) {
+    MessageOptionRow(label: label, isOn: isOn, isMultiple: isMultiple, action: action)
+  }
+}
+
+/// One choice in a list: a radio button, or a checkbox when several can be on.
+struct MessageOptionRow: View {
+  let label: LocalizedStringKey
+  let isOn: Bool
+  var isMultiple = false
+  let action: () -> Void
+
+  private var symbol: String {
+    if isMultiple { return isOn ? "checkmark.square.fill" : "square" }
+    return isOn ? "largecircle.fill.circle" : "circle"
+  }
+
+  var body: some View {
+    Button(action: action) {
       HStack(spacing: 12) {
         Image(systemName: symbol)
           .foregroundStyle(isOn ? Color.accentPrimary : Color.secondary)
