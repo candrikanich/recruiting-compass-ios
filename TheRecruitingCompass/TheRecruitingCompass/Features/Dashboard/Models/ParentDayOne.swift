@@ -27,7 +27,7 @@ enum ParentDayOne {
     return steps.isEmpty ? [.anotherSchool] : steps
   }
 
-  static func item(_ step: Step, athleteFirstName: String?) -> Item {
+  static func item(_ step: Step, athleteFirstName: String?, coachSchool: FirstCoachSchool? = nil) -> Item {
     let name = athleteFirstName ?? ParentRestriction.fallbackAthleteName
     return switch step {
     case .school:
@@ -42,8 +42,10 @@ enum ParentDayOne {
         action: String(localized: "Invite"))
     case .coach:
       Item(
-        title: String(localized: "Add a coach you know"),
-        why: String(localized: "Anyone you've met or heard from at a school on your list."),
+        title: coachSchool?.stepTitle ?? String(localized: "Add a coach you know"),
+        why: coachSchool == nil
+          ? String(localized: "Anyone you've met or heard from at a school on your list.")
+          : String(localized: "Don't know one yet? The form shows where to look."),
         action: String(localized: "Add coach"))
     case .event:
       Item(

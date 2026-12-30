@@ -12,6 +12,7 @@ struct NewMetricData {
   var valueText: String = ""
   var unit: String = ""
   var notes: String = ""
+  var source: String = ""
 
   var parsedValue: Double? {
     Double(valueText)

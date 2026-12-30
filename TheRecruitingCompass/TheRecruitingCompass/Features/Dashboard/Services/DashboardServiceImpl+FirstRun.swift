@@ -8,30 +8,27 @@ extension DashboardServiceImpl {
   func fetchFirstRunSignals(familyUnitId: String) async throws -> FirstRunSignals {
     async let coaches = exactCount(table: "coaches", column: "family_unit_id", value: familyUnitId)
     async let conversations = exactCount(table: "interactions", column: "family_unit_id", value: familyUnitId)
-    async let favorites = fetchFavoriteSchoolNames(familyUnitId: familyUnitId)
+    async let topSchools = fetchTopSchools(familyUnitId: familyUnitId)
     return try await FirstRunSignals(
       coachCount: coaches,
       conversationCount: conversations,
-      favoriteSchoolName: favorites.first
+      favoriteSchoolName: topSchools.first { $0.isFavorite == true }?.name,
+      coachSchool: FirstCoachSchool.pick(from: topSchools)
     )
   }
 
-  private struct SchoolNameRow: Decodable, Sendable {
-    let name: String
-  }
-
-  private func fetchFavoriteSchoolNames(familyUnitId: String) async throws -> [String] {
-    let rows: [SchoolNameRow] = try await logger.fetch("favorite school") {
+  /// Favorites first. Two rows are enough to tell the only school from one of several.
+  private func fetchTopSchools(familyUnitId: String) async throws -> [FirstCoachSchool.Candidate] {
+    try await logger.fetch("top schools") {
       try await supabaseManager.client
         .from("schools")
-        .select("name")
+        .select("id,name,is_favorite")
         .eq("family_unit_id", value: familyUnitId)
-        .eq("is_favorite", value: true)
+        .order("is_favorite", ascending: false, nullsFirst: false)
         .order("name", ascending: true)
-        .limit(1)
+        .limit(2)
         .execute()
         .value
     }
-    return rows.map(\.name)
   }
 }

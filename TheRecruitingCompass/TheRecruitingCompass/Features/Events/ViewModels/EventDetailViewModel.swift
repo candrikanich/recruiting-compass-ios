@@ -383,7 +383,7 @@ final class EventDetailViewModel {
 
   func startAddMetric() {
     guard !writeGate.blocksWrite() else { return }
-    newMetricData = NewMetricData()
+    newMetricData = NewMetricData(source: event?.name ?? "")
     showMetricForm = true
   }
 
@@ -407,10 +407,11 @@ final class EventDetailViewModel {
           metricType: newMetricData.metricType.rawValue,
           value: value,
           unit: newMetricData.unit.isEmpty ? newMetricData.metricType.defaultUnit : newMetricData.unit,
-          recordedDate: DateFormatting.isoExportFormatter.string(from: .now),
+          recordedDate: event?.startDate ?? DateFormatting.dateOnlyString(from: .now),
           eventId: eventId,
           verified: false,
-          notes: newMetricData.notes.isEmpty ? nil : newMetricData.notes
+          notes: newMetricData.notes.isEmpty ? nil : newMetricData.notes,
+          source: MetricSource.normalized(newMetricData.source)
         )
         let metric = try await eventsService.createMetric(request)
         metrics.append(metric)

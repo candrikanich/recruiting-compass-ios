@@ -191,6 +191,8 @@ struct CoachFollowupWidget: View {
 struct NewCoachSheet: View {
   let familyUnitId: String?
   let userId: String
+  /// Chosen when the form opens; the person can still pick another.
+  var schoolId: String?
 
   @State private var navigationPath = NavigationPath()
   @State private var savedCoachId: String?
@@ -211,6 +213,8 @@ struct NewCoachSheet: View {
           familyUnitId: familyUnitId,
           userId: userId,
           navigationPath: $navigationPath,
+          preselectedSchoolId: schoolId,
+          locksPreselectedSchool: false,
           onSaved: { savedCoachId = $0.id }
         )
       }

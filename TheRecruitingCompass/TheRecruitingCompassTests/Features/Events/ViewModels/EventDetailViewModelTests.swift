@@ -527,6 +527,20 @@ final class EventDetailViewModelTests: XCTestCase {
     XCTAssertEqual(mockService.lastCreateMetricRequest?.userId, "test-user-id")
   }
 
+  func testAddMetric_savesTheEventAsSourceAndItsDate() async {
+    mockService.stubbedFetchedEvent = .mock(name: "State Meet", startDate: "2026-10-04")
+    await sut.loadAll()
+    mockService.stubbedCreatedMetric = makeTestMetric(id: "new-metric-1")
+
+    sut.startAddMetric()
+    XCTAssertEqual(sut.newMetricData.source, "State Meet")
+    sut.newMetricData.valueText = "1.80"
+    await sut.addMetric()
+
+    XCTAssertEqual(mockService.lastCreateMetricRequest?.source, "State Meet")
+    XCTAssertEqual(mockService.lastCreateMetricRequest?.recordedDate, "2026-10-04")
+  }
+
   func testAddMetric_invalidValue_doesNotSubmit() async {
     mockService.stubbedFetchedEvent = .mock()
     await sut.loadAll()

@@ -49,6 +49,12 @@ final class AddCoachViewModel {
   private let familyUnitId: String?
   private let userId: String
   private let preselectedSchoolId: String?
+  private let locksPreselectedSchool: Bool
+  private let findAthleticsSite: FindAthleticsSite
+  /// By school, so a late answer never lands on another one.
+  private var foundAthleticsSites: [String: String] = [:]
+
+  typealias FindAthleticsSite = @Sendable @MainActor (_ name: String, _ city: String?) async throws -> String?
   nonisolated(unsafe) private let announcer: AccessibilityAnnouncing
 
   // MARK: - Computed Properties
@@ -57,7 +63,14 @@ final class AddCoachViewModel {
     formState.isSchoolSelected
   }
 
-  var isSchoolLocked: Bool { preselectedSchoolId != nil }
+  var isSchoolLocked: Bool { locksPreselectedSchool && preselectedSchoolId != nil }
+
+  var selectedSchool: School? { schools.first { $0.id == formState.selectedSchoolId } }
+
+  /// Where the chosen school lists its coaches, as far as we know.
+  var coachSource: CoachSourceLink? {
+    selectedSchool.flatMap { CoachSourceLink(school: $0, lookedUpAthletics: foundAthleticsSites[$0.id]) }
+  }
 
   var isSubmitDisabled: Bool {
     isSubmitting || formErrors.hasErrors || !formState.isSubmittable
@@ -74,13 +87,19 @@ final class AddCoachViewModel {
     familyUnitId: String?,
     userId: String,
     announcer: AccessibilityAnnouncing,
-    preselectedSchoolId: String? = nil
+    preselectedSchoolId: String? = nil,
+    locksPreselectedSchool: Bool = true,
+    findAthleticsSite: @escaping FindAthleticsSite = {
+      try await SchoolMetadataLookup.live.athleticsSite(name: $0, city: $1)
+    }
   ) {
     self.coachesService = coachesService
     self.familyUnitId = familyUnitId
     self.userId = userId
     self.announcer = announcer
     self.preselectedSchoolId = preselectedSchoolId
+    self.locksPreselectedSchool = locksPreselectedSchool
+    self.findAthleticsSite = findAthleticsSite
   }
 
   /// Convenience initializer with default announcer
@@ -88,14 +107,20 @@ final class AddCoachViewModel {
     coachesService: CoachesManaging,
     familyUnitId: String?,
     userId: String,
-    preselectedSchoolId: String? = nil
+    preselectedSchoolId: String? = nil,
+    locksPreselectedSchool: Bool = true,
+    findAthleticsSite: @escaping FindAthleticsSite = {
+      try await SchoolMetadataLookup.live.athleticsSite(name: $0, city: $1)
+    }
   ) {
     self.init(
       coachesService: coachesService,
       familyUnitId: familyUnitId,
       userId: userId,
       announcer: AccessibilityAnnouncer(),
-      preselectedSchoolId: preselectedSchoolId
+      preselectedSchoolId: preselectedSchoolId,
+      locksPreselectedSchool: locksPreselectedSchool,
+      findAthleticsSite: findAthleticsSite
     )
   }
 
@@ -145,7 +170,7 @@ final class AddCoachViewModel {
         logger.warning("No schools found for family unit")
       }
 
-      if let preselectedSchoolId,
+      if formState.selectedSchoolId == nil, let preselectedSchoolId,
          schools.contains(where: { $0.id == preselectedSchoolId }) {
         formState.selectedSchoolId = preselectedSchoolId
         logger.debug("Pre-selected school: \(preselectedSchoolId)")
@@ -153,6 +178,17 @@ final class AddCoachViewModel {
     } catch {
       logger.error("Failed to load schools: \(error.localizedDescription)")
       submitError = "Failed to load schools. Please try again."
+    }
+  }
+
+  /// Schools added during setup have no athletics address yet. Optional: a failure only means no link.
+  func findMissingAthleticsSite() async {
+    guard let school = selectedSchool, foundAthleticsSites[school.id] == nil,
+          CoachSourceLink.webAddress(school.athleticsUrl) == nil else { return }
+    do {
+      foundAthleticsSites[school.id] = try await findAthleticsSite(school.name, school.lookupCity)
+    } catch {
+      logger.debug("Athletics site lookup failed: \(error.localizedDescription)")
     }
   }
 

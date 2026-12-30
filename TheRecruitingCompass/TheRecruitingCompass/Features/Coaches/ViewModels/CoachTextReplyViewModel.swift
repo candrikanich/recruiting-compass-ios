@@ -186,6 +186,12 @@ final class CoachTextReplyViewModel {
     composer.preSendIssues.first { $0.severity == .block }?.message
   }
 
+  /// Quiet while something is still missing: that has to be fixed first.
+  var hints: [ReplyHint] {
+    guard let reply, composer.missingRequiredNames.isEmpty else { return [] }
+    return ReplyHint.hints(for: reply, text: composer.messageBody, answers: composer.authoredValues)
+  }
+
   var needsParentConfirmation: Bool { isParent && !parentConfirmed }
 
   /// The composer's warning, without its "Tap Send again": this screen can also copy.
