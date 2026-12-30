@@ -6,6 +6,7 @@ struct MetricFormState: Equatable {
   var recordedDate: Date = Date.now
   var unit: String = ""
   var notes: String = ""
+  var source: String = ""
   var verified: Bool = false
   /// Custom label when `metricType == .other` — stored as the row's metric_type
   /// so it stops rendering as literally "other".
@@ -42,6 +43,7 @@ struct MetricFormState: Equatable {
     recordedDate = Date.now
     unit = ""
     notes = ""
+    source = ""
     verified = false
     otherName = ""
   }
@@ -53,6 +55,7 @@ struct MetricFormState: Equatable {
     recordedDate = metric.recordedDate
     unit = metric.unit
     notes = metric.notes ?? ""
+    source = metric.source ?? ""
     verified = metric.verified
     otherName = ""
   }

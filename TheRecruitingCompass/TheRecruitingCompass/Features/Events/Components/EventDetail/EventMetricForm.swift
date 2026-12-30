@@ -39,6 +39,8 @@ struct EventMetricForm: View {
           .accessibilityHint("Enter the unit, such as mph or seconds")
       }
 
+      MetricSourceField(source: $data.source)
+
       TextField("Notes (optional)", text: $data.notes, axis: .vertical)
         .lineLimit(2...4)
         .textFieldStyle(.roundedBorder)
