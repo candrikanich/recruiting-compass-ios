@@ -78,6 +78,7 @@ final class ContactWindowTests: XCTestCase {
       rule("lacrosse", "D1", "date_before_grade", ref: "junior", date: "Sept 1", gender: "female"),
       rule("lacrosse", "D1", "date_before_grade", ref: "junior", date: "Wednesday after Labor Day", gender: "male"),
       rule("ice hockey", "D1", "date_in_spring_of_grade", ref: "sophomore", date: "Jan 1", gender: "male"),
+      rule("ice hockey", "D1", "date_before_grade", ref: "junior", date: "Tuesday after Labor Day", gender: "female"),
       rule("wrestling", "D1", "date_in_spring_of_grade", ref: "junior", date: "Apr 1", gender: "male")
     ]
   }
@@ -96,6 +97,7 @@ final class ContactWindowTests: XCTestCase {
       ("Lacrosse", "female", cal(2027, 9, 1)),
       ("Lacrosse", "male", cal(2027, 9, 8)),
       ("Ice Hockey", "male", cal(2027, 1, 1)),
+      ("Ice Hockey", "female", cal(2027, 9, 7)),
       ("Wrestling", "male", cal(2028, 4, 1))
     ]
     for (sport, gender, opensOn) in cases {
@@ -108,7 +110,7 @@ final class ContactWindowTests: XCTestCase {
   }
 
   func test_evaluate_uncheckedRule_isUnknownAndNeverPicksTheIntro() {
-    let undated = [("Basketball", nil), ("Ice Hockey", "female")] as [(String, String?)]
+    let undated = [("Basketball", nil), ("Ice Hockey", nil)] as [(String, String?)]
     for (sport, gender) in undated {
       let result = evaluate(sport, gender, cal(2027, 1, 1))
       XCTAssertEqual(result.status, .unknown, sport)
