@@ -111,18 +111,28 @@ final class GuardianClaimViewTests: XCTestCase {
     let viewModel = signedInViewModel()
     await viewModel.confirm()
 
-    let texts = renderedTexts(of: GuardianClaimView(viewModel: viewModel))
+    let error = "Please tick the box to confirm Alex Player's account."
+    let texts = await renderedTexts(of: GuardianClaimView(viewModel: viewModel), waitingFor: error)
 
-    XCTAssertTrue(texts.contains("Please tick the box to confirm Alex Player's account."), "Got \(texts)")
+    XCTAssertTrue(texts.contains(error), "Got \(texts)")
   }
 
   /// The accessibility value alone can't show that sighted guardians see the tick.
   func testTickedBoxIsDrawnFilled() throws {
-    let unticked = try accentArea(isAccepted: false)
-    let ticked = try accentArea(isAccepted: true)
+    let unticked = try drawnArea(of: .accentPrimary, isAccepted: false)
+    let ticked = try drawnArea(of: .accentPrimary, isAccepted: true)
 
     // An outlined 20pt box covers far less than half of its area; a filled one covers most of it.
     XCTAssertGreaterThan(ticked - unticked, 200, "Ticked \(ticked), unticked \(unticked)")
+  }
+
+  /// A gray filled tick on an unticked box would read as consent already given.
+  func testUntickedBoxIsDrawnEmpty() throws {
+    let unticked = try drawnArea(of: .iconGray, isAccepted: false)
+    let ticked = try drawnArea(of: .iconGray, isAccepted: true)
+
+    XCTAssertGreaterThan(unticked - ticked, 20, "The outline should be drawn, got \(unticked) against \(ticked)")
+    XCTAssertLessThan(unticked - ticked, 200, "Only an outline should be drawn, got \(unticked) against \(ticked)")
   }
 
   func testSignupCheckboxWordingIsUnchanged() {
@@ -134,8 +144,8 @@ final class GuardianClaimViewTests: XCTestCase {
 
   // MARK: - Helpers
 
-  /// Square points of the consent block drawn in the accent color.
-  private func accentArea(isAccepted: Bool) throws -> Double {
+  /// Square points of the consent block drawn in `color`.
+  private func drawnArea(of color: Color, isAccepted: Bool) throws -> Double {
     let view = GuardianConsentView(athleteName: "Alex", isAccepted: .constant(isAccepted), error: nil)
       .frame(width: 350)
       .background(Color.white)
@@ -144,9 +154,9 @@ final class GuardianClaimViewTests: XCTestCase {
     let renderer = ImageRenderer(content: view)
     renderer.scale = CGFloat(scale)
     let image = try XCTUnwrap(renderer.cgImage)
-    let accent = UIColor(Color.accentPrimary).resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
+    let wanted = UIColor(color).resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
     var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0
-    XCTAssertTrue(accent.getRed(&red, green: &green, blue: &blue, alpha: nil))
+    XCTAssertTrue(wanted.getRed(&red, green: &green, blue: &blue, alpha: nil))
     let expected = [red, green, blue].map { Int(($0 * 255).rounded()) }
 
     var pixels = [UInt8](repeating: 0, count: image.width * image.height * 4)
@@ -162,16 +172,37 @@ final class GuardianClaimViewTests: XCTestCase {
   }
 
   private func renderedTexts(of view: some View) -> [String] {
-    AccessibilityAutomation.require()
-    let host = UIHostingController(rootView: view)
-    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 2400))
-    window.rootViewController = host
-    window.makeKeyAndVisible()
-    host.view.layoutIfNeeded()
+    let window = shownWindow(for: view)
+    defer { window.isHidden = true }
     RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+    return texts(in: window)
+  }
+
+  /// For async tests: running the run loop there would keep the view's own `.task` from finishing its load.
+  private func renderedTexts(of view: some View, waitingFor expected: String) async -> [String] {
+    let window = shownWindow(for: view)
+    defer { window.isHidden = true }
+    let deadline = ContinuousClock.now + .seconds(10)
+    var found = texts(in: window)
+    while !found.contains(expected), ContinuousClock.now < deadline {
+      try? await Task.sleep(for: .milliseconds(50))
+      found = texts(in: window)
+    }
+    return found
+  }
+
+  private func shownWindow(for view: some View) -> UIWindow {
+    AccessibilityAutomation.require()
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 2400))
+    window.rootViewController = UIHostingController(rootView: view)
+    window.makeKeyAndVisible()
+    window.rootViewController?.view.layoutIfNeeded()
+    return window
+  }
+
+  private func texts(in window: UIWindow) -> [String] {
     var texts: [String] = []
-    collect(host.view, into: &texts)
-    window.isHidden = true
+    if let root = window.rootViewController?.view { collect(root, into: &texts) }
     return texts
   }
 
