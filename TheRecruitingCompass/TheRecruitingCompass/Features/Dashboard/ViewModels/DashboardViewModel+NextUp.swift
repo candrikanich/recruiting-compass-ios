@@ -16,13 +16,16 @@ extension DashboardViewModel {
 
   /// Home's Next up list, from every source that feeds it.
   func nextUpContent(
-    timeline: TimelineViewModel, progress: NuxProgressManager, isParent: Bool, athleteFullName: String?
+    timeline: TimelineViewModel, progress: NuxProgressManager, readiness: ReadinessNextUpViewModel? = nil,
+    isParent: Bool, athleteFullName: String?
   ) -> NextUpContent {
     NextUpContent(.init(
       suggestions: widgetVisibility.widgets.actionItems ? suggestions : [],
       suggestionsLoad: suggestionsLoad,
       tasks: timeline.nextSteps,
       tasksLoad: timeline.nextStepsLoad,
+      readiness: readiness?.items(for: nextUpOwnerId) ?? [],
+      isReadinessChecked: readiness?.isChecked(for: nextUpOwnerId) ?? true,
       progress: progress.progress,
       isProgressLoaded: progress.isLoaded,
       progressFailed: progress.didLoadFail,

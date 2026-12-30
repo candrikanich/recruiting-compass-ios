@@ -16,6 +16,9 @@ struct NextUpContent {
     var suggestionsLoad: DashboardWidgetLoad = .loaded
     var tasks: [WhatMattersItem] = []
     var tasksLoad: DashboardWidgetLoad = .loaded
+    /// What is worth having before writing to a coach. Advice, so a failed read just leaves it out.
+    var readiness: [ReadinessItem] = []
+    var isReadinessChecked = true
     var progress: NuxProgress = .empty
     var isProgressLoaded = true
     /// The saved progress couldn't be read, so `progress` says nothing about what is done.
@@ -58,13 +61,16 @@ struct NextUpContent {
     if input.progressFailed { unreadable = Set(NuxChecklistKey.allCases) }
     let shownSteps = isHidden ? [] : open.filter { !unreadable.contains($0.key) }
 
-    items = NextUpRanking.rank(suggestions: input.suggestions, setup: shownSteps, tasks: input.tasks)
+    items = NextUpRanking.rank(
+      suggestions: input.suggestions, setup: shownSteps, tasks: input.tasks,
+      // Setup can be hidden, or its counts unread, while there is still no coach to write to.
+      readiness: (input.coachCount ?? 0) > 0 ? input.readiness : [])
 
     // The first item is the big button. Waiting for every source keeps it from changing under someone's finger.
     let countsUnknown = input.schoolCount == nil && !input.countsFailed
       && shownSteps.contains { NextUpRanking.coreSetup.contains($0.key) }
     isLoading = input.suggestionsLoad == .loading || input.tasksLoad == .loading
-      || !input.isProgressLoaded || countsUnknown
+      || !input.isProgressLoaded || !input.isReadinessChecked || countsUnknown
     hasListFailure = input.suggestionsLoad == .failed || input.tasksLoad == .failed
     hasSetupFailure = input.progressFailed || (!isHidden && open.contains { unreadable.contains($0.key) })
 

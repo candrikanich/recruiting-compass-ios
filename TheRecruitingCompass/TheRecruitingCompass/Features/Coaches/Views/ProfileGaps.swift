@@ -56,6 +56,7 @@ struct ProfilePageSheet: View {
     switch page {
     case .basics: PlayerDetailsSheet(initialTab: .basics)
     case .athletics: PlayerDetailsSheet(initialTab: .athletics)
+    case .academics: PlayerDetailsSheet(initialTab: .academics)
     case .name:
       NavigationStack { ProfileView(onClose: { dismiss() }) }
     case .homeLocation:

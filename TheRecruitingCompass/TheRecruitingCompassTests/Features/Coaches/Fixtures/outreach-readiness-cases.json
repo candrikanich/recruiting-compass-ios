@@ -1,0 +1,281 @@
+{
+  "comment": "Shared by web (readiness.spec.ts) and iOS. Keep both copies identical. Each case lists every item in order as key:state. `detail` and `to` are checked only where given.",
+  "profiles": {
+    "baseball": {
+      "name": "Sam Rivera",
+      "canEditName": true,
+      "gradYear": 2028,
+      "sport": "Baseball",
+      "position": "SS/3B",
+      "positionApplies": true,
+      "metrics": [{ "source": "HitTrax", "recordedDate": "2026-11-14" }],
+      "films": [{ "healthStatus": "healthy" }],
+      "gpa": 3.6,
+      "satScore": null,
+      "actScore": null,
+      "programNote": "Your staff has developed three all-conference infielders in four years.",
+      "notApplicable": []
+    },
+    "swimming": {
+      "name": "Lee Park",
+      "canEditName": true,
+      "gradYear": 2027,
+      "sport": "Swimming",
+      "position": "100 Butterfly",
+      "positionApplies": true,
+      "metrics": [
+        { "source": "Official results", "recordedDate": "2026-12-05" }
+      ],
+      "films": [],
+      "gpa": null,
+      "satScore": null,
+      "actScore": 27,
+      "programNote": "Your sprint group dropped time all season.",
+      "notApplicable": ["video"]
+    },
+    "empty": {
+      "name": "",
+      "canEditName": true,
+      "gradYear": null,
+      "sport": "",
+      "position": "",
+      "positionApplies": true,
+      "metrics": [],
+      "films": [],
+      "gpa": null,
+      "satScore": null,
+      "actScore": null,
+      "programNote": "",
+      "notApplicable": []
+    }
+  },
+  "cases": [
+    {
+      "name": "complete baseball profile",
+      "profile": "baseball",
+      "change": {},
+      "states": [
+        "basics:done",
+        "metric:done",
+        "video:done",
+        "academics:done",
+        "programNote:done"
+      ]
+    },
+    {
+      "name": "swimmer who doesn't use video",
+      "profile": "swimming",
+      "change": {},
+      "states": [
+        "basics:done",
+        "metric:done",
+        "video:notApplicable",
+        "academics:done",
+        "programNote:done"
+      ]
+    },
+    {
+      "name": "empty profile",
+      "profile": "empty",
+      "change": {},
+      "states": [
+        "basics:open",
+        "metric:open",
+        "video:open",
+        "academics:open",
+        "programNote:open"
+      ],
+      "detail": {
+        "basics": "Still needed: Name, Sport, Grad year, Position / event."
+      },
+      "to": { "basics": "/settings/profile" }
+    },
+    {
+      "name": "partial basics link to where the first gap is edited",
+      "profile": "swimming",
+      "change": { "position": " " },
+      "states": [
+        "basics:open",
+        "metric:done",
+        "video:notApplicable",
+        "academics:done",
+        "programNote:done"
+      ],
+      "detail": { "basics": "Still needed: Position / event." },
+      "to": { "basics": "/settings/player-details" }
+    },
+    {
+      "name": "a parent can't edit the athlete's name, so the link goes to the next gap",
+      "profile": "empty",
+      "change": { "canEditName": false },
+      "states": [
+        "basics:open",
+        "metric:open",
+        "video:open",
+        "academics:open",
+        "programNote:open"
+      ],
+      "detail": {
+        "basics": "Still needed: Name, Sport, Grad year, Position / event."
+      },
+      "to": { "basics": "/settings/player-details" }
+    },
+    {
+      "name": "a parent gets no link when only the name is missing",
+      "profile": "baseball",
+      "change": { "name": "", "canEditName": false },
+      "states": [
+        "basics:open",
+        "metric:done",
+        "video:done",
+        "academics:done",
+        "programNote:done"
+      ],
+      "detail": { "basics": "Still needed: Name." },
+      "to": { "basics": null }
+    },
+    {
+      "name": "a sport with no positions to choose from doesn't ask for one",
+      "profile": "swimming",
+      "change": { "position": "", "positionApplies": false },
+      "states": [
+        "basics:done",
+        "metric:done",
+        "video:notApplicable",
+        "academics:done",
+        "programNote:done"
+      ]
+    },
+    {
+      "name": "a metric with no source",
+      "profile": "baseball",
+      "change": {
+        "metrics": [{ "source": "  ", "recordedDate": "2026-11-14" }]
+      },
+      "states": [
+        "basics:done",
+        "metric:open",
+        "video:done",
+        "academics:done",
+        "programNote:done"
+      ],
+      "detail": {
+        "metric": "Your metrics need a source and a date. \"Self-reported\" is fine."
+      }
+    },
+    {
+      "name": "source on one metric and date on another isn't enough",
+      "profile": "baseball",
+      "change": {
+        "metrics": [
+          { "source": "Coach", "recordedDate": null },
+          { "source": null, "recordedDate": "2026-11-14" }
+        ]
+      },
+      "states": [
+        "basics:done",
+        "metric:open",
+        "video:done",
+        "academics:done",
+        "programNote:done"
+      ]
+    },
+    {
+      "name": "one good metric among others is enough",
+      "profile": "baseball",
+      "change": {
+        "metrics": [
+          { "source": null, "recordedDate": null },
+          { "source": "Coach", "recordedDate": "2026-10-02" }
+        ]
+      },
+      "states": [
+        "basics:done",
+        "metric:done",
+        "video:done",
+        "academics:done",
+        "programNote:done"
+      ]
+    },
+    {
+      "name": "only a broken video",
+      "profile": "baseball",
+      "change": { "films": [{ "healthStatus": "broken" }] },
+      "states": [
+        "basics:done",
+        "metric:done",
+        "video:open",
+        "academics:done",
+        "programNote:done"
+      ],
+      "detail": {
+        "video": "Your saved video link isn't working. Add one that opens."
+      }
+    },
+    {
+      "name": "a video that hasn't been checked yet counts",
+      "profile": "baseball",
+      "change": {
+        "films": [{ "healthStatus": "broken" }, { "healthStatus": "unknown" }]
+      },
+      "states": [
+        "basics:done",
+        "metric:done",
+        "video:done",
+        "academics:done",
+        "programNote:done"
+      ]
+    },
+    {
+      "name": "videos that couldn't be loaded aren't called missing",
+      "profile": "baseball",
+      "change": { "films": null },
+      "states": [
+        "basics:done",
+        "metric:done",
+        "academics:done",
+        "programNote:done"
+      ]
+    },
+    {
+      "name": "the starter sentence isn't a reason",
+      "profile": "baseball",
+      "change": {
+        "programNote": " I've been following your program and I'm very interested in learning more about the opportunity to compete there. "
+      },
+      "states": [
+        "basics:done",
+        "metric:done",
+        "video:done",
+        "academics:done",
+        "programNote:open"
+      ]
+    },
+    {
+      "name": "something added later wins over not applicable",
+      "profile": "swimming",
+      "change": { "films": [{ "healthStatus": "healthy" }] },
+      "states": [
+        "basics:done",
+        "metric:done",
+        "video:done",
+        "academics:done",
+        "programNote:done"
+      ]
+    },
+    {
+      "name": "basics and the reason can't be marked not applicable",
+      "profile": "empty",
+      "change": {
+        "notApplicable": ["basics", "programNote", "metric", "academics"]
+      },
+      "states": [
+        "basics:open",
+        "metric:notApplicable",
+        "video:open",
+        "academics:notApplicable",
+        "programNote:open"
+      ]
+    }
+  ]
+}

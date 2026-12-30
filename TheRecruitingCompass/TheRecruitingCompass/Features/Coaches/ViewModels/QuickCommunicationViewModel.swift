@@ -94,6 +94,10 @@ final class QuickCommunicationViewModel {
   private var filmLinksValue: String = ""
   /// The athlete's saved films in their own order, for a message about one of them.
   private(set) var savedFilms: [VideoLink] = []
+  /// Nil until they load, so films that couldn't be read aren't called missing.
+  private(set) var filmHealth: [VideoLinkHealth]?
+  /// Profile details something above the form already asks for, so they aren't listed twice.
+  var detailsAskedAbove: Set<String> = []
   private var primaryFilmLinkValue: String = ""
 
   /// Supply the signed-in user + family context resolved from the environment at the
@@ -182,6 +186,7 @@ final class QuickCommunicationViewModel {
     do {
       let links = try await videoLinksService.fetchVideoLinks(userId: athleteUserId)
       savedFilms = links
+      filmHealth = links.map(\.healthStatus)
       primaryFilmLinkValue = (links.first { $0.healthStatus == .healthy } ?? links.first)?.url ?? ""
       filmLinksValue = links
         .map { "\($0.title ?? $0.url) (\($0.platform.displayName.uppercased())): \($0.url)" }

@@ -3,6 +3,7 @@ import SwiftUI
 struct DashboardView: View {
   @State private var viewModel = DashboardViewModel()
   @State private var timelineViewModel = TimelineViewModel()
+  @State private var readinessViewModel = ReadinessNextUpViewModel()
   @State private var pendingAthleteViewModel = PendingAthleteViewModel()
   @State private var awayViewModel = AwaySummaryViewModel()
   @State private var showParentWizard = false
@@ -101,7 +102,8 @@ struct DashboardView: View {
           async let dashboard: Void = viewModel.refresh()
           async let timeline: Void = loadTimelineSummaryIfShown()
           async let pending: Void = reloadPendingAthleteIfShown()
-          _ = await (dashboard, timeline, pending)
+          async let readiness: Void = loadReadinessIfShown()
+          _ = await (dashboard, timeline, pending, readiness)
         }
       }
       .navigationTitle("Home")
@@ -169,6 +171,9 @@ struct DashboardView: View {
       .task(id: TimelineLoadKey(athleteId: timelineViewModel.currentAthleteId, isShown: !showsPendingAthleteCard)) {
         await loadTimelineSummaryIfShown()
       }
+      .task(id: TimelineLoadKey(athleteId: viewModel.nextUpOwnerId, isShown: !showsPendingAthleteCard)) {
+        await loadReadinessIfShown()
+      }
       // A parent whose athlete has not joined sees the family's school and steps; the id changes on a family
       // switch, and `showsPendingAthleteCard` turns false the moment the athlete joins.
       .task(id: showsPendingAthleteCard ? familyManager.familyUnitId : nil) {
@@ -219,6 +224,13 @@ struct DashboardView: View {
     guard !showsPendingAthleteCard else { return }
     timelineViewModel.useFeatureFlags(featureFlags)
     await timelineViewModel.loadSummary()
+  }
+
+  private func loadReadinessIfShown() async {
+    guard !showsPendingAthleteCard else { return }
+    await readinessViewModel.load(
+      athleteUserId: viewModel.nextUpOwnerId, signedInUserId: authManager.user?.id,
+      accessToken: { await authManager.currentAccessToken() })
   }
 
   private func reloadPendingAthleteIfShown() async {
@@ -476,7 +488,7 @@ extension DashboardView {
 
 extension DashboardView {
   fileprivate enum NextUpSheet: String, Identifiable {
-    case logInteraction, videoLinks, playerDetails
+    case logInteraction, videoLinks, metrics, playerDetails
     var id: String { rawValue }
   }
 
@@ -484,6 +496,7 @@ extension DashboardView {
     viewModel.nextUpContent(
       timeline: timelineViewModel,
       progress: nuxProgressManager,
+      readiness: readinessViewModel,
       isParent: familyManager.currentMember?.isParent == true,
       athleteFullName: familyManager.selectedAthlete?.user?.fullName)
   }
@@ -536,6 +549,7 @@ extension DashboardView {
         ActionItemAddInteractionSheet(familyUnitId: viewModel.currentFamilyUnitId, userId: viewModel.actingUserId)
       case .videoLinks:
         ActionItemVideoLinksSheet(userId: viewModel.actingUserId, familyUnitId: viewModel.currentFamilyUnitId)
+      case .metrics: NavigationStack { PerformanceDashboardView() }
       case .playerDetails: PlayerDetailsSheet()
       }
     })
@@ -545,7 +559,8 @@ extension DashboardView {
   private func nextUpSheetClosed() async {
     async let dashboard: Void = refreshTriggers.actionCompleted()
     async let timeline: Void = loadTimelineSummaryIfShown()
-    _ = await (dashboard, timeline)
+    async let readiness: Void = loadReadinessIfShown()
+    _ = await (dashboard, timeline, readiness)
   }
 
   private func openNextUp(_ destination: NextUpDestination) {
@@ -556,37 +571,11 @@ extension DashboardView {
     case .timeline: openMoreSection(.timeline)
     case .task(let id): openTimelineTask(id)
     case .events: openCalendar(.events)
-    // Both sheets hang on the Next up card, which a parent doesn't have until the athlete joins.
+    // These sheets hang on the Next up card, which a parent doesn't have until the athlete joins.
     case .logInteraction: if !showsPendingAthleteCard { nextUpSheet = .logInteraction }
     case .videoLinks: if !showsPendingAthleteCard { nextUpSheet = .videoLinks }
+    case .metrics: if !showsPendingAthleteCard { nextUpSheet = .metrics }
     }
-  }
-}
-
-// MARK: - Dashboard Sub-views
-
-private struct DashboardHeaderSection: View {
-  let isEmpty: Bool
-  let userFirstName: String
-
-  var body: some View {
-    Text(isEmpty
-      ? String(localized: "Welcome, \(userFirstName)!")
-      : String(localized: "Welcome back, \(userFirstName)!"))
-      .font(.brand(.title2))
-      .bold()
-      .accessibilityAddTraits(.isHeader)
-      .frame(maxWidth: .infinity, alignment: .leading)
-  }
-}
-
-private struct DashboardErrorSection: View {
-  let message: String
-  let onDismiss: () -> Void
-
-  var body: some View {
-    ErrorBanner(message: message, onDismiss: onDismiss)
-      .accessibilityAddTraits(.updatesFrequently)
   }
 }
 

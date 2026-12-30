@@ -2,7 +2,7 @@ import Foundation
 
 /// Where a missing profile detail is edited.
 enum ProfilePage: String, Identifiable, CaseIterable {
-  case name, basics, athletics, homeLocation
+  case name, basics, athletics, academics, homeLocation
   var id: Self { self }
 }
 
@@ -69,10 +69,22 @@ extension QuickCommunicationViewModel {
     }
   }
 
+  /// Optional rows, without the profile details the readiness check above the form already asks for.
+  var optionalFields: [MissingInfoField] {
+    missingInfoFields.filter { field in
+      guard !field.isRequired else { return false }
+      switch field.editor {
+      case .profile, .metricLink: return !detailsAskedAbove.contains(field.id)
+      case .text, .boolean, .film, .eventsLink: return true
+      }
+    }
+  }
+
   /// What the profile could add, by the page it's edited on.
   var profileGaps: [(page: ProfilePage, titles: [String])] {
-    ProfilePage.allCases.compactMap { page in
-      let titles = missingInfoFields.filter { !$0.isRequired && $0.editor == .profile(page) }.map(\.title)
+    let fields = optionalFields
+    return ProfilePage.allCases.compactMap { page in
+      let titles = fields.filter { $0.editor == .profile(page) }.map(\.title)
       return titles.isEmpty ? nil : (page, titles)
     }
   }

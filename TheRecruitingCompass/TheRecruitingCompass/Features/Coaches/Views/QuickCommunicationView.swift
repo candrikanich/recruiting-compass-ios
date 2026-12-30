@@ -12,6 +12,7 @@ struct QuickCommunicationView: View {
 
   @State private var viewModel: QuickCommunicationViewModel
   @State private var goals: MessageGoalsViewModel
+  @State private var readiness: OutreachReadinessViewModel
   @State private var path = NavigationPath()
   @State private var activeComposer: ActiveComposer?
   @State private var showInfoToast = false
@@ -35,6 +36,7 @@ struct QuickCommunicationView: View {
     let composer = QuickCommunicationViewModel(coach: context.coach, schoolName: context.schoolName)
     _viewModel = State(initialValue: composer)
     _goals = State(initialValue: MessageGoalsViewModel(composer: composer))
+    _readiness = State(initialValue: OutreachReadinessViewModel(composer: composer))
   }
 
   private enum ActiveComposer: Identifiable {
@@ -57,6 +59,7 @@ struct QuickCommunicationView: View {
         instagramHandle: context.coach.contactInstagram,
         onPick: { goal in
           goals.begin(goal)
+          viewModel.detailsAskedAbove = goal == .intro ? OutreachReadiness.coveredDetails : []
           path.append(QuickCommStep.form)
         },
         onWriteOwn: {
@@ -65,6 +68,7 @@ struct QuickCommunicationView: View {
         },
         onPickSaved: { template in
           goals.beginSaved(template)
+          viewModel.detailsAskedAbove = []
           path.append(viewModel.hasMissingInfo || viewModel.usesEvent ? QuickCommStep.form : .preview)
         },
         onOpenInstagram: { url in
@@ -113,18 +117,24 @@ struct QuickCommunicationView: View {
         goals.isParent = isParent
         // Runs again on the way back; only the templates can have been edited in the meantime.
         guard !goals.isReady else { return await viewModel.loadTemplates() }
+        readiness.isParent = isParent
         let account = authManager.user?.id
+        let athleteUserId = familyManager.selectedAthlete?.userId
+        // That athlete belongs to the account that opened the sheet.
+        let accessToken: () async -> String? = {
+          let token = await authManager.currentAccessToken()
+          return authManager.user?.id == account ? token : nil
+        }
         viewModel.configureContext(
           loggedBy: account,
           familyUnitId: familyManager.currentMember?.familyUnitId,
-          athleteUserId: familyManager.selectedAthlete?.userId,
-          accessToken: {
-            let token = await authManager.currentAccessToken()
-            // The athlete above belongs to the account that opened the sheet.
-            return authManager.user?.id == account ? token : nil
-          }
+          athleteUserId: athleteUserId,
+          accessToken: accessToken
         )
+        async let choices: Void = readiness.load(
+          athleteId: athleteUserId == account ? nil : athleteUserId, accessToken: accessToken)
         await goals.load()
+        await choices
       }
       .accessibilityIdentifier("quickCommunicationView")
     }
@@ -188,6 +198,9 @@ struct QuickCommunicationView: View {
   private var formScreen: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 16) {
+        if goals.start == .goal(.intro) {
+          ReadinessCheck(readiness: readiness, profilePage: $profilePage, showsMetrics: $showMetricsSheet)
+        }
         MessageGoalForm(goals: goals)
         if triedToContinue, let blocked = goals.blocked {
           Text(blocked)
@@ -206,11 +219,11 @@ struct QuickCommunicationView: View {
         }
         let required = viewModel.missingInfoFields.filter(\.isRequired)
         let gaps = viewModel.profileGaps
-        let optional = viewModel.missingInfoFields.filter { field in
-          guard case .profile = field.editor else { return !field.isRequired }
-          return false
+        let optional = viewModel.optionalFields.filter { field in
+          if case .profile = field.editor { return false }
+          return true
         }
-        if viewModel.hasMissingInfo {
+        if !(required.isEmpty && optional.isEmpty && gaps.isEmpty) {
           Text(required.isEmpty
             ? "These are optional. They make your message stronger."
             : "Your message needs the required details before you can send it. The optional ones make it stronger.")
@@ -221,7 +234,7 @@ struct QuickCommunicationView: View {
         missingInfoGroup("Optional", fields: optional, isParent: isParent)
         if !gaps.isEmpty {
           ProfileGaps(
-            gaps: gaps, showsFilmTip: viewModel.missingInfoFields.contains { $0.id == "videoLink" },
+            gaps: gaps, showsFilmTip: viewModel.optionalFields.contains { $0.id == "videoLink" },
             onEdit: { profilePage = $0 })
         }
       }
@@ -236,7 +249,10 @@ struct QuickCommunicationView: View {
       NavigationStack { PerformanceDashboardView() }
     }
     .sheet(item: $profilePage, onDismiss: {
-      Task { await viewModel.loadResolverInputs() }  // pick up any detail just added
+      Task {  // pick up any detail or video just added
+        await viewModel.loadResolverInputs()
+        await viewModel.loadVideoLinks()
+      }
     }, content: ProfilePageSheet.init)
     .sheet(isPresented: $showEventsSheet, onDismiss: {
       Task { await viewModel.loadResolverInputs() }  // pick up any event just added

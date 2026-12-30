@@ -78,7 +78,7 @@ final class WidgetLinkRoutingTests: XCTestCase {
   }
 
   func test_aWaitingLink_opensItsSheetOnHome() async throws {
-    for link in [NextUpDestination.addSchool, .logInteraction, .videoLinks] {
+    for link in [NextUpDestination.addSchool, .logInteraction, .videoLinks, .metrics] {
       let (spy, host) = try await open(link, from: RootPlace())
       XCTAssertEqual(spy.place, RootPlace(), "\(link)")
       XCTAssertNotNil(host.presentedViewController, "\(link) opened no sheet")

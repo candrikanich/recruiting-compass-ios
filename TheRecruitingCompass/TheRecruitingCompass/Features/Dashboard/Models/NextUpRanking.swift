@@ -78,6 +78,7 @@ struct NextUpItem: Identifiable {
     case suggestion(Suggestion)
     case setup(NuxChecklistKey)
     case task(WhatMattersItem)
+    case readiness(ReadinessItem.Key)
   }
 
   let source: Source
@@ -90,6 +91,7 @@ struct NextUpItem: Identifiable {
     case .suggestion(let suggestion): return "suggestion:\(suggestion.id)"
     case .setup(let key): return "setup:\(key.rawValue)"
     case .task(let task): return "task:\(task.taskId)"
+    case .readiness(let key): return "readiness:\(key.rawValue)"
     }
   }
 
@@ -103,6 +105,7 @@ struct NextUpItem: Identifiable {
     case .suggestion(let suggestion): return NextUpDestination(suggestion)
     case .setup(let key): return NextUpDestination(key)
     case .task(let task): return .task(id: task.taskId)
+    case .readiness(let key): return NextUpDestination(key)
     }
   }
 
@@ -120,7 +123,7 @@ struct NextUpItem: Identifiable {
     case .events: return String(localized: "Open events")
     case .videoLinks where suggestion.actionType == "update_video": return String(localized: "Update video")
     case .videoLinks: return String(localized: "Add video")
-    case .logInteraction, .coaches, .settings, .task: return String(localized: "Log interaction")
+    case .logInteraction, .coaches, .settings, .metrics, .task: return String(localized: "Log interaction")
     }
   }
 
@@ -137,6 +140,14 @@ struct NextUpItem: Identifiable {
     why = task.whyItMatters
     action = String(localized: "Open task")
   }
+
+  init(_ readiness: ReadinessItem) {
+    source = .readiness(readiness.key)
+    let name = readiness.title.prefix(1).lowercased() + readiness.title.dropFirst()
+    title = String(localized: "Before you write to a coach: \(name)")
+    why = readiness.detail
+    action = String(localized: "Add it")
+  }
 }
 
 /// Where an item's button leads.
@@ -150,6 +161,16 @@ enum NextUpDestination: Hashable {
   case events
   case logInteraction
   case videoLinks
+  case metrics
+
+  init(_ key: ReadinessItem.Key) {
+    switch key {
+    case .metric: self = .metrics
+    case .video: self = .videoLinks
+    case .basics, .academics: self = .settings
+    case .programNote: self = .coaches
+    }
+  }
 
   init(_ suggestion: Suggestion) {
     // The rule engine files these under "log_interaction", but logging a conversation isn't how either gets done.
@@ -183,19 +204,25 @@ enum NextUpRanking {
   static let coreSetup: Set<NuxChecklistKey> = [.firstSchool, .firstCoach]
 
   /// Most important first: urgent action items, first school and coach, medium action items, the grade's next
-  /// tasks, low action items, the rest of setup. Each input keeps its own order within its tier.
-  /// - Parameter setup: unfinished steps only; empty when the user hid setup.
+  /// tasks, low action items, what is worth having before writing to a coach, the rest of setup. Each input keeps
+  /// its own order within its tier.
+  /// - Parameters:
+  ///   - setup: unfinished steps only; empty when the user hid setup.
+  ///   - readiness: open items only. Held back until there is a coach to write to.
   static func rank(
-    suggestions: [Suggestion], setup: [NextUpSetupStep], tasks: [WhatMattersItem]
+    suggestions: [Suggestion], setup: [NextUpSetupStep], tasks: [WhatMattersItem], readiness: [ReadinessItem] = []
   ) -> [NextUpItem] {
     let core = setup.filter { coreSetup.contains($0.key) }
     let rest = setup.filter { !coreSetup.contains($0.key) }
+    let hasVideoReminder = suggestions.contains { ["add_video", "update_video"].contains($0.actionType) }
+    let ready = core.isEmpty ? readiness.filter { $0.key != .video || !hasVideoReminder } : []
     let tiers: [[NextUpItem]] = [
       suggestions.filter { $0.urgency == .high }.map(NextUpItem.init),
       core.map(NextUpItem.init),
       suggestions.filter { $0.urgency == .medium }.map(NextUpItem.init),
       tasks.prefix(maxTasks).map(NextUpItem.init),
       suggestions.filter { $0.urgency == .low || $0.urgency == .unknown }.map(NextUpItem.init),
+      ready.map(NextUpItem.init),
       rest.map(NextUpItem.init)
     ]
 
