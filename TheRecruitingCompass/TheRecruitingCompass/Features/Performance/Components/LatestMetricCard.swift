@@ -24,7 +24,7 @@ struct LatestMetricCard: View {
         }
       }
 
-      Text(metric.formattedDate)
+      Text(metric.sourceAndDate)
         .font(.brand(.caption))
         .foregroundStyle(.tertiary)
 
@@ -40,6 +40,11 @@ struct LatestMetricCard: View {
     .clipShape(RoundedRectangle(cornerRadius: 12))
     .brandShadowSm()
     .accessibilityElement(children: .combine)
-    .accessibilityLabel(String(localized: "\(metric.displayName), \(metric.formattedValue), recorded \(metric.formattedDate)\(metric.verified ? ", verified" : "")"))
+    .accessibilityLabel(accessibilityText)
+  }
+
+  private var accessibilityText: String {
+    let verified = metric.verified ? ", verified" : ""
+    return String(localized: "\(metric.displayName), \(metric.formattedValue), \(metric.sourceAndDate)\(verified)")
   }
 }

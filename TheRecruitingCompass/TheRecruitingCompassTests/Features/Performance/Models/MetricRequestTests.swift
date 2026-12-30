@@ -152,6 +152,32 @@ final class MetricRequestTests: XCTestCase {
     XCTAssertNil(json?["recordedDate"])
   }
 
+  // MARK: - Source
+
+  private func json(_ request: some Encodable) throws -> [String: Any] {
+    try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(request)) as? [String: Any])
+  }
+
+  func testUpdateRequest_source_savesTheText() throws {
+    XCTAssertEqual(try json(MetricUpdateRequest(source: "Coach"))["source"] as? String, "Coach")
+  }
+
+  func testUpdateRequest_clearedSource_sendsNull() throws {
+    XCTAssertTrue(try json(MetricUpdateRequest(source: .some(nil)))["source"] is NSNull)
+  }
+
+  func testUpdateRequest_withoutSource_leavesTheSavedOneAlone() throws {
+    let body = try json(MetricUpdateRequest(isPrimary: false))
+    XCTAssertEqual(Set(body.keys), ["is_primary"])
+  }
+
+  func testNormalizedSource() {
+    XCTAssertEqual(MetricSource.normalized("  Team \n stats "), "Team stats")
+    XCTAssertNil(MetricSource.normalized("   "))
+    XCTAssertNil(MetricSource.normalized(nil))
+    XCTAssertEqual(MetricSource.normalized(String(repeating: "a", count: 200))?.count, MetricSource.maxLength)
+  }
+
   // MARK: - Sendable Tests
 
   func testCreateRequest_IsSendable() async {

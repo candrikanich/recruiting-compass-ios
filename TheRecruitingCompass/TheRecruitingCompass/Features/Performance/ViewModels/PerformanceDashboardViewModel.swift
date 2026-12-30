@@ -226,7 +226,8 @@ final class PerformanceDashboardViewModel {
       unit: addFormState.unit.isEmpty ? type.defaultUnit : addFormState.unit,
       recordedDate: DateFormatting.dateOnlyString(from: addFormState.recordedDate),
       verified: addFormState.verified,
-      notes: addFormState.notes.isEmpty ? nil : addFormState.notes
+      notes: addFormState.notes.isEmpty ? nil : addFormState.notes,
+      source: MetricSource.normalized(addFormState.source)
     )
 
     do {
@@ -269,7 +270,8 @@ final class PerformanceDashboardViewModel {
       unit: editFormState.unit.isEmpty ? type.defaultUnit : editFormState.unit,
       recordedDate: DateFormatting.dateOnlyString(from: editFormState.recordedDate),
       verified: editFormState.verified,
-      notes: editFormState.notes.isEmpty ? nil : editFormState.notes
+      notes: editFormState.notes.isEmpty ? nil : editFormState.notes,
+      source: .some(MetricSource.normalized(editFormState.source))
     )
 
     do {

@@ -30,7 +30,7 @@ struct MetricHistoryCard: View {
                 .clipShape(Capsule())
             }
           }
-          Text(metric.formattedDate)
+          Text(metric.sourceAndDate)
             .font(.brand(.caption))
             .foregroundStyle(.secondary)
         }
@@ -91,8 +91,8 @@ struct MetricHistoryCard: View {
     .accessibilityElement(children: .combine)
     .accessibilityLabel(
       metric.isPrimary
-        ? String(localized: "\(metric.displayName), \(metric.formattedValue), headline metric, recorded \(metric.formattedDate)")
-        : String(localized: "\(metric.displayName), \(metric.formattedValue), recorded \(metric.formattedDate)")
+        ? String(localized: "\(metric.displayName), \(metric.formattedValue), headline metric, \(metric.sourceAndDate)")
+        : String(localized: "\(metric.displayName), \(metric.formattedValue), \(metric.sourceAndDate)")
     )
   }
 
