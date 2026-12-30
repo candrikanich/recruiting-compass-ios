@@ -486,6 +486,16 @@ extension DashboardView {
   fileprivate enum NextUpSheet: String, Identifiable {
     case logInteraction, videoLinks, metrics, playerDetails
     var id: String { rawValue }
+
+    /// `nil` when the destination isn't one of these sheets.
+    init?(_ destination: NextUpDestination) {
+      switch destination {
+      case .logInteraction: self = .logInteraction
+      case .videoLinks: self = .videoLinks
+      case .metrics: self = .metrics
+      default: return nil
+      }
+    }
   }
 
   fileprivate var nextUpContent: NextUpContent {
@@ -569,9 +579,8 @@ extension DashboardView {
     case .task(let id): openTimelineTask(id)
     case .events: openCalendar(.events)
     // These sheets hang on the Next up card, which a parent doesn't have until the athlete joins.
-    case .logInteraction: if !showsPendingAthleteCard { nextUpSheet = .logInteraction }
-    case .videoLinks: if !showsPendingAthleteCard { nextUpSheet = .videoLinks }
-    case .metrics: if !showsPendingAthleteCard { nextUpSheet = .metrics }
+    case .logInteraction, .videoLinks, .metrics:
+      if !showsPendingAthleteCard { nextUpSheet = NextUpSheet(destination) }
     }
   }
 }
