@@ -77,10 +77,16 @@ private struct Fixture: Decodable {
       let without: [String]
       let expected: String
     }
+    struct Hint: Decodable {
+      let name, scenario, text: String
+      let answers: [String: String]
+      let expected: [String]
+    }
     let templates: [String: String]
     let wording: [String: Wording]
     let callTimes: [CallTime]
     let cases: [Reply]
+    let hints: [Hint]
   }
 
   let today: String
@@ -268,6 +274,17 @@ final class MessageGoalRulesTests: XCTestCase {
       let body = TemplateResolver.applyOptionalSegments(wording.body, values: values, requiredKeys: required)
       XCTAssertEqual(
         TemplateResolver.renderClean(body, values: values, requiredKeys: required), testCase.expected, testCase.name)
+    }
+  }
+
+  func test_replyHints_matchWeb() throws {
+    let hints = try fixture().coachTextReplies.hints
+    XCTAssertGreaterThan(hints.count, 20)
+    for testCase in hints {
+      let reply = try XCTUnwrap(CoachTextReply(rawValue: testCase.scenario))
+      XCTAssertEqual(
+        ReplyHint.hints(for: reply, text: testCase.text, answers: testCase.answers).map(\.rawValue),
+        testCase.expected, testCase.name)
     }
   }
 

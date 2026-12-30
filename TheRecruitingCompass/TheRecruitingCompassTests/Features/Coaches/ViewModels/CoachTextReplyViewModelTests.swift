@@ -78,6 +78,17 @@ final class CoachTextReplyViewModelTests: XCTestCase {
     XCTAssertTrue(reply.canHandOff)
   }
 
+  func test_hints_followTheEditedText_andNeverHoldIt() async {
+    let reply = await makeReply()
+    reply.pick(.interest)
+    XCTAssertEqual(reply.hints, [], "nothing to judge until the blanks are filled")
+    fill(reply, .programDetail, "Your team plays hard.")
+    XCTAssertEqual(reply.hints, [.short])
+    XCTAssertTrue(reply.canHandOff)
+    reply.composer.editedBody = "Thanks Coach! When can we talk?"
+    XCTAssertEqual(reply.hints, [])
+  }
+
   func test_question_needsAnAnswerFirst() async {
     let reply = await makeReply()
     reply.pick(.question)

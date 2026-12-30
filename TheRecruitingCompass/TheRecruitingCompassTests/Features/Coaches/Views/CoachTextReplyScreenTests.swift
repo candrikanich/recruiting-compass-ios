@@ -55,6 +55,8 @@ final class CoachTextReplyScreenTests: SkeletonScreenTestCase {
     let preview = await reachable(in: window) { $0.contains("Copy reply") }
     XCTAssertTrue(preview.contains("Copy reply"), "\(preview)")
     XCTAssertTrue(preview.contains { $0.contains("Your team plays hard.") }, "\(preview)")
+    XCTAssertTrue(preview.contains { $0.hasPrefix("Tip: ") }, "\(preview)")
+    XCTAssertTrue(preview.contains { $0.contains("NCAA, NAIA or NJCAA") }, "\(preview)")
   }
 
   // MARK: - Helpers

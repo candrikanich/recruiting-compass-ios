@@ -288,6 +288,7 @@ struct CoachTextReplyView: View {
             .font(.brand(.subheadline, weight: .medium))
             .frame(minHeight: 44)
             .accessibilityIdentifier("coachTextReplyEdit")
+          CoachTextReplyHints(hints: model.hints, isOnTop: path.count == Self.previewDepth)
           if model.isParent {
             notice("Coaches want to hear from the athlete. It's best if \(athleteName) sends this.")
               .accessibilityIdentifier("coachTextReplyParentNotice")
@@ -309,6 +310,7 @@ struct CoachTextReplyView: View {
               error: composer.errorMessage, isBusy: model.isBusy, onSent: confirmSent, onNotYet: model.notSent)
               .id(Self.sentQuestionID)
           }
+          CoachTextContactRulesNote()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
@@ -339,14 +341,6 @@ struct CoachTextReplyView: View {
         })
         .ignoresSafeArea()
     }
-  }
-
-  private func notice(_ text: LocalizedStringKey) -> some View {
-    Label { Text(text) } icon: {
-      Image(systemName: "exclamationmark.triangle.fill").accessibilityHidden(true)
-    }
-    .font(.brand(.caption, weight: .medium))
-    .foregroundStyle(Color.warningOrange)
   }
 
   @ViewBuilder
@@ -423,13 +417,16 @@ struct CoachTextReplyView: View {
   @ViewBuilder
   private var editScreen: some View {
     ScrollView {
-      QuickCommBodyEditor(
-        text: Binding(
-          get: { composer.editableBody },
-          set: { if $0 != composer.editableBody { composer.editedBody = $0 } }),
-        isTextMessage: true, characterCount: composer.cleanBody.count,
-        limit: QuickCommunicationViewModel.textLimit, overLimit: composer.textBodyOverLimit)
-        .padding()
+      VStack(alignment: .leading, spacing: 16) {
+        QuickCommBodyEditor(
+          text: Binding(
+            get: { composer.editableBody },
+            set: { if $0 != composer.editableBody { composer.editedBody = $0 } }),
+          isTextMessage: true, characterCount: composer.cleanBody.count,
+          limit: QuickCommunicationViewModel.textLimit, overLimit: composer.textBodyOverLimit)
+        CoachTextReplyHints(hints: model.hints)
+      }
+      .padding()
     }
     .navigationTitle("Edit reply")
     .navigationBarTitleDisplayMode(.inline)
@@ -438,6 +435,16 @@ struct CoachTextReplyView: View {
         .padding()
         .background(.bar)
     }
+  }
+}
+
+private extension CoachTextReplyView {
+  func notice(_ text: LocalizedStringKey) -> some View {
+    Label { Text(text) } icon: {
+      Image(systemName: "exclamationmark.triangle.fill").accessibilityHidden(true)
+    }
+    .font(.brand(.caption, weight: .medium))
+    .foregroundStyle(Color.warningOrange)
   }
 }
 
