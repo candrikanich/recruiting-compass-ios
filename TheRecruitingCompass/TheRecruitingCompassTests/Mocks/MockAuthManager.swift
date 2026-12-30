@@ -226,8 +226,11 @@ class MockAuthManager: AuthManaging {
   var renewedAccessToken: String?
   /// Holds a token renewal in flight until opened.
   var accessTokenGate: AsyncGate?
+  /// Runs while a token is being fetched, for changes that land mid-renewal.
+  var onCurrentAccessToken: (@MainActor () -> Void)?
 
   func currentAccessToken() async -> String? {
+    await onCurrentAccessToken?()
     await accessTokenGate?.wait()
     guard let session else { return nil }
     return renewedAccessToken ?? session.accessToken

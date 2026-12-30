@@ -34,6 +34,29 @@ final class MockGuardianService: GuardianManaging, @unchecked Sendable {
   private(set) var capturedSignupMinorGraduationYear: Int?
   private(set) var capturedSignupMinorPrimarySport: String?
 
+  var mockConfirmations = PendingConfirmations(athletes: [], emailVerified: true)
+  var fetchConfirmationsError: Error?
+  var confirmError: Error?
+  var onFetchConfirmations: (() async -> Void)?
+  var onConfirm: (() async -> Void)?
+  private(set) var fetchConfirmationsCallCount = 0
+  private(set) var capturedConfirmations: [(playerId: String, consentAccepted: Bool)] = []
+
+  func fetchPendingConfirmations(accessToken: String) async throws -> PendingConfirmations {
+    fetchConfirmationsCallCount += 1
+    let answer = mockConfirmations
+    let failure = fetchConfirmationsError
+    await onFetchConfirmations?()
+    if let failure { throw failure }
+    return answer
+  }
+
+  func confirmAthlete(accessToken: String, playerId: String, consentAccepted: Bool) async throws {
+    capturedConfirmations.append((playerId, consentAccepted))
+    await onConfirm?()
+    if let confirmError { throw confirmError }
+  }
+
   func signupMinor(
     email: String, password: String, firstName: String, lastName: String,
     dateOfBirth: String, guardianEmail: String?, captchaToken: String?,
