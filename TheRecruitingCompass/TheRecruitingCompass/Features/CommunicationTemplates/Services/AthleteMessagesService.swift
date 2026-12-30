@@ -7,12 +7,16 @@ struct SendCheckResult: Decodable, Equatable, Sendable {
   let daysSinceLastContact: Int?
   let recentContact: Bool
   let messageCountToSchool: Int
+  /// The server found the coach's text this message answers. Nil from a server without the check.
+  var isVerifiedReply: Bool?
 }
 
 struct SendCheckInput: Encodable {
   let athleteUserId: String
   let schoolId: String?
   let programNote: String?
+  let coachId: String?
+  let templateSlug: String?
 }
 
 struct LogMessageInput: Encodable {

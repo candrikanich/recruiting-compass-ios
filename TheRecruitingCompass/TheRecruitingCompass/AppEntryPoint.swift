@@ -58,10 +58,7 @@ enum AppEntryPoint {
     }
     #endif
     #if DEBUG
-    if LaunchEnvironment.showsSharedItemsGallery(arguments: ProcessInfo.processInfo.arguments) {
-      SharedItemsGalleryApp.main()
-      return
-    }
+    if launchedSheetGallery(arguments: ProcessInfo.processInfo.arguments) { return }
     #endif
     if launchedAsUnitTestHost {
       UnitTestHostApp.main()
@@ -69,6 +66,21 @@ enum AppEntryPoint {
       TheRecruitingCompassApp.main()
     }
   }
+
+  #if DEBUG
+  /// The galleries for screens that open over the app. True when one launched.
+  private static func launchedSheetGallery(arguments: [String]) -> Bool {
+    if LaunchEnvironment.showsSharedItemsGallery(arguments: arguments) {
+      SharedItemsGalleryApp.main()
+      return true
+    }
+    if LaunchEnvironment.guardianClaimGalleryScenario(arguments: arguments) != nil {
+      GuardianClaimGalleryApp.main()
+      return true
+    }
+    return false
+  }
+  #endif
 }
 
 private struct UnitTestHostApp: App {

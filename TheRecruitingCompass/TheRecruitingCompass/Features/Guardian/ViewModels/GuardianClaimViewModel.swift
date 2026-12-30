@@ -27,7 +27,9 @@ final class GuardianClaimViewModel {
   var isConfirming = false
   var loginEmail = ""
   var loginPassword = ""
-  var errorMessage: String?
+  var errorMessage: String? {
+    didSet { if let errorMessage { announcer.announce(errorMessage) } }
+  }
 
   /// A guardian with no account creates one here rather than from the app's sign-in screen: only this path signs
   /// up with `skipVerificationEmail: true`, which makes the server join them to the player's family instead of
@@ -37,12 +39,17 @@ final class GuardianClaimViewModel {
   var signupLastName = ""
   var signupPassword = ""
   var signupConfirmPassword = ""
-  var signupAgreeToTerms = false
+  /// The guardian's consent box. No account is created, signed in or confirmed while it is unticked.
+  var consentAccepted = false {
+    didSet { if consentAccepted { consentError = nil } }
+  }
+  private(set) var consentError: String?
 
   private let token: String
   private let guardianService: any GuardianManaging
   private let authManager: any AuthManaging
   private let turnstileTokenProvider: any TurnstileTokenProviding
+  private let announcer: any AccessibilityAnnouncing
 
   var isAuthenticated: Bool { authManager.isAuthenticated }
 
@@ -69,12 +76,14 @@ final class GuardianClaimViewModel {
     token: String,
     guardianService: (any GuardianManaging)? = nil,
     authManager: (any AuthManaging)? = nil,
-    turnstileTokenProvider: (any TurnstileTokenProviding)? = nil
+    turnstileTokenProvider: (any TurnstileTokenProviding)? = nil,
+    announcer: (any AccessibilityAnnouncing)? = nil
   ) {
     self.token = token
     self.guardianService = guardianService ?? GuardianServiceImpl()
     self.authManager = authManager ?? AuthManager.shared
     self.turnstileTokenProvider = turnstileTokenProvider ?? TurnstileTokenProvider.shared
+    self.announcer = announcer ?? AccessibilityAnnouncer()
   }
 
   private static let loadFailed = "Couldn't load this confirmation link. Check your connection and try again."
@@ -99,15 +108,25 @@ final class GuardianClaimViewModel {
   private static let signupMaybeExists =
     "Couldn't create an account with this email. If you already have one, sign in below."
 
+  private func requireConsent(for details: GuardianClaimDetails) -> Bool {
+    guard !consentAccepted else { return true }
+    let message = "Please tick the box to confirm \(details.playerName)'s account."
+    consentError = message
+    announcer.announce(message)
+    return false
+  }
+
   func createAccountAndConfirm() async {
+    guard !isConfirming, let details = claimDetails else { return }
     errorMessage = nil
-    guard let details = claimDetails else { return }
+    let hasConsent = requireConsent(for: details)
     let first = signupFirstName.trimmingCharacters(in: .whitespaces)
     let last = signupLastName.trimmingCharacters(in: .whitespaces)
     if let validationError = signupValidationError(first: first, last: last) {
       errorMessage = validationError
       return
     }
+    guard hasConsent else { return }
 
     isConfirming = true
     do {
@@ -155,12 +174,13 @@ final class GuardianClaimViewModel {
     if first.isEmpty || last.isEmpty { return "Please enter your first and last name" }
     if signupPassword != signupConfirmPassword { return "Passwords don't match" }
     if signupPassword.count < 8 { return "Password must be at least 8 characters" }
-    if !signupAgreeToTerms { return "Please agree to the Terms and Privacy Policy on your athlete's behalf" }
     return nil
   }
 
   func confirm() async {
+    guard !isConfirming, let details = claimDetails else { return }
     errorMessage = nil
+    guard requireConsent(for: details) else { return }
     isConfirming = true
     defer { isConfirming = false }
 
@@ -173,7 +193,9 @@ final class GuardianClaimViewModel {
         errorMessage = "Please sign in with the guardian email this claim was sent to."
         return
       }
-      _ = try await guardianService.acceptClaim(token: token, accessToken: accessToken)
+      // Asked again: the box can be unticked while sign-in or the token renewal is in flight.
+      guard requireConsent(for: details) else { return }
+      _ = try await guardianService.acceptClaim(token: token, accessToken: accessToken, consentAccepted: consentAccepted)
       state = .confirmed
     } catch {
       logger.error("acceptClaim failed: \(error.localizedDescription)")

@@ -1,5 +1,5 @@
 {
-  "comment": "Shared by web (goals.spec.ts, assembledMessages.spec.ts) and iOS. Keep both copies identical. `messages` is the wording in content/coach-templates/assembled/; `without` is missing from the profile, `blank` hasn't been answered yet.",
+  "comment": "Shared by web (goals.spec.ts, assembledMessages.spec.ts, coachTextReplies.spec.ts) and iOS. Keep both copies identical. `messages` is the wording in content/coach-templates/assembled/; `without` is missing from the profile, `blank` hasn't been answered yet.",
   "today": "2026-12-28",
   "messages": {
     "intro": {
@@ -1747,6 +1747,203 @@
       }
     }
   ],
+  "coachTextReplies": {
+    "templates": {
+      "interest": "text-reply-interest",
+      "question": "text-reply-question",
+      "callConfirm": "text-reply-call-confirm",
+      "callAlternative": "text-reply-call-alternative",
+      "invite": "text-reply-invite"
+    },
+    "wording": {
+      "text-reply-interest": {
+        "body": "[[coachSalutation|{{coachSalutation}}, ]]thanks for texting me. {{programDetail}}[[questionBack| {{questionBack}}]][[callTime| Could we talk {{callTime}}?]]\n— {{playerName}}[[gradYear|, {{gradYear}}]][[position| {{position}}]]",
+        "required": ["programDetail"]
+      },
+      "text-reply-question": {
+        "body": "[[coachSalutation|{{coachSalutation}}, ]]thanks for reaching out. {{answerTheirQuestion}} {{programDetail}}[[callTime| Could we talk {{callTime}}?]]\n— {{playerName}}[[gradYear|, {{gradYear}}]][[position| {{position}}]]",
+        "required": ["answerTheirQuestion", "programDetail"]
+      },
+      "text-reply-call-confirm": {
+        "body": "[[coachSalutation|{{coachSalutation}}, ]]thanks for offering to talk. {{callTime}} works for me. {{programDetail}}\n— {{playerName}}[[gradYear|, {{gradYear}}]][[position| {{position}}]]",
+        "required": ["callTime", "programDetail"]
+      },
+      "text-reply-call-alternative": {
+        "body": "[[coachSalutation|{{coachSalutation}}, ]]thanks for offering to talk. I can't make that time. Could we do {{callTime}} instead? {{programDetail}}\n— {{playerName}}[[gradYear|, {{gradYear}}]][[position| {{position}}]]",
+        "required": ["callTime", "programDetail"]
+      },
+      "text-reply-invite": {
+        "body": "[[coachSalutation|{{coachSalutation}}, ]]thanks for the invite[[eventName| to {{eventName}}]]. {{programDetail}} {{questionBack}}\n— {{playerName}}[[gradYear|, {{gradYear}}]][[position| {{position}}]]",
+        "required": ["eventName", "programDetail", "questionBack"]
+      }
+    },
+    "callTimes": [
+      {
+        "name": "all three",
+        "day": "Thursday",
+        "time": "6 PM",
+        "zone": "ET",
+        "expected": "Thursday at 6 PM ET"
+      },
+      {
+        "name": "extra spaces",
+        "day": " Thursday ",
+        "time": "6 PM ",
+        "zone": " ET",
+        "expected": "Thursday at 6 PM ET"
+      },
+      {
+        "name": "no day",
+        "day": "",
+        "time": "6 PM",
+        "zone": "ET",
+        "expected": ""
+      },
+      {
+        "name": "no time",
+        "day": "Thursday",
+        "time": " ",
+        "zone": "ET",
+        "expected": ""
+      },
+      {
+        "name": "no time zone",
+        "day": "Thursday",
+        "time": "6 PM",
+        "zone": "",
+        "expected": ""
+      }
+    ],
+    "cases": [
+      {
+        "name": "interest, with a question and a call",
+        "scenario": "interest",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late.",
+          "questionBack": "What do you look for in a first-year player?",
+          "callTime": "Thursday at 6 PM ET"
+        },
+        "without": [],
+        "expected": "Coach Delgado, thanks for texting me. I watched your last two games and liked how hard your team plays late. What do you look for in a first-year player? Could we talk Thursday at 6 PM ET?\n— Sam Rivera, 2028 SS/3B"
+      },
+      {
+        "name": "interest, with a question only",
+        "scenario": "interest",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late.",
+          "questionBack": "What do you look for in a first-year player?"
+        },
+        "without": [],
+        "expected": "Coach Delgado, thanks for texting me. I watched your last two games and liked how hard your team plays late. What do you look for in a first-year player?\n— Sam Rivera, 2028 SS/3B"
+      },
+      {
+        "name": "interest, only the program line",
+        "scenario": "interest",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late."
+        },
+        "without": [],
+        "expected": "Coach Delgado, thanks for texting me. I watched your last two games and liked how hard your team plays late.\n— Sam Rivera, 2028 SS/3B"
+      },
+      {
+        "name": "interest, nothing answered: the required blank holds the send",
+        "scenario": "interest",
+        "answers": {},
+        "without": [],
+        "expected": "Coach Delgado, thanks for texting me. {{programDetail}}\n— Sam Rivera, 2028 SS/3B"
+      },
+      {
+        "name": "a question, answered, with a call",
+        "scenario": "question",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late.",
+          "answerTheirQuestion": "Yes, I'm playing at the Lakeshore event in June.",
+          "callTime": "Thursday at 6 PM ET"
+        },
+        "without": [],
+        "expected": "Coach Delgado, thanks for reaching out. Yes, I'm playing at the Lakeshore event in June. I watched your last two games and liked how hard your team plays late. Could we talk Thursday at 6 PM ET?\n— Sam Rivera, 2028 SS/3B"
+      },
+      {
+        "name": "a question, answered, no call",
+        "scenario": "question",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late.",
+          "answerTheirQuestion": "Yes, I'm playing at the Lakeshore event in June."
+        },
+        "without": [],
+        "expected": "Coach Delgado, thanks for reaching out. Yes, I'm playing at the Lakeshore event in June. I watched your last two games and liked how hard your team plays late.\n— Sam Rivera, 2028 SS/3B"
+      },
+      {
+        "name": "a question left unanswered",
+        "scenario": "question",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late."
+        },
+        "without": [],
+        "expected": "Coach Delgado, thanks for reaching out. {{answerTheirQuestion}} I watched your last two games and liked how hard your team plays late.\n— Sam Rivera, 2028 SS/3B"
+      },
+      {
+        "name": "a call, that time works",
+        "scenario": "callConfirm",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late.",
+          "callTime": "Thursday at 6 PM ET"
+        },
+        "without": [],
+        "expected": "Coach Delgado, thanks for offering to talk. Thursday at 6 PM ET works for me. I watched your last two games and liked how hard your team plays late.\n— Sam Rivera, 2028 SS/3B"
+      },
+      {
+        "name": "a call, another time",
+        "scenario": "callAlternative",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late.",
+          "callTime": "Thursday at 6 PM ET"
+        },
+        "without": [],
+        "expected": "Coach Delgado, thanks for offering to talk. I can't make that time. Could we do Thursday at 6 PM ET instead? I watched your last two games and liked how hard your team plays late.\n— Sam Rivera, 2028 SS/3B"
+      },
+      {
+        "name": "a call with no time entered",
+        "scenario": "callAlternative",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late."
+        },
+        "without": [],
+        "expected": "Coach Delgado, thanks for offering to talk. I can't make that time. Could we do {{callTime}} instead? I watched your last two games and liked how hard your team plays late.\n— Sam Rivera, 2028 SS/3B"
+      },
+      {
+        "name": "an invite, with a question",
+        "scenario": "invite",
+        "answers": {
+          "eventName": "your June camp",
+          "programDetail": "I watched your last two games and liked how hard your team plays late.",
+          "questionBack": "Is it mostly drills or full games?"
+        },
+        "without": [],
+        "expected": "Coach Delgado, thanks for the invite to your June camp. I watched your last two games and liked how hard your team plays late. Is it mostly drills or full games?\n— Sam Rivera, 2028 SS/3B"
+      },
+      {
+        "name": "an invite with no event name entered",
+        "scenario": "invite",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late.",
+          "questionBack": "Is it mostly drills or full games?"
+        },
+        "without": [],
+        "expected": "Coach Delgado, thanks for the invite to {{eventName}}. I watched your last two games and liked how hard your team plays late. Is it mostly drills or full games?\n— Sam Rivera, 2028 SS/3B"
+      },
+      {
+        "name": "no graduation year or position in the profile",
+        "scenario": "callConfirm",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late.",
+          "callTime": "Thursday at 6 PM ET"
+        },
+        "without": ["gradYear", "position"],
+        "expected": "Coach Delgado, thanks for offering to talk. Thursday at 6 PM ET works for me. I watched your last two games and liked how hard your team plays late.\n— Sam Rivera"
+      }
+    ]
+  },
   "standouts": [
     {
       "name": "rate stats have no leading zero, whatever text was saved with them",

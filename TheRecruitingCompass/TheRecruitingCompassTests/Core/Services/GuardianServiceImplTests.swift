@@ -71,4 +71,67 @@ final class GuardianServiceImplTests: XCTestCase {
     XCTAssertEqual(result.guardianEmail, "parent@example.com")
     XCTAssertTrue(result.guardianEmailSent)
   }
+
+  private func acceptBody(consentAccepted: Bool) async throws -> (json: [String: Any], contentType: String?) {
+    seedCSRFCookie()
+    var sent: Data?
+    var contentType: String?
+    StubURLProtocol.handler = { request in
+      if !request.url!.path.hasSuffix("/csrf-token") {
+        sent = Self.body(of: request)
+        contentType = request.value(forHTTPHeaderField: "Content-Type")
+      }
+      return (HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!,
+              Data(#"{"success":true,"familyUnitId":"f1"}"#.utf8))
+    }
+    let svc = GuardianServiceImpl(session: makeSession(), baseURLOverride: URL(string: "https://test.local")!)
+    _ = try await svc.acceptClaim(token: "tok", accessToken: "a", consentAccepted: consentAccepted)
+    let json = sent.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
+    return (json ?? [:], contentType)
+  }
+
+  /// `URLSession` hands a protocol the body as a stream.
+  private static func body(of request: URLRequest) -> Data? {
+    guard let stream = request.httpBodyStream else { return request.httpBody }
+    stream.open()
+    defer { stream.close() }
+    var data = Data()
+    var buffer = [UInt8](repeating: 0, count: 1024)
+    while stream.hasBytesAvailable {
+      let count = stream.read(&buffer, maxLength: buffer.count)
+      guard count > 0 else { break }
+      data.append(buffer, count: count)
+    }
+    return data
+  }
+
+  func test_acceptClaim_sendsConsentAsGiven() async throws {
+    for given in [true, false] {
+      let sent = try await acceptBody(consentAccepted: given)
+
+      XCTAssertEqual(sent.json["consentAccepted"] as? Bool, given)
+      XCTAssertEqual(sent.json.count, 1)
+      XCTAssertEqual(sent.contentType, "application/json")
+    }
+  }
+
+  func test_acceptClaim_consentRequired_keepsTheServerSentence() async {
+    seedCSRFCookie()
+    let sentence = "Please tick the box to agree before confirming."
+    StubURLProtocol.handler = { request in
+      let isCSRF = request.url!.path.hasSuffix("/csrf-token")
+      let body = #"{"statusCode":400,"statusMessage":"\#(sentence)","message":"\#(sentence)","#
+        + #""data":{"code":"CONSENT_REQUIRED"}}"#
+      return (HTTPURLResponse(url: request.url!, statusCode: isCSRF ? 200 : 400, httpVersion: nil, headerFields: nil)!,
+              Data((isCSRF ? "{}" : body).utf8))
+    }
+    let svc = GuardianServiceImpl(session: makeSession(), baseURLOverride: URL(string: "https://test.local")!)
+
+    do {
+      _ = try await svc.acceptClaim(token: "tok", accessToken: "a", consentAccepted: true)
+      XCTFail("Expected a 400")
+    } catch {
+      XCTAssertEqual((error as? GuardianServiceError)?.message(fallback: "fallback"), sentence)
+    }
+  }
 }

@@ -84,6 +84,7 @@ final class GuardianFailureCopyTests: XCTestCase {
       ))
       service.shouldThrowAcceptClaimError = true
       service.mockErrorToThrow = error
+      sut.consentAccepted = true
 
       await sut.confirm()
 

@@ -16,6 +16,7 @@ struct SchoolDetailView: View {
   @State private var advanceToastMessage: String?
   @State private var quickCommunicationContext: QuickCommunicationContext?
   @State private var showCoachPickerForQuickComm = false
+  @State private var coachTextReply = CoachTextReplyLaunch()
   @State private var showAddCoach = false
   @State private var shareCardViewModel: ShareCardViewModel?
   @State private var realtimeService: SchoolDetailRealtimeService?
@@ -235,6 +236,7 @@ struct SchoolDetailView: View {
     .sheet(item: $quickCommunicationContext) { context in
       QuickCommunicationView(context: context)
     }
+    .coachTextReply($coachTextReply, coaches: viewModel.coaches, schoolName: school.name)
     .confirmationDialog("Select coach", isPresented: $showCoachPickerForQuickComm) {
       ForEach(viewModel.coaches) { coach in
         Button(coach.fullName) {
@@ -357,6 +359,7 @@ struct SchoolDetailView: View {
       onManageCoaches: { filterCoachesBySchool(schoolId) },
       coachCount: viewModel.coaches.count
     )
+    CoachTextReplyEntry(coaches: viewModel.coaches, schoolName: school.name, launch: $coachTextReply)
   }
 
   @ViewBuilder
@@ -503,7 +506,8 @@ struct SchoolDetailView: View {
       onAddCoach: { showAddCoach = true },
       onSelectCoach: { coachId in navigationDestination = .coachDetail(coachId: coachId) },
       onQuickCommunication: { context in quickCommunicationContext = context },
-      coachCount: viewModel.coaches.count
+      coachCount: viewModel.coaches.count,
+      coachTextReply: $coachTextReply
     )
   }
 }
