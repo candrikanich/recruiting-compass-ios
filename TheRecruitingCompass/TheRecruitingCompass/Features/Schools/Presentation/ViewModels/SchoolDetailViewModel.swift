@@ -32,9 +32,10 @@ final class SchoolDetailViewModel {
   // MARK: - Notes (always-editable, auto-save on blur)
   var editedNotes = ""
   /// Per-school coach-outreach answers (also collected in Quick Comm; backs
-  /// {{programNote}} / {{fitReason}}).
+  /// {{programNote}} / {{fitReason}} / {{rosterNeedNote}}).
   var editedWhyProgram = ""
   var editedFitReason = ""
+  var editedRosterNeed = ""
   private var savedOutreach = SchoolOutreachNotes(whyProgram: nil, fitReason: nil)
   var saveStatus: SaveStatus = .idle
   var hapticSuccessTrigger = 0
@@ -355,6 +356,7 @@ final class SchoolDetailViewModel {
     savedOutreach = notes
     editedWhyProgram = notes.whyProgram ?? ""
     editedFitReason = notes.fitReason ?? ""
+    editedRosterNeed = notes.rosterNeedNote ?? ""
   }
 
   func saveOutreachNotes() async {
@@ -362,13 +364,13 @@ final class SchoolDetailViewModel {
       let t = DataSanitizer.stripHtmlTags(s.trimmingCharacters(in: .whitespacesAndNewlines))
       return t.isEmpty ? nil : t
     }
-    let updated = SchoolOutreachNotes(whyProgram: clean(editedWhyProgram), fitReason: clean(editedFitReason))
+    let updated = SchoolOutreachNotes(
+      whyProgram: clean(editedWhyProgram), fitReason: clean(editedFitReason), rosterNeedNote: clean(editedRosterNeed))
     guard updated != savedOutreach else { return }
     guard await !writeGate.blocksWrite() else { return }
     saveStatus = .saving
     do {
-      try await schoolsService.updateOutreachNotes(
-        id: schoolId, whyProgram: updated.whyProgram, fitReason: updated.fitReason)
+      try await schoolsService.updateOutreachNotes(id: schoolId, changes: updated.changes(from: savedOutreach))
       savedOutreach = updated
       markSaved()
     } catch {

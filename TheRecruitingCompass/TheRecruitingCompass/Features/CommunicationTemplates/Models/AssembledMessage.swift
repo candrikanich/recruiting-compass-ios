@@ -12,8 +12,8 @@ struct AssembledMessage: Equatable, Sendable {
 
   /// Values set here rather than in the template_variables registry.
   enum Key: String, CaseIterable, Sendable {
-    case referred, stillLooking, noPosition, subjectAvailable, subjectTool
-    case askCamps, askNeed, askCall, askFit
+    case referred, stillLooking, noPosition, subjectRole, standout, hasSnapshot, callTimes
+    case askCamps, askInfo, askCampDates, askEvent, askPosition, askNeed, askCall, askFit
     case updateTopic, openFollowUp, openReconnect
     case newResults, newFilm, newGrades, newPosition
     case showNumbers, showGpa, showTest, showFilm
@@ -24,6 +24,8 @@ struct AssembledMessage: Equatable, Sendable {
     var values: [Key: String]
     /// Blanks that hold the send in this situation, on top of the message's own.
     var required: [String]
+    /// Gates to leave out though they may have a value: details of an event this message isn't about.
+    var drop: Set<String> = []
   }
 
   /// The message with this situation's wording settled. What's left is an ordinary template:
@@ -31,6 +33,7 @@ struct AssembledMessage: Equatable, Sendable {
   func settled(_ wording: Wording) -> AssembledMessage {
     func settle(_ text: String) -> String {
       let spans = Self.replacing(#"\[\[(\w+)\|([\s\S]*?)\]\]"#, in: text) { groups in
+        if wording.drop.contains(groups[1]) { return "" }
         guard let key = Key(rawValue: groups[1]) else { return groups[0] }
         return wording.values[key] == nil ? "" : groups[2]
       }
@@ -69,38 +72,78 @@ struct AssembledMessage: Equatable, Sendable {
 // MARK: - Intro
 
 extension AssembledMessage {
+  /// The closing requests an athlete can choose from.
+  enum IntroAsk: String, CaseIterable, Sendable {
+    case call, event, info, fit
+  }
+
   struct IntroSituation: Equatable, Sendable {
     /// 9–12, with graduates counted as 12. Nil without a graduation year.
-    let grade: Int?
-    let division: String?
-    /// The coach isn't allowed to reply yet.
-    let beforeContactDate: Bool
-    let referred: Bool
+    var grade: Int?
+    /// Whether the coach may reply yet.
+    var contact: ContactStatus = .unknown
+    var referred = false
+    /// The athlete's pick. Nil to use the one that suits them.
+    var ask: IntroAsk?
+    /// There's an upcoming event to invite the coach to.
+    var hasEvent = false
+    /// Ready to read, from `CallWindow.text(for:timeZone:)`. Blank for none.
+    var callTimes = ""
+    /// The athlete's pick for the subject. Nil for the usual one, "" for none.
+    var standout: String?
 
-    fileprivate var ask: Key {
-      // Without both, we can't tell whether the coach may reply or take a call.
-      guard let grade, let division, !division.isEmpty else { return .askFit }
-      if beforeContactDate { return .askCamps }
-      if grade >= 12 { return .askNeed }
-      return grade == 11 ? .askCall : .askFit
+    /// Never a call unless we know the coach can take one. The athlete can still pick it.
+    var closing: IntroAsk {
+      if let ask { return ask }
+      guard contact == .open, let grade else { return hasEvent ? .event : .info }
+      return grade == 11 ? .call : .fit
     }
+
+    fileprivate var isSenior: Bool { (grade ?? 0) >= 12 && contact != .before }
+  }
+
+  /// What leads the subject unless the athlete picks something else.
+  static func usualStandout(_ situation: IntroSituation, resolved: [String: String]) -> String {
+    if situation.referred {
+      return has(resolved, "referrerName") ? "Referred by \(resolved["referrerName"] ?? "")" : ""
+    }
+    return situation.isSenior ? "Still available" : resolved["carryingTool"] ?? ""
   }
 
   static func introWording(_ situation: IntroSituation, resolved: [String: String]) -> Wording {
-    let ask = situation.ask
+    let ask = situation.closing
     let referred = situation.referred
-    let senior = ask == .askNeed
+    let senior = situation.isSenior
+    let hasPosition = has(resolved, "position")
+    let closing: Key
+    switch ask {
+    case .call: closing = .askCall
+    case .event: closing = .askEvent
+    case .info:
+      closing = situation.contact == .before
+        ? .askCamps : has(resolved, "questionnaireNote") ? .askCampDates : .askInfo
+    case .fit: closing = senior ? .askNeed : hasPosition ? .askPosition : .askFit
+    }
+    // "A need at my position" can't be answered without one.
+    let needsPosition = closing == .askNeed
+
+    var values = turnedOn([
+      closing: true,
+      .referred: referred,
+      .stillLooking: senior,
+      .noPosition: !hasPosition && !needsPosition,
+      .hasSnapshot: ["metrics", "gpaUnweighted", "testScore"].contains { has(resolved, $0) }
+    ])
+    let role = ["gradYear", "position"].compactMap { resolved[$0] }.filter { !$0.isEmpty }.joined(separator: " ")
+    let standout = situation.standout ?? usualStandout(situation, resolved: resolved)
+    if !role.isEmpty { values[.subjectRole] = role }
+    if !standout.isEmpty { values[.standout] = standout }
+    if ask == .call, !situation.callTimes.isEmpty { values[.callTimes] = situation.callTimes }
     return Wording(
-      values: turnedOn([
-        ask: true,
-        .referred: referred,
-        .stillLooking: senior,
-        .noPosition: !senior && !has(resolved, "position"),
-        .subjectAvailable: senior && !referred,
-        .subjectTool: !senior && !referred && has(resolved, "carryingTool")
-      ]),
-      // "A need at my position" can't be answered without one.
-      required: (referred ? ["referrerName"] : []) + (senior ? ["position"] : []))
+      values: values,
+      required: (referred ? ["referrerName"] : []) + (needsPosition ? ["position"] : [])
+        + (ask == .event ? ["eventName"] : []),
+      drop: ask == .event ? [] : ["eventLocation", "eventDates"])
   }
 }
 

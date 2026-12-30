@@ -393,10 +393,15 @@ struct SchoolDetailView: View {
 
   @ViewBuilder
   private func outreachNotesSection(school: School) -> some View {
-    // Coach-outreach answers — reused to prefill Quick Comm ({{programNote}} / {{fitReason}}).
+    // Coach-outreach answers — reused to prefill Quick Comm ({{programNote}} / {{rosterNeedNote}} / {{fitReason}}).
     SchoolNotesSection(
       title: String(localized: "Why this program"),
       notes: $viewModel.editedWhyProgram,
+      onBlur: { await viewModel.saveOutreachNotes() }
+    )
+    SchoolNotesSection(
+      title: String(localized: "What they need at your position"),
+      notes: $viewModel.editedRosterNeed,
       onBlur: { await viewModel.saveOutreachNotes() }
     )
     SchoolNotesSection(

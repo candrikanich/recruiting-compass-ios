@@ -183,16 +183,16 @@ final class MockSchoolsService: SchoolsManaging, @unchecked Sendable {
   }
 
   var stubbedOutreachNotes = SchoolOutreachNotes(whyProgram: nil, fitReason: nil)
-  var lastSavedOutreachNotes: SchoolOutreachNotes?
+  var lastSavedOutreachChanges: [String: String?]?
   var updateQuestionnaireCompletedCallCount = 0
   var lastQuestionnaireCompleted: Bool?
   func fetchOutreachNotes(id: String) async throws -> SchoolOutreachNotes {
     if shouldThrowError { throw errorToThrow }
     return stubbedOutreachNotes
   }
-  func updateOutreachNotes(id: String, whyProgram: String?, fitReason: String?) async throws {
+  func updateOutreachNotes(id: String, changes: [String: String?]) async throws {
     if shouldThrowError { throw errorToThrow }
-    lastSavedOutreachNotes = SchoolOutreachNotes(whyProgram: whyProgram, fitReason: fitReason)
+    lastSavedOutreachChanges = changes
   }
 
   func updateQuestionnaireCompleted(id: String, completed: Bool) async throws {

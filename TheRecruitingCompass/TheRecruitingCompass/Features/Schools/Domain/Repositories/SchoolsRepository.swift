@@ -39,10 +39,10 @@ protocol SchoolsRepository: Sendable {
   // MARK: - Phase 2 Methods (Editing & Notes)
   /// Replaces the free-text notes on a school and returns the updated entity.
   func updateNotes(id: String, notes: String) async throws -> School
-  /// Reads the per-school coach-outreach answers (why-program / why-fit).
+  /// Reads the per-school coach-outreach answers (why-program / why-fit / roster need).
   func fetchOutreachNotes(id: String) async throws -> SchoolOutreachNotes
-  /// Saves the per-school coach-outreach answers (nil clears a field).
-  func updateOutreachNotes(id: String, whyProgram: String?, fitReason: String?) async throws
+  /// Saves the changed coach-outreach answers, by column (nil clears one). See `SchoolOutreachNotes.changes(from:)`.
+  func updateOutreachNotes(id: String, changes: [String: String?]) async throws
   /// Marks whether the athlete completed this school's recruiting questionnaire.
   /// Gates the `{{questionnaireNote}}` line in coach-outreach templates.
   func updateQuestionnaireCompleted(id: String, completed: Bool) async throws

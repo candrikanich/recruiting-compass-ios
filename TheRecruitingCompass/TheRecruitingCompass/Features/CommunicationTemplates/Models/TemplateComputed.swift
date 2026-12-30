@@ -124,10 +124,15 @@ enum TemplateComputed {
     return nf(v)
   }
 
+  /// Always worked out from the number: editing a stat doesn't update the saved `display_value`,
+  /// and older ones were stored as "0.412". A known stat's unit comes from the registry, since an
+  /// edit can save the word "unit". Mirrors web `metricDisplay`.
   private static func metricDisplay(_ m: TemplateMetricRow) -> String {
-    if let dv = m.displayValue?.trimmingCharacters(in: .whitespaces), !dv.isEmpty { return dv }
-    if let v = m.value { return "\(formatValue(v, type: m.metricType))\(m.unit.map { " \($0)" } ?? "")" }
-    return ""
+    guard let v = m.value else { return s(m.displayValue) ?? "" }
+    let value = formatValue(v, type: m.metricType)
+    let unit = MetricRegistry.knownDef(for: m.metricType ?? "").map(\.unit) ?? s(m.unit) ?? ""
+    if ["", "count", "unit"].contains(unit) { return value }
+    return unit == "%" ? "\(value)%" : "\(value) \(unit)"
   }
 
   /// Accepts ISO date-time or date-only ("2026-07-22").
@@ -199,10 +204,19 @@ enum TemplateComputed {
 
   static func carryingTool(_ metrics: [TemplateMetricRow]) -> String? {
     guard let primary = metrics.first(where: { $0.isPrimary ?? false }) else { return nil }
-    let label = humanizeMetricLabel(primary.metricType)
-    let value = metricDisplay(primary)
-    let joined = [value, label].filter { !$0.isEmpty }.joined(separator: " ")
+    let joined = valueAndLabel(primary)
     return joined.isEmpty ? nil : joined
+  }
+
+  private static func valueAndLabel(_ m: TemplateMetricRow) -> String {
+    [metricDisplay(m), humanizeMetricLabel(m.metricType)].filter { !$0.isEmpty }.joined(separator: " ")
+  }
+
+  /// The same numbers the message lists, as short text for a subject line.
+  static func metricStandouts(_ metrics: [TemplateMetricRow], cap: Int = 4) -> [SubjectStandout] {
+    rankMetrics(dedupeMostRecentPerType(metrics)).prefix(cap)
+      .filter { !metricDisplay($0).isEmpty }
+      .map { SubjectStandout(id: "metric:\($0.metricType ?? "")", text: valueAndLabel($0)) }
   }
 
   static let metrics: [String: @Sendable (ResolverContext) -> String?] = [

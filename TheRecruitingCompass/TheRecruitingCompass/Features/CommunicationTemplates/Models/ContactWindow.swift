@@ -2,6 +2,9 @@ import Foundation
 
 enum ContactWindowState: String, Sendable { case pre, open }
 
+/// Whether the coach may reply yet, as far as we can stand behind it.
+enum ContactStatus: String, Sendable { case before, open, unknown }
+
 /// One `contact_window_rules` row (global reference config).
 struct ContactWindowRule: Codable, Sendable, Equatable {
   let sport: String       // lowercase sport, or "*" for the division default
@@ -10,9 +13,18 @@ struct ContactWindowRule: Codable, Sendable, Equatable {
   let reference: String?  // grade the window anchors to, e.g. "junior"
   let windowDate: String? // display date, e.g. "Aug 1"
   let notes: String?
+  /// "male" | "female"; nil applies to everyone in the sport.
+  var gender: String?
+  var sourceUrl: String?
+  /// When someone last read the rule at `sourceUrl`, yyyy-MM-dd.
+  var lastVerifiedOn: String?
+
+  fileprivate var isVerified: Bool { sourceUrl?.isEmpty == false && lastVerifiedOn?.isEmpty == false }
 
   enum CodingKeys: String, CodingKey {
-    case sport, division, notes, reference
+    case sport, division, notes, reference, gender
+    case sourceUrl = "source_url"
+    case lastVerifiedOn = "last_verified_on"
     case ruleKind = "rule_kind"
     case windowDate = "window_date"
   }
@@ -21,12 +33,16 @@ struct ContactWindowRule: Codable, Sendable, Equatable {
 struct ContactWindowInput {
   var sport: String?
   var division: String?
+  var gender: String?
   var gradYear: Int?
   var today: Date = Date()
 }
 
 struct ContactWindowResult: Equatable {
+  /// Decides which library templates show. Open when we can't tell.
   let state: ContactWindowState
+  /// Unknown unless a rule that was checked against its source decided it.
+  var status: ContactStatus = .unknown
   let opensOn: Date?
   let rule: ContactWindowRule?
 }
@@ -61,11 +77,13 @@ enum ContactWindow {
       from: DateComponents(year: year, month: parsed.month, day: parsed.day))
   }
 
-  /// Most specific rule: exact (sport, division) → ("*", division) → nil.
-  private static func selectRule(_ rules: [ContactWindowRule],
-                                 sport: String?, division: String) -> ContactWindowRule? {
-    let sportKey = (sport ?? "").trimmingCharacters(in: .whitespaces).lowercased()
-    let forDivision = rules.filter { $0.division == division }
+  /// Most specific rule: exact (sport, division) → ("*", division) → nil. A rule for the
+  /// athlete's own gender beats one for everyone.
+  private static func selectRule(_ rules: [ContactWindowRule], input: ContactWindowInput,
+                                 division: String) -> ContactWindowRule? {
+    let sportKey = (input.sport ?? "").trimmingCharacters(in: .whitespaces).lowercased()
+    let matching = rules.filter { $0.division == division && ($0.gender == nil || $0.gender == input.gender) }
+    let forDivision = matching.filter { $0.gender != nil } + matching.filter { $0.gender == nil }
     return forDivision.first { $0.sport.lowercased() == sportKey && !sportKey.isEmpty }
       ?? forDivision.first { $0.sport == "*" }
   }
@@ -74,12 +92,16 @@ enum ContactWindow {
     guard let division = input.division, let gradYear = input.gradYear else {
       return ContactWindowResult(state: .open, opensOn: nil, rule: nil)
     }
-    guard let rule = selectRule(rules, sport: input.sport, division: division) else {
+    guard let rule = selectRule(rules, input: input, division: division) else {
       return ContactWindowResult(state: .open, opensOn: nil, rule: nil)
     }
     guard let opensOn = computeWindowOpenDate(rule, gradYear: gradYear) else {
-      return ContactWindowResult(state: .open, opensOn: nil, rule: rule)
+      let isOpen = rule.ruleKind == "unrestricted" && rule.isVerified
+      return ContactWindowResult(state: .open, status: isOpen ? .open : .unknown, opensOn: nil, rule: rule)
     }
-    return ContactWindowResult(state: input.today < opensOn ? .pre : .open, opensOn: opensOn, rule: rule)
+    let isBefore = input.today < opensOn
+    return ContactWindowResult(
+      state: isBefore ? .pre : .open, status: !rule.isVerified ? .unknown : isBefore ? .before : .open,
+      opensOn: opensOn, rule: rule)
   }
 }
