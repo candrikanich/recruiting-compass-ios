@@ -57,6 +57,16 @@ enum TermsOfServiceContent {
     "For price changes, the notice terms in Section 22(h) control over this section."
   ]
 
+  // MARK: - Section 11
+
+  static let minorsClause =
+    "Athletes aged 13 to 17 may use the Service only with the consent and supervision of a parent or legal guardian. " +
+    "A parent or guardian must agree to these Terms on the minor's behalf by confirming the minor's account, " +
+    "either through the link we email them or in the app, or by inviting the minor to their family from an " +
+    "account with a verified email address. The parent or guardian is the responsible party for the minor's " +
+    "account and use of the Service, and any agreement to arbitration or other provisions in these Terms is " +
+    "entered into by that parent or guardian on the minor's behalf."
+
   // MARK: - Section 12
 
   static let arbitrationClauses = [
@@ -259,7 +269,8 @@ enum TermsOfServiceContent {
   static var allText: String {
     let groups: [[String]] = [
       [privacyPreamble],
-      agreementClauses, disclaimerClauses, limitationsClauses, modificationsClauses, arbitrationClauses,
+      agreementClauses, disclaimerClauses, limitationsClauses, modificationsClauses, [minorsClause],
+      arbitrationClauses,
       terminationClauses, userContentClauses, emailClauses, indemnificationClauses, fitSignalsClauses,
       subscriptionClauses, [paymentPartiesIntro], paymentParties, [iosHeading, iosIntro], iosTerms,
       [fitSignalsHeading, subscriptionsHeading, contactHeading]

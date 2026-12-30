@@ -110,6 +110,10 @@ struct FamilyManagementParentView: View {
         .frame(minHeight: 44)
       }
 
+      if viewModel.isInvitingAthlete {
+        InviteConsentNotice()
+      }
+
       HStack(spacing: FamilyConstants.Spacing.small) {
         TextField(
           "name@example.com",

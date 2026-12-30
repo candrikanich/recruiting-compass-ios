@@ -62,6 +62,8 @@ final class SendProfileCopyTests: XCTestCase {
         I'd like to share my recruiting profile with you:
         \(url.absoluteString)
 
+        What would you want to see from me next?
+
         Thank you,
         Sam Carter
         """)
@@ -74,6 +76,7 @@ final class SendProfileCopyTests: XCTestCase {
         )
         XCTAssertTrue(body.contains("share Sam Carter's recruiting profile"), body)
         XCTAssertTrue(body.hasSuffix("Thank you,\nPat Carter"), body)
+        XCTAssertFalse(body.contains("What would you want"), body)
     }
 
     func testEmailBodyDoesNotDoubleCoachWhenItIsSavedInTheLastName() {
