@@ -148,9 +148,9 @@ struct CoachDetailHeader: View {
 #Preview {
   CoachDetailHeader(
     coach: Coach(
-      id: "1", firstName: "Chris", lastName: "Andrikanich",
-      email: "chris@andrikanich.com", phone: "2164060955", position: "head",
-      schoolId: "school-1", twitterHandle: "@alphabet", instagramHandle: "@candrikanich",
+      id: "1", firstName: "Jane", lastName: "Smith",
+      email: "coach@example.com", phone: "555-123-4567", position: "head",
+      schoolId: "school-1", twitterHandle: "@coachsmith", instagramHandle: "@coachsmith",
       createdAt: "2025-01-01T00:00:00Z", updatedAt: "2026-01-15T10:00:00Z"
     ),
     school: nil
