@@ -43,10 +43,10 @@ final class TermsOfServiceE2ETests: XCTestCase {
     XCTAssertTrue(screen.firstNameField.waitForExistence(timeout: 3), "Should return to signup form after dismissing Terms")
   }
 
-  /// ios#770 / ios#811 / web#2268: the screen shows Terms revision 2026-12-23, the Apple-only §22(f), the plan prices and
+  /// ios#770 / ios#811 / web#2268: the screen shows Terms revision 2026-12-29, the Apple-only §22(f), the plan prices and
   /// the iOS-app terms, and never mentions Stripe.
   @MainActor
-  func testTermsScreenShowsDecember23RevisionAppleOnlyRefundsAndPlanPrices() throws {
+  func testTermsScreenShowsDecember29RevisionAppleOnlyRefundsAndPlanPrices() throws {
     screen.navigateToSignup()
     screen.selectRole(.parent)
     XCTAssertTrue(screen.firstNameField.waitForExistence(timeout: 5), "Signup form should be visible")

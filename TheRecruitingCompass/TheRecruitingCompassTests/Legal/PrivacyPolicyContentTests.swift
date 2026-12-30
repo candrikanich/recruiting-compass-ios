@@ -70,10 +70,10 @@ final class PrivacyPolicyContentTests: XCTestCase {
         "deleted sooner."))
   }
 
-  func testTermsRevisionIsDecember23_2026() {
+  func testTermsRevisionIsDecember29_2026() {
     let parts = Calendar(identifier: .gregorian).dateComponents(
       [.year, .month, .day], from: LegalRevision.termsLastUpdated)
-    XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 12, 23])
+    XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 12, 29])
   }
 
   /// Mirrors web privacyCopy.spec.ts "privacy policy copy: public profile and visitors" (web#2042).
