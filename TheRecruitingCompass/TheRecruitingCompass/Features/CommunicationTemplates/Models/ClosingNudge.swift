@@ -165,7 +165,6 @@ private extension NSRegularExpression {
   func firstMatch(_ text: String) -> NSRange? {
     firstMatch(in: text, range: NSRange(text.startIndex..., in: text))?.range
   }
-  func matches(_ text: String) -> Bool { firstMatch(text) != nil }
   func allMatches(_ text: String) -> [NSRange] {
     matches(in: text, range: NSRange(text.startIndex..., in: text)).map(\.range)
   }
