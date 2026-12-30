@@ -1942,6 +1942,375 @@
         "without": ["gradYear", "position"],
         "expected": "Coach Delgado, thanks for offering to talk. Thursday at 6 PM ET works for me. I watched your last two games and liked how hard your team plays late.\n— Sam Rivera"
       }
+    ],
+    "hints": [
+      {
+        "name": "asks a question",
+        "scenario": "interest",
+        "text": "Coach Delgado, thanks for texting me. I watched your last two games and liked how hard your team plays late. What do you look for in a first-year player?\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late."
+        },
+        "expected": []
+      },
+      {
+        "name": "asks for a call",
+        "scenario": "interest",
+        "text": "Coach Delgado, thanks for texting me. I watched your last two games and liked how hard your team plays late. Could we talk Thursday at 6 PM ET?\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late.",
+          "callTime": "Thursday at 6 PM ET"
+        },
+        "expected": []
+      },
+      {
+        "name": "only the program line",
+        "scenario": "interest",
+        "text": "Coach Delgado, thanks for texting me. I watched your last two games and liked how hard your team plays late.\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late."
+        },
+        "expected": ["noNextStep"]
+      },
+      {
+        "name": "very short with no next step",
+        "scenario": "interest",
+        "text": "Coach Delgado, thanks for texting me. I like your team.\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I like your team."
+        },
+        "expected": ["short"]
+      },
+      {
+        "name": "very short with a question",
+        "scenario": "interest",
+        "text": "Thanks Coach! When can we talk?",
+        "answers": {},
+        "expected": []
+      },
+      {
+        "name": "the signature doesn't make a short reply long",
+        "scenario": "interest",
+        "text": "Thanks Coach!\n— Sam Rivera, 2028 SS/3B, Northfield HS, Northfield OH",
+        "answers": {},
+        "expected": ["short"]
+      },
+      {
+        "name": "a question from the form with no question mark still counts",
+        "scenario": "interest",
+        "text": "Coach Delgado, thanks for texting me. I watched your last two games and liked how hard your team plays late. Tell me what you look for in a first-year player.\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late.",
+          "questionBack": "Tell me what you look for in a first-year player."
+        },
+        "expected": []
+      },
+      {
+        "name": "a question that was edited out doesn't count",
+        "scenario": "interest",
+        "text": "Coach Delgado, thanks for texting me. I watched your last two games and liked how hard your team plays late.\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late.",
+          "questionBack": "What do you look for?"
+        },
+        "expected": ["noNextStep"]
+      },
+      {
+        "name": "a question mark inside a link isn't a question",
+        "scenario": "interest",
+        "text": "Coach Delgado, thanks for texting me. I watched your last two games and liked how hard your team plays late. Here is my film: https://hudl.example/watch?v=1\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late."
+        },
+        "expected": ["noNextStep"]
+      },
+      {
+        "name": "a promise is a next step",
+        "scenario": "interest",
+        "text": "Coach Delgado, thanks for texting me. I watched your last two games and liked how hard your team plays late. I’ll send my schedule tonight.\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late."
+        },
+        "expected": []
+      },
+      {
+        "name": "let me know is a next step",
+        "scenario": "interest",
+        "text": "Coach Delgado, thanks for texting me. I watched your last two games and liked how hard your team plays late. Let me know what works for you.\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late."
+        },
+        "expected": []
+      },
+      {
+        "name": "saying yes to a call is a next step",
+        "scenario": "callConfirm",
+        "text": "Yes Coach, 6 works.",
+        "answers": {},
+        "expected": []
+      },
+      {
+        "name": "offering another time",
+        "scenario": "callAlternative",
+        "text": "Coach Delgado, thanks for offering to talk. I can't make that time. Friday at 5 PM ET is open. I watched your last two games and liked how hard your team plays late.\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late.",
+          "callTime": "Friday at 5 PM ET"
+        },
+        "expected": []
+      },
+      {
+        "name": "an invite with nothing asked",
+        "scenario": "invite",
+        "text": "Coach Delgado, thanks for the invite to your June camp. I watched your last two games and liked how hard your team plays late.\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late."
+        },
+        "expected": ["noNextStep"]
+      },
+      {
+        "name": "a two-sentence answer",
+        "scenario": "question",
+        "text": "Coach Delgado, thanks for reaching out. My GPA is 3.68. I got a 29 on the ACT. I watched your last two games and liked how hard your team plays late. Could we talk Thursday at 6 PM ET?\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late.",
+          "callTime": "Thursday at 6 PM ET"
+        },
+        "expected": []
+      },
+      {
+        "name": "a three-sentence answer",
+        "scenario": "question",
+        "text": "Coach Delgado, thanks for reaching out. My GPA is 3.68. I got a 29 on the ACT. I want to study nursing. I watched your last two games and liked how hard your team plays late. Could we talk Thursday at 6 PM ET?\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late.",
+          "callTime": "Thursday at 6 PM ET"
+        },
+        "expected": ["longAnswer"]
+      },
+      {
+        "name": "a long answer with no next step gets both",
+        "scenario": "question",
+        "text": "Coach Delgado, thanks for reaching out. My GPA is 3.68. I got a 29 on the ACT. I want to study nursing. I watched your last two games and liked how hard your team plays late.\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late."
+        },
+        "expected": ["noNextStep", "longAnswer"]
+      },
+      {
+        "name": "a long program line isn't a long answer",
+        "scenario": "question",
+        "text": "Coach Delgado, thanks for reaching out. My GPA is 3.68. You play fast. You play hard. You never quit. Can we talk?\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "You play fast. You play hard. You never quit."
+        },
+        "expected": []
+      },
+      {
+        "name": "a reworded program line gets the benefit of the doubt",
+        "scenario": "question",
+        "text": "Coach Delgado, thanks for reaching out. My GPA is 3.68. I got a 29 on the ACT. Your team plays hard. Can we talk?\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late."
+        },
+        "expected": []
+      },
+      {
+        "name": "times, titles and initials don't end a sentence",
+        "scenario": "question",
+        "text": "Coach Delgado, thanks for reaching out. We play St. Mary at 6 p.m. on Friday vs. a team from D.C. in Dr. Hill Park. My coach is J. Webb. I watched your last two games and liked how hard your team plays late. Can you make it?\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late."
+        },
+        "expected": []
+      },
+      {
+        "name": "no capitals still counts sentences",
+        "scenario": "question",
+        "text": "Coach Delgado, thanks for reaching out. my gpa is 3.68. i got a 29. i want to study nursing. I watched your last two games and liked how hard your team plays late. can we talk?\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late."
+        },
+        "expected": ["longAnswer"]
+      },
+      {
+        "name": "new lines end sentences too",
+        "scenario": "question",
+        "text": "Coach Delgado, thanks for reaching out.\nMy GPA is 3.68\nI got a 29\nI want to study nursing\nI watched your last two games and liked how hard your team plays late.\nCan we talk?\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late."
+        },
+        "expected": ["longAnswer"]
+      },
+      {
+        "name": "only an answer can be too long",
+        "scenario": "interest",
+        "text": "Coach Delgado, thanks for texting me. I play short. I also pitch. I run track. I watched your last two games and liked how hard your team plays late. Can we talk?\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late."
+        },
+        "expected": []
+      },
+      {
+        "name": "nothing written yet",
+        "scenario": "interest",
+        "text": "",
+        "answers": {},
+        "expected": []
+      },
+      {
+        "name": "asks to talk with no question mark",
+        "scenario": "interest",
+        "text": "Coach Delgado, thanks for texting me. I watched your last two games and liked how hard your team plays late. Can we talk Thursday\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late."
+        },
+        "expected": []
+      },
+      {
+        "name": "asks when with no question mark",
+        "scenario": "interest",
+        "text": "Coach Delgado, thanks for texting me. I watched your last two games and liked how hard your team plays late. when can we talk\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late."
+        },
+        "expected": []
+      },
+      {
+        "name": "says when they're free",
+        "scenario": "interest",
+        "text": "Coach Delgado, thanks for texting me. I watched your last two games and liked how hard your team plays late. I'm free Thursday at 6.\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late."
+        },
+        "expected": []
+      },
+      {
+        "name": "would love a call",
+        "scenario": "interest",
+        "text": "Coach Delgado, thanks for texting me. I watched your last two games and liked how hard your team plays late. I'd love to set up a call.\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late."
+        },
+        "expected": []
+      },
+      {
+        "name": "a promise without the apostrophe",
+        "scenario": "interest",
+        "text": "Coach Delgado, thanks for texting me. I watched your last two games and liked how hard your team plays late. Ill send my film tonight.\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late."
+        },
+        "expected": []
+      },
+      {
+        "name": "a promise spelled out",
+        "scenario": "interest",
+        "text": "Coach Delgado, thanks for texting me. I watched your last two games and liked how hard your team plays late. I will email you my schedule.\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late."
+        },
+        "expected": []
+      },
+      {
+        "name": "will be there",
+        "scenario": "interest",
+        "text": "Coach Delgado, thanks for texting me. I watched your last two games and liked how hard your team plays late. I'll be at your camp Saturday.\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late."
+        },
+        "expected": []
+      },
+      {
+        "name": "a plan for later isn't a next step",
+        "scenario": "interest",
+        "text": "Coach Delgado, thanks for texting me. I watched your last two games and liked how hard your team plays late. I'll graduate in 2028.\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late."
+        },
+        "expected": ["noNextStep"]
+      },
+      {
+        "name": "a question typed after the signature",
+        "scenario": "interest",
+        "text": "Coach Delgado, thanks for texting me. I watched your last two games and liked how hard your team plays late.\n— Sam Rivera, 2028 SS/3B What should I work on?",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late."
+        },
+        "expected": []
+      },
+      {
+        "name": "a next step doesn't make the answer long",
+        "scenario": "question",
+        "text": "Coach Delgado, thanks for reaching out. My GPA is 3.68. I got a 29 on the ACT. I watched your last two games and liked how hard your team plays late. Let me know when you can talk.\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late."
+        },
+        "expected": []
+      },
+      {
+        "name": "a half-typed question doesn't make the answer long",
+        "scenario": "question",
+        "text": "Coach Delgado, thanks for reaching out. My GPA is 3.68. I got a 29 on the ACT. I watched your last two games and liked how hard your team plays late. Coul\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late."
+        },
+        "expected": ["noNextStep"]
+      },
+      {
+        "name": "a greeting isn't part of the answer",
+        "scenario": "question",
+        "text": "Hey Coach! Thanks for reaching out! My GPA is 3.68. I got a 29 on the ACT. I watched your last two games and liked how hard your team plays late. Can we talk?\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late."
+        },
+        "expected": []
+      },
+      {
+        "name": "a closing thanks isn't part of the answer",
+        "scenario": "question",
+        "text": "Coach Delgado, thanks for reaching out. My GPA is 3.68. I got a 29 on the ACT. I watched your last two games and liked how hard your team plays late. Can we talk? Thanks!\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late."
+        },
+        "expected": []
+      },
+      {
+        "name": "a reworded thank-you isn't part of the answer",
+        "scenario": "question",
+        "text": "Great to hear from you Coach. My GPA is 3.68. I got a 29 on the ACT. I watched your last two games and liked how hard your team plays late. Can we talk?\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late."
+        },
+        "expected": []
+      },
+      {
+        "name": "height and weight is one sentence",
+        "scenario": "question",
+        "text": "Coach Delgado, thanks for reaching out. I'm 6 ft. 1 in. and 180 lbs. I run a 4.6. I watched your last two games and liked how hard your team plays late. Can we talk?\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late."
+        },
+        "expected": []
+      },
+      {
+        "name": "a short month doesn't end a sentence",
+        "scenario": "question",
+        "text": "Coach Delgado, thanks for reaching out. My next game is Sept. 14. It starts at 6. I watched your last two games and liked how hard your team plays late. Can you make it?\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late."
+        },
+        "expected": []
+      },
+      {
+        "name": "a long answer with a reworded program line",
+        "scenario": "question",
+        "text": "Coach Delgado, thanks for reaching out. My GPA is 3.68. I got a 29 on the ACT. I want to study nursing. I play short. Your team plays hard. Can we talk?\n— Sam Rivera, 2028 SS/3B",
+        "answers": {
+          "programDetail": "I watched your last two games and liked how hard your team plays late."
+        },
+        "expected": ["longAnswer"]
+      }
     ]
   },
   "standouts": [
