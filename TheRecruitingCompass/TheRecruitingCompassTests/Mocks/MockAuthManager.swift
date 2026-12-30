@@ -80,10 +80,15 @@ class MockAuthManager: AuthManaging {
     if shouldThrowBiometricAuthError { throw mockBiometricError }
   }
 
+  /// Runs while a sign-in or sign-up is in flight, before it publishes.
+  var onLogin: (() -> Void)?
+  var onSignup: (() -> Void)?
+
   // MARK: - AuthManaging Methods
 
   func login(email: String, password: String, captchaToken: String, beforePublish: (() async throws -> Void)? = nil) async throws {
     loginCallCount += 1
+    onLogin?()
     capturedLoginCaptchaToken = captchaToken
 
     if shouldThrowLoginError {
@@ -171,6 +176,7 @@ class MockAuthManager: AuthManaging {
     beforePublish: (() async throws -> Void)? = nil
   ) async throws {
     signupCallCount += 1
+    onSignup?()
     capturedSignupMarketingEmailOptIn = marketingEmailOptIn
     capturedSignupCaptchaToken = captchaToken
     capturedSignupGraduationYear = graduationYear

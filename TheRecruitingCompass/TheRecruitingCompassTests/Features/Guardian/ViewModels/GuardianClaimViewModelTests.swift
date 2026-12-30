@@ -64,6 +64,7 @@ final class GuardianClaimViewModelTests: XCTestCase {
       expiresAt: Int(Date().timeIntervalSince1970) + 3600, refreshToken: "refresh",
       user: guardianUser))
 
+    sut.consentAccepted = true
     await sut.confirm()
 
     XCTAssertEqual(mockAuthManager.loginCallCount, 0)
@@ -83,6 +84,7 @@ final class GuardianClaimViewModelTests: XCTestCase {
     sut.loginEmail = "guardian@example.com"
     sut.loginPassword = "Password123"
 
+    sut.consentAccepted = true
     await sut.confirm()
 
     XCTAssertEqual(mockAuthManager.loginCallCount, 1)
@@ -107,6 +109,7 @@ final class GuardianClaimViewModelTests: XCTestCase {
     mockGuardianService.shouldThrowAcceptClaimError = true
     mockGuardianService.mockErrorToThrow = GuardianServiceError.server(403, message: "This link was sent to a different email.")
 
+    sut.consentAccepted = true
     await sut.confirm()
 
     XCTAssertEqual(sut.errorMessage, "This link was sent to a different email.")
@@ -130,6 +133,7 @@ final class GuardianClaimViewModelTests: XCTestCase {
       expiresAt: Int(Date().timeIntervalSince1970) + 3600, refreshToken: "refresh",
       user: playerUser))
 
+    sut.consentAccepted = true
     await sut.confirm()
 
     XCTAssertFalse(sut.isAuthenticatedAsGuardian)
@@ -149,7 +153,7 @@ final class GuardianClaimViewModelTests: XCTestCase {
     sut.signupLastName = "Guardian"
     sut.signupPassword = "Password123"
     sut.signupConfirmPassword = "Password123"
-    sut.signupAgreeToTerms = true
+    sut.consentAccepted = true
   }
 
   /// A guardian who signs up without `skipVerificationEmail` gets a solo family from the server
@@ -190,12 +194,13 @@ final class GuardianClaimViewModelTests: XCTestCase {
 
   func testCreateAccountWithoutAgreeingToTermsDoesNotSignUp() async {
     await loadClaimAndFillSignup()
-    sut.signupAgreeToTerms = false
+    sut.consentAccepted = false
 
     await sut.createAccountAndConfirm()
 
     XCTAssertEqual(mockAuthManager.signupCallCount, 0)
-    XCTAssertEqual(sut.errorMessage, "Please agree to the Terms and Privacy Policy on your athlete's behalf")
+    XCTAssertNil(sut.errorMessage)
+    XCTAssertEqual(sut.consentError, "Please tick the box to confirm Alex Player's account.")
   }
 
   func testCreateAccountWithBlankNameDoesNotSignUp() async {
