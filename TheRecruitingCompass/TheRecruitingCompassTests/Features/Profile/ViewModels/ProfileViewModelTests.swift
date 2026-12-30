@@ -230,6 +230,53 @@ final class ProfileViewModelTests: XCTestCase {
     XCTAssertFalse(isOff)
   }
 
+  // MARK: - Done on the profile sheet
+
+  func testFinishPersonalInfo_savesATypedName_thenCloses() async {
+    viewModel.loadInitialState()
+    viewModel.fullName = "New Name"
+    XCTAssertTrue(viewModel.hasUnsavedPersonalInfo)
+
+    let closes = await viewModel.finishPersonalInfo()
+
+    XCTAssertTrue(closes)
+    XCTAssertEqual(mockProfileService.lastFullName, "New Name")
+    XCTAssertEqual(authManager.user?.fullName, "New Name")
+    XCTAssertFalse(viewModel.hasUnsavedPersonalInfo)
+  }
+
+  func testFinishPersonalInfo_nothingChanged_closesWithoutSaving() async {
+    viewModel.loadInitialState()
+
+    let closes = await viewModel.finishPersonalInfo()
+
+    XCTAssertTrue(closes)
+    XCTAssertEqual(mockProfileService.updatePersonalInfoCallCount, 0)
+  }
+
+  func testFinishPersonalInfo_failedSave_staysOpenAndSaysSo() async {
+    viewModel.loadInitialState()
+    viewModel.fullName = "New Name"
+    mockProfileService.shouldThrowOnUpdatePersonalInfo = true
+
+    let closes = await viewModel.finishPersonalInfo()
+
+    XCTAssertFalse(closes)
+    XCTAssertEqual(viewModel.personalInfoMessage?.isSuccess, false)
+  }
+
+  func testFinishPersonalInfo_clearedName_staysOpenAndAsksForIt() async {
+    authManager.user = userMock().withProfile(fullName: "Jane", dateOfBirth: nil, profilePhotoUrl: nil)
+    viewModel.loadInitialState()
+    viewModel.fullName = "  "
+
+    let closes = await viewModel.finishPersonalInfo()
+
+    XCTAssertFalse(closes)
+    XCTAssertEqual(viewModel.personalInfoMessage?.text, "Enter your full name.")
+    XCTAssertEqual(mockProfileService.updatePersonalInfoCallCount, 0)
+  }
+
   func testSavePersonalInfo_emptyDob_passedAsNil() async {
     viewModel.fullName = "Jane"
     viewModel.dateOfBirth = ""

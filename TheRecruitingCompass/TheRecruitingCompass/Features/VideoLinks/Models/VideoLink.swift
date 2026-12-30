@@ -46,6 +46,8 @@ enum VideoLinkHealth: String, Codable, Sendable {
 }
 
 struct VideoLink: Codable, Identifiable, Sendable, Equatable {
+  static var lengthTip: String { String(localized: "Keep your highlight under 2 minutes.") }
+
   let id: String
   let userId: String
   let familyUnitId: String?

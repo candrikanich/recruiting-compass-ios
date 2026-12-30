@@ -1,7 +1,9 @@
 import SwiftUI
 
-/// Player details for the athlete on screen, presented where someone is asked for a missing graduation year.
+/// Player details for the athlete on screen, presented where someone is asked for a missing detail.
 struct PlayerDetailsSheet: View {
+  var initialTab: PlayerDetailsTab = .basics
+
   @Environment(AuthManager.self) private var authManager
   @Environment(FamilyManager.self) private var familyManager
   @Environment(\.dismiss) private var dismiss
@@ -14,6 +16,7 @@ struct PlayerDetailsSheet: View {
           preferenceService: PreferenceServiceImpl(supabaseManager: .shared),
           userRole: authManager.user?.role ?? .player,
           targetUserId: targetUserId,
+          initialTab: initialTab,
           onDone: { dismiss() }
         )
       } else {

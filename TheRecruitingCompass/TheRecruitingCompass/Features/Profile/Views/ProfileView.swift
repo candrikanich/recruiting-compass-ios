@@ -13,8 +13,15 @@ struct ProfileView: View {
 
     private let preferenceService: any PreferenceManaging
 
-    init(preferenceService: any PreferenceManaging = PreferenceServiceImpl(supabaseManager: .shared)) {
+    /// Set when presented as a sheet. Done saves first, so whoever reloads on close sees the change.
+    private let onClose: (() -> Void)?
+
+    init(
+        preferenceService: any PreferenceManaging = PreferenceServiceImpl(supabaseManager: .shared),
+        onClose: (() -> Void)? = nil
+    ) {
         self.preferenceService = preferenceService
+        self.onClose = onClose
     }
 
     private var user: User? { authManager.user }
@@ -33,6 +40,22 @@ struct ProfileView: View {
         }
         .navigationTitle("My profile")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if let onClose {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel", action: onClose)
+                        .disabled(viewModel.isSavingPersonalInfo)
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") {
+                        Task { if await viewModel.finishPersonalInfo() { onClose() } }
+                    }
+                    .disabled(viewModel.isSavingPersonalInfo)
+                }
+            }
+        }
+        .interactiveDismissDisabled(
+            onClose != nil && (viewModel.isSavingPersonalInfo || viewModel.hasUnsavedPersonalInfo))
         .navigationDestination(for: ProfileDestination.self) { destination in
             switch destination {
             case .playerDetails:

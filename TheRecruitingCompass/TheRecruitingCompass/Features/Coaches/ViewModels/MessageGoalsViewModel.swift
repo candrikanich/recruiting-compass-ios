@@ -130,10 +130,13 @@ final class MessageGoalsViewModel {
   var hasEmail: Bool { composer.mailtoURL() != nil }
   var hasPhone: Bool { composer.smsURL() != nil }
 
-  /// Only an update and a thank-you have a text to send when there's no email address.
+  var canDirectMessage: Bool { composer.instagramURL != nil && assembled[Self.directIntroSlug] != nil }
+  private static let directIntroSlug = "intro-dm"
+
+  /// Without an email address: the intro has a direct message, the others a text.
   private var available: [MessageGoal] {
     if hasEmail { return MessageGoal.allCases }
-    return hasPhone ? [.update, .thanks] : []
+    return (canDirectMessage ? [.intro] : []) + (hasPhone ? [.update, .thanks] : [])
   }
 
   var suggested: MessageGoal? {
@@ -255,6 +258,7 @@ final class MessageGoalsViewModel {
   var channels: [Channel] {
     let texts = start == .own || choice?.text != nil
     return (hasEmail ? [.email] : []) + (hasPhone && texts ? [.text] : [])
+      + (canDirectMessage && start == .goal(.intro) ? [.dm] : [])
   }
 
   /// What still holds this message, in plain words.
@@ -285,7 +289,7 @@ final class MessageGoalsViewModel {
   // MARK: - Actions
 
   func begin(_ next: MessageGoal) {
-    open(.goal(next), channel: hasEmail ? .email : .text)
+    open(.goal(next), channel: hasEmail ? .email : next == .intro ? .dm : .text)
     if next == .intro {
       choices.event = introEvents.first?.id.map(EventChoice.saved)
       choices.timeZone = CallTimeZone(identifier: TimeZone.current.identifier)?.rawValue ?? ""
@@ -361,7 +365,8 @@ final class MessageGoalsViewModel {
       return
     }
     let introSlug = choices.rosterNeed ? Self.rosterNeedSlug : "intro"
-    let slug = start == .goal(.intro) ? introSlug : (channel == .text ? choice?.text : choice?.email)
+    let slug = channel == .dm ? Self.directIntroSlug
+      : start == .goal(.intro) ? introSlug : (channel == .text ? choice?.text : choice?.email)
     guard let slug, let template = assembledTemplate(slug) ?? template(slug) else {
       composer.selectTemplate(nil, channel: channel, answers: answers)
       failure = String(localized: "Couldn't load this message. Close it and try again.")
@@ -371,12 +376,27 @@ final class MessageGoalsViewModel {
       template, channel: channel, wording: wording(for: slug),
       labels: slug == "update" ? ["updateHook": String(localized: "Your new results")] : [:],
       looksAhead: start != .goal(.thanks) && start != .goal(.update),
+      closingStarters: closingStarters(for: slug),
       answers: answers, eventId: eventId ?? (isAboutEvent ? invited?.id : nil))
     composer.seedStarters(isParent: isParent)
   }
 
   /// The intro keeps its event while another closing is picked, but only an invitation is about it.
-  private var isAboutEvent: Bool { start != .goal(.intro) || closing == .event }
+  private var isAboutEvent: Bool {
+    start != .goal(.intro) || (closing == .event && composer.channel != .dm)
+  }
+
+  /// Questions to end a first text or direct message with; none for anything else.
+  private func closingStarters(for slug: String) -> [String] {
+    let channel: FirstContact.Channel
+    switch slug {
+    case Self.directIntroSlug: channel = .dm
+    case TemplateChoice.updateText(isFirstText: true): channel = .text
+    default: return []
+    }
+    return FirstContact.closingStarters(
+      channel: channel, canCall: composer.contactStatus == .open, schoolName: composer.schoolName ?? "")
+  }
 
   private func assembledTemplate(_ slug: String) -> CommunicationTemplate? {
     guard let message = assembled[slug] else { return nil }
@@ -414,15 +434,16 @@ final class MessageGoalsViewModel {
   func handedOff() {
     guard let start else { return }
     var addOns: [String] = []
-    if start == .goal(.intro), choices.referred { addOns = ["referred"] }
+    let isEmailIntro = start == .goal(.intro) && composer.channel == .email
+    if isEmailIntro, choices.referred { addOns = ["referred"] }
     if start == .goal(.update), !choices.injury, composer.channel == .email {
       addOns = AssembledMessage.UpdateItem.allCases.filter(choices.items.contains).map(\.rawValue)
     }
     let variant: String?
     if case .goal = start { variant = composer.selectedTemplate?.slug } else { variant = start.analyticsName }
     MessageGoalAnalytics.handedOff(
-      goal: start.analyticsName, channel: composer.channel == .email ? "email" : "text",
+      goal: start.analyticsName, channel: composer.channel.rawValue,
       variant: variant, addOns: addOns,
-      intro: start == .goal(.intro) ? (closing: closing.rawValue, standout: standoutKind) : nil)
+      intro: isEmailIntro ? (closing: closing.rawValue, standout: standoutKind) : nil)
   }
 }

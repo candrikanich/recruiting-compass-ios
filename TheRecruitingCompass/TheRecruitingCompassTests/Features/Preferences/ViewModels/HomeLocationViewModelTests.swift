@@ -95,6 +95,23 @@ final class HomeLocationViewModelTests: XCTestCase {
     XCTAssertEqual(viewModel.saveStatus, .idle)
   }
 
+  func testTyping_countsAsSaving_beforeTheAutosaveRuns() {
+    XCTAssertFalse(viewModel.isSaving)
+    viewModel.city = "Mesa"
+    XCTAssertTrue(viewModel.isSaving, "Done waits on this, so closing can't miss the change")
+  }
+
+  func testSaveLocation_withANewerEditWaiting_isStillSaving() async {
+    viewModel.city = "Mesa"
+    mockService.savePreferencesGate = { [viewModel] in
+      await MainActor.run { viewModel?.state = "AZ" }
+    }
+
+    await viewModel.saveLocation()
+
+    XCTAssertTrue(viewModel.isSaving)
+  }
+
   // MARK: - Geocoding Tests
 
   func testGeocodeAddress_WhenSuccessful_UpdatesCoordinates() async {

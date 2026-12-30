@@ -177,8 +177,31 @@ final class ProfileViewModel {
         !fullName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
+    var hasUnsavedPersonalInfo: Bool {
+        guard let user = authManager.user else { return false }
+        return fullName.trimmingCharacters(in: .whitespacesAndNewlines) != (user.fullName ?? "")
+            || dateOfBirth.trimmingCharacters(in: .whitespacesAndNewlines) != (user.dateOfBirth ?? "")
+    }
+
+    /// Saves what was typed before the page closes. False when it has to stay open to say what went wrong.
+    func finishPersonalInfo() async -> Bool {
+        guard hasUnsavedPersonalInfo else { return true }
+        guard isPersonalInfoValid else {
+            personalInfoMessage = .error("Enter your full name.")
+            return false
+        }
+        return await storePersonalInfo()
+    }
+
     func savePersonalInfo() async {
-        guard isPersonalInfoValid, !isSavingPersonalInfo else { return }
+        guard await storePersonalInfo() else { return }
+        personalInfoMessage = .success("Saved!")
+        try? await Task.sleep(for: .seconds(2))
+        if personalInfoMessage?.isSuccess == true { personalInfoMessage = nil }
+    }
+
+    private func storePersonalInfo() async -> Bool {
+        guard isPersonalInfoValid, !isSavingPersonalInfo else { return false }
         isSavingPersonalInfo = true
         personalInfoMessage = nil
         dateOfBirthError = nil
@@ -206,9 +229,7 @@ final class ProfileViewModel {
                 Analytics.applyConsent(optOut: true)
                 return updated.withAnalyticsOptOut(true)
             }
-            personalInfoMessage = .success("Saved!")
-            try? await Task.sleep(for: .seconds(2))
-            personalInfoMessage = nil
+            return true
         } catch ProfileServiceError.dateOfBirth(let message) {
             logger.error("Personal info save rejected the date of birth")
             dateOfBirthError = message
@@ -216,6 +237,7 @@ final class ProfileViewModel {
             logger.error("Personal info save failed: \(error.localizedDescription)")
             personalInfoMessage = .error("Failed to save. Please try again.")
         }
+        return false
     }
 
     // MARK: - Section 3: Email

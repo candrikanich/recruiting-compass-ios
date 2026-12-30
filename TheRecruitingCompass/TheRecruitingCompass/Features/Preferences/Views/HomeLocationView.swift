@@ -3,8 +3,11 @@ import SwiftUI
 struct HomeLocationView: View {
   @State private var viewModel: HomeLocationViewModel
   @FocusState private var focusedField: String?
+  /// Set when presented as a sheet. Waits for a pending save, so whoever reloads on close sees the change.
+  private let onDone: (() -> Void)?
 
-  init(preferenceService: PreferenceManaging, targetUserId: String? = nil) {
+  init(preferenceService: PreferenceManaging, targetUserId: String? = nil, onDone: (() -> Void)? = nil) {
+    self.onDone = onDone
     _viewModel = State(initialValue: HomeLocationViewModel(
       preferenceService: preferenceService, targetUserId: targetUserId))
   }
@@ -155,7 +158,14 @@ struct HomeLocationView: View {
       ToolbarItem(placement: .principal) {
         SaveStatusView(status: viewModel.saveStatus)
       }
+      if let onDone {
+        ToolbarItem(placement: .confirmationAction) {
+          Button("Done", action: onDone)
+            .disabled(viewModel.isSaving)
+        }
+      }
     }
+    .interactiveDismissDisabled(onDone != nil && viewModel.isSaving)
     .overlay {
       PreferenceLoadingOverlay(
         isLoading: viewModel.isLoading,

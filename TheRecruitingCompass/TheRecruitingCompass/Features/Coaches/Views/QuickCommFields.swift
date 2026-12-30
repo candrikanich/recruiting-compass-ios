@@ -137,13 +137,13 @@ struct QuickCommAddMetricCTA: View {
   }
 }
 
-/// Editable message area (Step 2) plus, for text messages, a 160-char counter that turns red
-/// when over the SMS cap. The rendered preview lives on its own screen (Step 3).
+/// Editable message area (Step 2) plus, when the channel has a limit, a counter that turns red
+/// when over it. The rendered preview lives on its own screen (Step 3).
 struct QuickCommBodyEditor: View {
   @Binding var text: String
-  let isTextMessage: Bool
   let characterCount: Int
-  let limit: Int
+  /// Nil for email, which has none.
+  let limit: Int?
   let overLimit: Bool
 
   var body: some View {
@@ -157,7 +157,7 @@ struct QuickCommBodyEditor: View {
         .padding(4)
         .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color(uiColor: .separator)))
         .accessibilityIdentifier("quickCommBodyEditor")
-      if isTextMessage {
+      if let limit {
         Text("\(characterCount)/\(limit)")
           .font(.brand(.caption2).monospacedDigit())
           .foregroundStyle(overLimit ? Color.errorRed : Color.secondary)
@@ -198,18 +198,19 @@ struct QuickCommBodyPreview: View {
 }
 
 struct QuickCommActionsSection: View {
-  let showEmail: Bool
-  let showText: Bool
+  let channel: QuickCommunicationViewModel.SendChannel
   let coachEmail: String
   let sendDisabled: Bool
   let onSendEmail: () -> Void
   let onSendText: () -> Void
+  let onSendDirectMessage: () -> Void
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       // Email/text sends respect the token/guardrail gate.
       Group {
-        if showEmail {
+        switch channel {
+        case .email:
           Button(action: onSendEmail) {
             Label("Send email", systemImage: "envelope.fill")
               .font(.brand(.body, weight: .medium))
@@ -219,9 +220,7 @@ struct QuickCommActionsSection: View {
           .buttonStyle(.borderedProminent)
           .accessibilityLabel(String(localized: "Send email to \(coachEmail)"))
           .accessibilityHint("Opens Mail to compose; the message is logged only when sent")
-        }
-
-        if showText {
+        case .text:
           Button(action: onSendText) {
             Label("Send text", systemImage: "message.fill")
               .font(.brand(.body, weight: .medium))
@@ -231,6 +230,18 @@ struct QuickCommActionsSection: View {
           .buttonStyle(.borderedProminent)
           .accessibilityLabel(String(localized: "Send text to coach"))
           .accessibilityHint("Opens Messages to compose; the message is logged only when sent")
+        case .dm:
+          Text("Your message is copied for you. Paste it in Instagram.")
+            .font(.brand(.caption))
+            .foregroundStyle(.secondary)
+          Button(action: onSendDirectMessage) {
+            Label("Copy and open Instagram", systemImage: "doc.on.doc.fill")
+              .font(.brand(.body, weight: .medium))
+              .frame(maxWidth: .infinity)
+              .padding(.vertical, 12)
+          }
+          .buttonStyle(.borderedProminent)
+          .accessibilityIdentifier("quickCommSendDirectMessage")
         }
       }
       .disabled(sendDisabled)
