@@ -468,7 +468,7 @@ final class FamilyManagementViewModel {
     }
 
     let email = inviteEmail.trimmingCharacters(in: .whitespaces)
-    let role = offersInviteRoleChoice ? inviteRole.rawValue : InviteRole.parent.rawValue
+    let role = effectiveInviteRole.rawValue
 
     isLoading = true
     errorMessage = nil
@@ -537,4 +537,13 @@ final class FamilyManagementViewModel {
     errorMessage = nil
   }
 
+}
+
+extension FamilyManagementViewModel {
+  /// The role the next invite is sent with.
+  private var effectiveInviteRole: InviteRole {
+    offersInviteRoleChoice ? inviteRole : .parent
+  }
+
+  var isInvitingAthlete: Bool { effectiveInviteRole == .player }
 }

@@ -29,6 +29,8 @@ struct InviteAthleteView: View {
               .formFieldStyle()
           }
 
+          InviteConsentNotice()
+
           if let error = viewModel.errorMessage {
             Text(error)
               .font(.brand(.caption))
