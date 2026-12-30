@@ -1,0 +1,618 @@
+{
+  "nudges": [
+    {
+      "name": "the phrase itself",
+      "text": "I posted new film. Looking forward to hearing from you.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": "I posted new film. What would be the best next step for me with your program?\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com"
+    },
+    {
+      "name": "I'm, straight apostrophe",
+      "text": "I posted new film. I'm looking forward to hearing from you!\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": "I posted new film. What would be the best next step for me with your program?\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com"
+    },
+    {
+      "name": "I'm, curly apostrophe",
+      "text": "I posted new film. I’m really looking forward to hearing from you soon.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": "I posted new film. What would be the best next step for me with your program?\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com"
+    },
+    {
+      "name": "I am",
+      "text": "I posted new film. I am looking forward to hearing back from you and your staff.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": "I posted new film. What would be the best next step for me with your program?\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com"
+    },
+    {
+      "name": "I look forward",
+      "text": "I posted new film. I look forward to hearing from you, Coach Smith.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": "I posted new film. What would be the best next step for me with your program?\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com"
+    },
+    {
+      "name": "your reply",
+      "text": "I posted new film. I look forward to your response.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": "I posted new film. What would be the best next step for me with your program?\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com"
+    },
+    {
+      "name": "all caps",
+      "text": "I posted new film. LOOKING FORWARD TO HEARING FROM YOU\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": "I posted new film. What would be the best next step for me with your program?\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com"
+    },
+    {
+      "name": "hope to hear",
+      "text": "I posted new film. I hope to hear from you soon.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": "I posted new film. What would be the best next step for me with your program?\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com"
+    },
+    {
+      "name": "can't wait, curly",
+      "text": "I posted new film. I can’t wait to hear from you.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": "I posted new film. What would be the best next step for me with your program?\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com"
+    },
+    {
+      "name": "one chance",
+      "text": "I posted new film. All I need is one chance.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": "I posted new film. What would be the best next step for me with your program?\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com"
+    },
+    {
+      "name": "a chance",
+      "text": "I posted new film. all i need is a chance to show you what I can do.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": "I posted new film. What would be the best next step for me with your program?\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com"
+    },
+    {
+      "name": "just need a chance",
+      "text": "I posted new film. I just need a chance.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": "I posted new film. What would be the best next step for me with your program?\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com"
+    },
+    {
+      "name": "only want a shot",
+      "text": "I posted new film. I only want one shot to prove myself.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": "I posted new film. What would be the best next step for me with your program?\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com"
+    },
+    {
+      "name": "all I'm asking for, curly",
+      "text": "I posted new film. All I’m asking for is an opportunity.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": "I posted new film. What would be the best next step for me with your program?\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com"
+    },
+    {
+      "name": "interested, straight",
+      "text": "I posted new film. Let me know if you're interested.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": "I posted new film. What would be the best next step for me with your program?\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com"
+    },
+    {
+      "name": "interested, curly",
+      "text": "I posted new film. Let me know if you’re interested!\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": "I posted new film. What would be the best next step for me with your program?\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com"
+    },
+    {
+      "name": "interested, no apostrophe",
+      "text": "I posted new film. let me know if youre interested\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": "I posted new film. What would be the best next step for me with your program?\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com"
+    },
+    {
+      "name": "interested, spelled out",
+      "text": "I posted new film. Please let me know if you are interested in me.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": "I posted new film. What would be the best next step for me with your program?\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com"
+    },
+    {
+      "name": "would be interested",
+      "text": "I posted new film. Let me know if you'd be interested.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": "I posted new film. What would be the best next step for me with your program?\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com"
+    },
+    {
+      "name": "any interest",
+      "text": "I posted new film. Let me know if you have any interest.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": "I posted new film. What would be the best next step for me with your program?\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com"
+    },
+    {
+      "name": "staff interested",
+      "text": "I posted new film. Let me know if your staff is interested or has any questions.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": "I posted new film. What would be the best next step for me with your program?\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com"
+    },
+    {
+      "name": "keeps the words before it",
+      "text": "Thank you for your time, and I look forward to hearing from you.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": "Thank you for your time. What would be the best next step for me with your program?\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com"
+    },
+    {
+      "name": "keeps the coach's name",
+      "text": "Coach Smith, let me know if you're interested.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": "Coach Smith, what would be the best next step for me with your program?\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com"
+    },
+    {
+      "name": "keeps an accented name",
+      "text": "Coach García, let me know if you're interested.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": "Coach García, what would be the best next step for me with your program?\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com"
+    },
+    {
+      "name": "an accented name after it",
+      "text": "Looking forward to hearing from you, Coach Peña.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": "What would be the best next step for me with your program?\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com"
+    },
+    {
+      "name": "thanks and",
+      "text": "Thank you for your time and I look forward to hearing from you.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": "Thank you for your time. What would be the best next step for me with your program?\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com"
+    },
+    {
+      "name": "curly apostrophe before it",
+      "text": "I’ve posted new film, and I look forward to hearing from you.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": "I’ve posted new film. What would be the best next step for me with your program?\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com"
+    },
+    {
+      "name": "does not split at St.",
+      "text": "I play for St. Mary's, so let me know if you're interested.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": "I play for St. Mary's. What would be the best next step for me with your program?\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com"
+    },
+    {
+      "name": "a sentence after it stays",
+      "text": "Let me know if you're interested. Go Tigers!\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": "What would be the best next step for me with your program? Go Tigers!\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com"
+    },
+    {
+      "name": "a film link after it",
+      "text": "Let me know if you're interested.\nFilm: https://example.com/watch?v=1\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": "What would be the best next step for me with your program?\nFilm: https://example.com/watch?v=1\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com"
+    },
+    {
+      "name": "no sign-off, just a name",
+      "text": "I posted new film. Looking forward to hearing from you\nSam Carter",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": "I posted new film. What would be the best next step for me with your program?\nSam Carter"
+    },
+    {
+      "name": "no signature",
+      "text": "Looking forward to hearing from you",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": "What would be the best next step for me with your program?"
+    },
+    {
+      "name": "a question much earlier",
+      "text": "How are you? I'm a 2028 shortstop. I play in Ohio. Let me know if you're interested.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": "How are you? I'm a 2028 shortstop. I play in Ohio. What would be the best next step for me with your program?\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com"
+    },
+    {
+      "name": "text message",
+      "text": "New film is up. Let me know if you're interested.\n— Sam, 2028 SS",
+      "channel": "text",
+      "contact": "open",
+      "limit": null,
+      "expected": "New film is up. What's the best next step for me?\n— Sam, 2028 SS"
+    },
+    {
+      "name": "before the contact date",
+      "text": "New film is up. Let me know if you're interested.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "pre",
+      "limit": null,
+      "expected": "New film is up. When you're able to reply, what would you want to see from me?\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com"
+    },
+    {
+      "name": "text before the contact date",
+      "text": "Let me know if you're interested.",
+      "channel": "text",
+      "contact": "pre",
+      "limit": null,
+      "expected": "When you can reply, what would you want to see?"
+    },
+    {
+      "name": "emoji before it",
+      "text": "New film is up 🎥 today. Let me know if you're interested 😊",
+      "channel": "text",
+      "contact": "open",
+      "limit": null,
+      "expected": "New film is up 🎥 today. What's the best next step for me?"
+    },
+    {
+      "name": "first question too long for a text",
+      "text": "Let me know if you're interested.\n— Sam",
+      "channel": "text",
+      "contact": "open",
+      "limit": 38,
+      "expected": "What would you want to see next?\n— Sam"
+    },
+    {
+      "name": "empty",
+      "text": "",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": null
+    },
+    {
+      "name": "only spaces",
+      "text": "  \n ",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": null
+    },
+    {
+      "name": "ends with a question",
+      "text": "What would you want to see from me next?\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": null
+    },
+    {
+      "name": "question right before it",
+      "text": "What should I work on? Looking forward to hearing from you.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": null
+    },
+    {
+      "name": "question after it",
+      "text": "Looking forward to hearing from you. What should I work on?\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": null
+    },
+    {
+      "name": "the phrase as a question",
+      "text": "Could you let me know if you're interested?\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": null
+    },
+    {
+      "name": "early in a long message",
+      "text": "Let me know if you're interested. I play short. I hit third. My film is new. My coach is Pat.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": null
+    },
+    {
+      "name": "looking forward to a camp",
+      "text": "I'm looking forward to your camp.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": null
+    },
+    {
+      "name": "looking forward to the season",
+      "text": "Looking forward to the season.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": null
+    },
+    {
+      "name": "good hearing from you",
+      "text": "It was great hearing from you.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": null
+    },
+    {
+      "name": "let me know something else",
+      "text": "Let me know if you need my transcript.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": null
+    },
+    {
+      "name": "an unrelated need",
+      "text": "I just need a new transcript.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": null
+    },
+    {
+      "name": "a chance to finish something",
+      "text": "I just need a chance to update my film.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": null
+    },
+    {
+      "name": "someone else's words",
+      "text": "My coach says all I need is one chance.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": null
+    },
+    {
+      "name": "a detail in the same sentence",
+      "text": "I look forward to hearing from you and visiting on June 5.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": null
+    },
+    {
+      "name": "depends on the first half",
+      "text": "If my film stands out, let me know if you're interested.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": null
+    },
+    {
+      "name": "interesting",
+      "text": "That was an interesting camp.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": null
+    },
+    {
+      "name": "my parents and I",
+      "text": "My parents and I look forward to hearing from you.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": null
+    },
+    {
+      "name": "a list ending in I",
+      "text": "My parents, my coach, and I look forward to hearing from you.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": null
+    },
+    {
+      "name": "Coach Smith and I",
+      "text": "Coach Smith and I look forward to hearing from you.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": null
+    },
+    {
+      "name": "so as an intensifier",
+      "text": "I am so looking forward to hearing from you.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": null
+    },
+    {
+      "name": "in the meantime",
+      "text": "In the meantime, let me know if you're interested.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": null
+    },
+    {
+      "name": "honestly",
+      "text": "Honestly, all I need is one chance.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": null
+    },
+    {
+      "name": "again",
+      "text": "Again, I look forward to hearing from you.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": null
+    },
+    {
+      "name": "an initial in the coach's name",
+      "text": "Looking forward to hearing from you, Coach J. Smith.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": null
+    },
+    {
+      "name": "a dotted abbreviation",
+      "text": "Let me know if you're interested in the U.S. team tryout film.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": null
+    },
+    {
+      "name": "an ellipsis, then more",
+      "text": "Looking forward to hearing from you... and thanks for the camp invite.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": null
+    },
+    {
+      "name": "a name in another script",
+      "text": "Looking forward to hearing from you 李\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": null
+    },
+    {
+      "name": "a day in words",
+      "text": "Let me know if you're interested in watching me play Saturday at Grand Park.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": null
+    },
+    {
+      "name": "a second offer",
+      "text": "Let me know if you're interested in a call or if Tuesday works better for a visit.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": null
+    },
+    {
+      "name": "a month in words",
+      "text": "I look forward to hearing from you about the camp in June.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": null
+    },
+    {
+      "name": "a promise after it",
+      "text": "Let me know if you're interested in me and I will send my transcript.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": null
+    },
+    {
+      "name": "a chance at a named event",
+      "text": "I just need a chance to play at your June camp.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "channel": "email",
+      "contact": "open",
+      "limit": null,
+      "expected": null
+    },
+    {
+      "name": "no question fits the text limit",
+      "text": "Let me know if you're interested.",
+      "channel": "text",
+      "contact": "open",
+      "limit": 20,
+      "expected": null
+    }
+  ],
+  "endsWithQuestion": [
+    {
+      "text": "What would you want to see next?\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "expected": true
+    },
+    {
+      "text": "What would you want to see next?\n\nThanks, Sam",
+      "expected": true
+    },
+    {
+      "text": "What would you want to see next?\nSam Carter",
+      "expected": true
+    },
+    {
+      "text": "Would a call work?\nFilm: https://example.com/a?b=1\n— Sam, 2028 SS",
+      "expected": true
+    },
+    {
+      "text": "Is there a camp (or a visit?)",
+      "expected": true
+    },
+    {
+      "text": "How are you? I posted new film.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "expected": false
+    },
+    {
+      "text": "Film: https://example.com/a?b=1",
+      "expected": false
+    },
+    {
+      "text": "",
+      "expected": false
+    },
+    {
+      "text": "Thank you for your time.\n\nThank you,\nSam Carter · 2028 SS\n555-010-1234 · sam@example.com",
+      "expected": false
+    }
+  ]
+}

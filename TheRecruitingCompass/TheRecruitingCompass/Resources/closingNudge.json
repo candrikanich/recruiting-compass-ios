@@ -1,0 +1,36 @@
+{
+  "suggestion": "Try ending with a question. It gives the coach something specific to answer.",
+  "phrases": [
+    "\\b(?:(?:i\\s+am|i'?m|i|we\\s+are|we're|we)\\s+)?(?:(?:really|truly|always|just|also)\\s+)*look(?:ing)?\\s+forward\\s+to\\s+(?:hear(?:ing)?\\s+(?:back\\s+)?from\\s+(?:you|u)(?:\\s+(?:and|or)\\s+(?:your|the)\\s+(?:coaching\\s+)?(?:staff|coaches))?|(?:your|a)\\s+(?:reply|response))(?:\\s+(?:soon|shortly|back|in\\s+the\\s+near\\s+future))*(?:\\s+about\\s+(?:(?:the\\s+)?next\\s+steps|this|it))?(?:,?\\s+coach(?:\\s+[\\p{L}\\p{M}'-]+)?)?[^\\p{L}\\p{N}]*$",
+    "\\b(?:(?:i\\s+am|i'?m|i|we\\s+are|we're|we)\\s+)?(?:(?:really|truly|always|just|also)\\s+)*(?:hope|hoping|can'?t\\s+wait|cannot\\s+wait)\\s+to\\s+hear(?:ing)?\\s+(?:back\\s+)?from\\s+(?:you|u)(?:\\s+(?:and|or)\\s+(?:your|the)\\s+(?:coaching\\s+)?(?:staff|coaches))?(?:\\s+(?:soon|shortly|back|in\\s+the\\s+near\\s+future))*(?:\\s+about\\s+(?:(?:the\\s+)?next\\s+steps|this|it))?(?:,?\\s+coach(?:\\s+[\\p{L}\\p{M}'-]+)?)?[^\\p{L}\\p{N}]*$",
+    "\\b(?:all\\s+(?:that\\s+)?(?:i\\s+(?:need|want|ask(?:\\s+for)?)|i(?:'?m|\\s+am)\\s+asking\\s+for)\\s+is|(?:i\\s+)?(?:(?:just|only|really)\\s+)+(?:need|want)|i\\s+(?:need|want)\\s+(?:just|only))\\s+(?:just\\s+)?(?:a|an|one|1)\\s+(?:(?:real|fair|single|good)\\s+)?(?:chance|shot|opportunity)(?:\\s+to\\s+(?:show|prove|play|compete|contribute|impress)(?:\\s+(?:you|your\\s+staff|everyone|myself))?(?:\\s+(?:what\\s+i(?:\\s+can\\s+do|\\s+have|'?ve\\s+got)|my\\s+(?:skills?|talent|abilit(?:y|ies)|worth|game)|(?:that\\s+)?i\\s+(?:can\\s+play|belong)))?)?(?:\\s+(?:with|at|from|on|for)\\s+(?:you|your\\s+(?:team|program|school|staff|coaches|roster)))?(?:,?\\s+coach(?:\\s+[\\p{L}\\p{M}'-]+)?)?[^\\p{L}\\p{N}]*$",
+    "\\b(?:(?:please|just)\\s+)*let\\s+me\\s+know\\s+(?:if|whether)\\s+(?:(?:you(?:'d|\\s+would|\\s+might|\\s+may)\\s+be|you(?:'?re|\\s+are|r)?|u\\s+(?:r|are)|ur|your\\s+(?:staff|program|team|school|coaches)(?:\\s+(?:is|are|has|have|would\\s+be|might\\s+be))?|there(?:'?s|\\s+is))\\s+)?(?:(?:still|at\\s+all)\\s+)?(?:have\\s+)?(?:any\\s+)?interest(?:ed)?(?:\\s+in\\s+(?:me|(?:recruiting|having|adding|coaching)\\s+me|learning\\s+more|talking|connecting|my\\s+(?:film|video|profile|game))(?:\\s+about\\s+me)?(?:\\s+(?:as\\s+a\\s+(?:player|recruit)|(?:for|on)\\s+your\\s+(?:team|program|roster)))?)?(?:\\s+or\\s+(?:(?:you|they)\\s+)?(?:has|have|need|want)\\s+(?:any\\s+)?(?:more\\s+)?(?:questions?|info|information|anything)(?:\\s+else)?(?:\\s+(?:from|for|about)\\s+me)?)?(?:,?\\s+coach(?:\\s+[\\p{L}\\p{M}'-]+)?)?[^\\p{L}\\p{N}]*$"
+  ],
+  "joiner": "\\s*(?:,\\s*(?:and|but|so)|\\s(?:and|but|so)|[,;]|\\s[—–-]+)\\s*$",
+  "leadIn": "^thank(?:s|\\s+you)\\b[^,]*,?\\s+and\\s*$|^(?:i|we)(?:['’](?:m|re|ve|ll|d))?\\s[^,]*,\\s*and\\s*$|^\\S+(?:\\s+\\S+){2,}(?:,\\s*(?:and\\s+)?(?:but|so)|;)\\s*$",
+  "unsafeLeadIn": "^(?:if|when|while|since|because|after|before|as|once|although|though|until|unless)\\b|\\b(?:said|says|told\\s+me|tells\\s+me)$",
+  "address": "^(?:(?:hi|hey|hello|thanks|thank\\s+you),?\\s+)?coach(?:\\s+[\\p{L}\\p{M}'’.-]+){0,2}(?:,|\\s[—–-]+)\\s*$",
+  "signOff": "^(?:(?:thank\\s+you|thanks|many\\s+thanks|thanks\\s+again|thank\\s+you\\s+again|sincerely|respectfully|regards|best|best\\s+regards|kind\\s+regards|warm\\s+regards|all\\s+the\\s+best)(?:[,.!]*|,\\s*[^\\s,]+(?:\\s+[^\\s,]+){0,2})|(?:[—–]|--)\\s*\\S.*|-[A-Za-z].*)$",
+  "contactDetail": "https?://|www\\.|\\S+@\\S+\\.\\S+|\\d{3}[\\s.)-]*\\d{4}",
+  "abbreviation": "\\b(?:st|mr|mrs|ms|dr|jr|sr|vs|no|mt|ft|\\p{L})\\.$|\\.{2,}$",
+  "replacements": {
+    "email": {
+      "open": [
+        "What would be the best next step for me with your program?",
+        "What would you want to see from me next?"
+      ],
+      "pre": [
+        "When you're able to reply, what would you want to see from me?"
+      ]
+    },
+    "text": {
+      "open": [
+        "What's the best next step for me?",
+        "What would you want to see next?"
+      ],
+      "pre": [
+        "When you can reply, what would you want to see?"
+      ]
+    }
+  }
+}
