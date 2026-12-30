@@ -13,6 +13,7 @@ struct SchoolDetailSidebar: View {
   let onSelectCoach: (String) -> Void
   let onQuickCommunication: (QuickCommunicationContext) -> Void
   let coachCount: Int
+  @Binding var coachTextReply: CoachTextReplyLaunch
 
   var body: some View {
     VStack(spacing: 24) {
@@ -28,6 +29,8 @@ struct SchoolDetailSidebar: View {
         onManageCoaches: onManageCoaches,
         coachCount: coachCount
       )
+
+      CoachTextReplyEntry(coaches: viewModel.coaches, schoolName: school.name, launch: $coachTextReply)
 
       SchoolCoachesPanel(
         coaches: viewModel.coaches,

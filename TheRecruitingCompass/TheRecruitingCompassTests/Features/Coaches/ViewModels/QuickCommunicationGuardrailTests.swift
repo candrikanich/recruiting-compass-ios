@@ -74,6 +74,28 @@ final class QuickCommunicationGuardrailTests: XCTestCase {
     XCTAssertTrue(second, "second tap proceeds")
   }
 
+  func test_verifiedReply_skipsTheTimingWarning() async {
+    let v = vm(GuardStubMessages(result: .init(
+      programNoteReused: false, daysSinceLastContact: 0, recentContact: true, messageCountToSchool: 5,
+      isVerifiedReply: true)))
+    let ok = await v.evaluateGuardrails(.text)
+    XCTAssertTrue(ok)
+    XCTAssertNil(v.sendWarning)
+  }
+
+  func test_verifiedReply_neverSkipsTheReusedNoteBlock() async {
+    let v = vm(GuardStubMessages(result: .init(
+      programNoteReused: true, daysSinceLastContact: nil, recentContact: false, messageCountToSchool: 0,
+      isVerifiedReply: true)))
+    let ok = await v.evaluateGuardrails(.text)
+    XCTAssertFalse(ok)
+  }
+
+  func test_anOlderServersAnswer_stillDecodes_andWarns() throws {
+    let json = Data(#"{"programNoteReused":false,"daysSinceLastContact":2,"recentContact":true,"messageCountToSchool":1}"#.utf8)
+    XCTAssertNil(try JSONDecoder().decode(SendCheckResult.self, from: json).isVerifiedReply)
+  }
+
   func test_checkThrows_failsOpen() async {
     let v = vm(GuardStubMessages(result: nil, error: AthleteMessagesError.server(500)))
     let ok = await v.evaluateGuardrails(.email)

@@ -57,7 +57,7 @@ final class QuickCommunicationViewModel {
   /// Pre-send guardrail message (block reason or two-step warning); nil when clear.
   var sendWarning: String?
   /// Armed after a two-step warning so the next send tap proceeds.
-  private var sendArmed = false
+  private(set) var sendArmed = false
 
   // MARK: - Phase 2a resolution engine
 
@@ -121,7 +121,8 @@ final class QuickCommunicationViewModel {
     guard await checkGuardianLock() else { return false }
     guard let check = try? await athleteMessagesService.checkSend(
       SendCheckInput(athleteUserId: athleteUserId, schoolId: coach.schoolId,
-                     programNote: usedAnswers["programNote"]),
+                     programNote: usedAnswers["programNote"], coachId: coach.id,
+                     templateSlug: selectedTemplate?.slug),
       accessToken: accessToken()) else {
       sendWarning = nil
       return true
@@ -133,7 +134,8 @@ final class QuickCommunicationViewModel {
         """)
       return false
     }
-    if !sendArmed && (check.recentContact || check.messageCountToSchool >= 2) {
+    // Answering a coach who just wrote isn't messaging them too often.
+    if check.isVerifiedReply != true && !sendArmed && (check.recentContact || check.messageCountToSchool >= 2) {
       sendWarning = check.recentContact
         ? String(localized: """
           You last messaged this program \(check.daysSinceLastContact ?? 0) day(s) ago. \

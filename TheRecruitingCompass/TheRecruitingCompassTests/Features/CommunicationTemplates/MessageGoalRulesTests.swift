@@ -30,6 +30,21 @@ private struct Fixture: Decodable {
     let expected: Message
   }
 
+  struct CoachTextReplies: Decodable {
+    struct Wording: Decodable { let body: String; let required: [String] }
+    struct CallTime: Decodable { let name, day, time, zone, expected: String }
+    struct Reply: Decodable {
+      let name, scenario: String
+      let answers: [String: String]
+      let without: [String]
+      let expected: String
+    }
+    let templates: [String: String]
+    let wording: [String: Wording]
+    let callTimes: [CallTime]
+    let cases: [Reply]
+  }
+
   let today: String
   let messages: [String: Message]
   let profile, answers: [String: String]
@@ -39,6 +54,7 @@ private struct Fixture: Decodable {
   let openings: [Opening]
   let intros: [Case<IntroSituation>]
   let updates: [Case<UpdateSituation>]
+  let coachTextReplies: CoachTextReplies
 }
 
 /// Runs the same cases as web's `goals.spec.ts` and `assembledMessages.spec.ts`, so both platforms
@@ -133,6 +149,29 @@ final class MessageGoalRulesTests: XCTestCase {
         .init(items: Set(items), opening: opening, beforeContactDate: situation.beforeContactDate),
         resolved: resolved)
       XCTAssertEqual(try render("update", wording, resolved, cases), testCase.expected, testCase.name)
+    }
+  }
+
+  func test_coachTextReplies_matchWeb() throws {
+    let cases = try fixture()
+    let replies = cases.coachTextReplies
+    XCTAssertEqual(
+      Dictionary(uniqueKeysWithValues: CoachTextReply.allCases.map { ($0.rawValue, $0.slug) }), replies.templates)
+    XCTAssertGreaterThan(replies.callTimes.count, 4)
+    for testCase in replies.callTimes {
+      XCTAssertEqual(
+        CoachTextReply.callTime(day: testCase.day, time: testCase.time, zone: testCase.zone),
+        testCase.expected, testCase.name)
+    }
+    XCTAssertGreaterThan(replies.cases.count, 10)
+    for testCase in replies.cases {
+      let reply = try XCTUnwrap(CoachTextReply(rawValue: testCase.scenario))
+      let wording = try XCTUnwrap(replies.wording[reply.slug])
+      let values = cases.profile.merging(testCase.answers) { $1 }.filter { !testCase.without.contains($0.key) }
+      let required = Set(wording.required)
+      let body = TemplateResolver.applyOptionalSegments(wording.body, values: values, requiredKeys: required)
+      XCTAssertEqual(
+        TemplateResolver.renderClean(body, values: values, requiredKeys: required), testCase.expected, testCase.name)
     }
   }
 

@@ -21,6 +21,7 @@ struct CoachDetailView: View {
 
   @State private var viewModel: CoachDetailViewModel
   @State private var quickCommunicationContext: QuickCommunicationContext?
+  @State private var coachTextReply = CoachTextReplyLaunch()
   @State private var sendProfileVM: SendProfileViewModel
   @State private var shareItem: ShareURL?
   @State private var profileComposer: ProfileComposerContext?
@@ -147,6 +148,8 @@ struct CoachDetailView: View {
       .sheet(item: $quickCommunicationContext) { context in
         QuickCommunicationView(context: context)
       }
+      .coachTextReply(
+        $coachTextReply, coaches: [viewModel.coach].compactMap { $0 }, schoolName: viewModel.school?.name)
       .sheet(item: $shareItem) { item in
         ActivityShareSheet(activityItems: [item.url])
       }
@@ -287,6 +290,7 @@ struct CoachDetailView: View {
 
     return AdaptiveDetailLayout(sidebarPlacement: .leading, sidebarWidth: 340) {
       VStack(alignment: .leading, spacing: 16) {
+        coachTextReplyEntry(coach: coach)
         insightsSection(coach: coach)
 
         SectionCard(label: "Interactions history") {
@@ -303,6 +307,7 @@ struct CoachDetailView: View {
       // reading order instead of dumping the whole sidebar after content.
       VStack(alignment: .leading, spacing: 16) {
         rail.identitySection
+        coachTextReplyEntry(coach: coach)
         insightsSection(coach: coach)
         SectionCard(label: "Interactions history") {
           CoachInteractionsLogSection(viewModel: viewModel)
@@ -311,6 +316,10 @@ struct CoachDetailView: View {
         rail.recordSection
       }
     }
+  }
+
+  private func coachTextReplyEntry(coach: Coach) -> some View {
+    CoachTextReplyEntry(coaches: [coach], schoolName: viewModel.school?.name, launch: $coachTextReply)
   }
 
   @ViewBuilder

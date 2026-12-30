@@ -38,7 +38,7 @@ final class AthleteMessagesServiceTests: XCTestCase {
     let svc = AthleteMessagesServiceImpl(
       session: makeSession(), baseURLOverride: URL(string: "https://test.local")!)
     let res = try await svc.checkSend(
-      .init(athleteUserId: "a1", schoolId: "s1", programNote: "note"), accessToken: "tok")
+      .init(athleteUserId: "a1", schoolId: "s1", programNote: "note", coachId: "c1", templateSlug: "intro"), accessToken: "tok")
     XCTAssertTrue(res.programNoteReused)
     XCTAssertEqual(res.messageCountToSchool, 2)
     XCTAssertEqual(res.daysSinceLastContact, 3)
@@ -65,8 +65,8 @@ final class AthleteMessagesServiceTests: XCTestCase {
     let svc = AthleteMessagesServiceImpl(
       session: makeSession(), baseURLOverride: URL(string: "https://test.local")!)
     do {
-      _ = try await svc.checkSend(.init(athleteUserId: "a1", schoolId: nil, programNote: nil),
-                                  accessToken: nil)
+      _ = try await svc.checkSend(.init(
+        athleteUserId: "a1", schoolId: nil, programNote: nil, coachId: nil, templateSlug: nil), accessToken: nil)
       XCTFail("expected throw")
     } catch AthleteMessagesError.notConfigured { /* ok */ }
     catch { XCTFail("wrong error: \(error)") }
