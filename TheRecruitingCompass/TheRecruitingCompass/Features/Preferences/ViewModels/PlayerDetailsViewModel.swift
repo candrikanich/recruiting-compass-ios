@@ -14,6 +14,8 @@ final class PlayerDetailsViewModel {
     var isLoading = false
     var isUploadingPhoto = false
     var errorMessage: String?
+    /// The stored profile couldn't be read, so saving what's on screen would overwrite it with blanks.
+    private var loadFailed = false
     /// Optimistic local preview of a just-picked image (before/while it uploads).
     var profileImage: UIImage?
     /// Persisted, family-shared photo URL for the athlete (`users.profile_photo_url`).
@@ -126,9 +128,11 @@ final class PlayerDetailsViewModel {
                 details = .default
                 logger.info("No existing details, using defaults")
             }
+            loadFailed = false
             saveStatus = .idle
         } catch {
             logger.error("Failed to load details: \(error.localizedDescription)")
+            loadFailed = true
             errorMessage = String(localized: "Failed to load the athlete profile. Please try again.")
         }
         await loadPhoto()
@@ -183,6 +187,11 @@ final class PlayerDetailsViewModel {
 
     func saveDetails() async {
         guard !isReadOnly else { return }
+        guard !loadFailed else {
+            errorMessage = String(localized: "Failed to save the athlete profile. Please try again.")
+            saveStatus = .idle
+            return
+        }
         logger.debug("Saving player details")
         saveStatus = .saving
         normalizePositions()

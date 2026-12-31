@@ -184,12 +184,8 @@ final class OnboardingV2ViewModel {
 
     do {
       // Save player details (fetch-then-merge to preserve existing fields)
-      var details: PlayerDetails
-      if let existing: PlayerDetails = try? await preferenceService.fetchPreferences(category: .player) {
-        details = existing
-      } else {
-        details = .default
-      }
+      // A failed read throws: saving over it with blanks would erase the profile.
+      var details: PlayerDetails = try await preferenceService.fetchPreferences(category: .player) ?? .default
       details.primarySport = primarySport
       details.graduationYear = graduationYear
       details.gender = derivedGender ?? details.gender
@@ -197,12 +193,7 @@ final class OnboardingV2ViewModel {
 
       // Save zip if provided
       if !trimmedZip.isEmpty {
-        var location: HomeLocation
-        if let existing: HomeLocation = try? await preferenceService.fetchPreferences(category: .location) {
-          location = existing
-        } else {
-          location = .default
-        }
+        var location: HomeLocation = try await preferenceService.fetchPreferences(category: .location) ?? .default
         location.zip = trimmedZip
         _ = try await preferenceService.savePreferences(category: .location, data: location)
       }
