@@ -182,7 +182,7 @@ final class MemoryAuthStorage: AuthLocalStorage, @unchecked Sendable {
 final class FakeAccountBackend: @unchecked Sendable {
   enum Endpoint: Hashable { case profileRow, tokenCheck, signOut, tokenRefresh, deviceRemoval }
 
-  private struct Account { var email: String; var name: String; var verified = false }
+  private struct Account { var email: String; var name: String; var verified = false; var optOut = false }
 
   private let lock = NSLock()
   private var accounts: [String: Account] = [:]
@@ -211,6 +211,7 @@ final class FakeAccountBackend: @unchecked Sendable {
   }
   func email(_ id: String) -> String { lock.withLock { accounts[id]?.email ?? "" } }
   func setName(_ id: String, _ name: String) { lock.withLock { accounts[id]?.name = name } }
+  func setOptOut(_ id: String, _ optOut: Bool) { lock.withLock { accounts[id]?.optOut = optOut } }
   func markVerified(_ id: String) { lock.withLock { accounts[id]?.verified = true } }
 
   /// Holds the next request to `endpoint` only; later ones answer at once.
@@ -316,7 +317,7 @@ final class FakeAccountBackend: @unchecked Sendable {
     let account = lock.withLock { accounts[claims.sub]! }
     let row: [String: Any] = [
       "id": claims.sub, "email": account.email, "full_name": account.name, "role": "player",
-      "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z", "analytics_opt_out": false,
+      "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z", "analytics_opt_out": account.optOut,
       "email_verified_at": account.verified ? "2026-01-02T00:00:00Z" : NSNull()
     ]
     answer(.profileRow) { [failingRows = { self.failingRows.contains(claims.sub) }] in
