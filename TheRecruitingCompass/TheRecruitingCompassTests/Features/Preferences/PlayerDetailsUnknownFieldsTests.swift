@@ -131,6 +131,26 @@ final class PlayerDetailsUnknownFieldsTests: XCTestCase {
     XCTAssertEqual(sut.saveStatus, .idle)
   }
 
+  /// An edit marks the screen as saving before the auto-save runs, which locks the sheet until the status resets.
+  func test_playerDetails_autoSaveAfterAFailedLoad_stopsShowingSaving() async throws {
+    seed(Self.athleteId)
+    backend.failingReads = ["player"]
+    let sut = makePlayerDetails(service: makeService())
+    await sut.loadDetails()
+    sut.errorMessage = nil
+
+    sut.updateGPA(3.0)
+    XCTAssertEqual(sut.saveStatus, .saving)
+    let deadline = Date().addingTimeInterval(10)
+    while sut.errorMessage == nil, Date() < deadline {
+      try await Task.sleep(for: .milliseconds(20))
+    }
+
+    XCTAssertEqual(sut.errorMessage, Self.saveError)
+    XCTAssertEqual(sut.saveStatus, .idle)
+    XCTAssertEqual(backend.writes, [])
+  }
+
   func test_playerDetails_savesAgainOnceALaterLoadSucceeds() async {
     seed(Self.athleteId)
     backend.failingReads = ["player"]
