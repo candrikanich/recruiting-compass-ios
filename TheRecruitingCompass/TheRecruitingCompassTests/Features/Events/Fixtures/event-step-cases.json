@@ -1,0 +1,636 @@
+{
+  "comment": "Shared by web (steps.spec.ts) and iOS. Keep both copies identical. sport and targetSchools describe the family; steps must not depend on them.",
+  "cases": [
+    {
+      "name": "baseball showcase added early: every step keeps its usual date",
+      "sport": "Baseball",
+      "targetSchools": 3,
+      "event": {
+        "type": "showcase",
+        "startDate": "2027-06-12",
+        "endDate": null,
+        "addedOn": "2027-05-01"
+      },
+      "progress": [],
+      "today": "2027-05-02",
+      "expected": [
+        {
+          "key": "plan_schools_and_invites",
+          "status": "open",
+          "dueOn": "2027-05-22",
+          "sendBy": "2027-05-29",
+          "isOverdue": false
+        },
+        {
+          "key": "send_schedule_and_logistics",
+          "status": "open",
+          "dueOn": "2027-06-05",
+          "sendBy": null,
+          "isOverdue": false
+        },
+        {
+          "key": "get_ready",
+          "status": "open",
+          "dueOn": "2027-06-11",
+          "sendBy": null,
+          "isOverdue": false
+        },
+        {
+          "key": "log_and_follow_up",
+          "status": "open",
+          "dueOn": "2027-06-14",
+          "sendBy": null,
+          "isOverdue": false
+        }
+      ]
+    },
+    {
+      "name": "three-day swimming camp: the follow-up counts from the last day",
+      "sport": "Swimming",
+      "targetSchools": 2,
+      "event": {
+        "type": "camp",
+        "startDate": "2027-07-06",
+        "endDate": "2027-07-08",
+        "addedOn": "2027-06-01"
+      },
+      "progress": [],
+      "today": "2027-06-02",
+      "expected": [
+        {
+          "key": "plan_schools_and_invites",
+          "status": "open",
+          "dueOn": "2027-06-15",
+          "sendBy": "2027-06-22",
+          "isOverdue": false
+        },
+        {
+          "key": "send_schedule_and_logistics",
+          "status": "open",
+          "dueOn": "2027-06-29",
+          "sendBy": null,
+          "isOverdue": false
+        },
+        {
+          "key": "get_ready",
+          "status": "open",
+          "dueOn": "2027-07-05",
+          "sendBy": null,
+          "isOverdue": false
+        },
+        {
+          "key": "log_and_follow_up",
+          "status": "open",
+          "dueOn": "2027-07-10",
+          "sendBy": null,
+          "isOverdue": false
+        }
+      ]
+    },
+    {
+      "name": "no target schools yet: the steps are the same",
+      "sport": "Swimming",
+      "targetSchools": 0,
+      "event": {
+        "type": "camp",
+        "startDate": "2027-07-06",
+        "endDate": "2027-07-08",
+        "addedOn": "2027-06-01"
+      },
+      "progress": [],
+      "today": "2027-06-02",
+      "expected": [
+        {
+          "key": "plan_schools_and_invites",
+          "status": "open",
+          "dueOn": "2027-06-15",
+          "sendBy": "2027-06-22",
+          "isOverdue": false
+        },
+        {
+          "key": "send_schedule_and_logistics",
+          "status": "open",
+          "dueOn": "2027-06-29",
+          "sendBy": null,
+          "isOverdue": false
+        },
+        {
+          "key": "get_ready",
+          "status": "open",
+          "dueOn": "2027-07-05",
+          "sendBy": null,
+          "isOverdue": false
+        },
+        {
+          "key": "log_and_follow_up",
+          "status": "open",
+          "dueOn": "2027-07-10",
+          "sendBy": null,
+          "isOverdue": false
+        }
+      ]
+    },
+    {
+      "name": "added ten days out: only the first step moves to the day it was added",
+      "event": {
+        "type": "showcase",
+        "startDate": "2027-06-12",
+        "endDate": null,
+        "addedOn": "2027-06-02"
+      },
+      "progress": [],
+      "today": "2027-06-02",
+      "expected": [
+        {
+          "key": "plan_schools_and_invites",
+          "status": "open",
+          "dueOn": "2027-06-02",
+          "sendBy": "2027-06-02",
+          "isOverdue": false
+        },
+        {
+          "key": "send_schedule_and_logistics",
+          "status": "open",
+          "dueOn": "2027-06-05",
+          "sendBy": null,
+          "isOverdue": false
+        },
+        {
+          "key": "get_ready",
+          "status": "open",
+          "dueOn": "2027-06-11",
+          "sendBy": null,
+          "isOverdue": false
+        },
+        {
+          "key": "log_and_follow_up",
+          "status": "open",
+          "dueOn": "2027-06-14",
+          "sendBy": null,
+          "isOverdue": false
+        }
+      ]
+    },
+    {
+      "name": "added the day before: all preparation is due that day",
+      "event": {
+        "type": "showcase",
+        "startDate": "2027-06-12",
+        "endDate": null,
+        "addedOn": "2027-06-11"
+      },
+      "progress": [],
+      "today": "2027-06-11",
+      "expected": [
+        {
+          "key": "plan_schools_and_invites",
+          "status": "open",
+          "dueOn": "2027-06-11",
+          "sendBy": "2027-06-11",
+          "isOverdue": false
+        },
+        {
+          "key": "send_schedule_and_logistics",
+          "status": "open",
+          "dueOn": "2027-06-11",
+          "sendBy": null,
+          "isOverdue": false
+        },
+        {
+          "key": "get_ready",
+          "status": "open",
+          "dueOn": "2027-06-11",
+          "sendBy": null,
+          "isOverdue": false
+        },
+        {
+          "key": "log_and_follow_up",
+          "status": "open",
+          "dueOn": "2027-06-14",
+          "sendBy": null,
+          "isOverdue": false
+        }
+      ]
+    },
+    {
+      "name": "added on the first day: only the follow-up",
+      "event": {
+        "type": "showcase",
+        "startDate": "2027-06-12",
+        "endDate": null,
+        "addedOn": "2027-06-12"
+      },
+      "progress": [],
+      "today": "2027-06-12",
+      "expected": [
+        {
+          "key": "log_and_follow_up",
+          "status": "open",
+          "dueOn": "2027-06-14",
+          "sendBy": null,
+          "isOverdue": false
+        }
+      ]
+    },
+    {
+      "name": "added weeks after it ended: the follow-up is due the day it was added",
+      "event": {
+        "type": "showcase",
+        "startDate": "2027-06-12",
+        "endDate": null,
+        "addedOn": "2027-07-20"
+      },
+      "progress": [],
+      "today": "2027-07-20",
+      "expected": [
+        {
+          "key": "log_and_follow_up",
+          "status": "open",
+          "dueOn": "2027-07-20",
+          "sendBy": null,
+          "isOverdue": false
+        }
+      ]
+    },
+    {
+      "name": "due yesterday and still open: overdue, with the date unchanged",
+      "event": {
+        "type": "showcase",
+        "startDate": "2027-06-12",
+        "endDate": null,
+        "addedOn": "2027-05-01"
+      },
+      "progress": [],
+      "today": "2027-05-23",
+      "expected": [
+        {
+          "key": "plan_schools_and_invites",
+          "status": "open",
+          "dueOn": "2027-05-22",
+          "sendBy": "2027-05-29",
+          "isOverdue": true
+        },
+        {
+          "key": "send_schedule_and_logistics",
+          "status": "open",
+          "dueOn": "2027-06-05",
+          "sendBy": null,
+          "isOverdue": false
+        },
+        {
+          "key": "get_ready",
+          "status": "open",
+          "dueOn": "2027-06-11",
+          "sendBy": null,
+          "isOverdue": false
+        },
+        {
+          "key": "log_and_follow_up",
+          "status": "open",
+          "dueOn": "2027-06-14",
+          "sendBy": null,
+          "isOverdue": false
+        }
+      ]
+    },
+    {
+      "name": "under way: open preparation drops off, recorded steps stay",
+      "event": {
+        "type": "showcase",
+        "startDate": "2027-06-12",
+        "endDate": "2027-06-13",
+        "addedOn": "2027-05-01"
+      },
+      "progress": [
+        {
+          "stepKey": "plan_schools_and_invites",
+          "status": "completed",
+          "dueOn": "2027-05-22"
+        }
+      ],
+      "today": "2027-06-13",
+      "expected": [
+        {
+          "key": "plan_schools_and_invites",
+          "status": "completed",
+          "dueOn": "2027-05-22",
+          "sendBy": null,
+          "isOverdue": false
+        },
+        {
+          "key": "log_and_follow_up",
+          "status": "open",
+          "dueOn": "2027-06-15",
+          "sendBy": null,
+          "isOverdue": false
+        }
+      ]
+    },
+    {
+      "name": "moved two weeks later: open steps move, recorded steps keep their dates",
+      "event": {
+        "type": "showcase",
+        "startDate": "2027-06-26",
+        "endDate": null,
+        "addedOn": "2027-05-01"
+      },
+      "progress": [
+        {
+          "stepKey": "plan_schools_and_invites",
+          "status": "completed",
+          "dueOn": "2027-05-22"
+        },
+        {
+          "stepKey": "send_schedule_and_logistics",
+          "status": "skipped",
+          "dueOn": "2027-06-05"
+        }
+      ],
+      "today": "2027-06-06",
+      "expected": [
+        {
+          "key": "plan_schools_and_invites",
+          "status": "completed",
+          "dueOn": "2027-05-22",
+          "sendBy": null,
+          "isOverdue": false
+        },
+        {
+          "key": "send_schedule_and_logistics",
+          "status": "skipped",
+          "dueOn": "2027-06-05",
+          "sendBy": null,
+          "isOverdue": false
+        },
+        {
+          "key": "get_ready",
+          "status": "open",
+          "dueOn": "2027-06-25",
+          "sendBy": null,
+          "isOverdue": false
+        },
+        {
+          "key": "log_and_follow_up",
+          "status": "open",
+          "dueOn": "2027-06-28",
+          "sendBy": null,
+          "isOverdue": false
+        }
+      ]
+    },
+    {
+      "name": "moved a week earlier: open steps move, recorded steps keep their dates",
+      "event": {
+        "type": "showcase",
+        "startDate": "2027-06-05",
+        "endDate": null,
+        "addedOn": "2027-05-01"
+      },
+      "progress": [
+        {
+          "stepKey": "plan_schools_and_invites",
+          "status": "completed",
+          "dueOn": "2027-05-22"
+        },
+        {
+          "stepKey": "send_schedule_and_logistics",
+          "status": "skipped",
+          "dueOn": "2027-06-05"
+        }
+      ],
+      "today": "2027-05-30",
+      "expected": [
+        {
+          "key": "plan_schools_and_invites",
+          "status": "completed",
+          "dueOn": "2027-05-22",
+          "sendBy": null,
+          "isOverdue": false
+        },
+        {
+          "key": "send_schedule_and_logistics",
+          "status": "skipped",
+          "dueOn": "2027-06-05",
+          "sendBy": null,
+          "isOverdue": false
+        },
+        {
+          "key": "get_ready",
+          "status": "open",
+          "dueOn": "2027-06-04",
+          "sendBy": null,
+          "isOverdue": false
+        },
+        {
+          "key": "log_and_follow_up",
+          "status": "open",
+          "dueOn": "2027-06-07",
+          "sendBy": null,
+          "isOverdue": false
+        }
+      ]
+    },
+    {
+      "name": "everything recorded: nothing reopens when the date changes",
+      "event": {
+        "type": "showcase",
+        "startDate": "2027-09-18",
+        "endDate": null,
+        "addedOn": "2027-05-01"
+      },
+      "progress": [
+        {
+          "stepKey": "plan_schools_and_invites",
+          "status": "completed",
+          "dueOn": "2027-05-22"
+        },
+        {
+          "stepKey": "send_schedule_and_logistics",
+          "status": "skipped",
+          "dueOn": "2027-06-05"
+        },
+        {
+          "stepKey": "get_ready",
+          "status": "completed",
+          "dueOn": "2027-06-11"
+        },
+        {
+          "stepKey": "log_and_follow_up",
+          "status": "completed",
+          "dueOn": "2027-06-14"
+        }
+      ],
+      "today": "2027-06-20",
+      "expected": [
+        {
+          "key": "plan_schools_and_invites",
+          "status": "completed",
+          "dueOn": "2027-05-22",
+          "sendBy": null,
+          "isOverdue": false
+        },
+        {
+          "key": "send_schedule_and_logistics",
+          "status": "skipped",
+          "dueOn": "2027-06-05",
+          "sendBy": null,
+          "isOverdue": false
+        },
+        {
+          "key": "get_ready",
+          "status": "completed",
+          "dueOn": "2027-06-11",
+          "sendBy": null,
+          "isOverdue": false
+        },
+        {
+          "key": "log_and_follow_up",
+          "status": "completed",
+          "dueOn": "2027-06-14",
+          "sendBy": null,
+          "isOverdue": false
+        }
+      ]
+    },
+    {
+      "name": "a saved step that no longer exists is ignored",
+      "event": {
+        "type": "showcase",
+        "startDate": "2027-06-12",
+        "endDate": null,
+        "addedOn": "2027-05-01"
+      },
+      "progress": [
+        {
+          "stepKey": "retired_step",
+          "status": "completed",
+          "dueOn": "2027-05-22"
+        }
+      ],
+      "today": "2027-06-12",
+      "expected": [
+        {
+          "key": "log_and_follow_up",
+          "status": "open",
+          "dueOn": "2027-06-14",
+          "sendBy": null,
+          "isOverdue": false
+        }
+      ]
+    },
+    {
+      "name": "just after clocks go forward: no day is lost",
+      "event": {
+        "type": "showcase",
+        "startDate": "2027-03-29",
+        "endDate": null,
+        "addedOn": "2027-02-01"
+      },
+      "progress": [],
+      "today": "2027-02-02",
+      "expected": [
+        {
+          "key": "plan_schools_and_invites",
+          "status": "open",
+          "dueOn": "2027-03-08",
+          "sendBy": "2027-03-15",
+          "isOverdue": false
+        },
+        {
+          "key": "send_schedule_and_logistics",
+          "status": "open",
+          "dueOn": "2027-03-22",
+          "sendBy": null,
+          "isOverdue": false
+        },
+        {
+          "key": "get_ready",
+          "status": "open",
+          "dueOn": "2027-03-28",
+          "sendBy": null,
+          "isOverdue": false
+        },
+        {
+          "key": "log_and_follow_up",
+          "status": "open",
+          "dueOn": "2027-03-31",
+          "sendBy": null,
+          "isOverdue": false
+        }
+      ]
+    },
+    {
+      "name": "early January: dates cross into the year before",
+      "event": {
+        "type": "camp",
+        "startDate": "2028-01-01",
+        "endDate": null,
+        "addedOn": "2027-11-01"
+      },
+      "progress": [],
+      "today": "2027-11-02",
+      "expected": [
+        {
+          "key": "plan_schools_and_invites",
+          "status": "open",
+          "dueOn": "2027-12-11",
+          "sendBy": "2027-12-18",
+          "isOverdue": false
+        },
+        {
+          "key": "send_schedule_and_logistics",
+          "status": "open",
+          "dueOn": "2027-12-25",
+          "sendBy": null,
+          "isOverdue": false
+        },
+        {
+          "key": "get_ready",
+          "status": "open",
+          "dueOn": "2027-12-31",
+          "sendBy": null,
+          "isOverdue": false
+        },
+        {
+          "key": "log_and_follow_up",
+          "status": "open",
+          "dueOn": "2028-01-03",
+          "sendBy": null,
+          "isOverdue": false
+        }
+      ]
+    },
+    {
+      "name": "an end date before the start is treated as one day",
+      "event": {
+        "type": "showcase",
+        "startDate": "2027-06-12",
+        "endDate": "2027-06-10",
+        "addedOn": "2027-05-01"
+      },
+      "progress": [],
+      "today": "2027-06-12",
+      "expected": [
+        {
+          "key": "log_and_follow_up",
+          "status": "open",
+          "dueOn": "2027-06-14",
+          "sendBy": null,
+          "isOverdue": false
+        }
+      ]
+    },
+    {
+      "name": "a game has no steps",
+      "event": {
+        "type": "game",
+        "startDate": "2027-06-12",
+        "endDate": null,
+        "addedOn": "2027-05-01"
+      },
+      "progress": [],
+      "today": "2027-05-02",
+      "expected": []
+    }
+  ]
+}

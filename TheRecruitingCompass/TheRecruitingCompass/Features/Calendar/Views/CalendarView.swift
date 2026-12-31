@@ -171,6 +171,10 @@ struct CalendarView: View {
         failureRow(String(localized: "Couldn't load your deadlines")) { await viewModel.deadlines.loadDeadlines() }
       }
 
+      if viewModel.stepsFailed {
+        failureRow(String(localized: "Couldn't load your event steps")) { await viewModel.loadSteps() }
+      }
+
       if viewModel.showsMonth {
         month
       } else {
@@ -224,6 +228,8 @@ struct CalendarView: View {
       switch item {
       case .event(let event): eventRow(event)
       case .deadline(let deadline): deadlineRow(deadline)
+      case .step(let item):
+        NavigationLink(value: EventDestination.detail(item.event.id)) { CalendarStepRow(item: item) }
       }
     }
   }

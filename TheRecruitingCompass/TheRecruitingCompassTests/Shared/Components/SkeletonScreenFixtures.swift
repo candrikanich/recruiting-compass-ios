@@ -43,7 +43,8 @@ extension SkeletonScreenTestCase {
     let viewModel = CalendarViewModel(
       events: EventsListViewModel(eventsService: events, familyManager: family, authManager: mockAuth, cache: cache),
       deadlines: DeadlinesListViewModel(
-        service: deadlines, familyManager: family, authManager: mockAuth, preferenceService: preferences))
+        service: deadlines, familyManager: family, authManager: mockAuth, preferenceService: preferences),
+      stepsService: MockEventStepsService.idle)
     return (CalendarView(viewModel: viewModel), viewModel)
   }
 

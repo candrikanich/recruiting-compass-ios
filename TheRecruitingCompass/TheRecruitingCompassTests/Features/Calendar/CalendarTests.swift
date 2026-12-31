@@ -4,13 +4,14 @@ import XCTest
 
 extension FullEvent {
   static func demo(
-    id: String = "e1", name: String = "Demo Showcase", startDate: String, endDate: String? = nil, city: String? = nil
+    id: String = "e1", name: String = "Demo Showcase", startDate: String, endDate: String? = nil, city: String? = nil,
+    createdAt: String = "2026-11-01T00:00:00Z", type: String = "showcase", familyUnitId: String? = nil
   ) -> FullEvent {
     FullEvent(
-      id: id, name: name, type: "showcase", schoolId: nil, location: nil, address: nil, city: city, state: nil,
+      id: id, name: name, type: type, schoolId: nil, location: nil, address: nil, city: city, state: nil,
       startDate: startDate, startTime: nil, endDate: endDate, endTime: nil, checkinTime: nil, url: nil, description: nil,
       eventSource: nil, cost: nil, registered: false, attended: false, performanceNotes: nil, userId: "athlete",
-      createdAt: "2026-11-01T00:00:00Z", coachesPresent: nil, updatedAt: "2026-11-01T00:00:00Z")
+      createdAt: createdAt, coachesPresent: nil, updatedAt: "2026-11-01T00:00:00Z", familyUnitId: familyUnitId)
   }
 }
 
@@ -50,6 +51,15 @@ final class CalendarItemTests: XCTestCase {
     XCTAssertEqual(["2027-01-09", "2027-01-10", "2027-01-12", "2027-01-13"].map { items.on(day: $0).count }, [0, 1, 1, 0])
   }
 
+  func testAStepSitsWithTheDeadlines_andIsFoundByItsEventsName() throws {
+    let camp = FullEvent.demo(name: "Demo Camp", startDate: "2027-06-12")
+    let step = try XCTUnwrap(camp.steps(progress: [], today: "2027-05-01").first)
+    let items = [CalendarItem](events: [camp], deadlines: [], steps: [CalendarStep(event: camp, step: step)])
+    XCTAssertEqual(items.map(\.date), ["2027-05-22", "2027-06-12"])
+    XCTAssertEqual(items.filtered(by: .deadlines, search: "demo camp").map(\.title), [step.title])
+    XCTAssertEqual(items.filtered(by: .events, search: "").map(\.title), ["Demo Camp"])
+  }
+
   func testEndBeforeStartIsIgnored() {
     let items = [CalendarItem](events: [.demo(startDate: "2027-01-10", endDate: "2027-01-01")], deadlines: [])
     XCTAssertEqual(items.upcoming(from: "2027-01-10").count, 1)
@@ -74,14 +84,53 @@ final class CalendarViewModelTests: XCTestCase {
 
   private lazy var family = ParentViewingAthleteFixture.makeFamilyManager(authManager: auth)
 
-  private func makeSUT(cache: (any CacheManaging)? = nil) -> CalendarViewModel {
+  private func makeSUT(
+    cache: (any CacheManaging)? = nil, steps: MockEventStepsService? = nil, now: Date = .now
+  ) -> CalendarViewModel {
     let noProfile = MockPreferenceService()
     noProfile.errorToThrow = URLError(.notConnectedToInternet)
     return CalendarViewModel(
       events: EventsListViewModel(
         eventsService: events, familyManager: family, authManager: auth, cache: cache ?? InMemoryCache()),
       deadlines: DeadlinesListViewModel(
-        service: deadlines, familyManager: family, authManager: auth, preferenceService: noProfile))
+        service: deadlines, familyManager: family, authManager: auth, preferenceService: noProfile),
+      stepsService: steps ?? .idle, now: { now })
+  }
+
+  private let may2 = DateFormatting.parseDateOnly("2027-05-02")!
+
+  func testOpenStepsShowAndFinishedOnesDont() async {
+    events.stubbedEvents = [.demo(startDate: "2027-06-12", createdAt: "2027-05-01T12:00:00Z")]
+    let steps = MockEventStepsService()
+    steps.saved["e1"] = [EventStepRecord(stepKey: "get_ready", status: .completed, dueOn: "2027-06-11")]
+    let sut = makeSUT(steps: steps, now: may2)
+    await sut.load()
+    XCTAssertEqual(sut.upcoming.flatMap(\.items).map(\.date), ["2027-05-22", "2027-06-05", "2027-06-12", "2027-06-14"])
+    XCTAssertEqual(steps.familyIds, [ParentViewingAthleteFixture.familyUnitId])
+    XCTAssertFalse(sut.hasFailure)
+  }
+
+  /// Shown without what's saved, a finished step would come back as open.
+  func testStepsThatFailToLoadAreLeftOutAndSaidSo() async {
+    events.stubbedEvents = [.demo(startDate: "2027-06-12", createdAt: "2027-05-01T12:00:00Z")]
+    let steps = MockEventStepsService()
+    let sut = makeSUT(cache: MissingCache(), steps: steps, now: may2)
+    await sut.load()
+    XCTAssertEqual(sut.visibleItems.count, 5)
+    steps.fetchError = URLError(.notConnectedToInternet)
+    await sut.load()
+    XCTAssertEqual(sut.visibleItems.count, 1)
+    XCTAssertTrue(sut.stepsFailed)
+
+    events.shouldThrowFetchEvents = true
+    await sut.load()
+    XCTAssertFalse(sut.stepsFailed, "the events row already says it")
+
+    events.shouldThrowFetchEvents = false
+    steps.fetchError = nil
+    await sut.load()
+    XCTAssertEqual(sut.visibleItems.count, 5)
+    XCTAssertFalse(sut.hasFailure)
   }
 
   private func stubDeadline(_ label: String = "FAFSA") {

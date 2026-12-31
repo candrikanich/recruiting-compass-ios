@@ -1,0 +1,49 @@
+{
+  "eventTypes": ["camp", "showcase"],
+  "steps": [
+    {
+      "key": "plan_schools_and_invites",
+      "phase": "before",
+      "dueDays": 21,
+      "sendByDays": 14,
+      "title": "Pick your target schools and draft coach invites",
+      "items": [
+        "Choose the schools you'd most like to meet at this event.",
+        "Draft a short note to a coach at each one.",
+        "Ask if they plan to be there. A school's name on the flyer doesn't mean its coaches are coming."
+      ]
+    },
+    {
+      "key": "send_schedule_and_logistics",
+      "phase": "before",
+      "dueDays": 7,
+      "title": "Send your schedule and confirm the details",
+      "items": [
+        "Send coaches your schedule, or let them know when you expect to have it.",
+        "Double-check your registration, travel and where you need to be."
+      ]
+    },
+    {
+      "key": "get_ready",
+      "phase": "before",
+      "dueDays": 1,
+      "title": "Get your gear and your plan ready",
+      "items": [
+        "Pack your gear the night before.",
+        "Check your check-in time and how long it takes to get there.",
+        "Write down the coaches you want to look for."
+      ]
+    },
+    {
+      "key": "log_and_follow_up",
+      "phase": "after",
+      "dueDays": 2,
+      "title": "Log who you met and follow up",
+      "items": [
+        "Add the coaches you met while you still remember the conversations.",
+        "Save your results, with where they came from and the date.",
+        "Send a follow-up to each coach you talked with."
+      ]
+    }
+  ]
+}

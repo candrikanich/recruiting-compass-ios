@@ -77,6 +77,7 @@ final class EventDetailViewModel {
   // MARK: - Dependencies
 
   let writeGate = WriteGate()
+  let steps: EventStepsViewModel
 
   private let eventsService: any EventsManaging
   private let familyManager: FamilyManager
@@ -142,6 +143,7 @@ final class EventDetailViewModel {
 
   init(
     eventsService: (any EventsManaging)? = nil,
+    stepsService: (any EventStepsManaging)? = nil,
     familyManager: FamilyManager? = nil,
     authManager: (any AuthManaging)? = nil,
     eventId: String
@@ -150,6 +152,8 @@ final class EventDetailViewModel {
     self.familyManager = familyManager ?? .shared
     self.authManager = authManager ?? AuthManager.shared
     self.eventId = eventId
+    self.steps = EventStepsViewModel(
+      service: stepsService ?? EventStepsServiceImpl(), familyManager: familyManager ?? .shared, writeGate: writeGate)
   }
 
   // MARK: - Loading Helper
@@ -210,8 +214,9 @@ final class EventDetailViewModel {
     async let coachesTask: () = loadCoaches(event: event, userId: userId)
     async let metricsTask: () = loadMetrics(userId: userId)
     async let schoolNameTask: () = loadSchoolName(event: event)
+    async let stepsTask: () = steps.load(event)
 
-    _ = await (coachesTask, metricsTask, schoolNameTask)
+    _ = await (coachesTask, metricsTask, schoolNameTask, stepsTask)
   }
 
   private func loadCoaches(event: FullEvent, userId: String) async {
@@ -297,6 +302,8 @@ final class EventDetailViewModel {
         showSuccess(String(localized: "Event updated"))
         logger.info("Event updated: \(self.eventId)")
         await invalidateEventsListCache()
+        // A game changed to a camp has steps it never loaded.
+        await steps.load(updated)
       } catch {
         await reportWriteFailure(error, fallback: String(localized: "Failed to update event. Please try again."))
         hapticErrorTrigger += 1

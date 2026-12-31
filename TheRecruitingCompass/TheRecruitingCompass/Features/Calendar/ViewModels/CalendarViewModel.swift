@@ -21,9 +21,20 @@ final class CalendarViewModel {
   var selectedDay: String?
   private(set) var hasTriedLoading = false
 
+  private let stepsService: any EventStepsManaging
+  /// Saved steps by event id, and whose they are. Nil until they load and after a failure: a finished step must not
+  /// come back as open.
+  private var stepProgress: (familyUnitId: String, byEvent: [String: [EventStepRecord]])?
+  private var stepsFailedFor: String?
+  private var latestStepsLoad = 0
+
   private let now: () -> Date
 
-  init(events: EventsListViewModel? = nil, deadlines: DeadlinesListViewModel? = nil, now: @escaping () -> Date = { .now }) {
+  init(
+    events: EventsListViewModel? = nil, deadlines: DeadlinesListViewModel? = nil,
+    stepsService: any EventStepsManaging = EventStepsServiceImpl(), now: @escaping () -> Date = { .now }
+  ) {
+    self.stepsService = stepsService
     self.events = events ?? EventsListViewModel()
     self.deadlines = deadlines ?? DeadlinesListViewModel()
     // One screen, one plan: the calendar view connects the events gate to the store.
@@ -33,10 +44,20 @@ final class CalendarViewModel {
 
   var isLoading: Bool { events.isLoading || deadlines.isLoading }
   var showsSkeleton: Bool { allItems.isEmpty && (isLoading || !hasTriedLoading) }
-  var hasFailure: Bool { events.loadFailed || deadlines.loadFailed }
+  var hasFailure: Bool { events.loadFailed || deadlines.loadFailed || stepsFailed }
+  /// Quiet when the events failed too: there is nothing to show steps for.
+  var stepsFailed: Bool { stepsFailedFor != nil && stepsFailedFor == events.familyUnitId && !events.loadFailed }
 
   private var allItems: [CalendarItem] {
-    [CalendarItem](events: events.events, deadlines: deadlines.unifiedDeadlines)
+    [CalendarItem](events: events.events, deadlines: deadlines.unifiedDeadlines, steps: openSteps)
+  }
+
+  private var openSteps: [CalendarStep] {
+    guard let stepProgress, stepProgress.familyUnitId == events.familyUnitId else { return [] }
+    return events.events.flatMap { event in
+      event.steps(progress: stepProgress.byEvent[event.id] ?? [], today: today)
+        .filter(\.isOpen).map { CalendarStep(event: event, step: $0) }
+    }
   }
 
   var visibleItems: [CalendarItem] { allItems.filtered(by: filter, search: searchText) }
@@ -52,8 +73,29 @@ final class CalendarViewModel {
     async let eventsLoaded: Void = events.loadEvents()
     async let deadlinesLoaded: Void = deadlines.loadDeadlines()
     async let schoolsLoaded: Void = deadlines.loadSchools()
-    _ = await (eventsLoaded, deadlinesLoaded, schoolsLoaded)
+    async let stepsLoaded: Void = loadSteps()
+    _ = await (eventsLoaded, deadlinesLoaded, schoolsLoaded, stepsLoaded)
     hasTriedLoading = true
+  }
+
+  func loadSteps() async {
+    guard let familyUnitId = events.familyUnitId else { return }
+    latestStepsLoad += 1
+    let current = latestStepsLoad
+    do {
+      let saved = try await stepsService.fetchProgress(familyUnitId: familyUnitId)
+      guard current == latestStepsLoad else { return }
+      stepProgress = (familyUnitId, saved)
+      stepsFailedFor = nil
+    } catch is CancellationError {
+      return
+    } catch let error as URLError where error.code == .cancelled {
+      return
+    } catch {
+      guard current == latestStepsLoad else { return }
+      stepProgress = nil
+      stepsFailedFor = familyUnitId
+    }
   }
 
   // MARK: - Changes
@@ -80,6 +122,7 @@ final class CalendarViewModel {
     case .event(let event): await events.deleteEvent(id: event.id)
     case .deadline(let deadline):
       if let own = deadline.userDeadline { await deadlines.removeDeadline(own) }
+    case .step: break  // Marked done or skipped on the event page, never deleted.
     }
   }
 

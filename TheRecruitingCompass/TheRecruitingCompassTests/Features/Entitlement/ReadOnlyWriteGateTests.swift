@@ -513,7 +513,7 @@ final class ReadOnlyEventsViewModelTests: XCTestCase {
       let events = EventsListViewModel(eventsService: service, authManager: auth, cache: InMemoryCache())
       events.writeGate.isReadOnly = { readOnly }
       events.writeGate.role = { .parent }
-      let calendar = CalendarViewModel(events: events)
+      let calendar = CalendarViewModel(events: events, stepsService: MockEventStepsService.idle)
       XCTAssertEqual(calendar.canChange(), !readOnly)
       XCTAssertEqual(events.writeGate.isShowingNotice, readOnly)
       holder.append(calendar)

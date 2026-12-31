@@ -104,7 +104,8 @@ final class ReadOnlyGapsTests: XCTestCase {
       events: EventsListViewModel(
         eventsService: events, familyManager: family, authManager: auth, cache: InMemoryCache()),
       deadlines: DeadlinesListViewModel(
-        service: deadlines, familyManager: family, authManager: auth, preferenceService: noProfile))
+        service: deadlines, familyManager: family, authManager: auth, preferenceService: noProfile),
+      stepsService: MockEventStepsService.idle)
     await sut.load()
     sut.events.writeGate.role = { .parent }
     return sut
