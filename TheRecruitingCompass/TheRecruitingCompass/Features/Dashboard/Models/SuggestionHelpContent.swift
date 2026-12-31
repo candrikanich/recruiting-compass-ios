@@ -40,21 +40,21 @@ struct SuggestionHelpContent {
       timeline: String(localized: "Complete by end of sophomore year. Refine throughout junior year.")
     ),
     "showcase-attendance": SuggestionHelpContent(
-      title: String(localized: "Attend summer showcases"),
-      whyItMatters: String(localized: "Showcases are primary recruiting events where coaches evaluate athletes in person. Attending 2-3 quality showcases per summer significantly increases your exposure and gives coaches the chance to see you play against top competition."),
+      title: String(localized: "Decide if a camp or showcase is worth it"),
+      whyItMatters: String(localized: "A camp or showcase can be a good way to meet coaches in person, but not every one is worth the money or the weekend. An invitation on its own isn't a reason to go, and going doesn't guarantee that a coach will see you or follow up."),
       howToComplete: [
-        String(localized: "Research showcase dates and locations for summer (April-August)"),
-        String(localized: "Prioritize showcases where your target schools have coaches attending"),
-        String(localized: "Register and pay fees early for better placement"),
-        String(localized: "Perform well and log the event in your recruiting timeline"),
-        String(localized: "Follow up with any coaches you connected with at the showcase")
+        String(localized: "Ask which coaches from your target schools are confirmed, not just advertised"),
+        String(localized: "Check that the level fits where you are right now"),
+        String(localized: "Add up the full cost, including travel, before you register"),
+        String(localized: "Compare it with a school's own camp or your regular team or travel schedule"),
+        String(localized: "If you go, add it to your events and follow up with the coaches you met")
       ],
       coachesExpect: [
-        String(localized: "Attendance at 2-3 quality showcases per summer minimum"),
-        String(localized: "Strong performance against elite competition"),
-        String(localized: "Follow-up communication after the showcase")
+        String(localized: "A short note beforehand if you'd like them to look for you"),
+        String(localized: "Honest, up-to-date measurables and video"),
+        String(localized: "A quick thank-you afterward if you met")
       ],
-      timeline: String(localized: "Plan and attend during summer between sophomore and junior year.")
+      timeline: String(localized: "There's no set number to attend. Start looking a couple of months ahead so you have time to ask questions and reach out to coaches.")
     ),
     "ncaa-registration": SuggestionHelpContent(
       title: String(localized: "Register with NCAA Eligibility Center"),

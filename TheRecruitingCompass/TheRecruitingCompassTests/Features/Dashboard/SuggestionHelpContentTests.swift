@@ -9,6 +9,15 @@ final class SuggestionHelpContentTests: XCTestCase {
     XCTAssertFalse(c.coachesExpect.isEmpty)
   }
 
+  func test_showcaseHelp_asksIfItsWorthIt_andPromisesNothing() {
+    let help = SuggestionHelpContent.content(for: "showcase-attendance")
+    XCTAssertEqual(help.title, "Decide if a camp or showcase is worth it")
+    XCTAssertTrue(help.whyItMatters.contains("going doesn't guarantee that a coach will see you"))
+    XCTAssertEqual(help.howToComplete.first, "Ask which coaches from your target schools are confirmed, not just advertised")
+    let copy = ([help.whyItMatters, help.timeline] + help.howToComplete + help.coachesExpect).joined(separator: " ")
+    XCTAssertFalse(copy.localizedCaseInsensitiveContains("exposure"), copy)
+  }
+
   func test_unknownRuleType_returnsGenericFallback() {
     let c = SuggestionHelpContent.content(for: "video-link-health")
     XCTAssertEqual(c.title, "Learn more")

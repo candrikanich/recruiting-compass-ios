@@ -494,7 +494,7 @@ final class EventDetailViewModel {
 
   // MARK: - Private Helpers
 
-  private func showSuccess(_ message: String) {
+  func showSuccess(_ message: String) {
     successMessage = message
     showSuccessToast = true
   }
