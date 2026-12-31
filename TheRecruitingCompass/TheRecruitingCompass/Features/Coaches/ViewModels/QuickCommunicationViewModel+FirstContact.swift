@@ -107,3 +107,16 @@ extension QuickCommunicationViewModel.SendChannel {
     }
   }
 }
+
+extension QuickCommunicationViewModel.MissingInfoField {
+  /// Generic on purpose and flagged until edited; the send-time reuse check still blocks it
+  /// going to a second program. Mirrors web `PROGRAM_NOTE_STARTER` (utils/communication/missingInfo.ts).
+  static let programNoteStarter =
+    "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
+  static var rosterNeedHelp: String {
+    String(localized: """
+      Check the roster. Is anyone at your position graduating? Only mention what you've verified.
+      """)
+  }
+  static let personalizeFlag = String(localized: "Personalize this for each school")
+}

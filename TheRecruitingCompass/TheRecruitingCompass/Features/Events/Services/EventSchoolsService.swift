@@ -10,6 +10,7 @@ struct SchoolAlreadyListedError: Error {}
 protocol EventSchoolsManaging: Sendable {
   func fetchRows(eventId: String, familyUnitId: String) async throws -> [EventSchool]
   func fetchSavedSchools(familyUnitId: String) async throws -> [SavedSchool]
+  func fetchCoaches(familyUnitId: String) async throws -> [Coach]
   func add(_ school: SchoolChoice, _ draft: AttendanceDraft, eventId: String, familyUnitId: String) async throws -> EventSchool
   func saveAttendance(_ draft: AttendanceDraft, rowId: String) async throws -> EventSchool
   func savePriority(_ priority: SchoolPriority?, rowId: String) async throws -> EventSchool
@@ -41,6 +42,10 @@ struct EventSchoolsServiceImpl: EventSchoolsManaging {
         .eq("family_unit_id", value: familyUnitId).order("name")
         .execute().value
     }
+  }
+
+  func fetchCoaches(familyUnitId: String) async throws -> [Coach] {
+    try await EventsServiceImpl().fetchCoaches(familyUnitId: familyUnitId)
   }
 
   func add(

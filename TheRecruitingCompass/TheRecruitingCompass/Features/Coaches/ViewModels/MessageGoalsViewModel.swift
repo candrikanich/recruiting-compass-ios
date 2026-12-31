@@ -15,15 +15,16 @@ final class MessageGoalsViewModel {
 
   typealias Channel = QuickCommunicationViewModel.SendChannel
 
-  /// What the athlete opened: a goal, a blank message or one of the family's templates.
+  /// What the athlete opened: a goal, a blank message, one of the family's templates, or a message from an event.
   enum Start: Equatable {
-    case goal(MessageGoal), own, saved
+    case goal(MessageGoal), own, saved, event
 
     var analyticsName: String {
       switch self {
       case .goal(let goal): return goal.rawValue
       case .own: return "own"
       case .saved: return "saved"
+      case .event: return "event"
       }
     }
   }
@@ -53,6 +54,8 @@ final class MessageGoalsViewModel {
   }
 
   let composer: QuickCommunicationViewModel
+  /// The event this was opened from, which starts its message as soon as it loads.
+  let event: EventMessage?
   var isParent = false
 
   private(set) var isReady = false
@@ -70,11 +73,13 @@ final class MessageGoalsViewModel {
 
   init(
     composer: QuickCommunicationViewModel,
+    event: EventMessage? = nil,
     templatesService: (any CommunicationTemplatesServicing)? = nil,
     coachesService: (any CoachesManaging)? = nil,
     today: @escaping () -> String = { LocalDateString.today() }
   ) {
     self.composer = composer
+    self.event = event
     self.templatesService = templatesService ?? CommunicationTemplatesServiceImpl()
     self.coachesService = coachesService ?? CoachesServiceImpl(supabaseManager: .shared)
     self.today = today
@@ -96,9 +101,21 @@ final class MessageGoalsViewModel {
     // Leaving the screen cuts the requests short, so what came back can't be trusted.
     guard !Task.isCancelled else { return }
     loadFailed = assembled["intro"] == nil || assembled["update"] == nil
-      || template(TemplateChoice.showcase.email) == nil || composer.registry.isEmpty
+      || template(TemplateChoice.showcase.email) == nil || composer.registry.isEmpty || !canWriteAboutEvent
     isReady = true
-    if !loadFailed { MessageGoalAnalytics.opened(suggested: suggested) }
+    guard !loadFailed else { return }
+    MessageGoalAnalytics.opened(suggested: suggested)
+    if event != nil {
+      open(.event, channel: .email)
+      rewrite()
+    }
+  }
+
+  /// Without past contacts it could introduce the athlete to a coach who already knows them.
+  private var canWriteAboutEvent: Bool {
+    guard let event else { return true }
+    return assembled[Self.eventIntroSlug] != nil && contacts != nil
+      && composer.resolvedContext?.events.contains { $0.id == event.eventId } == true
   }
 
   private func loadAssembled() async -> [String: AssembledMessage] {
@@ -132,6 +149,7 @@ final class MessageGoalsViewModel {
 
   var canDirectMessage: Bool { composer.instagramURL != nil && assembled[Self.directIntroSlug] != nil }
   private static let directIntroSlug = "intro-dm"
+  private static let eventIntroSlug = "event-intro"
 
   /// Without an email address: the intro has a direct message, the others a text.
   private var available: [MessageGoal] {
@@ -251,7 +269,7 @@ final class MessageGoalsViewModel {
       }
     case .goal(.thanks): return choices.thanks?.templates
     case .goal(.reply): return choices.reply?.templates
-    case .goal(.intro), .own, .saved, nil: return nil
+    case .goal(.intro), .own, .saved, .event, nil: return nil
     }
   }
 
@@ -281,7 +299,7 @@ final class MessageGoalsViewModel {
         ? String(localized: "Add an email for \(composer.coach.firstName) to send this one.") : nil
     case .goal(.reply):
       return choices.reply == nil ? String(localized: "Choose what you want to do.") : nil
-    case .goal(.intro), .own, .saved, nil:
+    case .goal(.intro), .own, .saved, .event, nil:
       return nil
     }
   }
@@ -366,6 +384,7 @@ final class MessageGoalsViewModel {
     }
     let introSlug = choices.rosterNeed ? Self.rosterNeedSlug : "intro"
     let slug = channel == .dm ? Self.directIntroSlug
+      : start == .event ? Self.eventIntroSlug
       : start == .goal(.intro) ? introSlug : (channel == .text ? choice?.text : choice?.email)
     guard let slug, let template = assembledTemplate(slug) ?? template(slug) else {
       composer.selectTemplate(nil, channel: channel, answers: answers)
@@ -374,11 +393,19 @@ final class MessageGoalsViewModel {
     }
     composer.selectTemplate(
       template, channel: channel, wording: wording(for: slug),
-      labels: slug == "update" ? ["updateHook": String(localized: "Your new results")] : [:],
+      labels: labels(for: slug),
       looksAhead: start != .goal(.thanks) && start != .goal(.update),
       closingStarters: closingStarters(for: slug),
-      answers: answers, eventId: eventId ?? (isAboutEvent ? invited?.id : nil))
+      answers: answers, eventId: eventId ?? event?.eventId ?? (isAboutEvent ? invited?.id : nil))
     composer.seedStarters(isParent: isParent)
+  }
+
+  private func labels(for slug: String) -> [String: String] {
+    switch slug {
+    case "update": ["updateHook": String(localized: "Your new results")]
+    case Self.eventIntroSlug: ["updateHook": String(localized: "What's new, like your schedule or new results")]
+    default: [:]
+    }
   }
 
   /// The intro keeps its event while another closing is picked, but only an invitation is about it.
@@ -402,9 +429,17 @@ final class MessageGoalsViewModel {
     guard let message = assembled[slug] else { return nil }
     return CommunicationTemplate(
       id: slug, userId: "",
-      name: slug == "update" ? String(localized: "Update") : String(localized: "Introduction"),
+      name: name(for: slug),
       type: .email, body: message.body, variables: nil, createdAt: "", updatedAt: "",
       subject: message.subject, slug: slug, requiredVariables: message.requiredVariables, isPredefined: true)
+  }
+
+  private func name(for slug: String) -> String {
+    switch slug {
+    case "update": String(localized: "Update")
+    case Self.eventIntroSlug: String(localized: "Event message")
+    default: String(localized: "Introduction")
+    }
   }
 
   private func wording(for slug: String) -> (([String: String]) -> AssembledMessage.Wording)? {
@@ -420,6 +455,11 @@ final class MessageGoalsViewModel {
         opening: AssembledMessage.updateOpening(contacts: contacts ?? [], today: today()),
         beforeContactDate: beforeContactDate)
       return { AssembledMessage.updateWording(situation, resolved: $0) }
+    case Self.eventIntroSlug:
+      let situation = EventIntroSituation(
+        attendance: event?.attendance ?? .unknown, contact: composer.contactStatus,
+        followUp: CoachContact.hasReachedOut(contacts ?? [], today: today()))
+      return { AssembledMessage.eventIntroWording(situation, resolved: $0) }
     default:
       return nil
     }
@@ -440,7 +480,10 @@ final class MessageGoalsViewModel {
       addOns = AssembledMessage.UpdateItem.allCases.filter(choices.items.contains).map(\.rawValue)
     }
     let variant: String?
-    if case .goal = start { variant = composer.selectedTemplate?.slug } else { variant = start.analyticsName }
+    switch start {
+    case .goal, .event: variant = composer.selectedTemplate?.slug
+    case .own, .saved: variant = start.analyticsName
+    }
     MessageGoalAnalytics.handedOff(
       goal: start.analyticsName, channel: composer.channel.rawValue,
       variant: variant, addOns: addOns,

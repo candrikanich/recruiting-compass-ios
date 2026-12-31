@@ -4,6 +4,8 @@ import OSLog
 /// Pre-send guardrail signals returned by `POST /api/athlete/messages/check`.
 struct SendCheckResult: Decodable, Equatable, Sendable {
   let programNoteReused: Bool
+  /// False when the server couldn't look for the note in earlier messages. Nil from a server that doesn't say.
+  var programNoteChecked: Bool?
   let daysSinceLastContact: Int?
   let recentContact: Bool
   let messageCountToSchool: Int

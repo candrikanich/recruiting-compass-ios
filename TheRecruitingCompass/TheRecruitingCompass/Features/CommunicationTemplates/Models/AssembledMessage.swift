@@ -18,6 +18,8 @@ struct AssembledMessage: Equatable, Sendable {
     case newResults, newFilm, newGrades, newPosition
     case showNumbers, showGpa, showTest, showFilm
     case askLater, askRecruiting, askAnotherLook, askNext
+    case athleteRole, firstContact, sharesUpdate, schoolConfirmed, schoolExpected
+    case askTalk, askTalkIfAble, askAttending, askAttendingLater, sayHello
   }
 
   struct Wording: Equatable, Sendable {

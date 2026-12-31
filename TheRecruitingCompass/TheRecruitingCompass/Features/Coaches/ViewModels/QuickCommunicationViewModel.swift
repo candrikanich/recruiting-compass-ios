@@ -128,15 +128,24 @@ final class QuickCommunicationViewModel {
   }
 
   /// Pre-send guardrails (1:1 with web `passesSendGuardrails`). Returns true when the send may
-  /// proceed. Fails OPEN — no athlete or any lookup error never blocks a legit send.
+  /// proceed. A failed lookup only holds a message with a program note, which could be a repeat.
   func evaluateGuardrails(_ channel: GuardrailChannel) async -> Bool {
     guard let athleteUserId else { return true }
     guard await checkGuardianLock() else { return false }
-    guard let check = try? await athleteMessagesService.checkSend(
+    let programNote = usedAnswers["programNote"].nonBlankTrimmed
+    let check = try? await athleteMessagesService.checkSend(
       SendCheckInput(athleteUserId: athleteUserId, schoolId: coach.schoolId,
-                     programNote: usedAnswers["programNote"], coachId: coach.id,
+                     programNote: programNote, coachId: coach.id,
                      templateSlug: selectedTemplate?.slug),
-      accessToken: accessToken()) else {
+      accessToken: accessToken())
+    if programNote != nil, check == nil || (check?.programNoteChecked == false && check?.programNoteReused != true) {
+      sendWarning = String(localized: """
+        We couldn't check whether you've sent this reason to another program, so your message \
+        hasn't been sent. Try sending again in a moment.
+        """)
+      return false
+    }
+    guard let check else {
       sendWarning = nil
       return true
     }
@@ -241,15 +250,14 @@ final class QuickCommunicationViewModel {
   }
 
   /// Only the answers still in this message. Others can be left from an item that was
-  /// unticked, be the school's saved reason, or have been edited out.
+  /// unticked, be the school's saved reason, or have been edited out. A changed comma
+  /// isn't edited out, or it would skip the reuse check.
   private var usedAnswers: [String: String] {
-    func flat(_ text: String) -> String {
-      text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
-    }
     let used = Set(referencedVariables.map(\.key))
-    let body = flat(editedBody.map { TemplateResolver.render($0, values: resolvedValues()) } ?? "")
+    let values = resolvedValues()
+    let body = editedBody.map { TemplateResolver.render($0, values: values).programNoteKey }
     return authoredValues.filter { key, answer in
-      used.contains(key) && (editedBody == nil || body.contains(flat(answer)))
+      used.contains(key) && body?.contains((values[key].nonBlankTrimmed ?? answer).programNoteKey) != false
     }
   }
 
@@ -439,17 +447,6 @@ final class QuickCommunicationViewModel {
     var flag: String?
     /// Answers to start from. Picking one fills the editor.
     var suggestions: [String] = []
-
-    /// Generic on purpose and flagged until edited; the send-time reuse check still blocks it
-    /// going to a second program. Mirrors web `PROGRAM_NOTE_STARTER` (utils/communication/missingInfo.ts).
-    static let programNoteStarter =
-      "I've been following your program and I'm very interested in learning more about the opportunity to compete there."
-    static var rosterNeedHelp: String {
-      String(localized: """
-        Check the roster. Is anyone at your position graduating? Only mention what you've verified.
-        """)
-    }
-    static let personalizeFlag = String(localized: "Personalize this for each school")
   }
 
   /// What the template still needs, plus what was typed for it, required rows first.
@@ -891,6 +888,7 @@ final class QuickCommunicationViewModel {
       let request = try InteractionCreateRequest(
         schoolId: coach.schoolId,
         coachId: coach.id,
+        eventId: selectedEventId,
         type: channel.interactionType,
         direction: .outbound,
         occurredAt: Date(),

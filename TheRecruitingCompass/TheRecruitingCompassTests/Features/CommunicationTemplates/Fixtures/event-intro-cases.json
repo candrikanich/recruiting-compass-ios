@@ -1,0 +1,460 @@
+{
+  "comment": "Shared by web (eventIntro.spec.ts) and, later, iOS. `message` is the wording in content/coach-templates/assembled/event-intro.md; `without` is missing from the profile and `values` replaces part of it.",
+  "message": {
+    "subject": "{{eventName}}[[subjectRole| – {{subjectRole}}]] – {{playerName}}",
+    "body": "[[coachSalutation|Hi {{coachSalutation}},]]\n\n[[athleteRole|I'm {{playerName}}, {{athleteRole}}]][[highSchool| at {{highSchool}}]][[gpaUnweighted| with a {{gpaUnweighted}} unweighted GPA]][[firstContact|. ]][[sharesUpdate|{{updateHook}}\n\n]]I'll be at {{eventName}}[[eventDates| ({{eventDates}})]][[schoolConfirmed| and saw that {{schoolName}} will be there]][[schoolExpected| and saw that {{schoolName}} is expected to attend]].\n\n[[firstContact|{{programNote}}]]\n\nVideo: {{videoLink}}\n\n[[askTalk|Would you be open to a quick conversation before the event about whether I could be a fit for your program?]][[askTalkIfAble|If you're able to reply yet, would you be open to a quick conversation before the event about whether I could be a fit for your program?]][[askLater|I know you may not be able to reply yet. I'll send updates as my numbers and film improve.]][[askAttendingLater|I know you may not be able to reply yet. I'll send updates as my numbers and film improve. Will anyone from your staff be there?]][[askAttending|Will anyone from your staff be there?]][[sayHello| If so, I'd like to say hello.]]\n\nThank you,\n{{playerName}}[[subjectRole| · {{subjectRole}}]][[playerPhone| · {{playerPhone}}]][[playerEmail| · {{playerEmail}}]]",
+    "required": ["eventName", "playerName"]
+  },
+  "profile": {
+    "playerName": "Sam Rivera",
+    "gradYear": "2028",
+    "sport": "Baseball",
+    "position": "SS/3B",
+    "highSchool": "Northfield HS",
+    "gpaUnweighted": "3.68",
+    "coachSalutation": "Coach Delgado",
+    "schoolName": "Lakeshore University",
+    "videoLink": "https://hudl.example/v/1",
+    "playerPhone": "(440) 555-0134",
+    "playerEmail": "sam@example.com",
+    "eventName": "Midwest Prospect Showcase",
+    "eventDates": "Jan 30–Jan 31",
+    "programNote": "Your staff has developed three all-conference infielders in four years.",
+    "updateHook": "I hit 92.1 mph on HitTrax last month, up from 87 in the spring."
+  },
+  "cases": [
+    {
+      "name": "confirmed, and the coach can reply",
+      "situation": {
+        "attendance": "confirmed",
+        "contact": "open",
+        "followUp": false
+      },
+      "without": [],
+      "values": {},
+      "expected": {
+        "subject": "Midwest Prospect Showcase – 2028 SS/3B – Sam Rivera",
+        "body": "Hi Coach Delgado,\n\nI'm Sam Rivera, a 2028 SS/3B at Northfield HS with a 3.68 unweighted GPA. I'll be at Midwest Prospect Showcase (Jan 30–Jan 31) and saw that Lakeshore University will be there.\n\nYour staff has developed three all-conference infielders in four years.\n\nVideo: https://hudl.example/v/1\n\nWould you be open to a quick conversation before the event about whether I could be a fit for your program?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "required": ["eventName", "playerName", "programNote", "schoolName"]
+      }
+    },
+    {
+      "name": "expected",
+      "situation": {
+        "attendance": "expected",
+        "contact": "open",
+        "followUp": false
+      },
+      "without": [],
+      "values": {},
+      "expected": {
+        "subject": "Midwest Prospect Showcase – 2028 SS/3B – Sam Rivera",
+        "body": "Hi Coach Delgado,\n\nI'm Sam Rivera, a 2028 SS/3B at Northfield HS with a 3.68 unweighted GPA. I'll be at Midwest Prospect Showcase (Jan 30–Jan 31) and saw that Lakeshore University is expected to attend.\n\nYour staff has developed three all-conference infielders in four years.\n\nVideo: https://hudl.example/v/1\n\nWould you be open to a quick conversation before the event about whether I could be a fit for your program?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "required": ["eventName", "playerName", "programNote", "schoolName"]
+      }
+    },
+    {
+      "name": "attendance unknown asks instead of claiming",
+      "situation": {
+        "attendance": "unknown",
+        "contact": "open",
+        "followUp": false
+      },
+      "without": [],
+      "values": {},
+      "expected": {
+        "subject": "Midwest Prospect Showcase – 2028 SS/3B – Sam Rivera",
+        "body": "Hi Coach Delgado,\n\nI'm Sam Rivera, a 2028 SS/3B at Northfield HS with a 3.68 unweighted GPA. I'll be at Midwest Prospect Showcase (Jan 30–Jan 31).\n\nYour staff has developed three all-conference infielders in four years.\n\nVideo: https://hudl.example/v/1\n\nWill anyone from your staff be there? If so, I'd like to say hello.\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "required": ["eventName", "playerName", "programNote"]
+      }
+    },
+    {
+      "name": "coach can't reply yet",
+      "situation": {
+        "attendance": "confirmed",
+        "contact": "before",
+        "followUp": false
+      },
+      "without": [],
+      "values": {},
+      "expected": {
+        "subject": "Midwest Prospect Showcase – 2028 SS/3B – Sam Rivera",
+        "body": "Hi Coach Delgado,\n\nI'm Sam Rivera, a 2028 SS/3B at Northfield HS with a 3.68 unweighted GPA. I'll be at Midwest Prospect Showcase (Jan 30–Jan 31) and saw that Lakeshore University will be there.\n\nYour staff has developed three all-conference infielders in four years.\n\nVideo: https://hudl.example/v/1\n\nI know you may not be able to reply yet. I'll send updates as my numbers and film improve.\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "required": ["eventName", "playerName", "programNote", "schoolName"]
+      }
+    },
+    {
+      "name": "coach can't reply yet and attendance unknown",
+      "situation": {
+        "attendance": "unknown",
+        "contact": "before",
+        "followUp": false
+      },
+      "without": [],
+      "values": {},
+      "expected": {
+        "subject": "Midwest Prospect Showcase – 2028 SS/3B – Sam Rivera",
+        "body": "Hi Coach Delgado,\n\nI'm Sam Rivera, a 2028 SS/3B at Northfield HS with a 3.68 unweighted GPA. I'll be at Midwest Prospect Showcase (Jan 30–Jan 31).\n\nYour staff has developed three all-conference infielders in four years.\n\nVideo: https://hudl.example/v/1\n\nI know you may not be able to reply yet. I'll send updates as my numbers and film improve. Will anyone from your staff be there?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "required": ["eventName", "playerName", "programNote"]
+      }
+    },
+    {
+      "name": "contact rules unknown",
+      "situation": {
+        "attendance": "expected",
+        "contact": "unknown",
+        "followUp": false
+      },
+      "without": [],
+      "values": {},
+      "expected": {
+        "subject": "Midwest Prospect Showcase – 2028 SS/3B – Sam Rivera",
+        "body": "Hi Coach Delgado,\n\nI'm Sam Rivera, a 2028 SS/3B at Northfield HS with a 3.68 unweighted GPA. I'll be at Midwest Prospect Showcase (Jan 30–Jan 31) and saw that Lakeshore University is expected to attend.\n\nYour staff has developed three all-conference infielders in four years.\n\nVideo: https://hudl.example/v/1\n\nIf you're able to reply yet, would you be open to a quick conversation before the event about whether I could be a fit for your program?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "required": ["eventName", "playerName", "programNote", "schoolName"]
+      }
+    },
+    {
+      "name": "contact rules and attendance unknown",
+      "situation": {
+        "attendance": "unknown",
+        "contact": "unknown",
+        "followUp": false
+      },
+      "without": [],
+      "values": {},
+      "expected": {
+        "subject": "Midwest Prospect Showcase – 2028 SS/3B – Sam Rivera",
+        "body": "Hi Coach Delgado,\n\nI'm Sam Rivera, a 2028 SS/3B at Northfield HS with a 3.68 unweighted GPA. I'll be at Midwest Prospect Showcase (Jan 30–Jan 31).\n\nYour staff has developed three all-conference infielders in four years.\n\nVideo: https://hudl.example/v/1\n\nWill anyone from your staff be there?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "required": ["eventName", "playerName", "programNote"]
+      }
+    },
+    {
+      "name": "follow-up leads with what's new",
+      "situation": {
+        "attendance": "confirmed",
+        "contact": "open",
+        "followUp": true
+      },
+      "without": [],
+      "values": {},
+      "expected": {
+        "subject": "Midwest Prospect Showcase – 2028 SS/3B – Sam Rivera",
+        "body": "Hi Coach Delgado,\n\nI hit 92.1 mph on HitTrax last month, up from 87 in the spring.\n\nI'll be at Midwest Prospect Showcase (Jan 30–Jan 31) and saw that Lakeshore University will be there.\n\nVideo: https://hudl.example/v/1\n\nWould you be open to a quick conversation before the event about whether I could be a fit for your program?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "required": ["eventName", "playerName", "updateHook", "schoolName"]
+      }
+    },
+    {
+      "name": "follow-up, attendance unknown",
+      "situation": {
+        "attendance": "unknown",
+        "contact": "open",
+        "followUp": true
+      },
+      "without": [],
+      "values": {},
+      "expected": {
+        "subject": "Midwest Prospect Showcase – 2028 SS/3B – Sam Rivera",
+        "body": "Hi Coach Delgado,\n\nI hit 92.1 mph on HitTrax last month, up from 87 in the spring.\n\nI'll be at Midwest Prospect Showcase (Jan 30–Jan 31).\n\nVideo: https://hudl.example/v/1\n\nWill anyone from your staff be there? If so, I'd like to say hello.\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "required": ["eventName", "playerName", "updateHook"]
+      }
+    },
+    {
+      "name": "follow-up, coach can't reply yet",
+      "situation": {
+        "attendance": "expected",
+        "contact": "before",
+        "followUp": true
+      },
+      "without": [],
+      "values": {},
+      "expected": {
+        "subject": "Midwest Prospect Showcase – 2028 SS/3B – Sam Rivera",
+        "body": "Hi Coach Delgado,\n\nI hit 92.1 mph on HitTrax last month, up from 87 in the spring.\n\nI'll be at Midwest Prospect Showcase (Jan 30–Jan 31) and saw that Lakeshore University is expected to attend.\n\nVideo: https://hudl.example/v/1\n\nI know you may not be able to reply yet. I'll send updates as my numbers and film improve.\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "required": ["eventName", "playerName", "updateHook", "schoolName"]
+      }
+    },
+    {
+      "name": "no GPA",
+      "situation": {
+        "attendance": "confirmed",
+        "contact": "open",
+        "followUp": false
+      },
+      "without": ["gpaUnweighted"],
+      "values": {},
+      "expected": {
+        "subject": "Midwest Prospect Showcase – 2028 SS/3B – Sam Rivera",
+        "body": "Hi Coach Delgado,\n\nI'm Sam Rivera, a 2028 SS/3B at Northfield HS. I'll be at Midwest Prospect Showcase (Jan 30–Jan 31) and saw that Lakeshore University will be there.\n\nYour staff has developed three all-conference infielders in four years.\n\nVideo: https://hudl.example/v/1\n\nWould you be open to a quick conversation before the event about whether I could be a fit for your program?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "required": ["eventName", "playerName", "programNote", "schoolName"]
+      }
+    },
+    {
+      "name": "no high school",
+      "situation": {
+        "attendance": "confirmed",
+        "contact": "open",
+        "followUp": false
+      },
+      "without": ["highSchool"],
+      "values": {},
+      "expected": {
+        "subject": "Midwest Prospect Showcase – 2028 SS/3B – Sam Rivera",
+        "body": "Hi Coach Delgado,\n\nI'm Sam Rivera, a 2028 SS/3B with a 3.68 unweighted GPA. I'll be at Midwest Prospect Showcase (Jan 30–Jan 31) and saw that Lakeshore University will be there.\n\nYour staff has developed three all-conference infielders in four years.\n\nVideo: https://hudl.example/v/1\n\nWould you be open to a quick conversation before the event about whether I could be a fit for your program?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "required": ["eventName", "playerName", "programNote", "schoolName"]
+      }
+    },
+    {
+      "name": "no graduation year",
+      "situation": {
+        "attendance": "confirmed",
+        "contact": "open",
+        "followUp": false
+      },
+      "without": ["gradYear"],
+      "values": {},
+      "expected": {
+        "subject": "Midwest Prospect Showcase – SS/3B – Sam Rivera",
+        "body": "Hi Coach Delgado,\n\nI'm Sam Rivera, an SS/3B at Northfield HS with a 3.68 unweighted GPA. I'll be at Midwest Prospect Showcase (Jan 30–Jan 31) and saw that Lakeshore University will be there.\n\nYour staff has developed three all-conference infielders in four years.\n\nVideo: https://hudl.example/v/1\n\nWould you be open to a quick conversation before the event about whether I could be a fit for your program?\n\nThank you,\nSam Rivera · SS/3B · (440) 555-0134 · sam@example.com",
+        "required": ["eventName", "playerName", "programNote", "schoolName"]
+      }
+    },
+    {
+      "name": "no event date or video",
+      "situation": {
+        "attendance": "confirmed",
+        "contact": "open",
+        "followUp": false
+      },
+      "without": ["eventDates", "videoLink"],
+      "values": {},
+      "expected": {
+        "subject": "Midwest Prospect Showcase – 2028 SS/3B – Sam Rivera",
+        "body": "Hi Coach Delgado,\n\nI'm Sam Rivera, a 2028 SS/3B at Northfield HS with a 3.68 unweighted GPA. I'll be at Midwest Prospect Showcase and saw that Lakeshore University will be there.\n\nYour staff has developed three all-conference infielders in four years.\n\nWould you be open to a quick conversation before the event about whether I could be a fit for your program?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "required": ["eventName", "playerName", "programNote", "schoolName"]
+      }
+    },
+    {
+      "name": "almost nothing saved",
+      "situation": {
+        "attendance": "unknown",
+        "contact": "open",
+        "followUp": false
+      },
+      "without": [
+        "gradYear",
+        "sport",
+        "position",
+        "highSchool",
+        "gpaUnweighted",
+        "eventDates",
+        "videoLink",
+        "playerPhone",
+        "playerEmail"
+      ],
+      "values": {},
+      "expected": {
+        "subject": "Midwest Prospect Showcase – Sam Rivera",
+        "body": "Hi Coach Delgado,\n\nI'm Sam Rivera, a student-athlete. I'll be at Midwest Prospect Showcase.\n\nYour staff has developed three all-conference infielders in four years.\n\nWill anyone from your staff be there? If so, I'd like to say hello.\n\nThank you,\nSam Rivera",
+        "required": ["eventName", "playerName", "programNote"]
+      }
+    },
+    {
+      "name": "no school name holds the send instead of dropping the claim",
+      "situation": {
+        "attendance": "confirmed",
+        "contact": "open",
+        "followUp": false
+      },
+      "without": ["schoolName"],
+      "values": {},
+      "expected": {
+        "subject": "Midwest Prospect Showcase – 2028 SS/3B – Sam Rivera",
+        "body": "Hi Coach Delgado,\n\nI'm Sam Rivera, a 2028 SS/3B at Northfield HS with a 3.68 unweighted GPA. I'll be at Midwest Prospect Showcase (Jan 30–Jan 31) and saw that {{schoolName}} will be there.\n\nYour staff has developed three all-conference infielders in four years.\n\nVideo: https://hudl.example/v/1\n\nWould you be open to a quick conversation before the event about whether I could be a fit for your program?\n\nThank you,\nSam Rivera · 2028 SS/3B · (440) 555-0134 · sam@example.com",
+        "required": ["eventName", "playerName", "programNote", "schoolName"]
+      }
+    },
+    {
+      "name": "an outfielder with no graduation year",
+      "situation": {
+        "attendance": "unknown",
+        "contact": "open",
+        "followUp": false
+      },
+      "without": ["gradYear"],
+      "values": {
+        "position": "OF"
+      },
+      "expected": {
+        "subject": "Midwest Prospect Showcase – OF – Sam Rivera",
+        "body": "Hi Coach Delgado,\n\nI'm Sam Rivera, an OF at Northfield HS with a 3.68 unweighted GPA. I'll be at Midwest Prospect Showcase (Jan 30–Jan 31).\n\nYour staff has developed three all-conference infielders in four years.\n\nVideo: https://hudl.example/v/1\n\nWill anyone from your staff be there? If so, I'd like to say hello.\n\nThank you,\nSam Rivera · OF · (440) 555-0134 · sam@example.com",
+        "required": ["eventName", "playerName", "programNote"]
+      }
+    },
+    {
+      "name": "swimmer",
+      "situation": {
+        "attendance": "expected",
+        "contact": "open",
+        "followUp": false
+      },
+      "without": [],
+      "values": {
+        "sport": "Swimming",
+        "programNote": "Your sprint group dropped time in every relay last season.",
+        "eventName": "Winter Invitational",
+        "position": "Freestyle/Butterfly"
+      },
+      "expected": {
+        "subject": "Winter Invitational – 2028 freestyle and butterfly swimmer – Sam Rivera",
+        "body": "Hi Coach Delgado,\n\nI'm Sam Rivera, a 2028 freestyle and butterfly swimmer at Northfield HS with a 3.68 unweighted GPA. I'll be at Winter Invitational (Jan 30–Jan 31) and saw that Lakeshore University is expected to attend.\n\nYour sprint group dropped time in every relay last season.\n\nVideo: https://hudl.example/v/1\n\nWould you be open to a quick conversation before the event about whether I could be a fit for your program?\n\nThank you,\nSam Rivera · 2028 freestyle and butterfly swimmer · (440) 555-0134 · sam@example.com",
+        "required": ["eventName", "playerName", "programNote", "schoolName"]
+      }
+    },
+    {
+      "name": "wrestler",
+      "situation": {
+        "attendance": "expected",
+        "contact": "open",
+        "followUp": false
+      },
+      "without": [],
+      "values": {
+        "sport": "Wrestling",
+        "programNote": "Your lightweights reached the conference finals three years running.",
+        "eventName": "Holiday Duals",
+        "position": "Wrestler"
+      },
+      "expected": {
+        "subject": "Holiday Duals – 2028 wrestler – Sam Rivera",
+        "body": "Hi Coach Delgado,\n\nI'm Sam Rivera, a 2028 wrestler at Northfield HS with a 3.68 unweighted GPA. I'll be at Holiday Duals (Jan 30–Jan 31) and saw that Lakeshore University is expected to attend.\n\nYour lightweights reached the conference finals three years running.\n\nVideo: https://hudl.example/v/1\n\nWould you be open to a quick conversation before the event about whether I could be a fit for your program?\n\nThank you,\nSam Rivera · 2028 wrestler · (440) 555-0134 · sam@example.com",
+        "required": ["eventName", "playerName", "programNote", "schoolName"]
+      }
+    },
+    {
+      "name": "wrestler with no position saved",
+      "situation": {
+        "attendance": "expected",
+        "contact": "open",
+        "followUp": false
+      },
+      "without": ["position"],
+      "values": {
+        "sport": "Wrestling",
+        "programNote": "Your lightweights reached the conference finals three years running.",
+        "eventName": "Holiday Duals"
+      },
+      "expected": {
+        "subject": "Holiday Duals – 2028 wrestler – Sam Rivera",
+        "body": "Hi Coach Delgado,\n\nI'm Sam Rivera, a 2028 wrestler at Northfield HS with a 3.68 unweighted GPA. I'll be at Holiday Duals (Jan 30–Jan 31) and saw that Lakeshore University is expected to attend.\n\nYour lightweights reached the conference finals three years running.\n\nVideo: https://hudl.example/v/1\n\nWould you be open to a quick conversation before the event about whether I could be a fit for your program?\n\nThank you,\nSam Rivera · 2028 wrestler · (440) 555-0134 · sam@example.com",
+        "required": ["eventName", "playerName", "programNote", "schoolName"]
+      }
+    }
+  ],
+  "nouns": [
+    {
+      "sport": "Baseball",
+      "position": "SS/3B",
+      "expected": "SS/3B"
+    },
+    {
+      "sport": "Swimming",
+      "position": "Freestyle",
+      "expected": "freestyle swimmer"
+    },
+    {
+      "sport": "Swimming",
+      "position": "Diver",
+      "expected": "diver"
+    },
+    {
+      "sport": "Swimming",
+      "position": "Freestyle/Diver",
+      "expected": "freestyle swimmer and diver"
+    },
+    {
+      "sport": "Swimming",
+      "position": "Individual Medley",
+      "expected": "individual medley swimmer"
+    },
+    {
+      "sport": "Swimming",
+      "position": "",
+      "expected": "swimmer"
+    },
+    {
+      "sport": "Wrestling",
+      "position": "Wrestler",
+      "expected": "wrestler"
+    },
+    {
+      "sport": "Wrestling",
+      "position": "157",
+      "expected": "wrestler"
+    },
+    {
+      "sport": "Gymnastics",
+      "position": "Vault/Floor Exercise",
+      "expected": "vault and floor exercise gymnast"
+    },
+    {
+      "sport": "Tennis",
+      "position": "Singles/Doubles",
+      "expected": "singles and doubles tennis athlete"
+    },
+    {
+      "sport": "Football",
+      "position": "Offensive Line",
+      "expected": "offensive lineman"
+    },
+    {
+      "sport": "Football",
+      "position": "Offensive Line/Defensive Line",
+      "expected": "offensive lineman and defensive lineman"
+    },
+    {
+      "sport": "Soccer",
+      "position": "Goalkeeper",
+      "expected": "goalkeeper"
+    },
+    {
+      "sport": "Track & Field",
+      "position": "Sprinter/Jumper",
+      "expected": "sprinter and jumper"
+    },
+    {
+      "sport": "Volleyball",
+      "position": "Outside Hitter",
+      "expected": "outside hitter"
+    },
+    {
+      "sport": "Water Polo",
+      "position": "Field Player",
+      "expected": "field player"
+    },
+    {
+      "sport": "Baseball",
+      "position": "Infielder",
+      "expected": "infielder"
+    },
+    {
+      "sport": "Bowling",
+      "position": "Anchor",
+      "expected": "anchor"
+    },
+    {
+      "sport": "",
+      "position": "QB",
+      "expected": "QB"
+    },
+    {
+      "sport": "Soccer",
+      "position": "",
+      "expected": "student-athlete"
+    },
+    {
+      "sport": "",
+      "position": "",
+      "expected": "student-athlete"
+    }
+  ]
+}

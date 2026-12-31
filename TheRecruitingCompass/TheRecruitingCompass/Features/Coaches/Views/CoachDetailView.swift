@@ -36,6 +36,7 @@ struct CoachDetailView: View {
   @Environment(\.openURL) private var openURL
   @Environment(\.scenePhase) private var scenePhase
   @Environment(FeatureFlagStore.self) private var featureFlags: FeatureFlagStore?
+  @Environment(FamilyManager.self) private var familyManager: FamilyManager?
 
   init(
     coachId: String,
@@ -368,6 +369,7 @@ struct CoachDetailView: View {
     if Self.allowsSendProfile(isPublished: sendProfileVM.isPublished, flags: featureFlags) {
       SectionCard(label: "Send recruiting profile") {
         VStack(alignment: .leading, spacing: 8) {
+          if familyManager?.currentMember?.isParent == true { ParentWritingWarning() }
           Button {
             startSendProfile(coach: coach)
           } label: {

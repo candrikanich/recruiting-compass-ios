@@ -16,25 +16,29 @@ final class EventSchoolsViewModel {
   private(set) var rows: [EventSchool] = []
   private(set) var savedSchools: [SavedSchool] = []
   private(set) var isSaving = false
+  private(set) var coachesState = LoadState.loading
+  private(set) var coaches: [Coach] = []
   /// Shown as an alert by whichever screen is in front.
   var problem: String?
 
   private let service: any EventSchoolsManaging
   private let schoolsService: any SchoolsManaging
   private let ncaaDatabase: any NcaaDatabaseManaging
-  private let userId: String?
+  let userId: String?
+  private let today: () -> String
   /// Goes up with every load and save, so a slow older answer never replaces a newer one.
   private var generation = 0
 
   init(
     event: FullEvent, service: any EventSchoolsManaging, schoolsService: any SchoolsManaging,
-    ncaaDatabase: any NcaaDatabaseManaging, userId: String?
+    ncaaDatabase: any NcaaDatabaseManaging, userId: String?, today: @escaping () -> String = { LocalDateString.today() }
   ) {
     self.event = event
     self.service = service
     self.schoolsService = schoolsService
     self.ncaaDatabase = ncaaDatabase
     self.userId = userId
+    self.today = today
   }
 
   // MARK: - Loading
@@ -60,6 +64,34 @@ final class EventSchoolsViewModel {
       } else {
         state = .failed
       }
+    }
+  }
+
+  // MARK: - Writing to coaches
+
+  /// From the first day on, "I'll be at" is no longer true.
+  var hasStarted: Bool { event.startDate.prefix(10) <= today() }
+  var hasSchoolToContact: Bool { rows.contains(where: isToContact) }
+
+  func isToContact(_ row: EventSchool) -> Bool { row.priority == .contact && row.schoolId != nil }
+
+  func coaches(at row: EventSchool) -> [Coach] { coaches.filter { $0.schoolId == row.schoolId } }
+
+  func message(to coach: Coach, at row: EventSchool) -> QuickCommunicationContext {
+    QuickCommunicationContext(
+      coach: coach, schoolName: row.name, event: EventMessage(eventId: event.id, attendance: row.attendance))
+  }
+
+  /// Apart from the schools, so a list that loads is never lost to coaches that don't.
+  func loadCoaches() async {
+    if coachesState == .failed { coachesState = .loading }
+    do {
+      coaches = try await service.fetchCoaches(familyUnitId: try familyId())
+      coachesState = .ready
+    } catch {
+      guard !Self.isCancellation(error) else { return }
+      logger.error("Loading coaches for an event's schools failed: \(error.localizedDescription)")
+      coachesState = .failed
     }
   }
 
