@@ -1,7 +1,12 @@
 # Pre-Launch Security Checklist
 
 Cross-platform (iOS + web) pre-launch security audit, run before every public
-launch/major release. Last audited: 2026-09-20.
+launch/major release. Last full audit: 2026-09-20.
+
+**Status on 2026-12-31:** every issue the 2026-09-20 audit filed is closed (web #912, #913 and #914, iOS #180 and
+#181), so read the FAIL marks below as history, not as the current state. A newer security review
+ran on 2026-12-29. Its work is tracked on the project board, and the incident response plan lives in the web repo at
+`docs/operations/incident-response.md`. Run this checklist again before the next public launch.
 
 Audits are read-only investigations by Claude Code subagents — findings should
 be spot-checked, not treated as ground truth, especially anything marked
