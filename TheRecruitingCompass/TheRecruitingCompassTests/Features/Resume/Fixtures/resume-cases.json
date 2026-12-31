@@ -1,0 +1,330 @@
+{
+  "comment": "Shared by web (resume.spec.ts) and iOS. Keep both copies identical. Each expected section is its title followed by its rows, with the detail after a |.",
+  "profiles": {
+    "baseball": {
+      "name": "Sam Rivera",
+      "gradYear": 2028,
+      "sport": "Baseball",
+      "positions": ["Shortstop", "Third Base"],
+      "school": "Mesa Ridge High School",
+      "clubTeam": "Desert Hawks",
+      "metrics": [
+        {
+          "metric_type": "exit_velo",
+          "value": 88,
+          "source": "HitTrax",
+          "recorded_date": "2026-11-14",
+          "is_primary": false
+        },
+        {
+          "metric_type": "batting_avg",
+          "value": 0.41,
+          "source": "Team stats",
+          "recorded_date": "2026-05-20",
+          "is_primary": true
+        }
+      ],
+      "gpa": 3.6,
+      "satScore": 1180,
+      "actScore": null,
+      "intendedMajor": "Kinesiology",
+      "films": [
+        {
+          "url": "https://hudl.example/v/1",
+          "title": "Junior year highlights",
+          "healthStatus": "healthy"
+        }
+      ],
+      "awards": [{ "title": "All-Conference", "year": 2026 }],
+      "activities": [
+        {
+          "kind": "extracurricular",
+          "title": "Student council",
+          "detail": "Class treasurer"
+        },
+        {
+          "kind": "service",
+          "title": "Food bank volunteer",
+          "detail": "40 hours"
+        }
+      ],
+      "contact": {
+        "email": "sam@example.com",
+        "phone": "4805550142",
+        "hometown": "Mesa, AZ",
+        "instagram": "@samrivera",
+        "twitter": ""
+      }
+    },
+    "swimming": {
+      "name": "Lee Nguyễn",
+      "gradYear": 2027,
+      "sport": "Swimming",
+      "positions": ["Butterfly"],
+      "school": "Lakeview High School",
+      "clubTeam": "",
+      "metrics": [],
+      "gpa": null,
+      "satScore": null,
+      "actScore": 27,
+      "intendedMajor": "",
+      "films": [],
+      "awards": [],
+      "activities": [],
+      "contact": {
+        "email": "lee@example.com",
+        "phone": "",
+        "hometown": "",
+        "instagram": "",
+        "twitter": ""
+      }
+    },
+    "empty": {
+      "name": "",
+      "gradYear": null,
+      "sport": "",
+      "positions": [],
+      "school": "",
+      "clubTeam": "",
+      "metrics": [],
+      "gpa": null,
+      "satScore": null,
+      "actScore": null,
+      "intendedMajor": "",
+      "films": [],
+      "awards": [],
+      "activities": [],
+      "contact": {
+        "email": "",
+        "phone": "",
+        "hometown": "",
+        "instagram": "",
+        "twitter": ""
+      }
+    }
+  },
+  "cases": [
+    {
+      "name": "complete baseball profile, with the contact details they picked",
+      "profile": "baseball",
+      "change": {},
+      "chosen": ["phone", "email"],
+      "headline": "Class of 2028 · Baseball · Shortstop, Third Base",
+      "teams": "Mesa Ridge High School · Desert Hawks",
+      "sections": [
+        ["Contact", "sam@example.com", "(480) 555-0142"],
+        [
+          "Key metrics",
+          "Batting Average: .410|Team stats, May 20, 2026",
+          "Exit Velocity: 88.0 mph|HitTrax, Nov 14, 2026"
+        ],
+        ["Academics", "GPA: 3.6", "SAT: 1180", "Intended major: Kinesiology"],
+        ["Video", "Junior year highlights|https://hudl.example/v/1"],
+        ["Awards", "All-Conference|2026"],
+        ["Activities", "Student council|Class treasurer"],
+        ["Community service", "Food bank volunteer|40 hours"]
+      ]
+    },
+    {
+      "name": "no contact details unless they're picked",
+      "profile": "swimming",
+      "change": {},
+      "chosen": [],
+      "headline": "Class of 2027 · Swimming · Butterfly",
+      "teams": "Lakeview High School",
+      "sections": [["Academics", "ACT: 27"]]
+    },
+    {
+      "name": "a picked detail that isn't saved adds nothing",
+      "profile": "swimming",
+      "change": {},
+      "chosen": ["phone", "twitter"],
+      "sections": [["Academics", "ACT: 27"]]
+    },
+    {
+      "name": "hometown and social handles",
+      "profile": "baseball",
+      "change": {
+        "metrics": [],
+        "gpa": null,
+        "satScore": null,
+        "intendedMajor": "",
+        "films": [],
+        "awards": [],
+        "activities": []
+      },
+      "chosen": ["hometown", "instagram"],
+      "sections": [["Contact", "Mesa, AZ", "Instagram: @samrivera"]]
+    },
+    {
+      "name": "empty profile has no sections",
+      "profile": "empty",
+      "change": {},
+      "chosen": ["email", "phone", "hometown", "instagram", "twitter"],
+      "headline": "",
+      "teams": "",
+      "sections": []
+    },
+    {
+      "name": "a metric with no source or no date is left off and named",
+      "profile": "swimming",
+      "change": {
+        "actScore": null,
+        "metrics": [
+          {
+            "metric_type": "exit_velo",
+            "value": 88,
+            "source": " ",
+            "recorded_date": "2026-11-14",
+            "is_primary": true
+          },
+          {
+            "metric_type": "sixty_time",
+            "value": 6.9,
+            "source": "Coach",
+            "recorded_date": null,
+            "is_primary": false
+          }
+        ]
+      },
+      "chosen": [],
+      "sections": [],
+      "unsourcedMetrics": ["Exit Velocity", "60-Yard Dash"]
+    },
+    {
+      "name": "one reading of each kind, the newest with a source",
+      "profile": "swimming",
+      "change": {
+        "actScore": null,
+        "metrics": [
+          {
+            "metric_type": "exit_velo",
+            "value": 84,
+            "source": "Coach",
+            "recorded_date": "2026-03-01",
+            "is_primary": false
+          },
+          {
+            "metric_type": "exit_velo",
+            "value": 87.5,
+            "source": "HitTrax",
+            "recorded_date": "2026-09-01",
+            "is_primary": false
+          },
+          {
+            "metric_type": "exit_velo",
+            "value": 91,
+            "source": null,
+            "recorded_date": "2026-12-01",
+            "is_primary": false
+          }
+        ]
+      },
+      "chosen": [],
+      "sections": [
+        ["Key metrics", "Exit Velocity: 87.5 mph|HitTrax, Sep 1, 2026"]
+      ],
+      "unsourcedMetrics": []
+    },
+    {
+      "name": "no more than four metrics",
+      "profile": "swimming",
+      "change": {
+        "actScore": null,
+        "metrics": [
+          {
+            "metric_type": "exit_velo",
+            "value": 88,
+            "source": "Coach",
+            "recorded_date": "2026-11-05",
+            "is_primary": false
+          },
+          {
+            "metric_type": "sixty_time",
+            "value": 6.9,
+            "source": "Coach",
+            "recorded_date": "2026-11-04",
+            "is_primary": false
+          },
+          {
+            "metric_type": "pop_time",
+            "value": 1.95,
+            "source": "Coach",
+            "recorded_date": "2026-11-03",
+            "is_primary": false
+          },
+          {
+            "metric_type": "velocity",
+            "value": 85,
+            "source": "Coach",
+            "recorded_date": "2026-11-02",
+            "is_primary": false
+          },
+          {
+            "metric_type": "batting_avg",
+            "value": 0.305,
+            "source": "Coach",
+            "recorded_date": "2026-11-01",
+            "is_primary": true
+          }
+        ]
+      },
+      "chosen": [],
+      "sections": [
+        [
+          "Key metrics",
+          "Batting Average: .305|Coach, Nov 1, 2026",
+          "Exit Velocity: 88.0 mph|Coach, Nov 5, 2026",
+          "60-Yard Dash: 6.90 sec|Coach, Nov 4, 2026",
+          "Pop Time: 1.95 sec|Coach, Nov 3, 2026"
+        ]
+      ]
+    },
+    {
+      "name": "a broken or unsafe video link is skipped for one that works",
+      "profile": "swimming",
+      "change": {
+        "actScore": null,
+        "films": [
+          {
+            "url": "javascript:alert(1)",
+            "title": "Bad",
+            "healthStatus": "unknown"
+          },
+          {
+            "url": "https://hudl.example/v/2",
+            "title": "Gone",
+            "healthStatus": "broken"
+          },
+          {
+            "url": "https://youtube.example/3",
+            "title": " ",
+            "healthStatus": "unknown"
+          }
+        ]
+      },
+      "chosen": [],
+      "sections": [["Video", "Highlights|https://youtube.example/3"]]
+    },
+    {
+      "name": "blank awards and activities never show",
+      "profile": "swimming",
+      "change": {
+        "actScore": null,
+        "awards": [
+          { "title": " ", "year": 2026 },
+          { "title": "Team captain", "year": null }
+        ],
+        "activities": [
+          { "kind": "service", "title": "", "detail": "10 hours" },
+          { "kind": "service", "title": "Beach cleanup", "detail": "" }
+        ]
+      },
+      "chosen": [],
+      "sections": [
+        ["Awards", "Team captain"],
+        ["Community service", "Beach cleanup"]
+      ]
+    }
+  ]
+}
