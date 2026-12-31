@@ -90,7 +90,6 @@ final class GuardianServiceImplTests: XCTestCase {
     return (json ?? [:], contentType)
   }
 
-  /// `URLSession` hands a protocol the body as a stream.
   private func stubConfirm(
     status: Int, body: String, onRequest: @escaping (URLRequest) -> Void = { _ in }
   ) -> GuardianServiceImpl {
@@ -168,6 +167,7 @@ final class GuardianServiceImplTests: XCTestCase {
     }
   }
 
+  /// `URLSession` hands a protocol the body as a stream.
   private static func body(of request: URLRequest) -> Data? {
     guard let stream = request.httpBodyStream else { return request.httpBody }
     stream.open()

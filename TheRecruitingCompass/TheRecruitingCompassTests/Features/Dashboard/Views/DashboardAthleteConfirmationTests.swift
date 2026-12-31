@@ -44,9 +44,9 @@ final class DashboardAthleteConfirmationTests: XCTestCase {
 
   // MARK: - Harness
 
-  private func signInParent(_ auth: MockAuthManager) {
+  private func signInParent(_ auth: MockAuthManager, id: String = "parent-user-1") {
     let user = User(
-      id: "parent-user-1", email: "parent@example.com", emailConfirmedAt: nil, fullName: "Pat Parent",
+      id: id, email: "parent@example.com", emailConfirmedAt: nil, fullName: "Pat Parent",
       createdAt: "2026-01-01T00:00:00Z", updatedAt: "2026-01-01T00:00:00Z", role: .parent, dateOfBirth: nil)
     auth.setMockSession(Session(
       accessToken: "t", tokenType: "bearer", expiresIn: 3600,
@@ -124,6 +124,15 @@ final class DashboardAthleteConfirmationTests: XCTestCase {
 
     XCTAssertEqual(guardianService.fetchConfirmationsCallCount, 1)
     XCTAssertTrue(labels.contains(Self.title), "No prompt in \(labels)")
+  }
+
+  func test_anotherParentSigningIn_reloadsThePrompt() async throws {
+    try await showHome()
+    let before = guardianService.fetchConfirmationsCallCount
+
+    signInParent(confirmationAuth, id: "parent-user-2")
+
+    try await waitUntil("the prompt reloads") { guardianService.fetchConfirmationsCallCount > before }
   }
 
   private func returnToForeground() {

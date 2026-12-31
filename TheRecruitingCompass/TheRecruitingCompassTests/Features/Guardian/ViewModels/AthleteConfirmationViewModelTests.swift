@@ -186,7 +186,8 @@ final class AthleteConfirmationViewModelTests: XCTestCase {
     let cases: [(Error, String)] = [
       (GuardianConfirmRefusal.emailNotVerified, "Verify your email address first, then confirm."),
       (GuardianConfirmRefusal.notInPlayerFamily, notListed),
-      (GuardianConfirmRefusal.notParent, notListed),
+      (GuardianConfirmRefusal.notParent,
+       "Confirm this account from a parent or guardian account, not an athlete account."),
       (GuardianConfirmRefusal.playerNotEligible,
        "This account can't be confirmed here. Confirmation is for athletes aged 13 to 17 with a date of birth on file."),
       (GuardianServiceError.server(429, message: "Server text"), general),
@@ -308,6 +309,74 @@ final class AthleteConfirmationViewModelTests: XCTestCase {
     XCTAssertTrue(announcer.announcedMessages.isEmpty)
   }
 
+  func testAnotherParentStartsWithNoSuccessMessage() async {
+    let viewModel = await loaded()
+    await tickAndConfirm(alex, on: viewModel)
+    signIn("p2", role: .parent)
+    await viewModel.load()
+    XCTAssertNil(viewModel.confirmedMessage)
+  }
+
+  func testAnotherParentStartsWithNoResendResult() async {
+    service.mockConfirmations = PendingConfirmations(athletes: [alex], emailVerified: false)
+    let viewModel = await loaded()
+    await viewModel.resendVerificationEmail()
+    XCTAssertEqual(viewModel.resendState, .sent)
+    signIn("p2", role: .parent)
+    await viewModel.load()
+    XCTAssertEqual(viewModel.resendState, .idle)
+  }
+
+  func testAFailureArrivingAfterAnotherParentSignsInSaysNothing() async {
+    service.confirmError = GuardianConfirmRefusal.playerNotEligible
+    let viewModel = await loaded()
+    service.onConfirm = {
+      self.signIn("p2", role: .parent)
+      await viewModel.load()
+      // Asserted while the first request is still in flight, so only the account change can have cleared it.
+      XCTAssertFalse(viewModel.isSubmitting)
+      viewModel.selected = self.sam
+    }
+    await tickAndConfirm(alex, on: viewModel)
+    XCTAssertEqual(viewModel.selected, sam)
+    XCTAssertNil(viewModel.errorMessage)
+    XCTAssertNil(viewModel.consentError)
+    XCTAssertTrue(announcer.announcedMessages.isEmpty, "\(announcer.announcedMessages)")
+    XCTAssertFalse(viewModel.isSubmitting)
+  }
+
+  func testAResendFinishingAfterAnotherParentSignsInSaysNothing() async {
+    service.mockConfirmations = PendingConfirmations(athletes: [alex], emailVerified: false)
+    let viewModel = await loaded()
+    verification.onResend = {
+      self.signIn("p2", role: .parent)
+      await viewModel.load()
+    }
+    await viewModel.resendVerificationEmail()
+    XCTAssertEqual(viewModel.resendState, .idle)
+    XCTAssertTrue(announcer.announcedMessages.isEmpty, "\(announcer.announcedMessages)")
+  }
+
+  func testAccountChangeWhileTheTokenRenewsResendsNothing() async {
+    service.mockConfirmations = PendingConfirmations(athletes: [alex], emailVerified: false)
+    let viewModel = await loaded()
+    auth.onCurrentAccessToken = {
+      self.auth.onCurrentAccessToken = nil
+      self.signIn("p2", role: .parent)
+      await viewModel.load()
+    }
+    await viewModel.resendVerificationEmail()
+    XCTAssertEqual(verification.callCount, 0)
+  }
+
+  func testAReloadFindingTheEmailUnverifiedClosesTheForm() async {
+    let viewModel = await loaded()
+    viewModel.selected = alex
+    service.mockConfirmations = PendingConfirmations(athletes: [alex, sam], emailVerified: false)
+    await viewModel.load()
+    XCTAssertNil(viewModel.selected)
+  }
+
   // MARK: - Unverified email
 
   func testUnverifiedEmailNamesEveryAthlete() async {
@@ -346,9 +415,11 @@ final class AthleteConfirmationViewModelTests: XCTestCase {
 
 private final class StubVerificationService: EmailVerificationManaging, @unchecked Sendable {
   var fails = false
-  var onResend: (@MainActor () -> Void)?
+  var onResend: (@MainActor () async -> Void)?
+  private(set) var callCount = 0
 
   func resend(accessToken: String) async throws {
+    callCount += 1
     await onResend?()
     if fails { throw EmailVerificationServiceError.server(500, message: "Server text") }
   }

@@ -176,8 +176,10 @@ final class AthleteConfirmationViewModel {
       consentError = Self.tickTheBox(for: athlete)
     case .emailNotVerified:
       errorMessage = "Verify your email address first, then confirm."
-    case .notInPlayerFamily, .notParent:
+    case .notInPlayerFamily:
       errorMessage = "You're not listed as a parent or guardian in this athlete's family."
+    case .notParent:
+      errorMessage = "Confirm this account from a parent or guardian account, not an athlete account."
     case .playerNotEligible:
       errorMessage = "This account can't be confirmed here. Confirmation is for athletes aged 13 to 17 with a date "
         + "of birth on file."
