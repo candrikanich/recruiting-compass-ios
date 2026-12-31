@@ -151,6 +151,7 @@ struct SchoolDetailView: View {
         prosConsSection(school: school)
         outreachNotesSection(school: school)
         notesSection
+        SchoolEventsSection(schoolId: school.id)
         documentsSection(school: school)
         statusHistorySection
         deleteButton
@@ -173,6 +174,7 @@ struct SchoolDetailView: View {
         prosConsSection(school: school)
         notesSection
         coachingPhilosophySection(school: school)
+        SchoolEventsSection(schoolId: school.id)
         documentsSection(school: school)
         attributionSection(school: school)
         statusHistorySection

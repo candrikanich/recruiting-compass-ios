@@ -9,9 +9,9 @@ enum ContactStatus: String, Sendable { case before, open, unknown }
 struct ContactWindowRule: Codable, Sendable, Equatable {
   let sport: String       // lowercase sport, or "*" for the division default
   let division: String    // D1 | D2 | D3 | NAIA | JUCO
-  let ruleKind: String    // date_before_grade | date_after_grade | unrestricted
+  let ruleKind: String    // date_before_grade | date_after_grade | date_in_spring_of_grade | unrestricted
   let reference: String?  // grade the window anchors to, e.g. "junior"
-  let windowDate: String? // display date, e.g. "Aug 1"
+  let windowDate: String? // display date, e.g. "Aug 1" or "Wednesday after Labor Day"
   let notes: String?
   /// "male" | "female"; nil applies to everyone in the sport.
   var gender: String?
@@ -39,7 +39,8 @@ struct ContactWindowInput {
 }
 
 struct ContactWindowResult: Equatable {
-  /// Decides which library templates show. Open when we can't tell.
+  /// Decides which library templates show. Open when we can't tell, which includes a
+  /// rule nobody has checked: its date can't pick the intro.
   let state: ContactWindowState
   /// Unknown unless a rule that was checked against its source decided it.
   var status: ContactStatus = .unknown
@@ -67,12 +68,29 @@ enum ContactWindow {
     return (month, day)
   }
 
+  private static let daysAfterLaborDay = ["tuesday": 1, "wednesday": 2, "thursday": 3, "friday": 4]
+
+  /// "Wednesday after Labor Day" → that September day in one year. Labor Day is
+  /// September's first Monday.
+  private static func parseLaborDayDate(_ raw: String?, year: Int) -> (month: Int, day: Int)? {
+    let words = (raw ?? "").lowercased().split(separator: " ").map(String.init)
+    let calendar = Calendar(identifier: .gregorian)
+    guard words.count == 4, Array(words.dropFirst()) == ["after", "labor", "day"],
+          let daysAfter = daysAfterLaborDay[words[0]],
+          let firstOfMonth = calendar.date(from: DateComponents(year: year, month: 9, day: 1))
+    else { return nil }
+    let sundayBasedWeekday = calendar.component(.weekday, from: firstOfMonth) - 1
+    let laborDay = 1 + (8 - sundayBasedWeekday) % 7
+    return (9, laborDay + daysAfter)
+  }
+
   static func computeWindowOpenDate(_ rule: ContactWindowRule, gradYear: Int) -> Date? {
     if rule.ruleKind == "unrestricted" { return nil }
-    guard let grade = gradeByReference[(rule.reference ?? "").lowercased()],
-          let parsed = parseWindowDate(rule.windowDate) else { return nil }
+    guard let grade = gradeByReference[(rule.reference ?? "").lowercased()] else { return nil }
     let endYear = gradYear - (12 - grade)                       // spring the grade completes
     let year = rule.ruleKind == "date_before_grade" ? endYear - 1 : endYear
+    guard let parsed = parseWindowDate(rule.windowDate) ?? parseLaborDayDate(rule.windowDate, year: year)
+    else { return nil }
     return Calendar(identifier: .gregorian).date(
       from: DateComponents(year: year, month: parsed.month, day: parsed.day))
   }
@@ -95,13 +113,14 @@ enum ContactWindow {
     guard let rule = selectRule(rules, input: input, division: division) else {
       return ContactWindowResult(state: .open, opensOn: nil, rule: nil)
     }
+    guard rule.isVerified else { return ContactWindowResult(state: .open, opensOn: nil, rule: rule) }
     guard let opensOn = computeWindowOpenDate(rule, gradYear: gradYear) else {
-      let isOpen = rule.ruleKind == "unrestricted" && rule.isVerified
+      let isOpen = rule.ruleKind == "unrestricted"
       return ContactWindowResult(state: .open, status: isOpen ? .open : .unknown, opensOn: nil, rule: rule)
     }
     let isBefore = input.today < opensOn
     return ContactWindowResult(
-      state: isBefore ? .pre : .open, status: !rule.isVerified ? .unknown : isBefore ? .before : .open,
+      state: isBefore ? .pre : .open, status: isBefore ? .before : .open,
       opensOn: opensOn, rule: rule)
   }
 }

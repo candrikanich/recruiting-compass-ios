@@ -194,7 +194,8 @@ final class CreateEventDataTests: XCTestCase {
   // MARK: - EventType Tests
 
   func testEventType_allCases() {
-    XCTAssertEqual(EventType.allCases.count, 5)
+    XCTAssertEqual(EventType.allCases.count, 6)
+    XCTAssertTrue(EventType.allCases.contains(.tournament))
     XCTAssertTrue(EventType.allCases.contains(.showcase))
     XCTAssertTrue(EventType.allCases.contains(.camp))
     XCTAssertTrue(EventType.allCases.contains(.officialVisit))
