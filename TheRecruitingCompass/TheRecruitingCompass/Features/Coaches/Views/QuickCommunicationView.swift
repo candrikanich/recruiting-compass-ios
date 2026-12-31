@@ -35,7 +35,7 @@ struct QuickCommunicationView: View {
     self.onSent = onSent
     let composer = QuickCommunicationViewModel(coach: context.coach, schoolName: context.schoolName)
     _viewModel = State(initialValue: composer)
-    _goals = State(initialValue: MessageGoalsViewModel(composer: composer))
+    _goals = State(initialValue: MessageGoalsViewModel(composer: composer, event: context.event))
     _readiness = State(initialValue: OutreachReadinessViewModel(composer: composer))
   }
 
@@ -53,47 +53,20 @@ struct QuickCommunicationView: View {
   @ViewBuilder
   private var content: some View {
     NavigationStack(path: $path) {
-      MessageGoalList(
-        goals: goals,
-        recipientLine: viewModel.recipientLine,
-        instagramHandle: context.coach.contactInstagram,
-        onPick: { goal in
-          goals.begin(goal)
-          viewModel.detailsAskedAbove = goal == .intro ? OutreachReadiness.coveredDetails : []
-          path.append(QuickCommStep.form)
-        },
-        onWriteOwn: {
-          goals.beginOwn()
-          path.append(QuickCommStep.edit)
-        },
-        onPickSaved: { template in
-          goals.beginSaved(template)
-          viewModel.detailsAskedAbove = []
-          path.append(viewModel.hasMissingInfo || viewModel.usesEvent ? QuickCommStep.form : .preview)
-        },
-        onOpenInstagram: { url in
-          Task {
-            guard await viewModel.checkGuardianLock() else {
-              infoMessage = viewModel.sendWarning
-              showInfoToast = true
-              return
-            }
-            openURL(url)
-            await viewModel.logInstagramDM()
-          }
-        }
-      )
+      Group {
+        if context.event == nil { goalList } else { eventStart }
+      }
       .toast(isShowing: $showInfoToast, message: $infoMessage, type: .info, duration: 3.0)
-      .navigationTitle("Quick communication")
-      .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
           Button("Done") { dismiss() }
         }
-        ToolbarItem(placement: .primaryAction) {
-          NavigationLink(value: QuickCommDestination.manageTemplates) {
-            Text("Templates")
-              .accessibilityLabel("Manage templates")
+        if context.event == nil {
+          ToolbarItem(placement: .primaryAction) {
+            NavigationLink(value: QuickCommDestination.manageTemplates) {
+              Text("Templates")
+                .accessibilityLabel("Manage templates")
+            }
           }
         }
       }
@@ -140,6 +113,61 @@ struct QuickCommunicationView: View {
     }
   }
 
+  @ViewBuilder
+  private var goalList: some View {
+    MessageGoalList(
+      goals: goals,
+      recipientLine: viewModel.recipientLine,
+      instagramHandle: context.coach.contactInstagram,
+      onPick: { goal in
+        goals.begin(goal)
+        viewModel.detailsAskedAbove = goal == .intro ? OutreachReadiness.coveredDetails : []
+        path.append(QuickCommStep.form)
+      },
+      onWriteOwn: {
+        goals.beginOwn()
+        path.append(QuickCommStep.edit)
+      },
+      onPickSaved: { template in
+        goals.beginSaved(template)
+        viewModel.detailsAskedAbove = []
+        path.append(viewModel.hasMissingInfo || viewModel.usesEvent ? QuickCommStep.form : .preview)
+      },
+      onOpenInstagram: { url in
+        Task {
+          guard await viewModel.checkGuardianLock() else {
+            infoMessage = viewModel.sendWarning
+            showInfoToast = true
+            return
+          }
+          openURL(url)
+          await viewModel.logInstagramDM()
+        }
+      }
+    )
+    .navigationTitle("Quick communication")
+    .navigationBarTitleDisplayMode(.inline)
+  }
+
+  /// Opened from an event, the message is settled, so it starts with what's left to fill in.
+  @ViewBuilder
+  private var eventStart: some View {
+    if !goals.isReady {
+      ProgressView("Loading your message…").frame(maxWidth: .infinity, maxHeight: .infinity)
+    } else if goals.loadFailed {
+      VStack(spacing: 12) {
+        Text("Couldn't load your message. Check your connection and try again.")
+          .multilineTextAlignment(.center)
+        Button("Try again") { Task { await goals.load() } }.frame(minHeight: 44)
+      }
+      .font(.brand(.body))
+      .padding()
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
+    } else {
+      formScreen
+    }
+  }
+
   private var isParent: Bool { familyManager.currentMember?.isParent == true }
 
   // MARK: - Edit
@@ -149,6 +177,7 @@ struct QuickCommunicationView: View {
   private var editScreen: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 20) {
+        if isParent { ParentWritingWarning() }
         if goals.start == .own { MessageChannelPicker(goals: goals) }
         if viewModel.channel == .email {
           QuickCommSubjectField(subject: subjectBinding)
@@ -190,8 +219,11 @@ struct QuickCommunicationView: View {
   // MARK: - Form
 
   private var formTitle: LocalizedStringKey {
-    guard case .goal(let goal) = goals.start else { return "Complete your info" }
-    return goal.title
+    switch goals.start {
+    case .goal(let goal): goal.title
+    case .event: "Write to \(context.coach.firstName)"
+    case .own, .saved, nil: "Complete your info"
+    }
   }
 
   /// The goal's choices and every detail the message still needs, on one screen.
@@ -199,6 +231,8 @@ struct QuickCommunicationView: View {
   private var formScreen: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 16) {
+        if isParent { ParentWritingWarning() }
+        if goals.start == .event { QuickCommRecipientSection(recipientLine: viewModel.recipientLine) }
         if goals.start == .goal(.intro) {
           ReadinessCheck(readiness: readiness, profilePage: $profilePage, showsMetrics: $showMetricsSheet)
         }
@@ -209,10 +243,10 @@ struct QuickCommunicationView: View {
             .foregroundStyle(Color.errorRed)
             .accessibilityIdentifier("messageGoalBlocked")
         }
-        if viewModel.usesEvent && goals.start != .goal(.invite) && goals.start != .goal(.intro) {
+        if viewModel.usesEvent && ![.goal(.invite), .goal(.intro), .event].contains(goals.start) {
           QuickCommEventPicker(viewModel: viewModel)
         }
-        if viewModel.isEdited {
+        if viewModel.isEdited && goals.start != .event {
           Text("You edited this message. Changing a choice above starts it over.")
             .font(.brand(.caption))
             .foregroundStyle(Color.warningOrange)
@@ -406,6 +440,7 @@ struct QuickCommunicationView: View {
   private var previewScreen: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 16) {
+        if isParent { ParentWritingWarning() }
         let preview = UnresolvedTokenHighlighter.attributed(
           viewModel.cleanBody, tokenColor: .warningOrange, nameOf: viewModel.label(for:))
         QuickCommBodyPreview(

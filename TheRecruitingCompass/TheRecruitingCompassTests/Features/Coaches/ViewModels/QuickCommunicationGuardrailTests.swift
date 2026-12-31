@@ -96,7 +96,64 @@ final class QuickCommunicationGuardrailTests: XCTestCase {
     XCTAssertNil(try JSONDecoder().decode(SendCheckResult.self, from: json).isVerifiedReply)
   }
 
-  func test_checkThrows_failsOpen() async {
+  /// A message whose reason for writing could be a repeat.
+  private func vmWithNote(_ stub: GuardStubMessages) async -> QuickCommunicationViewModel {
+    let vm = QuickCommunicationViewModel(
+      coach: coach(), templatesService: GuardStubTemplates(), templateVariablesService: GoalStubRegistry(),
+      contextService: GoalStubContext(events: []), schoolsService: MockSchoolsService(), athleteMessagesService: stub,
+      guardianService: MockGuardianService())
+    vm.configureContext(loggedBy: "u1", familyUnitId: "f1", athleteUserId: "a1", accessToken: { "tok" })
+    await vm.loadResolverInputs()
+    vm.selectTemplate(CommunicationTemplate(
+      id: "t", userId: "", name: "Intro", type: .email, body: "{{programNote}}", variables: nil, createdAt: "", updatedAt: ""),
+      answers: ["programNote": "Your relay dropped two seconds."])
+    return vm
+  }
+
+  func test_reasonThatCouldNotBeChecked_holdsTheSend_everyTime() async {
+    let unchecked = SendCheckResult(
+      programNoteReused: false, programNoteChecked: false, daysSinceLastContact: nil, recentContact: false, messageCountToSchool: 0)
+    for stub in [GuardStubMessages(result: nil, error: AthleteMessagesError.server(500)), GuardStubMessages(result: unchecked)] {
+      let vm = await vmWithNote(stub)
+      for _ in 1...2 {
+        let ok = await vm.evaluateGuardrails(.email)
+        XCTAssertFalse(ok)
+        XCTAssertTrue(vm.sendWarning?.hasPrefix("We couldn't check whether you've sent this reason") == true, vm.sendWarning ?? "")
+      }
+    }
+  }
+
+  func test_reasonWithAChangedComma_isStillChecked_butARemovedOneIsNot() async {
+    for (body, isSent) in [("your relay, dropped TWO seconds!", false), ("Good luck this weekend.", true)] {
+      let vm = await vmWithNote(GuardStubMessages(result: nil, error: AthleteMessagesError.server(500)))
+      vm.editedBody = body
+      let ok = await vm.evaluateGuardrails(.email)
+      XCTAssertEqual(ok, isSent, body)
+    }
+  }
+
+  func test_programNoteKey_ignoresCaseSpacingAndPunctuation_only() {
+    let note = "Your staff's well-known for pitching, and I want that."
+    for same in ["your staff's WELL-KNOWN for pitching, and i want that",
+                 "Your staff\u{2019}s well known for pitching \u{2014} and I want that!",
+                 "  Your staff's  well-known\nfor pitching,and I want that. "] {
+      XCTAssertEqual(same.programNoteKey, note.programNoteKey)
+    }
+    XCTAssertNotEqual("I like your 2026 class".programNoteKey, "I like your 2027 class".programNoteKey)
+    XCTAssertNotEqual("Pe\u{F1}a".programNoteKey, "Pena".programNoteKey)
+    XCTAssertEqual("!!!".programNoteKey, "!!!")
+    XCTAssertEqual("  ".programNoteKey, "")
+  }
+
+  func test_reasonCheckedByAnOlderServer_sends() async {
+    let vm = await vmWithNote(GuardStubMessages(result: .init(
+      programNoteReused: false, daysSinceLastContact: nil, recentContact: false, messageCountToSchool: 0)))
+    let ok = await vm.evaluateGuardrails(.email)
+    XCTAssertTrue(ok)
+    XCTAssertNil(vm.sendWarning)
+  }
+
+  func test_checkThrows_withoutAReason_failsOpen() async {
     let v = vm(GuardStubMessages(result: nil, error: AthleteMessagesError.server(500)))
     let ok = await v.evaluateGuardrails(.email)
     XCTAssertTrue(ok)

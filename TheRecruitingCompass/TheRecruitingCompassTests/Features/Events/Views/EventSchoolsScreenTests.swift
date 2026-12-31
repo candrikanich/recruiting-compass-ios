@@ -52,6 +52,35 @@ final class EventSchoolsScreenTests: SkeletonScreenTestCase {
     }
   }
 
+  func test_schoolToContact_hasAButtonForEachCoach_andAWayToAddAnEmail() async {
+    service.rows = [
+      .fixture(id: "r1", schoolId: "s1", name: "Demo State", priority: .contact),
+      .fixture(id: "r2", schoolId: "s2", name: "Sample College", priority: .maybe)
+    ]
+    func coach(_ id: String, _ last: String, email: String?, at schoolId: String) -> Coach {
+      Coach(id: id, firstName: "Demo", lastName: last, email: email, schoolId: schoolId, createdAt: "", updatedAt: "")
+    }
+    service.coaches = [
+      coach("a", "Coach", email: "coach@example.com", at: "s1"), coach("b", "Assistant", email: nil, at: "s1"),
+      coach("c", "Elsewhere", email: "other@example.com", at: "s2")
+    ]
+    let window = host(screen(list()))
+    defer { window.isHidden = true }
+    let labels = await reachable(in: window) { $0.contains("Add a coach at Demo State") }
+    for label in ["Write to Demo Coach", "Add an email for Demo Assistant to write from here", "Add a coach at Demo State"] {
+      XCTAssertTrue(labels.contains { $0.contains(label) }, "\(label) missing from \(labels)")
+    }
+    XCTAssertFalse(labels.contains { $0.contains("Elsewhere") }, "\(labels)")
+    XCTAssertTrue(labels.contains { $0.contains("You haven't marked yourself registered") }, "\(labels)")
+  }
+
+  func test_parentWarning_saysWhoShouldWrite() async {
+    let window = host(ParentWritingWarning())
+    defer { window.isHidden = true }
+    let labels = await reachable(in: window) { !$0.isEmpty }
+    XCTAssertTrue(labels.contains { $0.contains("This message should come from your athlete.") }, "\(labels)")
+  }
+
   func test_failedLoad_offersARetry() async {
     service.fetchError = URLError(.notConnectedToInternet)
     let window = host(screen(list()))

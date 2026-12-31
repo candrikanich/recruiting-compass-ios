@@ -25,6 +25,8 @@ struct EventSchoolsView: View {
   @State private var editing: EventSchool?
   @State private var removing: EventSchool?
   @State private var isAskingToRemove = false
+  @State private var writing: QuickCommunicationContext?
+  @State private var addingCoachTo: EventSchool?
   private let colleges: any CollegeScorecardManaging
 
   init(event: FullEvent) {
@@ -55,12 +57,21 @@ struct EventSchoolsView: View {
       }
       .tint(Color.accentPrimary)
       .writeGated(by: writeGate)
-      .task { await viewModel.load() }
-      .refreshable { await viewModel.load() }
+      .task { await loadAll() }
+      .refreshable { await loadAll() }
       .sheet(isPresented: $isAdding) {
         AddEventSchoolSheet(viewModel: AddEventSchoolViewModel(list: viewModel, colleges: colleges))
       }
       .sheet(item: $editing) { AttendanceSheet(row: $0, list: viewModel) }
+      .sheet(item: $writing) { QuickCommunicationView(context: $0) }
+      .sheet(item: $addingCoachTo) { row in
+        NavigationStack {
+          AddCoachView(
+            coachesService: CoachesServiceImpl(supabaseManager: .shared), familyUnitId: viewModel.event.familyUnitId,
+            userId: viewModel.userId ?? "", navigationPath: .constant(NavigationPath()), preselectedSchoolId: row.schoolId,
+            onSaved: { _ in Task { await viewModel.loadCoaches() } })
+        }
+      }
       .errorAlert($viewModel.problem, when: !isAdding && editing == nil)
       .confirmationDialog(
         "Remove \(removing?.name ?? "")?", isPresented: $isAskingToRemove, titleVisibility: .visible, presenting: removing
@@ -100,6 +111,7 @@ struct EventSchoolsView: View {
         Text("Choosing Contact also adds a school to your school list, so you can save its coaches.")
           .font(.brand(.subheadline))
           .foregroundStyle(.secondary)
+        if viewModel.hasSchoolToContact { writingNote }
       }
       ForEach(viewModel.rows, content: section)
     }
@@ -119,6 +131,9 @@ struct EventSchoolsView: View {
       }
       .buttonStyle(.bordered)
       .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+      if viewModel.isToContact(row) && !viewModel.hasStarted {
+        EventCoachesToWrite(row: row, viewModel: viewModel, onWrite: write, onAdd: addCoach)
+      }
       Button("Update attendance") { if !writeGate.blocksWrite() { editing = row } }
         .frame(minHeight: 44)
         .accessibilityLabel("Update attendance for \(row.name)")
@@ -131,6 +146,23 @@ struct EventSchoolsView: View {
       .accessibilityLabel("Remove \(row.name)")
     }
     .disabled(viewModel.isSaving)
+  }
+
+  @ViewBuilder
+  private var writingNote: some View {
+    Group {
+      if viewModel.hasStarted {
+        Text("This event has started, so you can't write ahead from here anymore. You can still message a coach from their page.")
+      } else if !viewModel.event.registered {
+        Text(
+          """
+          You haven't marked yourself registered for this event. These messages say you'll be there, \
+          so write once you know you're going.
+          """)
+      }
+    }
+    .font(.brand(.subheadline))
+    .foregroundStyle(.secondary)
   }
 
   private func title(_ row: EventSchool) -> some View {
@@ -157,6 +189,20 @@ struct EventSchoolsView: View {
       .accessibilityLabel("\(priority.label): \(row.name)")
       .accessibilityAddTraits(isChosen ? .isSelected : [])
     }
+  }
+
+  private func loadAll() async {
+    async let schools: Void = viewModel.load()
+    async let coaches: Void = viewModel.loadCoaches()
+    _ = await (schools, coaches)
+  }
+
+  private func write(_ coach: Coach, _ row: EventSchool) {
+    if !writeGate.blocksWrite() { writing = viewModel.message(to: coach, at: row) }
+  }
+
+  private func addCoach(_ row: EventSchool) {
+    if !writeGate.blocksWrite() { addingCoachTo = row }
   }
 
   private func openAdd() {

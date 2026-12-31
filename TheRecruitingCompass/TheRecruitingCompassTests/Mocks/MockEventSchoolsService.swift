@@ -5,6 +5,8 @@ import Foundation
 final class MockEventSchoolsService: EventSchoolsManaging, @unchecked Sendable {
   var rows: [EventSchool] = []
   var savedSchools: [SavedSchool] = []
+  var coaches: [Coach] = []
+  var coachesError: Error?
   var fetchError: Error?
   var writeError: Error?
   /// Awaited after reading the rows, so tests can hold a slow load in flight.
@@ -26,6 +28,12 @@ final class MockEventSchoolsService: EventSchoolsManaging, @unchecked Sendable {
     record(familyUnitId)
     if let fetchError { throw fetchError }
     return savedSchools
+  }
+
+  func fetchCoaches(familyUnitId: String) async throws -> [Coach] {
+    record(familyUnitId)
+    if let coachesError { throw coachesError }
+    return coaches
   }
 
   func add(

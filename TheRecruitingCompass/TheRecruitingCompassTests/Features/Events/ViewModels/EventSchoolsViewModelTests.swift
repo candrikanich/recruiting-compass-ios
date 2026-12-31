@@ -53,6 +53,50 @@ final class EventSchoolsViewModelTests: XCTestCase {
     XCTAssertEqual(["showcase", "camp", "tournament", "game", "official_visit"].map(EventSchools.hasList), [true, true, true, false, false])
   }
 
+  // MARK: - Writing to coaches
+
+  private func coach(_ id: String, at schoolId: String) -> Coach {
+    Coach(id: id, firstName: "Demo", lastName: id, email: "coach@example.com", schoolId: schoolId, createdAt: "", updatedAt: "")
+  }
+
+  func test_schoolToContact_hasItsOwnCoaches_andTheirMessageKnowsTheEvent() async {
+    service.rows = [
+      .fixture(id: "r1", schoolId: "s1", name: "Demo State", attendance: .confirmed, priority: .contact),
+      .fixture(id: "r2", schoolId: "s2", name: "Sample College", priority: .maybe)
+    ]
+    service.coaches = [coach("a", at: "s1"), coach("b", at: "s2")]
+    let sut = await loaded()
+    await sut.loadCoaches()
+    XCTAssertEqual(service.familyIds, ["f1"])
+    XCTAssertEqual(sut.rows.filter(sut.isToContact).map(\.id), ["r1"])
+    let row = sut.rows[0]
+    XCTAssertEqual(sut.coaches(at: row).map(\.id), ["a"])
+    let message = sut.message(to: sut.coaches(at: row)[0], at: row)
+    XCTAssertEqual(message.event, EventMessage(eventId: sut.event.id, attendance: .confirmed))
+    XCTAssertEqual(message.schoolName, "Demo State")
+  }
+
+  func test_coachesThatFailToLoad_leaveTheSchools_andRetry() async {
+    service.rows = [.fixture(id: "r1", schoolId: "s1", name: "Demo State", priority: .contact)]
+    service.coachesError = URLError(.notConnectedToInternet)
+    let sut = await loaded()
+    await sut.loadCoaches()
+    XCTAssertEqual(sut.coachesState, .failed)
+    XCTAssertEqual(sut.state, .ready)
+    service.coachesError = nil
+    await sut.loadCoaches()
+    XCTAssertEqual(sut.coachesState, .ready)
+  }
+
+  func test_writingAhead_closesOnTheFirstDay() {
+    for (today, hasStarted) in [("2027-06-11", false), ("2027-06-12", true), ("2027-06-13", true)] {
+      let sut = EventSchoolsViewModel(
+        event: .demo(startDate: "2027-06-12", type: "camp", familyUnitId: "f1"), service: service, schoolsService: schools,
+        ncaaDatabase: NoNcaaMatch(), userId: "u1", today: { today })
+      XCTAssertEqual(sut.hasStarted, hasStarted, today)
+    }
+  }
+
   // MARK: - Loading
 
   func test_load_noSchools_isReadyAndEmpty() async {
