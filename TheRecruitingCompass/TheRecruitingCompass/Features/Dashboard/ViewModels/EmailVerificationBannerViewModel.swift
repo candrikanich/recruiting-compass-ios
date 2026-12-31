@@ -30,11 +30,12 @@ final class EmailVerificationBannerViewModel {
   var isVerified: Bool { authManager.user?.emailConfirmedAt != nil }
 
   /// `guardian` is the athlete's guardian lookup, or nil for members who have none (never held back).
-  func isVisible(guardian: GuardianStatusViewModel?) -> Bool {
+  func isVisible(guardian: GuardianStatusViewModel?, confirmationAsksToVerify: Bool = false) -> Bool {
     EmailVerificationBannerVisibility.isVisible(
       isVerified: isVerified,
       isDismissed: isDismissed,
-      guardian: guardian.map { (loaded: $0.hasLoaded, locked: $0.isPending) }
+      guardian: guardian.map { (loaded: $0.hasLoaded, locked: $0.isPending) },
+      confirmationAsksToVerify: confirmationAsksToVerify
     )
   }
 

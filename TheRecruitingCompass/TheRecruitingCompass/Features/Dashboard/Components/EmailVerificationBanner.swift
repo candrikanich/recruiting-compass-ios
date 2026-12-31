@@ -9,8 +9,12 @@ struct EmailVerificationBanner: View {
   /// The athlete's guardian lookup; the banner yields to the guardian banner while consent is pending or loading.
   /// The view stays in the tree either way so its verification refresh keeps running.
   var guardian: GuardianStatusViewModel?
+  /// True while the parent's athlete confirmation prompt is asking them to verify.
+  var confirmationAsksToVerify = false
 
-  var isShown: Bool { viewModel.isVisible(guardian: guardian) }
+  var isShown: Bool {
+    viewModel.isVisible(guardian: guardian, confirmationAsksToVerify: confirmationAsksToVerify)
+  }
 
   var body: some View {
     Group {

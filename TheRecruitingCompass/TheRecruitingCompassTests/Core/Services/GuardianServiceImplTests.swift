@@ -90,6 +90,83 @@ final class GuardianServiceImplTests: XCTestCase {
     return (json ?? [:], contentType)
   }
 
+  private func stubConfirm(
+    status: Int, body: String, onRequest: @escaping (URLRequest) -> Void = { _ in }
+  ) -> GuardianServiceImpl {
+    seedCSRFCookie()
+    StubURLProtocol.handler = { request in
+      if request.url!.path.hasSuffix("/csrf-token") {
+        return (HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!,
+                Data("{}".utf8))
+      }
+      onRequest(request)
+      return (HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!,
+              Data(body.utf8))
+    }
+    return GuardianServiceImpl(session: makeSession(), baseURLOverride: URL(string: "https://test.local")!)
+  }
+
+  func test_fetchPendingConfirmations_readsAthletesWithAndWithoutNames() async throws {
+    var seen: URLRequest?
+    let svc = stubConfirm(
+      status: 200,
+      body: #"{"athletes":[{"id":"a1","name":"Alex Athlete"},{"id":"a2","name":null}],"emailVerified":false}"#,
+      onRequest: { seen = $0 })
+    let result = try await svc.fetchPendingConfirmations(accessToken: "tok")
+    XCTAssertEqual(result, PendingConfirmations(
+      athletes: [.init(id: "a1", name: "Alex Athlete"), .init(id: "a2", name: nil)], emailVerified: false))
+    XCTAssertEqual(seen?.url?.path, "/api/guardian/confirm")
+    XCTAssertEqual(seen?.httpMethod, "GET")
+    XCTAssertEqual(seen?.value(forHTTPHeaderField: "Authorization"), "Bearer tok")
+    XCTAssertEqual(seen?.value(forHTTPHeaderField: "X-Client-Platform"), "ios")
+  }
+
+  func test_confirmAthlete_postsTheAthleteAndConsentAsGiven() async throws {
+    for consent in [true, false] {
+      var seen: URLRequest?
+      var sent: Data?
+      let svc = stubConfirm(status: 200, body: #"{"success":true}"#) {
+        seen = $0
+        sent = Self.body(of: $0)
+      }
+      try await svc.confirmAthlete(accessToken: "tok", playerId: "a1", consentAccepted: consent)
+      let json = sent.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
+      XCTAssertEqual(seen?.url?.path, "/api/guardian/confirm")
+      XCTAssertEqual(seen?.httpMethod, "POST")
+      XCTAssertEqual(seen?.value(forHTTPHeaderField: "x-csrf-token"), "test-csrf")
+      XCTAssertEqual(json?.keys.sorted(), ["consentAccepted", "playerId"])
+      XCTAssertEqual(json?["playerId"] as? String, "a1")
+      XCTAssertEqual(json?["consentAccepted"] as? Bool, consent)
+    }
+  }
+
+  func test_confirmAthlete_namesEveryRefusalCode() async {
+    let codes = [
+      "CONSENT_REQUIRED", "GUARDIAN_EMAIL_NOT_VERIFIED", "NOT_IN_PLAYER_FAMILY", "GUARDIAN_NOT_PARENT",
+      "PLAYER_NOT_ELIGIBLE"
+    ]
+    XCTAssertEqual(GuardianConfirmRefusal.allCases.map(\.rawValue), codes)
+    for code in codes {
+      let svc = stubConfirm(status: 409, body: #"{"statusMessage":"No.","data":{"code":"\#(code)"}}"#)
+      do {
+        try await svc.confirmAthlete(accessToken: "tok", playerId: "a1", consentAccepted: true)
+        XCTFail("Expected \(code)")
+      } catch {
+        XCTAssertEqual(error as? GuardianConfirmRefusal, GuardianConfirmRefusal(rawValue: code), code)
+      }
+    }
+  }
+
+  func test_confirmAthlete_anUnknownCodeIsAServerError() async {
+    let svc = stubConfirm(status: 400, body: #"{"statusMessage":"No.","data":{"code":"TERMS_VERSION_REQUIRED"}}"#)
+    do {
+      try await svc.confirmAthlete(accessToken: "tok", playerId: "a1", consentAccepted: true)
+      XCTFail("Expected a failure")
+    } catch {
+      guard case GuardianServiceError.server(400, _) = error else { return XCTFail("\(error)") }
+    }
+  }
+
   /// `URLSession` hands a protocol the body as a stream.
   private static func body(of request: URLRequest) -> Data? {
     guard let stream = request.httpBodyStream else { return request.httpBody }

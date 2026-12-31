@@ -50,6 +50,11 @@ private struct AcceptClaimBody: Encodable {
   let consentAccepted: Bool
 }
 
+private struct ConfirmAthleteBody: Encodable {
+  let playerId: String
+  let consentAccepted: Bool
+}
+
 private struct ResendBody: Encodable {
   let guardianEmail: String?
 }
@@ -77,6 +82,12 @@ protocol GuardianManaging: Sendable {
   /// Confirms a claim. Requires the guardian to be signed in with the
   /// matching email — enforced server-side. `consentAccepted` is the consent box as it stands.
   func acceptClaim(token: String, accessToken: String, consentAccepted: Bool) async throws -> GuardianClaimAcceptResult
+
+  /// The athletes the signed-in parent can confirm.
+  func fetchPendingConfirmations(accessToken: String) async throws -> PendingConfirmations
+
+  /// Confirms an athlete already in the parent's family. Throws `GuardianConfirmRefusal` for the refusals it names.
+  func confirmAthlete(accessToken: String, playerId: String, consentAccepted: Bool) async throws
 }
 
 /// REST client for the guardian-linked-signup feature, hitting this app's
@@ -131,10 +142,31 @@ struct GuardianServiceImpl: GuardianManaging {
     return try JSONDecoder().decode(GuardianClaimAcceptResult.self, from: data)
   }
 
+  func fetchPendingConfirmations(accessToken: String) async throws -> PendingConfirmations {
+    let data = try await request("api/guardian/confirm", method: "GET", body: Optional<Int>.none, accessToken: accessToken)
+    return try JSONDecoder().decode(PendingConfirmations.self, from: data)
+  }
+
+  func confirmAthlete(accessToken: String, playerId: String, consentAccepted: Bool) async throws {
+    _ = try await request(
+      "api/guardian/confirm", method: "POST",
+      body: ConfirmAthleteBody(playerId: playerId, consentAccepted: consentAccepted), accessToken: accessToken,
+      refusal: Self.confirmRefusal)
+  }
+
+  private static func confirmRefusal(in data: Data) -> Error? {
+    struct ErrorBody: Decodable {
+      struct Payload: Decodable { let code: String? }
+      let data: Payload?
+    }
+    let code = (try? JSONDecoder().decode(ErrorBody.self, from: data))?.data?.code
+    return code.flatMap(GuardianConfirmRefusal.init(rawValue:))
+  }
+
   // MARK: - Networking
 
   private func request<B: Encodable>(
-    _ path: String, method: String, body: B?, accessToken: String?
+    _ path: String, method: String, body: B?, accessToken: String?, refusal: (Data) -> Error? = { _ in nil }
   ) async throws -> Data {
     guard let baseURL else { throw GuardianServiceError.notConfigured }
     var request = URLRequest(url: baseURL.appendingPathComponent(path))
@@ -156,7 +188,7 @@ struct GuardianServiceImpl: GuardianManaging {
       throw GuardianServiceError.server(-1, message: nil)
     }
     guard (200...299).contains(http.statusCode) else {
-      throw GuardianServiceError.server(http.statusCode, message: ServerErrorMessage.text(in: data))
+      throw refusal(data) ?? GuardianServiceError.server(http.statusCode, message: ServerErrorMessage.text(in: data))
     }
     return data
   }
