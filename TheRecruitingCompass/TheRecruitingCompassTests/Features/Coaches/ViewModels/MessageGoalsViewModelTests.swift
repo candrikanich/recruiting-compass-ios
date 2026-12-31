@@ -517,10 +517,11 @@ struct GoalStubRegistry: TemplateVariablesServicing {
 
 struct GoalStubContext: TemplateContextProviding {
   let events: [EventLite]
+  var derived: [String: String] = [:]
   func buildContext(coach: Coach, school: School?, athleteUserId: String?,
                     authored: [String: String], now: Date) async -> ResolverContext {
     ResolverContext(
       tables: ["users": ["full_name": "Pat", "graduation_year": "3001"], "schools": ["division": "D2"]],
-      prefs: [:], authored: authored, derived: [:], metrics: [], events: events, now: now)
+      prefs: [:], authored: authored, derived: derived, metrics: [], events: events, now: now)
   }
 }

@@ -16,6 +16,8 @@ struct EventDetailView: View {
   @State private var viewModel: EventDetailViewModel
   @State private var isPushSettled = false
   @State private var isShowingWorthIt = false
+  @State private var isShowingSchools = false
+  @AccessibilityFocusState private var isAtCoaches: Bool
   private let worthItService: (any WorthItManaging)?
   @Environment(\.dismiss) private var dismiss
 
@@ -99,6 +101,12 @@ struct EventDetailView: View {
       if let event = viewModel.event {
         WorthItSheet(event: event, service: worthItService) { viewModel.showSuccess(String(localized: "Answers saved")) }
       }
+    }
+    .sheet(item: $viewModel.followUp) { context in
+      QuickCommunicationView(context: context) { Task { await viewModel.loadMeetings() } }
+    }
+    .navigationDestination(isPresented: $isShowingSchools) {
+      if let event = viewModel.event { EventSchoolsView(event: event) }
     }
     .confirmationDialog("Delete event", isPresented: $viewModel.showDeleteConfirmation, titleVisibility: .visible) {
       Button("Delete", role: .destructive) { Task { await viewModel.deleteEvent() } }
@@ -205,7 +213,22 @@ struct EventDetailView: View {
 
   // MARK: - Content
 
+  private func open(_ place: EventStepPlace, in page: ScrollViewProxy) {
+    switch place {
+    case .schools: isShowingSchools = true
+    case .coaches:
+      withAnimation { page.scrollTo(CoachesPresentSection.anchor, anchor: .top) }
+      isAtCoaches = true
+    }
+  }
+
   private func eventContent(_ event: FullEvent) -> some View {
+    ScrollViewReader { page in
+      eventList(event) { open($0, in: page) }
+    }
+  }
+
+  private func eventList(_ event: FullEvent, onOpen: @escaping (EventStepPlace) -> Void) -> some View {
     List {
       EventHeaderSection(
         event: event,
@@ -225,7 +248,7 @@ struct EventDetailView: View {
         EventDetailsSection(event: event)
       }
       if EventSteps.exist(forEventType: event.type) {
-        EventStepsSection(event: event, viewModel: viewModel.steps)
+        EventStepsSection(event: event, viewModel: viewModel.steps, onOpen: onOpen)
       }
       if WorthIt.isAsked(forEventType: event.type) {
         WorthItSection { isShowingWorthIt = true }
@@ -233,7 +256,7 @@ struct EventDetailView: View {
       if EventSchools.hasList(forEventType: event.type) {
         EventSchoolsLinkSection(event: event)
       }
-      CoachesPresentSection(event: event, viewModel: viewModel)
+      CoachesPresentSection(event: event, viewModel: viewModel, isFocused: $isAtCoaches)
       MetricsSectionView(
         metrics: viewModel.shownMetrics,
         total: viewModel.metrics.count,

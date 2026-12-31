@@ -1,9 +1,24 @@
 import SwiftUI
 
+/// Where a step gets done. Going there never marks it done.
+enum EventStepPlace: Equatable {
+  case schools, coaches
+
+  static func of(_ step: EventStep) -> (place: EventStepPlace, label: String)? {
+    switch step.key {
+    case "plan_schools_and_invites": (.schools, String(localized: "Choose schools and write to coaches"))
+    case "send_schedule_and_logistics": (.schools, String(localized: "Message your coaches"))
+    case "log_and_follow_up": (.coaches, String(localized: "Go to the coaches you met"))
+    default: nil
+    }
+  }
+}
+
 /// The dated steps before and after a camp or showcase. Mirrors web `EventSteps.vue`.
 struct EventStepsSection: View {
   let event: FullEvent
   let viewModel: EventStepsViewModel
+  let onOpen: (EventStepPlace) -> Void
   @AccessibilityFocusState private var focusedStep: String?
 
   var body: some View {
@@ -53,6 +68,18 @@ struct EventStepsSection: View {
             Text(verbatim: item)
           }
           .font(.brand(.subheadline))
+        }
+        if let (place, label) = EventStepPlace.of(step) {
+          Button { onOpen(place) } label: {
+            Text(verbatim: label)
+              .font(.brand(.subheadline, weight: .semibold))
+              .underline()
+              .multilineTextAlignment(.leading)
+              .frame(minHeight: 44)
+              .contentShape(Rectangle())
+          }
+          .buttonStyle(.borderless)
+          .tint(Color.accentPrimary)
         }
       }
 

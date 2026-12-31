@@ -4,9 +4,15 @@ import SwiftUI
 struct CoachesPresentSection: View {
   let event: FullEvent
   let viewModel: EventDetailViewModel
+  var isFocused: AccessibilityFocusState<Bool>.Binding
+  /// Where a step's link scrolls to.
+  static let anchor = "coachesPresent"
 
   var body: some View {
     Section {
+      note("Add the coaches you meet, then log what you talked about.")
+        .id(Self.anchor)
+        .accessibilityFocused(isFocused)
       switch viewModel.coachesState {
       case .loading:
         ProgressView().frame(maxWidth: .infinity).accessibilityLabel("Loading coaches")
@@ -30,8 +36,12 @@ struct CoachesPresentSection: View {
         coach: coach, schoolName: viewModel.schoolNames[coach.schoolId], isMet: viewModel.metCoachIds.contains(coach.id),
         onLogMeeting: { viewModel.startQuickLog(with: coach) },
         onRemove: { Task { await viewModel.removeCoach(id: coach.id) } })
+      if viewModel.canFollowUp(with: coach) {
+        EventFollowUpRow(coach: coach, sentOn: viewModel.followUpsSent[coach.id]) { viewModel.startFollowUp(with: coach) }
+      }
     }
     .disabled(viewModel.isUpdatingCoaches)
+    if viewModel.coachesAtEvent.contains(where: viewModel.canFollowUp) { ContactRuleNote() }
     let schools = viewModel.schoolChoices
     if schools.isEmpty {
       noSchools

@@ -105,17 +105,44 @@ final class MessageGoalsViewModel {
     isReady = true
     guard !loadFailed else { return }
     MessageGoalAnalytics.opened(suggested: suggested)
-    if event != nil {
-      open(.event, channel: .email)
-      rewrite()
+    switch event?.purpose {
+    case .invite: open(.event, channel: .email)
+    case .thanks(let kind):
+      open(.goal(.thanks), channel: .email)
+      choices.thanks = kind
+    case nil: return
     }
+    rewrite()
   }
 
-  /// Without past contacts it could introduce the athlete to a coach who already knows them.
   private var canWriteAboutEvent: Bool {
     guard let event else { return true }
-    return assembled[Self.eventIntroSlug] != nil && contacts != nil
-      && composer.resolvedContext?.events.contains { $0.id == event.eventId } == true
+    guard composer.resolvedContext?.events.contains(where: { $0.id == event.eventId }) == true else { return false }
+    // Without past contacts an invite could introduce the athlete to a coach who already knows them.
+    if case .invite = event.purpose { return assembled[Self.eventIntroSlug] != nil && contacts != nil }
+    return true
+  }
+
+  /// A message opened from an event stays about that event.
+  var canPickEvent: Bool {
+    event == nil && composer.usesEvent && start != .goal(.invite) && start != .goal(.intro)
+  }
+
+  /// A follow-up to an event can't be about a call or a visit.
+  var thanksKinds: [ThanksFor] {
+    if case .thanks = event?.purpose { return [.event, .camp] }
+    return ThanksFor.allCases
+  }
+
+  /// When this coach may reply. Nil without a sport, since a division-wide date could be the wrong one for them.
+  var replyWindow: ContactWindowResult? {
+    let sport = composer.resolvedContext?.derived["sport"] ?? ""
+    return sport.trimmingCharacters(in: .whitespaces).isEmpty ? nil : composer.contactWindow
+  }
+
+  private var attendance: SchoolAttendance {
+    if case .invite(let attendance) = event?.purpose { return attendance }
+    return .unknown
   }
 
   private func loadAssembled() async -> [String: AssembledMessage] {
@@ -457,7 +484,7 @@ final class MessageGoalsViewModel {
       return { AssembledMessage.updateWording(situation, resolved: $0) }
     case Self.eventIntroSlug:
       let situation = EventIntroSituation(
-        attendance: event?.attendance ?? .unknown, contact: composer.contactStatus,
+        attendance: attendance, contact: composer.contactStatus,
         followUp: CoachContact.hasReachedOut(contacts ?? [], today: today()))
       return { AssembledMessage.eventIntroWording(situation, resolved: $0) }
     default:

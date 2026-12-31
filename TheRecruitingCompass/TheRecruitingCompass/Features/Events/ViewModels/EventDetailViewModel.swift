@@ -60,6 +60,10 @@ final class EventDetailViewModel {
   var listedSchools: [ListedSchool] = []
   var schoolNames: [String: String] = [:]
   var metCoachIds: Set<String> = []
+  /// Everything logged with a coach about this event.
+  var contacts: [EventContact] = []
+  /// The follow-up being written.
+  var followUp: QuickCommunicationContext?
   var isUpdatingCoaches = false
   /// The school a new coach is being added to.
   var newCoachSchool: SchoolCoaches?

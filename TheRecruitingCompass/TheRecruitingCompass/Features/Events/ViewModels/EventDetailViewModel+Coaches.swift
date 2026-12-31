@@ -63,12 +63,34 @@ extension EventDetailViewModel {
 
   func loadMeetings() async {
     do {
-      let contacts = try await eventsService.fetchContacts(eventId: eventId)
+      contacts = try await eventsService.fetchContacts(eventId: eventId)
       metCoachIds.formUnion(contacts.filter(\.type.isMeeting).compactMap(\.coachId))
     } catch {
-      // Only the "Meeting logged" note beside each coach depends on this.
+      // Only the notes and follow-ups beside each coach depend on this.
       logger.error("Failed to load the meetings logged at an event: \(error.localizedDescription)")
     }
+  }
+
+  // MARK: - Following up
+
+  /// When each coach was last written to after the event began.
+  var followUpsSent: [String: Date] {
+    event.map { EventContact.followUpsSent(contacts, eventStart: $0.startDate) } ?? [:]
+  }
+
+  /// A call logged before the event isn't a reason to thank them for it.
+  func canFollowUp(with coach: Coach) -> Bool {
+    guard let event else { return false }
+    return event.startDate.prefix(10) <= LocalDateString.today() && metCoachIds.contains(coach.id)
+  }
+
+  func startFollowUp(with coach: Coach) {
+    guard !writeGate.blocksWrite(), let event else { return }
+    // Thanks for having me only suits the staff of the school that ran the camp.
+    let ranTheCamp = event.type == EventType.camp.rawValue && event.schoolId == coach.schoolId
+    followUp = QuickCommunicationContext(
+      coach: coach, schoolName: schoolNames[coach.schoolId],
+      event: EventMessage(eventId: event.id, purpose: .thanks(ranTheCamp ? .camp : .event)))
   }
 
   // MARK: - Who's here

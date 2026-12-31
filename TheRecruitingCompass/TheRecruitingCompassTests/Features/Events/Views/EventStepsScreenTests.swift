@@ -45,6 +45,25 @@ final class EventStepsScreenTests: SkeletonScreenTestCase {
     XCTAssertFalse(labels.contains { $0.hasPrefix("Mark done") || $0.hasPrefix("Skip") }, "\(labels)")
   }
 
+  func test_stepLink_goesToTheCoaches_andLeavesTheStepOpen() async throws {
+    let window = host(screen(family: .athleteFixture(auth: mockAuth)))
+    defer { window.isHidden = true }
+    window.frame.size.height = 3000
+    let link = "Go to the coaches you met"
+    let everything = await reachable(in: window) { $0.contains(link) }
+    for label in [link, "Choose schools and write to coaches", "Message your coaches"] {
+      XCTAssertTrue(everything.contains(label), "\(label) missing from \(everything)")
+    }
+    let button = try XCTUnwrap(VoiceOverProbe.focusableElements(in: window).first { $0.accessibilityLabel == link })
+    window.frame.size.height = 600
+    let coaches = "Add the coaches you meet, then log what you talked about."
+    XCTAssertFalse(traverse(window).contains(coaches))
+    XCTAssertTrue(button.accessibilityActivate())
+    let after = await reachable(in: window) { $0.contains(coaches) }
+    XCTAssertTrue(after.contains(coaches), "\(after)")
+    XCTAssertTrue(steps.writes.isEmpty)
+  }
+
   func test_failedLoad_offersARetry_andShowsNoOpenSteps() async {
     steps.fetchError = URLError(.notConnectedToInternet)
     let window = host(screen(family: .athleteFixture(auth: mockAuth)))

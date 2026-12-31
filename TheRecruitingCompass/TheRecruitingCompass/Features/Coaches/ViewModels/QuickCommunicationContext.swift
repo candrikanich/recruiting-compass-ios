@@ -10,9 +10,15 @@ struct QuickCommunicationContext: Identifiable {
   var id: String { coach.id }
 }
 
-/// A message written ahead of an event, so the event and the wording are settled.
+/// A message opened from an event, so the event and the wording are settled.
 struct EventMessage: Equatable, Sendable {
+  enum Purpose: Equatable, Sendable {
+    /// Written ahead, with what the family knows about this coach's school coming.
+    case invite(SchoolAttendance)
+    /// Written after meeting the coach there.
+    case thanks(ThanksFor)
+  }
+
   let eventId: String
-  /// What the family knows about this coach's school coming.
-  let attendance: SchoolAttendance
+  let purpose: Purpose
 }

@@ -284,7 +284,7 @@ final class QuickCommunicationViewModel {
   /// Whether this coach may reply yet; unknown unless a checked rule says so.
   var contactStatus: ContactStatus { contactWindow?.status ?? .unknown }
 
-  private var contactWindow: ContactWindowResult? {
+  var contactWindow: ContactWindowResult? {
     guard let ctx = resolvedContext else { return nil }
     return ContactWindow.evaluate(rules: contactWindowRules, input: ContactWindowInput(
       sport: ctx.derived["sport"],
@@ -294,11 +294,16 @@ final class QuickCommunicationViewModel {
       today: Date()))
   }
 
-  func resolvedValues() -> [String: String] {
-    guard var ctx = resolvedContext else { return [:] }
+  /// What the message is filled from: the athlete's details, their answers and its event.
+  var messageContext: ResolverContext? {
+    guard var ctx = resolvedContext else { return nil }
     ctx.authored = authoredValues
-    ctx.selectedEvent = selectedEvent
-    return TemplateResolver.buildValues(registry: registry, context: ctx)
+    ctx.setEvent(selectedEvent)
+    return ctx
+  }
+
+  func resolvedValues() -> [String: String] {
+    messageContext.map { TemplateResolver.buildValues(registry: registry, context: $0) } ?? [:]
   }
 
   /// The selected template with its wording settled for this athlete and coach.
