@@ -8,9 +8,11 @@ enum EmailVerificationBannerVisibility {
   static func isVisible(
     isVerified: Bool,
     isDismissed: Bool,
-    guardian: (loaded: Bool, locked: Bool)?
+    guardian: (loaded: Bool, locked: Bool)?,
+    confirmationAsksToVerify: Bool = false
   ) -> Bool {
-    guard !isVerified, !isDismissed else { return false }
+    // The athlete confirmation prompt carries its own resend; two on one screen would compete.
+    guard !isVerified, !isDismissed, !confirmationAsksToVerify else { return false }
     guard let guardian else { return true }
     return guardian.loaded && !guardian.locked
   }

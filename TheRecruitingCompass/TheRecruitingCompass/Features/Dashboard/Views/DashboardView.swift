@@ -13,6 +13,7 @@ struct DashboardView: View {
   @State private var realtimeDebouncer = RefreshDebouncer()
   @State private var guardianStatusViewModel = GuardianStatusViewModel()
   @State private var emailVerificationBannerViewModel = EmailVerificationBannerViewModel()
+  @State private var athleteConfirmationViewModel: AthleteConfirmationViewModel
   @Environment(FamilyManager.self) private var familyManager
   @Environment(AuthManager.self) private var authManager
   @Environment(FeatureFlagStore.self) private var featureFlags: FeatureFlagStore?
@@ -47,11 +48,12 @@ struct DashboardView: View {
 
   init(
     viewModel: DashboardViewModel? = nil, emailVerificationBannerViewModel: EmailVerificationBannerViewModel? = nil,
-    nuxProgressManager: NuxProgressManager? = nil,
+    nuxProgressManager: NuxProgressManager? = nil, athleteConfirmationViewModel: AthleteConfirmationViewModel? = nil,
     pendingNextUp: Binding<NextUpDestination?> = .constant(nil)
   ) {
     self.nuxProgressManager = nuxProgressManager ?? .shared
     _pendingNextUp = pendingNextUp
+    _athleteConfirmationViewModel = State(initialValue: athleteConfirmationViewModel ?? AthleteConfirmationViewModel())
     if let viewModel {
       _viewModel = State(initialValue: viewModel)
     }
@@ -87,14 +89,17 @@ struct DashboardView: View {
 
         EmailVerificationBanner(
           viewModel: emailVerificationBannerViewModel,
-          guardian: EmailVerificationBannerVisibility.guardian(for: familyManager.currentMember, lookup: guardianStatusViewModel)
+          guardian: EmailVerificationBannerVisibility.guardian(for: familyManager.currentMember, lookup: guardianStatusViewModel),
+          confirmationAsksToVerify: athleteConfirmationViewModel.asksToVerifyEmail
         )
 
         ScrollView {
-          if sizeClass == .regular {
-            dashboardRegularLayout
-          } else {
-            dashboardCompactLayout
+          AthleteConfirmationHeaded(viewModel: athleteConfirmationViewModel, emailBanner: emailVerificationBannerViewModel) {
+            if sizeClass == .regular {
+              dashboardRegularLayout
+            } else {
+              dashboardCompactLayout
+            }
           }
         }
         .refreshable {
@@ -102,8 +107,9 @@ struct DashboardView: View {
           async let dashboard: Void = viewModel.refresh()
           async let timeline: Void = loadTimelineSummaryIfShown()
           async let pending: Void = reloadPendingAthleteIfShown()
+          async let confirmations: Void = athleteConfirmationViewModel.load()
           async let readiness: Void = loadReadinessIfShown()
-          _ = await (dashboard, timeline, pending, readiness)
+          _ = await (dashboard, timeline, pending, confirmations, readiness)
         }
       }
       .navigationTitle("Home")

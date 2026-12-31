@@ -47,6 +47,15 @@ final class EmailVerificationBannerVisibilityTests: XCTestCase {
     XCTAssertFalse(visible(dismissed: true, awaits: false))
   }
 
+  @MainActor
+  func testYieldsItsResendToTheAthleteConfirmationPrompt() async {
+    let (banner, _) = await makeModels()
+    XCTAssertTrue(banner.isVisible(guardian: nil))
+    XCTAssertFalse(banner.isVisible(guardian: nil, confirmationAsksToVerify: true))
+    XCTAssertFalse(EmailVerificationBanner(viewModel: banner, confirmationAsksToVerify: true).isShown)
+    XCTAssertTrue(EmailVerificationBanner(viewModel: banner).isShown)
+  }
+
   // MARK: - View model wiring
 
   @MainActor

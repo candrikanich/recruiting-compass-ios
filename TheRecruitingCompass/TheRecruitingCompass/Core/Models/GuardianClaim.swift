@@ -50,3 +50,24 @@ struct GuardianClaimAcceptResult: Decodable, Equatable, Sendable {
   let success: Bool
   let familyUnitId: String?
 }
+
+/// An athlete the signed-in parent can confirm (`GET /api/guardian/confirm`). `name` is nil when none is on file.
+struct UnconfirmedAthlete: Decodable, Equatable, Identifiable, Sendable {
+  let id: String
+  let name: String?
+}
+
+struct PendingConfirmations: Decodable, Equatable, Sendable {
+  let athletes: [UnconfirmedAthlete]
+  /// Whether the parent's own email is verified; confirming needs it.
+  let emailVerified: Bool
+}
+
+/// The refusals `POST /api/guardian/confirm` names in `data.code` that have their own wording.
+enum GuardianConfirmRefusal: String, Error, CaseIterable, Sendable {
+  case consentRequired = "CONSENT_REQUIRED"
+  case emailNotVerified = "GUARDIAN_EMAIL_NOT_VERIFIED"
+  case notInPlayerFamily = "NOT_IN_PLAYER_FAMILY"
+  case notParent = "GUARDIAN_NOT_PARENT"
+  case playerNotEligible = "PLAYER_NOT_ELIGIBLE"
+}
