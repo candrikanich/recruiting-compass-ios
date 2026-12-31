@@ -136,6 +136,40 @@
       "expected": ["task:t1", "task:t2", "task:t3"]
     },
     {
+      "name": "what to have before writing to a coach comes after the grade's tasks and before the rest of setup",
+      "suggestions": [
+        { "id": "low", "urgency": "low", "action_type": "log_interaction" }
+      ],
+      "setup": ["academics"],
+      "tasks": ["t1"],
+      "readiness": ["metric", "video"],
+      "expected": [
+        "task:t1",
+        "suggestion:low",
+        "readiness:metric",
+        "readiness:video",
+        "setup:academics"
+      ]
+    },
+    {
+      "name": "nothing about writing to a coach while there is no coach",
+      "suggestions": [],
+      "setup": ["first_coach"],
+      "tasks": [],
+      "readiness": ["metric"],
+      "expected": ["setup:first_coach"]
+    },
+    {
+      "name": "a video reminder and the readiness video are one item",
+      "suggestions": [
+        { "id": "vid", "urgency": "medium", "action_type": "add_video" }
+      ],
+      "setup": [],
+      "tasks": [],
+      "readiness": ["metric", "video"],
+      "expected": ["suggestion:vid", "readiness:metric"]
+    },
+    {
       "name": "nothing to do",
       "suggestions": [],
       "setup": [],

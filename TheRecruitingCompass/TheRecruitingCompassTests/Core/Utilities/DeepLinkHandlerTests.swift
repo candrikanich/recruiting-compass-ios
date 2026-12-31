@@ -56,7 +56,8 @@ final class DeepLinkHandlerTests: XCTestCase {
   func testNextUpLinks_pinnedSpelling_openEveryDestination() {
     let links: [String: NextUpDestination] = [
       "add-school": .addSchool, "coaches": .coaches, "settings": .settings, "timeline": .timeline,
-      "events": .events, "log-interaction": .logInteraction, "video-links": .videoLinks
+      "events": .events, "log-interaction": .logInteraction, "video-links": .videoLinks,
+      "metrics": .metrics
     ]
     for (name, destination) in links {
       let url = URL(string: "recruiting-compass://next-up/\(name)")!

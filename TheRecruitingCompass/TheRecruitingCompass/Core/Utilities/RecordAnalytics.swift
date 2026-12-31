@@ -25,6 +25,7 @@ enum RecordAnalytics {
     case .suggestion(let suggestion): ("suggestion", suggestion.ruleType)
     case .setup(let key): ("setup", key.rawValue)
     case .task: ("task", "timeline_task")
+    case .readiness(let key): ("readiness", key.rawValue)
     }
     Analytics.capture("next_up_opened", properties: ["source": source, "item": name, "position": position])
   }

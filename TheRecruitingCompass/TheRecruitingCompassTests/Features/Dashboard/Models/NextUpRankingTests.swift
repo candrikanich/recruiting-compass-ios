@@ -16,6 +16,7 @@ private struct NextUpFixtureCase: Decodable {
   let suggestions: [NextUpFixtureItem]
   let setup: [String]
   let tasks: [String]
+  let readiness: [String]?
   let expected: [String]
 }
 
@@ -30,12 +31,14 @@ final class NextUpRankingTests: XCTestCase {
     let cases = try JSONDecoder().decode(NextUpFixture.self, from: Data(contentsOf: url)).cases
     XCTAssertGreaterThan(cases.count, 5)
     let steps = NextUpSetupStep.all(isParent: false, athleteName: "Sam")
+    let ready = OutreachReadiness.items(.init(films: []))
 
     for testCase in cases {
       let ranked = NextUpRanking.rank(
         suggestions: testCase.suggestions.map { .next($0.id, urgency: $0.urgency, action: $0.action_type) },
         setup: steps.filter { testCase.setup.contains($0.key.rawValue) },
-        tasks: testCase.tasks.map(WhatMattersItem.next))
+        tasks: testCase.tasks.map(WhatMattersItem.next),
+        readiness: (testCase.readiness ?? []).compactMap { key in ready.first { $0.key.rawValue == key } })
       XCTAssertEqual(ranked.map(\.id), testCase.expected, testCase.name)
     }
   }
@@ -69,6 +72,14 @@ final class NextUpRankingTests: XCTestCase {
     }
     XCTAssertEqual(NextUpItem(WhatMattersItem.next("t")).destination, .task(id: "t"))
   }
+
+  func test_readiness_saysWhyAndLeadsToWhereItIsDone() {
+    let metric = NextUpItem(OutreachReadiness.metric([], notApplicable: []))
+    XCTAssertEqual(metric.title, "Before you write to a coach: a metric with its source and date")
+    XCTAssertEqual(metric.why, "Add one number, with where it came from and when.")
+    XCTAssertEqual(metric.destination, .metrics)
+    XCTAssertEqual(NextUpItem(OutreachReadiness.video([], notApplicable: [])).destination, .videoLinks)
+  }
 }
 
 final class NextUpContentTests: XCTestCase {
@@ -95,6 +106,18 @@ final class NextUpContentTests: XCTestCase {
     XCTAssertTrue(NextUpContent(.init(schoolCount: nil)).isLoading, "a first school may already exist")
     XCTAssertFalse(NextUpContent(.init(schoolCount: nil, countsFailed: true)).isLoading, "never waits forever")
     XCTAssertFalse(NextUpContent(.init(schoolCount: 0)).isLoading)
+  }
+
+  func test_readiness_waitsForACoach_evenWithSetupHidden() {
+    var progress = NuxProgress.empty
+    progress.checklist.dismissedAt = Date()
+    var input = NextUpContent.Input(
+      readiness: [OutreachReadiness.metric([], notApplicable: [])], progress: progress, schoolCount: 1, coachCount: 0)
+    XCTAssertEqual(ids(input), [])
+    input.coachCount = 1
+    XCTAssertEqual(ids(input), ["readiness:metric"])
+    input.isReadinessChecked = false
+    XCTAssertTrue(NextUpContent(input).isLoading)
   }
 
   func test_oneFailedSource_keepsTheOthersItemsAndSaysSo() {

@@ -27,7 +27,7 @@ enum DeepLinkHandler {
   /// Part of links the widget has already saved, which can still be tapped after an update: don't rename them.
   private static let nextUpPaths: [String: NextUpDestination] = [
     "add-school": .addSchool, "add-coach": .addCoach(schoolId: nil), "coaches": .coaches, "settings": .settings, "timeline": .timeline,
-    "events": .events, "log-interaction": .logInteraction, "video-links": .videoLinks
+    "events": .events, "log-interaction": .logInteraction, "video-links": .videoLinks, "metrics": .metrics
   ]
 
   /// recruiting-compass://next-up/timeline, or recruiting-compass://next-up/timeline?task=<id> for one task.
