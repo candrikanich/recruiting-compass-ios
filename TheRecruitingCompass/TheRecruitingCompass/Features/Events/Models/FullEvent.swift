@@ -25,6 +25,8 @@ struct FullEvent: Codable, Identifiable, Sendable {
   let createdAt: String
   let coachesPresent: [String]?
   let updatedAt: String
+  /// Missing from the dashboard summary, which only previews events.
+  var familyUnitId: String?
 
   enum CodingKeys: String, CodingKey {
     case id, name, type, location, address, city, state, url, description, cost, registered, attended
@@ -40,5 +42,6 @@ struct FullEvent: Codable, Identifiable, Sendable {
     case userId = "user_id"
     case createdAt = "created_at"
     case updatedAt = "updated_at"
+    case familyUnitId = "family_unit_id"
   }
 }

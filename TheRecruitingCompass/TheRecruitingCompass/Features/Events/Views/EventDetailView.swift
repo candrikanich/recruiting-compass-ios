@@ -21,10 +21,14 @@ struct EventDetailView: View {
   init(
     eventId: String,
     eventsService: EventsManaging? = nil,
+    stepsService: (any EventStepsManaging)? = nil,
+    familyManager: FamilyManager? = nil,
     authManager: (any AuthManaging)? = nil
   ) {
     _viewModel = State(initialValue: EventDetailViewModel(
       eventsService: eventsService,
+      stepsService: stepsService,
+      familyManager: familyManager,
       authManager: authManager,
       eventId: eventId
     ))
@@ -199,6 +203,9 @@ struct EventDetailView: View {
       }
       if event.description != nil || event.url != nil {
         EventDetailsSection(event: event)
+      }
+      if EventSteps.exist(forEventType: event.type) {
+        EventStepsSection(event: event, viewModel: viewModel.steps)
       }
       CoachesPresentSection(
         schoolId: event.schoolId,

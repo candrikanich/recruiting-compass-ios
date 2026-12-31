@@ -15,14 +15,22 @@ enum CalendarFilter: String, CaseIterable, Identifiable, Hashable, Sendable {
   }
 }
 
+/// A camp or showcase step still to do.
+struct CalendarStep {
+  let event: FullEvent
+  let step: EventStep
+}
+
 enum CalendarItem: Identifiable {
   case event(FullEvent)
   case deadline(UnifiedDeadline)
+  case step(CalendarStep)
 
   var id: String {
     switch self {
     case .event(let event): "event-\(event.id)"
     case .deadline(let deadline): "deadline-\(deadline.id)"
+    case .step(let item): "step-\(item.event.id)-\(item.step.key)"
     }
   }
 
@@ -30,6 +38,7 @@ enum CalendarItem: Identifiable {
     switch self {
     case .event(let event): event.name
     case .deadline(let deadline): deadline.label
+    case .step(let item): item.step.title
     }
   }
 
@@ -38,6 +47,7 @@ enum CalendarItem: Identifiable {
     switch self {
     case .event(let event): String(event.startDate.prefix(10))
     case .deadline(let deadline): deadline.date
+    case .step(let item): item.step.dueOn
     }
   }
 
@@ -51,6 +61,7 @@ enum CalendarItem: Identifiable {
     switch self {
     case .event: Color.accentPrimary
     case .deadline(let deadline): deadline.color
+    case .step: Color.Category.slate
     }
   }
 
@@ -61,6 +72,8 @@ enum CalendarItem: Identifiable {
         .contains { $0?.localizedStandardContains(search) ?? false }
     case .deadline(let deadline):
       deadline.label.localizedStandardContains(search)
+    case .step(let item):
+      [item.step.title, item.event.name].contains { $0.localizedStandardContains(search) }
     }
   }
 }
@@ -73,9 +86,9 @@ struct CalendarMonthGroup: Identifiable {
 }
 
 extension [CalendarItem] {
-  /// Events and deadlines in one list, soonest first.
-  init(events: [FullEvent], deadlines: [UnifiedDeadline]) {
-    self = (events.map(CalendarItem.event) + deadlines.map(CalendarItem.deadline))
+  /// Events, their open steps and deadlines in one list, soonest first.
+  init(events: [FullEvent], deadlines: [UnifiedDeadline], steps: [CalendarStep] = []) {
+    self = (events.map(CalendarItem.event) + deadlines.map(CalendarItem.deadline) + steps.map(CalendarItem.step))
       .sorted { ($0.date, $0.title) < ($1.date, $1.title) }
   }
 
@@ -83,7 +96,8 @@ extension [CalendarItem] {
     let needle = search.trimmingCharacters(in: .whitespacesAndNewlines)
     return self.filter { item in
       let isKind = switch (filter, item) {
-      case (.all, _), (.events, .event), (.deadlines, .deadline): true
+      // A step is something due, so it sits with the deadlines.
+      case (.all, _), (.events, .event), (.deadlines, .deadline), (.deadlines, .step): true
       default: false
       }
       return isKind && (needle.isEmpty || item.matches(needle))

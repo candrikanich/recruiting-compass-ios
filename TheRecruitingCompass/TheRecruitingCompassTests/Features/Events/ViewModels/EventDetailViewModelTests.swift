@@ -259,6 +259,28 @@ final class EventDetailViewModelTests: XCTestCase {
     XCTAssertEqual(mockService.lastUpdateEventId, "test-event-id")
   }
 
+  func testUpdateEvent_gameChangedToCamp_loadsItsSteps() async throws {
+    let game = FullEvent.demo(startDate: "2099-06-12", createdAt: "2099-05-01T12:00:00Z", type: "game", familyUnitId: "f1")
+    let camp = FullEvent.demo(startDate: "2099-06-12", createdAt: "2099-05-01T12:00:00Z", type: "camp", familyUnitId: "f1")
+    let steps = MockEventStepsService()
+    steps.saved[camp.id] = [EventStepRecord(stepKey: "get_ready", status: .completed, dueOn: "2099-06-11")]
+    mockService.stubbedFetchedEvent = game
+    mockService.stubbedUpdatedEvent = camp
+    let sut = EventDetailViewModel(
+      eventsService: mockService, stepsService: steps, familyManager: .athleteFixture(auth: mockAuthManager),
+      authManager: mockAuthManager, eventId: camp.id)
+    await sut.loadAll()
+    XCTAssertTrue(steps.familyIds.isEmpty, "a game has no steps to load")
+
+    sut.openEditForm()
+    await sut.updateEvent()
+
+    XCTAssertEqual(sut.steps.state, .ready)
+    let shown = sut.steps.steps(for: try XCTUnwrap(sut.event))
+    XCTAssertEqual(shown.count, 4)
+    XCTAssertEqual(shown.first { $0.key == "get_ready" }?.status, .completed)
+  }
+
   func testUpdateEvent_failure_setsError() async {
     mockService.stubbedFetchedEvent = .mock()
     await sut.loadAll()
