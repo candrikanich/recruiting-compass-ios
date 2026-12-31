@@ -178,7 +178,7 @@ final class EventDetailScreenObject {
 
   var addCoachPicker: XCUIElement {
     app.buttons.matching(NSPredicate(
-      format: "label == 'Add coach to event'"
+      format: "label == 'Add coach'"
     )).firstMatch
   }
 
