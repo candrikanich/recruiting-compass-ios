@@ -159,6 +159,7 @@ struct QuickCommunicationView: View {
           limit: viewModel.bodyLimit,
           overLimit: viewModel.textBodyOverLimit
         )
+        ClosingNudgeSection(composer: viewModel)
       }
       .padding()
     }
@@ -416,6 +417,7 @@ struct QuickCommunicationView: View {
         .font(.brand(.subheadline, weight: .medium))
         .frame(minHeight: 44)
         .accessibilityIdentifier("quickCommEditMessage")
+        ClosingNudgeSection(composer: viewModel)
         if !viewModel.missingRequiredNames.isEmpty {
           Text("Add this to send your message: \(viewModel.missingRequiredNames.joined(separator: ", "))")
             .font(.brand(.caption))

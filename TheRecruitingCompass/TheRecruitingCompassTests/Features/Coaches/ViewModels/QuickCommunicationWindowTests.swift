@@ -35,6 +35,10 @@ final class QuickCommunicationWindowTests: XCTestCase {
                                 reference: "junior", windowDate: "Aug 1", notes: nil,
                                 sourceUrl: "https://example.com/rule.pdf", lastVerifiedOn: "2026-12-30")])
     XCTAssertEqual(v.contactWindowState, .pre)
+    v.editedBody = "New film is up. Let me know if you're interested."
+    XCTAssertEqual(
+      v.closingNudge?.options.map(\.question),
+      ["When you're able to reply, what would you want to see from me?"])
   }
 
   func test_missingContext_failsOpen() async {

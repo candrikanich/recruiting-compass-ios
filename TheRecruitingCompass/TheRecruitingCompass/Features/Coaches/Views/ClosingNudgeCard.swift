@@ -1,5 +1,18 @@
 import SwiftUI
 
+/// The suggestion for the message being written, when there is one.
+struct ClosingNudgeSection: View {
+  let composer: QuickCommunicationViewModel
+
+  var body: some View {
+    if let nudge = composer.closingNudge {
+      ClosingNudgeCard(
+        nudge: nudge, onUse: composer.useClosingQuestion,
+        onDismiss: { composer.isClosingNudgeDismissed = true })
+    }
+  }
+}
+
 /// A dismissible suggestion to end the message with a question. Never blocks sending or changes
 /// the message on its own. Mirrors web `ClosingNudge.vue`.
 struct ClosingNudgeCard: View {
