@@ -1,26 +1,16 @@
 import SwiftUI
 
-/// Conditional alert banners (Outreach Overdue / Channel Preference). Either,
-/// both, or neither may show — matching the coach-detail Figma frame.
+/// Shows a banner when outreach to this coach is overdue.
 struct CoachAlertsSection: View {
   let insights: CoachInsights
 
   var body: some View {
-    VStack(spacing: 12) {
-      if insights.overdueAlert, let days = insights.daysSinceContact {
-        banner(
-          icon: "exclamationmark.triangle.fill",
-          tint: Color.Brand.red600, bg: Color.errorBackground, border: Color.errorBorder,
-          title: "Urgent: outreach overdue",
-          message: "No contact in \(days) days – reach out immediately to maintain connection.")
-      }
-      if insights.channelPreferenceAlert, let channel = insights.preferredChannel {
-        banner(
-          icon: "info.circle.fill",
-          tint: Color.accentPrimary, bg: Color.Brand.forest100, border: Color.Brand.forest100,
-          title: "Channel preference detected",
-          message: "Prefers responding via \(channel.displayName).")
-      }
+    if insights.overdueAlert, let days = insights.daysSinceContact {
+      banner(
+        icon: "exclamationmark.triangle.fill",
+        tint: Color.Brand.red600, bg: Color.errorBackground, border: Color.errorBorder,
+        title: "Urgent: outreach overdue",
+        message: "No contact in \(days) days – reach out immediately to maintain connection.")
     }
   }
 

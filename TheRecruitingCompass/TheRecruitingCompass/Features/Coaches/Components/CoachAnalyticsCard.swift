@@ -85,6 +85,6 @@ struct CoachAnalyticsCard: View {
 #Preview {
   CoachAnalyticsCard(insights: CoachInsights(
     daysSinceContact: 3, isOverdue: false, totalInteractions: 2,
-    sent: 1, received: 1, responseRate: 100, preferredChannel: .phoneCall))
+    sent: 1, received: 1, responseRate: 100, mostUsedChannel: .phoneCall))
   .padding()
 }

@@ -140,12 +140,29 @@ final class CoachDetailComponentsTests: XCTestCase {
     // Should only render email section
   }
 
+  // MARK: - CoachAlertsSection Tests
+
+  func testAlertsSection_leavesNoGapWhenNothingIsOverdue() {
+    let insights = CoachInsights(
+      daysSinceContact: 3, isOverdue: false, totalInteractions: 12,
+      sent: 6, received: 6, responseRate: 50, mostUsedChannel: .email)
+    let stack = VStack(spacing: 16) {
+      Color.clear.frame(height: 10)
+      CoachAlertsSection(insights: insights)
+      Color.clear.frame(height: 10)
+    }
+
+    let size = UIHostingController(rootView: stack).sizeThatFits(in: CGSize(width: 375, height: 1000))
+
+    XCTAssertEqual(size.height, 36, accuracy: 0.5)
+  }
+
   // MARK: - CoachStatsGrid Tests
 
   func testStatsGrid_rendersWithAllStats() {
     let insights = CoachInsights(
       daysSinceContact: 3, isOverdue: false, totalInteractions: 12,
-      sent: 6, received: 6, responseRate: 50, preferredChannel: .email)
+      sent: 6, received: 6, responseRate: 50, mostUsedChannel: .email)
 
     let grid = CoachStatsGrid(insights: insights)
 
@@ -157,7 +174,7 @@ final class CoachDetailComponentsTests: XCTestCase {
   func testStatsGrid_handlesNilValues() {
     let insights = CoachInsights(
       daysSinceContact: nil, isOverdue: false, totalInteractions: 0,
-      sent: 0, received: 0, responseRate: 0, preferredChannel: nil)
+      sent: 0, received: 0, responseRate: 0, mostUsedChannel: nil)
 
     let grid = CoachStatsGrid(insights: insights)
 

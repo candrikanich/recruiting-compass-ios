@@ -1,24 +1,23 @@
 import SwiftUI
 
-/// Three KPI cards (Days Since / Interactions / Preferred), driven by
+/// Three KPI cards (Days since / Interactions / Most used so far), driven by
 /// `CoachInsights`. Each card is a consistent label / value / sub-line stack.
 struct CoachStatsGrid: View {
   let insights: CoachInsights
 
   @Environment(\.sizeCategory) private var sizeCategory
 
-  private var columns: [GridItem] {
-    [GridItem(.flexible(), spacing: 12),
-     GridItem(.flexible(), spacing: 12),
-     GridItem(.flexible(), spacing: 12)]
-  }
-
   var body: some View {
-    LazyVGrid(columns: columns, spacing: 12) {
+    // Three across is too narrow for the labels at larger text sizes.
+    let layout = sizeCategory >= .extraLarge
+      ? AnyLayout(VStackLayout(spacing: 12))
+      : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+    layout {
       daysSinceCard
       interactionsCard
-      preferredCard
+      mostUsedCard
     }
+    .fixedSize(horizontal: false, vertical: true)
   }
 
   @ViewBuilder private var daysSinceCard: some View {
@@ -54,10 +53,11 @@ struct CoachStatsGrid: View {
     }
   }
 
-  @ViewBuilder private var preferredCard: some View {
+  @ViewBuilder private var mostUsedCard: some View {
     card(
-      label: "Preferred",
-      value: insights.preferredChannel?.displayName ?? "—",
+      label: "Most used so far",
+      labelLines: 3,
+      value: insights.mostUsedChannel?.displayName ?? "—",
       valueColor: .primary,
       highlighted: false
     ) {
@@ -79,7 +79,7 @@ struct CoachStatsGrid: View {
 
   @ViewBuilder
   private func card<Sub: View>(
-    label: LocalizedStringKey, value: String, valueColor: Color,
+    label: LocalizedStringKey, labelLines: Int = 1, value: String, valueColor: Color,
     highlighted: Bool, @ViewBuilder sub: () -> Sub
   ) -> some View {
     VStack(alignment: .leading, spacing: 4) {
@@ -87,8 +87,10 @@ struct CoachStatsGrid: View {
         .font(.brand(.caption2, weight: .bold))
         .textCase(.uppercase)
         .foregroundStyle(.secondary)
-        .lineLimit(1)
+        .lineLimit(labelLines)
         .minimumScaleFactor(0.8)
+
+      Spacer(minLength: 0)
 
       Text(value)
         .font(sizeCategory.isAccessibilityCategory ? .brand(.title3, weight: .bold) : .brand(.title2, weight: .bold))
@@ -98,7 +100,7 @@ struct CoachStatsGrid: View {
 
       sub()
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     .padding(12)
     .background(highlighted ? Color.errorBackground : Color(uiColor: .systemGray6))
     .overlay(
@@ -114,10 +116,10 @@ struct CoachStatsGrid: View {
   VStack {
     CoachStatsGrid(insights: CoachInsights(
       daysSinceContact: 64, isOverdue: true, totalInteractions: 2,
-      sent: 1, received: 1, responseRate: 100, preferredChannel: .phoneCall))
+      sent: 1, received: 1, responseRate: 100, mostUsedChannel: .phoneCall))
     CoachStatsGrid(insights: CoachInsights(
       daysSinceContact: 1, isOverdue: false, totalInteractions: 5,
-      sent: 4, received: 1, responseRate: 20, preferredChannel: .email))
+      sent: 4, received: 1, responseRate: 20, mostUsedChannel: .email))
   }
   .padding()
 }

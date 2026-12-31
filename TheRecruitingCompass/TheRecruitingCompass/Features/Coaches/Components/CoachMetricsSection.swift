@@ -99,7 +99,7 @@ struct CoachMetricsSection: View {
     let value: String
   }
 
-  // Total interactions, days-since-contact, and preferred method already render
+  // Total interactions, days-since-contact, and the most used channel already render
   // in CoachStatsGrid above — the panel carries only the non-duplicated analytics.
   private var rows: [Row] {
     [
@@ -125,21 +125,20 @@ struct CoachMetricsSection: View {
       averageResponseTime: 8.5,
       lastContactDate: .now,
       daysSinceContact: 3,
-      preferredMethod: "Email",
       outboundCount: 8,
       inboundCount: 4
     ),
     comparison: CoachComparison(
       coach: CoachMetrics(
         totalInteractions: 12, responseRate: 67, averageResponseTime: 8.5,
-        lastContactDate: .now, daysSinceContact: 3, preferredMethod: "Email",
+        lastContactDate: .now, daysSinceContact: 3,
         outboundCount: 8, inboundCount: 4
       ),
       schoolAverageResponseRate: 50,
       rank: 2,
       totalCoaches: 6
     ),
-    insights: ["Quick responder - average 8.5 hours", "Prefers responding via Email"]
+    insights: ["Quick responder - average 8.5 hours"]
   )
   .padding()
 }

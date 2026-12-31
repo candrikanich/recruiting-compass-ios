@@ -68,22 +68,6 @@ final class CoachMetricsCalculatorTests: XCTestCase {
     XCTAssertEqual(m.averageResponseTime, 0)
   }
 
-  func testMetrics_preferredMethodIsMostFrequentInbound() {
-    let interactions = [
-      interaction(id: "1", type: .email, direction: .inbound, occurredAt: hoursAgo(1)),
-      interaction(id: "2", type: .email, direction: .inbound, occurredAt: hoursAgo(2)),
-      interaction(id: "3", type: .phoneCall, direction: .inbound, occurredAt: hoursAgo(3))
-    ]
-    let m = CoachMetricsCalculator.metrics(for: "coach-1", in: interactions)
-    XCTAssertEqual(m.preferredMethod, InteractionType.email.displayName)
-  }
-
-  func testMetrics_defaultsToEmailWithoutInbound() {
-    let interactions = [interaction(id: "1", direction: .outbound, occurredAt: hoursAgo(1))]
-    let m = CoachMetricsCalculator.metrics(for: "coach-1", in: interactions)
-    XCTAssertEqual(m.preferredMethod, InteractionType.email.displayName)
-  }
-
   func testMetrics_ignoresOtherCoaches() {
     let interactions = [
       interaction(id: "1", coachId: "coach-1", occurredAt: hoursAgo(1)),
@@ -123,12 +107,11 @@ final class CoachMetricsCalculatorTests: XCTestCase {
     XCTAssertTrue(insights.contains { $0.contains("No contact") })
   }
 
-  func testInsights_reportsPreferredMethod() {
+  func testInsights_neverSayWhatTheCoachPrefers() {
     let interactions = [
       interaction(id: "1", type: .phoneCall, direction: .inbound, occurredAt: hoursAgo(1)),
       interaction(id: "2", type: .phoneCall, direction: .inbound, occurredAt: hoursAgo(2))
     ]
-    let insights = CoachMetricsCalculator.insights(for: "coach-1", in: interactions)
-    XCTAssertTrue(insights.contains { $0.contains(InteractionType.phoneCall.displayName) })
+    XCTAssertEqual(CoachMetricsCalculator.insights(for: "coach-1", in: interactions), [])
   }
 }
