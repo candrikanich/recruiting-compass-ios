@@ -15,6 +15,7 @@ final class HomeLocationViewModel {
   var errorMessage: String?
   var saveStatus: SaveStatus = .idle
   var hapticSuccessTrigger = 0
+  var isSaving: Bool { saveStatus == .saving }
 
   var isRequestingLocation = false
 
@@ -71,7 +72,10 @@ final class HomeLocationViewModel {
     errorMessage = nil
 
     do {
-      _ = try await preferenceService.savePreferences(category: .location, userId: targetUserId, data: location)
+      let submitted = location
+      _ = try await preferenceService.savePreferences(category: .location, userId: targetUserId, data: submitted)
+      // An edit made while this was saving has its own save on the way.
+      guard location == submitted else { return }
       saveStatus = .saved
       hapticSuccessTrigger += 1
       logger.info("Home location saved")

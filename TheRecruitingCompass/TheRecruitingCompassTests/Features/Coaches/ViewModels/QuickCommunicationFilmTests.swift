@@ -38,7 +38,7 @@ final class QuickCommunicationFilmTests: XCTestCase {
     vm.seedStarters(isParent: false)
     let row = vm.missingInfoFields.first
     XCTAssertEqual(row?.title, "Which film?")
-    XCTAssertEqual(row?.prompt, "Choose a saved film or paste a link")
+    XCTAssertEqual(row?.prompt, "Choose a saved film or paste a link. Keep your highlight under 2 minutes.")
     XCTAssertEqual(row?.editor, .film)
     XCTAssertEqual(row?.isRequired, true)
     XCTAssertEqual(vm.blankRequiredFields(isParent: false).map(\.id), ["filmLink"])
@@ -56,7 +56,7 @@ final class QuickCommunicationFilmTests: XCTestCase {
 
   func test_noSavedFilms_asksForALink() async {
     let vm = await makeVM(films: [])
-    XCTAssertEqual(vm.missingInfoFields.first?.prompt, "Paste a link to the film")
+    XCTAssertEqual(vm.missingInfoFields.first?.prompt, "Paste a link to the film. Keep your highlight under 2 minutes.")
   }
 
   func test_label_usesTheTitle_andSaysWhenALinkMayBeBroken() {

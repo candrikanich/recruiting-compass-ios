@@ -422,7 +422,7 @@ struct CoachTextReplyView: View {
           text: Binding(
             get: { composer.editableBody },
             set: { if $0 != composer.editableBody { composer.editedBody = $0 } }),
-          isTextMessage: true, characterCount: composer.cleanBody.count,
+          characterCount: composer.cleanBody.count,
           limit: QuickCommunicationViewModel.textLimit, overLimit: composer.textBodyOverLimit)
         CoachTextReplyHints(hints: model.hints)
       }

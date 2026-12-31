@@ -18,6 +18,8 @@ struct QuickCommunicationView: View {
   @State private var infoMessage: String?
   @State private var showMetricsSheet = false
   @State private var showEventsSheet = false
+  @State private var profilePage: ProfilePage?
+  @State private var isSendingDirectMessage = false
   /// Errors on "Complete your info" stay quiet until the first try to continue.
   @State private var triedToContinue = false
   @FocusState private var focusedField: String?
@@ -143,9 +145,8 @@ struct QuickCommunicationView: View {
         }
         QuickCommBodyEditor(
           text: bodyBinding,
-          isTextMessage: viewModel.channel == .text,
           characterCount: viewModel.cleanBody.count,
-          limit: QuickCommunicationViewModel.textLimit,
+          limit: viewModel.bodyLimit,
           overLimit: viewModel.textBodyOverLimit
         )
       }
@@ -204,7 +205,11 @@ struct QuickCommunicationView: View {
             .accessibilityIdentifier("messageGoalEditedNotice")
         }
         let required = viewModel.missingInfoFields.filter(\.isRequired)
-        let optional = viewModel.missingInfoFields.filter { !$0.isRequired }
+        let gaps = viewModel.profileGaps
+        let optional = viewModel.missingInfoFields.filter { field in
+          guard case .profile = field.editor else { return !field.isRequired }
+          return false
+        }
         if viewModel.hasMissingInfo {
           Text(required.isEmpty
             ? "These are optional. They make your message stronger."
@@ -214,6 +219,11 @@ struct QuickCommunicationView: View {
         }
         missingInfoGroup("Required", fields: required, isParent: isParent)
         missingInfoGroup("Optional", fields: optional, isParent: isParent)
+        if !gaps.isEmpty {
+          ProfileGaps(
+            gaps: gaps, showsFilmTip: viewModel.missingInfoFields.contains { $0.id == "videoLink" },
+            onEdit: { profilePage = $0 })
+        }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       .padding()
@@ -225,6 +235,9 @@ struct QuickCommunicationView: View {
     }) {
       NavigationStack { PerformanceDashboardView() }
     }
+    .sheet(item: $profilePage, onDismiss: {
+      Task { await viewModel.loadResolverInputs() }  // pick up any detail just added
+    }, content: ProfilePageSheet.init)
     .sheet(isPresented: $showEventsSheet, onDismiss: {
       Task { await viewModel.loadResolverInputs() }  // pick up any event just added
     }, content: {
@@ -315,6 +328,9 @@ struct QuickCommunicationView: View {
     _ field: QuickCommunicationViewModel.MissingInfoField, isParent: Bool) -> some View {
     switch field.editor {
     case .text(let multiline):
+      if !field.suggestions.isEmpty {
+        ClosingStarterList(starters: field.suggestions, text: viewModel.missingInfoBinding(for: field))
+      }
       QuickCommSpecificityField(
         title: field.title,
         prompt: field.prompt,
@@ -339,6 +355,17 @@ struct QuickCommunicationView: View {
         isRequired: field.isRequired,
         fieldId: field.id,
         focusedField: $focusedField)
+    case .profile(let page):
+      VStack(alignment: .leading, spacing: 6) {
+        Text(field.title)
+          .font(.brand(.subheadline, weight: .medium))
+        if !isParent || field.editableByParent {
+          Text(field.prompt)
+            .font(.brand(.caption))
+            .foregroundStyle(.secondary)
+          EditInProfileButton(page: page, detail: field.title) { profilePage = $0 }
+        }
+      }
     case .metricLink:
       QuickCommAddMetricCTA { showMetricsSheet = true }
     case .eventsLink:
@@ -383,8 +410,8 @@ struct QuickCommunicationView: View {
             .frame(minHeight: 44)
             .accessibilityIdentifier("quickCommFillMissing")
         }
-        if viewModel.textBodyOverLimit {
-          Text("Text is \(viewModel.textOverLimitCount) characters over the \(QuickCommunicationViewModel.textLimit)-character limit — shorten it to send.")
+        if viewModel.textBodyOverLimit, let limit = viewModel.bodyLimit {
+          Text("Message is \(viewModel.textOverLimitCount) characters over the \(limit)-character limit. Shorten it to send.")
             .font(.brand(.caption))
             .foregroundStyle(Color.warningOrange)
             .accessibilityIdentifier("quickCommOverLimitNotice")
@@ -404,12 +431,12 @@ struct QuickCommunicationView: View {
     .task { nuxProgressManager.completeItem(.previewTemplate) }
     .safeAreaInset(edge: .bottom) {
       QuickCommActionsSection(
-        showEmail: viewModel.channel == .email,
-        showText: viewModel.channel == .text,
+        channel: viewModel.channel,
         coachEmail: context.coach.email ?? "",
-        sendDisabled: viewModel.isSendBlocked,
+        sendDisabled: viewModel.isSendBlocked || isSendingDirectMessage,
         onSendEmail: handleSendEmail,
-        onSendText: handleSendText
+        onSendText: handleSendText,
+        onSendDirectMessage: handleSendDirectMessage
       )
       .padding()
       .background(.bar)
@@ -467,6 +494,31 @@ struct QuickCommunicationView: View {
         infoMessage = String(localized: "Log it from Interactions once sent.")
         showInfoToast = true
       }
+    }
+  }
+
+  /// Instagram can't take a message from another app, so copy it for the athlete to paste. We can't
+  /// see whether they send it, so it's logged on the tap, like opening their profile.
+  private func handleSendDirectMessage() {
+    guard !isSendingDirectMessage, let url = viewModel.instagramURL else { return }
+    isSendingDirectMessage = true
+    Task {
+      defer { isSendingDirectMessage = false }
+      guard await viewModel.evaluateGuardrails(.dm) else { return }
+      UIPasteboard.general.string = viewModel.messageBody
+      // Instagram takes over the screen, and iOS would suspend the app before the log is saved.
+      var saving = UIBackgroundTaskIdentifier.invalid
+      func endSaving() {
+        UIApplication.shared.endBackgroundTask(saving)
+        saving = .invalid
+      }
+      saving = UIApplication.shared.beginBackgroundTask { endSaving() }
+      defer { endSaving() }
+      openURL(url)
+      goals.handedOff()
+      await viewModel.logMessageSend(.dm)
+      await viewModel.logSend(.dm)
+      dismissAfterSend()
     }
   }
 

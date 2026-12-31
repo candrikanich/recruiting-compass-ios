@@ -12,6 +12,8 @@ struct MessageGoalForm: View {
       if case .goal(let goal) = goals.start {
         MessageChannelPicker(goals: goals)
         switch goal {
+        case .intro where goals.composer.channel == .dm:
+          EmptyView()
         case .intro:
           YesNoQuestion("Did someone refer you to this coach?", answer: choices.referred) { answer in
             goals.choose { $0.referred = answer }
@@ -161,7 +163,7 @@ struct MessageOptionRow: View {
   }
 }
 
-/// Email or text, when this message can go out as either.
+/// How to send it, when this message can go out more than one way.
 struct MessageChannelPicker: View {
   let goals: MessageGoalsViewModel
 
@@ -173,14 +175,25 @@ struct MessageChannelPicker: View {
           .accessibilityHidden(true)
         Picker("Send as", selection: Binding(
           get: { goals.composer.channel }, set: { goals.setChannel($0) })) {
-          Text("Email").tag(MessageGoalsViewModel.Channel.email)
-          Text("Text").tag(MessageGoalsViewModel.Channel.text)
+          ForEach(goals.channels, id: \.self) { channel in
+            Text(channel.label).tag(channel)
+          }
         }
         .pickerStyle(.segmented)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Send as")
         .accessibilityIdentifier("messageGoalChannel")
       }
+    }
+  }
+}
+
+private extension MessageGoalsViewModel.Channel {
+  var label: LocalizedStringKey {
+    switch self {
+    case .email: return "Email"
+    case .text: return "Text"
+    case .dm: return "Instagram"
     }
   }
 }

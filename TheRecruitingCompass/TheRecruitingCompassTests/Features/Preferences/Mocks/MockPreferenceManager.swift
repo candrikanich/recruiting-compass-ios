@@ -9,6 +9,8 @@ final class MockPreferenceManager: PreferenceManaging, @unchecked Sendable {
   var deletePreferencesCalled = false
   /// Awaited after the result is chosen, so a test can hold a read in flight and still get the answer it was given.
   var fetchPreferencesGate: (@Sendable () async -> Void)?
+  /// Runs while a save is in flight.
+  var savePreferencesGate: (@Sendable () async -> Void)?
 
   var fetchPreferencesCalls: [(category: PreferenceCategory, userId: String?)] = []
   var savePreferencesCalls: [(category: PreferenceCategory, userId: String?, data: Any)] = []
@@ -29,6 +31,7 @@ final class MockPreferenceManager: PreferenceManaging, @unchecked Sendable {
 
   func savePreferences<T: Codable>(category: PreferenceCategory, userId: String?, data: T) async throws -> T {
     savePreferencesCalls.append((category: category, userId: userId, data: data))
+    await savePreferencesGate?()
 
     if let result = savePreferencesResult {
       switch result {

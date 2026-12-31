@@ -59,6 +59,10 @@ enum TemplateComputed {
       guard let w = s(c.prefs["weight_lbs"]) else { return nil }
       return "\(w) lbs"
     },
+    "hometown": { c in
+      let parts = ["city", "state"].compactMap { s(c.locationPrefs[$0]) }
+      return parts.isEmpty ? nil : parts.joined(separator: ", ")
+    },
     "coachSalutation": { c in
       guard let last = s(c.tables["coaches"]?["last_name"]) else { return nil }
       return CoachSalutation.text(lastName: last)

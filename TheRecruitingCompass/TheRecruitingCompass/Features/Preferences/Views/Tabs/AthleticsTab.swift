@@ -202,7 +202,7 @@ struct AthleticsTab: View {
                     Text("Video links")
                         .font(.brand(.body))
                         .foregroundStyle(.primary)
-                    Text("Hudl, YouTube, or Vimeo highlight reels")
+                    Text("Hudl, YouTube, or Vimeo highlight reels. \(VideoLink.lengthTip)")
                         .font(.brand(.caption))
                         .foregroundStyle(.secondary)
                 }

@@ -13,7 +13,7 @@ extension MessageGoal {
 
   var hint: LocalizedStringKey {
     switch self {
-    case .intro: return "Your first email to this coach"
+    case .intro: return "Your first message to this coach"
     case .update: return "New results, film, grades or a new position"
     case .invite: return "A showcase, a camp or your schedule"
     case .thanks: return "After an event, a camp, a call or a visit"
@@ -53,14 +53,16 @@ struct MessageGoalList: View {
           ProgressView("Loading your messages…")
             .frame(maxWidth: .infinity)
             .padding(.vertical, 24)
-        } else if !goals.hasEmail && !goals.hasPhone {
+        } else if !goals.hasEmail && !goals.hasPhone && !goals.canDirectMessage {
           Text("Add an email or phone number for \(firstName) to message them from here.")
             .font(.brand(.body))
         } else {
           goalSection
-          Button("Write my own", action: onWriteOwn)
-            .frame(minHeight: 44)
-            .accessibilityIdentifier("messageGoalOwn")
+          if goals.hasEmail || goals.hasPhone {
+            Button("Write my own", action: onWriteOwn)
+              .frame(minHeight: 44)
+              .accessibilityIdentifier("messageGoalOwn")
+          }
           savedSection
         }
         instagramRow

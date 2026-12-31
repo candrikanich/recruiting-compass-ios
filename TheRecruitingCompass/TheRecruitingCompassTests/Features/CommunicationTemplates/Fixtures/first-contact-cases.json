@@ -1,0 +1,535 @@
+{
+  "comment": "Shared by web (firstContact.spec.ts) and iOS. Keep both copies identical. `messages` is the wording in content/coach-templates/. `values` change the profile, `without` is missing from it. `hometown` is worked out from the city and state, as the resolver does.",
+  "profile": {
+    "playerName": "Sam Rivera",
+    "gradYear": "2028",
+    "position": "SS/3B",
+    "hometownCity": "Northfield",
+    "hometownState": "OH",
+    "coachSalutation": "Coach Delgado",
+    "videoLink": "https://hudl.example/v/1",
+    "programNote": "Your staff has developed three all-conference infielders in four years.",
+    "updateHook": "I hit 92.1 mph on HitTrax last month, up from 87 in the spring.",
+    "questionBack": "What's the best way to get to know your program from here?"
+  },
+  "messages": {
+    "text-first": {
+      "body": "[[coachSalutation|{{coachSalutation}} —]] I'm {{playerName}}[[gradYear|, class of {{gradYear}}]][[position|, {{position}}]][[hometown|, from {{hometown}}]]. Thanks for the OK to text. {{updateHook}}\n{{questionBack}}",
+      "required": ["playerName", "updateHook"]
+    },
+    "intro-dm": {
+      "body": "[[coachSalutation|{{coachSalutation}},]] I'm {{playerName}}[[gradYear|, class of {{gradYear}}]][[position|, {{position}}]][[hometown|, from {{hometown}}]].\n\n{{programNote}}\n\nFilm: {{videoLink}}\n\n{{questionBack}}",
+      "required": ["playerName", "programNote"]
+    }
+  },
+  "renders": [
+    {
+      "name": "text-first: complete profile",
+      "message": "text-first",
+      "values": {},
+      "without": [],
+      "expected": "Coach Delgado — I'm Sam Rivera, class of 2028, SS/3B, from Northfield, OH. Thanks for the OK to text. I hit 92.1 mph on HitTrax last month, up from 87 in the spring.\nWhat's the best way to get to know your program from here?"
+    },
+    {
+      "name": "text-first: no name",
+      "message": "text-first",
+      "values": {},
+      "without": ["playerName"],
+      "expected": "Coach Delgado — I'm {{playerName}}, class of 2028, SS/3B, from Northfield, OH. Thanks for the OK to text. I hit 92.1 mph on HitTrax last month, up from 87 in the spring.\nWhat's the best way to get to know your program from here?"
+    },
+    {
+      "name": "text-first: no grad year",
+      "message": "text-first",
+      "values": {},
+      "without": ["gradYear"],
+      "expected": "Coach Delgado — I'm Sam Rivera, SS/3B, from Northfield, OH. Thanks for the OK to text. I hit 92.1 mph on HitTrax last month, up from 87 in the spring.\nWhat's the best way to get to know your program from here?"
+    },
+    {
+      "name": "text-first: no position or event",
+      "message": "text-first",
+      "values": {},
+      "without": ["position"],
+      "expected": "Coach Delgado — I'm Sam Rivera, class of 2028, from Northfield, OH. Thanks for the OK to text. I hit 92.1 mph on HitTrax last month, up from 87 in the spring.\nWhat's the best way to get to know your program from here?"
+    },
+    {
+      "name": "text-first: no city",
+      "message": "text-first",
+      "values": {},
+      "without": ["hometownCity"],
+      "expected": "Coach Delgado — I'm Sam Rivera, class of 2028, SS/3B, from OH. Thanks for the OK to text. I hit 92.1 mph on HitTrax last month, up from 87 in the spring.\nWhat's the best way to get to know your program from here?"
+    },
+    {
+      "name": "text-first: no state",
+      "message": "text-first",
+      "values": {},
+      "without": ["hometownState"],
+      "expected": "Coach Delgado — I'm Sam Rivera, class of 2028, SS/3B, from Northfield. Thanks for the OK to text. I hit 92.1 mph on HitTrax last month, up from 87 in the spring.\nWhat's the best way to get to know your program from here?"
+    },
+    {
+      "name": "text-first: no city or state",
+      "message": "text-first",
+      "values": {},
+      "without": ["hometownCity", "hometownState"],
+      "expected": "Coach Delgado — I'm Sam Rivera, class of 2028, SS/3B. Thanks for the OK to text. I hit 92.1 mph on HitTrax last month, up from 87 in the spring.\nWhat's the best way to get to know your program from here?"
+    },
+    {
+      "name": "text-first: name only",
+      "message": "text-first",
+      "values": {},
+      "without": ["gradYear", "position", "hometownCity", "hometownState"],
+      "expected": "Coach Delgado — I'm Sam Rivera. Thanks for the OK to text. I hit 92.1 mph on HitTrax last month, up from 87 in the spring.\nWhat's the best way to get to know your program from here?"
+    },
+    {
+      "name": "text-first: no coach last name",
+      "message": "text-first",
+      "values": {},
+      "without": ["coachSalutation"],
+      "expected": "I'm Sam Rivera, class of 2028, SS/3B, from Northfield, OH. Thanks for the OK to text. I hit 92.1 mph on HitTrax last month, up from 87 in the spring.\nWhat's the best way to get to know your program from here?"
+    },
+    {
+      "name": "text-first: no closing question",
+      "message": "text-first",
+      "values": {},
+      "without": ["questionBack"],
+      "expected": "Coach Delgado — I'm Sam Rivera, class of 2028, SS/3B, from Northfield, OH. Thanks for the OK to text. I hit 92.1 mph on HitTrax last month, up from 87 in the spring."
+    },
+    {
+      "name": "text-first: a swimmer",
+      "message": "text-first",
+      "values": {
+        "playerName": "Lee Park",
+        "position": "100 Butterfly",
+        "hometownCity": "Mesa",
+        "hometownState": "AZ",
+        "programNote": "Your sprint group dropped time all season.",
+        "updateHook": "I went 52.10 in the 100 fly last weekend."
+      },
+      "without": [],
+      "expected": "Coach Delgado — I'm Lee Park, class of 2028, 100 Butterfly, from Mesa, AZ. Thanks for the OK to text. I went 52.10 in the 100 fly last weekend.\nWhat's the best way to get to know your program from here?"
+    },
+    {
+      "name": "text-first: a wrestler",
+      "message": "text-first",
+      "values": {
+        "playerName": "Ana Cole",
+        "position": "Wrestler",
+        "hometownCity": "Mesa",
+        "hometownState": "AZ",
+        "programNote": "Your room sends people to nationals every year.",
+        "updateHook": "I won my district title on Saturday."
+      },
+      "without": [],
+      "expected": "Coach Delgado — I'm Ana Cole, class of 2028, Wrestler, from Mesa, AZ. Thanks for the OK to text. I won my district title on Saturday.\nWhat's the best way to get to know your program from here?"
+    },
+    {
+      "name": "intro-dm: complete profile",
+      "message": "intro-dm",
+      "values": {},
+      "without": [],
+      "expected": "Coach Delgado, I'm Sam Rivera, class of 2028, SS/3B, from Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\nFilm: https://hudl.example/v/1\n\nWhat's the best way to get to know your program from here?"
+    },
+    {
+      "name": "intro-dm: no name",
+      "message": "intro-dm",
+      "values": {},
+      "without": ["playerName"],
+      "expected": "Coach Delgado, I'm {{playerName}}, class of 2028, SS/3B, from Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\nFilm: https://hudl.example/v/1\n\nWhat's the best way to get to know your program from here?"
+    },
+    {
+      "name": "intro-dm: no grad year",
+      "message": "intro-dm",
+      "values": {},
+      "without": ["gradYear"],
+      "expected": "Coach Delgado, I'm Sam Rivera, SS/3B, from Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\nFilm: https://hudl.example/v/1\n\nWhat's the best way to get to know your program from here?"
+    },
+    {
+      "name": "intro-dm: no position or event",
+      "message": "intro-dm",
+      "values": {},
+      "without": ["position"],
+      "expected": "Coach Delgado, I'm Sam Rivera, class of 2028, from Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\nFilm: https://hudl.example/v/1\n\nWhat's the best way to get to know your program from here?"
+    },
+    {
+      "name": "intro-dm: no city",
+      "message": "intro-dm",
+      "values": {},
+      "without": ["hometownCity"],
+      "expected": "Coach Delgado, I'm Sam Rivera, class of 2028, SS/3B, from OH.\n\nYour staff has developed three all-conference infielders in four years.\n\nFilm: https://hudl.example/v/1\n\nWhat's the best way to get to know your program from here?"
+    },
+    {
+      "name": "intro-dm: no state",
+      "message": "intro-dm",
+      "values": {},
+      "without": ["hometownState"],
+      "expected": "Coach Delgado, I'm Sam Rivera, class of 2028, SS/3B, from Northfield.\n\nYour staff has developed three all-conference infielders in four years.\n\nFilm: https://hudl.example/v/1\n\nWhat's the best way to get to know your program from here?"
+    },
+    {
+      "name": "intro-dm: no city or state",
+      "message": "intro-dm",
+      "values": {},
+      "without": ["hometownCity", "hometownState"],
+      "expected": "Coach Delgado, I'm Sam Rivera, class of 2028, SS/3B.\n\nYour staff has developed three all-conference infielders in four years.\n\nFilm: https://hudl.example/v/1\n\nWhat's the best way to get to know your program from here?"
+    },
+    {
+      "name": "intro-dm: name only",
+      "message": "intro-dm",
+      "values": {},
+      "without": ["gradYear", "position", "hometownCity", "hometownState"],
+      "expected": "Coach Delgado, I'm Sam Rivera.\n\nYour staff has developed three all-conference infielders in four years.\n\nFilm: https://hudl.example/v/1\n\nWhat's the best way to get to know your program from here?"
+    },
+    {
+      "name": "intro-dm: no coach last name",
+      "message": "intro-dm",
+      "values": {},
+      "without": ["coachSalutation"],
+      "expected": "I'm Sam Rivera, class of 2028, SS/3B, from Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\nFilm: https://hudl.example/v/1\n\nWhat's the best way to get to know your program from here?"
+    },
+    {
+      "name": "intro-dm: no film",
+      "message": "intro-dm",
+      "values": {},
+      "without": ["videoLink"],
+      "expected": "Coach Delgado, I'm Sam Rivera, class of 2028, SS/3B, from Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\nWhat's the best way to get to know your program from here?"
+    },
+    {
+      "name": "intro-dm: no closing question",
+      "message": "intro-dm",
+      "values": {},
+      "without": ["questionBack"],
+      "expected": "Coach Delgado, I'm Sam Rivera, class of 2028, SS/3B, from Northfield, OH.\n\nYour staff has developed three all-conference infielders in four years.\n\nFilm: https://hudl.example/v/1"
+    },
+    {
+      "name": "intro-dm: a swimmer",
+      "message": "intro-dm",
+      "values": {
+        "playerName": "Lee Park",
+        "position": "100 Butterfly",
+        "hometownCity": "Mesa",
+        "hometownState": "AZ",
+        "programNote": "Your sprint group dropped time all season.",
+        "updateHook": "I went 52.10 in the 100 fly last weekend."
+      },
+      "without": [],
+      "expected": "Coach Delgado, I'm Lee Park, class of 2028, 100 Butterfly, from Mesa, AZ.\n\nYour sprint group dropped time all season.\n\nFilm: https://hudl.example/v/1\n\nWhat's the best way to get to know your program from here?"
+    },
+    {
+      "name": "intro-dm: a wrestler",
+      "message": "intro-dm",
+      "values": {
+        "playerName": "Ana Cole",
+        "position": "Wrestler",
+        "hometownCity": "Mesa",
+        "hometownState": "AZ",
+        "programNote": "Your room sends people to nationals every year.",
+        "updateHook": "I won my district title on Saturday."
+      },
+      "without": [],
+      "expected": "Coach Delgado, I'm Ana Cole, class of 2028, Wrestler, from Mesa, AZ.\n\nYour room sends people to nationals every year.\n\nFilm: https://hudl.example/v/1\n\nWhat's the best way to get to know your program from here?"
+    }
+  ],
+  "starters": [
+    {
+      "name": "a text to a coach who can take a call",
+      "situation": {
+        "channel": "text",
+        "canCall": true,
+        "schoolName": "Lakeshore University"
+      },
+      "expected": [
+        "Would a call work better this week?",
+        "What do you look for most when you recruit someone like me?",
+        "What should I work on now if I want to compete at Lakeshore University?",
+        "What's the best way to get to know your program from here?",
+        "Is there a camp or event where I could meet your staff this year?"
+      ]
+    },
+    {
+      "name": "a text when calls may not be allowed yet",
+      "situation": {
+        "channel": "text",
+        "canCall": false,
+        "schoolName": "Lakeshore University"
+      },
+      "expected": [
+        "What do you look for most when you recruit someone like me?",
+        "What should I work on now if I want to compete at Lakeshore University?",
+        "What's the best way to get to know your program from here?",
+        "Is there a camp or event where I could meet your staff this year?"
+      ]
+    },
+    {
+      "name": "a direct message never leads with a call",
+      "situation": {
+        "channel": "dm",
+        "canCall": true,
+        "schoolName": "Lakeshore University"
+      },
+      "expected": [
+        "What do you look for most when you recruit someone like me?",
+        "What should I work on now if I want to compete at Lakeshore University?",
+        "What's the best way to get to know your program from here?",
+        "Is there a camp or event where I could meet your staff this year?"
+      ]
+    },
+    {
+      "name": "no school name",
+      "situation": {
+        "channel": "dm",
+        "canCall": false,
+        "schoolName": " "
+      },
+      "expected": [
+        "What do you look for most when you recruit someone like me?",
+        "What should I work on now if I want to compete at your school?",
+        "What's the best way to get to know your program from here?",
+        "Is there a camp or event where I could meet your staff this year?"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "name": "complete",
+      "body": "Coach Delgado — I'm Sam Rivera, class of 2028, SS/3B, from Northfield, OH. Thanks for the OK to text. I hit 92.1 mph last month.\nWould a call work better this week?",
+      "identity": {
+        "name": "Sam Rivera",
+        "gradYear": "2028",
+        "position": "SS/3B",
+        "city": "Northfield"
+      },
+      "expected": []
+    },
+    {
+      "name": "a wrestler",
+      "body": "Coach Hale, I'm Ana Cole, class of 2027, Wrestler, from Mesa, AZ.\n\nYour room sends people to nationals every year.\n\nWhat should I work on now if I want to compete at Hillcrest College?",
+      "identity": {
+        "name": "Ana Cole",
+        "gradYear": "2027",
+        "position": "Wrestler",
+        "city": "Mesa"
+      },
+      "expected": []
+    },
+    {
+      "name": "a gap in the profile isn't the athlete's edit",
+      "body": "I'm Sam Rivera.\nWhat do you look for most when you recruit someone like me?",
+      "identity": {
+        "name": "Sam Rivera",
+        "gradYear": "",
+        "position": "",
+        "city": ""
+      },
+      "expected": []
+    },
+    {
+      "name": "identity line taken out",
+      "body": "Thanks for the OK to text. I hit 92.1 mph last month.\nWould a call work better this week?",
+      "identity": {
+        "name": "Sam Rivera",
+        "gradYear": "2028",
+        "position": "SS/3B",
+        "city": "Northfield"
+      },
+      "expected": ["identityMissing"]
+    },
+    {
+      "name": "name taken out",
+      "body": "I'm a 2028 SS from Northfield, OH.\nWhat's next?",
+      "identity": {
+        "name": "Sam Rivera",
+        "gradYear": "2028",
+        "position": "SS/3B",
+        "city": "Northfield"
+      },
+      "expected": ["identityMissing"]
+    },
+    {
+      "name": "grad year taken out",
+      "body": "I'm Sam Rivera, SS, from Northfield, OH.\nWhat's next?",
+      "identity": {
+        "name": "Sam Rivera",
+        "gradYear": "2028",
+        "position": "SS/3B",
+        "city": "Northfield"
+      },
+      "expected": ["identityMissing"]
+    },
+    {
+      "name": "position taken out",
+      "body": "I'm Sam Rivera, class of 2028, from Northfield, OH.\nWhat's next?",
+      "identity": {
+        "name": "Sam Rivera",
+        "gradYear": "2028",
+        "position": "SS/3B",
+        "city": "Northfield"
+      },
+      "expected": ["identityMissing"]
+    },
+    {
+      "name": "hometown taken out",
+      "body": "I'm Sam Rivera, class of 2028, SS.\nWhat's next?",
+      "identity": {
+        "name": "Sam Rivera",
+        "gradYear": "2028",
+        "position": "SS/3B",
+        "city": "Northfield"
+      },
+      "expected": ["identityMissing"]
+    },
+    {
+      "name": "short grad year, one of two positions",
+      "body": "I’m Sam Rivera, a ’28 SS from Northfield.\nWhat's next?",
+      "identity": {
+        "name": "Sam Rivera",
+        "gradYear": "2028",
+        "position": "SS/3B",
+        "city": "Northfield"
+      },
+      "expected": []
+    },
+    {
+      "name": "who they are comes too late",
+      "body": "Your staff has developed three all-conference infielders in four years. Your staff has developed three all-conference infielders in four years. Your staff has developed three all-conference infielders in four years. Your staff has developed three all-conference infielders in four years. I'm Sam Rivera, class of 2028, SS/3B, from Northfield.\nWhat's next?",
+      "identity": {
+        "name": "Sam Rivera",
+        "gradYear": "2028",
+        "position": "SS/3B",
+        "city": "Northfield"
+      },
+      "expected": ["identityMissing"]
+    },
+    {
+      "name": "no closing question",
+      "body": "I'm Sam Rivera, class of 2028, SS/3B, from Northfield, OH. I hit 92.1 mph last month.",
+      "identity": {
+        "name": "Sam Rivera",
+        "gradYear": "2028",
+        "position": "SS/3B",
+        "city": "Northfield"
+      },
+      "expected": ["noClosingQuestion"]
+    },
+    {
+      "name": "a question mark in the film link isn't a question",
+      "body": "I'm Sam Rivera, class of 2028, SS/3B, from Northfield, OH.\n\nFilm: https://hudl.example/v?id=1",
+      "identity": {
+        "name": "Sam Rivera",
+        "gradYear": "2028",
+        "position": "SS/3B",
+        "city": "Northfield"
+      },
+      "expected": ["noClosingQuestion"]
+    },
+    {
+      "name": "asks for an offer",
+      "body": "I'm Sam Rivera, class of 2028, SS/3B, from Northfield, OH.\nCan I get an offer?",
+      "identity": {
+        "name": "Sam Rivera",
+        "gradYear": "2028",
+        "position": "SS/3B",
+        "city": "Northfield"
+      },
+      "expected": ["asksForOffer"]
+    },
+    {
+      "name": "nothing right",
+      "body": "Hi. I need a scholarship.",
+      "identity": {
+        "name": "Sam Rivera",
+        "gradYear": "2028",
+        "position": "SS/3B",
+        "city": "Northfield"
+      },
+      "expected": ["identityMissing", "noClosingQuestion", "asksForOffer"]
+    }
+  ],
+  "offerAsks": [
+    {
+      "text": "I am looking for a program that offers engineering.",
+      "expected": false
+    },
+    {
+      "text": "I want a school that offers nursing.",
+      "expected": false
+    },
+    {
+      "text": "Do you have a camp that offers hitting?",
+      "expected": false
+    },
+    {
+      "text": "Could you give me a spot at your prospect camp?",
+      "expected": false
+    },
+    {
+      "text": "Would you give me a spot on your roster?",
+      "expected": true
+    },
+    {
+      "text": "Will you offer me a scholarship?",
+      "expected": true
+    },
+    {
+      "text": "Can I get an offer from your school?",
+      "expected": true
+    },
+    {
+      "text": "Could I still earn a full scholarship?",
+      "expected": true
+    },
+    {
+      "text": "I'm looking for a scholarship.",
+      "expected": true
+    },
+    {
+      "text": "I’d like an offer.",
+      "expected": true
+    },
+    {
+      "text": "I want to earn a full-ride scholarship.",
+      "expected": true
+    },
+    {
+      "text": "Do you have any scholarships left for 2028?",
+      "expected": true
+    },
+    {
+      "text": "Are you still offering scholarships?",
+      "expected": true
+    },
+    {
+      "text": "Would you consider me for a roster spot?",
+      "expected": true
+    },
+    {
+      "text": "I have an offer from Hillcrest College.",
+      "expected": false
+    },
+    {
+      "text": "I just got my first offer and want to hear from you too.",
+      "expected": false
+    },
+    {
+      "text": "What majors do you offer?",
+      "expected": false
+    },
+    {
+      "text": "Do you offer camps this summer?",
+      "expected": false
+    },
+    {
+      "text": "I earned an academic scholarship at my high school.",
+      "expected": false
+    },
+    {
+      "text": "My sister plays on scholarship at Duke.",
+      "expected": false
+    },
+    {
+      "text": "Do you have any advice about an offer from Duke?",
+      "expected": false
+    },
+    {
+      "text": "Is there a camp or event where I could meet your staff this year?",
+      "expected": false
+    }
+  ]
+}

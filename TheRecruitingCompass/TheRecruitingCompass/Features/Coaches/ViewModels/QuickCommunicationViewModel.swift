@@ -20,6 +20,8 @@ final class QuickCommunicationViewModel {
   private var labels: [String: String] = [:]
   /// False when the message is about something that already happened, so past dates belong.
   private var looksAhead = true
+  /// Closing questions to start from. Only on a first text or direct message.
+  private(set) var closingStarters: [String] = []
   /// The family's other schools, for catching the wrong name in a message. Nil when they
   /// couldn't be loaded.
   private(set) var otherSchools: [String]? = []
@@ -37,7 +39,8 @@ final class QuickCommunicationViewModel {
   let schoolName: String?
 
   /// Channel a confirmed send used, so logging picks the matching interaction type.
-  enum SendChannel { case email, text }
+  /// "dm" is a message the athlete pastes into Instagram. The raw value is what the message log stores.
+  enum SendChannel: String { case email, text, dm }
 
   private let templatesService: any CommunicationTemplatesServicing
   private let interactionsService: any InteractionsManaging
@@ -58,7 +61,7 @@ final class QuickCommunicationViewModel {
 
   // MARK: - Phase 3 send guardrails
 
-  enum GuardrailChannel { case email, text }
+  typealias GuardrailChannel = SendChannel
   /// Pre-send guardrail message (block reason or two-step warning); nil when clear.
   var sendWarning: String?
   /// Armed after a two-step warning so the next send tap proceeds.
@@ -139,16 +142,19 @@ final class QuickCommunicationViewModel {
         """)
       return false
     }
+    let sendAnyway = channel == .dm
+      ? String(localized: "Tap Copy and open Instagram again to send anyway.")
+      : String(localized: "Tap Send again to send anyway.")
     // Answering a coach who just wrote isn't messaging them too often.
     if check.isVerifiedReply != true && !sendArmed && (check.recentContact || check.messageCountToSchool >= 2) {
       sendWarning = check.recentContact
         ? String(localized: """
           You last messaged this program \(check.daysSinceLastContact ?? 0) day(s) ago. \
-          Tap Send again to send anyway.
+          \(sendAnyway)
           """)
         : String(localized: """
           You've already sent \(check.messageCountToSchool) messages here — consider adding \
-          more programs. Tap Send again to send anyway.
+          more programs. \(sendAnyway)
           """)
       sendArmed = true
       return false
@@ -162,7 +168,7 @@ final class QuickCommunicationViewModel {
     guard let athleteUserId else { return }
     try? await athleteMessagesService.logSend(LogMessageInput(
       athleteUserId: athleteUserId, schoolId: coach.schoolId, coachId: coach.id,
-      templateSlug: selectedTemplate?.slug, channel: channel == .email ? "email" : "text",
+      templateSlug: selectedTemplate?.slug, channel: channel.rawValue,
       programNote: usedAnswers["programNote"], updateHook: usedAnswers["updateHook"],
       subject: channel == .email ? cleanSubject : nil, body: cleanBody),
       accessToken: accessToken())
@@ -411,7 +417,7 @@ final class QuickCommunicationViewModel {
   /// template needs, mapped to a consistent editor. Replaces the old scattered surfaces
   /// (inline vars panel, metrics sheet CTA, separate specificity step, two pre-send alerts).
   struct MissingInfoField: Identifiable, Equatable {
-    enum Editor: Equatable { case text(multiline: Bool), boolean, metricLink, eventsLink, film }
+    enum Editor: Equatable { case text(multiline: Bool), boolean, metricLink, eventsLink, film, profile(ProfilePage) }
     let id: String            // token key
     let title: String
     let prompt: String
@@ -425,6 +431,8 @@ final class QuickCommunicationViewModel {
     var prefill: String?
     /// Warning shown while the editor still holds the unedited `prefill`.
     var flag: String?
+    /// Answers to start from. Picking one fills the editor.
+    var suggestions: [String] = []
 
     /// Generic on purpose and flagged until edited; the send-time reuse check still blocks it
     /// going to a second program. Mirrors web `PROGRAM_NOTE_STARTER` (utils/communication/missingInfo.ts).
@@ -496,12 +504,16 @@ final class QuickCommunicationViewModel {
     if let film = authored.first(where: { $0.key == "filmLink" }) {
       rows.append(.init(id: film.key, title: film.label,
         prompt: savedFilms.isEmpty
-          ? String(localized: "Paste a link to the film")
-          : String(localized: "Choose a saved film or paste a link"),
+          ? String(localized: "Paste a link to the film. \(VideoLink.lengthTip)")
+          : String(localized: "Choose a saved film or paste a link. \(VideoLink.lengthTip)"),
         editor: .film, editableByParent: true))
     }
     let shown = ["programNote", "rosterNeedNote", "fitReason", "intendedMajor", "filmLink"]
     for ref in authored where !shown.contains(ref.key) {
+      if ref.key == "questionBack", isFirstContact {
+        rows.append(closingQuestionRow)
+        continue
+      }
       rows.append(.init(id: ref.key, title: labels[ref.key] ?? ref.label, prompt: "",
         editor: .text(multiline: false), editableByParent: true))
     }
@@ -524,6 +536,7 @@ final class QuickCommunicationViewModel {
         prompt: String(localized: "Type it here, or save it in your profile to use it every time"),
         editor: .text(multiline: false), editableByParent: true))
     }
+    rows += profileGapRows(label: registryLabel(for:)).filter { gap in !rows.contains { $0.id == gap.id } }
     if suggestsAddingMetrics {
       rows.append(.init(id: "metrics", title: String(localized: "Add a performance metric"),
         prompt: String(localized: "Coaches want to see your numbers."),
@@ -553,7 +566,7 @@ final class QuickCommunicationViewModel {
     return missingInfoFields.filter { field in
       switch field.editor {
       case .text, .film: break
-      case .boolean, .metricLink, .eventsLink: return false
+      case .boolean, .metricLink, .eventsLink, .profile: return false
       }
       return blocking.contains(field.id) && (!isParent || field.editableByParent)
     }
@@ -643,15 +656,11 @@ final class QuickCommunicationViewModel {
             set: { [weak self] in self?.authoredValues[key] = $0 })
   }
 
-  /// True when a text's SENT body exceeds the SMS cap.
-  var textBodyOverLimit: Bool {
-    channel == .text && cleanBody.count > Self.textLimit
-  }
+  /// True when the SENT body is longer than its channel allows.
+  var textBodyOverLimit: Bool { textOverLimitCount > 0 }
 
-  /// How many characters the text body runs over the cap (0 when within limit).
-  var textOverLimitCount: Int {
-    textBodyOverLimit ? cleanBody.count - Self.textLimit : 0
-  }
+  /// How many characters the body runs over the cap (0 when within limit).
+  var textOverLimitCount: Int { bodyLimit.map { max(0, cleanBody.count - $0) } ?? 0 }
 
   /// The body used for send/preview: cleaned resolver output (optional-empty tokens/lines
   /// removed) when the registry is active, else the legacy 4-var fill.
@@ -674,7 +683,7 @@ final class QuickCommunicationViewModel {
   /// What to look at before sending. Blanks have their own notice, with a way back to fill them in.
   var preSendIssues: [PreSendIssue] {
     let covered = unresolvedKeys.isEmpty ? [] : ["placeholder", "noteMissing"]
-    return preSendCheck.issues.filter { !covered.contains($0.kind) }
+    return preSendCheck.issues.filter { !covered.contains($0.kind) } + firstContactIssues
   }
 
   private var preSendCheck: PreSendCheck {
@@ -780,12 +789,14 @@ final class QuickCommunicationViewModel {
   func selectTemplate(
     _ template: CommunicationTemplate?, channel: SendChannel? = nil,
     wording: (([String: String]) -> AssembledMessage.Wording)? = nil, labels: [String: String] = [:],
-    looksAhead: Bool = true, answers: [String: String]? = nil, eventId: String? = nil) {
+    looksAhead: Bool = true, closingStarters: [String] = [], answers: [String: String]? = nil,
+    eventId: String? = nil) {
     selectedTemplate = template
     self.channel = channel ?? (template?.type == .message ? .text : .email)
     self.wording = wording
     self.labels = labels
     self.looksAhead = looksAhead
+    self.closingStarters = closingStarters
     // An answer cleared on purpose is "", so it still wins over the saved one.
     authoredValues = (template == nil ? [:] : savedAnswers).merging(answers ?? [:]) { _, given in given }
     editedSubject = nil
@@ -872,7 +883,7 @@ final class QuickCommunicationViewModel {
       let request = try InteractionCreateRequest(
         schoolId: coach.schoolId,
         coachId: coach.id,
-        type: channel == .email ? .email : .text,
+        type: channel.interactionType,
         direction: .outbound,
         occurredAt: Date(),
         subject: selectedTemplate?.name,
@@ -887,11 +898,9 @@ final class QuickCommunicationViewModel {
       await InMemoryCache.shared.remove(forKey: ListCacheKeys.interactionsForFamily(familyUnitId: request.familyUnitId))
       await InMemoryCache.shared.remove(forKey: ListCacheKeys.interactionsForAthlete(userId: loggedBy))
 
-      successMessage = channel == .email
-        ? String(localized: "Logged email to Coach \(coach.fullName).")
-        : String(localized: "Logged text to Coach \(coach.fullName).")
+      successMessage = Self.loggedMessage(channel, coachName: coach.fullName)
       didLogSend = true
-      logger.info("Logged \(channel == .email ? "email" : "text") send to coach \(self.coach.id, privacy: .public)")
+      logger.info("Logged \(channel.rawValue) send to coach \(self.coach.id, privacy: .public)")
     } catch {
       logger.error("Failed to log sent interaction: \(error.localizedDescription)")
       errorMessage = String(localized: "Message sent, but logging it failed.")
