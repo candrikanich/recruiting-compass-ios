@@ -57,6 +57,19 @@ final class EventCoachesTests: XCTestCase {
     XCTAssertTrue(typed.hasUnsavedSchools)
   }
 
+  func test_choosingTheEventsSchool_savesIt_andOffersItsCoaches() async {
+    twoSchools()
+    service.stubbedListedSchools = []
+    let viewModel = await loaded(type: "game")
+    XCTAssertTrue(viewModel.schoolChoices.isEmpty)
+    viewModel.openEditForm()
+    viewModel.editData.schoolId = "s1"
+    service.stubbedUpdatedEvent = .mock(type: "game", schoolId: "s1")
+    await viewModel.updateEvent()
+    XCTAssertEqual(service.lastUpdateEventRequest?.schoolId, "s1")
+    XCTAssertEqual(viewModel.schoolChoices.map { $0.coaches.map(\.id) }, [["a"]])
+  }
+
   func test_failedLoad_isNotShownAsNoCoaches_andRetries() async {
     service.shouldThrowFetchCoaches = true
     let viewModel = await loaded(schoolId: "s1")

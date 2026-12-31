@@ -68,6 +68,8 @@ struct EventDetailView: View {
     .sheet(isPresented: $viewModel.showEditSheet) {
       EditEventSheet(
         editData: $viewModel.editData,
+        schoolNames: viewModel.coachesState == .ready ? viewModel.schoolNames : nil,
+        savedSchoolId: viewModel.event?.schoolId,
         isSaving: viewModel.isSaving,
         onSave: { Task { await viewModel.updateEvent() } },
         onCancel: { viewModel.showEditSheet = false }

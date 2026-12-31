@@ -7,6 +7,8 @@ struct EventCoachCard: View {
     static let verticalPadding: CGFloat = 4
     static let contactSpacing: CGFloat = 12
     static let nameSpacing: CGFloat = 2
+    static let rowSpacing: CGFloat = 10
+    static let metSpacing: CGFloat = 6
   }
 
   let coach: Coach
@@ -30,13 +32,18 @@ struct EventCoachCard: View {
   }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: Layout.nameSpacing) {
+    VStack(alignment: .leading, spacing: Layout.rowSpacing) {
       details
       if isMet {
-        Label("Meeting logged", systemImage: "checkmark.circle.fill")
-          .font(.brand(.caption, weight: .semibold))
-          .foregroundStyle(Color.successGreen)
-          .accessibilityLabel("Meeting logged with \(coach.fullName)")
+        // A Label in a List pads its icon to the list's icon column.
+        HStack(spacing: Layout.metSpacing) {
+          Image(systemName: "checkmark.circle.fill")
+          Text("Meeting logged")
+        }
+        .font(.brand(.caption, weight: .semibold))
+        .foregroundStyle(Color.successGreen)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Meeting logged with \(coach.fullName)")
       }
       // Side by side when they fit, stacked at large text sizes.
       ViewThatFits(in: .horizontal) {

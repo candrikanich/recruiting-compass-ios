@@ -2,6 +2,10 @@ import SwiftUI
 
 struct EditEventSheet: View {
   @Binding var editData: EditEventData
+  /// The family's saved schools by id. Nil while they aren't loaded, so an empty list always means none.
+  var schoolNames: [String: String]?
+  /// The school the event already has. Saving can change it but can't clear it.
+  var savedSchoolId: String?
   let isSaving: Bool
   let onSave: () -> Void
   let onCancel: () -> Void
@@ -10,6 +14,7 @@ struct EditEventSheet: View {
     NavigationStack {
       Form {
         basicInfoSection
+        schoolSection
         dateTimeSection
         locationSection
         detailsSection
@@ -52,6 +57,32 @@ struct EditEventSheet: View {
       .accessibilityLabel(String(localized: "Event type"))
     } header: {
       Text("Basic info")
+    }
+  }
+
+  private var schoolChoices: [(id: String, name: String)] {
+    var names = schoolNames ?? [:]
+    if let savedSchoolId, names[savedSchoolId] == nil { names[savedSchoolId] = String(localized: "Current school") }
+    return names.map { (id: $0.key, name: $0.value) }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+  }
+
+  @ViewBuilder
+  private var schoolSection: some View {
+    if schoolNames != nil {
+      Section("School") {
+        if schoolChoices.isEmpty {
+          Text("You haven't saved any schools yet. Add one from Schools, then choose it here.")
+            .font(.brand(.subheadline))
+            .foregroundStyle(.secondary)
+        } else {
+          Picker("School", selection: $editData.schoolId) {
+            if savedSchoolId == nil { Text("No school").tag(String?.none) }
+            ForEach(schoolChoices, id: \.id) { school in
+              Text(verbatim: school.name).tag(Optional(school.id))
+            }
+          }
+        }
+      }
     }
   }
 

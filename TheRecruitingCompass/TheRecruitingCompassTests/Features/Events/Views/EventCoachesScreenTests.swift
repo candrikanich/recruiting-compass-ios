@@ -50,6 +50,23 @@ final class EventCoachesScreenTests: SkeletonScreenTestCase {
     }
   }
 
+  func test_editForm_hasASchoolToChoose_orSaysWhereToAddOne() async {
+    func form(_ names: [String: String]?, saved: String? = nil) -> EditEventSheet {
+      EditEventSheet(
+        editData: .constant(EditEventData(schoolId: saved)), schoolNames: names, savedSchoolId: saved, isSaving: false,
+        onSave: {}, onCancel: {})
+    }
+    for (view, text) in [
+      (form(["s1": "Demo State"]), "No school"), (form(["s1": "Demo State"], saved: "s1"), "Demo State"),
+      (form([:]), "You haven't saved any schools yet"), (form([:], saved: "gone"), "Current school")
+    ] {
+      let window = host(view)
+      defer { window.isHidden = true }
+      let labels = await reachable(in: window) { $0.contains { $0.contains(text) } }
+      XCTAssertTrue(labels.contains { $0.contains(text) }, "\(text) missing from \(labels)")
+    }
+  }
+
   func test_failedCoaches_offerARetry() async {
     events.shouldThrowFetchCoaches = true
     let window = host(page(type: "game"))
