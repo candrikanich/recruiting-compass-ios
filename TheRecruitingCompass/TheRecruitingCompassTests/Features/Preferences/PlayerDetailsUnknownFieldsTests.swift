@@ -121,7 +121,6 @@ final class PlayerDetailsUnknownFieldsTests: XCTestCase {
     let sut = makePlayerDetails(service: makeService())
     await sut.loadDetails()
     sut.errorMessage = nil
-    backend.failingReads = []
 
     sut.details.clubTeam = "Typed Club"
     await sut.saveDetails()
@@ -137,7 +136,6 @@ final class PlayerDetailsUnknownFieldsTests: XCTestCase {
     backend.failingReads = ["player"]
     let sut = makePlayerDetails(service: makeService())
     await sut.loadDetails()
-    backend.failingReads = []
     await sut.loadDetails()
 
     await sut.saveDetails()
@@ -203,6 +201,7 @@ final class PlayerDetailsUnknownFieldsTests: XCTestCase {
 
     XCTAssertFalse(saved)
     XCTAssertFalse(backend.writes.contains("\(Self.signedInId)/location"))
+    XCTAssertNotNil(sut.errorMessage)
   }
 
   // MARK: - Quick messages
@@ -296,6 +295,7 @@ final class PlayerDetailsUnknownFieldsTests: XCTestCase {
 
 /// Just enough of auth, `users` and `user_preferences` for the preference service.
 private final class PreferenceBackend: @unchecked Sendable {
+  /// Categories whose next read fails; the one after succeeds, as after a dropped connection.
   var failingReads: Set<String> = []
   private(set) var writes: [String] = []
   private var rows: [String: [String: Any]] = [:]
@@ -333,7 +333,7 @@ private final class PreferenceBackend: @unchecked Sendable {
     }
     if request.httpMethod == "GET" {
       let category = filter("category") ?? ""
-      if failingReads.contains(category) { return reply(url, 500, ["message": "unavailable"]) }
+      if failingReads.remove(category) != nil { return reply(url, 500, ["message": "unavailable"]) }
       let stored = rows["\(filter("user_id") ?? "")/\(category)"]
       return reply(url, 200, stored.map { [["data": $0]] } ?? [])
     }
