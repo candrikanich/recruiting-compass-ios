@@ -1,22 +1,17 @@
 import SwiftUI
 
 struct EventStatusBadge: View {
-  let registered: Bool
-  let attended: Bool
+  let status: EventStatus
 
   var body: some View {
-    BadgeLabel(text: label, color: color)
-  }
-
-  private var label: String {
-    if attended { return String(localized: "Attended") }
-    if registered { return String(localized: "Registered") }
-    return String(localized: "Not registered")
+    BadgeLabel(text: status.label, color: color)
   }
 
   private var color: Color {
-    if attended { return Color.successGreen }
-    if registered { return Color.accentPrimary }
-    return Color.Category.slate
+    switch status {
+    case .attended: return Color.successGreen
+    case .registered: return Color.accentPrimary
+    case .considering, .notRegistered: return Color.Category.slate
+    }
   }
 }

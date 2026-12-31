@@ -298,10 +298,7 @@ struct CalendarView: View {
 
   private func rowLabel(_ event: FullEvent) -> String {
     let type = EventType(rawValue: event.type)?.displayName ?? event.type
-    let status = event.attended
-      ? String(localized: "Attended")
-      : event.registered ? String(localized: "Registered") : String(localized: "Not registered")
-    return String(localized: "\(type): \(event.name), \(event.startDate), \(status)")
+    return String(localized: "\(type): \(event.name), \(event.startDate), \(event.status().label)")
   }
 }
 
