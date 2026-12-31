@@ -16,8 +16,6 @@ final class EventDetailViewModel {
   // MARK: - State
 
   var event: FullEvent?
-  var schoolCoaches: [Coach] = []
-  var schoolName: String?
   var metrics: [PerformanceMetric] = []
   var isLoading = false
   var errorMessage: String?
@@ -32,7 +30,6 @@ final class EventDetailViewModel {
   }
   var showDeleteConfirmation = false
   var showMetricForm = false
-  var showAddCoach = false
 
   // MARK: - Edit State
 
@@ -43,17 +40,29 @@ final class EventDetailViewModel {
 
   var interactionData = InteractionData()
   var isLoggingInteraction = false
-  private var interactionRetryID = InteractionCreateRequest.newID()
+  /// The coach this log is about, or nil for the event's school in general.
+  var interactionCoach: Coach?
+  private(set) var interactionRetryID = InteractionCreateRequest.newID()
 
   // MARK: - Metric State
 
   var newMetricData = NewMetricData()
   var isSavingMetric = false
+  /// Why the typed result can't be saved.
+  var metricProblem: String?
+  /// The athlete's `primary_sport`, which decides the metrics on offer.
+  private(set) var sport: String?
 
   // MARK: - Coach State
 
-  var selectedCoachId: String?
+  var coachesState = CoachesState.loading
+  var familyCoaches: [Coach] = []
+  var listedSchools: [ListedSchool] = []
+  var schoolNames: [String: String] = [:]
+  var metCoachIds: Set<String> = []
   var isUpdatingCoaches = false
+  /// The school a new coach is being added to.
+  var newCoachSchool: SchoolCoaches?
 
   // MARK: - Delete State
 
@@ -79,9 +88,9 @@ final class EventDetailViewModel {
   let writeGate = WriteGate()
   let steps: EventStepsViewModel
 
-  private let eventsService: any EventsManaging
-  private let familyManager: FamilyManager
-  private let authManager: any AuthManaging
+  let eventsService: any EventsManaging
+  let familyManager: FamilyManager
+  let authManager: any AuthManaging
   private let exportService = MetricsExportService()
   let eventId: String
 
@@ -90,7 +99,7 @@ final class EventDetailViewModel {
   /// The user whose event data we read/write. When a parent is viewing an
   /// athlete, events and metrics belong to the athlete (mirrors web +
   /// OffersListViewModel); otherwise the logged-in user's own id.
-  private var userId: String? {
+  var userId: String? {
     familyManager.selectedAthlete?.userId ?? authManager.user?.id
   }
 
@@ -115,16 +124,6 @@ final class EventDetailViewModel {
   var eventTypeDisplay: String {
     guard let event else { return "" }
     return EventType(rawValue: event.type)?.displayName ?? event.type
-  }
-
-  var coachesAtEvent: [Coach] {
-    guard let presentIds = event?.coachesPresent else { return [] }
-    return schoolCoaches.filter { presentIds.contains($0.id) }
-  }
-
-  var availableCoaches: [Coach] {
-    let presentIds = Set(event?.coachesPresent ?? [])
-    return schoolCoaches.filter { !presentIds.contains($0.id) }
   }
 
   var formattedCost: String? {
@@ -211,35 +210,21 @@ final class EventDetailViewModel {
   private func loadRelatedData() async {
     guard let userId, let event else { return }
 
-    async let coachesTask: () = loadCoaches(event: event, userId: userId)
+    async let coachesTask: () = loadCoaches()
+    async let meetingsTask: () = loadMeetings()
     async let metricsTask: () = loadMetrics(userId: userId)
-    async let schoolNameTask: () = loadSchoolName(event: event)
+    async let sportTask: () = loadSport(userId: userId)
     async let stepsTask: () = steps.load(event)
 
-    _ = await (coachesTask, metricsTask, schoolNameTask, stepsTask)
+    _ = await (coachesTask, meetingsTask, metricsTask, sportTask, stepsTask)
   }
 
-  private func loadCoaches(event: FullEvent, userId: String) async {
-    guard let schoolId = event.schoolId, !schoolId.isEmpty else { return }
+  private func loadSport(userId: String) async {
     do {
-      schoolCoaches = try await eventsService.fetchCoaches(schoolId: schoolId, userId: userId)
-      logger.info("Loaded \(self.schoolCoaches.count) coaches")
+      sport = try await eventsService.fetchSport(userId: userId)
     } catch {
-      // intentionally silent: the event itself loaded fine; an empty
-      // coaches-present list here just means the check-in picker is empty.
-      logger.error("Failed to load coaches: \(error.localizedDescription)")
-    }
-  }
-
-  /// One lookup per screen (not per coach card) so Quick Communication templates can render `{{schoolName}}`.
-  private func loadSchoolName(event: FullEvent) async {
-    guard let schoolId = event.schoolId, !schoolId.isEmpty else { return }
-    do {
-      schoolName = try await eventsService.fetchSchoolName(schoolId: schoolId)
-    } catch {
-      // intentionally silent: Quick Communication still opens without a school name,
-      // same as other entry points when the name is unknown.
-      logger.error("Failed to load school name: \(error.localizedDescription)")
+      // "Other" is still on offer, so a result can be logged without it.
+      logger.error("Failed to load the athlete's sport: \(error.localizedDescription)")
     }
   }
 
@@ -255,7 +240,7 @@ final class EventDetailViewModel {
   }
 
   /// Surfaces a failed event write; on a read-only plan a permission failure explains the subscription instead.
-  private func reportWriteFailure(_ error: Error, fallback: String) async {
+  func reportWriteFailure(_ error: Error, fallback: String) async {
     let message = await writeGate.explanation(for: error) ?? fallback
     ViewModelHelpers.handleError(error, userMessage: message, logger: logger) { self.errorMessage = $0 }
   }
@@ -272,7 +257,7 @@ final class EventDetailViewModel {
         event = updated
         hapticSuccessTrigger += 1
         showSuccess(String(localized: "Marked as attended"))
-        showQuickLogSheet = canLogInteraction
+        if canLogInteraction { openQuickLog() }
         logger.info("Event marked as attended: \(self.eventId)")
         await invalidateEventsListCache()
       } catch {
@@ -335,74 +320,40 @@ final class EventDetailViewModel {
     }
   }
 
-  // MARK: - Coach Management
-
-  func addCoach() async {
-    guard let selectedCoachId, let event else { return }
-    var currentCoaches = event.coachesPresent ?? []
-    guard !currentCoaches.contains(selectedCoachId) else { return }
-    guard await !writeGate.blocksWrite() else { return }
-
-    isUpdatingCoaches = true
-    defer {
-      isUpdatingCoaches = false
-      self.selectedCoachId = nil
-      showAddCoach = false
-    }
-
-    currentCoaches.append(selectedCoachId)
-
-    do {
-      let request = EventUpdateRequest(coachesPresent: currentCoaches)
-      let updated = try await eventsService.updateEvent(id: eventId, request: request)
-      self.event = updated
-      hapticSuccessTrigger += 1
-      showSuccess(String(localized: "Coach added"))
-      logger.info("Coach added to event: \(self.eventId)")
-    } catch {
-      logger.error("Failed to add coach: \(error.localizedDescription)")
-      self.errorMessage = await writeGate.explanation(for: error) ?? String(localized: "Failed to add coach. Please try again.")
-      hapticErrorTrigger += 1
-    }
-  }
-
-  func removeCoach(id coachId: String) async {
-    guard await !writeGate.blocksWrite() else { return }
-    guard let event else { return }
-    let currentCoaches = (event.coachesPresent ?? []).filter { $0 != coachId }
-
-    await ViewModelHelpers.withLoading(set: { self.isUpdatingCoaches = $0 }) {
-      do {
-        let request = EventUpdateRequest(coachesPresent: currentCoaches)
-        let updated = try await eventsService.updateEvent(id: eventId, request: request)
-        self.event = updated
-        hapticSuccessTrigger += 1
-        showSuccess(String(localized: "Coach removed"))
-        logger.info("Coach removed from event: \(self.eventId)")
-      } catch {
-        await reportWriteFailure(error, fallback: String(localized: "Failed to remove coach. Please try again."))
-        hapticErrorTrigger += 1
-      }
-    }
-  }
-
   // MARK: - Metrics
+
+  /// The most results the event page shows. Performance has them all.
+  private static let resultsShown = 4
+
+  var shownMetrics: [PerformanceMetric] {
+    Array(metrics.sorted { $0.createdAt > $1.createdAt }.prefix(Self.resultsShown))
+  }
 
   func startAddMetric() {
     guard !writeGate.blocksWrite() else { return }
     newMetricData = NewMetricData(source: event?.name ?? "")
+    metricProblem = nil
     showMetricForm = true
   }
 
   func clearMetricForm() {
     newMetricData = NewMetricData()
+    metricProblem = nil
     showMetricForm = false
   }
 
   func addMetric() async {
-    guard let userId, let value = newMetricData.parsedValue else { return }
+    guard let userId else { return }
+    metricProblem = nil
+    let unit = newMetricData.savedUnit
+    guard let entry = MetricEntry(newMetricData.valueText, type: newMetricData.metricType, unit: unit) else {
+      metricProblem = newMetricData.isTime
+        ? String(localized: "Enter a time like 1:52.4 or 52.41.")
+        : String(localized: "Enter a number like 92.1.")
+      return
+    }
     guard await !writeGate.blocksWrite() else { return }
-    guard let familyUnitId = familyManager.resolvedFamilyUnitId else {
+    guard let familyUnitId else {
       errorMessage = FamilyUnitID.MissingError.missing.errorDescription
       return
     }
@@ -412,8 +363,9 @@ final class EventDetailViewModel {
           userId: userId,
           familyUnitId: familyUnitId,
           metricType: newMetricData.metricType.rawValue,
-          value: value,
-          unit: newMetricData.unit.isEmpty ? newMetricData.metricType.defaultUnit : newMetricData.unit,
+          value: entry.value,
+          displayValue: entry.displayText(unit: unit),
+          unit: unit,
           recordedDate: event?.startDate ?? DateFormatting.dateOnlyString(from: .now),
           eventId: eventId,
           verified: false,
@@ -499,60 +451,4 @@ final class EventDetailViewModel {
     showSuccessToast = true
   }
 
-}
-
-extension EventDetailViewModel {
-  // MARK: - Quick Log Interaction
-
-  /// Every interaction belongs to a school, so an event without one has nowhere to log to.
-  var canLogInteraction: Bool {
-    event?.schoolId?.isEmpty == false
-  }
-
-  func startQuickLog() {
-    guard !writeGate.blocksWrite() else { return }
-    interactionData = InteractionData()
-    showQuickLogSheet = true
-  }
-
-  func logInteraction() async {
-    // Logged by whoever is signed in, even when a parent is viewing the athlete's event; the database refuses otherwise.
-    guard !isLoggingInteraction, let userId, let loggedBy = authManager.user?.id else { return }
-    guard let event, canLogInteraction else { return }
-    await ViewModelHelpers.withLoading(set: { self.isLoggingInteraction = $0 }) {
-      do {
-        var request = try InteractionCreateRequest(
-          schoolId: event.schoolId,
-          coachId: interactionData.coachId,
-          eventId: eventId,
-          type: interactionData.type,
-          direction: interactionData.direction,
-          occurredAt: min(DateFormatting.parseDateOnly(event.startDate) ?? .now, .now),
-          subject: "Interaction at \(event.name)",
-          content: interactionData.notes,
-          sentiment: interactionData.sentiment,
-          loggedBy: loggedBy,
-          familyUnitId: familyManager.resolvedFamilyUnitId
-        )
-        request.id = interactionRetryID
-        try await eventsService.createInteraction(request)
-        showQuickLogSheet = false
-        hapticSuccessTrigger += 1
-        showSuccess(String(localized: "Interaction logged"))
-        logger.info("Interaction logged for event: \(self.eventId)")
-
-        // Invalidate InteractionsListViewModel's cached list (Phase 3.6) for
-        // both possible fetch scopes, plus this quick-log's own event cache.
-        await InMemoryCache.shared.remove(forKey: ListCacheKeys.interactionsForAthlete(userId: userId))
-        if let familyUnitId = familyManager.familyUnitId {
-          await InMemoryCache.shared.remove(forKey: ListCacheKeys.interactionsForFamily(familyUnitId: familyUnitId))
-        }
-      } catch let error as FamilyUnitID.MissingError {
-        errorMessage = error.errorDescription
-      } catch {
-        await reportWriteFailure(error, fallback: String(localized: "Failed to log interaction. Please try again."))
-        hapticErrorTrigger += 1
-      }
-    }
-  }
 }

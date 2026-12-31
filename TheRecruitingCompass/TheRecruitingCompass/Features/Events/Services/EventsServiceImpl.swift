@@ -109,28 +109,35 @@ final class EventsServiceImpl: EventsManaging, Sendable {
     }
   }
 
-  func fetchSchoolName(schoolId: String) async throws -> String? {
-    let rows: [SchoolNameRow] = try await logger.fetch("school name") {
-      try await supabaseManager.client
-        .from("schools")
-        .select("id, name")
-        .eq("id", value: schoolId)
-        .limit(1)
-        .execute()
-        .value
-    }
-    return rows.first?.name
-  }
-
-  func fetchCoaches(schoolId: String, userId: String) async throws -> [Coach] {
+  func fetchCoaches(familyUnitId: String) async throws -> [Coach] {
     try await logger.fetch("coaches") {
       try await supabaseManager.client
-        .from("coaches")
-        .select("id,first_name,last_name,position,email,phone,school_id,twitter_handle,instagram_handle,notes,last_contact_date,created_at,updated_at")
-        .eq("school_id", value: schoolId)
-        .execute()
-        .value
+        .from("coaches").select()
+        .eq("family_unit_id", value: familyUnitId).order("last_name")
+        .execute().value
     }
+  }
+
+  func fetchListedSchools(eventId: String) async throws -> [ListedSchool] {
+    try await logger.fetch("listed schools") {
+      try await supabaseManager.client
+        .from("event_schools").select("school_id").eq("event_id", value: eventId)
+        .execute().value
+    }
+  }
+
+  func fetchContacts(eventId: String) async throws -> [EventContact] {
+    try await logger.fetch("event contacts") {
+      try await supabaseManager.client
+        .from("interactions").select("coach_id, type").eq("event_id", value: eventId)
+        .execute().value
+    }
+  }
+
+  func fetchSport(userId: String) async throws -> String? {
+    let preferences = PreferenceServiceImpl(supabaseManager: supabaseManager)
+    let details: PlayerDetails? = try await preferences.fetchPreferences(category: .player, userId: userId)
+    return details?.primarySport
   }
 
   func fetchMetrics(eventId: String, userId: String) async throws -> [PerformanceMetric] {

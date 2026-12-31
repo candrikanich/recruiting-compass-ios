@@ -10,11 +10,6 @@ struct SchoolSummary: Codable, Identifiable, Sendable {
   let location: String?
 }
 
-struct SchoolNameRow: Codable, Sendable {
-  let id: String
-  let name: String
-}
-
 /// Service contract for recruiting event CRUD operations, performance metrics, and related entity lookups.
 protocol EventsManaging: Sendable {
   /// Creates a new event record and returns the fully populated entity.
@@ -42,10 +37,14 @@ protocol EventsManaging: Sendable {
     userId: String,
     familyUnitId: String?
   ) async throws -> SchoolSummary
-  /// Returns the display name of a single school, or nil when the school can't be found.
-  func fetchSchoolName(schoolId: String) async throws -> String?
-  /// Returns coaches associated with a specific school, scoped to the user.
-  func fetchCoaches(schoolId: String, userId: String) async throws -> [Coach]
+  /// Returns every coach the family has saved, at any school.
+  func fetchCoaches(familyUnitId: String) async throws -> [Coach]
+  /// Returns the schools on an event's "Schools at this event" list.
+  func fetchListedSchools(eventId: String) async throws -> [ListedSchool]
+  /// Returns what the family has logged with coaches about an event.
+  func fetchContacts(eventId: String) async throws -> [EventContact]
+  /// Returns the athlete's `primary_sport`, or nil when they haven't chosen one.
+  func fetchSport(userId: String) async throws -> String?
   /// Returns all performance metrics logged for a specific event.
   func fetchMetrics(eventId: String, userId: String) async throws -> [PerformanceMetric]
   /// Adds a performance metric to an event and returns the persisted entity.

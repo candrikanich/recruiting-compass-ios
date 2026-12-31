@@ -14,11 +14,10 @@ struct NewMetricData {
   var notes: String = ""
   var source: String = ""
 
-  var parsedValue: Double? {
-    Double(valueText)
-  }
+  /// Every known metric has one unit. Only "other" is the athlete's to choose.
+  var savedUnit: String { metricType.unitIsFixed ? metricType.defaultUnit : unit }
 
-  var isValid: Bool {
-    parsedValue != nil
-  }
+  var isTime: Bool { MetricEntry.isTime(metricType, unit: savedUnit) }
+
+  var hasValue: Bool { !valueText.trimmingCharacters(in: .whitespaces).isEmpty }
 }

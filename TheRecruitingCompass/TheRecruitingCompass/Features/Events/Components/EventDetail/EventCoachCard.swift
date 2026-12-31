@@ -7,10 +7,15 @@ struct EventCoachCard: View {
     static let verticalPadding: CGFloat = 4
     static let contactSpacing: CGFloat = 12
     static let nameSpacing: CGFloat = 2
+    static let rowSpacing: CGFloat = 10
+    static let metSpacing: CGFloat = 6
   }
 
   let coach: Coach
   var schoolName: String?
+  var isMet = false
+  var onLogMeeting: () -> Void = {}
+  var onRemove: () -> Void = {}
   @Environment(FeatureFlagStore.self) private var featureFlags: FeatureFlagStore?
   @State private var quickCommunicationContext: QuickCommunicationContext?
 
@@ -27,6 +32,43 @@ struct EventCoachCard: View {
   }
 
   var body: some View {
+    VStack(alignment: .leading, spacing: Layout.rowSpacing) {
+      details
+      if isMet {
+        // A Label in a List pads its icon to the list's icon column.
+        HStack(spacing: Layout.metSpacing) {
+          Image(systemName: "checkmark.circle.fill")
+          Text("Meeting logged")
+        }
+        .font(.brand(.caption, weight: .semibold))
+        .foregroundStyle(Color.successGreen)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Meeting logged with \(coach.fullName)")
+      }
+      // Side by side when they fit, stacked at large text sizes.
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: Layout.contactSpacing) { actions }
+        VStack(alignment: .leading, spacing: Layout.contactSpacing) { actions }
+      }
+      .buttonStyle(.bordered)
+    }
+    .padding(.vertical, Layout.verticalPadding)
+  }
+
+  @ViewBuilder
+  private var actions: some View {
+    Button(action: onLogMeeting) {
+      Text(isMet ? "Log another" : "Log meeting").font(.brand(.subheadline, weight: .semibold)).frame(minHeight: 32)
+    }
+    .accessibilityLabel(isMet ? "Log another meeting with \(coach.fullName)" : "Log meeting with \(coach.fullName)")
+    Button(role: .destructive, action: onRemove) {
+      Text("Remove").font(.brand(.subheadline, weight: .semibold)).frame(minHeight: 32)
+    }
+    .accessibilityLabel("Remove \(coach.fullName)")
+  }
+
+  @ViewBuilder
+  private var details: some View {
     HStack(spacing: Layout.cardSpacing) {
       initialsCircle
 
@@ -34,7 +76,7 @@ struct EventCoachCard: View {
         Text(coach.fullName)
           .font(.brand(.subheadline))
           .fontWeight(.medium)
-        Text(coach.role.displayName)
+        Text(verbatim: roleAndSchool)
           .font(.brand(.caption))
           .foregroundStyle(.secondary)
       }
@@ -43,13 +85,16 @@ struct EventCoachCard: View {
 
       contactButtons
     }
-    .padding(.vertical, Layout.verticalPadding)
     .accessibilityElement(children: .contain)
     .accessibilityLabel(coachAccessibilityLabel)
   }
 
+  private var roleAndSchool: String {
+    [coach.role.displayName, schoolName].compactMap(\.self).joined(separator: " \u{00B7} ")
+  }
+
   private var coachAccessibilityLabel: String {
-    var parts = [coach.fullName, coach.role.displayName]
+    var parts = [coach.fullName, coach.role.displayName] + [schoolName].compactMap(\.self)
     if let email = coach.email, !email.isEmpty { parts.append(email) }
     if let phone = coach.phone, !phone.isEmpty { parts.append(phone) }
     return String(localized: "\(parts.joined(separator: ", "))")

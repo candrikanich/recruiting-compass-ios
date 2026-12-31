@@ -11,7 +11,7 @@ final class EventLinkedRequestsFamilyStampTests: XCTestCase {
 
   private func metric(familyUnitId: String?) -> CreateMetricRequest {
     CreateMetricRequest(
-      userId: "u1", familyUnitId: familyUnitId, metricType: "velocity", value: 90, unit: "mph",
+      userId: "u1", familyUnitId: familyUnitId, metricType: "velocity", value: 90, displayValue: "90 mph", unit: "mph",
       recordedDate: "2026-10-13", eventId: "e1", verified: false, notes: nil
     )
   }

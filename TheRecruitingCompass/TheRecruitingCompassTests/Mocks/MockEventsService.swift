@@ -13,9 +13,6 @@ final class MockEventsService: EventsManaging, @unchecked Sendable {
   var updateEventCallCount = 0
   var deleteEventCallCount = 0
   var fetchCoachesCallCount = 0
-  var fetchSchoolNameCallCount = 0
-  var shouldThrowFetchSchoolName = false
-  var stubbedSchoolName: String?
   var fetchMetricsCallCount = 0
   var createMetricCallCount = 0
   var deleteMetricCallCount = 0
@@ -35,7 +32,7 @@ final class MockEventsService: EventsManaging, @unchecked Sendable {
   var lastUpdateEventId: String?
   var lastUpdateEventRequest: EventUpdateRequest?
   var lastDeleteEventId: String?
-  var lastFetchCoachesSchoolId: String?
+  var lastFetchCoachesFamilyUnitId: String?
   var lastFetchMetricsEventId: String?
   var lastCreateMetricRequest: CreateMetricRequest?
   var lastDeleteMetricId: String?
@@ -90,6 +87,11 @@ final class MockEventsService: EventsManaging, @unchecked Sendable {
   var stubbedSchools: [SchoolSummary] = []
   var stubbedCreatedSchool = SchoolSummary(id: "new-school-1", name: "New School", location: nil)
   var stubbedCoaches: [Coach] = []
+  var stubbedListedSchools: [ListedSchool] = []
+  var stubbedContacts: [EventContact] = []
+  var stubbedSport: String?
+  /// Awaited during an update, so tests can hold a save in flight.
+  var updateGate: (@Sendable () async -> Void)?
   var stubbedMetrics: [PerformanceMetric] = []
   var stubbedCreatedMetric: PerformanceMetric?
 
@@ -192,6 +194,7 @@ final class MockEventsService: EventsManaging, @unchecked Sendable {
     updateEventCallCount += 1
     lastUpdateEventId = id
     lastUpdateEventRequest = request
+    await updateGate?()
     if let writeError { throw writeError }
     if shouldThrowUpdateEvent {
       throw NSError(
@@ -216,15 +219,9 @@ final class MockEventsService: EventsManaging, @unchecked Sendable {
     }
   }
 
-  func fetchSchoolName(schoolId: String) async throws -> String? {
-    fetchSchoolNameCallCount += 1
-    if shouldThrowFetchSchoolName { throw NSError(domain: "MockEventsService", code: 20) }
-    return stubbedSchoolName
-  }
-
-  func fetchCoaches(schoolId: String, userId: String) async throws -> [Coach] {
+  func fetchCoaches(familyUnitId: String) async throws -> [Coach] {
     fetchCoachesCallCount += 1
-    lastFetchCoachesSchoolId = schoolId
+    lastFetchCoachesFamilyUnitId = familyUnitId
     if shouldThrowFetchCoaches {
       throw NSError(
         domain: "MockEventsService",
@@ -234,6 +231,12 @@ final class MockEventsService: EventsManaging, @unchecked Sendable {
     }
     return stubbedCoaches
   }
+
+  func fetchListedSchools(eventId: String) async throws -> [ListedSchool] { stubbedListedSchools }
+
+  func fetchContacts(eventId: String) async throws -> [EventContact] { stubbedContacts }
+
+  func fetchSport(userId: String) async throws -> String? { stubbedSport }
 
   func fetchMetrics(eventId: String, userId: String) async throws -> [PerformanceMetric] {
     fetchMetricsCallCount += 1

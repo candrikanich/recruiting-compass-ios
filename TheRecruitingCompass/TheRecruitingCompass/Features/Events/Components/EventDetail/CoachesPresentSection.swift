@@ -1,92 +1,81 @@
-import Foundation
 import SwiftUI
 
+/// Who was at the event, from any school on it, and the meetings logged with them. Mirrors web `EventCoaches.vue`.
 struct CoachesPresentSection: View {
-  let schoolId: String?
-  var schoolName: String?
-  let coachesAtEvent: [Coach]
-  let availableCoaches: [Coach]
-  @Binding var selectedCoachId: String?
-  let onRemoveCoach: (String) async -> Void
-  let onAddCoach: () async -> Void
-
-  private var isEventLinkedToSchool: Bool {
-    guard let id = schoolId, !id.isEmpty else { return false }
-    return true
-  }
-
-  private var emptyStateText: String? {
-    if !isEventLinkedToSchool {
-      return String(localized: "Event not linked to school")
-    }
-    if coachesAtEvent.isEmpty && availableCoaches.isEmpty {
-      return String(localized: "No coaches recorded")
-    }
-    return nil
-  }
-
-  private var canAddCoach: Bool {
-    isEventLinkedToSchool && !availableCoaches.isEmpty
-  }
+  let event: FullEvent
+  let viewModel: EventDetailViewModel
 
   var body: some View {
     Section {
-      if !isEventLinkedToSchool {
-        Text("Event not linked to school")
+      switch viewModel.coachesState {
+      case .loading:
+        ProgressView().frame(maxWidth: .infinity).accessibilityLabel("Loading coaches")
+      case .failed:
+        Text("Couldn't load the coaches. Check your connection and try again.")
           .font(.brand(.subheadline))
-          .foregroundStyle(.secondary)
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .accessibilityLabel(String(localized: "Event not linked to school"))
-      } else {
-        if let emptyText = emptyStateText {
-          Text(emptyText)
-            .font(.brand(.subheadline))
-            .foregroundStyle(.secondary)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityLabel(emptyText)
-        }
-
-        ForEach(coachesAtEvent) { coach in
-          HStack {
-            EventCoachCard(coach: coach, schoolName: schoolName)
-            Spacer()
-            Button(role: .destructive) {
-              Task { await onRemoveCoach(coach.id) }
-            } label: {
-              Image(systemName: "minus.circle.fill")
-                .foregroundStyle(Color.errorRed)
-            }
-            .buttonStyle(.plainTapTarget)
-            .accessibilityLabel(String(localized: "Remove \(coach.fullName)"))
-          }
-        }
-
-        if canAddCoach {
-          Picker("Add coach", selection: Binding(
-            get: { selectedCoachId ?? "" },
-            set: { selectedCoachId = $0.isEmpty ? nil : $0 }
-          )) {
-            Text("Select a coach...").tag("")
-            ForEach(availableCoaches) { coach in
-              Text(coach.fullName).tag(coach.id)
-            }
-          }
-          .accessibilityLabel(String(localized: "Add coach to event"))
-          .onChange(of: selectedCoachId) { _, newValue in
-            if newValue != nil {
-              Task { await onAddCoach() }
-            }
-          }
-        }
+          .foregroundStyle(Color.errorRed)
+        Button("Try again") { Task { await viewModel.loadCoaches() } }.frame(minHeight: 44)
+      case .ready:
+        coaches
       }
     } header: {
-      HStack {
-        Text("Coaches present")
-        Spacer()
-        Text("\(coachesAtEvent.count)")
-          .font(.brand(.caption))
-          .foregroundStyle(.secondary)
-      }
+      Text("Coaches present")
     }
+  }
+
+  @ViewBuilder
+  private var coaches: some View {
+    ForEach(viewModel.coachesAtEvent) { coach in
+      EventCoachCard(
+        coach: coach, schoolName: viewModel.schoolNames[coach.schoolId], isMet: viewModel.metCoachIds.contains(coach.id),
+        onLogMeeting: { viewModel.startQuickLog(with: coach) },
+        onRemove: { Task { await viewModel.removeCoach(id: coach.id) } })
+    }
+    .disabled(viewModel.isUpdatingCoaches)
+    let schools = viewModel.schoolChoices
+    if schools.isEmpty {
+      noSchools
+    } else {
+      if viewModel.coachesAtEvent.isEmpty { note("No coaches recorded at this event yet.") }
+      addMenu(schools)
+    }
+  }
+
+  private func addMenu(_ schools: [SchoolCoaches]) -> some View {
+    Menu {
+      ForEach(schools) { school in
+        Section(school.name) {
+          ForEach(school.coaches) { coach in
+            Button("\(coach.fullName), \(coach.role.displayName)") { Task { await viewModel.addCoach(id: coach.id) } }
+          }
+          Button { viewModel.startNewCoach(at: school) } label: {
+            Label("Add new coach at \(school.name)", systemImage: "plus")
+          }
+        }
+      }
+    } label: {
+      Label("Add coach", systemImage: "plus.circle").frame(minHeight: 44)
+    }
+    .disabled(viewModel.isUpdatingCoaches)
+  }
+
+  /// A coach belongs to a saved school, so this leads to wherever one can be added.
+  @ViewBuilder
+  private var noSchools: some View {
+    if viewModel.hasUnsavedSchools {
+      note("Choose Contact for a school on your list to save it. Then you can add its coaches here.")
+    } else {
+      note("Add a school first, then pick the coaches you see from it.")
+    }
+    if EventSchools.hasList(forEventType: event.type) {
+      NavigationLink(viewModel.hasUnsavedSchools ? "Go to your list" : "Add schools") { EventSchoolsView(event: event) }
+        .frame(minHeight: 44)
+    } else {
+      Button("Choose a school") { viewModel.openEditForm() }.frame(minHeight: 44)
+    }
+  }
+
+  private func note(_ text: LocalizedStringKey) -> some View {
+    Text(text).font(.brand(.subheadline)).foregroundStyle(.secondary)
   }
 }

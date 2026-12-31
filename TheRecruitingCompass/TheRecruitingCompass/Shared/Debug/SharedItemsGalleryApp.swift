@@ -184,8 +184,10 @@ private struct GalleryEventsService: EventsManaging {
   func createSchool(
     name: String, location: String?, userId: String, familyUnitId: String?
   ) async throws -> SchoolSummary { throw NotInGalleryError() }
-  func fetchSchoolName(schoolId: String) async throws -> String? { throw NotInGalleryError() }
-  func fetchCoaches(schoolId: String, userId: String) async throws -> [Coach] { throw NotInGalleryError() }
+  func fetchCoaches(familyUnitId: String) async throws -> [Coach] { throw NotInGalleryError() }
+  func fetchListedSchools(eventId: String) async throws -> [ListedSchool] { throw NotInGalleryError() }
+  func fetchContacts(eventId: String) async throws -> [EventContact] { throw NotInGalleryError() }
+  func fetchSport(userId: String) async throws -> String? { throw NotInGalleryError() }
   func fetchMetrics(eventId: String, userId: String) async throws -> [PerformanceMetric] { throw NotInGalleryError() }
   func createMetric(_ request: CreateMetricRequest) async throws -> PerformanceMetric { throw NotInGalleryError() }
   func deleteMetric(id: String) async throws { throw NotInGalleryError() }

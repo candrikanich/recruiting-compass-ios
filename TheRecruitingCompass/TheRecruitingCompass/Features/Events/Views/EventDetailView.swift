@@ -68,6 +68,8 @@ struct EventDetailView: View {
     .sheet(isPresented: $viewModel.showEditSheet) {
       EditEventSheet(
         editData: $viewModel.editData,
+        schoolNames: viewModel.coachesState == .ready ? viewModel.schoolNames : nil,
+        savedSchoolId: viewModel.event?.schoolId,
         isSaving: viewModel.isSaving,
         onSave: { Task { await viewModel.updateEvent() } },
         onCancel: { viewModel.showEditSheet = false }
@@ -77,12 +79,21 @@ struct EventDetailView: View {
     .sheet(isPresented: $viewModel.showQuickLogSheet) {
       QuickLogInteractionSheet(
         data: $viewModel.interactionData,
+        coach: viewModel.interactionCoach,
         coaches: viewModel.schoolCoaches,
         isSubmitting: viewModel.isLoggingInteraction,
         onSave: { Task { await viewModel.logInteraction() } },
         onCancel: { viewModel.showQuickLogSheet = false }
       )
       .errorAlert($viewModel.errorMessage)
+    }
+    .sheet(item: $viewModel.newCoachSchool) { school in
+      NavigationStack {
+        AddCoachView(
+          coachesService: CoachesServiceImpl(supabaseManager: .shared), familyUnitId: viewModel.familyUnitId,
+          userId: viewModel.authManager.user?.id ?? "", navigationPath: .constant(NavigationPath()), preselectedSchoolId: school.id,
+          onSaved: { coach in Task { await viewModel.addCreatedCoach(coach) } })
+      }
     }
     .sheet(isPresented: $isShowingWorthIt) {
       if let event = viewModel.event {
@@ -222,21 +233,15 @@ struct EventDetailView: View {
       if EventSchools.hasList(forEventType: event.type) {
         EventSchoolsLinkSection(event: event)
       }
-      CoachesPresentSection(
-        schoolId: event.schoolId,
-        schoolName: viewModel.schoolName,
-        coachesAtEvent: viewModel.coachesAtEvent,
-        availableCoaches: viewModel.availableCoaches,
-        selectedCoachId: $viewModel.selectedCoachId,
-        onRemoveCoach: { id in await viewModel.removeCoach(id: id) },
-        onAddCoach: { await viewModel.addCoach() }
-      )
+      CoachesPresentSection(event: event, viewModel: viewModel)
       MetricsSectionView(
-        metrics: viewModel.metrics,
+        metrics: viewModel.shownMetrics,
+        total: viewModel.metrics.count,
         showMetricForm: viewModel.showMetricForm,
         newMetricData: $viewModel.newMetricData,
-        sport: nil,
+        sport: viewModel.sport,
         isSavingMetric: viewModel.isSavingMetric,
+        problem: viewModel.metricProblem,
         onDeleteMetric: { id in await viewModel.deleteMetric(id: id) },
         onSaveMetric: { await viewModel.addMetric() },
         onStartAdd: { viewModel.startAddMetric() },

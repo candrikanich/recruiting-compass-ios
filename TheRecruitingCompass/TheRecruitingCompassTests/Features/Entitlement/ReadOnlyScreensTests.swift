@@ -264,7 +264,7 @@ final class ReadOnlyScreensTests: XCTestCase {
     await vm.loadAll()
     vm.newMetricData.valueText = "90"
     await assertEachIsBlocked(vm.writeGate, [
-      ("log", { vm.startQuickLog() }), ("add coach", { vm.selectedCoachId = "c9"; await vm.addCoach() }),
+      ("log", { vm.startQuickLog() }), ("add coach", { await vm.addCoach(id: "c9") }),
       ("remove coach", { await vm.removeCoach(id: "c1") }), ("open stat form", { vm.startAddMetric() }),
       ("add stat", { await vm.addMetric() }), ("delete stat", { await vm.deleteMetric(id: "p1") })
     ])
