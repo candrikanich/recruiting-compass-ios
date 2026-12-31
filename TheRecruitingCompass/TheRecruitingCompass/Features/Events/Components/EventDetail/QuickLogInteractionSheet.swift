@@ -2,6 +2,8 @@ import SwiftUI
 
 struct QuickLogInteractionSheet: View {
   @Binding var data: InteractionData
+  /// The one coach this is about. Nil lets the athlete choose from `coaches`, or no one.
+  var coach: Coach?
   let coaches: [Coach]
   let isSubmitting: Bool
   let onSave: () -> Void
@@ -81,7 +83,9 @@ struct QuickLogInteractionSheet: View {
 
   @ViewBuilder
   private var coachSection: some View {
-    if !coaches.isEmpty {
+    if let coach {
+      Section("Coach") { Text(verbatim: coach.fullName) }
+    } else if !coaches.isEmpty {
       Section {
         Picker("Coach", selection: Binding(
           get: { data.coachId ?? "" },

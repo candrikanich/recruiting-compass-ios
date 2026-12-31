@@ -5,14 +5,15 @@ struct MetricsSectionView: View {
     static let rowInsets = EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16)
   }
 
+  /// The newest few, out of `total` logged at this event.
   let metrics: [PerformanceMetric]
+  let total: Int
   let showMetricForm: Bool
   @Binding var newMetricData: NewMetricData
-  /// The athlete's `primary_sport`, forwarded to `EventMetricForm`'s picker.
-  /// `EventDetailViewModel` doesn't load `PlayerDetails` today, so callers
-  /// pass nil (falls back to the default baseball order in `MetricRegistry`).
+  /// The athlete's `primary_sport`, which decides the metrics on offer.
   let sport: String?
   let isSavingMetric: Bool
+  let problem: String?
   let onDeleteMetric: (String) async -> Void
   let onSaveMetric: () async -> Void
   let onStartAdd: () -> Void
@@ -33,11 +34,19 @@ struct MetricsSectionView: View {
           }
       }
 
+      if total > metrics.count {
+        Text("These are the newest \(metrics.count) of \(total).")
+          .font(.brand(.subheadline))
+          .foregroundStyle(.secondary)
+        NavigationLink("See them all in Performance") { PerformanceDashboardView() }.frame(minHeight: 44)
+      }
+
       if showMetricForm {
         EventMetricForm(
           data: $newMetricData,
           sport: sport,
           isSaving: isSavingMetric,
+          problem: problem,
           onSave: { Task { await onSaveMetric() } },
           onCancel: onCancelAdd
         )
@@ -66,7 +75,7 @@ struct MetricsSectionView: View {
           .accessibilityLabel(String(localized: "Export metrics"))
           .accessibilityHint("Exports metrics as CSV file")
         }
-        Text("\(metrics.count)")
+        Text("\(total)")
           .font(.brand(.caption))
           .foregroundStyle(.secondary)
       }

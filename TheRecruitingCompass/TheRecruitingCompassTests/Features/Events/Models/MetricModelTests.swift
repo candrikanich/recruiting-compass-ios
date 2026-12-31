@@ -161,43 +161,6 @@ final class MetricModelTests: XCTestCase {
     XCTAssertEqual(metric.displayName, "ERA")
   }
 
-  // MARK: - NewMetricData validation
-
-  func testNewMetricData_isValid_withValidNumber() {
-    var data = NewMetricData()
-    data.valueText = "92.5"
-    XCTAssertTrue(data.isValid)
-    XCTAssertEqual(data.parsedValue, 92.5)
-  }
-
-  func testNewMetricData_isValid_withInvalidNumber() {
-    var data = NewMetricData()
-    data.valueText = "abc"
-    XCTAssertFalse(data.isValid)
-    XCTAssertNil(data.parsedValue)
-  }
-
-  func testNewMetricData_isValid_withEmptyString() {
-    var data = NewMetricData()
-    data.valueText = ""
-    XCTAssertFalse(data.isValid)
-    XCTAssertNil(data.parsedValue)
-  }
-
-  func testNewMetricData_isValid_withZero() {
-    var data = NewMetricData()
-    data.valueText = "0"
-    XCTAssertTrue(data.isValid)
-    XCTAssertEqual(data.parsedValue, 0.0)
-  }
-
-  func testNewMetricData_isValid_withNegativeNumber() {
-    var data = NewMetricData()
-    data.valueText = "-5.0"
-    XCTAssertTrue(data.isValid)
-    XCTAssertEqual(data.parsedValue, -5.0)
-  }
-
   // MARK: - Helpers
 
   private func makeMetric(

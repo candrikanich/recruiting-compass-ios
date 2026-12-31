@@ -61,7 +61,6 @@ final class EventDetailViewModelTests: XCTestCase {
     XCTAssertFalse(sut.shouldDismiss)
     XCTAssertNil(sut.successMessage)
     XCTAssertFalse(sut.showSuccessToast)
-    XCTAssertNil(sut.selectedCoachId)
   }
 
   // MARK: - loadAll
@@ -125,12 +124,12 @@ final class EventDetailViewModelTests: XCTestCase {
     XCTAssertEqual(mockService.fetchEventCallCount, 0)
   }
 
-  func testLoadAll_noSchoolId_skipsCoachesFetch() async {
+  func testLoadAll_noSchoolId_offersNoCoaches() async {
     mockService.stubbedFetchedEvent = .mock(schoolId: nil)
 
     await sut.loadAll()
 
-    XCTAssertEqual(mockService.fetchCoachesCallCount, 0)
+    XCTAssertTrue(sut.schoolChoices.isEmpty)
     XCTAssertEqual(mockService.fetchMetricsCallCount, 1)
   }
 
@@ -329,14 +328,12 @@ final class EventDetailViewModelTests: XCTestCase {
     mockService.stubbedCoaches = [makeTestCoach(id: "c1"), makeTestCoach(id: "c2")]
     await sut.loadAll()
 
-    sut.selectedCoachId = "c1"
     let updatedEvent = FullEvent.mock(schoolId: "school-1", coachesPresent: ["c1"])
     mockService.stubbedUpdatedEvent = updatedEvent
 
-    await sut.addCoach()
+    await sut.addCoach(id: "c1")
 
     XCTAssertEqual(sut.event?.coachesPresent, ["c1"])
-    XCTAssertNil(sut.selectedCoachId)
     XCTAssertEqual(mockService.updateEventCallCount, 1)
     XCTAssertEqual(mockService.lastUpdateEventRequest?.coachesPresent, ["c1"])
     XCTAssertEqual(sut.successMessage, "Coach added")
@@ -356,17 +353,6 @@ final class EventDetailViewModelTests: XCTestCase {
     XCTAssertEqual(mockService.updateEventCallCount, 1)
     XCTAssertEqual(mockService.lastUpdateEventRequest?.coachesPresent, ["c2"])
     XCTAssertEqual(sut.successMessage, "Coach removed")
-  }
-
-  func testAvailableCoaches_filtersOutAlreadyPresentCoaches() async {
-    mockService.stubbedFetchedEvent = .mock(schoolId: "school-1", coachesPresent: ["c1"])
-    mockService.stubbedCoaches = [makeTestCoach(id: "c1"), makeTestCoach(id: "c2"), makeTestCoach(id: "c3")]
-    await sut.loadAll()
-
-    XCTAssertEqual(sut.availableCoaches.count, 2)
-    XCTAssertTrue(sut.availableCoaches.contains(where: { $0.id == "c2" }))
-    XCTAssertTrue(sut.availableCoaches.contains(where: { $0.id == "c3" }))
-    XCTAssertFalse(sut.availableCoaches.contains(where: { $0.id == "c1" }))
   }
 
   func testCoachesAtEvent_filtersToOnlyPresentCoaches() async {
@@ -906,23 +892,12 @@ final class EventDetailViewModelTests: XCTestCase {
 
   // MARK: - Add Coach (edge cases)
 
-  func testAddCoach_noSelectedCoachId_doesNotCallService() async {
-    mockService.stubbedFetchedEvent = .mock(schoolId: "school-1", coachesPresent: [])
-    await sut.loadAll()
-    sut.selectedCoachId = nil
-
-    await sut.addCoach()
-
-    XCTAssertEqual(mockService.updateEventCallCount, 0)
-  }
-
   func testAddCoach_duplicateCoach_doesNotCallService() async {
     mockService.stubbedFetchedEvent = .mock(schoolId: "school-1", coachesPresent: ["c1"])
     mockService.stubbedCoaches = [makeTestCoach(id: "c1")]
     await sut.loadAll()
-    sut.selectedCoachId = "c1"
 
-    await sut.addCoach()
+    await sut.addCoach(id: "c1")
 
     XCTAssertEqual(mockService.updateEventCallCount, 0)
   }
@@ -931,27 +906,13 @@ final class EventDetailViewModelTests: XCTestCase {
     mockService.stubbedFetchedEvent = .mock(schoolId: "school-1", coachesPresent: [])
     mockService.stubbedCoaches = [makeTestCoach(id: "c1")]
     await sut.loadAll()
-    sut.selectedCoachId = "c1"
     mockService.shouldThrowUpdateEvent = true
 
-    await sut.addCoach()
+    await sut.addCoach(id: "c1")
 
     XCTAssertNotNil(sut.errorMessage)
     XCTAssertTrue(sut.errorMessage!.contains("Failed to add coach"))
     XCTAssertFalse(sut.isUpdatingCoaches)
-  }
-
-  func testAddCoach_clearsSelectedCoachIdAfterSuccess() async {
-    mockService.stubbedFetchedEvent = .mock(schoolId: "school-1", coachesPresent: [])
-    mockService.stubbedCoaches = [makeTestCoach(id: "c1")]
-    await sut.loadAll()
-    sut.selectedCoachId = "c1"
-    mockService.stubbedUpdatedEvent = .mock(schoolId: "school-1", coachesPresent: ["c1"])
-
-    await sut.addCoach()
-
-    XCTAssertNil(sut.selectedCoachId)
-    XCTAssertFalse(sut.showAddCoach)
   }
 
   // MARK: - Remove Coach (edge cases)
