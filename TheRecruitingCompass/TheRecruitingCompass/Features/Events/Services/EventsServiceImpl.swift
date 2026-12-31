@@ -129,7 +129,7 @@ final class EventsServiceImpl: EventsManaging, Sendable {
   func fetchContacts(eventId: String) async throws -> [EventContact] {
     try await logger.fetch("event contacts") {
       try await supabaseManager.client
-        .from("interactions").select("coach_id, type").eq("event_id", value: eventId)
+        .from("interactions").select("coach_id, type, direction, occurred_at").eq("event_id", value: eventId)
         .execute().value
     }
   }

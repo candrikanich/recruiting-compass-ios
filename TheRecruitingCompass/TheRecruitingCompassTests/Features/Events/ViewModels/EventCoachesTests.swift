@@ -150,6 +150,47 @@ final class EventCoachesTests: XCTestCase {
     XCTAssertTrue(viewModel.metCoachIds.isEmpty)
   }
 
+  // MARK: - Following up
+
+  private func met(_ coachId: String) -> EventContact { EventContact(coachId: coachId, type: .inPersonVisit) }
+
+  func test_followUp_isOfferedOnceTheEventStarts_toCoachesWhoWereMet() async {
+    twoSchools()
+    service.stubbedContacts = [met("a"), EventContact(coachId: "b", type: .email, direction: "outbound")]
+    let started = await loaded(present: ["a", "b"])
+    XCTAssertEqual(started.coachesAtEvent.filter(started.canFollowUp).map(\.id), ["a"])
+    service.stubbedFetchedEvent = .mock(startDate: "2999-04-15", coachesPresent: ["a", "b"])
+    await started.loadAll()
+    XCTAssertFalse(started.coachesAtEvent.contains(where: started.canFollowUp))
+  }
+
+  func test_followUpSent_isTheLatestMessageToThem_afterTheEventBegan() {
+    func wrote(_ coachId: String?, _ at: String, _ direction: String = "outbound", _ type: InteractionType = .email) -> EventContact {
+      EventContact(coachId: coachId, type: type, direction: direction, occurredAt: at)
+    }
+    let sent = EventContact.followUpsSent([
+      wrote("a", "2026-04-10T16:00:00Z"), wrote("a", "2026-04-17T16:00:00Z"), wrote("a", "2026-04-16T16:00:00.000Z"),
+      wrote("b", "2026-04-10T16:00:00Z"), wrote("c", "2026-04-17T16:00:00Z", "inbound"),
+      wrote("d", "2026-04-17T16:00:00Z", "outbound", .inPersonVisit), wrote(nil, "2026-04-17T16:00:00Z")
+    ], eventStart: "2026-04-15")
+    XCTAssertEqual(sent, ["a": ISO8601DateFormatter().date(from: "2026-04-17T16:00:00Z")!])
+  }
+
+  func test_onlyTheStaffWhoRanTheCamp_areThankedForHavingThem() async {
+    twoSchools()
+    service.stubbedContacts = [met("a"), met("b")]
+    for (type, schoolId, expected) in [("camp", "s1", [ThanksFor.camp, .event]), ("camp", nil, [.event, .event]),
+                                       ("showcase", "s1", [.event, .event])] as [(String, String?, [ThanksFor])] {
+      let viewModel = await loaded(type: type, schoolId: schoolId, present: ["a", "b"])
+      let purposes = viewModel.coachesAtEvent.map { coach in
+        viewModel.startFollowUp(with: coach)
+        return viewModel.followUp?.event?.purpose
+      }
+      XCTAssertEqual(purposes, expected.map { .thanks($0) }, type)
+      XCTAssertEqual(viewModel.followUp?.schoolName, "Sample College")
+    }
+  }
+
   // MARK: - Results
 
   private func metric(_ id: String, minutesAgo: Double = 0) -> PerformanceMetric {

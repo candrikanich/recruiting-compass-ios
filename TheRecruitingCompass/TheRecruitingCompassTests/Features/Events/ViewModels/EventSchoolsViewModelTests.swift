@@ -72,7 +72,7 @@ final class EventSchoolsViewModelTests: XCTestCase {
     let row = sut.rows[0]
     XCTAssertEqual(sut.coaches(at: row).map(\.id), ["a"])
     let message = sut.message(to: sut.coaches(at: row)[0], at: row)
-    XCTAssertEqual(message.event, EventMessage(eventId: sut.event.id, attendance: .confirmed))
+    XCTAssertEqual(message.event, EventMessage(eventId: sut.event.id, purpose: .invite(.confirmed)))
     XCTAssertEqual(message.schoolName, "Demo State")
   }
 

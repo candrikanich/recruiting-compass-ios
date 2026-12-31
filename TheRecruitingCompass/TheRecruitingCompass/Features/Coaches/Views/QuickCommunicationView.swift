@@ -232,7 +232,10 @@ struct QuickCommunicationView: View {
     ScrollView {
       VStack(alignment: .leading, spacing: 16) {
         if isParent { ParentWritingWarning() }
-        if goals.start == .event { QuickCommRecipientSection(recipientLine: viewModel.recipientLine) }
+        if context.event != nil {
+          QuickCommRecipientSection(recipientLine: viewModel.recipientLine)
+          ContactRuleNote(window: goals.replyWindow)
+        }
         if goals.start == .goal(.intro) {
           ReadinessCheck(readiness: readiness, profilePage: $profilePage, showsMetrics: $showMetricsSheet)
         }
@@ -243,7 +246,7 @@ struct QuickCommunicationView: View {
             .foregroundStyle(Color.errorRed)
             .accessibilityIdentifier("messageGoalBlocked")
         }
-        if viewModel.usesEvent && ![.goal(.invite), .goal(.intro), .event].contains(goals.start) {
+        if goals.canPickEvent {
           QuickCommEventPicker(viewModel: viewModel)
         }
         if viewModel.isEdited && goals.start != .event {

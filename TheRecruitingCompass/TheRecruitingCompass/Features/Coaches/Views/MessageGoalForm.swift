@@ -29,7 +29,7 @@ struct MessageGoalForm: View {
         case .invite: inviteQuestions
         case .thanks:
           question("What just happened?") {
-            ForEach(ThanksFor.allCases, id: \.self) { kind in
+            ForEach(goals.thanksKinds, id: \.self) { kind in
               option(kind.label, isOn: choices.thanks == kind) { goals.choose { $0.thanks = kind } }
             }
           }

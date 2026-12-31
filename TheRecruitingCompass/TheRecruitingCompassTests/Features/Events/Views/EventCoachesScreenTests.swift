@@ -41,6 +41,28 @@ final class EventCoachesScreenTests: SkeletonScreenTestCase {
     }
   }
 
+  func test_onlyCoachesWhoWereMet_offerAFollowUp() async {
+    events.stubbedSchools = [SchoolSummary(id: "s1", name: "Demo State", location: nil)]
+    events.stubbedCoaches = [
+      Coach(id: "a", firstName: "Demo", lastName: "Coach", email: "coach@example.com", schoolId: "s1", createdAt: "", updatedAt: ""),
+      Coach(id: "b", firstName: "Sample", lastName: "Assistant", schoolId: "s1", createdAt: "", updatedAt: ""),
+      Coach(id: "c", firstName: "Never", lastName: "Met", email: "met@example.com", schoolId: "s1", createdAt: "", updatedAt: "")
+    ]
+    events.stubbedContacts = [
+      EventContact(coachId: "a", type: .inPersonVisit), EventContact(coachId: "b", type: .inPersonVisit),
+      EventContact(coachId: "a", type: .email, direction: "outbound", occurredAt: "2026-04-17T16:00:00Z")
+    ]
+    let window = host(page(present: ["a", "b", "c"]))
+    defer { window.isHidden = true }
+    window.frame.size.height = 3000
+    let labels = await reachable(in: window) { $0.contains("Write again to Demo Coach") }
+    for label in ["Follow-up sent to Demo Coach April 17", "Write again to Demo Coach", "Check current NCAA rules",
+                  "Add an email for Sample Assistant to write from here"] {
+      XCTAssertTrue(labels.contains { $0.contains(label) }, "\(label) missing from \(labels)")
+    }
+    XCTAssertFalse(labels.contains { $0.contains("Follow up with Never Met") }, "\(labels)")
+  }
+
   func test_noSchools_leadsToWhereOneCanBeAdded() async {
     for (type, link) in [("tournament", "Add schools"), ("game", "Choose a school")] {
       let window = host(page(type: type))

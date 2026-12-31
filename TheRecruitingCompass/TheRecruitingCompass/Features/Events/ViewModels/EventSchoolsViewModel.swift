@@ -79,7 +79,7 @@ final class EventSchoolsViewModel {
 
   func message(to coach: Coach, at row: EventSchool) -> QuickCommunicationContext {
     QuickCommunicationContext(
-      coach: coach, schoolName: row.name, event: EventMessage(eventId: event.id, attendance: row.attendance))
+      coach: coach, schoolName: row.name, event: EventMessage(eventId: event.id, purpose: .invite(row.attendance)))
   }
 
   /// Apart from the schools, so a list that loads is never lost to coaches that don't.

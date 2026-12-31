@@ -87,4 +87,13 @@ struct ResolverContext: Sendable {
     self.events = events
     self.now = now
   }
+
+  /// The event a message is about can still be going on, but it isn't the next one.
+  mutating func setEvent(_ event: EventLite?) {
+    selectedEvent = event
+    guard let id = event?.id else { return }
+    let next = TemplateComputed.nextEvent(events.filter { $0.id != id }, now: now)
+    derived["nextEventName"] = next?.name
+    derived["nextEventDates"] = next?.dates
+  }
 }
