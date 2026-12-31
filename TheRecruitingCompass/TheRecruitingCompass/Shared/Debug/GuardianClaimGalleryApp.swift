@@ -5,14 +5,34 @@ import SwiftUI
 /// made-up claim. The claim service is a stand-in and the captcha always fails, so signing in or up stops before the
 /// real `AuthManager` is called and nothing reaches a backend. Compiled out of Release.
 /// `--guardian-claim-long-name` swaps in a very long athlete name.
+/// `parent|parentUnverified` instead shows the dashboard's confirm-your-athlete prompt over two made-up athletes.
 struct GuardianClaimGalleryApp: App {
   @State private var viewModel = Self.makeViewModel()
+  @State private var confirmations = Self.makeConfirmationViewModel()
+
+  private static var scenario: String? {
+    LaunchEnvironment.guardianClaimGalleryScenario(arguments: ProcessInfo.processInfo.arguments)
+  }
 
   var body: some Scene {
     WindowGroup {
-      GuardianClaimView(viewModel: viewModel)
-        .environment(AuthManager.shared)
+      if Self.scenario?.hasPrefix("parent") == true {
+        ScrollView {
+          AthleteConfirmationBanner(viewModel: confirmations)
+        }
+        .task { await confirmations.load() }
+      } else {
+        GuardianClaimView(viewModel: viewModel)
+          .environment(AuthManager.shared)
+      }
     }
+  }
+
+  private static func makeConfirmationViewModel() -> AthleteConfirmationViewModel {
+    AthleteConfirmationViewModel(
+      guardianService: GalleryGuardianService(
+        playerName: "Alex Athlete", guardianEmail: guardianEmail, emailVerified: scenario != "parentUnverified"),
+      emailVerificationService: GalleryVerificationService(), authManager: AuthManager.shared)
   }
 
   private static let guardianEmail = "guardian@example.com"
@@ -20,7 +40,7 @@ struct GuardianClaimGalleryApp: App {
   private static func makeViewModel() -> GuardianClaimViewModel {
     let arguments = ProcessInfo.processInfo.arguments
     let auth = AuthManager.shared
-    if LaunchEnvironment.guardianClaimGalleryScenario(arguments: arguments) == "signedIn" {
+    if scenario != "signedOut" {
       let user = User(
         id: "gallery", email: guardianEmail, emailConfirmedAt: nil, fullName: "Pat Guardian",
         createdAt: "2026-01-01T00:00:00Z", updatedAt: "2026-01-01T00:00:00Z", role: .parent, dateOfBirth: nil)
@@ -42,11 +62,13 @@ struct GuardianClaimGalleryApp: App {
 private final class GalleryGuardianService: GuardianManaging, @unchecked Sendable {
   private let playerName: String
   private let guardianEmail: String
+  private let emailVerified: Bool
   private var acceptAttempts = 0
 
-  init(playerName: String, guardianEmail: String) {
+  init(playerName: String, guardianEmail: String, emailVerified: Bool = true) {
     self.playerName = playerName
     self.guardianEmail = guardianEmail
+    self.emailVerified = emailVerified
   }
 
   func resolveClaim(token: String) async throws -> GuardianClaimDetails {
@@ -60,6 +82,17 @@ private final class GalleryGuardianService: GuardianManaging, @unchecked Sendabl
     guard consentAccepted else { throw GuardianServiceError.server(400, message: "Sent without consent.") }
     guard acceptAttempts > 1 else { throw GuardianServiceError.server(500, message: "That didn't work. Try again.") }
     return GuardianClaimAcceptResult(success: true, familyUnitId: nil)
+  }
+
+  func fetchPendingConfirmations(accessToken: String) async throws -> PendingConfirmations {
+    PendingConfirmations(
+      athletes: [.init(id: "a1", name: playerName), .init(id: "a2", name: "Sam Sample")],
+      emailVerified: emailVerified)
+  }
+
+  func confirmAthlete(accessToken: String, playerId: String, consentAccepted: Bool) async throws {
+    acceptAttempts += 1
+    guard consentAccepted, acceptAttempts > 1 else { throw GuardianServiceError.server(500, message: nil) }
   }
 
   func signupMinor(
@@ -77,6 +110,10 @@ private final class GalleryGuardianService: GuardianManaging, @unchecked Sendabl
   func resend(accessToken: String, guardianEmail: String?) async throws {
     throw GuardianServiceError.notConfigured
   }
+}
+
+private struct GalleryVerificationService: EmailVerificationManaging {
+  func resend(accessToken: String) async throws {}
 }
 
 private final class GalleryTurnstile: TurnstileTokenProviding {
