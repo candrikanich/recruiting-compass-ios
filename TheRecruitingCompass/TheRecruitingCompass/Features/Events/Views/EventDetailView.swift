@@ -219,6 +219,9 @@ struct EventDetailView: View {
       if WorthIt.isAsked(forEventType: event.type) {
         WorthItSection { isShowingWorthIt = true }
       }
+      if EventSchools.hasList(forEventType: event.type) {
+        EventSchoolsLinkSection(event: event)
+      }
       CoachesPresentSection(
         schoolId: event.schoolId,
         schoolName: viewModel.schoolName,
