@@ -32,7 +32,8 @@ final class QuickCommunicationWindowTests: XCTestCase {
   func test_preState() async {
     let v = await makeVM(division: "D1", gradYear: "2030",
       rules: [ContactWindowRule(sport: "baseball", division: "D1", ruleKind: "date_before_grade",
-                                reference: "junior", windowDate: "Aug 1", notes: nil)])
+                                reference: "junior", windowDate: "Aug 1", notes: nil,
+                                sourceUrl: "https://example.com/rule.pdf", lastVerifiedOn: "2026-12-30")])
     XCTAssertEqual(v.contactWindowState, .pre)
   }
 
