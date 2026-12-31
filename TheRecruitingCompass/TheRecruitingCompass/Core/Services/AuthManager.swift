@@ -22,6 +22,7 @@ final class AuthManager: AuthManaging {
 
   /// Changes whenever the signed-in account does, so a request still in flight can tell its answer is late.
   private var accountGeneration = 0
+  private var analyticsSettingOrder = AnalyticsSettingOrder()
   /// The last sign-in or sign-out asked for. The next one starts when it ends.
   private var lastAccountAction: Task<Void, Never>?
 
@@ -295,14 +296,20 @@ final class AuthManager: AuthManaging {
   func refreshSession() async throws -> User {
     logger.debug("Refreshing session")
     let generation = accountGeneration
+    let refresh = analyticsSettingOrder.refreshStarted()
     do {
-      guard let newSession = try await supabaseManager.getCurrentSession() else {
+      guard let fetched = try await supabaseManager.getCurrentSession() else {
         throw AuthError.serverError("No session after refresh")
       }
       // The answer belongs to whoever was signed in when it was asked for.
       guard generation == accountGeneration else { throw CancellationError() }
+      let newSession = analyticsSettingOrder.resolve(fetched, refresh: refresh, shown: session)
       self.session = newSession
       self.user = newSession.user
+      // Turned off on another device. Turning it back on waits for the next launch or sign-in.
+      if newSession.user.analyticsOptOut == true, !Analytics.isOptedOut {
+        Analytics.applyConsent(optOut: true)
+      }
       try keychain.save(newSession, forKey: sessionKey)
       logger.info("Session refreshed for user: \(newSession.user.id, privacy: .private)")
       return newSession.user
@@ -348,16 +355,9 @@ final class AuthManager: AuthManaging {
   /// Ignores an edit for any account but the signed-in one: a save can answer after the account changed.
   func updateUser(_ user: User) {
     guard user.id == self.user?.id else { return }
+    analyticsSettingOrder.edited(from: self.user, to: user)
     self.user = user
-    if var session = session {
-      session = Session(
-        accessToken: session.accessToken,
-        tokenType: session.tokenType,
-        expiresIn: session.expiresIn,
-        expiresAt: session.expiresAt,
-        refreshToken: session.refreshToken,
-        user: user
-      )
+    if let session = session?.with(user: user) {
       self.session = session
       do {
         try keychain.save(session, forKey: sessionKey)
