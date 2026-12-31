@@ -95,7 +95,7 @@ actor NcaaDatabase: NcaaDatabaseManaging {
   }
 
   /// Ignores case, punctuation, "the" and a "-Main Campus" ending; every other word counts.
-  nonisolated private static func nameKey(_ name: String) -> String {
+  nonisolated static func nameKey(_ name: String) -> String {
     name.lowercased()
       .replacingOccurrences(of: "&", with: " and ")
       .replacingOccurrences(of: #"[-\s]+main\s+campus\s*$"#, with: "", options: .regularExpression)
