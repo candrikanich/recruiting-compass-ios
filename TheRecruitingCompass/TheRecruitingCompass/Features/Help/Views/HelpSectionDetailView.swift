@@ -236,7 +236,7 @@ private struct HelpPhasesContent: View {
       sectionBlock {
         HelpSectionHeader(title: "What each year is for")
         yearCard(title: "Freshman", text: "The awareness year. Focus on building your athlete profile, exploring what divisions and programs exist, and adding initial schools to your list. NCAA contact rules are restrictive at this stage — coaches generally can't reach out to you yet.")
-        yearCard(title: "Sophomore", text: "The research year. Refine your school list, attend camps and showcases to get exposure, and begin logging early interactions. Start identifying target coaches at schools you're serious about.")
+        yearCard(title: "Sophomore", text: "The research year. Refine your school list, look into camps and showcases that fit your level and target schools, and begin logging early interactions. Start identifying target coaches at schools you're serious about.")
         yearCard(title: "Junior", text: "The active year. This is when most serious recruiting communication happens. Coaches can now initiate contact. Log every interaction, request recommendation letters, and begin scheduling official campus visits. NCAA signing periods begin in your junior year for some sports.")
         yearCard(title: "Senior", text: "The decision year. Narrow your list to schools that have extended offers or strong interest. Finalize rec letters, make official visits, and track deadlines. National Signing Day typically falls in your senior year.")
       }

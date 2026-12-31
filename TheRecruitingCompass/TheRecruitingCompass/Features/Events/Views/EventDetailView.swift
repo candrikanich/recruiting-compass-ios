@@ -15,6 +15,8 @@ struct EventDetailView: View {
 
   @State private var viewModel: EventDetailViewModel
   @State private var isPushSettled = false
+  @State private var isShowingWorthIt = false
+  private let worthItService: (any WorthItManaging)?
   @Environment(\.dismiss) private var dismiss
 
   @MainActor
@@ -22,9 +24,11 @@ struct EventDetailView: View {
     eventId: String,
     eventsService: EventsManaging? = nil,
     stepsService: (any EventStepsManaging)? = nil,
+    worthItService: (any WorthItManaging)? = nil,
     familyManager: FamilyManager? = nil,
     authManager: (any AuthManaging)? = nil
   ) {
+    self.worthItService = worthItService
     _viewModel = State(initialValue: EventDetailViewModel(
       eventsService: eventsService,
       stepsService: stepsService,
@@ -79,6 +83,11 @@ struct EventDetailView: View {
         onCancel: { viewModel.showQuickLogSheet = false }
       )
       .errorAlert($viewModel.errorMessage)
+    }
+    .sheet(isPresented: $isShowingWorthIt) {
+      if let event = viewModel.event {
+        WorthItSheet(event: event, service: worthItService) { viewModel.showSuccess(String(localized: "Answers saved")) }
+      }
     }
     .confirmationDialog("Delete event", isPresented: $viewModel.showDeleteConfirmation, titleVisibility: .visible) {
       Button("Delete", role: .destructive) { Task { await viewModel.deleteEvent() } }
@@ -206,6 +215,9 @@ struct EventDetailView: View {
       }
       if EventSteps.exist(forEventType: event.type) {
         EventStepsSection(event: event, viewModel: viewModel.steps)
+      }
+      if WorthIt.isAsked(forEventType: event.type) {
+        WorthItSection { isShowingWorthIt = true }
       }
       CoachesPresentSection(
         schoolId: event.schoolId,
