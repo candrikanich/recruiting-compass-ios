@@ -218,7 +218,7 @@ struct PlayerDetails: Codable, Equatable, Sendable {
     completenessScore(hasHighlightVideo: false, hasHomeLocation: hasHomeLocation) >= 0.85
   }
 
-  enum CodingKeys: String, CodingKey {
+  enum CodingKeys: String, CodingKey, CaseIterable {
     case graduationYear = "graduation_year"
     case highSchool = "high_school"
     case clubTeam = "club_team"

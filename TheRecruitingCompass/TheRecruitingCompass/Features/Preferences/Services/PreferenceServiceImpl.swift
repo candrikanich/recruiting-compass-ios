@@ -222,10 +222,10 @@ final class PreferenceServiceImpl: PreferenceManaging, Sendable {
         .execute()
         .value
 
-      if !existing.isEmpty {
+      if let stored = existing.first {
         // Update existing preferences
         let payload = PreferenceUpdatePayload(
-          data: wrappedData,
+          data: category == .player ? Self.keepingUnmodeledPlayerFields(of: stored.data, in: wrappedData) : wrappedData,
           updated_at: Self.isoFormatter.string(from: .now)
         )
 
@@ -278,6 +278,27 @@ final class PreferenceServiceImpl: PreferenceManaging, Sendable {
   }
 
   // MARK: - Private Helpers
+
+  /// The row is replaced whole, so fields only web (or a newer app) knows are carried over from the stored one.
+  /// A field `PlayerDetails` does model is never carried over: leaving it out is how it gets cleared.
+  private static func keepingUnmodeledPlayerFields(of stored: JSONValue, in edited: JSONValue) -> JSONValue {
+    guard case .object(let old) = stored, case .object(let new) = edited else { return edited }
+    let modeled = Set(PlayerDetails.CodingKeys.allCases.map(\.rawValue))
+    var merged = old.filter { !modeled.contains($0.key) }
+    // These two describe the stored high school, so they don't follow the athlete to another one.
+    let oldSchool = highSchoolName(in: old)
+    if !oldSchool.isEmpty, oldSchool != highSchoolName(in: new) {
+      merged["school_zip"] = nil
+      merged["nces_school_id"] = nil
+    }
+    merged.merge(new) { _, edited in edited }
+    return .object(merged)
+  }
+
+  private static func highSchoolName(in fields: [String: JSONValue]) -> String {
+    guard case .string(let name) = fields[PlayerDetails.CodingKeys.highSchool.rawValue] else { return "" }
+    return name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+  }
 
   /// Resolves whose preferences to operate on: an explicit target, else the current user.
   private func resolveUserId(_ requestedUserId: String?) async throws -> String {
