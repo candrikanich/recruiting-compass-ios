@@ -82,6 +82,7 @@ final class QuickCommunicationViewModel {
   /// preview + send. Cleared on every `selectTemplate` (fresh template → fresh text).
   var editedSubject: String?
   var editedBody: String?
+  var isClosingNudgeDismissed = false
   /// SMS body cap; `.message` sends are hard-gated above this. Raised from 160
   /// (one SMS segment) to 480 (~3 segments) so legitimately long multi-event
   /// templates can send — Messages concatenates multipart texts natively.
@@ -687,8 +688,9 @@ final class QuickCommunicationViewModel {
 
   /// What to look at before sending. Blanks have their own notice, with a way back to fill them in.
   var preSendIssues: [PreSendIssue] {
-    let covered = unresolvedKeys.isEmpty ? [] : ["placeholder", "noteMissing"]
-    return preSendCheck.issues.filter { !covered.contains($0.kind) } + firstContactIssues
+    let covered = (unresolvedKeys.isEmpty ? [] : ["placeholder", "noteMissing"])
+      + (closingNudge == nil ? [] : ["noClosingQuestion"])
+    return (preSendCheck.issues + firstContactIssues).filter { !covered.contains($0.kind) }
   }
 
   private var preSendCheck: PreSendCheck {
@@ -806,6 +808,7 @@ final class QuickCommunicationViewModel {
     authoredValues = (template == nil ? [:] : savedAnswers).merging(answers ?? [:]) { _, given in given }
     editedSubject = nil
     editedBody = nil
+    isClosingNudgeDismissed = false
     selectedEventId = eventId
     sendWarning = nil
     sendArmed = false
