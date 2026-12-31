@@ -9,10 +9,10 @@ struct CoachInsights: Sendable {
   let sent: Int
   let received: Int
   let responseRate: Int
-  let preferredChannel: InteractionType?
+  /// The type logged most, in either direction. It is a count, not what the coach prefers.
+  let mostUsedChannel: InteractionType?
 
   var overdueAlert: Bool { isOverdue }
-  var channelPreferenceAlert: Bool { preferredChannel != nil && totalInteractions >= 1 }
 
   static let overdueDays = 14
 
@@ -33,7 +33,7 @@ struct CoachInsights: Sendable {
     let received = total - sent
     let rate = total == 0 ? 0 : Int((Double(received) / Double(total) * 100).rounded())
 
-    let preferred: InteractionType? = {
+    let mostUsed: InteractionType? = {
       guard !interactions.isEmpty else { return nil }
       var counts: [InteractionType: Int] = [:]
       var order: [InteractionType] = []
@@ -49,6 +49,6 @@ struct CoachInsights: Sendable {
       sent: sent,
       received: received,
       responseRate: rate,
-      preferredChannel: preferred)
+      mostUsedChannel: mostUsed)
   }
 }

@@ -51,21 +51,20 @@ final class CoachInsightsTests: XCTestCase {
     XCTAssertEqual(i.responseRate, 67)   // round(2/3*100)
   }
 
-  func testPreferredChannel_modeOfType() {
+  func testMostUsedChannel_modeOfType() {
     let i = CoachInsights.make(coach: coach(lastContactDaysAgo: 2), interactions: [
       interaction("1", type: .email, daysAgo: 3),
       interaction("2", type: .email, daysAgo: 2),
       interaction("3", type: .phoneCall, daysAgo: 1)
     ], now: now)
-    XCTAssertEqual(i.preferredChannel, .email)
+    XCTAssertEqual(i.mostUsedChannel, .email)
   }
 
   func testEmpty_nilsAndZeroes() {
     let i = CoachInsights.make(coach: coach(lastContactDaysAgo: nil), interactions: [], now: now)
     XCTAssertNil(i.daysSinceContact)
     XCTAssertFalse(i.isOverdue)
-    XCTAssertNil(i.preferredChannel)
-    XCTAssertFalse(i.channelPreferenceAlert)
+    XCTAssertNil(i.mostUsedChannel)
     XCTAssertEqual(i.responseRate, 0)
   }
 

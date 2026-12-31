@@ -125,7 +125,7 @@ final class CoachDetailAccessibilityTests: XCTestCase {
     // (label + value + sub) rather than exposing a helper. Verify it renders.
     let insights = CoachInsights(
       daysSinceContact: 3, isOverdue: false, totalInteractions: 12,
-      sent: 6, received: 6, responseRate: 50, preferredChannel: .email)
+      sent: 6, received: 6, responseRate: 50, mostUsedChannel: .email)
     let grid = CoachStatsGrid(insights: insights)
 
     XCTAssertNotNil(UIHostingController(rootView: grid).view)
@@ -134,7 +134,7 @@ final class CoachDetailAccessibilityTests: XCTestCase {
   func testStatsGrid_RendersAcrossDynamicTypeSizes() {
     let insights = CoachInsights(
       daysSinceContact: 3, isOverdue: false, totalInteractions: 12,
-      sent: 6, received: 6, responseRate: 50, preferredChannel: .email)
+      sent: 6, received: 6, responseRate: 50, mostUsedChannel: .email)
 
     let gridNormal = CoachStatsGrid(insights: insights).environment(\.sizeCategory, .large)
     let gridA11y = CoachStatsGrid(insights: insights).environment(\.sizeCategory, .accessibilityExtraExtraExtraLarge)

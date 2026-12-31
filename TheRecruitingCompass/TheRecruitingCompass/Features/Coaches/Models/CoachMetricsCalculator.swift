@@ -8,7 +8,6 @@ struct CoachMetrics: Sendable, Equatable {
   let averageResponseTime: Double  // hours
   let lastContactDate: Date?
   let daysSinceContact: Int        // -1 when never contacted
-  let preferredMethod: String
   let outboundCount: Int
   let inboundCount: Int
 }
@@ -61,27 +60,12 @@ enum CoachMetricsCalculator {
       return max(0, Calendar.current.dateComponents([.day], from: lastContact, to: .now).day ?? 0)
     }()
 
-    // Preferred method = most frequent inbound type.
-    let inboundInteractions = coachInteractions.filter { $0.direction == .inbound }
-    var typeCounts: [InteractionType: Int] = [:]
-    for interaction in inboundInteractions {
-      typeCounts[interaction.type, default: 0] += 1
-    }
-    var topType: InteractionType?
-    var topCount = 0
-    for (type, count) in typeCounts where count > topCount {
-      topType = type
-      topCount = count
-    }
-    let preferredMethod = topType?.displayName ?? InteractionType.email.displayName
-
     return CoachMetrics(
       totalInteractions: coachInteractions.count,
       responseRate: Int(responseRate.rounded()),
       averageResponseTime: averageResponseTime,
       lastContactDate: lastContact,
       daysSinceContact: daysSinceContact,
-      preferredMethod: preferredMethod,
       outboundCount: outboundCount,
       inboundCount: inboundCount
     )
@@ -125,10 +109,6 @@ enum CoachMetricsCalculator {
       out.append(String(localized: "Average response time is \(formatHours(m.averageResponseTime)) hours - slow responder"))
     } else if m.averageResponseTime > 0 && m.averageResponseTime < 24 {
       out.append(String(localized: "Quick responder - average \(formatHours(m.averageResponseTime)) hours"))
-    }
-
-    if m.inboundCount > 0 {
-      out.append(String(localized: "Prefers responding via \(m.preferredMethod)"))
     }
 
     return out
