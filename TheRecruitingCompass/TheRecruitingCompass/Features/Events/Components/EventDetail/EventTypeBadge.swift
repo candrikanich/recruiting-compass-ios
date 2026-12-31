@@ -15,7 +15,7 @@ struct EventTypeBadge: View {
     case .camp: return .green
     case .officialVisit: return Color.accentPrimary
     case .unofficialVisit: return Color.Category.clay
-    case .game: return .orange
+    case .game, .tournament: return .orange
     case nil: return Color.Category.slate
     }
   }
