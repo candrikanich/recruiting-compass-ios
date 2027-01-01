@@ -12,6 +12,8 @@ enum FormFieldKey: String {
   case graduationYear
   case zipCode
   case guardianEmail
+  case signupPassword
+  case signupConfirmPassword
 }
 
 extension [FormFieldKey: String] {

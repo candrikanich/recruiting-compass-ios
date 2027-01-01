@@ -48,6 +48,21 @@ final class GuardianStatusViewModelTests: XCTestCase {
     XCTAssertEqual(mockGuardianService.resendCallCount, 1)
   }
 
+  func testSecondSendToAnEnteredEmailWhileTheTokenIsRenewed_sendsOneEmail() async {
+    let gate = AsyncGate(blockedEntries: 1)
+    mockAuthManager.accessTokenGate = gate
+    sut.emailInput = "parent@example.com"
+    let first = Task { await sut.sendToEnteredEmail() }
+    let entered = await gate.untilEntered()
+    XCTAssertTrue(entered)
+
+    await sut.sendToEnteredEmail()
+    gate.open()
+    await first.value
+
+    XCTAssertEqual(mockGuardianService.resendCallCount, 1)
+  }
+
   func testRefreshPopulatesStatusAndIsPending() async {
     mockGuardianService.mockStatus = GuardianStatus(
       locked: true, guardianEmailMasked: "j***@example.com", expiresAt: "2026-12-31T00:00:00Z", status: "pending")

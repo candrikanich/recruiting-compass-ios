@@ -94,10 +94,7 @@ struct QuickCommunicationView: View {
         let account = authManager.user?.id
         let athleteUserId = familyManager.selectedAthlete?.userId
         // That athlete belongs to the account that opened the sheet.
-        let accessToken: () async -> String? = {
-          let token = await authManager.currentAccessToken()
-          return authManager.user?.id == account ? token : nil
-        }
+        let accessToken = Self.accessTokenSource(for: authManager)
         viewModel.configureContext(
           loggedBy: account,
           familyUnitId: familyManager.currentMember?.familyUnitId,
@@ -169,6 +166,15 @@ struct QuickCommunicationView: View {
   }
 
   private var isParent: Bool { familyManager.currentMember?.isParent == true }
+
+  /// Tokens for the account signed in now; nil once another account is.
+  static func accessTokenSource(for authManager: any AuthManaging) -> () async -> String? {
+    let account = authManager.user?.id
+    return {
+      let token = await authManager.currentAccessToken()
+      return authManager.user?.id == account ? token : nil
+    }
+  }
 
   // MARK: - Edit
 

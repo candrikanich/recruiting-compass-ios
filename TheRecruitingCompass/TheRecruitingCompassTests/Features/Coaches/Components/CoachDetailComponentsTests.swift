@@ -184,6 +184,77 @@ final class CoachDetailComponentsTests: XCTestCase {
     // Should display "—" for nil values
   }
 
+  func testStatsGrid_saysMostUsedSoFar_neverPreferred() async throws {
+    let cards = try await statsCards(textSize: .large)
+
+    XCTAssertTrue(cards.contains { $0.label.localizedCaseInsensitiveContains("most used so far") }, "\(cards)")
+    XCTAssertFalse(cards.contains { $0.label.localizedCaseInsensitiveContains("prefer") }, "\(cards)")
+  }
+
+  /// Three across is too narrow for the label once text grows.
+  func testStatsGrid_stacksTheCardsAtLargeTextSizes() async throws {
+    for textSize in [ContentSizeCategory.extraLarge, .accessibilityExtraExtraExtraLarge] {
+      let frames = try await statsCards(textSize: textSize).map(\.frame)
+
+      XCTAssertEqual(frames.count, 3, "\(textSize)")
+      XCTAssertEqual(Set(frames.map { $0.minX.rounded() }).count, 1, "\(textSize): \(frames)")
+      XCTAssertEqual(Set(frames.map { $0.minY.rounded() }).count, 3, "\(textSize): \(frames)")
+    }
+    let sideBySide = try await statsCards(textSize: .large).map(\.frame)
+    XCTAssertEqual(Set(sideBySide.map { $0.minY.rounded() }).count, 1, "\(sideBySide)")
+  }
+
+  /// At the default size on a narrow phone the long label has to wrap; held to one line it would be cut off.
+  func testStatsGrid_wrapsTheLongLabelOnANarrowScreen() {
+    let grid = CoachStatsGrid(insights: statsInsights).environment(\.sizeCategory, .large)
+    let host = UIHostingController(rootView: grid)
+
+    let narrow = host.sizeThatFits(in: CGSize(width: 320, height: 1000)).height
+    let wide = host.sizeThatFits(in: CGSize(width: 1000, height: 1000)).height
+
+    XCTAssertGreaterThan(narrow, wide + 8)
+  }
+
+  private var statsInsights: CoachInsights {
+    CoachInsights(
+      daysSinceContact: 3, isOverdue: false, totalInteractions: 12,
+      sent: 6, received: 6, responseRate: 50, mostUsedChannel: .phoneCall)
+  }
+
+  /// What VoiceOver reads for each card, and where the card is.
+  private func statsCards(textSize: ContentSizeCategory) async throws -> [(label: String, frame: CGRect)] {
+    AccessibilityAutomation.require()
+    let grid = CoachStatsGrid(insights: statsInsights).environment(\.sizeCategory, textSize)
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+    let window = UIWindow(windowScene: scene)
+    window.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+    let host = UIHostingController(rootView: grid)
+    window.rootViewController = host
+    window.makeKeyAndVisible()
+    defer { window.isHidden = true }
+    try await Task.sleep(for: .seconds(0.5))
+    host.view.layoutIfNeeded()
+    var seen = Set<ObjectIdentifier>()
+    var cards: [(label: String, frame: CGRect)] = []
+    collectCards(host.view, seen: &seen, into: &cards)
+    return cards
+  }
+
+  private func collectCards(_ node: NSObject, seen: inout Set<ObjectIdentifier>, into cards: inout [(label: String, frame: CGRect)]) {
+    guard seen.insert(ObjectIdentifier(node)).inserted else { return }
+    if node.isAccessibilityElement, let label = node.accessibilityLabel, !label.isEmpty {
+      cards.append((label, node.accessibilityFrame))
+    }
+    let count = node.accessibilityElementCount()
+    var children: [NSObject] = []
+    if count != NSNotFound, count > 0 {
+      children = (0..<count).compactMap { node.accessibilityElement(at: $0) as? NSObject }
+    }
+    children += (node.accessibilityElements as? [NSObject]) ?? []
+    children += (node as? UIView)?.subviews ?? []
+    for child in children { collectCards(child, seen: &seen, into: &cards) }
+  }
+
   func testStatsGrid_displaysCorrectContactStatus() {
     let stats = CoachStats(
       totalInteractions: 5,
