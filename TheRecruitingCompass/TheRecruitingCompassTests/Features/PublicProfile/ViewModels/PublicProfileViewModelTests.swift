@@ -329,7 +329,7 @@ final class PublicProfileViewModelTests: XCTestCase {
             schoolsService: MockSchoolsService(),
             videoLinksService: MockVideoLinksService(),
             photoService: photoService,
-            performanceService: MockPerformanceService()
+            metricsService: StubMetricsService()
         )
         await vm.load()
         await vm.assembleCard()
@@ -384,10 +384,9 @@ final class PublicProfileViewModelTests: XCTestCase {
         let photoService = MockProfilePhotoService()
         photoService.stubbedCurrentURL = "https://example.com/p.jpg"
 
-        let performanceService = MockPerformanceService()
-        performanceService.mockMetrics = [
-            performanceService.createTestMetric(metricType: .battingAvg, value: 0.41, verified: true)
-        ]
+        let metricsService = StubMetricsService(rows: [
+            TemplateMetricRow(metricType: "batting_avg", value: 0.41, recordedDate: "2026-05-02", source: "Coach")
+        ])
 
         let vm = PublicProfileViewModel(
             service: mock,
@@ -397,7 +396,7 @@ final class PublicProfileViewModelTests: XCTestCase {
             schoolsService: schoolsService,
             videoLinksService: videoLinksService,
             photoService: photoService,
-            performanceService: performanceService
+            metricsService: metricsService
         )
         await vm.load()
         XCTAssertFalse(vm.isSectionVisible(.teamHistory)) // sanity: live section came from the loaded profile
@@ -432,7 +431,7 @@ final class PublicProfileViewModelTests: XCTestCase {
             service: mock, authManager: authManager, familyUnitId: "family-1",
             preferenceService: preferenceService, schoolsService: MockSchoolsService(),
             videoLinksService: MockVideoLinksService(), photoService: MockProfilePhotoService(),
-            performanceService: MockPerformanceService()
+            metricsService: StubMetricsService()
         )
         await vm.load()
         return vm
@@ -522,44 +521,6 @@ final class PublicProfileViewModelTests: XCTestCase {
         XCTAssertEqual(vm.awards.first?.title, "All-Conference")
         vm.removeAward(vm.awards[0])
         XCTAssertTrue(vm.awards.isEmpty)
-    }
-
-    func testBuildMetricsDedupesByTypeKeepingNewest() {
-        let older = PerformanceMetric(
-            id: "1", userId: "u1", metricType: .exitVelo, value: 85, unit: "mph",
-            recordedDate: Date(), eventId: nil, verified: false, notes: nil,
-            createdAt: Date(timeIntervalSince1970: 100), updatedAt: Date(timeIntervalSince1970: 100)
-        )
-        let newer = PerformanceMetric(
-            id: "2", userId: "u1", metricType: .exitVelo, value: 91, unit: "mph",
-            recordedDate: Date(), eventId: nil, verified: true, notes: nil,
-            createdAt: Date(timeIntervalSince1970: 200), updatedAt: Date(timeIntervalSince1970: 200)
-        )
-        let entries = PublicProfileViewModel.buildMetrics(from: [older, newer])
-        XCTAssertEqual(entries.count, 1)
-        XCTAssertEqual(entries.first?.value, "91.0")
-        XCTAssertTrue(entries.first?.verified ?? false)
-    }
-
-    func testBuildMetricsCapsAtSixRankingPrimaryVerifiedFirst() {
-        var rows: [PerformanceMetric] = []
-        for index in 0..<8 {
-            let key: String = "metric_\(index)"
-            let value: Double = Double(index)
-            let isVerified: Bool = index == 0
-            let isPrimary: Bool = index == 1
-            let created: Date = Date(timeIntervalSince1970: Double(index))
-            let row = PerformanceMetric(
-                id: "\(index)", userId: "u1", metricType: MetricType(rawValue: key),
-                value: value, unit: "", recordedDate: Date(), eventId: nil,
-                verified: isVerified, notes: nil, isPrimary: isPrimary,
-                createdAt: created, updatedAt: Date()
-            )
-            rows.append(row)
-        }
-        let entries = PublicProfileViewModel.buildMetrics(from: rows)
-        XCTAssertEqual(entries.count, 6)
-        XCTAssertEqual(entries.first?.key, "metric_1") // isPrimary ranks first
     }
 
     func testBuildTeamHistoryIncludesGradeTeamsAndTravelTeams() {

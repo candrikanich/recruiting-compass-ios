@@ -70,6 +70,10 @@ enum AppEntryPoint {
   #if DEBUG
   /// The galleries for screens that open over the app. True when one launched.
   private static func launchedSheetGallery(arguments: [String]) -> Bool {
+    if LaunchEnvironment.showsPublicMetricsGallery(arguments: arguments) {
+      PublicMetricsGalleryApp.main()
+      return true
+    }
     if LaunchEnvironment.showsSharedItemsGallery(arguments: arguments) {
       SharedItemsGalleryApp.main()
       return true

@@ -115,14 +115,22 @@ struct PublicProfileData: Equatable, Sendable {
 
     /// One formatted metric card. `value`/`unit` come from `MetricRegistry`
     /// (the stored DB `unit`/`display_value` carry stale/garbage data), one
-    /// entry per `metric_type`, newest wins on duplicates.
+    /// sourced reading per `metric_type`.
     struct MetricEntry: Equatable, Sendable, Identifiable {
         let key: String
         let label: String
         let value: String
         let unit: String
         let verified: Bool
+        /// "Team stats, Oct 4, 2026"
+        let sourceAndDate: String
         var id: String { key }
+
+        /// Read by VoiceOver as one item.
+        var spokenSummary: String {
+            let reading = unit.isEmpty ? value : "\(value) \(unit)"
+            return "\(label), \(reading), \(sourceAndDate)"
+        }
     }
 
     struct FilmItem: Equatable, Sendable {

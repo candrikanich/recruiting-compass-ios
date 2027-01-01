@@ -10,9 +10,12 @@ struct TemplateMetricRow: Decodable, Sendable {
   let verified: Bool?
   let recordedDate: String?
   let source: String?
+  /// Only selected where two readings of one day need an order.
+  let createdAt: String?
 
   init(metricType: String?, value: Double? = nil, unit: String? = nil, displayValue: String? = nil,
-       isPrimary: Bool? = nil, verified: Bool? = nil, recordedDate: String? = nil, source: String? = nil) {
+       isPrimary: Bool? = nil, verified: Bool? = nil, recordedDate: String? = nil, source: String? = nil,
+       createdAt: String? = nil) {
     self.metricType = metricType
     self.value = value
     self.unit = unit
@@ -21,6 +24,7 @@ struct TemplateMetricRow: Decodable, Sendable {
     self.verified = verified
     self.recordedDate = recordedDate
     self.source = source
+    self.createdAt = createdAt
   }
 
   init(from decoder: Decoder) throws {
@@ -33,6 +37,7 @@ struct TemplateMetricRow: Decodable, Sendable {
     verified = try c.decodeIfPresent(Bool.self, forKey: .verified)
     recordedDate = try c.decodeIfPresent(String.self, forKey: .recordedDate)
     source = try c.decodeIfPresent(String.self, forKey: .source)
+    createdAt = try c.decodeIfPresent(String.self, forKey: .createdAt)
   }
 
   enum CodingKeys: String, CodingKey {
@@ -41,6 +46,7 @@ struct TemplateMetricRow: Decodable, Sendable {
     case displayValue = "display_value"
     case isPrimary = "is_primary"
     case recordedDate = "recorded_date"
+    case createdAt = "created_at"
   }
 }
 

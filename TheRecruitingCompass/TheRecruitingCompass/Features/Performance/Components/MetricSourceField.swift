@@ -14,7 +14,7 @@ struct MetricSourceField: View {
           .textFieldStyle(.roundedBorder)
           .textInputAutocapitalization(.sentences)
           .accessibilityLabel(String(localized: "Source"))
-          .accessibilityHint(hint)
+          .accessibilityHint(Self.hint)
         Menu {
           ForEach(MetricSource.suggestions, id: \.self) { suggestion in
             Button(suggestion) { source = suggestion }
@@ -26,14 +26,15 @@ struct MetricSourceField: View {
         }
         .accessibilityLabel(String(localized: "Choose a source"))
       }
-      Text(hint)
+      Text(Self.hint)
         .font(.brand(.caption))
         .foregroundStyle(.secondary)
         .accessibilityHidden(true)
     }
   }
 
-  private var hint: String {
-    String(localized: "Where the number came from. It goes next to the date when you message a coach.")
-  }
+  static let hint = String(localized: """
+    Where the number came from. It goes next to the date on your public profile, your resume and in \
+    messages to coaches.
+    """)
 }

@@ -15,6 +15,7 @@ struct PublicTab: View {
     @State private var exportedPDF: ExportedProfilePDF?
     @State private var isExporting = false
     @State private var isShowingShareSheet = false
+    @State private var isShowingPerformance = false
     @State private var newValueTag = ""
     @State private var newAwardTitle = ""
     @State private var newAwardYear = ""
@@ -95,6 +96,16 @@ struct PublicTab: View {
         }
         .sheet(item: $exportedPDF) { pdf in
             ActivityShareSheet(activityItems: [pdf.url])
+        }
+        .sheet(isPresented: $isShowingPerformance, onDismiss: reassembleCard) {
+            NavigationStack {
+                PerformanceDashboardView()
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Done") { isShowingPerformance = false }
+                        }
+                    }
+            }
         }
         .sheet(isPresented: $isShowingShareSheet) {
             if let shareURL = vm.shareURL {
@@ -485,6 +496,9 @@ struct PublicTab: View {
         VStack(alignment: .leading, spacing: 16) {
             Text(String(localized: "What coaches see"))
                 .font(.brand(.headline))
+            if !vm.leftOffMetrics.isEmpty {
+                MetricsLeftOffNote(labels: vm.leftOffMetrics) { isShowingPerformance = true }
+            }
             if let card = vm.cardData {
                 PublicProfileCard(data: card)
                 downloadPDFButton(card: card)
@@ -598,6 +612,11 @@ struct PublicTab: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.Surface.card)
         .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+
+    /// A source may have been added on the Performance screen.
+    private func reassembleCard() {
+        Task { await vm.assembleCard() }
     }
 
     private func commit() {

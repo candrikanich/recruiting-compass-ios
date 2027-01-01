@@ -19,6 +19,8 @@ struct PublicProfileCard: View {
     /// `nil` (the default, and the live on-screen preview) keeps the normal `AsyncImage` path.
     var photoOverride: UIImage?
 
+    @Environment(\.dynamicTypeSize) var dynamicTypeSize
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             hero
@@ -230,7 +232,7 @@ struct PublicProfileCard: View {
             fallback: data.credentials?.primaryPosition)
         if !positionShort.isEmpty { parts.append(positionShort) }
         if let gradYear = data.academics?.graduationYear {
-            parts.append(String(localized: "Class of \(gradYear)"))
+            parts.append(String(localized: "Class of \(String(gradYear))"))
         }
         if let gpa = data.academics?.gpa {
             parts.append(String(localized: "\(Self.formatGPA(gpa)) GPA"))
@@ -262,7 +264,10 @@ struct PublicProfileCard: View {
     /// card, so there is no iOS-side lead endpoint to wire these to.
     @ViewBuilder
     private var heroActions: some View {
-        HStack(spacing: 12) {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+            : AnyLayout(HStackLayout(spacing: 12))
+        layout {
             Label(String(localized: "Contact athlete"), systemImage: "envelope")
                 .font(.brand(.footnote, weight: .medium))
                 .padding(.horizontal, 14)

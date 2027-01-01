@@ -20,6 +20,9 @@ protocol ResumeManaging: Sendable {
 }
 
 struct ResumeServiceImpl: ResumeManaging {
+  /// Everything `SourcedReadings` decides by. A column left out here reads as empty, not as an error.
+  static let metricColumns = "metric_type, value, display_value, source, recorded_date, created_at, is_primary, verified"
+
   func fetchAccount(athleteId: String) async throws -> ResumeAccount? {
     let rows: [ResumeAccount] = try await SupabaseManager.shared.client
       .from("users").select("full_name, email, graduation_year")
@@ -30,7 +33,9 @@ struct ResumeServiceImpl: ResumeManaging {
   func fetchMetrics(athleteId: String) async throws -> [TemplateMetricRow] {
     try await SupabaseManager.shared.client
       .from("performance_metrics")
-      .select("metric_type, value, display_value, source, recorded_date, is_primary")
-      .eq("user_id", value: athleteId).execute().value
+      .select(Self.metricColumns)
+      .eq("user_id", value: athleteId)
+      .order("recorded_date", ascending: false)
+      .execute().value
   }
 }
