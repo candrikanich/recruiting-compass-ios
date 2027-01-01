@@ -34,6 +34,7 @@ private struct RecruitingPeriodCardGalleryView: View {
   @State private var model: RecruitingPeriodCardViewModel
   @State private var athleteId = "first"
   @State private var showsDetails = false
+  @State private var pulls = 0
 
   init() {
     let name = LaunchEnvironment.recruitingPeriodGalleryScenario(arguments: ProcessInfo.processInfo.arguments)
@@ -48,6 +49,7 @@ private struct RecruitingPeriodCardGalleryView: View {
   var body: some View {
     ScrollView {
       VStack(spacing: 12) {
+        Text(verbatim: "Pulls: \(pulls)")
         HStack {
           Button("First athlete") { athleteId = "first" }
           Button("Second athlete") { athleteId = "second" }
@@ -64,6 +66,12 @@ private struct RecruitingPeriodCardGalleryView: View {
       .padding()
     }
     .background(Color.Surface.background)
+    // Like the school page: the refresh redraws the page, then reads the athlete.
+    .refreshableToCompletion {
+      pulls += 1
+      try? await Task.sleep(for: .milliseconds(500))
+      await model.load(.athlete(userId: athleteId))
+    }
     .alert("Athlete details", isPresented: $showsDetails) {}
   }
 }

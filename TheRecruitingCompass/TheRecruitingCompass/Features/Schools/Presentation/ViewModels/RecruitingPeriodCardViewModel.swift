@@ -42,8 +42,12 @@ final class RecruitingPeriodCardViewModel {
   var pickedSubdivision: FootballSubdivision?
 
   private var shownSource: PeriodAthleteSource?
-  private var shownPhase = Phase.loading
+  /// The last answer for `shownSource`. A read writes it only when it finishes, so a cancelled one changes nothing.
+  private var answer = Phase.loading
   private var latestRequest = 0
+  /// The newest read that has answered. It and older ones may no longer write.
+  private var answeredRequest = 0
+  private var reading: Set<Int> = []
 
   private let preferenceService: any PreferenceManaging
   private let makeContactWindowService: @Sendable () -> any ContactWindowServicing
@@ -65,17 +69,23 @@ final class RecruitingPeriodCardViewModel {
     }
   }
 
+  /// Reading again after a failure shows progress, with the failure kept underneath until a read answers.
+  private var shownPhase: Phase {
+    answer == .failed && reading.contains { $0 > answeredRequest } ? .loading : answer
+  }
+
   func load(_ source: PeriodAthleteSource) async {
     guard case .athlete(let userId) = source else { return }
     latestRequest += 1
     let request = latestRequest
     if source != shownSource {
       shownSource = source
-      shownPhase = .loading
+      answer = .loading
+      answeredRequest = request - 1
       clearPicks()
-    } else if shownPhase == .failed {
-      shownPhase = .loading
     }
+    reading.insert(request)
+    defer { reading.remove(request) }
 
     // A new service each time, so Try again reads the rules again instead of a cached failure. With no athlete
     // there is no date to work out.
@@ -89,22 +99,28 @@ final class RecruitingPeriodCardViewModel {
       let athlete = PeriodAthlete(
         sport: details?.primarySport, gender: details?.gender, graduationYear: details?.graduationYear)
       let loadedRules = await rules
-      // A slower answer for an earlier athlete must not replace a newer one.
-      guard request == latestRequest, !Task.isCancelled else { return }
-      if case .loaded(let previous, _) = shownPhase,
+      guard takesAnswer(request) else { return }
+      if case .loaded(let previous, _) = answer,
          previous.sport != athlete.sport || previous.gender != athlete.gender {
         clearPicks()
       }
-      shownPhase = .loaded(athlete, loadedRules)
+      answer = .loaded(athlete, loadedRules)
     } catch {
       logger.error("Failed to load athlete details: \(error.localizedDescription)")
-      guard request == latestRequest, !Task.isCancelled else { return }
+      guard takesAnswer(request) else { return }
       // A refresh that fails keeps what this athlete already showed, unless that was "no sport": they may have
       // just saved one, and the card can't tell.
-      if case .loaded(let shown, _) = shownPhase,
+      if case .loaded(let shown, _) = answer,
          let sport = shown.sport, RecruitingCalendar.appSports.contains(sport) { return }
-      shownPhase = .failed
+      answer = .failed
     }
+  }
+
+  /// False for a cancelled read, and for one older than an answer already taken or than a change of athlete.
+  private func takesAnswer(_ request: Int) -> Bool {
+    guard !Task.isCancelled, request > answeredRequest else { return false }
+    answeredRequest = request
+    return true
   }
 
   private func clearPicks() {
