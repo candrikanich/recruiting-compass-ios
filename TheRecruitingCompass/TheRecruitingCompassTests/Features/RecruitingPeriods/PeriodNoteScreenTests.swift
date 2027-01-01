@@ -83,6 +83,56 @@ final class PeriodNoteScreenTests: SkeletonScreenTestCase {
     XCTAssertTrue(labels.contains { $0.contains("This school has a dead period from Jan 7 to Jan 10.") }, "\(labels)")
   }
 
+  // A camp from Jan 3 starts in a quiet period and runs into the Jan 7 dead period on its fifth day, so each
+  // screen shows the note only if the end date reaches it.
+
+  func test_eventScreen_readsAMultiDayEventToItsEnd() async {
+    let events = MockEventsService()
+    events.stubbedFetchedEvent = FullEvent(
+      id: "e1", name: "Demo Camp", type: "camp", schoolId: "s1", location: nil, address: nil, city: nil, state: nil,
+      startDate: "2027-01-03", startTime: nil, endDate: "2027-01-08", endTime: nil, checkinTime: nil, url: nil,
+      description: nil, eventSource: nil, cost: nil, registered: false, attended: false, performanceNotes: nil,
+      userId: "athlete", createdAt: "2026-11-01T00:00:00Z", coachesPresent: nil, updatedAt: "2026-11-01T00:00:00Z")
+    await assertDeadPeriodNote(on: NavigationStack {
+      EventDetailView(
+        eventId: "e1", eventsService: events, stepsService: MockEventStepsService(), familyManager: family,
+        authManager: mockAuth)
+    })
+  }
+
+  func test_editSheet_readsAMultiDayEventToItsEnd() async {
+    let editData = EditEventData(type: .camp, startDate: "2027-01-03", endDate: "2027-01-08", schoolId: "s1")
+    await assertDeadPeriodNote(on: EditEventSheet(
+      editData: .constant(editData), schoolNames: nil, isSaving: false, onSave: {}, onCancel: {}))
+  }
+
+  func test_addForm_readsAMultiDayEventToItsEnd() async {
+    var data = CreateEventData()
+    data.type = .camp
+    data.name = "Demo Camp"
+    data.startDate = DateFormatting.parseDateOnly("2027-01-03")
+    data.endDate = DateFormatting.parseDateOnly("2027-01-08")
+    data.schoolId = "s1"
+    // No family, so the form reads no schools.
+    let form = CreateEventViewModel(
+      eventsService: MockEventsService(), userId: "athlete", familyUnitId: "", draft: EventDraft(data: data))
+    await assertDeadPeriodNote(on: NavigationStack { CreateEventView(viewModel: form, onEventCreated: { _ in }) })
+  }
+
+  private func assertDeadPeriodNote(
+    on screen: some View, file: StaticString = #filePath, line: UInt = #line
+  ) async {
+    let window = host(screen.environment(\.periodNoteService, service(day: "2026-12-29")))
+    defer { window.isHidden = true }
+    window.frame.size.height = 6000
+
+    let labels = await reachable(in: window) { $0.contains { $0.contains("dead period from Jan 7") } }
+
+    XCTAssertTrue(
+      labels.contains { $0.contains("This school has a dead period from Jan 7 to Jan 10.") }, "\(labels)",
+      file: file, line: line)
+  }
+
   /// School "s1" is Division I; any other is Division III.
   private func service(day: String) -> PeriodNoteService {
     let now = DateFormatting.parseDateOnly(day) ?? .now

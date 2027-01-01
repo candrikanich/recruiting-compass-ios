@@ -48,6 +48,38 @@ final class PeriodNoteViewModelTests: XCTestCase {
     XCTAssertEqual(Set(reads.all), ["athlete", "s1"])
   }
 
+  /// Men's and women's basketball are on different calendars, so each day here has a note for one and not the other.
+  func test_theAthletesGender_decidesTheCalendar() async {
+    let november = "2026-11-10"
+    let july = "2027-07-10"
+    func camp(_ gender: String?, on day: String) async -> String? {
+      var service = service()
+      service.athleteDetails = { _ in
+        var details = PlayerDetails.default
+        details.primarySport = "Basketball"
+        details.gender = gender
+        return details
+      }
+      let now = DateFormatting.parseDateOnly("2026-11-01") ?? .now
+      service.now = { now }
+      await model.load(key, using: service)
+      return model.eventNote(schoolId: "s1", type: .camp, start: day, end: nil)
+    }
+
+    let womenInNovember = await camp("female", on: november)
+    let menInNovember = await camp("male", on: november)
+    let womenInJuly = await camp("female", on: july)
+    let menInJuly = await camp("male", on: july)
+    XCTAssertNil(womenInNovember)
+    XCTAssertEqual(menInNovember?.hasPrefix("This school has a dead period from Nov 9 to Nov 12."), true)
+    XCTAssertEqual(womenInJuly?.hasPrefix("Coaches can't talk with you in person on Jul 10"), true, womenInJuly ?? "nil")
+    XCTAssertNil(menInJuly)
+    for day in [november, july] {
+      let unknown = await camp(nil, on: day)
+      XCTAssertNil(unknown, day)
+    }
+  }
+
   func test_beforeLoading_thereIsNoNote() {
     XCTAssertNil(note)
     XCTAssertNil(visitNote)

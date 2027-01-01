@@ -132,6 +132,11 @@ final class PeriodGuidanceTests: XCTestCase {
     XCTAssertNotNil(event(start: "2027-01-08T00:00:00", end: "12027-01-08"))
   }
 
+  func test_aConflictOnTheFifthDayOfAnEventIsFound() throws {
+    let note = try XCTUnwrap(event(.camp, start: "2027-01-03", end: "2027-01-08"))
+    XCTAssertTrue(note.hasPrefix("This school has a dead period from Jan 7 to Jan 10."), note)
+  }
+
   func test_theFirstAndLastDayOfAPeriodCount_andTheDaysAroundItDoNot() {
     XCTAssertEqual(
       ["2027-01-06", "2027-01-07", "2027-01-10", "2027-01-11"].map { event(start: $0) != nil },
@@ -157,6 +162,13 @@ final class PeriodGuidanceTests: XCTestCase {
   func test_football_saysNothingWhenOnlyOneOfTheTwoRulesItOut() {
     XCTAssertNil(event(.showcase, start: "2026-12-10", today: "2026-12-01", sport: "Football"))
     XCTAssertNil(event(.camp, start: "2026-12-10", today: "2026-12-01", sport: "Football"))
+  }
+
+  func test_aOneDayPeriod_isNamedByItsDayAlone() {
+    XCTAssertEqual(
+      event(.camp, start: "2026-11-21", today: "2026-11-01", sport: "Track & Field"),
+      "This school has a dead period on Nov 21. Coaches can't talk with you in person then, so check the date with "
+        + "the school. " + disclaimer)
   }
 
   func test_aSportsOwnLimit_isNotBlamedOnThePeriod() {
