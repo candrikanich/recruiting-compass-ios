@@ -208,6 +208,24 @@ final class PublicProfileMetricsTests: XCTestCase {
     XCTAssertEqual(vm.cardData?.academics?.highSchool, "Mesa Ridge High School")
   }
 
+  func testNothingIsNamedOnceThereIsNoAthleteToShow() async {
+    let auth = MockAuthManager()
+    auth.setMockUser(User(
+      id: "athlete-1", email: "casey@example.com", emailConfirmedAt: nil,
+      fullName: "Casey Rivers", createdAt: "", updatedAt: "", role: nil, dateOfBirth: nil
+    ))
+    let vm = PublicProfileViewModel(
+      service: MockPublicProfileManaging(), authManager: auth, preferenceService: MockPreferenceService(),
+      videoLinksService: MockVideoLinksService(), photoService: MockProfilePhotoService(),
+      metricsService: StubMetricsService(rows: [row("era", source: nil)]))
+    await vm.assembleCard()
+    XCTAssertEqual(vm.leftOffMetrics, ["ERA"])
+    auth.user = nil
+    await vm.assembleCard()
+    XCTAssertNil(vm.cardData)
+    XCTAssertEqual(vm.leftOffMetrics, [])
+  }
+
   // MARK: - Stored shape and copy
 
   /// A column left out of the select decodes as nil and silently changes which reading shows.

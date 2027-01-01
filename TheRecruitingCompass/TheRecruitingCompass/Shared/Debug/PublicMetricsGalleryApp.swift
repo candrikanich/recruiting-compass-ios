@@ -35,21 +35,29 @@ struct PublicMetricsGalleryView: View {
   }
 }
 
-private struct GalleryMetrics: ResumeManaging {
-  let fails: Bool
-  let unsourcedOnly: Bool
+/// The ERA has no source on the first read and has one afterwards, as if the athlete added it in Performance.
+private final class GalleryMetrics: ResumeManaging, @unchecked Sendable {
+  private let fails: Bool
+  private let unsourcedOnly: Bool
+  private var reads = 0
+
+  init(fails: Bool, unsourcedOnly: Bool) {
+    self.fails = fails
+    self.unsourcedOnly = unsourcedOnly
+  }
 
   func fetchAccount(athleteId: String) async throws -> ResumeAccount? { nil }
 
   func fetchMetrics(athleteId: String) async throws -> [TemplateMetricRow] {
     if fails { throw URLError(.notConnectedToInternet) }
+    reads += 1
     let rows = [
       row("velocity", 84, "2026-03-01", "Team stats", primary: true),
       row("exit_velo", 91, "2026-10-04", "Official results"),
       row("batting_avg", 0.41, "2026-05-02", "Coach", verified: true),
       row("sixty_time", 6.9, "2026-09-01", "Self-reported"),
       row("pop_time", 1.95, "2026-02-01", "Coach"),
-      row("era", 2.1, "2026-09-15", nil)
+      row("era", 2.1, "2026-01-15", reads > 1 ? "Coach" : nil)
     ]
     return unsourcedOnly ? [row("era", 2.1, "2026-09-15", nil)] : rows
   }

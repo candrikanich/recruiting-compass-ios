@@ -96,7 +96,8 @@ final class PublicProfileMetricsUITests: XCTestCase {
     XCTAssertTrue(app.navigationBars["Performance metrics"].waitForExistence(timeout: 10))
     app.buttons["Done"].tap()
     XCTAssertTrue(app.navigationBars["Performance metrics"].waitForNonExistence(timeout: 10))
-    XCTAssertTrue(note.exists)
+    // The stub's ERA has a source by now, so a preview that reads again drops the note.
+    XCTAssertTrue(note.waitForNonExistence(timeout: 10), "The preview reads the metrics again on return")
   }
 
   @MainActor
