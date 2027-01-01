@@ -426,7 +426,11 @@ final class RetentionAnalyticsTests: XCTestCase {
     XCTAssertEqual(spy.markedWhenCaptured, true)
   }
 
-  // MARK: - The real read
+}
+
+// MARK: - The real read and visits
+
+extension RetentionAnalyticsTests {
 
   private func manager(status: Int, body: String, requests: @escaping (URLRequest) -> Void) -> SupabaseManager {
     StubURLProtocol.handler = { request in
