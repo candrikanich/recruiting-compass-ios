@@ -55,6 +55,7 @@ final class FaqEntryTests: XCTestCase {
     "different",
     "why-no-athletic-fit",
     "template-hidden",
+    "why-no-reply",
     "task-locked",
     "share-document",
     "analytics-opt-out"
@@ -165,6 +166,18 @@ final class FaqEntryTests: XCTestCase {
   }
 
   /// Word for word with web `components/Help/faqEntries.ts`.
+  func test_whyNoReplyEntryMatchesWeb() {
+    let entry = FaqEntries.all.first { $0.id == "why-no-reply" }
+    XCTAssertEqual(entry?.category, "coaches")
+    XCTAssertEqual(entry?.question, "Why hasn't this coach replied?")
+    XCTAssertEqual(
+      entry?.answer,
+      "There can be many reasons, and we can't tell which one applies. Contact rules may be one: in Division I, "
+        + "the NCAA sets the first date coaches can write back, based on your grade and sport, and nobody can reply "
+        + "during a recruiting shutdown. Check the school's page to see what coaches can do right now. A polite "
+        + "follow-up with something new, like your schedule or a recent result, is always OK.")
+  }
+
   func test_calendarsAnswerMatchesWeb() {
     XCTAssertEqual(
       FaqEntries.all.first { $0.id == "calendars" }?.answer,

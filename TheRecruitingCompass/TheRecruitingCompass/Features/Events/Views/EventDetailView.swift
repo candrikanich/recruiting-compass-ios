@@ -17,6 +17,7 @@ struct EventDetailView: View {
   @State private var isPushSettled = false
   @State private var isShowingWorthIt = false
   @State private var isShowingSchools = false
+  @State private var periodNote = PeriodNoteViewModel()
   @AccessibilityFocusState private var isAtCoaches: Bool
   private let worthItService: (any WorthItManaging)?
   @Environment(\.dismiss) private var dismiss
@@ -67,6 +68,7 @@ struct EventDetailView: View {
     .toolbar { toolbarMenu }
     .toolbar(.hidden, for: .tabBar)
     .task { await viewModel.loadAll() }
+    .loadsPeriodNote(periodNote, schoolId: viewModel.event?.schoolId)
     .sheet(isPresented: $viewModel.showEditSheet) {
       EditEventSheet(
         editData: $viewModel.editData,
@@ -236,6 +238,13 @@ struct EventDetailView: View {
         formattedCost: viewModel.formattedCost,
         costAccessibilityLabel: viewModel.costAccessibilityLabel
       )
+      if let note = periodNote.eventNote(
+        schoolId: event.schoolId, type: EventType(rawValue: event.type), start: event.startDate, end: event.endDate) {
+        Section {
+          PeriodNoteBanner(text: note)
+            .listRowInsets(EdgeInsets())
+        }
+      }
       if event.address != nil || event.city != nil || event.location != nil {
         EventLocationSection(
           event: event,

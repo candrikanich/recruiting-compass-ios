@@ -170,6 +170,17 @@ enum FaqEntries {
         """
     ),
     FaqEntry(
+      id: "why-no-reply",
+      category: "coaches",
+      question: "Why hasn't this coach replied?",
+      answer: """
+        There can be many reasons, and we can't tell which one applies. Contact rules may be one: in Division I, \
+        the NCAA sets the first date coaches can write back, based on your grade and sport, and nobody can reply \
+        during a recruiting shutdown. Check the school's page to see what coaches can do right now. A polite \
+        follow-up with something new, like your schedule or a recent result, is always OK.
+        """
+    ),
+    FaqEntry(
       id: "task-locked",
       category: "timeline",
       question: "Why is a task locked?",

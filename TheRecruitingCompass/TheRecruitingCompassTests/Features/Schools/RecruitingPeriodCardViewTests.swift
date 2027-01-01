@@ -65,6 +65,7 @@ final class RecruitingPeriodCardViewTests: SkeletonScreenTestCase {
       "What you can do now",
       "Email the coach so they know who you are. They can't write back until Aug 1, 2027.",
       disclaimer,
+      "See what each period means",
       "NCAA dates",
       "Last verified Dec 29, 2026",
       "NCAA rules",
@@ -76,6 +77,20 @@ final class RecruitingPeriodCardViewTests: SkeletonScreenTestCase {
       RecruitingCalendar.calendar(sport: "Baseball", division: .d1, gender: "male")?.source ?? "",
       RecruitingRules.periodRulesSource.url
     ])
+  }
+
+  /// ios#1061: the card's link opens the explainer over the school page.
+  func test_theFooterLink_opensTheExplainer() async throws {
+    let window = hostCard(day: "2026-12-29")
+    defer { window.isHidden = true }
+    _ = await shown(in: window)
+
+    try activate("See what each period means", in: window)
+
+    for _ in 0..<60 where window.rootViewController?.presentedViewController == nil {
+      try? await Task.sleep(for: .milliseconds(50))
+    }
+    XCTAssertNotNil(window.rootViewController?.presentedViewController)
   }
 
   func test_withoutACheckedDate_saysItDepends_andClaimsNoCheck() async {
