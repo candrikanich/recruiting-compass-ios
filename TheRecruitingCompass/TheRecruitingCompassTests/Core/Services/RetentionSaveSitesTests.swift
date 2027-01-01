@@ -22,8 +22,6 @@ final class RetentionSaveSitesTests: XCTestCase {
     RetentionAnalytics.shared = RetentionAnalytics(
       account: { account.user },
       readAccount: { _ in
-        account.reads += 1
-        if account.readHangs { try await Task.sleep(for: .seconds(60)) }
         return .init(analyticsOptOut: false, createdAt: AccountBox.createdAt)
       })
   }
@@ -193,14 +191,13 @@ final class RetentionSaveSitesTests: XCTestCase {
   }
 
   func testSave_doesNotWaitForTheRead() async throws {
-    account.readHangs = true
     for site in sites {
       let first = site.kind == "school" ? "coach" : "school"
       Analytics.defaults.set(first, forKey: "analytics.secondActionKind.u1")
       RetentionAnalytics.shared = RetentionAnalytics(
         account: { [account] in account.user },
         readAccount: { _ in
-          try await Task.sleep(for: .seconds(60))
+          try await Task.sleep(for: .seconds(20))
           return nil
         })
       let started = Date()
@@ -215,8 +212,6 @@ private final class AccountBox: @unchecked Sendable {
   static let createdAt = "2027-01-02T00:00:00Z"
   private let lock = NSLock()
   private var current: User?
-  var reads = 0
-  var readHangs = false
 
   var user: User? { lock.withLock { current } }
 
