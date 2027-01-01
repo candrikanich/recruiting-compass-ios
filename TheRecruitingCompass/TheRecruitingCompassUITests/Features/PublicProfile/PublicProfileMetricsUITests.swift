@@ -143,8 +143,10 @@ final class PublicProfileMetricsUITests: XCTestCase {
     }
     XCTAssertLessThanOrEqual(frames[0].maxY, frames[1].minY)
     let ncaa = text(containing: "NCAA ID", in: app)
-    XCTAssertGreaterThanOrEqual(ncaa.frame.minX, 0)
-    XCTAssertLessThanOrEqual(ncaa.frame.maxX, width, "The recruiting ID wraps instead of running off the screen")
+    // A chip that scrolls sideways reports its clipped frame, so width can't tell. One line is about 55 points tall
+    // at this size and the wrapped ID is two.
+    XCTAssertGreaterThan(ncaa.frame.height, 75, "The recruiting ID wraps instead of running off the screen")
+    XCTAssertLessThanOrEqual(ncaa.frame.maxX, width)
     attachScreenshot(app, named: "public-metrics-largest-text")
     scroll(to: card("batting_avg", in: app), in: app)
     attachScreenshot(app, named: "public-metrics-largest-text-2")
