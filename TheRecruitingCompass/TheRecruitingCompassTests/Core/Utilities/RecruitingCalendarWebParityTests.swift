@@ -22,9 +22,9 @@ final class RecruitingCalendarWebParityTests: XCTestCase {
     }
 
     private struct Fixture: Decodable {
-        let season, seasonEnd: String
+        let season, seasonStart, seasonEnd: String
         let d1Calendars: [String: Calendar]
-        let d2AllSports, d3Fallback: Calendar
+        let d2AllSports, d2Football: Calendar
         let genericMilestones: [Milestone]
     }
 
@@ -76,6 +76,7 @@ final class RecruitingCalendarWebParityTests: XCTestCase {
     func test_seasonMatchesWeb() throws {
         let fixture = try loadFixture()
         XCTAssertEqual(RecruitingCalendarData.season, fixture.season)
+        XCTAssertEqual(RecruitingCalendarData.seasonStart, fixture.seasonStart)
         XCTAssertEqual(RecruitingCalendarData.seasonEnd, fixture.seasonEnd)
     }
 
@@ -88,10 +89,10 @@ final class RecruitingCalendarWebParityTests: XCTestCase {
         }
     }
 
-    func test_d2AndD3CalendarsMatchWeb() throws {
+    func test_d2CalendarsMatchWeb() throws {
         let fixture = try loadFixture()
         assertMatches(RecruitingCalendarData.d2AllSports, fixture.d2AllSports, "D2")
-        assertMatches(RecruitingCalendarData.d3Fallback, fixture.d3Fallback, "D3")
+        assertMatches(RecruitingCalendarData.d2Football, fixture.d2Football, "D2 football")
     }
 
     func test_genericMilestonesMatchWeb() throws {

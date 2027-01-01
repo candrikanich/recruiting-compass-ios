@@ -107,7 +107,7 @@ struct DashboardWidgetStack: View {
     case .recruitingCalendar:
       if visibility.recruitingCalendar {
         RecruitingCalendarWidget(
-          sport: athleteSport, gender: athleteGender,
+          sport: athleteSport, gender: athleteGender, familyUnitId: familyUnitId,
           userDeadlines: userDeadlines, graduationYear: graduationYear
         )
       }

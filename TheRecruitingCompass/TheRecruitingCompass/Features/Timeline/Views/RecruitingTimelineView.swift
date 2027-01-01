@@ -154,6 +154,7 @@ struct RecruitingTimelineView: View {
               viewModel: viewModel,
               sport: viewModel.athleteSport,
               gender: viewModel.athleteGender,
+              familyUnitId: familyManager.familyUnitId,
               graduationYear: viewModel.graduationYear,
               onSelectTask: { showTask($0, proxy: proxy) }
             )

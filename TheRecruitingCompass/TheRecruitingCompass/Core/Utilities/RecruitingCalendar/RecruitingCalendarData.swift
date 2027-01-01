@@ -7,13 +7,17 @@ import Foundation
 /// transcribed from.
 enum RecruitingCalendarData {
     static let season = "2026-27"
+    /// First day the dataset covers.
+    static let seasonStart = "2026-08-01"
     /// Last day of the 2026-27 NCAA recruiting season. Past this date the
     /// dataset is stale and the widget shows the L6b staleness banner.
     static let seasonEnd = "2027-07-31"
     private static let verifiedOn = "2026-08-23"
     // Re-checked after the NCAA replaced these files mid-season.
     private static let revisionVerifiedOn = "2026-12-29"
-    private static let bucket = "https://ncaaorg.s3.amazonaws.com/compliance/recruiting/calendar/\(season)"
+    // The contact periods web added for field hockey, women's golf, beach volleyball and D2.
+    static let contactVerifiedOn = "2026-12-30"
+    static let bucket = "https://ncaaorg.s3.amazonaws.com/compliance/recruiting/calendar/\(season)"
 
     // The "Other" bundle PDF's filename uses an EN DASH (U+2013) in "2026–27",
     // not a hyphen — verified as the real working NCAA URL; a hyphenated form
@@ -395,7 +399,7 @@ enum RecruitingCalendarData {
             RecruitingPeriod(type: .contact, start: "2026-09-01", end: "2026-10-31",
                 description: "Contact Period — footnoted \"No lacrosse evaluations\" for the entire month range", confidence: .MEDIUM),
             RecruitingPeriod(type: .contact, start: "2026-11-01", end: "2026-11-22",
-                description: "Contact Period — footnoted \"No lacrosse evaluations\" (continues Sep/Oct's carve-out), minus the Nov 9–12 dead-period carve-out",
+                description: "Contact Period, minus the Nov 9–12 dead-period carve-out",
                 confidence: .MEDIUM),
             RecruitingPeriod(type: .dead, start: "2026-11-09", end: "2026-11-12",
                 description: "Dead Period nested inside the Nov 1–22 contact window", confidence: .HIGH),
@@ -589,14 +593,18 @@ enum RecruitingCalendarData {
 
     private static let otherFieldHockey = SportCalendar(
         periods: [
+            RecruitingPeriod(type: .contact, start: "2026-08-01", end: "2026-12-19",
+                description: "Contact Period", confidence: .HIGH),
             RecruitingPeriod(type: .quiet, start: "2026-12-20", end: "2026-12-23",
                 description: "Quiet Period (label only; no detail text on source card)", confidence: .HIGH),
             RecruitingPeriod(type: .recruitingShutdown, start: "2026-12-24", end: "2027-01-01",
                 description: "Recruiting Shutdown (label only; no detail text on source card)", confidence: .HIGH),
+            RecruitingPeriod(type: .contact, start: "2027-01-02", end: "2027-07-31",
+                description: "Contact Period", confidence: .HIGH),
         ],
         milestones: [],
         source: otherSource,
-        verifiedOn: revisionVerifiedOn
+        verifiedOn: contactVerifiedOn
     )
 
     private static let otherMWrestling = SportCalendar(
@@ -670,22 +678,60 @@ enum RecruitingCalendarData {
 
     private static let otherWGolf = SportCalendar(
         periods: [
+            RecruitingPeriod(type: .contact, start: "2026-08-01", end: "2026-11-25",
+                description: "Contact Period, minus the Nov 9–12 signing dead period", confidence: .HIGH),
+            RecruitingPeriod(type: .contact, start: "2026-11-30", end: "2026-12-07",
+                description: "Contact Period", confidence: .HIGH),
+            RecruitingPeriod(type: .contact, start: "2026-12-11", end: "2026-12-23",
+                description: "Contact Period", confidence: .HIGH),
             RecruitingPeriod(type: .dead, start: "2026-11-09", end: "2026-11-12",
                 description: "Dead Period — Monday through Thursday of the initial week for the fall signing date for athletics aid agreements",
                 confidence: .HIGH),
             RecruitingPeriod(type: .dead, start: "2026-11-26", end: "2026-11-29",
-                description: "Dead Period — Thanksgiving Day through the Sunday immediately after Thanksgiving Day",
-                confidence: .HIGH),
+                description: "Dead Period — Thanksgiving Day through the Sunday immediately after Thanksgiving Day", confidence: .HIGH),
             RecruitingPeriod(type: .dead, start: "2026-12-08", end: "2026-12-10",
                 description: "Dead Period — Women's Golf Coaches Association National Convention; coaches may still recruit at the showcase and combine held alongside it",
                 confidence: .HIGH),
             RecruitingPeriod(type: .dead, start: "2026-12-24", end: "2026-12-27",
-                description: "Dead Period",
-                confidence: .HIGH),
+                description: "Dead Period", confidence: .HIGH),
+            RecruitingPeriod(type: .contact, start: "2026-12-28", end: "2027-07-31",
+                description: "Contact Period", confidence: .HIGH),
         ],
         milestones: [],
         source: otherSource,
-        verifiedOn: revisionVerifiedOn
+        verifiedOn: contactVerifiedOn
+    )
+
+    // MARK: - OTHER_WBVB — Women's Beach Volleyball (D1 Manual; the NCAA has no separate calendar PDF)
+
+    private static let otherWBVB = SportCalendar(
+        periods: [
+            RecruitingPeriod(type: .contact, start: "2026-08-01", end: "2026-12-06",
+                description: "Contact Period, minus the Nov 9–12 signing dead period", confidence: .MEDIUM),
+            RecruitingPeriod(type: .dead, start: "2026-11-09", end: "2026-11-12",
+                description: "Dead Period — Monday through Thursday of the initial week for the fall signing date for athletics aid agreements",
+                confidence: .HIGH),
+            RecruitingPeriod(type: .evaluation, start: "2026-12-07", end: "2026-12-15",
+                description: "Evaluation Period", confidence: .MEDIUM),
+            RecruitingPeriod(type: .dead, start: "2026-12-16", end: "2026-12-31",
+                description: "Dead Period — the Wednesday before the Division I Women's Volleyball Championship through December 31",
+                confidence: .MEDIUM),
+            RecruitingPeriod(type: .evaluation, start: "2027-01-01", end: "2027-01-15",
+                description: "Evaluation Period", confidence: .MEDIUM),
+            RecruitingPeriod(type: .contact, start: "2027-01-16", end: "2027-04-30",
+                description: "Contact Period", confidence: .MEDIUM),
+            RecruitingPeriod(type: .evaluation, start: "2027-05-01", end: "2027-05-28",
+                description: "Evaluation Period, minus the May 5–9 championship dead period", confidence: .MEDIUM),
+            RecruitingPeriod(type: .dead, start: "2027-05-05", end: "2027-05-09",
+                description: "Dead Period — NCAA Beach Volleyball Championship; coaches may evaluate at one event on one day within 30 miles of the championship",
+                confidence: .MEDIUM),
+            RecruitingPeriod(type: .contact, start: "2027-05-29", end: "2027-07-31",
+                description: "Contact Period", confidence: .MEDIUM)
+        ],
+        milestones: [],
+        source: "https://s3.us-east-2.amazonaws.com/sidearm.nextgen.sites/ualbanysports.com/"
+            + "documents/2026/9/15/NCAA_Division_I_Manual_2026-27.pdf",
+        verifiedOn: contactVerifiedOn
     )
 
     static let d1Calendars: [NcaaCalendarKey: SportCalendar] = [
@@ -697,90 +743,8 @@ enum RecruitingCalendarData {
         .OTHER_MWRESTLING: otherMWrestling, .OTHER_WWRESTLING: otherWWrestling,
         .otherWGYM: otherWGym,
         .otherWGOLF: otherWGolf,
+        .otherWBVB: otherWBVB,
     ]
 
-    // MARK: - D2 — "All Other Sports" track
-
-    static let d2AllSports = SportCalendar(
-        periods: [
-            RecruitingPeriod(type: .dead, start: "2026-11-09", end: "2026-11-11",
-                description: "Signing Date Dead Period, Nov 9 @ 7 AM – Nov 11 @ 7 AM (effective noon-agnostic, rounded to the day). For all other high school prospective student-athletes",
-                confidence: .HIGH),
-        ],
-        milestones: [],
-        source: "\(bucket)/\(season)D2Rec_RecruitingCalendar_AllSports.pdf",
-        verifiedOn: verifiedOn
-    )
-
-    // D3 has no published NCAA recruiting calendar — fall back to D1's "Other"
-    // default track (same source data as d1Calendars[.Other]; documented choice
-    // per the plan, since D3 recruiting rules are the least restrictive/most
-    // generic of the three divisions and "Other" is this dataset's own generic
-    // default).
-    static let d3Fallback = other
-
-    // MARK: - Generic (sport-agnostic) milestones
-
-    /// SAT/ACT test dates, NCAA/NAIA eligibility deadlines, and college
-    /// application deadlines — Swift mirror of web `utils/ncaaRecruitingCalendar.ts`
-    /// (`SAT_TEST_DATES_2026` + `ACT_TEST_DATES_2026` + `NCAA_DEADLINES_2026` +
-    /// `NAIA_DEADLINES_2026` + `COLLEGE_APPLICATION_DEADLINES_2026`), merged
-    /// sport-agnostically the same way web's `GENERIC_MILESTONES` is merged in
-    /// `resolver.ts`'s `getUpcomingMilestones`. `division` is ported byte-for-byte
-    /// from web (`"D1"` for NCAA eligibility, `"NAIA"` for NAIA eligibility,
-    /// `nil` == web's `"ALL"`/unscoped for everything else) and filtered by
-    /// `RecruitingCalendar.upcomingMilestones` via `matchesDivision`.
-    // swiftlint:disable:next line_length
-    static let genericMilestones: [CalendarMilestone] = [
-        // SAT_TEST_DATES_2026 (10)
-        CalendarMilestone(date: "2026-03-14", title: "SAT Test Date", type: .test,
-            url: "https://collegereadiness.collegeboard.org/sat/register/dates-deadlines"),
-        CalendarMilestone(date: "2026-05-02", title: "SAT Test Date", type: .test),
-        CalendarMilestone(date: "2026-06-06", title: "SAT Test Date", type: .test),
-        CalendarMilestone(date: "2026-08-29", title: "SAT Test Date", type: .test),
-        CalendarMilestone(date: "2026-10-03", title: "SAT Test Date", type: .test),
-        CalendarMilestone(date: "2026-11-07", title: "SAT Test Date", type: .test),
-        CalendarMilestone(date: "2026-12-05", title: "SAT Test Date", type: .test),
-        CalendarMilestone(date: "2027-03-06", title: "SAT Test Date", type: .test),
-        CalendarMilestone(date: "2027-05-01", title: "SAT Test Date", type: .test),
-        CalendarMilestone(date: "2027-06-05", title: "SAT Test Date", type: .test),
-
-        // ACT_TEST_DATES_2026 (11)
-        CalendarMilestone(date: "2026-02-07", title: "ACT Test Date", type: .test,
-            url: "https://www.act.org/content/act/en/students/register-for-the-act.html"),
-        CalendarMilestone(date: "2026-04-11", title: "ACT Test Date", type: .test),
-        CalendarMilestone(date: "2026-06-13", title: "ACT Test Date", type: .test),
-        CalendarMilestone(date: "2026-07-18", title: "ACT Test Date", type: .test),
-        CalendarMilestone(date: "2026-09-19", title: "ACT Test Date", type: .test),
-        CalendarMilestone(date: "2026-10-17", title: "ACT Test Date", type: .test),
-        CalendarMilestone(date: "2026-12-12", title: "ACT Test Date", type: .test),
-        CalendarMilestone(date: "2027-02-27", title: "ACT Test Date", type: .test),
-        CalendarMilestone(date: "2027-04-10", title: "ACT Test Date", type: .test),
-        CalendarMilestone(date: "2027-06-12", title: "ACT Test Date", type: .test),
-        CalendarMilestone(date: "2027-07-10", title: "ACT Test Date", type: .test),
-
-        // NCAA_DEADLINES_2026 (1)
-        CalendarMilestone(date: "2026-04-01", title: "NCAA Eligibility Center Registration - Juniors", type: .deadline,
-            url: "https://www.eligibilitycenter.org/",
-            description: "Register with NCAA to begin eligibility evaluation", division: "D1"),
-
-        // NAIA_DEADLINES_2026 (1)
-        CalendarMilestone(date: "2026-09-01", title: "NAIA Eligibility Center Registration", type: .deadline,
-            url: "https://www.playnaia.org/", description: "Register with NAIA eligibility center", division: "NAIA"),
-
-        // COLLEGE_APPLICATION_DEADLINES_2026 (6, incl. FAFSA Opens)
-        CalendarMilestone(date: "2026-10-01", title: "FAFSA Opens", type: .application,
-            url: "https://studentaid.gov/h/apply-for-aid/fafsa",
-            description: "Free Application for Federal Student Aid opens for 2027-28 school year"),
-        CalendarMilestone(date: "2026-11-01", title: "Early Decision Deadline (Early)", type: .application,
-            description: "Most early decision deadlines for senior fall"),
-        CalendarMilestone(date: "2026-11-15", title: "Early Action Deadline", type: .application,
-            description: "Most early action deadlines"),
-        CalendarMilestone(date: "2027-01-01", title: "Regular Decision Deadline (Most Selective)", type: .application,
-            description: "Most selective schools' regular decision deadline"),
-        CalendarMilestone(date: "2027-01-15", title: "Regular Decision Deadline (Typical)", type: .application,
-            description: "Most schools' regular decision deadline"),
-        CalendarMilestone(date: "2027-02-01", title: "Regular Decision Deadline (Latest)", type: .application,
-            description: "Latest regular decision deadlines for selective schools"),
-    ]
+    // D3, NAIA and junior colleges have no NCAA recruiting calendar, so there is none here.
 }

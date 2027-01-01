@@ -1,14 +1,16 @@
 import SwiftUI
 
-/// Dashboard widget showing the athlete's sport-specific NCAA recruiting
-/// calendar: the current (most-restrictive) period, upcoming milestones, a
-/// Men's/Women's toggle for gender-split sports with unresolved gender, an
-/// FBS/FCS toggle for Football, the source-citation disclaimer (L6a), and a
-/// staleness banner once the dataset's season has ended (L6b).
+/// Dashboard widget showing what coaches can do right now on the athlete's sport calendar, upcoming milestones,
+/// a Men's/Women's or FBS/FCS choice when the profile can't tell them apart, the source-citation disclaimer
+/// (L6a), and a staleness banner once the dataset's season has ended (L6b). Rules come from `RecruitingRules`.
 struct RecruitingCalendarWidget: View {
   let sport: String?
   let gender: String?
-  var division: String = "D1"
+  /// Whose profile this is: the athlete's family (one family is one athlete), never the viewer's own record.
+  /// No default, so no screen can leave it out.
+  let familyUnitId: String?
+  /// Home and Timeline are about the athlete, not one school, so they show the Division I calendar.
+  var division: Division? = .d1
   /// Family-scoped user deadlines to merge into the "Upcoming" list alongside
   /// NCAA-calendar milestones, so the widget shows the same unified timeline
   /// as `CalendarView`. Empty by default — callers that don't have
@@ -30,70 +32,38 @@ struct RecruitingCalendarWidget: View {
   /// title and chrome.
   var showHeader: Bool = true
 
-  /// Men's/Women's toggle for gender-split sports with unresolved gender.
-  /// Defaults to men's, matching `RecruitingCalendar.resolveKey`'s own default.
-  @State private var showsWomens = false
-  /// FBS/FCS toggle for Football. Defaults to FBS, matching
-  /// `RecruitingCalendar.resolveKey`'s own default.
-  @State private var showsFCS = false
-
-  private static let todayFormatter: DateFormatter = {
-    let formatter = DateFormatter()
-    formatter.dateFormat = "yyyy-MM-dd"
-    formatter.calendar = Calendar(identifier: .gregorian)
-    formatter.timeZone = TimeZone.current
-    formatter.locale = Locale(identifier: "en_US_POSIX")
-    return formatter
-  }()
+  /// Neither choice starts selected: a guess would show one team's dates as the other's.
+  @State private var pickedGender: String?
+  @State private var pickedSubdivision: FootballSubdivision?
+  /// The last family seen, kept while the id is briefly unknown so that only another athlete's id drops a pick.
+  @State private var lastFamilyUnitId: String?
 
   private var todayISO: String {
-    Self.todayFormatter.string(from: now)
+    RecruitingCalendar.localDay(of: now)
   }
 
-  private var isGenderSplitSport: Bool {
-    guard let sport else { return false }
-    return RecruitingCalendar.genderSplitSports[sport] != nil
-  }
-
-  /// Gender is "unresolved" for the purposes of showing a toggle when it's
-  /// nil or anything other than the two values the resolver treats as
-  /// authoritative ("male"/"female").
-  private var isGenderUnresolved: Bool {
-    guard let gender else { return true }
-    let normalized = gender.lowercased()
-    return normalized != "male" && normalized != "female"
-  }
-
-  private var showsGenderToggle: Bool {
-    isGenderSplitSport && isGenderUnresolved
-  }
-
-  private var isFootball: Bool {
-    sport == "Football"
+  /// What the profile alone can't answer, so the choice stays on screen after a pick.
+  private var missingFromProfile: MissingDetail? {
+    if case .missing(let detail) = RecruitingCalendar.periodStatus(
+      sport: sport, division: division, gender: gender, day: todayISO
+    ) {
+      return detail
+    }
+    return nil
   }
 
   private var effectiveGender: String? {
-    if showsGenderToggle {
-      return showsWomens ? "female" : "male"
-    }
-    return gender
+    missingFromProfile == .gender ? pickedGender : gender
   }
 
-  private var effectiveFootballSubdivision: String? {
-    isFootball ? (showsFCS ? "FCS" : "FBS") : nil
-  }
-
-  private var calendar: SportCalendar {
-    RecruitingCalendar.calendar(
+  private var status: PeriodStatus {
+    RecruitingCalendar.periodStatus(
       sport: sport,
       division: division,
       gender: effectiveGender,
-      footballSubdivision: effectiveFootballSubdivision
+      footballSubdivision: pickedSubdivision,
+      day: todayISO
     )
-  }
-
-  private var current: RecruitingPeriod? {
-    Self.currentPeriod(in: calendar.periods, todayISO: todayISO)
   }
 
   private var upcomingMilestones: [CalendarMilestone] {
@@ -102,7 +72,7 @@ struct RecruitingCalendarWidget: View {
       sport: sport,
       division: division,
       gender: effectiveGender,
-      footballSubdivision: effectiveFootballSubdivision,
+      footballSubdivision: pickedSubdivision?.rawValue,
       graduationYear: graduationYear
     )
     guard !userDeadlines.isEmpty else { return systemMilestones }
@@ -119,52 +89,42 @@ struct RecruitingCalendarWidget: View {
       .sorted { $0.date < $1.date }
   }
 
-  private var isDatasetStale: Bool {
-    Self.isStale(todayISO: todayISO)
-  }
-
-  /// Selects the current period covering `todayISO`: the *most restrictive*
-  /// period when multiple overlap (severity `recruitingShutdown > dead >
-  /// evaluation > quiet > contact`), tie-broken by shortest span. Pure/static
-  /// so it's directly testable without standing up the view.
-  static func currentPeriod(
-    in periods: [RecruitingPeriod],
-    todayISO: String
-  ) -> RecruitingPeriod? {
-    let severity: [PeriodType: Int] = [
-      .recruitingShutdown: 4,
-      .dead: 3,
-      .evaluation: 2,
-      .quiet: 1,
-      .contact: 0,
-    ]
-    let covering = periods.filter { todayISO >= $0.start && todayISO <= $0.end }
-    return covering.max { lhs, rhs in
-      let lhsSeverity = severity[lhs.type] ?? 0
-      let rhsSeverity = severity[rhs.type] ?? 0
-      if lhsSeverity != rhsSeverity { return lhsSeverity < rhsSeverity }
-      // Tie-break: shortest span wins (is "more current"/most-specific).
-      let lhsSpan = span(of: lhs)
-      let rhsSpan = span(of: rhs)
-      return lhsSpan > rhsSpan
-    }
-  }
-
-  private static func span(of period: RecruitingPeriod) -> Int {
-    guard
-      let start = todayFormatter.date(from: period.start),
-      let end = todayFormatter.date(from: period.end)
-    else { return .max }
-    return Calendar(identifier: .gregorian).dateComponents([.day], from: start, to: end).day ?? .max
-  }
-
   /// True once `todayISO` is past the dataset's season end — the widget
   /// shows the L6b staleness banner in this state.
   static func isStale(todayISO: String) -> Bool {
     todayISO > RecruitingCalendarData.seasonEnd
   }
 
+  /// What to say when there is no period to show, so the widget never leaves a blank or borrows another calendar.
+  static func message(for status: PeriodStatus, sport: String?) -> String? {
+    let sportName = (sport ?? "").lowercased()
+    switch status {
+    case .period:
+      return nil
+    case .noCalendar(let division):
+      return RecruitingRules.divisionNote(division)
+    case .noInformation:
+      return RecruitingRules.divisionNote(.juco)
+    case .outsideSeason:
+      return String(localized: "We don't have this season's dates yet. Check the NCAA's site for the current period.")
+    case .unlistedDay(let next, _):
+      let base = String(localized: "The NCAA doesn't set a period for this sport today.")
+      guard let next else { return base }
+      let label = RecruitingRules.rule(for: next.type).label
+      return base + " " + String(localized: "Next: \(label), starting \(DateFormatting.isoDateString(next.start)).")
+    case .missing(.division):
+      return String(localized: "We don't know the division, so there's no recruiting calendar to show.")
+    case .missing(.sport):
+      return String(localized: "Add the athlete's sport in their profile to see the recruiting calendar.")
+    case .missing(.gender):
+      return String(localized: "Men's and women's \(sportName) have different dates. Which team?")
+    case .missing(.subdivision):
+      return String(localized: "FBS and FCS football have different dates. Which one?")
+    }
+  }
+
   var body: some View {
+    let status = status
     VStack(alignment: .leading, spacing: 12) {
       if showHeader {
         Text("Recruiting calendar")
@@ -174,53 +134,30 @@ struct RecruitingCalendarWidget: View {
         Divider()
       }
 
-      if showsGenderToggle {
-        Picker(String(localized: "Team"), selection: $showsWomens) {
-          Text("Men's").tag(false)
-          Text("Women's").tag(true)
+      if missingFromProfile == .gender {
+        Picker(String(localized: "Team"), selection: $pickedGender) {
+          Text("Men's").tag(String?.some("male"))
+          Text("Women's").tag(String?.some("female"))
         }
         .pickerStyle(.segmented)
         .accessibilityLabel(String(localized: "Men's or Women's calendar"))
       }
 
-      if isFootball {
-        Picker(String(localized: "Subdivision"), selection: $showsFCS) {
-          Text("FBS").tag(false)
-          Text("FCS").tag(true)
+      if missingFromProfile == .subdivision {
+        Picker(String(localized: "Subdivision"), selection: $pickedSubdivision) {
+          ForEach(FootballSubdivision.allCases, id: \.self) { subdivision in
+            Text(subdivision.rawValue).tag(FootballSubdivision?.some(subdivision))
+          }
         }
         .pickerStyle(.segmented)
         .accessibilityLabel(String(localized: "FBS or FCS calendar"))
       }
 
-      if isDatasetStale {
-        HStack(alignment: .top, spacing: 8) {
-          Image(systemName: "exclamationmark.triangle.fill")
-            .foregroundStyle(Color.orange)
-            .accessibilityHidden(true)
-          Text("This calendar is for the \(RecruitingCalendarData.season) season, which has ended. Dates for the next season have not been verified yet.")
-            .font(.brand(.caption))
-            .foregroundStyle(Color.secondaryText)
-        }
-        .padding(.vertical, 4)
+      if Self.isStale(todayISO: todayISO), status.context != nil {
+        staleBanner
       }
 
-      if let current {
-        VStack(alignment: .leading, spacing: 4) {
-          Text("Right now")
-            .font(.brand(.caption))
-            .foregroundStyle(Color.secondaryText)
-          Text(periodLabel(for: current.type))
-            .font(.brand(.subheadline, weight: .semibold))
-          Text(current.description)
-            .font(.brand(.caption))
-            .foregroundStyle(Color.secondaryText)
-        }
-      } else {
-        Text("No recruiting-period data available for today")
-          .font(.brand(.caption))
-          .foregroundStyle(Color.secondaryText)
-          .padding(.vertical)
-      }
+      currentPeriod(status)
 
       VStack(alignment: .leading, spacing: 6) {
         Text("Upcoming")
@@ -229,8 +166,81 @@ struct RecruitingCalendarWidget: View {
         UpcomingMilestonesWidget(milestones: upcomingMilestones)
       }
 
-      Divider()
+      sources(status)
+    }
+    .cardChrome(enabled: showHeader)
+    // A pick made for one athlete or sport must not carry over to another. Two athletes can share a sport and a
+    // saved gender, so the athlete is watched too.
+    .onChange(of: familyUnitId, initial: true) { _, family in
+      guard let family else { return }
+      if let lastFamilyUnitId, lastFamilyUnitId != family {
+        pickedGender = nil
+        pickedSubdivision = nil
+      }
+      lastFamilyUnitId = family
+    }
+    .onChange(of: sport) {
+      pickedGender = nil
+      pickedSubdivision = nil
+    }
+    .onChange(of: gender) {
+      pickedGender = nil
+    }
+  }
 
+  @ViewBuilder
+  private func currentPeriod(_ status: PeriodStatus) -> some View {
+    if case .period(let current, _, let context) = status, let division {
+      let rule = RecruitingRules.rule(for: current.type)
+      let allowed = RecruitingRules.activityPermissions(
+        type: current.type.rawValue, day: todayISO,
+        calendarKey: context.calendarKey, graduationYear: graduationYear
+      )
+      VStack(alignment: .leading, spacing: 4) {
+        Text("Right now, \(RecruitingRules.divisionName(division))")
+          .font(.brand(.caption))
+          .foregroundStyle(Color.secondaryText)
+        Text(rule.label)
+          .font(.brand(.subheadline, weight: .semibold))
+        ForEach(allowed.isStricterThanPeriod ? allowed.notes : [rule.definition] + allowed.notes, id: \.self) { line in
+          Text(line)
+            .font(.brand(.caption))
+            .foregroundStyle(Color.secondaryText)
+        }
+      }
+      .fixedSize(horizontal: false, vertical: true)
+      .accessibilityElement(children: .combine)
+      .accessibilityIdentifier("recruiting-calendar-period")
+    } else if let message = Self.message(for: status, sport: sport) {
+      Text(message)
+        .font(.brand(.subheadline))
+        .foregroundStyle(Color.secondaryText)
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityIdentifier("recruiting-calendar-message")
+    }
+  }
+
+  @ViewBuilder
+  private var staleBanner: some View {
+    HStack(alignment: .top, spacing: 8) {
+      Image(systemName: "exclamationmark.triangle.fill")
+        .foregroundStyle(Color.orange)
+        .accessibilityHidden(true)
+      Text("""
+        This calendar is for the \(RecruitingCalendarData.season) season, which has ended. \
+        Dates for the next season have not been verified yet.
+        """)
+        .font(.brand(.caption))
+        .foregroundStyle(Color.secondaryText)
+    }
+    .padding(.vertical, 4)
+  }
+
+  /// The NCAA calendar the dates came from, or the rules of a division that has no calendar.
+  @ViewBuilder
+  private func sources(_ status: PeriodStatus) -> some View {
+    if let calendar = status.context?.calendar {
+      Divider()
       VStack(alignment: .leading, spacing: 4) {
         Text("Based on NCAA \(RecruitingCalendarData.season), verified \(calendar.verifiedOn) — confirm with your compliance office")
           .font(.brand(.caption2))
@@ -240,27 +250,11 @@ struct RecruitingCalendarWidget: View {
             .font(.brand(.caption2))
         }
       }
-    }
-    .cardChrome(enabled: showHeader)
-    // Reset the self-select toggles if the athlete's sport/gender changes under
-    // a live instance, so a stale Women's/FCS selection can't carry over to a
-    // sport where it no longer applies.
-    .onChange(of: sport) {
-      showsWomens = false
-      showsFCS = false
-    }
-    .onChange(of: gender) {
-      showsWomens = false
-    }
-  }
-
-  private func periodLabel(for type: PeriodType) -> String {
-    switch type {
-    case .recruitingShutdown: return String(localized: "Recruiting shutdown")
-    case .dead: return String(localized: "Dead period")
-    case .evaluation: return String(localized: "Evaluation period")
-    case .quiet: return String(localized: "Quiet period")
-    case .contact: return String(localized: "Contact period")
+    } else if case .noCalendar(let division) = status,
+              let source = RecruitingRules.divisionSource(division), let url = URL(string: source.url) {
+      Divider()
+      Link(source.label, destination: url)
+        .font(.brand(.caption2))
     }
   }
 }
@@ -284,6 +278,6 @@ private extension View {
 }
 
 #Preview {
-  RecruitingCalendarWidget(sport: "Baseball", gender: "male")
+  RecruitingCalendarWidget(sport: "Baseball", gender: "male", familyUnitId: nil)
     .padding()
 }

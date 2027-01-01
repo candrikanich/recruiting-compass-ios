@@ -25,10 +25,11 @@ const generic = await importFromWeb("utils/ncaaRecruitingCalendar.ts");
 
 const fixture = {
   season: data.SEASON,
+  seasonStart: data.SEASON_START,
   seasonEnd: (data.SEASON_END as Date).toISOString().slice(0, 10),
   d1Calendars: data.D1_CALENDARS,
   d2AllSports: data.D2_ALL_SPORTS,
-  d3Fallback: data.D3_FALLBACK,
+  d2Football: data.D2_FOOTBALL,
   // Same lists, same order, as resolver.ts's GENERIC_MILESTONES.
   genericMilestones: [
     ...generic.SAT_TEST_DATES_2026,

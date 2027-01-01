@@ -163,4 +163,14 @@ final class FaqEntryTests: XCTestCase {
       }
     }
   }
+
+  /// Word for word with web `components/Help/faqEntries.ts`.
+  func test_calendarsAnswerMatchesWeb() {
+    XCTAssertEqual(
+      FaqEntries.all.first { $0.id == "calendars" }?.answer,
+      "Each school's page shows what coaches there can do right now, based on the official 2026-27 NCAA calendars "
+        + "for Division I and II. Division III and the NAIA have no recruiting calendar, but contact rules still apply. "
+        + "We don't have calendar information for junior colleges. Always confirm dates with the NCAA or the school "
+        + "before acting on them.")
+  }
 }
