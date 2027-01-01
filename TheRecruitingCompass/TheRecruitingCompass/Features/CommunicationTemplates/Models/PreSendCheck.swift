@@ -226,13 +226,10 @@ struct PreSendCheck {
   /// A date with no year means the closest one: in December, "Jan 12" is next month.
   private func isPast(month: String, day: Int, year: String?) -> Bool {
     let number = (Self.months.firstIndex(of: String(month.prefix(3))) ?? 0) + 1
-    func distance(_ year: Int) -> Int? {
-      MessageGoal.daysBetween(today, String(format: "%04d-%02d-%02d", year, number, day))
-    }
-    if let year = year.flatMap(Int.init) { return (distance(year) ?? 0) < 0 }
-    let thisYear = Int(today.prefix(4)) ?? 0
-    let closest = [thisYear - 1, thisYear, thisYear + 1].compactMap(distance).min { abs($0) < abs($1) }
-    return (closest ?? 0) < 0
+    let date = year.flatMap(Int.init).map { WrittenDay.date(year: $0, month: number, day: day) }
+      ?? WrittenDay.closest(month: number, day: day, today: today)
+    guard let date, let now = WrittenDay.date(today) else { return false }
+    return date < now
   }
 
   /// Dates that are over. A range is over when its last day is.

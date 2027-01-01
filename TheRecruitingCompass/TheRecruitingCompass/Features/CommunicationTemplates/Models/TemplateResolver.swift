@@ -201,7 +201,8 @@ enum TemplateResolver {
     if values["position"] == nil {
       values["position"] = ctx.authored["position"].nonBlankTrimmed
     }
-    values.merge(TemplateComputed.eventDetailValues(ctx.selectedEvent, typed: ctx.authored)) { _, event in event }
+    let event = TemplateComputed.eventDetailValues(ctx.selectedEvent, typed: ctx.authored, now: ctx.now)
+    values.merge(event) { _, event in event }
     return values
   }
 }
