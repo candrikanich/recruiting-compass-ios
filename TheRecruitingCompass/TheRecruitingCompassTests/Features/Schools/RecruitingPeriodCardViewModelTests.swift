@@ -136,18 +136,25 @@ final class RecruitingPeriodCardViewModelTests: XCTestCase {
     XCTAssertEqual(model.phase(for: first), .loading)
   }
 
+  /// The second read is still in flight, so nothing but the request check keeps the first failure off screen.
   func test_aLateFailureForTheFirstAthlete_doesNotReplaceTheSecond() async {
-    let gate = AsyncGate(blockedEntries: 1)
-    preferences.gate = gate
+    let firstGate = AsyncGate()
+    let secondGate = AsyncGate()
+    preferences.gates = ["first": firstGate, "second": secondGate]
     preferences.failingUsers = ["first"]
     let slow = Task { await model.load(first) }
-    let isHeld = await gate.untilEntered()
-    XCTAssertTrue(isHeld)
+    let isFirstHeld = await firstGate.untilEntered()
+    XCTAssertTrue(isFirstHeld)
+    let next = Task { await model.load(second) }
+    let isSecondHeld = await secondGate.untilEntered()
+    XCTAssertTrue(isSecondHeld)
 
-    await model.load(second)
-    gate.open()
+    firstGate.open()
     await slow.value
+    XCTAssertEqual(model.phase(for: second), .loading)
 
+    secondGate.open()
+    await next.value
     XCTAssertEqual(model.phase(for: second), .loaded(softball, []))
   }
 
@@ -231,12 +238,13 @@ private final class PeriodPreferences: PreferenceManaging, @unchecked Sendable {
   var isFailing = false
   var failingUsers: Set<String> = []
   var gate: AsyncGate?
+  var gates: [String: AsyncGate] = [:]
   private(set) var requested: [String?] = []
 
   @MainActor
   func fetchPreferences<T: Codable>(category: PreferenceCategory, userId: String?) async throws -> T? {
     requested.append(userId)
-    await gate?.wait()
+    await (gates[userId ?? ""] ?? gate)?.wait()
     if isFailing || failingUsers.contains(userId ?? "") { throw URLError(.notConnectedToInternet) }
     guard let athlete = athletes[userId ?? ""] else { return nil }
     var details = PlayerDetails.default
