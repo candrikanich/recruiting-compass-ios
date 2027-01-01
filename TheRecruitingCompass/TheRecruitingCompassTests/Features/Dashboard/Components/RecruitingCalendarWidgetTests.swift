@@ -66,4 +66,11 @@ final class RecruitingCalendarWidgetTests: XCTestCase {
       message(sport: "Tennis", day: "2026-10-15"),
       "The NCAA doesn't set a period for this sport today. Next: Dead period, starting Nov 9, 2026.")
   }
+
+  func test_message_anUnlistedDayWithNothingAfterItNamesNoNextPeriod() {
+    let context = CalendarContext(calendar: RecruitingCalendar.calendarFor(key: .other), calendarKey: .other)
+    XCTAssertEqual(
+      RecruitingCalendarWidget.message(for: .unlistedDay(next: nil, context), sport: "Tennis"),
+      "The NCAA doesn't set a period for this sport today.")
+  }
 }

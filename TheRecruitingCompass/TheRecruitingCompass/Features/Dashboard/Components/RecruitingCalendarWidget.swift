@@ -6,6 +6,9 @@ import SwiftUI
 struct RecruitingCalendarWidget: View {
   let sport: String?
   let gender: String?
+  /// Whose profile this is: the athlete's family (one family is one athlete), never the viewer's own record.
+  /// No default, so no screen can leave it out.
+  let familyUnitId: String?
   /// Home and Timeline are about the athlete, not one school, so they show the Division I calendar.
   var division: Division? = .d1
   /// Family-scoped user deadlines to merge into the "Upcoming" list alongside
@@ -32,6 +35,8 @@ struct RecruitingCalendarWidget: View {
   /// Neither choice starts selected: a guess would show one team's dates as the other's.
   @State private var pickedGender: String?
   @State private var pickedSubdivision: FootballSubdivision?
+  /// The last family seen, kept while the id is briefly unknown so that only another athlete's id drops a pick.
+  @State private var lastFamilyUnitId: String?
 
   private var todayISO: String {
     RecruitingCalendar.localDay(of: now)
@@ -164,7 +169,16 @@ struct RecruitingCalendarWidget: View {
       sources(status)
     }
     .cardChrome(enabled: showHeader)
-    // A pick made for one athlete or sport must not carry over to another.
+    // A pick made for one athlete or sport must not carry over to another. Two athletes can share a sport and a
+    // saved gender, so the athlete is watched too.
+    .onChange(of: familyUnitId, initial: true) { _, family in
+      guard let family else { return }
+      if let lastFamilyUnitId, lastFamilyUnitId != family {
+        pickedGender = nil
+        pickedSubdivision = nil
+      }
+      lastFamilyUnitId = family
+    }
     .onChange(of: sport) {
       pickedGender = nil
       pickedSubdivision = nil
@@ -264,6 +278,6 @@ private extension View {
 }
 
 #Preview {
-  RecruitingCalendarWidget(sport: "Baseball", gender: "male")
+  RecruitingCalendarWidget(sport: "Baseball", gender: "male", familyUnitId: nil)
     .padding()
 }

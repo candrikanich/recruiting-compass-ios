@@ -10,6 +10,7 @@ struct TimelineGuidanceView: View {
   let viewModel: TimelineViewModel
   let sport: String?
   let gender: String?
+  let familyUnitId: String?
   let graduationYear: Int?
   let onSelectTask: (String) -> Void
 
@@ -43,6 +44,7 @@ struct TimelineGuidanceView: View {
           RecruitingCalendarWidget(
             sport: sport,
             gender: gender,
+            familyUnitId: familyUnitId,
             graduationYear: graduationYear,
             showHeader: false
           )

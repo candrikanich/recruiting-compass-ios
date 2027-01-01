@@ -108,4 +108,143 @@ final class RecruitingCalendarUITests: XCTestCase {
     // One line at this size is about 60pt; the whole sentence needs several.
     XCTAssertGreaterThan(text.frame.height, 150)
   }
+
+  /// Picks a team, changes the profile under the widget, and expects the question again with nothing picked.
+  private func assertAsksAgain(
+    _ app: XCUIApplication, pick: String, after changes: [String], _ note: String,
+    file: StaticString = #filePath, line: UInt = #line
+  ) {
+    XCTAssertTrue(app.buttons[pick].waitForExistence(timeout: 5), note, file: file, line: line)
+    app.buttons[pick].tap()
+    XCTAssertTrue(period(app).waitForExistence(timeout: 5), note, file: file, line: line)
+
+    changes.forEach { app.buttons[$0].tap() }
+
+    XCTAssertTrue(message(app).waitForExistence(timeout: 5), note, file: file, line: line)
+    XCTAssertFalse(period(app).exists, note, file: file, line: line)
+    XCTAssertFalse(app.buttons[pick].isSelected, note, file: file, line: line)
+  }
+
+  @MainActor
+  func test_aTeamPickDoesNotCarryOverToAnotherAthlete() {
+    assertAsksAgain(launch("unknown-gender"), pick: "Women's", after: ["Second athlete"], "switch")
+  }
+
+  @MainActor
+  func test_aSubdivisionPickDoesNotCarryOverToAnotherAthlete() {
+    assertAsksAgain(launch("football"), pick: "FCS", after: ["Second athlete"], "switch")
+  }
+
+  @MainActor
+  func test_aPickDoesNotCarryOverWhenTheFamilyIsBrieflyUnknownBetweenAthletes() {
+    assertAsksAgain(launch("football"), pick: "FCS", after: ["No family", "Second athlete"], "through nil")
+  }
+
+  /// The family id arriving, or dropping and coming back for the same athlete, keeps what the person picked.
+  @MainActor
+  func test_aPickSurvivesTheFamilyLoading() {
+    let app = launch("football-loading")
+    XCTAssertTrue(app.buttons["FCS"].waitForExistence(timeout: 5))
+    app.buttons["FCS"].tap()
+    XCTAssertTrue(period(app).waitForExistence(timeout: 5))
+
+    for change in ["First athlete", "No family", "First athlete"] {
+      app.buttons[change].tap()
+
+      XCTAssertTrue(period(app).exists, change)
+      XCTAssertTrue(app.buttons["FCS"].isSelected, change)
+    }
+
+    app.buttons["Second athlete"].tap()
+
+    XCTAssertTrue(message(app).waitForExistence(timeout: 5))
+    XCTAssertFalse(period(app).exists)
+  }
+
+  @MainActor
+  func test_aPickDoesNotSurviveAChangeOfSport() {
+    assertAsksAgain(
+      launch("unknown-gender"), pick: "Women's", after: ["Play baseball", "Play lacrosse"], "team, sport changed")
+    assertAsksAgain(
+      launch("football"), pick: "FCS", after: ["Play baseball", "Play football"], "subdivision, sport changed")
+  }
+
+  @MainActor
+  func test_aTeamPickDoesNotSurviveAChangeOfSavedGender() {
+    assertAsksAgain(launch("unknown-gender"), pick: "Women's", after: ["Save gender", "Clear gender"], "gender")
+  }
+
+  private func periodText(_ scenario: String) -> String {
+    let app = launch(scenario)
+    XCTAssertTrue(period(app).waitForExistence(timeout: 5), scenario)
+    return period(app).label
+  }
+
+  @MainActor
+  func test_aSportsStricterRuleReplacesThePeriodsDefinition() {
+    let july = periodText("womens-basketball-july")
+    XCTAssertTrue(july.contains("Evaluation period"), july)
+    XCTAssertTrue(july.contains("coaches can't call, message or talk with you or your family"), july)
+    XCTAssertFalse(july.contains("talk with you in person on their own campus"), july)
+
+    let september = periodText("mens-lacrosse-september")
+    XCTAssertTrue(september.contains("Contact period"), september)
+    XCTAssertTrue(september.contains("lacrosse coaches can't watch athletes compete"), september)
+    XCTAssertFalse(september.contains("watch you compete, and call"), september)
+  }
+
+  @MainActor
+  func test_womensBasketballOffCampusRuleDependsOnTheGraduationYear() {
+    let limit = "off campus only once you're a senior"
+    let definition = "watch you compete, and call or message you"
+
+    let junior = periodText("womens-basketball-junior")
+    XCTAssertTrue(junior.contains(limit), junior)
+    XCTAssertFalse(junior.contains(definition), junior)
+
+    let senior = periodText("womens-basketball-senior")
+    XCTAssertFalse(senior.contains(limit), senior)
+    XCTAssertTrue(senior.contains(definition), senior)
+  }
+
+  /// A limit that forbids nothing is added to the definition, not put in its place.
+  @MainActor
+  func test_aSportsExtraNoteIsShownWithThePeriodsDefinition() {
+    let text = periodText("softball-august")
+
+    XCTAssertTrue(text.contains("they can only talk with you in person on their own campus"), text)
+    XCTAssertTrue(text.contains("only be allowed at certain events"), text)
+  }
+
+  @MainActor
+  func test_aFreshmanIsNotShownApplicationDeadlines() {
+    let deadline = "Regular Decision Deadline (Typical)"
+    let anyone = launch("d1")
+    XCTAssertTrue(anyone.staticTexts[deadline].waitForExistence(timeout: 5))
+
+    let freshman = launch("freshman")
+    XCTAssertFalse(freshman.staticTexts[deadline].exists)
+  }
+
+  @MainActor
+  func test_theSeasonEndedNoteShowsOnlyWhereThereIsACalendar() {
+    let ended = NSPredicate(format: "label CONTAINS %@", "season, which has ended")
+
+    let divisionOne = launch("after-season")
+    XCTAssertTrue(divisionOne.staticTexts.matching(ended).firstMatch.waitForExistence(timeout: 5))
+
+    let divisionThree = launch("d3-after-season")
+    XCTAssertTrue(message(divisionThree).waitForExistence(timeout: 5))
+    XCTAssertFalse(divisionThree.staticTexts.matching(ended).firstMatch.exists)
+  }
+
+  @MainActor
+  func test_divisionsWithoutACalendarLinkToTheirRules() {
+    for (scenario, title) in ["d3": "NCAA rules", "naia": "NAIA guide"] {
+      let app = launch(scenario)
+
+      XCTAssertTrue(
+        app.links[title].waitForExistence(timeout: 5) || app.buttons[title].exists, scenario)
+    }
+  }
 }
