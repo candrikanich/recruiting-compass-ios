@@ -330,6 +330,58 @@ struct NuxProgressTests {
     #expect(decoded.checklist.allCompleteAt == nil)
   }
 
+  private func decodeStored(_ json: String) throws -> NuxProgress {
+    let decoder = JSONDecoder()
+    decoder.dateDecodingStrategy = .iso8601
+    return try decoder.decode(NuxProgress.self, from: Data(json.utf8))
+  }
+
+  // ios#1113: `{}` is the column default, so it is what every new account starts with.
+  @Test(arguments: [
+    "{}",
+    #"{"version":1}"#,
+    #"{"checklist":{}}"#,
+    #"{"checklist":null}"#,
+    #"{"version":1,"checklist":{"items":null}}"#
+  ])
+  func decodesUnstartedProgressAsEmpty(json: String) throws {
+    #expect(try decodeStored(json) == .empty)
+  }
+
+  @Test func decodesPartialChecklistWithoutLosingWhatIsThere() throws {
+    let decoded = try decodeStored(#"{"checklist":{"dismissedAt":"2026-12-01T00:00:00Z"}}"#)
+
+    #expect(decoded.checklist.dismissedAt != nil)
+    #expect(decoded.checklist.items.isEmpty)
+  }
+
+  @Test func storedProgressStillDecodesInFull() throws {
+    let decoded = try decodeStored("""
+    {"version":2,
+     "checklist":{"items":{"sport":{"completed":true,"completedAt":"2026-12-01T00:00:00Z"}},
+                  "dismissedAt":"2026-12-02T00:00:00Z","allCompleteAt":"2026-12-03T00:00:00Z"},
+     "firstVisits":{"dashboard":"2026-12-04T00:00:00Z"},
+     "dismissals":{"push_priming":"2026-12-05T00:00:00Z"},
+     "profileCompletion":{"completedAt":"2026-12-06T00:00:00Z"}}
+    """)
+    let day = { (number: Int) in try Date("2026-12-0\(number)T00:00:00Z", strategy: .iso8601) }
+
+    #expect(decoded == NuxProgress(
+      version: 2,
+      checklist: NuxChecklist(
+        items: ["sport": NuxChecklistItem(completed: true, completedAt: try day(1))],
+        dismissedAt: try day(2), allCompleteAt: try day(3)),
+      firstVisits: ["dashboard": try day(4)],
+      dismissals: ["push_priming": try day(5)],
+      profileCompletion: NuxProfileCompletion(completedAt: try day(6))
+    ))
+  }
+
+  @Test func malformedProgressStillFailsToDecode() {
+    #expect(throws: DecodingError.self) { try decodeStored(#"{"version":"one","checklist":{"items":{}}}"#) }
+    #expect(throws: DecodingError.self) { try decodeStored(#"{"version":1,"checklist":{"items":[]}}"#) }
+  }
+
   @Test func codableRoundTripPreservesNewFields() throws {
     var progress = NuxProgress.empty
     for key in NuxChecklistKey.allCases { progress.completeItem(key) }
