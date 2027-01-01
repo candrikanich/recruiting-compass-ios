@@ -726,7 +726,7 @@ enum RecruitingCalendarData {
                 description: "Dead Period — NCAA Beach Volleyball Championship; coaches may evaluate at one event on one day within 30 miles of the championship",
                 confidence: .MEDIUM),
             RecruitingPeriod(type: .contact, start: "2027-05-29", end: "2027-07-31",
-                description: "Contact Period", confidence: .MEDIUM),
+                description: "Contact Period", confidence: .MEDIUM)
         ],
         milestones: [],
         source: "https://s3.us-east-2.amazonaws.com/sidearm.nextgen.sites/ualbanysports.com/"

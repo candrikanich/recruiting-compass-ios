@@ -39,7 +39,7 @@ extension RecruitingCalendarData {
             RecruitingPeriod(type: .dead, start: "2027-05-29", end: "2027-05-31",
                 description: "Dead Period", confidence: .HIGH),
             RecruitingPeriod(type: .contact, start: "2027-06-01", end: "2027-07-31",
-                description: "Contact Period", confidence: .HIGH),
+                description: "Contact Period", confidence: .HIGH)
         ],
         milestones: [],
         source: "\(bucket)/\(season)D2Rec_RecruitingCalendar_AllSports.pdf",
