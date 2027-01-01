@@ -4,7 +4,7 @@ import Foundation
 /// (contact-period rules differ per sport/gender/subdivision). `.Other` covers
 /// app sports that have no published NCAA recruiting calendar. Swift mirror of
 /// web `utils/recruitingCalendar/types.ts` `NcaaCalendarKey` — byte-identical
-/// 23-key set.
+/// 24-key set.
 enum NcaaCalendarKey: String, CaseIterable {
     case MBA, WSB, MBB, WBB, FBS, FCS, XCTF, WVB, MGO, MLA, WLA
     case other = "Other"
@@ -12,6 +12,7 @@ enum NcaaCalendarKey: String, CaseIterable {
     case OTHER_ROWING, OTHER_FIELDHOCKEY, OTHER_MWRESTLING, OTHER_WWRESTLING
     case otherWGYM = "OTHER_WGYM"
     case otherWGOLF = "OTHER_WGOLF"
+    case otherWBVB = "OTHER_WBVB"
 }
 
 /// One NCAA recruiting-period window. 5-type taxonomy (spike finding): baseball
@@ -19,7 +20,7 @@ enum NcaaCalendarKey: String, CaseIterable {
 /// correspondence at all) and has no `evaluation`; basketball/football use
 /// `evaluation`. Each sport's calendar uses only its real subset.
 /// `description` preserves the source legend's exact term.
-enum PeriodType: String {
+enum PeriodType: String, CaseIterable {
     case dead, quiet, contact, evaluation
     case recruitingShutdown = "recruiting_shutdown"
 }
@@ -78,7 +79,7 @@ struct SportCalendar {
 
 /// Sport-aware NCAA recruiting-calendar registry + resolver. Swift mirror of
 /// web `utils/recruitingCalendar/{calendarData,resolver}.ts` — byte-identical
-/// 23 calendars, resolver semantics, and query functions. Registry pattern
+/// 24 D1 calendars, resolver semantics, and query functions. Registry pattern
 /// mirrors `CanonicalPositions`/`MetricRegistry`: enum namespace + static data
 /// + thin static query functions.
 enum RecruitingCalendar {
@@ -90,7 +91,7 @@ enum RecruitingCalendar {
     private static let singleCalendarSports: [String: NcaaCalendarKey] = [
         "Baseball": .MBA,
         "Softball": .WSB,
-        "Volleyball": .WVB,
+        "Beach Volleyball": .otherWBVB,
         "Track & Field": .XCTF,
         "Cross Country": .XCTF,
         "Swimming": .OTHER_SWIM,
@@ -116,7 +117,7 @@ enum RecruitingCalendar {
     /// pass the athlete's real sport. "Tennis" has no published NCAA
     /// recruiting calendar of its own, so it resolves to the generic
     /// ``NcaaCalendarKey/Other`` track — the least-restrictive, lowest-surprise
-    /// default (matches the D2/D3 fallback calendars' own choice).
+    /// default.
     static let noSportFallback = "Tennis"
 
     private static func isMen(_ gender: String?) -> Bool {
@@ -144,6 +145,12 @@ enum RecruitingCalendar {
             return isMen(gender) ? .MGO : .otherWGOLF
         }
 
+        // Bylaw 13.17.12 is women's volleyball only; the NCAA lists men's under "Other Division I Sports".
+        // Unknown gender stays on the women's calendar, which is far more common.
+        if sport == "Volleyball" {
+            return gender?.lowercased() == "male" ? .other : .WVB
+        }
+
         if let split = genderSplitSports[sport] {
             return isMen(gender) ? split.men : split.women
         }
@@ -152,7 +159,7 @@ enum RecruitingCalendar {
             return single
         }
 
-        // Any remaining sport (currently: Tennis, Water Polo, Beach Volleyball,
+        // Any remaining sport (currently: Tennis, Water Polo,
         // and anything unrecognized) has no published NCAA recruiting calendar
         // and no sport-specific windows in the "Other" bundle — falls to the
         // generic Other default.
@@ -163,27 +170,26 @@ enum RecruitingCalendar {
         RecruitingCalendarData.d1Calendars[key]!
     }
 
-    /// Resolves the `SportCalendar` that governs a sport's recruiting rules
-    /// for a division. D2 and D3 use one shared calendar regardless of sport
-    /// (per the NCAA's own "All Other Sports" tracks); D1 resolves per-sport
-    /// via `resolveKey`.
+    /// The `SportCalendar` that governs a sport's recruiting rules for a division, or nil when there isn't
+    /// one: only D1 and D2 have a recruiting calendar, and a school with no division must not be treated as D1.
     static func calendar(
         sport: String?,
-        division: String,
+        division: Division?,
         gender: String? = nil,
         footballSubdivision: String? = nil
-    ) -> SportCalendar {
-        if division == "D2" { return RecruitingCalendarData.d2AllSports }
-        if division == "D3" { return RecruitingCalendarData.d3Fallback }
-
-        let key = resolveKey(sport: sport, gender: gender, footballSubdivision: footballSubdivision)
-        return calendarFor(key: key)
+    ) -> SportCalendar? {
+        switch division {
+        case .d1:
+            calendarFor(key: resolveKey(sport: sport, gender: gender, footballSubdivision: footballSubdivision))
+        case .d2:
+            sport == "Football" ? RecruitingCalendarData.d2Football : RecruitingCalendarData.d2AllSports
+        case .d3, .naia, .juco, nil:
+            nil
+        }
     }
 
-    /// `dead` and `recruiting_shutdown` periods both mean "no contact
-    /// permitted" (recruiting_shutdown is the stricter of the two — no
-    /// calls/texts/correspondence either — but both block contact, which is
-    /// what `isDeadPeriod` answers).
+    /// `dead` and `recruiting_shutdown` both rule out meeting in person, which is what `isDeadPeriod`
+    /// answers. Only a shutdown also stops calls and messages.
     private static let blockingTypes: Set<PeriodType> = [.dead, .recruitingShutdown]
 
     private static func isWithin(_ dateISO: String, _ period: RecruitingPeriod) -> Bool {
@@ -195,40 +201,39 @@ enum RecruitingCalendar {
     static func isDeadPeriod(
         _ dateISO: String,
         sport: String?,
-        division: String,
+        division: Division?,
         gender: String? = nil,
         footballSubdivision: String? = nil
     ) -> Bool {
         let cal = calendar(sport: sport, division: division, gender: gender, footballSubdivision: footballSubdivision)
-        return cal.periods.contains { blockingTypes.contains($0.type) && isWithin(dateISO, $0) }
+        return cal?.periods.contains { blockingTypes.contains($0.type) && isWithin(dateISO, $0) } ?? false
     }
 
     /// True if `dateISO` falls within a quiet period for `sport`/`division`.
     static func isQuietPeriod(
         _ dateISO: String,
         sport: String?,
-        division: String,
+        division: Division?,
         gender: String? = nil,
         footballSubdivision: String? = nil
     ) -> Bool {
         let cal = calendar(sport: sport, division: division, gender: gender, footballSubdivision: footballSubdivision)
-        return cal.periods.contains { $0.type == .quiet && isWithin(dateISO, $0) }
+        return cal?.periods.contains { $0.type == .quiet && isWithin(dateISO, $0) } ?? false
     }
 
-    /// Message describing the dead/shutdown period `dateISO` falls within, or
-    /// `nil` if `dateISO` is not in one.
+    /// What the dead or shutdown period on `dateISO` means, or `nil` if the day is in neither.
     static func deadPeriodMessage(
         _ dateISO: String,
         sport: String?,
-        division: String,
+        division: Division?,
         gender: String? = nil,
         footballSubdivision: String? = nil
     ) -> String? {
         let cal = calendar(sport: sport, division: division, gender: gender, footballSubdivision: footballSubdivision)
-        guard let period = cal.periods.first(where: { blockingTypes.contains($0.type) && isWithin(dateISO, $0) }) else {
-            return nil
-        }
-        return "Dead period - no recruiting contact permitted per NCAA rules (\(period.description))"
+        let blocking = (cal?.periods ?? []).filter { blockingTypes.contains($0.type) }
+        guard let period = strictestPeriod(in: blocking, on: dateISO) else { return nil }
+        let rule = RecruitingRules.rule(for: period.type)
+        return "\(rule.label). \(rule.definition)"
     }
 
     /// The next dead/recruiting-shutdown period starting on or after
@@ -236,12 +241,12 @@ enum RecruitingCalendar {
     static func nextDeadPeriod(
         _ dateISO: String,
         sport: String?,
-        division: String,
+        division: Division?,
         gender: String? = nil,
         footballSubdivision: String? = nil
     ) -> RecruitingPeriod? {
         let cal = calendar(sport: sport, division: division, gender: gender, footballSubdivision: footballSubdivision)
-        return cal.periods
+        return (cal?.periods ?? [])
             .filter { blockingTypes.contains($0.type) && $0.start >= dateISO }
             .sorted { $0.start < $1.start }
             .first
@@ -249,8 +254,8 @@ enum RecruitingCalendar {
 
     /// Same division-scoping web's `matchesDivision` uses: unscoped/"ALL" always
     /// matches; otherwise the milestone's `division` must equal the athlete's.
-    private static func matchesDivision(_ milestone: CalendarMilestone, _ division: String) -> Bool {
-        milestone.division == nil || milestone.division == division || milestone.division == "ALL"
+    private static func matchesDivision(_ milestone: CalendarMilestone, _ division: Division?) -> Bool {
+        milestone.division == nil || milestone.division == division?.rawValue || milestone.division == "ALL"
     }
 
     /// Upcoming milestones for `sport`/`division`, filtered by future date
@@ -262,11 +267,12 @@ enum RecruitingCalendar {
     static func upcomingMilestones(
         _ dateISO: String,
         sport: String?,
-        division: String,
+        division: Division?,
         gender: String? = nil,
         footballSubdivision: String? = nil,
         graduationYear: Int? = nil,
-        limit: Int = 5
+        limit: Int = 5,
+        includesSportCalendar: Bool = true
     ) -> [CalendarMilestone] {
         let cal = calendar(sport: sport, division: division, gender: gender, footballSubdivision: footballSubdivision)
         let genericForDivision = RecruitingCalendarData.genericMilestones.filter { matchesDivision($0, division) }
@@ -287,7 +293,7 @@ enum RecruitingCalendar {
         // sport-calendar milestones always surface so an athlete's signing / NCAA-period
         // dates aren't starved out by nearer generic dates.
         let cappedGeneric = genericForDivision.filter(passes).sorted { $0.date < $1.date }.prefix(limit)
-        let sportMilestones = cal.milestones.filter(passes)
+        let sportMilestones = includesSportCalendar ? (cal?.milestones ?? []).filter(passes) : []
 
         // Dedup coincident entries (date+title) so a sport milestone that happens to
         // match a generic one on the same day can't double. Generics come first, so

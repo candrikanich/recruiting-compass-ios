@@ -6,7 +6,7 @@ final class RecruitingCalendarGenericMilestonesTests: XCTestCase {
     // (e.g. a non-baseball/football sport), proving the merge is sport-agnostic.
     func testGenericMilestonesSurfaceForAnySport() {
         let result = RecruitingCalendar.upcomingMilestones(
-            "2026-01-01", sport: "soccer", division: "D1",
+            "2026-01-01", sport: "soccer", division: .d1,
             gender: "male", graduationYear: nil, limit: 50)
         XCTAssertTrue(result.contains { $0.type == .test && $0.title.contains("SAT") },
                       "SAT test dates should appear for any sport")
@@ -29,14 +29,14 @@ final class RecruitingCalendarGenericMilestonesTests: XCTestCase {
     // tagged "D1" and must only surface for D1 athletes.
     func testNCAAEligibilityEntryPresentForD1() {
         let result = RecruitingCalendar.upcomingMilestones(
-            "2026-01-01", sport: "soccer", division: "D1",
+            "2026-01-01", sport: "soccer", division: .d1,
             gender: "male", graduationYear: nil, limit: 50)
         XCTAssertTrue(result.contains { $0.title == "NCAA Eligibility Center Registration - Juniors" })
     }
 
     func testNCAAEligibilityEntryAbsentForD2() {
         let result = RecruitingCalendar.upcomingMilestones(
-            "2026-01-01", sport: "soccer", division: "D2",
+            "2026-01-01", sport: "soccer", division: .d2,
             gender: "male", graduationYear: nil, limit: 50)
         XCTAssertFalse(result.contains { $0.title == "NCAA Eligibility Center Registration - Juniors" })
     }
@@ -44,7 +44,7 @@ final class RecruitingCalendarGenericMilestonesTests: XCTestCase {
     // NAIA entry's division ("NAIA") never equals "D1"/"D2"/"D3" — matches web,
     // where it likewise never surfaces via `matchesDivision` for any Division value.
     func testNAIAEntryAbsentForAllNCAADivisions() {
-        for division in ["D1", "D2", "D3"] {
+        for division in [Division.d1, .d2, .d3] {
             let result = RecruitingCalendar.upcomingMilestones(
                 "2026-01-01", sport: "soccer", division: division,
                 gender: "male", graduationYear: nil, limit: 50)
@@ -55,7 +55,7 @@ final class RecruitingCalendarGenericMilestonesTests: XCTestCase {
 
     // SAT/ACT/FAFSA entries are division-agnostic ("ALL") — present for every division.
     func testDivisionAgnosticEntriesPresentForD1AndD2() {
-        for division in ["D1", "D2"] {
+        for division in [Division.d1, .d2] {
             let result = RecruitingCalendar.upcomingMilestones(
                 "2026-01-01", sport: "soccer", division: division,
                 gender: "male", graduationYear: nil, limit: 50)

@@ -111,7 +111,7 @@ struct UpcomingMilestonesWidget: View {
 
 #Preview {
   UpcomingMilestonesWidget(milestones: RecruitingCalendar.upcomingMilestones(
-    "2026-08-24", sport: "Baseball", division: "D1", gender: "male", graduationYear: nil
+    "2026-08-24", sport: "Baseball", division: .d1, gender: "male", graduationYear: nil
   ))
   .padding()
 }

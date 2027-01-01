@@ -63,10 +63,10 @@ enum FaqEntries {
       category: "coaches",
       question: "How do the recruiting calendars work?",
       answer: """
-        We built 22 NCAA Division I recruiting calendars from the official 2026-27 NCAA calendars, plus \
-        Division II and Division III defaults. Pick your sport and division to see contact, evaluation, \
-        quiet, and dead periods — so you know when coaches can reach out, and when you should. Always \
-        confirm dates with the NCAA before acting on them.
+        Each school's page shows what coaches there can do right now, based on the official 2026-27 NCAA \
+        calendars for Division I and II. Division III and the NAIA have no recruiting calendar, but contact rules \
+        still apply. We don't have calendar information for junior colleges. Always confirm dates with the NCAA or \
+        the school before acting on them.
         """
     ),
     FaqEntry(

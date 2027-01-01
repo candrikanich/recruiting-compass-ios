@@ -22,15 +22,22 @@ final class RecruitingCalendarTests: XCTestCase {
         XCTAssertEqual(RecruitingCalendar.resolveKey(sport: "Tennis"), .other)
     }
     // gymnastics gender split (women → dedicated OTHER_WGYM table; men → generic Other)
-    // + beach volleyball always falls through to the generic Other default
+    // + beach volleyball, which has its own women's calendar
     func test_resolveKey_gymnasticsAndBeachVolleyball() {
         XCTAssertEqual(RecruitingCalendar.resolveKey(sport: "Gymnastics", gender: "female"), .otherWGYM)
         XCTAssertEqual(RecruitingCalendar.resolveKey(sport: "Gymnastics", gender: "Female"), .otherWGYM) // case-insensitive
         XCTAssertEqual(RecruitingCalendar.resolveKey(sport: "Gymnastics", gender: "male"), .other) // men's default
         XCTAssertEqual(RecruitingCalendar.resolveKey(sport: "Gymnastics", gender: nil), .other) // nil → men's default
-        XCTAssertEqual(RecruitingCalendar.resolveKey(sport: "Beach Volleyball", gender: "female"), .other)
-        XCTAssertEqual(RecruitingCalendar.resolveKey(sport: "Beach Volleyball", gender: "male"), .other)
-        XCTAssertEqual(RecruitingCalendar.resolveKey(sport: "Beach Volleyball"), .other)
+        XCTAssertEqual(RecruitingCalendar.resolveKey(sport: "Beach Volleyball", gender: "female"), .otherWBVB)
+        XCTAssertEqual(RecruitingCalendar.resolveKey(sport: "Beach Volleyball", gender: "male"), .otherWBVB)
+        XCTAssertEqual(RecruitingCalendar.resolveKey(sport: "Beach Volleyball"), .otherWBVB)
+    }
+
+    func test_resolveKey_volleyball_onlyMaleUsesOther() {
+        XCTAssertEqual(RecruitingCalendar.resolveKey(sport: "Volleyball", gender: "male"), .other)
+        XCTAssertEqual(RecruitingCalendar.resolveKey(sport: "Volleyball", gender: "Male"), .other)
+        XCTAssertEqual(RecruitingCalendar.resolveKey(sport: "Volleyball", gender: "female"), .WVB)
+        XCTAssertEqual(RecruitingCalendar.resolveKey(sport: "Volleyball"), .WVB)
     }
     func test_resolveKey_unknownAndNil_returnsOther_noBaseballFallback() {
         XCTAssertEqual(RecruitingCalendar.resolveKey(sport: nil), .other)
@@ -40,9 +47,11 @@ final class RecruitingCalendarTests: XCTestCase {
     func test_everyCalendarWellFormed() {
         for key in NcaaCalendarKey.allCases {
             let cal = RecruitingCalendar.calendarFor(key: key)
-            XCTAssertTrue(cal.source.contains("ncaaorg.s3.amazonaws.com"), "\(key)")
+            // The NCAA has no beach volleyball calendar; web cites the D1 Manual.
+            let host = key == .otherWBVB ? "NCAA_Division_I_Manual" : "ncaaorg.s3.amazonaws.com"
+            XCTAssertTrue(cal.source.contains(host), "\(key) \(cal.source)")
             // The original pass, then the re-check of every file the NCAA replaced after it.
-            XCTAssertTrue(["2026-08-23", "2026-12-29"].contains(cal.verifiedOn), "\(key) \(cal.verifiedOn)")
+            XCTAssertTrue(["2026-08-23", "2026-12-29", "2026-12-30"].contains(cal.verifiedOn), "\(key) \(cal.verifiedOn)")
             for p in cal.periods {
                 XCTAssertTrue(p.start <= p.end, "\(key) \(p.description)")
                 XCTAssertEqual(p.start.count, 10) // yyyy-MM-dd
@@ -62,14 +71,14 @@ final class RecruitingCalendarTests: XCTestCase {
     // Web parity (every period/milestone field) lives in RecruitingCalendarWebParityTests.
     // sport-specificity regression (mirrors web): July-4 dead for Baseball, not Tennis
     func test_isDeadPeriod_sportSpecific() {
-        XCTAssertTrue(RecruitingCalendar.isDeadPeriod("2027-07-04", sport: "Baseball", division: "D1"))
-        XCTAssertFalse(RecruitingCalendar.isDeadPeriod("2027-07-04", sport: "Tennis", division: "D1"))
+        XCTAssertTrue(RecruitingCalendar.isDeadPeriod("2027-07-04", sport: "Baseball", division: .d1))
+        XCTAssertFalse(RecruitingCalendar.isDeadPeriod("2027-07-04", sport: "Tennis", division: .d1))
     }
 
     func testFootball_hasThe2027DeadPeriods() {
         for subdivision in ["FBS", "FCS"] {
             let isDead = { (date: String) in
-                RecruitingCalendar.isDeadPeriod(date, sport: "Football", division: "D1", footballSubdivision: subdivision)
+                RecruitingCalendar.isDeadPeriod(date, sport: "Football", division: .d1, footballSubdivision: subdivision)
             }
             XCTAssertFalse(isDead("2027-01-31"), subdivision)
             XCTAssertTrue(isDead("2027-02-01"), subdivision)
@@ -82,14 +91,14 @@ final class RecruitingCalendarTests: XCTestCase {
     // and beach volleyball ride the generic Other track (no May quiet window there)
     func test_womensGymnastics_calendarWindows() {
         XCTAssertTrue(RecruitingCalendar.isDeadPeriod(
-            "2026-11-10", sport: "Gymnastics", division: "D1", gender: "female"))
+            "2026-11-10", sport: "Gymnastics", division: .d1, gender: "female"))
         XCTAssertTrue(RecruitingCalendar.isQuietPeriod(
-            "2027-05-20", sport: "Gymnastics", division: "D1", gender: "female"))
+            "2027-05-20", sport: "Gymnastics", division: .d1, gender: "female"))
         // Men's gymnastics uses the generic Other track (only the Nov signing dead window).
         XCTAssertFalse(RecruitingCalendar.isQuietPeriod(
-            "2027-05-20", sport: "Gymnastics", division: "D1", gender: "male"))
+            "2027-05-20", sport: "Gymnastics", division: .d1, gender: "male"))
         XCTAssertFalse(RecruitingCalendar.isQuietPeriod(
-            "2027-05-20", sport: "Beach Volleyball", division: "D1", gender: "female"))
+            "2027-05-20", sport: "Beach Volleyball", division: .d1, gender: "female"))
     }
 
     // grad-year milestone filter parity (web resolver.ts getUpcomingMilestones): signing-type
@@ -98,14 +107,14 @@ final class RecruitingCalendarTests: XCTestCase {
     // milestone, and `dateISO`'s year (2026) stands in for "currentYear".
     func test_upcomingMilestones_underclassman_excludesSigning() {
         let milestones = RecruitingCalendar.upcomingMilestones(
-            "2026-01-01", sport: "Baseball", division: "D1", graduationYear: 2029 // freshman in January 2026
+            "2026-01-01", sport: "Baseball", division: .d1, graduationYear: 2029 // freshman in January 2026
         )
         XCTAssertFalse(milestones.contains { $0.type == .signing })
     }
 
     private func milestoneTypes(classOf graduationYear: Int, on dateISO: String) -> Set<MilestoneType> {
         Set(RecruitingCalendar.upcomingMilestones(
-            dateISO, sport: "Baseball", division: "D1", graduationYear: graduationYear, limit: 50
+            dateISO, sport: "Baseball", division: .d1, graduationYear: graduationYear, limit: 50
         ).map(\.type))
     }
 
@@ -137,7 +146,7 @@ final class RecruitingCalendarTests: XCTestCase {
 
     func test_upcomingMilestones_noGraduationYear_unfiltered() {
         let milestones = RecruitingCalendar.upcomingMilestones(
-            "2026-01-01", sport: "Baseball", division: "D1", graduationYear: nil
+            "2026-01-01", sport: "Baseball", division: .d1, graduationYear: nil
         )
         XCTAssertTrue(milestones.contains { $0.type == .signing })
     }

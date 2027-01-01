@@ -129,7 +129,7 @@ final class DeadlinesListViewModel {
       milestones = RecruitingCalendar.upcomingMilestones(
         todayISO,
         sport: details?.primarySport,
-        division: "D1",
+        division: .d1,
         gender: details?.gender,
         graduationYear: details?.graduationYear,
         limit: 20
