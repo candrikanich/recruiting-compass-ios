@@ -132,6 +132,25 @@ final class PeriodNoteViewModelTests: XCTestCase {
     await reading.value
   }
 
+  /// The screen going away cancels the read: whatever comes back changes nothing.
+  func test_aCancelledRead_changesNothing() async {
+    for (error, division) in [(URLError(.cancelled) as Error?, "D1"), (nil, "D3")] {
+      await model.load(key, using: service())
+      let gate = AsyncGate(timeout: .seconds(10))
+      let reading = Task {
+        await model.load(key, using: service(athleteError: error, division: division, gate: gate))
+      }
+      let entered = await gate.untilEntered()
+      XCTAssertTrue(entered)
+
+      reading.cancel()
+      gate.open()
+      await reading.value
+
+      XCTAssertNotNil(note, "\(String(describing: error)) \(division)")
+    }
+  }
+
   func test_aSlowEarlierAnswer_doesNotReplaceANewerOne() async {
     for earlierFails in [false, true] {
       let gate = AsyncGate(timeout: .seconds(10))
