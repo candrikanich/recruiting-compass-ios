@@ -90,3 +90,5 @@ e37dac90cb8380d58e24039e579492ce54d35eb0:TheRecruitingCompass/TheRecruitingCompa
 e37dac90cb8380d58e24039e579492ce54d35eb0:TheRecruitingCompass/TheRecruitingCompassTests/Features/Auth/ViewModels/SignupViewModelTests.swift:generic-api-key:94
 e37dac90cb8380d58e24039e579492ce54d35eb0:planning/2026-02-06-login-page.md:generic-api-key:250
 e37dac90cb8380d58e24039e579492ce54d35eb0:planning/2026-02-06-login-page.md:generic-api-key:271
+b2fadb230995cec91f252e6e55cd3fea0c15b017:TheRecruitingCompass/TheRecruitingCompassTests/Features/Auth/ViewModels/SignupViewModelFieldRecoveryTests.swift:generic-api-key:24
+b2fadb230995cec91f252e6e55cd3fea0c15b017:TheRecruitingCompass/TheRecruitingCompassTests/Features/Auth/ViewModels/SignupViewModelFieldRecoveryTests.swift:generic-api-key:25

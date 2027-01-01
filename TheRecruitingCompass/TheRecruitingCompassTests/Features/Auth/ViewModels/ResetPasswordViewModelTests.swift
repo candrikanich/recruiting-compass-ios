@@ -127,6 +127,17 @@ final class ResetPasswordViewModelTests: XCTestCase {
     XCTAssertTrue(sut.isFormValid)
   }
 
+  func testFixingTheConfirmationClearsTheMismatchWhileTyping() {
+    sut.newPassword = "StrongPass1"
+    sut.confirmPassword = "StrongPass2"
+    sut.validateConfirmPassword()
+    XCTAssertNotNil(sut.fieldErrors[.confirmPassword])
+
+    sut.confirmPassword = "StrongPass1"
+
+    XCTAssertNil(sut.fieldErrors[.confirmPassword])
+  }
+
   func testFixingAWeakPasswordDoesNotFlagAConfirmationNotYetChecked() {
     sut.newPassword = "weak"
     sut.validateNewPassword()

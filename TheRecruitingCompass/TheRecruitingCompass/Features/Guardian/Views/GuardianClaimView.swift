@@ -126,9 +126,9 @@ struct GuardianClaimView: View {
         textContentType: .emailAddress,
         onBlur: {},
         focusedField: $focusedField,
-        fieldID: "email"
+        fieldID: FormFieldKey.email.rawValue
       )
-      .onSubmit { focusedField = "password" }
+      .onSubmit { focusedField = FormFieldKey.password.rawValue }
       LoginFormField(
         label: String(localized: "Password"),
         placeholder: "Password",
@@ -140,7 +140,7 @@ struct GuardianClaimView: View {
         textContentType: .password,
         onBlur: {},
         focusedField: $focusedField,
-        fieldID: "password",
+        fieldID: FormFieldKey.password.rawValue,
         submitLabel: .done
       )
       .onSubmit {
@@ -167,7 +167,7 @@ struct GuardianClaimView: View {
       .font(.brand(.footnote))
       .accessibilityIdentifier("guardianClaim.showCreateAccount")
     }
-    .keyboardFieldNavigation(focusedField: $focusedField, order: ["email", "password"])
+    .keyboardFieldNavigation(focusedField: $focusedField, order: [FormFieldKey.email, .password].map(\.rawValue))
   }
 
   @ViewBuilder
@@ -189,9 +189,9 @@ struct GuardianClaimView: View {
         capitalization: .words,
         onBlur: {},
         focusedField: $focusedField,
-        fieldID: "firstName"
+        fieldID: FormFieldKey.firstName.rawValue
       )
-      .onSubmit { focusedField = "lastName" }
+      .onSubmit { focusedField = FormFieldKey.lastName.rawValue }
       LoginFormField(
         label: String(localized: "Last name"),
         placeholder: "Smith",
@@ -204,9 +204,9 @@ struct GuardianClaimView: View {
         capitalization: .words,
         onBlur: {},
         focusedField: $focusedField,
-        fieldID: "lastName"
+        fieldID: FormFieldKey.lastName.rawValue
       )
-      .onSubmit { focusedField = "signupPassword" }
+      .onSubmit { focusedField = FormFieldKey.signupPassword.rawValue }
       signupPasswordFields
 
       consent(details)
@@ -234,7 +234,7 @@ struct GuardianClaimView: View {
     }
     .keyboardFieldNavigation(
       focusedField: $focusedField,
-      order: ["firstName", "lastName", "signupPassword", "signupConfirmPassword"]
+      order: [FormFieldKey.firstName, .lastName, .signupPassword, .signupConfirmPassword].map(\.rawValue)
     )
   }
 
@@ -251,9 +251,9 @@ struct GuardianClaimView: View {
       textContentType: .newPassword,
       onBlur: {},
       focusedField: $focusedField,
-      fieldID: "signupPassword"
+      fieldID: FormFieldKey.signupPassword.rawValue
     )
-    .onSubmit { focusedField = "signupConfirmPassword" }
+    .onSubmit { focusedField = FormFieldKey.signupConfirmPassword.rawValue }
     PasswordStrengthIndicator(password: viewModel.signupPassword)
       .padding(.horizontal, 16)
     LoginFormField(
@@ -267,7 +267,7 @@ struct GuardianClaimView: View {
       textContentType: .newPassword,
       onBlur: {},
       focusedField: $focusedField,
-      fieldID: "signupConfirmPassword",
+      fieldID: FormFieldKey.signupConfirmPassword.rawValue,
       submitLabel: .done
     )
     .onSubmit { focusedField = nil }

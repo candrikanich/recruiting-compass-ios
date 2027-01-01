@@ -302,7 +302,7 @@ private struct InviteJoinLoginSection: View {
           textContentType: .password,
           onBlur: {},
           focusedField: $focusedField,
-          fieldID: "password",
+          fieldID: FormFieldKey.password.rawValue,
           submitLabel: .done
         )
         .onSubmit {
@@ -322,7 +322,7 @@ private struct InviteJoinLoginSection: View {
         Task { await viewModel.decline() }
       }
     }
-    .keyboardFieldNavigation(focusedField: $focusedField, order: ["password"])
+    .keyboardFieldNavigation(focusedField: $focusedField, order: [FormFieldKey.password.rawValue])
   }
 }
 
@@ -355,9 +355,9 @@ private struct InviteJoinSignupSection: View {
           capitalization: .words,
           onBlur: {},
           focusedField: $focusedField,
-          fieldID: "firstName"
+          fieldID: FormFieldKey.firstName.rawValue
         )
-        .onSubmit { focusedField = "lastName" }
+        .onSubmit { focusedField = FormFieldKey.lastName.rawValue }
 
         LoginFormField(
           label: String(localized: "Last name"),
@@ -371,9 +371,9 @@ private struct InviteJoinSignupSection: View {
           capitalization: .words,
           onBlur: {},
           focusedField: $focusedField,
-          fieldID: "lastName"
+          fieldID: FormFieldKey.lastName.rawValue
         )
-        .onSubmit { focusedField = "password" }
+        .onSubmit { focusedField = FormFieldKey.password.rawValue }
 
         LoginFormField(
           label: String(localized: "Email"),
@@ -404,9 +404,9 @@ private struct InviteJoinSignupSection: View {
             textContentType: .newPassword,
             onBlur: {},
             focusedField: $focusedField,
-            fieldID: "password"
+            fieldID: FormFieldKey.password.rawValue
           )
-          .onSubmit { focusedField = "confirmPassword" }
+          .onSubmit { focusedField = FormFieldKey.confirmPassword.rawValue }
 
           PasswordStrengthIndicator(password: viewModel.signupPassword)
             .padding(.horizontal, 16)
@@ -424,7 +424,7 @@ private struct InviteJoinSignupSection: View {
           textContentType: .newPassword,
           onBlur: {},
           focusedField: $focusedField,
-          fieldID: "confirmPassword",
+          fieldID: FormFieldKey.confirmPassword.rawValue,
           submitLabel: .done
         )
         .onSubmit { focusedField = nil }
@@ -452,7 +452,10 @@ private struct InviteJoinSignupSection: View {
         Task { await viewModel.decline() }
       }
     }
-    .keyboardFieldNavigation(focusedField: $focusedField, order: ["firstName", "lastName", "password", "confirmPassword"])
+    .keyboardFieldNavigation(
+      focusedField: $focusedField,
+      order: [FormFieldKey.firstName, .lastName, .password, .confirmPassword].map(\.rawValue)
+    )
   }
 }
 

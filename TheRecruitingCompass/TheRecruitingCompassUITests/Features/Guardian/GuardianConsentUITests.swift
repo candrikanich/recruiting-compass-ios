@@ -22,6 +22,13 @@ final class GuardianConsentUITests: XCTestCase {
 
   private var box: XCUIElement { app.switches["guardianConsent.toggle"] }
 
+  /// The fields report no value to accessibility, so focus is what shows where typing lands.
+  private func assertFocused(_ field: XCUIElement, _ message: String, line: UInt = #line) {
+    let focused = NSPredicate(format: "hasKeyboardFocus == true")
+    let waited = XCTWaiter.wait(for: [expectation(for: focused, evaluatedWith: field)], timeout: 5)
+    XCTAssertEqual(waited, .completed, message, line: line)
+  }
+
   private func scrollTo(_ element: XCUIElement) {
     XCTAssertTrue(element.waitForExistence(timeout: 5), "Missing \(element)")
     for _ in 0..<6 where !element.isHittable { app.swipeUp() }
@@ -75,5 +82,31 @@ final class GuardianConsentUITests: XCTestCase {
     privacy.tap()
     XCTAssertTrue(app.navigationBars["Privacy Policy"].waitForExistence(timeout: 5))
     XCTAssertEqual(app.state, .runningForeground)
+  }
+
+  /// Return has to land on the next field: the form's focus targets and its fields' IDs must stay the same keys.
+  @MainActor
+  func testReturnMovesThroughTheCreateAccountAndSignInForms() {
+    launch("signedOut")
+    let first = app.textFields["First name"]
+    scrollTo(first)
+    first.tap()
+    for (field, name) in [
+      (app.textFields["Last name"], "Last name"), (app.secureTextFields["Password"], "Password"),
+      (app.secureTextFields["Confirm password"], "Confirm password")
+    ] {
+      app.typeText("\n")
+      assertFocused(field, "Return should move to \(name)")
+    }
+    app.typeText("\n")
+
+    let signIn = app.buttons["guardianClaim.showSignIn"]
+    scrollTo(signIn)
+    signIn.tap()
+    let email = app.textFields["Email"]
+    scrollTo(email)
+    email.tap()
+    app.typeText("\n")
+    assertFocused(app.secureTextFields["Password"], "Return should move from email to password")
   }
 }
