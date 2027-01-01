@@ -56,22 +56,22 @@ final class MarketingClipRecorderTests: XCTestCase {
 
   // MARK: - Clips
 
-  /// V1: Dashboard → Schools (scroll) → Vanderbilt detail → its coaches.
+  /// V1: Dashboard → Schools (scroll) → Larkspur Ridge detail → its coaches.
   private func recordTour() {
     pause(1.5)
     tapTab("Schools")
     pause(1)
-    openRow(containing: "Vanderbilt") // scrolls the list on the way down
+    openRow(containing: "Larkspur Ridge") // scrolls the list on the way down
     pause(2)
     scrollUntilVisible(app.staticTexts["Coaches"], maxSwipes: 8)
     pause(2.5)
   }
 
-  /// Coaches list → Coach Hale → interaction log.
+  /// Coaches list → Coach Thornquist → interaction log.
   private func recordCoaches() {
     tapTab("Coaches")
     pause(1.5)
-    openRow(containing: "Hale")
+    openRow(containing: "Thornquist")
     pause(2)
     swipe(.up, times: 2)
     pause(2.5)
@@ -127,9 +127,9 @@ final class MarketingClipRecorderTests: XCTestCase {
       .firstMatch
     XCTAssertTrue(search.waitForExistence(timeout: 5), "Coach search field not found")
     search.tap()
-    search.typeText("Whitaker")
+    search.typeText("Ashgrove")
     pause(1)
-    openRow(containing: "Whitaker") // the first seeded draft is Coach Whitaker's
+    openRow(containing: "Ashgrove") // the first seeded draft is Coach Ashgrove's
     pause(2)
     swipe(.up, times: 1)
     pause(2.5)
@@ -164,7 +164,7 @@ final class MarketingClipRecorderTests: XCTestCase {
     tapRequired(app.navigationBars.buttons["Add new coach"], "Add new coach")
     XCTAssertTrue(app.navigationBars["Add coach"].waitForExistence(timeout: 10), "Add Coach did not open")
     pause(1)
-    choose("Vanderbilt", in: "School")
+    choose("Larkspur Ridge", in: "School")
     pause(0.8)
     choose("Head coach", in: "Role")
     fill("e.g., John", with: "Morgan")
@@ -185,7 +185,7 @@ final class MarketingClipRecorderTests: XCTestCase {
   private func recordEmailCoach() {
     tapTab("Coaches")
     pause(1)
-    openRow(containing: "Hale")
+    openRow(containing: "Thornquist")
     pause(1.5)
     let emailRow = app.buttons.matching(NSPredicate(format: "label CONTAINS '@'")).firstMatch
     tapRequired(emailRow, "coach email row")
@@ -393,7 +393,7 @@ final class MarketingClipRecorderTests: XCTestCase {
   /// Loads the school-detail map tiles off camera so the tour clip never shows a blank grid.
   private func prewarm() {
     tapTab("Schools")
-    openRow(containing: "Vanderbilt")
+    openRow(containing: "Larkspur Ridge")
     sleep(15)
     popToRoot()
   }
