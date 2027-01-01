@@ -55,26 +55,27 @@ final class AccountProvisioningService: AccountProvisioning {
 
       // Zip first: a saved sport marks the answers as applied, so stopping between the two must leave them pending.
       // It doesn't depend on `didChange`: a signup can save the sport and year on the server but not the zip.
-      if let pendingZip {
-        let savedLocation: HomeLocation? =
-          try await preferenceService.fetchPreferences(category: .location, userId: userId)
-        // Only a location never saved. One the athlete emptied still has its row.
-        if savedLocation == nil {
-          var location = HomeLocation.default
-          location.zip = pendingZip
-          guard await isSignedIn(userId) else { return }
-          _ = try await preferenceService.savePreferences(category: .location, userId: userId, data: location)
-        }
-      }
+      if let pendingZip { try await saveZipIfNeverSaved(pendingZip, userId: userId) }
 
       guard didChange else { return }
       guard await isSignedIn(userId) else { return }
       _ = try await preferenceService.savePreferences(category: .player, userId: userId, data: details)
 
-      logger.info("Flushed pending onboarding step 1: sport=\(pendingSport ?? "nil"), gradYear=\(pendingGraduationYear.map(String.init) ?? "nil")")
+      let gradYear = pendingGraduationYear.map(String.init) ?? "nil"
+      logger.info("Flushed pending onboarding step 1: sport=\(pendingSport ?? "nil"), gradYear=\(gradYear)")
     } catch {
       logger.error("Failed to flush pending onboarding step 1: \(error.localizedDescription)")
     }
+  }
+
+  /// Only a location never saved: one the athlete emptied still has its row. An unreadable one throws.
+  private func saveZipIfNeverSaved(_ zip: String, userId: String) async throws {
+    let savedLocation: HomeLocation? = try await preferenceService.fetchPreferences(category: .location, userId: userId)
+    guard savedLocation == nil else { return }
+    var location = HomeLocation.default
+    location.zip = zip
+    guard await isSignedIn(userId) else { return }
+    _ = try await preferenceService.savePreferences(category: .location, userId: userId, data: location)
   }
 
   private func isSignedIn(_ userId: String) async -> Bool {

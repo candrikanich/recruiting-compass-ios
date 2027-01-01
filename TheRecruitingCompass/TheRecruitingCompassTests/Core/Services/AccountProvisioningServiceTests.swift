@@ -269,6 +269,14 @@ final class AccountProvisioningServiceTests: XCTestCase {
     XCTAssertEqual(mockPreferenceService.savedCategories, [.location])
   }
 
+  func testAnEmptyPendingZipSavesNothing() async {
+    mockSupabaseManager.currentUserMetadataResult = ["pending_zip_code": .string("")]
+
+    await sut.flushPendingOnboardingStep1(for: "user-1")
+
+    XCTAssertEqual(mockPreferenceService.savedCategories, [])
+  }
+
   /// A row with nothing in it is a location the athlete emptied, not one never saved.
   func testAnEmptiedLocationIsNotFilledInAgain() async {
     pendingStepOne()
