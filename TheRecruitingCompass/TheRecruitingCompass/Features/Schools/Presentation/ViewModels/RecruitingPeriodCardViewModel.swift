@@ -99,8 +99,10 @@ final class RecruitingPeriodCardViewModel {
     } catch {
       logger.error("Failed to load athlete details: \(error.localizedDescription)")
       guard request == latestRequest, !Task.isCancelled else { return }
-      // A refresh that fails keeps what this athlete already showed.
-      if case .loaded = shownPhase { return }
+      // A refresh that fails keeps what this athlete already showed, unless that was "no sport": they may have
+      // just saved one, and the card can't tell.
+      if case .loaded(let shown, _) = shownPhase,
+         let sport = shown.sport, RecruitingCalendar.appSports.contains(sport) { return }
       shownPhase = .failed
     }
   }

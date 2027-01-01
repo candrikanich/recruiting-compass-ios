@@ -65,9 +65,10 @@ struct PeriodCardContent: Equatable {
         pickedGender: String? = nil,
         pickedSubdivision: FootballSubdivision? = nil,
         contactRules: [ContactWindowRule] = [],
-        now: Date
+        now: Date,
+        timeZone: TimeZone = .current
     ) -> PeriodCardContent {
-        let day = RecruitingCalendar.localDay(of: now)
+        let day = RecruitingCalendar.localDay(of: now, timeZone: timeZone)
         func status(gender: String?, subdivision: FootballSubdivision?) -> PeriodStatus {
             RecruitingCalendar.periodStatus(
                 sport: athlete.sport, division: division, gender: gender,

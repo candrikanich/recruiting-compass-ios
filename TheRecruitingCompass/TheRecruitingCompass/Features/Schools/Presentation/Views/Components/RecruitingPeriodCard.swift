@@ -11,13 +11,16 @@ struct RecruitingPeriodCard: View {
   let onRetry: () async -> Void
   let onUpdateDetails: () -> Void
 
+  /// The family read behind Try again happens before the model loads, so the card tracks it.
+  @State private var isRetrying = false
+
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       Text("What coaches can do right now")
         .font(.brand(.headline))
         .accessibilityAddTraits(.isHeader)
 
-      switch model.phase(for: source) {
+      switch isRetrying ? .loading : model.phase(for: source) {
       case .loading:
         ProgressView()
           .frame(maxWidth: .infinity, minHeight: 44)
@@ -46,9 +49,12 @@ struct RecruitingPeriodCard: View {
   private var failure: some View {
     paragraph(String(localized: "Couldn't load the athlete's details. Check your connection and try again."))
     Button {
+      guard !isRetrying else { return }
+      isRetrying = true
       Task {
         await onRetry()
         await model.load(source)
+        isRetrying = false
       }
     } label: {
       Text("Try again")

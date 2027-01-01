@@ -111,6 +111,20 @@ final class RecruitingPeriodCardViewModelTests: XCTestCase {
     XCTAssertEqual(model.phase(for: first), .loaded(baseball, []))
   }
 
+  /// The athlete may have just saved a sport, so "we need the athlete's sport" can no longer be trusted.
+  func test_aFailedRefreshWithoutAUsableSport_saysTheLoadFailed() async {
+    for sport in [nil, "Quidditch"] {
+      preferences.isFailing = false
+      preferences.athletes["first"] = PeriodAthlete(sport: sport, gender: "male", graduationYear: 2029)
+      await model.load(first)
+      preferences.isFailing = true
+
+      await model.load(first)
+
+      XCTAssertEqual(model.phase(for: first), .failed, sport ?? "no sport")
+    }
+  }
+
   func test_anotherAthletesDetails_areNeverShown() async {
     await model.load(first)
 

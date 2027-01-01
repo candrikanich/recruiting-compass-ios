@@ -29,6 +29,32 @@ final class RecruitingPeriodCardContentTests: XCTestCase {
       notes: nil, gender: gender, sourceUrl: source, lastVerifiedOn: "2026-12-30")
   }
 
+  /// The day is the family's, not UTC's: half past eleven on Jan 6 in Los Angeles is already Jan 7 in UTC.
+  func test_todayIsTheDayWhereTheFamilyIs() throws {
+    let losAngeles = try XCTUnwrap(TimeZone(identifier: "America/Los_Angeles"))
+    let kiritimati = try XCTUnwrap(TimeZone(identifier: "Pacific/Kiritimati"))
+    func label(_ instant: String, _ zone: TimeZone) throws -> String? {
+      PeriodCardContent.make(
+        division: .d1, athlete: PeriodAthlete(sport: "Baseball", gender: "male"),
+        now: try XCTUnwrap(ISO8601DateFormatter().date(from: instant)), timeZone: zone
+      ).period?.label
+    }
+
+    XCTAssertEqual(try label("2027-01-07T07:30:00Z", losAngeles), "Quiet period")
+    XCTAssertEqual(try label("2027-01-06T10:30:00Z", kiritimati), "Dead period")
+  }
+
+  /// The card passes no zone, so the default has to be the phone's.
+  func test_withoutAZone_todayIsThePhonesDay() {
+    for (offset, expected) in [(-1800.0, "Quiet period"), (1800.0, "Dead period")] {
+      let midnight = DateFormatting.parseDateOnly("2027-01-07")!
+      let content = PeriodCardContent.make(
+        division: .d1, athlete: PeriodAthlete(sport: "Baseball", gender: "male"),
+        now: midnight.addingTimeInterval(offset))
+      XCTAssertEqual(content.period?.label, expected)
+    }
+  }
+
   // MARK: - Period
 
   func test_quietPeriod_showsItsEnd_whatIsNext_bothListsAndOneSuggestion() {
