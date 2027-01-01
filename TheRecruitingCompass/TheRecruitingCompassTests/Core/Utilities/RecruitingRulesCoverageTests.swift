@@ -134,6 +134,11 @@ final class RecruitingRulesCoverageTests: XCTestCase {
         }
     }
 
+    func test_aCapitalizedSavedGenderIsKnown() {
+        let status = RecruitingCalendar.periodStatus(sport: "Lacrosse", division: .d1, gender: "Female", day: "2027-01-08")
+        XCTAssertEqual(status.context?.calendarKey, .WLA)
+    }
+
     /// Division II calendars aren't keyed by sport, so no Division I sport limit may apply to them.
     func test_divisionTwoCarriesNoSportCalendarKey() {
         let status = RecruitingCalendar.periodStatus(
