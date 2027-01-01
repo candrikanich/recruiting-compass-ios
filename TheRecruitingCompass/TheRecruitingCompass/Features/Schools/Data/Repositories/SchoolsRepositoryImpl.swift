@@ -15,6 +15,7 @@ final class SchoolsRepositoryImpl: SchoolsRepository, Sendable {
   // MARK: - Create
 
   func createSchool(request: SchoolCreateRequest) async throws -> School {
+    let actor = await RetentionAnalytics.shared.actorId
     logger.debug("Creating school: \(request.name)")
 
     // Build insert payload including top-level city/state (migration adds these columns).
@@ -31,6 +32,7 @@ final class SchoolsRepositoryImpl: SchoolsRepository, Sendable {
 
     logger.info("School created: \(result.id)")
     RecordAnalytics.schoolAdded(division: result.division)
+    await RetentionAnalytics.shared.recordAction(.school, by: actor)
     return result
   }
 

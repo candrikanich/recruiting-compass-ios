@@ -178,6 +178,7 @@ struct TheRecruitingCompassApp: App {
       .onOpenURL { url in
         handleDeepLink(url)
       }
+      .tracksReturnVisits(account: authManager.isAuthenticated ? authManager.user : nil)
       // AuthManager clears the user from several paths (logout, failed session restore,
       // aborted signup), so key off the user id itself rather than any one of them.
       .tracksSharedItemsOwner(

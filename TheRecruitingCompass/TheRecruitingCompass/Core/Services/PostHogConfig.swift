@@ -54,7 +54,7 @@ enum Analytics {
 
   /// Identify the authenticated user by opaque ID only (Chris, 2026-10-30): no email or other direct
   /// identifier is ever sent, so this takes none.
-  private static func identify(userId: String, role: String? = nil) {
+  static func identify(userId: String, role: String? = nil) {
     guard !isOptedOut else { return }
     var properties: [String: Any] = ["platform": "ios"]
     if let role { properties["role"] = role }

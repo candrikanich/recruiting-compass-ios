@@ -106,11 +106,13 @@ final class InteractionsServiceImpl: InteractionsManaging, Sendable {
   }
 
   func createInteraction(_ interaction: InteractionCreateRequest) async throws -> Interaction {
+    let actor = await RetentionAnalytics.shared.actorId
     logger.debug("Creating interaction")
     do {
       let result: Interaction = try await supabaseManager.client.insertOrRetry(interaction, into: "interactions")
       logger.info("Created interaction: \(result.id)")
       RecordAnalytics.interactionLogged(type: interaction.type)
+      await RetentionAnalytics.shared.recordAction(.interaction, by: actor)
       return result
     } catch {
       logger.error("createInteraction failed: \(error.localizedDescription)")
@@ -119,11 +121,13 @@ final class InteractionsServiceImpl: InteractionsManaging, Sendable {
   }
 
   func createCoach(_ coach: CoachCreateRequest) async throws -> Coach {
+    let actor = await RetentionAnalytics.shared.actorId
     logger.debug("Creating coach: \(coach.firstName) \(coach.lastName)")
     do {
       let result: Coach = try await supabaseManager.client.insertOrRetry(coach, into: "coaches")
       logger.info("Created coach: \(result.id)")
       RecordAnalytics.coachAdded()
+      await RetentionAnalytics.shared.recordAction(.coach, by: actor)
       return result
     } catch {
       logger.error("createCoach failed: \(error.localizedDescription)")

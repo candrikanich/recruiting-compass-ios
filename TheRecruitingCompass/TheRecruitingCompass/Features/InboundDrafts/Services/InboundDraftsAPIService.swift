@@ -43,6 +43,7 @@ final class InboundDraftsAPIService: InboundDraftsAPIManaging, Sendable {
     content: String?,
     accessToken: String?
   ) async throws -> InboundDraftConfirmResponse {
+    let actor = await RetentionAnalytics.shared.actorId
     let data = try await request(
       path: "api/inbound-drafts/\(id)/confirm",
       method: "POST",
@@ -59,6 +60,7 @@ final class InboundDraftsAPIService: InboundDraftsAPIManaging, Sendable {
     )
     let response = try decode(InboundDraftConfirmResponse.self, from: data)
     RecordAnalytics.interactionLogged(type: type.serverValue)
+    await RetentionAnalytics.shared.recordAction(.interaction, by: actor)
     return response
   }
 
