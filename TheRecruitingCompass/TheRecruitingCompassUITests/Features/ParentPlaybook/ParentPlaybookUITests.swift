@@ -70,6 +70,21 @@ final class ParentPlaybookUITests: XCTestCase {
   }
 
   @MainActor
+  func test_thePlaybookScreen_givesAnAthleteNeitherTheTipsNorTheSwitch() {
+    let app = XCUIApplication()
+    E2ETestEnvironment.configure(app)
+    app.launchArguments += ["--home-widgets-gallery", "tip-athlete-page"]
+    app.launch()
+
+    let refusal = app.staticTexts.matching(
+      NSPredicate(format: "label BEGINSWITH %@", "This page is for parents and guardians."))
+    XCTAssertTrue(refusal.firstMatch.waitForExistence(timeout: 20))
+    XCTAssertFalse(app.switches["parent-tips-switch"].exists)
+    XCTAssertFalse(app.staticTexts["All tips"].exists)
+    XCTAssertFalse(app.staticTexts[schoolsTip].exists)
+  }
+
+  @MainActor
   func test_noTip_meansNoCard() {
     let app = launch("tip-none")
 

@@ -14,6 +14,8 @@ struct ParentPlaybookGalleryView: View {
     /// The card's dismissal, the switch and the list's first load all fail.
     case failing = "tip-failing"
     case athlete = "tip-athlete"
+    /// The Playbook screen itself on an athlete's account, which has no way to it.
+    case athletePage = "tip-athlete-page"
 
     static func fromLaunchArguments() -> Scenario? {
       LaunchEnvironment.homeWidgetsGalleryScenario(arguments: ProcessInfo.processInfo.arguments)
@@ -33,7 +35,9 @@ struct ParentPlaybookGalleryView: View {
   var body: some View {
     // Not a `Group`: empty, it would never appear.
     ZStack {
-      if isReady {
+      if isReady, scenario == .athletePage {
+        NavigationStack { ParentPlaybookView() }
+      } else if isReady {
         AdaptiveRootContent(pendingPushDestination: $pendingPush, pendingNextUp: $pendingNextUp, place: $place)
       }
     }
@@ -53,7 +57,7 @@ struct ParentPlaybookGalleryView: View {
     let parent = member("gallery-parent", role: "parent")
     let athlete = member("gallery-athlete", role: "player")
     let family = FamilyManager.shared
-    family.currentMember = scenario == .athlete ? athlete : parent
+    family.currentMember = scenario == .athlete || scenario == .athletePage ? athlete : parent
     family.familyMembers = [parent, athlete]
     family.selectedAthleteId = athlete.id
   }
@@ -96,7 +100,7 @@ private final class GalleryParentPlaybookService: ParentPlaybookManaging {
     case .templates: Self.templates
     case .unknownLink: Self.unknown
     case .noTip: nil
-    case .schools, .failing, .athlete: Self.schools
+    case .schools, .failing, .athlete, .athletePage: Self.schools
     }
   }
 
