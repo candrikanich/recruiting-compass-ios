@@ -25,12 +25,28 @@ struct NuxChecklist: Codable, Sendable, Equatable {
   /// Distinct from `dismissedAt`, which stays manual/permanent once the user dismisses.
   var allCompleteAt: Date?
 
+  static let empty = NuxChecklist(items: [:], dismissedAt: nil, allCompleteAt: nil)
+
+  enum CodingKeys: String, CodingKey {
+    case items, dismissedAt, allCompleteAt
+  }
+
   var completedCount: Int {
     NuxChecklistKey.allCases.filter { items[$0.rawValue]?.completed == true }.count
   }
 
   var percentage: Int {
     Int((Double(completedCount) / Double(NuxChecklistKey.allCases.count) * 100).rounded())
+  }
+}
+
+extension NuxChecklist {
+  // In an extension so the memberwise init stays. `items` can be missing, as on web.
+  init(from decoder: Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    items = try container.decodeIfPresent([String: NuxChecklistItem].self, forKey: .items) ?? [:]
+    dismissedAt = try container.decodeIfPresent(Date.self, forKey: .dismissedAt)
+    allCompleteAt = try container.decodeIfPresent(Date.self, forKey: .allCompleteAt)
   }
 }
 
@@ -51,7 +67,7 @@ struct NuxProgress: Codable, Sendable, Equatable {
 
   static let empty = NuxProgress(
     version: 1,
-    checklist: NuxChecklist(items: [:], dismissedAt: nil, allCompleteAt: nil),
+    checklist: .empty,
     firstVisits: [:],
     dismissals: [:],
     profileCompletion: .empty
@@ -75,12 +91,12 @@ struct NuxProgress: Codable, Sendable, Equatable {
     case version, checklist, firstVisits, dismissals, profileCompletion
   }
 
-  // Custom decode: old persisted rows (before `profileCompletion` existed) must
-  // decode to `.empty` rather than throw a missing-key error.
+  // Every key is optional: a new account's row is `{}` (the column default), and older rows lack newer keys.
+  // Mirrors web's `parseNuxProgress`.
   init(from decoder: Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
-    version = try container.decode(Int.self, forKey: .version)
-    checklist = try container.decode(NuxChecklist.self, forKey: .checklist)
+    version = try container.decodeIfPresent(Int.self, forKey: .version) ?? 1
+    checklist = try container.decodeIfPresent(NuxChecklist.self, forKey: .checklist) ?? .empty
     firstVisits = try container.decodeIfPresent([String: Date].self, forKey: .firstVisits) ?? [:]
     dismissals = try container.decodeIfPresent([String: Date].self, forKey: .dismissals) ?? [:]
     profileCompletion = try container.decodeIfPresent(NuxProfileCompletion.self, forKey: .profileCompletion) ?? .empty

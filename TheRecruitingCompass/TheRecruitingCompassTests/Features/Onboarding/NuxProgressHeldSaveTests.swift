@@ -143,6 +143,20 @@ struct NuxProgressHeldSaveTests {
     #expect(!rig.sut.didLoadFail)
   }
 
+  @Test func aBrandNewAccountLoadsAndSavesItsFirstStep() async throws {
+    let rig = makeHarness()
+    rig.service.stubbedProgress = try JSONDecoder().decode(NuxProgress.self, from: Data("{}".utf8))
+
+    await succeedLoad(rig)
+    #expect(!rig.sut.didLoadFail)
+
+    rig.sut.completeItem(.sport)
+    await rig.sut.waitForPendingSaves()
+
+    #expect(rig.service.saveCallCount == 1)
+    #expect(rig.service.lastSavedProgress?.isItemCompleted(.sport) == true)
+  }
+
   @Test func stepsStillQueuedWhenAReloadFailsAreBuiltOnTheGoodCopy() async {
     let rig = makeHarness()
     await succeedLoad(rig)
