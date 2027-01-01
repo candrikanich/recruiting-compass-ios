@@ -68,8 +68,7 @@ struct RecruitingCalendarWidget: View {
       division: division,
       gender: effectiveGender,
       footballSubdivision: pickedSubdivision?.rawValue,
-      graduationYear: graduationYear,
-      includesSportCalendar: status.context != nil
+      graduationYear: graduationYear
     )
     guard !userDeadlines.isEmpty else { return systemMilestones }
 

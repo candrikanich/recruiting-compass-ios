@@ -271,8 +271,7 @@ enum RecruitingCalendar {
         gender: String? = nil,
         footballSubdivision: String? = nil,
         graduationYear: Int? = nil,
-        limit: Int = 5,
-        includesSportCalendar: Bool = true
+        limit: Int = 5
     ) -> [CalendarMilestone] {
         let cal = calendar(sport: sport, division: division, gender: gender, footballSubdivision: footballSubdivision)
         let genericForDivision = RecruitingCalendarData.genericMilestones.filter { matchesDivision($0, division) }
@@ -293,7 +292,7 @@ enum RecruitingCalendar {
         // sport-calendar milestones always surface so an athlete's signing / NCAA-period
         // dates aren't starved out by nearer generic dates.
         let cappedGeneric = genericForDivision.filter(passes).sorted { $0.date < $1.date }.prefix(limit)
-        let sportMilestones = includesSportCalendar ? (cal?.milestones ?? []).filter(passes) : []
+        let sportMilestones = (cal?.milestones ?? []).filter(passes)
 
         // Dedup coincident entries (date+title) so a sport milestone that happens to
         // match a generic one on the same day can't double. Generics come first, so

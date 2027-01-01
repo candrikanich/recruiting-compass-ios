@@ -105,6 +105,14 @@ final class PeriodStatusTests: XCTestCase {
         XCTAssertEqual(current(status("2026-12-29", sport: "Football", division: .d2))?.type, .dead)
     }
 
+    /// Both football calendars list the same signing days, so they show before a subdivision is picked.
+    func test_footballSigningDaysDoNotWaitForASubdivision() {
+        let titles = RecruitingCalendar.upcomingMilestones(
+            "2027-01-08", sport: "Football", division: .d1, limit: 50
+        ).map(\.title)
+        XCTAssertTrue(titles.contains("Regular (National) Signing Day (Football)"))
+    }
+
     func test_missingDetailsAreNeverGuessed() {
         XCTAssertEqual(missing(status("2026-12-29", division: nil)), .division)
         XCTAssertEqual(missing(status("2026-12-29", sport: nil)), .sport)
@@ -157,15 +165,5 @@ final class PeriodStatusTests: XCTestCase {
             shutdown,
             "Recruiting shutdown. All recruiting stops: no calls, no messages, no visits, and no talking in person.")
         XCTAssertNil(RecruitingCalendar.deadPeriodMessage("2027-03-01", sport: "Baseball", division: .d1))
-    }
-
-    func test_unresolvedGenderCanLeaveOutTheSportsOwnMilestones() {
-        let titles = { (includes: Bool) in
-            RecruitingCalendar.upcomingMilestones(
-                "2026-08-01", sport: "Baseball", division: .d1, limit: 50, includesSportCalendar: includes
-            ).map(\.title)
-        }
-        XCTAssertTrue(titles(true).contains("D1/D2 Early Signing Period Opens"))
-        XCTAssertFalse(titles(false).contains("D1/D2 Early Signing Period Opens"))
     }
 }
