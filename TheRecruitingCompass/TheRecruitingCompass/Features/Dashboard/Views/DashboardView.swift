@@ -6,6 +6,7 @@ struct DashboardView: View {
   @State private var readinessViewModel = ReadinessNextUpViewModel()
   @State private var pendingAthleteViewModel = PendingAthleteViewModel()
   @State private var awayViewModel = AwaySummaryViewModel()
+  @State private var parentTipViewModel = ParentTipViewModel()
   @State private var showParentWizard = false
   @State private var parentOnboardingWizardViewModel = ParentOnboardingWizardViewModel()
   @State private var showAddSchool = false
@@ -27,7 +28,6 @@ struct DashboardView: View {
   @State private var nextUpSheet: NextUpSheet?
   @State private var formSheet: HomeFormSheet?
   @Environment(\.horizontalSizeClass) private var sizeClass
-
   private let nuxProgressManager: NuxProgressManager
 
   private var showsPendingAthleteCard: Bool {
@@ -169,6 +169,7 @@ struct DashboardView: View {
       .recordsHomeVisits(
         awayViewModel,
         athleteId: familyManager.familyUnitId == nil || showsPendingAthleteCard ? nil : viewModel.nextUpOwnerId)
+      .loadsParentTip(parentTipViewModel)
       .task {
         await subscribeRealtime()
       }
@@ -366,6 +367,7 @@ struct DashboardView: View {
         )
       }
 
+      ParentTipSection(viewModel: parentTipViewModel)
       if viewModel.isLoading && viewModel.stats == nil {
         DashboardLoadingSection()
       } else if viewModel.isEmpty && !viewModel.statsLoadFailed {

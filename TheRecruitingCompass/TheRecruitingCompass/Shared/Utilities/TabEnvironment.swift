@@ -57,6 +57,18 @@ extension EnvironmentValues {
   }
 }
 
+/// Opens the screen a Parent Playbook tip points at.
+private struct OpenParentTipDestinationKey: EnvironmentKey {
+  static let defaultValue: (ParentTipDestination) -> Void = { _ in }
+}
+
+extension EnvironmentValues {
+  var openParentTipDestination: (ParentTipDestination) -> Void {
+    get { self[OpenParentTipDestinationKey.self] }
+    set { self[OpenParentTipDestinationKey.self] = newValue }
+  }
+}
+
 /// Opens Calendar showing only events or only deadlines.
 private struct OpenCalendarKey: EnvironmentKey {
   static let defaultValue: (CalendarFilter) -> Void = { _ in }

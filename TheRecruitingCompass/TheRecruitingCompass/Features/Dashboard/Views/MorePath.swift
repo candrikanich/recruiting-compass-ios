@@ -12,6 +12,10 @@ enum MorePath: Hashable {
   case playerDetailsInbox
   /// Opened from Documents, or from a letter reminder.
   case recommendationLetters
+  /// Opened from Help and from the tip on Home.
+  case parentPlaybook
+  /// Opened from a Parent Playbook tip. Settings pushes its own copy.
+  case communicationTemplates
 }
 
 extension MorePath {
@@ -24,7 +28,9 @@ extension MorePath {
     case .familyManagement: return "familyManagement"
     case .playerDetailsInbox: return "playerDetailsInbox"
     case .recommendationLetters: return "recommendationLetters"
-    case .eventDetail, .offerDetail, .helpSection: return nil
+    case .parentPlaybook: return "parentPlaybook"
+    // Only a tip leads here this way, so a screen view would say which tip it was.
+    case .eventDetail, .offerDetail, .helpSection, .communicationTemplates: return nil
     }
   }
 }
