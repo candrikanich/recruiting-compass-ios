@@ -30,6 +30,7 @@ struct ParentPlaybookView: View {
       .frame(maxWidth: .infinity, alignment: .leading)
       .padding()
     }
+    .background(Color(.systemGroupedBackground))
     .navigationTitle("Parent Playbook")
     .navigationBarTitleDisplayMode(.inline)
     .task(id: isParent) {
