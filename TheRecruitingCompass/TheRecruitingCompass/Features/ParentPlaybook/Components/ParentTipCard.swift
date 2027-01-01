@@ -2,8 +2,6 @@ import SwiftUI
 
 /// Web `ParentTipCard.vue`: one tip, its link, the way to the Playbook and a dismiss button.
 struct ParentTipCard: View {
-  static var dismissFailedText: String { String(localized: "Couldn't dismiss that tip. Please try again.") }
-
   let tip: ParentTip
   var dismissFailed = false
   let onOpenLink: (ParentTipDestination) -> Void
@@ -11,6 +9,15 @@ struct ParentTipCard: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
+      // First, where the dismiss button was just tapped: at the foot of the card it can sit behind the tab bar.
+      if dismissFailed {
+        Text(ParentTipViewModel.dismissFailedText)
+          .font(.brand(.caption))
+          .foregroundStyle(Color.errorRed)
+          .fixedSize(horizontal: false, vertical: true)
+          .padding(.bottom, 8)
+      }
+
       HStack(alignment: .top) {
         Text("Parent Playbook")
           .font(.brand(.headline))
@@ -26,7 +33,7 @@ struct ParentTipCard: View {
         .buttonStyle(.plain)
         .accessibilityLabel("Dismiss tip")
         .accessibilityIdentifier("parent-tip-dismiss")
-        .padding(.top, -12)
+        .padding(.top, dismissFailed ? 0 : -12)
         .padding(.trailing, -12)
       }
 
@@ -47,13 +54,6 @@ struct ParentTipCard: View {
       }
       .buttonStyle(.plain)
       .accessibilityIdentifier("parent-tip-all")
-
-      if dismissFailed {
-        Text(Self.dismissFailedText)
-          .font(.brand(.caption))
-          .foregroundStyle(Color.errorRed)
-          .fixedSize(horizontal: false, vertical: true)
-      }
     }
     .padding()
     .frame(maxWidth: .infinity, alignment: .leading)
@@ -94,14 +94,7 @@ struct ParentTipSection: View {
           viewModel.linkOpened()
           openDestination(destination)
         },
-        onDismiss: {
-          Task {
-            await viewModel.dismiss()
-            AccessibilityNotification.Announcement(
-              viewModel.dismissFailed ? ParentTipCard.dismissFailedText : String(localized: "Tip dismissed")
-            ).post()
-          }
-        }
+        onDismiss: { Task { await viewModel.dismiss() } }
       )
     }
   }

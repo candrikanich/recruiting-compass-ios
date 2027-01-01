@@ -23,6 +23,8 @@ final class ParentPlaybookViewModel {
   private(set) var tipsOn: Bool?
   private(set) var settingFailure: SettingFailure?
   private(set) var isSaving = false
+  /// Counts saves, so a read can tell one started while it was out, even if that save has finished.
+  @ObservationIgnored private var saves = 0
 
   private let service: any ParentPlaybookManaging
   private let reportFailure: @MainActor (Error) -> Void
@@ -59,10 +61,11 @@ final class ParentPlaybookViewModel {
   func loadSetting() async {
     guard !isSaving else { return }
     if settingFailure == .load { settingFailure = nil }
+    let savesBefore = saves
     do {
       let value = try await service.tipsOn()
-      // A save started while this was reading is newer than its answer.
-      guard !isSaving else { return }
+      // A save started after this read is newer than its answer.
+      guard saves == savesBefore else { return }
       tipsOn = value
       settingFailure = nil
     } catch {
@@ -74,6 +77,7 @@ final class ParentPlaybookViewModel {
 
   func setTipsOn(_ next: Bool) async {
     guard !isSaving, let previous = tipsOn, previous != next else { return }
+    saves += 1
     isSaving = true
     defer { isSaving = false }
     settingFailure = nil

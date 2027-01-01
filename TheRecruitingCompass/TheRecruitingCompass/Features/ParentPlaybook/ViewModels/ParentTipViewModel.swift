@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import SwiftUI
 
 /// The tip on a parent's Home. A tip is a bonus: a failure to load leaves the card out and never reaches the rest of
 /// Home.
@@ -14,6 +15,8 @@ final class ParentTipViewModel {
     case dismissed = "parent_tip_dismissed"
     case linkOpened = "parent_tip_link_opened"
   }
+
+  static var dismissFailedText: String { String(localized: "Couldn't dismiss that tip. Please try again.") }
 
   private(set) var tip: ParentTip?
   private(set) var dismissFailed = false
@@ -30,19 +33,23 @@ final class ParentTipViewModel {
 
   private let service: any ParentPlaybookManaging
   private let now: @Sendable () -> Date
-  private let calendar: Calendar
+  private let calendar: @Sendable () -> Calendar
   private let reportFailure: @MainActor (Error) -> Void
+  private let announce: @MainActor (String) -> Void
 
   init(
     service: any ParentPlaybookManaging = ParentPlaybookServices.current,
     now: @escaping @Sendable () -> Date = { .now },
-    calendar: Calendar = .current,
-    reportFailure: @escaping @MainActor (Error) -> Void = { CrashReporting.reportDashboardFallback(.parentTip, $0) }
+    // Asked each time: a calendar kept from launch stays in the time zone Home was first shown in.
+    calendar: @escaping @Sendable () -> Calendar = { .current },
+    reportFailure: @escaping @MainActor (Error) -> Void = { CrashReporting.reportDashboardFallback(.parentTip, $0) },
+    announce: @escaping @MainActor (String) -> Void = { AccessibilityNotification.Announcement($0).post() }
   ) {
     self.service = service
     self.now = now
     self.calendar = calendar
     self.reportFailure = reportFailure
+    self.announce = announce
   }
 
   /// `newAthleteId` is nil for an athlete's account and until a parent has one selected: nothing is asked for.
@@ -64,7 +71,7 @@ final class ParentTipViewModel {
     latest += 1
     let request = latest
     do {
-      let answer = try await service.tip(athleteId: athleteId, today: LocalDateString.today(now: now(), calendar: calendar))
+      let answer = try await service.tip(athleteId: athleteId, today: LocalDateString.today(now: now(), calendar: calendar()))
       guard request == latest else { return }
       put(answer.flatMap { dismissing.contains($0.id) ? nil : $0 })
     } catch {
@@ -86,12 +93,14 @@ final class ParentTipViewModel {
     defer { dismissing.remove(dismissed.id) }
     do {
       try await service.dismiss(tipId: dismissed.id)
+      announce(String(localized: "Tip dismissed"))
     } catch {
       reportFailure(error)
       guard generation == athleteGeneration, tip == nil else { return }
       latest += 1
       tip = dismissed
       dismissFailed = true
+      announce(Self.dismissFailedText)
     }
   }
 

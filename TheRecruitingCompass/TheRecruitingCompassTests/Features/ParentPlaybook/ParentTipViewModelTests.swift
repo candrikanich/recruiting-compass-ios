@@ -6,11 +6,13 @@ final class ParentTipViewModelTests: XCTestCase {
   private var service = FakeParentPlaybookService()
   private var analytics: AnalyticsHarness?
   private var failures: [Error] = []
+  private var announcements: [String] = []
 
   override func setUp() async throws {
     service = FakeParentPlaybookService()
     analytics = AnalyticsHarness()
     failures = []
+    announcements = []
   }
 
   override func tearDown() async throws {
@@ -21,8 +23,9 @@ final class ParentTipViewModelTests: XCTestCase {
 
   private func makeViewModel(now: Date = .now, calendar: Calendar = .current) -> ParentTipViewModel {
     ParentTipViewModel(
-      service: service, now: { now }, calendar: calendar,
-      reportFailure: { [weak self] in self?.failures.append($0) })
+      service: service, now: { now }, calendar: { calendar },
+      reportFailure: { [weak self] in self?.failures.append($0) },
+      announce: { [weak self] in self?.announcements.append($0) })
   }
 
   private func tip(_ id: String) -> ParentTip { FakeParentPlaybookService.tip(id) }
@@ -242,6 +245,138 @@ final class ParentTipViewModelTests: XCTestCase {
     await viewModel.show(athleteId: "b")
 
     XCTAssertFalse(viewModel.dismissFailed)
+  }
+
+  func test_aReloadStartedBeforeADismissal_doesNotBringTheTipBack() async {
+    let viewModel = await loaded()
+    let gate = AsyncGate()
+    service.answerTip = { _ in
+      await gate.wait()
+      return FakeParentPlaybookService.tip("t1")
+    }
+    let reloading = Task { await viewModel.reload() }
+    let entered = await gate.untilEntered()
+    XCTAssertTrue(entered)
+    await viewModel.dismiss()
+    gate.open()
+    await reloading.value
+
+    XCTAssertNil(viewModel.tip)
+  }
+
+  func test_aDismissalThatFailsAfterANewerTipArrived_keepsTheNewerTip() async {
+    let viewModel = await loaded()
+    let gate = AsyncGate()
+    service.answerDismiss = {
+      await gate.wait()
+      throw ParentPlaybookError.server(500)
+    }
+    let dismissing = Task { await viewModel.dismiss() }
+    let entered = await gate.untilEntered()
+    XCTAssertTrue(entered)
+    service.answerTip = { _ in FakeParentPlaybookService.tip("t2") }
+    await viewModel.reload()
+    gate.open()
+    await dismissing.value
+
+    XCTAssertEqual(viewModel.tip, tip("t2"))
+    XCTAssertFalse(viewModel.dismissFailed)
+  }
+
+  func test_afterAFailedDismiss_aReloadKeepsTheTip() async {
+    let viewModel = await loaded()
+    service.answerDismiss = { throw ParentPlaybookError.server(500) }
+    await viewModel.dismiss()
+    await viewModel.reload()
+
+    XCTAssertEqual(viewModel.tip, tip("t1"))
+    XCTAssertTrue(viewModel.dismissFailed)
+  }
+
+  func test_aDifferentTip_doesNotCarryTheDismissFailure() async {
+    let viewModel = await loaded()
+    service.answerDismiss = { throw ParentPlaybookError.server(500) }
+    await viewModel.dismiss()
+    service.answerTip = { _ in FakeParentPlaybookService.tip("t2") }
+    await viewModel.reload()
+
+    XCTAssertEqual(viewModel.tip, tip("t2"))
+    XCTAssertFalse(viewModel.dismissFailed)
+  }
+
+  // MARK: - What VoiceOver hears
+
+  func test_dismissing_announcesItOnlyOnceSaved() async {
+    let viewModel = await loaded()
+    let gate = AsyncGate()
+    service.answerDismiss = { await gate.wait() }
+    let dismissing = Task { await viewModel.dismiss() }
+    let entered = await gate.untilEntered()
+    XCTAssertTrue(entered)
+    XCTAssertEqual(announcements, [])
+    gate.open()
+    await dismissing.value
+
+    XCTAssertEqual(announcements, ["Tip dismissed"])
+  }
+
+  func test_aFailedDismiss_announcesTheFailure() async {
+    let viewModel = await loaded()
+    service.answerDismiss = { throw ParentPlaybookError.server(500) }
+    await viewModel.dismiss()
+
+    XCTAssertEqual(announcements, ["Couldn't dismiss that tip. Please try again."])
+  }
+
+  func test_aDismissalThatFailsAfterSwitching_neverSaysTheTipWasDismissed() async {
+    let viewModel = await loaded()
+    let gate = AsyncGate()
+    service.answerDismiss = {
+      await gate.wait()
+      throw ParentPlaybookError.server(500)
+    }
+    let dismissing = Task { await viewModel.dismiss() }
+    let entered = await gate.untilEntered()
+    XCTAssertTrue(entered)
+    await viewModel.show(athleteId: "b")
+    gate.open()
+    await dismissing.value
+
+    XCTAssertEqual(announcements, [])
+  }
+
+  func test_aDismissalThatFailsAfterANewerTip_neverSaysTheTipWasDismissed() async {
+    let viewModel = await loaded()
+    let gate = AsyncGate()
+    service.answerDismiss = {
+      await gate.wait()
+      throw ParentPlaybookError.server(500)
+    }
+    let dismissing = Task { await viewModel.dismiss() }
+    let entered = await gate.untilEntered()
+    XCTAssertTrue(entered)
+    service.answerTip = { _ in FakeParentPlaybookService.tip("t2") }
+    await viewModel.reload()
+    gate.open()
+    await dismissing.value
+
+    XCTAssertEqual(announcements, [])
+  }
+
+  // MARK: - The day
+
+  func test_today_followsTheTimeZoneTheDeviceIsInNow() async {
+    let original = NSTimeZone.default
+    defer { NSTimeZone.default = original }
+    // 00:30 UTC on Jan 1: already Jan 1 in Tokyo, still Dec 31 in Los Angeles.
+    let now = Date(timeIntervalSince1970: 1_798_763_400)
+    NSTimeZone.default = TimeZone(identifier: "Asia/Tokyo") ?? .gmt
+    let viewModel = ParentTipViewModel(service: service, now: { now }, reportFailure: { _ in })
+    await viewModel.show(athleteId: "a")
+    NSTimeZone.default = TimeZone(identifier: "America/Los_Angeles") ?? .gmt
+    await viewModel.reload()
+
+    XCTAssertEqual(service.tipRequests.map(\.today), ["2027-01-01", "2026-12-31"])
   }
 
   // MARK: - Analytics

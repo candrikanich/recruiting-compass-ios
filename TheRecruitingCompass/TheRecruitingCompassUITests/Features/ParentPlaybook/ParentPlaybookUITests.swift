@@ -157,7 +157,12 @@ final class ParentPlaybookUITests: XCTestCase {
     XCTAssertTrue(dismiss.waitForExistence(timeout: 10))
     scrollTo(dismiss, in: app)
     dismiss.tap()
-    XCTAssertTrue(app.staticTexts["Couldn't dismiss that tip. Please try again."].waitForExistence(timeout: 5))
+    let failure = app.staticTexts["Couldn't dismiss that tip. Please try again."]
+    XCTAssertTrue(failure.waitForExistence(timeout: 5))
+    // On screen without scrolling: existing isn't enough when the tab bar or a header can cover it.
+    XCTAssertTrue(failure.isHittable)
+    XCTAssertLessThanOrEqual(failure.frame.maxY, app.tabBars.firstMatch.frame.minY)
+    XCTAssertGreaterThanOrEqual(failure.frame.minY, app.navigationBars["Home"].frame.maxY)
     XCTAssertTrue(app.staticTexts[schoolsTip].exists)
     XCTAssertTrue(dismiss.exists)
 

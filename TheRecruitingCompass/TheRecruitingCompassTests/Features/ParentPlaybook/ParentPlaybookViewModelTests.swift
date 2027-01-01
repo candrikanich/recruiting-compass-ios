@@ -149,4 +149,41 @@ final class ParentPlaybookViewModelTests: XCTestCase {
     save.open()
     await saving.value
   }
+
+  /// Starts a read, held by the returned gate, that will answer `true`.
+  private func heldRead(on viewModel: ParentPlaybookViewModel) async -> (AsyncGate, Task<Void, Never>) {
+    let gate = AsyncGate()
+    service.answerTipsOn = {
+      await gate.wait()
+      return true
+    }
+    let reading = Task { await viewModel.loadSetting() }
+    let entered = await gate.untilEntered()
+    XCTAssertTrue(entered)
+    return (gate, reading)
+  }
+
+  func test_aReadThatAnswersAfterALaterSaveFinished_doesNotUndoIt() async {
+    let viewModel = makeViewModel()
+    await viewModel.load()
+    let (gate, reading) = await heldRead(on: viewModel)
+    await viewModel.setTipsOn(false)
+    gate.open()
+    await reading.value
+
+    XCTAssertEqual(viewModel.tipsOn, false)
+  }
+
+  func test_aReadThatAnswersAfterALaterSaveFailed_keepsTheFailureOnScreen() async {
+    service.answerSave = { throw ParentPlaybookError.server(500) }
+    let viewModel = makeViewModel()
+    await viewModel.load()
+    let (gate, reading) = await heldRead(on: viewModel)
+    await viewModel.setTipsOn(false)
+    gate.open()
+    await reading.value
+
+    XCTAssertEqual(viewModel.tipsOn, true)
+    XCTAssertEqual(viewModel.settingFailure, .save)
+  }
 }
