@@ -31,12 +31,13 @@ struct QuickCommunicationView: View {
   @Environment(AuthManager.self) private var authManager
   @Environment(NuxProgressManager.self) private var nuxProgressManager
 
-  init(context: QuickCommunicationContext, onSent: (() -> Void)? = nil) {
+  init(context: QuickCommunicationContext, onSent: (() -> Void)? = nil, goals: MessageGoalsViewModel? = nil) {
     self.context = context
     self.onSent = onSent
-    let composer = QuickCommunicationViewModel(coach: context.coach, schoolName: context.schoolName)
+    let composer = goals?.composer
+      ?? QuickCommunicationViewModel(coach: context.coach, schoolName: context.schoolName)
     _viewModel = State(initialValue: composer)
-    _goals = State(initialValue: MessageGoalsViewModel(composer: composer, event: context.event))
+    _goals = State(initialValue: goals ?? MessageGoalsViewModel(composer: composer, event: context.event))
     _readiness = State(initialValue: OutreachReadinessViewModel(composer: composer))
   }
 

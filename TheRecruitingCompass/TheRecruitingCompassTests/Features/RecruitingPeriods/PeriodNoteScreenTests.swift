@@ -36,7 +36,65 @@ final class PeriodNoteScreenTests: SkeletonScreenTestCase {
 
     XCTAssertTrue(labels.contains { $0.contains("This school has a dead period from Jan 7 to Jan 10.") }, "\(labels)")
     XCTAssertTrue(labels.contains("See what each period means"), "\(labels)")
-    XCTAssertTrue(asked.all.contains("s1"), "\(asked.all)")
+    XCTAssertEqual(Set(asked.all), ["s1", ParentViewingAthleteFixture.athleteUserId], "never the parent")
+  }
+
+  /// Opened from an event the message starts on its form, not the goal list, and carries the note there.
+  func test_writingFromAnEvent_showsTheNoteOnTheForm() async {
+    let goalsTests = MessageGoalsViewModelTests()
+    // Named as synchronous, or an async test would pick XCTestCase's async pair and skip the fixtures.
+    let (prepare, restore): (() -> Void, () -> Void) = (goalsTests.setUp, goalsTests.tearDown)
+    prepare()
+    defer { restore() }
+    let event = EventMessage(eventId: "e1", purpose: .thanks(.event))
+    let coach = Coach(
+      id: "c1", firstName: "Sam", lastName: "Smith", email: "s@x.com", phone: nil, position: "Head coach",
+      schoolId: "s1", createdAt: "", updatedAt: "")
+    let goals = await goalsTests.makeGoals(
+      events: [goalsTests.event("e1", "2999-06-01", schoolId: "s1")], event: event)
+    XCTAssertTrue(goals.isReady && !goals.loadFailed)
+    let window = host(
+      QuickCommunicationView(
+        context: QuickCommunicationContext(coach: coach, schoolName: "Example State University", event: event),
+        goals: goals)
+      .environment(NuxProgressManager.shared)
+      .environment(\.periodNoteService, service(day: "2026-12-25")))
+    defer { window.isHidden = true }
+    window.frame.size.height = 6000
+
+    let labels = await reachable(in: window) { $0.contains { $0.contains("can't call, text or email you back") } }
+
+    XCTAssertTrue(labels.contains { $0.contains("back through Dec 27, 2026.") }, "\(labels)")
+  }
+
+  /// Choosing another school on an event reads that school, and its note replaces nothing with something.
+  func test_changingTheEventsSchool_readsTheNewOne() async throws {
+    let window = host(SchoolSwitchingSheet().environment(\.periodNoteService, service(day: "2026-12-29")))
+    defer { window.isHidden = true }
+    window.frame.size.height = 6000
+    let before = await reachable(in: window) { $0.contains("Switch school") }
+    XCTAssertFalse(before.contains { $0.contains("dead period") }, "\(before)")
+
+    let button = try XCTUnwrap(
+      VoiceOverProbe.focusableElements(in: window).first { $0.accessibilityLabel == "Switch school" })
+    XCTAssertTrue(button.accessibilityActivate())
+
+    let labels = await reachable(in: window) { $0.contains { $0.contains("dead period") } }
+    XCTAssertTrue(labels.contains { $0.contains("This school has a dead period from Jan 7 to Jan 10.") }, "\(labels)")
+  }
+
+  /// School "s1" is Division I; any other is Division III.
+  private func service(day: String) -> PeriodNoteService {
+    let now = DateFormatting.parseDateOnly(day) ?? .now
+    return PeriodNoteService(
+      athleteDetails: { _ in
+        var details = PlayerDetails.default
+        details.primarySport = "Baseball"
+        return details
+      },
+      schoolDivision: { $0 == "s1" ? "D1" : "D3" },
+      now: { now },
+      athleteSource: .athlete(userId: "athlete"))
   }
 
   func test_theExplainersGrid_readsEveryCellWithItsPeriodAndActivity() async {
@@ -95,6 +153,17 @@ final class PeriodNoteScreenTests: SkeletonScreenTestCase {
 
     XCTAssertFalse(labels.contains("What coaches can do in each period"), "\(labels)")
     XCTAssertTrue(labels.contains("Dead period. Call, text, email or DM you: Yes"), "\(labels)")
+  }
+}
+
+private struct SchoolSwitchingSheet: View {
+  @State private var editData = EditEventData(type: .camp, startDate: "2027-01-08", schoolId: "s2")
+
+  var body: some View {
+    VStack {
+      Button("Switch school") { editData.schoolId = "s1" }
+      EditEventSheet(editData: $editData, schoolNames: nil, isSaving: false, onSave: {}, onCancel: {})
+    }
   }
 }
 

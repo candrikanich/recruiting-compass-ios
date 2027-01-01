@@ -79,7 +79,7 @@ final class MessageGoalsViewModelTests: XCTestCase {
     email: String? = "s@x.com", phone: String? = "4405550134", events: [EventLite] = [],
     contacts: [Interaction] = [], isParent: Bool = false,
     messages: CapturingMessages = CapturingMessages(), registry: GoalStubRegistry = GoalStubRegistry(),
-    loaded: Bool = true) async -> MessageGoalsViewModel {
+    loaded: Bool = true, event: EventMessage? = nil) async -> MessageGoalsViewModel {
     coaches.stubbedInteractions = contacts
     let composer = QuickCommunicationViewModel(
       coach: Coach(id: "c1", firstName: "Sam", lastName: "Smith", email: email, phone: phone,
@@ -88,7 +88,8 @@ final class MessageGoalsViewModelTests: XCTestCase {
       templateVariablesService: registry, contextService: GoalStubContext(events: events),
       schoolsService: schools, athleteMessagesService: messages, guardianService: MockGuardianService())
     let goals = MessageGoalsViewModel(
-      composer: composer, templatesService: templates, coachesService: coaches, today: { Self.today })
+      composer: composer, event: event, templatesService: templates, coachesService: coaches,
+      today: { Self.today })
     goals.isParent = isParent
     if loaded { await goals.load() }
     return goals
