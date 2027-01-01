@@ -52,6 +52,12 @@ final class EventDetailViewModel {
   var metricProblem: String?
   /// The athlete's `primary_sport`, which decides the metrics on offer.
   private(set) var sport: String?
+  private var hasLookedUpSport = false
+  /// Nil until the sport is looked up, so a baseball athlete never sees the general guide first.
+  var whatToExpect: WhatToExpect.Guide? {
+    guard hasLookedUpSport, let event else { return nil }
+    return WhatToExpect.guide(forEventType: event.type, sport: sport)
+  }
 
   // MARK: - Coach State
 
@@ -224,6 +230,7 @@ final class EventDetailViewModel {
   }
 
   private func loadSport(userId: String) async {
+    defer { hasLookedUpSport = true }
     do {
       sport = try await eventsService.fetchSport(userId: userId)
     } catch {

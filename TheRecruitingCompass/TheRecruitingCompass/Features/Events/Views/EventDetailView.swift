@@ -257,6 +257,9 @@ struct EventDetailView: View {
         EventSchoolsLinkSection(event: event)
       }
       CoachesPresentSection(event: event, viewModel: viewModel, isFocused: $isAtCoaches)
+      if let guide = viewModel.whatToExpect {
+        WhatToExpectSection(guide: guide)
+      }
       MetricsSectionView(
         metrics: viewModel.shownMetrics,
         total: viewModel.metrics.count,

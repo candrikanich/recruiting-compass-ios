@@ -90,6 +90,8 @@ final class MockEventsService: EventsManaging, @unchecked Sendable {
   var stubbedListedSchools: [ListedSchool] = []
   var stubbedContacts: [EventContact] = []
   var stubbedSport: String?
+  /// Runs during a sport lookup, so tests can hold it in flight or make it fail.
+  var duringFetchSport: (() async throws -> Void)?
   /// Awaited during an update, so tests can hold a save in flight.
   var updateGate: (@Sendable () async -> Void)?
   var stubbedMetrics: [PerformanceMetric] = []
@@ -236,7 +238,10 @@ final class MockEventsService: EventsManaging, @unchecked Sendable {
 
   func fetchContacts(eventId: String) async throws -> [EventContact] { stubbedContacts }
 
-  func fetchSport(userId: String) async throws -> String? { stubbedSport }
+  func fetchSport(userId: String) async throws -> String? {
+    try await duringFetchSport?()
+    return stubbedSport
+  }
 
   func fetchMetrics(eventId: String, userId: String) async throws -> [PerformanceMetric] {
     fetchMetricsCallCount += 1

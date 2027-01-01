@@ -1,0 +1,70 @@
+{
+  "eventTypes": ["camp", "showcase"],
+  "formatNote": "Every event runs a little differently, so yours may skip some of this or change the order. Go by the organizer's schedule, and ask them about anything that isn't clear.",
+  "general": [
+    {
+      "title": "Check-in",
+      "text": "Get there with time to spare. You'll usually sign in, hand over any forms and find out your group. If they give you a number, wear it where people can read it."
+    },
+    {
+      "title": "Warm-up",
+      "text": "Some events warm everyone up together, and others leave it to you. Know your own routine so you're ready either way."
+    },
+    {
+      "title": "Testing",
+      "text": "You might be timed or measured, or there might be no testing at all. If there is, ask how you'll get your results, then save them with the date."
+    },
+    {
+      "title": "Drills and teaching",
+      "text": "Camps often spend a good part of the day here. Listen, try what they show you, and ask when something doesn't make sense."
+    },
+    {
+      "title": "Competing",
+      "text": "There may be races, matches or scrimmages, sometimes shorter than you're used to. Ask ahead of time how much you'll get to compete."
+    },
+    {
+      "title": "Talking with coaches",
+      "text": "College coaches might be teaching, watching, or not there at all. Say hello and thank them for their time. Depending on your sport and grade, they may not be able to talk about recruiting yet."
+    },
+    {
+      "title": "Before you leave",
+      "text": "Jot down who you met and what you talked about while it's fresh. Check that you have your results, or know when they're coming."
+    }
+  ],
+  "sports": {
+    "Baseball": [
+      {
+        "title": "Check-in",
+        "text": "Get there with time to spare. You'll usually sign in, confirm your positions and get a number or a group. Wear the number where people can read it."
+      },
+      {
+        "title": "Warm-up",
+        "text": "Get your legs and your arm loose before anything is timed. You may not get long, so start on your own if the schedule looks tight."
+      },
+      {
+        "title": "60-yard dash",
+        "text": "Often one of the first things you'll do. You run in a straight line, usually alone or next to one other athlete, and you may get a second try. Ask if you can wear spikes."
+      },
+      {
+        "title": "Throwing and fielding at your position",
+        "text": "Infielders usually take ground balls and throw to first. Outfielders make longer throws to a base. Catchers throw to second. Pitchers often throw a short bullpen, sometimes at a different time of day."
+      },
+      {
+        "title": "Hitting and exit velocity",
+        "text": "Expect a round of batting practice. Exit velocity is how fast the ball comes off your bat, and it may be measured off a tee or during your round. Ask which one, and whether you can use your own bat."
+      },
+      {
+        "title": "Game play",
+        "text": "Some events finish with a game or a scrimmage. The rules may change so more athletes get a turn, and you may not play the whole time or only at your main position."
+      },
+      {
+        "title": "Talking with coaches",
+        "text": "College coaches might be running a station, watching, or not there at all. Say hello and thank them for their time. Depending on your grade, they may not be able to talk about recruiting yet."
+      },
+      {
+        "title": "Before you leave",
+        "text": "Jot down who you met and what you talked about while it's fresh. Check that you have your results, or know when they're coming."
+      }
+    ]
+  }
+}
