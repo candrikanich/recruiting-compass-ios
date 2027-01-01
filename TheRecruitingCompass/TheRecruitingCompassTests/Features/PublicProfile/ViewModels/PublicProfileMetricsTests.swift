@@ -94,11 +94,12 @@ final class PublicProfileMetricsTests: XCTestCase {
   }
 
   func testEqualDatesAcrossKindsAreOrderedByWhenTheyWereTypedIn() {
+    // The later one sorts last by name, which is what a full tie falls back to.
     let rows = [
-      row("velocity", created: "2026-03-01T09:00:00+00:00"),
-      row("exit_velo", created: "2026-03-01T10:00:00+00:00")
+      row("exit_velo", created: "2026-03-01T09:00:00+00:00"),
+      row("velocity", created: "2026-03-01T10:00:00+00:00")
     ]
-    XCTAssertEqual(keys(rows), ["exit_velo", "velocity"])
+    XCTAssertEqual(keys(rows), ["velocity", "exit_velo"])
   }
 
   func testReadingWithNoSourceOrNoDateIsLeftOff() {

@@ -52,6 +52,14 @@ final class PublicProfilePDFRendererTests: XCTestCase {
     XCTAssertFalse(text.localizedCaseInsensitiveContains("verified coach"), text)
   }
 
+  /// The card's VoiceOver label carries these too, so only the drawn text shows a coach would see them (ios#1052).
+  /// The PDF draws the same `PublicProfileCard` as the preview on screen.
+  func testRender_drawsEachMetricsSourceAndDate() throws {
+    let pdf = try XCTUnwrap(PublicProfilePDFRenderer.render(makeData()))
+    let text = try XCTUnwrap(PDFDocument(data: pdf)?.string)
+    XCTAssertTrue(text.contains("Coach, Oct 4, 2026"), "The source and date are not drawn: \(text)")
+  }
+
   func testRender_minimalProfileStillRenders() throws {
     let minimal = PublicProfileData(
       playerName: "A", photoUrl: nil, headerColor: .slate, bio: nil,
