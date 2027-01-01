@@ -103,22 +103,104 @@ final class SchoolDetailRecruitingPeriodTests: SkeletonScreenTestCase {
     XCTAssertFalse(labels.contains(missingSport), "\(labels)")
   }
 
+  /// SwiftUI cancels the pull's task when the page redraws, so a changed school is what used to lose the card's read.
   func test_pullToRefresh_readsTheAthleteAgain() async throws {
-    let preferences = MockPreferenceService()
-    preferences.stubbedPlayerDetails = PlayerDetails.default
-    let window = hostSchool(preferences: preferences, width: 390, division: "D1")
-    defer { window.isHidden = true }
-    _ = await reachable(in: window) { $0.contains(self.missingSport) }
-    var saved = PlayerDetails.default
-    saved.primarySport = "Baseball"
-    saved.gender = "male"
-    preferences.stubbedPlayerDetails = saved
+    for schoolChanges in [true, false] {
+      let preferences = MockPreferenceService()
+      preferences.stubbedPlayerDetails = PlayerDetails.default
+      let schools = MockSchoolsService()
+      let window = hostSchool(preferences: preferences, width: 390, division: "D1", schools: schools)
+      defer { window.isHidden = true }
+      let before = await reachable(in: window) { $0.contains(self.disclaimer) }
+      XCTAssertTrue(before.contains(missingSport), "\(before)")
+      preferences.stubbedPlayerDetails = baseballPlayer()
+      if schoolChanges { schools.stubbedSchool = schools.stubbedSchool?.with(pros: [newPro]) }
 
-    let refresh = try XCTUnwrap(refreshControl(in: window), "no pull to refresh")
-    refresh.sendActions(for: .valueChanged)
+      try pull(window)
 
-    let labels = await reachable(in: window) { !$0.contains(self.missingSport) }
-    XCTAssertFalse(labels.contains(missingSport), "\(labels)")
+      let labels = await reachable(in: window) {
+        !$0.contains(self.missingSport) && $0.contains(self.disclaimer) && (!schoolChanges || self.showsNewPro($0))
+      }
+      XCTAssertEqual(schools.fetchSchoolCallCount, 2, "the pull didn't read the school")
+      XCTAssertEqual(showsNewPro(labels), schoolChanges, "school changed: \(schoolChanges) \(labels)")
+      XCTAssertFalse(labels.contains(missingSport), "school changed: \(schoolChanges) \(labels)")
+      XCTAssertTrue(labels.contains(disclaimer), "school changed: \(schoolChanges) \(labels)")
+    }
+  }
+
+  func test_pullToRefresh_afterAFailedRead_showsTheCard() async throws {
+    for schoolChanges in [true, false] {
+      let preferences = MockPreferenceService()
+      preferences.errorToThrow = URLError(.notConnectedToInternet)
+      let schools = MockSchoolsService()
+      let window = hostSchool(preferences: preferences, width: 390, division: "D1", schools: schools)
+      defer { window.isHidden = true }
+      let before = await reachable(in: window) { $0.contains(self.failure) }
+      XCTAssertTrue(before.contains(failure), "\(before)")
+      preferences.errorToThrow = nil
+      preferences.stubbedPlayerDetails = baseballPlayer()
+      if schoolChanges { schools.stubbedSchool = schools.stubbedSchool?.with(pros: [newPro]) }
+
+      try pull(window)
+
+      let labels = await reachable(in: window) {
+        $0.contains(self.disclaimer) && (!schoolChanges || self.showsNewPro($0))
+      }
+      XCTAssertEqual(schools.fetchSchoolCallCount, 2, "the pull didn't read the school")
+      XCTAssertEqual(showsNewPro(labels), schoolChanges, "school changed: \(schoolChanges) \(labels)")
+      XCTAssertTrue(labels.contains(disclaimer), "school changed: \(schoolChanges) \(labels)")
+      XCTAssertFalse(labels.contains(failure), "school changed: \(schoolChanges) \(labels)")
+    }
+  }
+
+  func test_pullToRefresh_thatFails_keepsAGoodCard_andOtherwiseOffersTryAgain() async throws {
+    for startsGood in [true, false] {
+      let preferences = MockPreferenceService()
+      if startsGood {
+        preferences.stubbedPlayerDetails = baseballPlayer()
+      } else {
+        preferences.errorToThrow = URLError(.notConnectedToInternet)
+      }
+      let schools = MockSchoolsService()
+      let window = hostSchool(preferences: preferences, width: 390, division: "D1", schools: schools)
+      defer { window.isHidden = true }
+      let shown = startsGood ? disclaimer : failure
+      let before = await reachable(in: window) { $0.contains(shown) }
+      XCTAssertTrue(before.contains(shown), "\(before)")
+      preferences.errorToThrow = URLError(.timedOut)
+      schools.stubbedSchool = schools.stubbedSchool?.with(pros: [newPro])
+
+      try pull(window)
+
+      _ = await reachable(in: window) { self.showsNewPro($0) }
+      try? await Task.sleep(for: .milliseconds(300))
+      let labels = traverse(window)
+      XCTAssertTrue(showsNewPro(labels), "the page never redrew: \(labels)")
+      XCTAssertTrue(labels.contains(shown), "started good: \(startsGood) \(labels)")
+      // Other sections have their own "Try again", so the card's is the one right after its message.
+      XCTAssertEqual(
+        labels.drop { $0 != failure }.dropFirst().first, startsGood ? nil : "Try again",
+        "started good: \(startsGood) \(labels)")
+      XCTAssertFalse(labels.contains("Loading athlete details"), "\(labels)")
+    }
+  }
+
+  private let newPro = "New lights at the field"
+
+  private func showsNewPro(_ labels: [String]) -> Bool {
+    labels.contains { $0.contains(newPro) }
+  }
+
+  private func baseballPlayer() -> PlayerDetails {
+    var details = PlayerDetails.default
+    details.primarySport = "Baseball"
+    details.gender = "male"
+    return details
+  }
+
+  private func pull(_ window: UIWindow) throws {
+    let control = try XCTUnwrap(refreshControl(in: window), "no pull to refresh")
+    control.sendActions(for: .valueChanged)
   }
 
   private func openAthleteDetails(_ preferences: MockPreferenceService) async -> UIWindow {
@@ -152,10 +234,9 @@ final class SchoolDetailRecruitingPeriodTests: SkeletonScreenTestCase {
 
   private func hostSchool(
     preferences: MockPreferenceService, width: Double, family screenFamily: FamilyManager? = nil,
-    division: String = "D3"
+    division: String = "D3", schools: MockSchoolsService = MockSchoolsService()
   ) -> UIWindow {
     let family = screenFamily ?? self.family
-    let schools = MockSchoolsService()
     schools.stubbedSchool = School(
       id: "s1", userId: "user-1", name: "Example State University", location: "City, ST", city: "City", state: "ST",
       division: division, conference: nil, ranking: nil, isFavorite: false, website: nil,

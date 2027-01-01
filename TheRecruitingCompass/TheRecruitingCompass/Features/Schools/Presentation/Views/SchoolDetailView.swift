@@ -78,7 +78,7 @@ struct SchoolDetailView: View {
       }
     }
 
-    .refreshable {
+    .refreshableToCompletion {
       await viewModel.loadSchool()
       await viewModel.recruitingPeriod.load(periodAthleteSource)
     }

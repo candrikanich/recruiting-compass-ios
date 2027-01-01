@@ -48,6 +48,21 @@ final class RecruitingPeriodCardUITests: XCTestCase {
     XCTAssertFalse(element(app, failureText).exists)
   }
 
+  /// ios#1111: the pull redraws the page before the athlete is read again.
+  @MainActor
+  func test_pullingToRefreshAfterAFailedLoad_showsTheCard() {
+    let app = launch("failure")
+    XCTAssertTrue(element(app, failureText).waitForExistence(timeout: 5))
+
+    let page = app.scrollViews.firstMatch
+    page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
+      .press(forDuration: 0.05, thenDragTo: page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)))
+
+    XCTAssertTrue(app.staticTexts["Pulls: 1"].waitForExistence(timeout: 5), "the pull never started")
+    XCTAssertTrue(headline(app).waitForExistence(timeout: 5), "the pull didn't update the card")
+    XCTAssertFalse(element(app, failureText).exists)
+  }
+
   @MainActor
   func test_footballAsksFbsOrFcs_andDropsTheAnswerForAnotherAthlete() {
     let app = launch("football")

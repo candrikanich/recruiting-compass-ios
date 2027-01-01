@@ -9,14 +9,18 @@ final class RecruitingPeriodCardViewModelTests: XCTestCase {
   private let preferences = PeriodPreferences()
   private let rulesReads = Counter()
 
-  private lazy var model = RecruitingPeriodCardViewModel(
-    preferenceService: preferences,
-    makeContactWindowService: { [rulesReads] in
-      ContactWindowServiceImpl(fetch: {
-        rulesReads.add()
-        return []
+  private lazy var model = makeModel()
+
+  private func makeModel() -> RecruitingPeriodCardViewModel {
+    RecruitingPeriodCardViewModel(
+      preferenceService: preferences,
+      makeContactWindowService: { [rulesReads] in
+        ContactWindowServiceImpl(fetch: {
+          rulesReads.add()
+          return []
+        })
       })
-    })
+  }
 
   private let first = PeriodAthleteSource.athlete(userId: "first")
   private let second = PeriodAthleteSource.athlete(userId: "second")
@@ -187,6 +191,144 @@ final class RecruitingPeriodCardViewModelTests: XCTestCase {
     XCTAssertEqual(model.phase(for: first), .loading)
   }
 
+  // MARK: - Cancelled and overlapping reads
+
+  /// A held read of the first athlete, returned once it is waiting at its gate.
+  private func heldRead(_ gate: AsyncGate) async -> Task<Void, Never> {
+    preferences.gate = gate
+    let read = Task { await model.load(first) }
+    let isHeld = await gate.untilEntered()
+    XCTAssertTrue(isHeld)
+    return read
+  }
+
+  func test_readingAgain_keepsTheCardOnScreen() async {
+    await model.load(first)
+    let gate = AsyncGate()
+    let read = await heldRead(gate)
+
+    XCTAssertEqual(model.phase(for: first), .loaded(baseball, []))
+
+    gate.open()
+    await read.value
+  }
+
+  func test_whileTheSecondAthleteIsRead_theFirstAthletesCardIsNotShown() async {
+    await model.load(first)
+    let gate = AsyncGate()
+    preferences.gate = gate
+    let read = Task { await model.load(second) }
+    let isHeld = await gate.untilEntered()
+    XCTAssertTrue(isHeld)
+
+    XCTAssertEqual(model.phase(for: second), .loading)
+
+    gate.open()
+    await read.value
+  }
+
+  func test_aCancelledTryAgain_putsBackTheFailure() async {
+    for retryFails in [false, true] {
+      preferences.isFailing = true
+      await model.load(first)
+      preferences.isFailing = retryFails
+      let gate = AsyncGate()
+      let retry = await heldRead(gate)
+      XCTAssertEqual(model.phase(for: first), .loading, "retry fails: \(retryFails)")
+
+      retry.cancel()
+      gate.open()
+      await retry.value
+
+      XCTAssertEqual(model.phase(for: first), .failed, "retry fails: \(retryFails)")
+    }
+  }
+
+  func test_aCancelledRead_doesNotStopAnEarlierOneFromAnswering() async {
+    for startsFailed in [true, false] {
+      let model = makeModel()
+      if startsFailed {
+        preferences.isFailing = true
+        await model.load(first)
+        preferences.isFailing = false
+      }
+      let gate = AsyncGate(blockedEntries: 1)
+      preferences.gate = gate
+      let earlier = Task { await model.load(first) }
+      let isHeld = await gate.untilEntered()
+      XCTAssertTrue(isHeld)
+      let later = Task { await model.load(first) }
+      later.cancel()
+      await later.value
+      XCTAssertEqual(model.phase(for: first), .loading, "the earlier read is still running")
+
+      gate.open()
+      await earlier.value
+
+      XCTAssertEqual(model.phase(for: first), .loaded(baseball, []), "started failed: \(startsFailed)")
+    }
+  }
+
+  func test_anOlderAnswer_doesNotReplaceANewerOne() async {
+    let gate = AsyncGate(blockedEntries: 1)
+    let older = await heldRead(gate)
+    preferences.athletes["first"] = softball
+    await model.load(first)
+
+    gate.open()
+    await older.value
+
+    XCTAssertEqual(model.phase(for: first), .loaded(softball, []))
+  }
+
+  /// A failed refresh keeps the card, and still counts as the newer answer.
+  func test_anOlderAnswer_doesNotReplaceTheCardANewerFailedReadKept() async {
+    await model.load(first)
+    preferences.athletes["first"] = softball
+    let gate = AsyncGate(blockedEntries: 1)
+    let older = await heldRead(gate)
+    preferences.isFailing = true
+    await model.load(first)
+
+    gate.open()
+    await older.value
+
+    XCTAssertEqual(model.phase(for: first), .loaded(baseball, []))
+  }
+
+  func test_aNewerFailure_showsWhileAnOlderReadIsStillRunning() async {
+    let gate = AsyncGate(blockedEntries: 1)
+    let older = await heldRead(gate)
+    preferences.isFailing = true
+
+    await model.load(first)
+
+    XCTAssertEqual(model.phase(for: first), .failed)
+    gate.open()
+    await older.value
+    XCTAssertEqual(model.phase(for: first), .failed, "an older answer must not replace the newer one")
+  }
+
+  func test_aLateAnswerForTheFirstAthlete_isNotShownWhileTheSecondIsStillReading() async {
+    let firstGate = AsyncGate()
+    let secondGate = AsyncGate()
+    preferences.gates = ["first": firstGate, "second": secondGate]
+    let slow = Task { await model.load(first) }
+    let isFirstHeld = await firstGate.untilEntered()
+    XCTAssertTrue(isFirstHeld)
+    let next = Task { await model.load(second) }
+    let isSecondHeld = await secondGate.untilEntered()
+    XCTAssertTrue(isSecondHeld)
+
+    firstGate.open()
+    await slow.value
+
+    XCTAssertEqual(model.phase(for: second), .loading)
+    secondGate.open()
+    await next.value
+    XCTAssertEqual(model.phase(for: second), .loaded(softball, []))
+  }
+
   // MARK: - Picks
 
   private func pick() {
@@ -258,9 +400,12 @@ private final class PeriodPreferences: PreferenceManaging, @unchecked Sendable {
   @MainActor
   func fetchPreferences<T: Codable>(category: PreferenceCategory, userId: String?) async throws -> T? {
     requested.append(userId)
+    // As the server had it when asked, however long the read is then held.
+    let fails = isFailing || failingUsers.contains(userId ?? "")
+    let stored = athletes[userId ?? ""]
     await (gates[userId ?? ""] ?? gate)?.wait()
-    if isFailing || failingUsers.contains(userId ?? "") { throw URLError(.notConnectedToInternet) }
-    guard let athlete = athletes[userId ?? ""] else { return nil }
+    if fails { throw URLError(.notConnectedToInternet) }
+    guard let athlete = stored else { return nil }
     var details = PlayerDetails.default
     details.primarySport = athlete.sport
     details.gender = athlete.gender
