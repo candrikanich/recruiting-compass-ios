@@ -134,6 +134,9 @@ final class RetentionAnalyticsTests: XCTestCase {
     sent = await sendsOnVisit(
       created: "2027-09-04T16:00:00Z", visit: "2027-09-05T04:00:00Z", zone: "America/Santiago")
     XCTAssertTrue(sent, "day 1 when the day starts at 01:00")
+    sent = await sendsOnVisit(
+      created: "2027-09-05T15:00:00Z", visit: "2027-09-06T03:30:00Z", zone: "America/Santiago")
+    XCTAssertTrue(sent, "day 1 after a day that was 23 hours long")
   }
 
   func testDays_bothDatesUseTheCurrentTimeZone() async {
@@ -501,9 +504,7 @@ extension RetentionAnalyticsTests {
   func testVisit_isAppInFrontWhileSignedIn() async throws {
     let scene = AppScene()
     var visits = 0
-    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 100, height: 100))
-    window.rootViewController = UIHostingController(rootView: Host(scene: scene) { visits += 1 })
-    window.isHidden = false
+    let window = host(scene) { visits += 1 }
     defer { window.isHidden = true }
 
     scene.account = user(createdAt: "2027-03-01T15:00:00Z")
@@ -526,6 +527,41 @@ extension RetentionAnalyticsTests {
     scene.account = user(createdAt: "2027-03-01T15:00:00Z")
     try await settle()
     XCTAssertEqual(visits, 3, "sign-in while in front")
+  }
+
+  private func host(_ scene: AppScene, onVisit: @escaping () -> Void) -> UIWindow {
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 100, height: 100))
+    window.rootViewController = UIHostingController(rootView: Host(scene: scene, onVisit: onVisit))
+    window.isHidden = false
+    return window
+  }
+
+  func testVisit_countsAnAppAlreadyInFrontAndSignedIn() async throws {
+    let scene = AppScene()
+    scene.phase = .active
+    scene.account = user(createdAt: "2027-03-01T15:00:00Z")
+    var visits = 0
+    let window = host(scene) { visits += 1 }
+    defer { window.isHidden = true }
+    try await settle()
+    XCTAssertEqual(visits, 1)
+  }
+
+  /// An account that loads without its setting or signup date is looked at again when they arrive.
+  func testVisit_isRecheckedWhenTheAccountsDetailsArrive() async throws {
+    let scene = AppScene()
+    scene.phase = .active
+    scene.account = user(createdAt: "2027-03-02T15:00:00Z", optOut: nil)
+    var visits = 0
+    let window = host(scene) { visits += 1 }
+    defer { window.isHidden = true }
+    try await settle()
+    scene.account = user(createdAt: "2027-03-02T15:00:00Z", optOut: false)
+    try await settle()
+    XCTAssertEqual(visits, 2, "setting arrived")
+    scene.account = user(createdAt: "2027-03-01T15:00:00Z", optOut: false)
+    try await settle()
+    XCTAssertEqual(visits, 3, "signup date arrived")
   }
 
   func testAppRoot_tracksReturnVisits() throws {
