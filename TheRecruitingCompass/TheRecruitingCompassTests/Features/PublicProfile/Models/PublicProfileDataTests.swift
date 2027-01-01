@@ -59,7 +59,7 @@ final class PublicProfileDataTests: XCTestCase {
 
     func testMetricEntryIdentifiableByKey() {
         let entry = PublicProfileData.MetricEntry(
-            key: "batting_avg", label: "Batting Average", value: ".410", unit: "", verified: true
+            key: "batting_avg", label: "Batting Average", value: ".410", unit: "", verified: true, sourceAndDate: "Coach, Oct 4, 2026"
         )
         XCTAssertEqual(entry.id, "batting_avg")
     }

@@ -59,7 +59,7 @@ struct Resume: Equatable, Sendable {
     var contact: [ContactKey: String] = [:]
   }
 
-  static let maxMetrics = 4
+  static let maxMetrics = SourcedReadings.maxShown
   /// Keeps the page to one sheet. The screen says when something didn't fit.
   static let maxRows = 8
 
@@ -153,36 +153,12 @@ struct Resume: Equatable, Sendable {
       .map { Row(text: $0.title, detail: $0.detail.isEmpty ? nil : $0.detail) }
   }
 
-  private static func metricText(_ metric: TemplateMetricRow) -> String {
-    let def = MetricRegistry.def(for: metric.metricType ?? "")
-    // The saved unit and display text can be stale, so both come from the registry.
-    let value = metric.value.map(def.format.apply) ?? (metric.displayValue ?? "").trimmed
-    return value.isEmpty ? "" : "\(def.label): \(joined([value, def.unit], " "))"
-  }
-
   private static func metricRows(_ metrics: [TemplateMetricRow]) -> (rows: [Row], unsourced: [String]) {
-    let usable = metrics.filter { $0.metricType != nil && !metricText($0).isEmpty }
-    var newestByType: [String: (metric: TemplateMetricRow, detail: String)] = [:]
-    for metric in usable {
-      guard let type = metric.metricType, let source = MetricSource.normalized(metric.source),
-            let recorded = metric.recordedDate, let date = TemplateComputed.fullDate(recorded) else { continue }
-      if let known = newestByType[type]?.metric.recordedDate, known >= recorded { continue }
-      newestByType[type] = (metric, "\(source), \(date)")
+    let sourced = SourcedReadings(metrics)
+    let rows = sourced.chosen.prefix(maxMetrics).map { reading in
+      Row(text: "\(reading.def.label): \(joined([reading.value, reading.def.unit], " "))", detail: reading.sourceAndDate)
     }
-    let headline = Set(usable.filter { $0.isPrimary ?? false }.compactMap(\.metricType))
-    let rows = newestByType.sorted { lhs, rhs in
-      let isLeft = headline.contains(lhs.key), isRight = headline.contains(rhs.key)
-      if isLeft != isRight { return isLeft }
-      let left = lhs.value.metric.recordedDate ?? "", right = rhs.value.metric.recordedDate ?? ""
-      return left == right ? lhs.key < rhs.key : left > right
-    }.prefix(maxMetrics).map { Row(text: metricText($0.value.metric), detail: $0.value.detail) }
-
-    var unsourced: [String] = []
-    for type in usable.compactMap(\.metricType) where newestByType[type] == nil {
-      let label = MetricRegistry.def(for: type).label
-      if !unsourced.contains(label) { unsourced.append(label) }
-    }
-    return (rows, unsourced)
+    return (rows, sourced.unsourced)
   }
 }
 

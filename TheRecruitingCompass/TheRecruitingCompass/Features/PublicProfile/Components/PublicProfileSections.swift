@@ -4,23 +4,26 @@ import SwiftUI
 /// Section builders for `PublicProfileCard`, split out to keep the main
 /// view file focused on hero/layout logic. One method per `ProfileSectionKey`.
 extension PublicProfileCard {
-    // MARK: - 1. Verified Athletic Metrics
+    // MARK: - 1. Athletic Metrics
 
+    /// With no sourced metric the whole section is left out, recruiting profiles included, as on the web page.
     @ViewBuilder
     var metricsSection: some View {
-        sectionContainer(title: String(localized: "Verified athletic metrics"), icon: "chart.bar") {
-            if credentialsRowVisible {
-                FlowChips(chips: credentialsChips)
-                    .padding(.bottom, 8)
-            }
-            if let metrics = data.metrics, !metrics.isEmpty {
-                let columns = [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())]
+        if let metrics = data.metrics, !metrics.isEmpty {
+            sectionContainer(title: String(localized: "Athletic metrics"), icon: "chart.bar") {
+                if credentialsRowVisible {
+                    FlowChips(chips: credentialsChips)
+                        .padding(.bottom, 8)
+                }
+                let columns = Array(
+                    repeating: GridItem(.flexible(), alignment: .top),
+                    count: dynamicTypeSize.isAccessibilitySize ? 1 : 2)
                 LazyVGrid(columns: columns, alignment: .leading, spacing: 12) {
                     ForEach(metrics) { metric in metricCard(metric) }
                 }
-            } else {
-                emptyStateText(String(localized: "No verified metrics yet"))
             }
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("publicMetricsSection")
         }
     }
 
@@ -52,18 +55,9 @@ extension PublicProfileCard {
 
     private func metricCard(_ metric: PublicProfileData.MetricEntry) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Text(metric.label.uppercased())
-                    .font(.brand(.caption2, weight: .semibold))
-                    .foregroundStyle(Color.Text.muted)
-                Spacer()
-                if metric.verified {
-                    Image(systemName: "checkmark.seal.fill")
-                        .font(.brand(.caption2))
-                        .foregroundStyle(Color.successGreen)
-                        .accessibilityLabel(String(localized: "Verified"))
-                }
-            }
+            Text(metric.label.uppercased())
+                .font(.brand(.caption2, weight: .semibold))
+                .foregroundStyle(Color.Text.muted)
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(metric.value)
                     .font(.brand(.title3, weight: .bold))
@@ -74,11 +68,18 @@ extension PublicProfileCard {
                         .foregroundStyle(Color.Text.muted)
                 }
             }
+            Text(metric.sourceAndDate)
+                .font(.brand(.caption))
+                .foregroundStyle(Color.Text.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.Surface.muted)
         .clipShape(RoundedRectangle(cornerRadius: 10))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(metric.spokenSummary)
+        .accessibilityIdentifier("publicMetric-\(metric.key)")
     }
 
     /// Sport-gated v2 services the athlete has filled in, in registry order.
@@ -318,6 +319,8 @@ extension PublicProfileCard {
 struct FlowChips: View {
     let chips: [String]
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     init(items: [String]) { self.chips = items }
     init(chips: [String]) { self.chips = chips }
     init(awardChips awards: [PublicProfileData.AwardEntry]) {
@@ -327,23 +330,33 @@ struct FlowChips: View {
     }
 
     var body: some View {
-        // Simple wrap using a LazyVGrid-free flex approach: horizontal
-        // ScrollView keeps this lightweight and avoids a custom Layout.
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 6) {
-                ForEach(chips, id: \.self) { chip in
-                    Text(chip)
-                        .font(.brand(.caption))
-                        .fontWeight(.medium)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        .background(Color.Surface.muted)
-                        .foregroundStyle(Color.Text.secondary)
-                        .clipShape(Capsule())
+        Group {
+            // A sideways scroll cuts chips off at the largest sizes, so there they stack and wrap.
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 6) { chipViews }
+            } else {
+                // Horizontal ScrollView keeps this lightweight and avoids a custom Layout.
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 6) { chipViews }
                 }
             }
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(chips.joined(separator: ", ")))
+    }
+
+    @ViewBuilder
+    private var chipViews: some View {
+        ForEach(chips, id: \.self) { chip in
+            Text(chip)
+                .font(.brand(.caption))
+                .fontWeight(.medium)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(Color.Surface.muted)
+                .foregroundStyle(Color.Text.secondary)
+                .clipShape(RoundedRectangle(cornerRadius: 14))
+        }
     }
 }

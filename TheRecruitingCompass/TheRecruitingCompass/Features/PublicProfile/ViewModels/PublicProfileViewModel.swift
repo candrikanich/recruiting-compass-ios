@@ -14,10 +14,12 @@ final class PublicProfileViewModel {
     private let schoolsService: SchoolsManaging
     private let videoLinksService: VideoLinksManaging
     private let photoService: ProfilePhotoManaging
-    private let performanceService: PerformanceManaging
+    private let metricsService: ResumeManaging
     private let guardianService: GuardianManaging
 
     var profile: PlayerProfile?
+    /// Kinds of metric the preview leaves off because no reading of theirs says where it came from.
+    private(set) var leftOffMetrics: [String] = []
     /// True while a self-signed-up 13-17 player's guardian hasn't confirmed
     /// yet. Publishing (not editing) is locked while this is true — COPPA-
     /// adjacent, mirrors web's `assertGuardianConfirmed` on `is_published`.
@@ -119,7 +121,7 @@ final class PublicProfileViewModel {
         schoolsService: SchoolsManaging = SchoolsServiceImpl(supabaseManager: .shared),
         videoLinksService: VideoLinksManaging = VideoLinksServiceImpl(),
         photoService: ProfilePhotoManaging = ProfilePhotoServiceImpl(),
-        performanceService: PerformanceManaging = PerformanceServiceImpl(supabaseManager: .shared),
+        metricsService: ResumeManaging = ResumeServiceImpl(),
         guardianService: GuardianManaging = GuardianServiceImpl(),
         isConfigured: Bool = SupabaseConfig.apiBaseURL != nil
     ) {
@@ -132,7 +134,7 @@ final class PublicProfileViewModel {
         self.schoolsService = schoolsService
         self.videoLinksService = videoLinksService
         self.photoService = photoService
-        self.performanceService = performanceService
+        self.metricsService = metricsService
         self.guardianService = guardianService
     }
 
@@ -458,6 +460,7 @@ final class PublicProfileViewModel {
     func assembleCard() async {
         guard let uid = targetUserId ?? authManager.user?.id else {
             cardData = nil
+            leftOffMetrics = []
             return
         }
 
@@ -473,10 +476,12 @@ final class PublicProfileViewModel {
         )
         let photoUrl = try? await photoService.currentPhotoURL(userId: uid)
         let videos = (try? await videoLinksService.fetchVideoLinks(userId: uid)) ?? []
-        let metricRows = (try? await performanceService.fetchMetrics(userId: uid)) ?? []
+        // A failed read leaves the metrics off and the rest of the preview showing.
+        let metricRows = (try? await metricsService.fetchMetrics(athleteId: uid)) ?? []
         // A parent viewing an athlete's card has no self name to use; look it up (RLS-gated).
         let name = (isSelf ? selfName : (try? await photoService.fullName(userId: uid))) ?? ""
 
+        leftOffMetrics = isSectionVisible(.metrics) ? SourcedReadings(metricRows).unsourced : []
         cardData = PublicProfileData(
             playerName: name,
             photoUrl: photoUrl,
@@ -511,27 +516,26 @@ final class PublicProfileViewModel {
         videos.map { PublicProfileData.FilmItem(title: $0.title, url: $0.url) }.filter { $0.linkURL != nil }
     }
 
-    /// One card per `metric_type` (newest by `created_at` wins), ranked
-    /// primary+verified first, capped at 6 — byte-parity with web
-    /// `buildPublicMetrics`. Value/unit come from `MetricType`/`MetricRegistry`,
-    /// never the stored row's `unit`/`display_value`.
-    static func buildMetrics(from rows: [PerformanceMetric]) -> [PublicProfileData.MetricEntry] {
-        var newestByType: [String: PerformanceMetric] = [:]
-        for row in rows {
-            if let prev = newestByType[row.metricType.rawValue], prev.createdAt >= row.createdAt { continue }
-            newestByType[row.metricType.rawValue] = row
+    /// The same readings in the same order as web `buildPublicMetrics`: primary kinds, then verified
+    /// readings, then newest.
+    static func buildMetrics(from rows: [TemplateMetricRow]) -> [PublicProfileData.MetricEntry] {
+        let sourced = SourcedReadings(rows)
+        func rank(_ reading: SourcedReadings.Reading) -> Int {
+            (sourced.primaryTypes.contains(reading.type) ? 0 : 10) + (reading.isVerified ? 0 : 1)
         }
-        func rank(_ r: PerformanceMetric) -> Int { (r.isPrimary ? 0 : 10) + (r.verified ? 0 : 1) }
-        return newestByType.values
-            .sorted { rank($0) < rank($1) }
-            .prefix(6)
-            .map { row in
+        return sourced.chosen
+            .sorted { lhs, rhs in
+                rank(lhs) != rank(rhs) ? rank(lhs) < rank(rhs) : SourcedReadings.isNewer(lhs, than: rhs)
+            }
+            .prefix(SourcedReadings.maxShown)
+            .map { reading in
                 PublicProfileData.MetricEntry(
-                    key: row.metricType.rawValue,
-                    label: row.metricType.displayName,
-                    value: row.metricType.format(row.value),
-                    unit: row.metricType.defaultUnit,
-                    verified: row.verified
+                    key: reading.type,
+                    label: reading.def.label,
+                    value: reading.value,
+                    unit: reading.def.unit,
+                    verified: reading.isVerified,
+                    sourceAndDate: reading.sourceAndDate
                 )
             }
     }

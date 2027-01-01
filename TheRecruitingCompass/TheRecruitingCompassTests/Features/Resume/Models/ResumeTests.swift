@@ -89,3 +89,17 @@ final class ResumeTests: XCTestCase {
     XCTAssertNil(profile.activities)
   }
 }
+
+/// The resume shares `SourcedReadings` with the public profile (ios#1052).
+final class ResumeSameDayMetricTests: XCTestCase {
+  func test_sameDayReadings_showTheOneTypedInLast() {
+    var input = Resume.Input()
+    input.metrics = [
+      TemplateMetricRow(metricType: "velocity", value: 82, recordedDate: "2026-03-01", source: "Coach",
+                        createdAt: "2026-03-01T09:00:00+00:00"),
+      TemplateMetricRow(metricType: "velocity", value: 84, recordedDate: "2026-03-01", source: "Coach",
+                        createdAt: "2026-03-01T17:00:00+00:00")
+    ]
+    XCTAssertEqual(Resume(input, chosen: []).sections.first?.rows.map(\.text), ["Fastball Velocity: 84.0 mph"])
+  }
+}

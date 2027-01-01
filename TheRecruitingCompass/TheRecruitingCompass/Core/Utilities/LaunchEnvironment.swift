@@ -53,6 +53,16 @@ enum LaunchEnvironment {
     #endif
   }
 
+  /// Debug-only: `--public-metrics-gallery` launches the public profile tab on a made-up athlete's metrics.
+  /// False in Release.
+  static func showsPublicMetricsGallery(arguments: [String]) -> Bool {
+    #if DEBUG
+    arguments.contains("--public-metrics-gallery")
+    #else
+    false
+    #endif
+  }
+
   /// Debug-only: `--profile-inbox-gallery` launches Player details > Inbox on an in-memory service. False in Release.
   static func showsProfileInboxGallery(arguments: [String]) -> Bool {
     #if DEBUG
