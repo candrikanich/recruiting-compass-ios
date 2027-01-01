@@ -5,9 +5,12 @@ import XCTest
 final class RecruitingCalendarUITests: XCTestCase {
   private let noDivision = "We don't know the division, so there's no recruiting calendar to show."
 
-  private func launch(_ scenario: String, textSize: String? = nil) -> XCUIApplication {
+  private let seasonEnded = NSPredicate(format: "label CONTAINS %@", "season, which has ended")
+
+  private func launch(_ scenario: String, textSize: String? = nil, timeZone: String? = nil) -> XCUIApplication {
     let app = XCUIApplication()
     E2ETestEnvironment.configure(app)
+    if let timeZone { app.launchEnvironment["TZ"] = timeZone }
     app.launchArguments += ["--recruiting-calendar-gallery", scenario]
     if let textSize { app.launchArguments += ["-UIPreferredContentSizeCategoryName", textSize] }
     app.launch()
@@ -32,6 +35,8 @@ final class RecruitingCalendarUITests: XCTestCase {
     XCTAssertTrue(period(app).label.contains("Dead period"), period(app).label)
     XCTAssertTrue(period(app).label.contains("they can still call and message you"), period(app).label)
     XCTAssertFalse(message(app).exists)
+    // 2027-01-08 is inside the season.
+    XCTAssertFalse(app.staticTexts.matching(seasonEnded).firstMatch.exists)
   }
 
   @MainActor
@@ -72,11 +77,15 @@ final class RecruitingCalendarUITests: XCTestCase {
 
   @MainActor
   func test_footballShowsNoCalendarUntilASubdivisionIsPicked() {
-    let app = launch("football")
+    // Milestone dates are formatted for the device's zone, so the expected date needs a known one.
+    let app = launch("football", timeZone: "America/New_York")
 
     XCTAssertTrue(message(app).waitForExistence(timeout: 5))
     XCTAssertEqual(message(app).label, "FBS and FCS football have different dates. Which one?")
     XCTAssertFalse(period(app).exists)
+    // Both subdivisions share the signing days, so they show before one is picked.
+    XCTAssertTrue(app.staticTexts["Regular (National) Signing Day (Football)"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.staticTexts["Feb 3, 2027"].exists)
 
     app.buttons["FCS"].tap()
 
@@ -138,6 +147,15 @@ final class RecruitingCalendarUITests: XCTestCase {
   @MainActor
   func test_aPickDoesNotCarryOverWhenTheFamilyIsBrieflyUnknownBetweenAthletes() {
     assertAsksAgain(launch("football"), pick: "FCS", after: ["No family", "Second athlete"], "through nil")
+  }
+
+  @MainActor
+  func test_aPickDoesNotCarryBackToTheFirstAthlete() {
+    let app = launch("football")
+    XCTAssertTrue(app.buttons["Second athlete"].waitForExistence(timeout: 5))
+    app.buttons["Second athlete"].tap()
+
+    assertAsksAgain(app, pick: "FCS", after: ["First athlete"], "switched back")
   }
 
   /// The family id arriving, or dropping and coming back for the same athlete, keeps what the person picked.
@@ -228,14 +246,12 @@ final class RecruitingCalendarUITests: XCTestCase {
 
   @MainActor
   func test_theSeasonEndedNoteShowsOnlyWhereThereIsACalendar() {
-    let ended = NSPredicate(format: "label CONTAINS %@", "season, which has ended")
-
     let divisionOne = launch("after-season")
-    XCTAssertTrue(divisionOne.staticTexts.matching(ended).firstMatch.waitForExistence(timeout: 5))
+    XCTAssertTrue(divisionOne.staticTexts.matching(seasonEnded).firstMatch.waitForExistence(timeout: 5))
 
     let divisionThree = launch("d3-after-season")
     XCTAssertTrue(message(divisionThree).waitForExistence(timeout: 5))
-    XCTAssertFalse(divisionThree.staticTexts.matching(ended).firstMatch.exists)
+    XCTAssertFalse(divisionThree.staticTexts.matching(seasonEnded).firstMatch.exists)
   }
 
   @MainActor

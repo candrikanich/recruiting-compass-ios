@@ -39,6 +39,14 @@ final class PeriodStatusTests: XCTestCase {
         XCTAssertEqual(next, PeriodSpan(type: .dead, start: "2027-01-07", end: "2027-01-10", endsWithData: false))
     }
 
+    /// Men's basketball has a one-day dead period on May 9: the search for what's next must not step over it.
+    func test_theNextPeriodCanBeASingleDayThatStartsTomorrow() {
+        guard case .period(_, let next, _) = status("2027-05-08", sport: "Basketball", gender: "male") else {
+            return XCTFail("no period")
+        }
+        XCTAssertEqual(next, PeriodSpan(type: .dead, start: "2027-05-09", end: "2027-05-09", endsWithData: false))
+    }
+
     func test_strictestWins_thenShortest() {
         let period = { (type: PeriodType, start: String, end: String) in
             RecruitingPeriod(type: type, start: start, end: end, description: "", confidence: .HIGH)
@@ -146,6 +154,27 @@ final class PeriodStatusTests: XCTestCase {
         XCTAssertEqual(day("Pacific/Auckland"), "2027-01-11")
         XCTAssertEqual(current(status(day("America/New_York")))?.type, .dead)
         XCTAssertEqual(current(status(day("Pacific/Auckland")))?.type, .quiet)
+    }
+
+    /// No zone passed means the device's. The process zone is set to one on each side of UTC, so a fixed default
+    /// can't pass on any machine.
+    func test_theDayDefaultsToTheDevicesTimeZone() throws {
+        let previous = getenv("TZ").map { String(cString: $0) }
+        addTeardownBlock {
+            if let previous { setenv("TZ", previous, 1) } else { unsetenv("TZ") }
+            NSTimeZone.resetSystemTimeZone()
+        }
+        let cases = [
+            ("America/New_York", "2027-01-11T03:00:00Z", "2027-01-10"),
+            ("Pacific/Auckland", "2027-01-10T20:00:00Z", "2027-01-11")
+        ]
+        for (zone, time, day) in cases {
+            setenv("TZ", zone, 1)
+            NSTimeZone.resetSystemTimeZone()
+            XCTAssertEqual(TimeZone.current.identifier, zone, "the test could not set the device zone")
+            let instant = try XCTUnwrap(ISO8601DateFormatter().date(from: time))
+            XCTAssertEqual(RecruitingCalendar.localDay(of: instant), day, zone)
+        }
     }
 
     func test_addDaysCrossesADaylightSavingChange() {

@@ -76,11 +76,21 @@ final class RecruitingRulesCoverageTests: XCTestCase {
         XCTAssertEqual(offCampus("2027-07-01"), .yes)
     }
 
+    /// Being a senior lifts the one rule that says so, and no other sport limit.
+    func test_beingASeniorLiftsOnlyTheOffCampusRule() {
+        XCTAssertEqual(permissions(.evaluation, "2027-07-10", .WBB, graduationYear: 2028), [.no, .no, .no, .yes])
+        XCTAssertEqual(permissions(.contact, "2026-09-15", .MLA, graduationYear: 2027), [.yes, .yes, .yes, .no])
+    }
+
     func test_onlyMensBasketballInJulyLimitsUnofficialVisits() {
         for key in NcaaCalendarKey.allCases {
-            let limit = RecruitingRules.activityPermissions(type: "quiet", day: "2027-07-20", calendarKey: key)
-                .unofficialVisitLimit
-            XCTAssertEqual(limit != nil, key == .MBB, key.rawValue)
+            for type in PeriodType.allCases {
+                let limit = RecruitingRules.activityPermissions(type: type.rawValue, day: "2027-07-20", calendarKey: key)
+                    .unofficialVisitLimit
+                let row = "\(key.rawValue) \(type.rawValue)"
+                XCTAssertEqual(limit != nil, key == .MBB && [.evaluation, .quiet].contains(type), row)
+                if let limit { XCTAssertTrue(limit.contains("unofficial visit"), row) }
+            }
         }
     }
 
