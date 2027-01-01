@@ -73,4 +73,9 @@ final class RecruitingCalendarWidgetTests: XCTestCase {
       RecruitingCalendarWidget.message(for: .unlistedDay(next: nil, context), sport: "Tennis"),
       "The NCAA doesn't set a period for this sport today.")
   }
+
+  /// Home and Timeline pass no division, so this default is the calendar they show.
+  func test_theWidgetShowsDivisionOneUnlessAScreenSaysOtherwise() {
+    XCTAssertEqual(RecruitingCalendarWidget(sport: "Baseball", gender: "male", familyUnitId: nil).division, .d1)
+  }
 }
