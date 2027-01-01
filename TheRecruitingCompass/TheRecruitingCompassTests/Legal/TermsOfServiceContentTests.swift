@@ -228,10 +228,10 @@ final class TermsOfServiceContentTests: XCTestCase {
         "intellectual property, without first going through informal resolution or arbitration."))
   }
 
-  func testSection13DeletionWithinThirtyDaysIsCancellableAndKeepsAppStoreSubscription() {
+  func testSection13DeletionWithin31DaysIsCancellableAndKeepsAppStoreSubscription() {
     XCTAssertTrue(TermsOfServiceContent.terminationClauses.contains(
-      "If you delete your account, we delete your personal data within 30 days of your request. You can cancel " +
-        "the deletion during those 30 days. Information you added for a family that still has other members stays " +
+      "If you delete your account, we delete your personal data within 31 days of your request. You can cancel " +
+        "the deletion during the first 30 days. Information you added for a family that still has other members stays " +
         "with that family. Deleting your account does not cancel an App Store subscription. Cancel it in your " +
         "Apple ID settings first."))
   }
