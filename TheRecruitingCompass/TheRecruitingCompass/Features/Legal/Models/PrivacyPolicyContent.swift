@@ -257,8 +257,8 @@ enum PrivacyPolicyContent {
       "Active accounts: Data is retained for as long as your account is active",
       "Pending invitations: Invitation email addresses are retained until the invitation is accepted, " +
         "declined, or expires (invitations expire after 30 days)",
-      "Deleted accounts: Following an account deletion request, your personal data is deleted within 30 days of " +
-        "your request. You may cancel a deletion request within that 30-day window. Information you added for a " +
+      "Deleted accounts: Following an account deletion request, your personal data is deleted within 31 days of " +
+        "your request. You may cancel a deletion request during the first 30 days. Information you added for a " +
         "family that still has other members stays with that family. When the account is deleted, we also " +
         "have PostHog delete your analytics profile, Resend remove you from our email list, and RevenueCat " +
         "delete your customer record, and the account is not deleted until they have.",

@@ -6,7 +6,7 @@ import Foundation
 /// three in lockstep whenever the legal documents materially change.
 enum LegalRevision {
   /// January 1, 2027 — §7 says how long profile visits, contact form details, help feedback and audit logs are
-  /// kept (web#2484).
+  /// kept (web#2484), and that a deleted account's data is gone within 31 days (web#2787).
   /// Dec 23: says "athlete" instead of "player" throughout; no rule changed.
   /// Dec 20: "Other Emails We Send" says each non-transactional email has an unsubscribe link (web#2268).
   /// Dec 15: unpublish and deletion wording, "Other Emails We Send",
@@ -15,7 +15,8 @@ enum LegalRevision {
   /// Suggestions / Nominatim (web#2115). Dec 6 added the public profile, visitor data, height and weight (web#2042).
   static let lastUpdated: Date = makeDate(year: 2027, month: 1, day: 1)
 
-  /// December 29, 2026 — §11 names each way a parent agrees to the Terms for a minor (web#2600).
+  /// January 1, 2027 — §13 says a deleted account's data is gone within 31 days (web#2787).
+  /// Dec 29: §11 names each way a parent agrees to the Terms for a minor (web#2600).
   /// Dec 23: says "athlete" instead of "player" throughout; §22(g) says you can still mark tasks complete on a read-only account (web#1234).
   /// Dec 20: §17 says each non-transactional email has an unsubscribe link (web#2268).
   /// Dec 16: §22(g) says the public athlete profile is hidden while the subscription is inactive and
@@ -26,7 +27,7 @@ enum LegalRevision {
   /// tiers (web#2042). Dec 1 renamed §16 to
   /// the Fit Signals Disclaimer (web#1950); Oct 19 removed website-billing language (restore with web billing, web#617).
   /// Mirrors web `CURRENT_TERMS_VERSION` (utils/legal.ts) and pages/legal/terms.vue "Last Updated". Bump in lockstep.
-  static let termsLastUpdated: Date = makeDate(year: 2026, month: 12, day: 29)
+  static let termsLastUpdated: Date = makeDate(year: 2027, month: 1, day: 1)
 
   private static func makeDate(year: Int, month: Int, day: Int) -> Date {
     var components = DateComponents()
