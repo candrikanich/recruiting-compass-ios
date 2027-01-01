@@ -15,7 +15,7 @@ struct ParentTipCard: View {
           .font(.brand(.caption))
           .foregroundStyle(Color.errorRed)
           .fixedSize(horizontal: false, vertical: true)
-          .padding(.bottom, 8)
+          .padding(.bottom, 12)
       }
 
       HStack(alignment: .top) {
@@ -33,7 +33,7 @@ struct ParentTipCard: View {
         .buttonStyle(.plain)
         .accessibilityLabel("Dismiss tip")
         .accessibilityIdentifier("parent-tip-dismiss")
-        .padding(.top, dismissFailed ? 0 : -12)
+        .padding(.top, -12)
         .padding(.trailing, -12)
       }
 
