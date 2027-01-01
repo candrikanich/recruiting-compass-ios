@@ -271,8 +271,13 @@ enum PrivacyPolicyContent {
         "no longer linked to your account, so refunds and renewals stay correct. Deleting your account " +
         "deletes your RevenueCat customer record. It does not cancel an Apple subscription, so cancel it " +
         "first in your Apple account settings (how to cancel: https://support.apple.com/en-us/118428).",
-      "Audit logs: Security- and account-related audit logs are retained for up to one year for fraud " +
-        "prevention and legal compliance purposes"
+      "Public profile visits: We delete the record of each visit after 12 months. The number of times a " +
+        "personal link was opened stays with the profile.",
+      "Contact form: We erase the visitor's IP address and user agent after 30 days. The message stays while " +
+        "the athlete's account exists.",
+      "Help page feedback: We delete it after 24 months.",
+      "Audit logs: We keep security- and account-related audit logs for up to one year, and records of actions " +
+        "our administrators take for up to two years, for fraud prevention and legal compliance purposes."
     ])
   ])
 

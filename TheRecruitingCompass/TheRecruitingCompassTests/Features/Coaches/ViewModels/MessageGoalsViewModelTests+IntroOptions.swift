@@ -21,7 +21,7 @@ extension MessageGoalsViewModelTests {
     goals.composer.authoredValues["programNote"] = "Why."
     XCTAssertTrue(goals.mayNotReplyYet)
     XCTAssertEqual(goals.closing, .event)
-    XCTAssertEqual(goals.composer.cleanBody, "Why. See me at Summer Classic, Jul 1", "a camp isn't theirs to visit")
+    XCTAssertEqual(goals.composer.cleanBody, "Why. See me at Summer Classic, Jul 1, 2999", "a camp isn't theirs to visit")
     XCTAssertFalse(goals.composer.isSendBlocked)
 
     goals.choose { $0.ask = .info }

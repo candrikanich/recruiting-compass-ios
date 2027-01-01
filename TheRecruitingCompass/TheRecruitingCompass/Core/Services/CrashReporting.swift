@@ -47,6 +47,8 @@ enum CrashReporting {
     case athleteOverview = "athlete overview"
     /// No fallback here: the "Since you were away" card is left out.
     case dashboardVisit = "dashboard visit"
+    /// The Parent Playbook card or screen. Never says which tip.
+    case parentTip = "parent tip"
   }
 
   private static let dashboardFallbackReported = OSAllocatedUnfairLock(initialState: Set<DashboardFallbackPath>())

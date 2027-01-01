@@ -22,6 +22,10 @@ struct MorePathDestination: View {
       PlayerDetailsInboxDestination()
     case .recommendationLetters:
       RecommendationLettersView()
+    case .parentPlaybook:
+      ParentPlaybookView()
+    case .communicationTemplates:
+      CommunicationTemplatesView()
     case .helpSection(let slug):
       HelpSectionDetailView(section: HelpSection(slug: slug) ?? .gettingStarted)
     }

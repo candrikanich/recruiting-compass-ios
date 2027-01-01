@@ -8,6 +8,14 @@
 import SwiftUI
 
 struct HelpCenterView: View {
+  // Optional so a screen shown without them (previews, sample-data screens) treats the reader as not a parent.
+  @Environment(AuthManager.self) private var authManager: AuthManager?
+  @Environment(FamilyManager.self) private var familyManager: FamilyManager?
+
+  private var showsParentPlaybook: Bool {
+    ParentPlaybookAccess.isParent(member: familyManager?.currentMember, role: authManager?.user?.role)
+  }
+
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 24) {
@@ -19,11 +27,22 @@ struct HelpCenterView: View {
         ], spacing: 16) {
           ForEach(HelpSection.allCases) { section in
             NavigationLink(value: MorePath.helpSection(slug: section.slug)) {
-              HelpOverviewCard(section: section)
+              HelpOverviewCard(title: section.title, description: section.description, icon: section.icon)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(String(localized: "\(section.title)"))
             .accessibilityHint("Opens \(section.title) help")
+          }
+
+          if showsParentPlaybook {
+            NavigationLink(value: MorePath.parentPlaybook) {
+              HelpOverviewCard(
+                title: String(localized: "Parent Playbook"),
+                description: String(localized: "Short ideas for supporting your athlete without taking over."),
+                icon: "lightbulb")
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("help-parent-playbook")
           }
         }
       }
@@ -53,22 +72,24 @@ struct HelpCenterView: View {
 
 // MARK: - Overview Card
 private struct HelpOverviewCard: View {
-  let section: HelpSection
+  let title: String
+  let description: String
+  let icon: String
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      Image(systemName: section.icon)
+      Image(systemName: icon)
         .font(.brand(.title2))
         .foregroundStyle(Color.accentPrimary)
         .accessibilityHidden(true)
 
       VStack(alignment: .leading, spacing: 4) {
-        Text(section.title)
+        Text(title)
           .font(.brand(.body))
           .fontWeight(.semibold)
           .foregroundStyle(.primary)
 
-        Text(section.description)
+        Text(description)
           .font(.brand(.caption))
           .foregroundStyle(.secondary)
           .lineLimit(3)
@@ -84,7 +105,7 @@ private struct HelpOverviewCard: View {
         .stroke(Color(.separator).opacity(0.5), lineWidth: 1)
     }
     .accessibilityElement(children: .combine)
-    .accessibilityLabel(String(localized: "\(section.title): \(section.description)"))
+    .accessibilityLabel(String(localized: "\(title): \(description)"))
   }
 }
 

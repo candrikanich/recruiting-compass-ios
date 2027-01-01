@@ -7,7 +7,13 @@ import SwiftUI
 /// what an account renders without signing in. Compiled out of Release.
 struct HomeWidgetsGalleryApp: App {
   var body: some Scene {
-    WindowGroup { HomeWidgetsGalleryView(scenario: HomeWidgetsGalleryView.Scenario.fromLaunchArguments()) }
+    WindowGroup {
+      if let playbook = ParentPlaybookGalleryView.Scenario.fromLaunchArguments() {
+        ParentPlaybookGalleryView(scenario: playbook)
+      } else {
+        HomeWidgetsGalleryView(scenario: HomeWidgetsGalleryView.Scenario.fromLaunchArguments())
+      }
+    }
   }
 }
 
