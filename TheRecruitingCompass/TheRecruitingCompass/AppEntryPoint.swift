@@ -70,6 +70,10 @@ enum AppEntryPoint {
   #if DEBUG
   /// The galleries for screens that open over the app. True when one launched.
   private static func launchedSheetGallery(arguments: [String]) -> Bool {
+    if LaunchEnvironment.recruitingPeriodGalleryScenario(arguments: arguments) != nil {
+      RecruitingPeriodCardGalleryApp.main()
+      return true
+    }
     if LaunchEnvironment.recruitingCalendarGalleryScenario(arguments: arguments) != nil {
       RecruitingCalendarGalleryApp.main()
       return true

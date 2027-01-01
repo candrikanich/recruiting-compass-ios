@@ -21,6 +21,7 @@ struct SchoolDetailView: View {
   @State private var shareCardViewModel: ShareCardViewModel?
   @State private var realtimeService: SchoolDetailRealtimeService?
   @State private var isPushSettled = false
+  @State private var showAthleteDetails = false
   private let preferenceService: any PreferenceManaging = PreferenceServiceImpl(supabaseManager: .shared)
 
   init(schoolId: String) {
@@ -143,6 +144,7 @@ struct SchoolDetailView: View {
       VStack(spacing: 24) {
         headerSection(school: school)
         Divider()
+        recruitingPeriodSection(school: school)
         mapSection(school: school)
         contactSocialSection(school: school)
         collegeDataSection(school: school)
@@ -162,6 +164,7 @@ struct SchoolDetailView: View {
       VStack(spacing: 24) {
         headerSection(school: school)
         Divider()
+        recruitingPeriodSection(school: school)
         statusSection(school: school)
         mapSection(school: school)
         contactSocialSection(school: school)
@@ -235,6 +238,11 @@ struct SchoolDetailView: View {
       type: .success,
       duration: 3.0
     )
+    .sheet(isPresented: $showAthleteDetails, onDismiss: {
+      Task { await viewModel.recruitingPeriod.load(periodAthleteSource) }
+    }) {
+      PlayerDetailsSheet()
+    }
     .sheet(item: $quickCommunicationContext) { context in
       QuickCommunicationView(context: context)
     }
@@ -288,6 +296,26 @@ struct SchoolDetailView: View {
         ShareCardEntryRow(kind: kind) { shareCardViewModel = makeShareCardViewModel(kind: kind, school: school) }
       }
     }
+  }
+
+  private var periodAthleteSource: PeriodAthleteSource {
+    let user = AuthManager.shared.user
+    return .resolve(
+      role: user?.role, ownId: user?.id, selectedAthleteUserId: familyManager.selectedAthlete?.userId,
+      membership: familyManager.membership, didFamilyReadFail: familyManager.didLastReadFail)
+  }
+
+  @ViewBuilder
+  private func recruitingPeriodSection(school: School) -> some View {
+    RecruitingPeriodCard(
+      model: viewModel.recruitingPeriod,
+      source: periodAthleteSource,
+      division: school.division,
+      onRetry: {
+        if periodAthleteSource == .unreadable { await familyManager.loadFamilyData(forceFresh: true) }
+      },
+      onUpdateDetails: { showAthleteDetails = true }
+    )
   }
 
   private func makeShareCardViewModel(kind: ShareCardKind, school: School) -> ShareCardViewModel {
