@@ -174,6 +174,7 @@ struct AdaptiveRootContent: View {
     .environment(\.openMoreSection, { section in
       if let destination = AppDestination(rawValue: section.rawValue) { show(destination) }
     })
+    .environment(\.openParentTipDestination, { navigate(to: $0.route) })
     .environment(\.openTimelineTask, { taskId in
       linkedTimelineTask = taskId
       show(.timeline)
