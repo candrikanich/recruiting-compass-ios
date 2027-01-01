@@ -115,6 +115,20 @@ enum LaunchEnvironment {
     #endif
   }
 
+  /// Debug-only: `--period-note-gallery <scenario>` launches a screen that shows a recruiting period note (or the
+  /// explainer) for a made-up athlete, no backend. Nil in Release, so the argument is inert there.
+  static func periodNoteGalleryScenario(arguments: [String]) -> String? {
+    #if DEBUG
+    guard let flag = arguments.firstIndex(of: "--period-note-gallery"),
+          arguments.indices.contains(flag + 1) else {
+      return nil
+    }
+    return arguments[flag + 1]
+    #else
+    nil
+    #endif
+  }
+
   /// Debug-only: `--recruiting-calendar-gallery <scenario>` launches the recruiting calendar for a made-up athlete,
   /// no backend. Nil in Release, so the argument is inert there.
   static func recruitingCalendarGalleryScenario(arguments: [String]) -> String? {

@@ -36,7 +36,7 @@ struct ParentWorry: Identifiable, Sendable {
     ParentWorry(
       id: "sophomore-no-contact",
       question: String(localized: "We haven't heard from any coaches yet. Is that normal for 10th grade?"),
-      answer: String(localized: "Yes, this is very normal. Most coaches don't actively recruit until junior year. Some may start reaching out to sophomores at showcases or camps, but silence at this point doesn't mean anything. Focus on attending showcases, maintaining academics, and improving skills."),
+      answer: String(localized: "Yes, this is very normal. In many sports, NCAA rules don't let Division I coaches write back until after sophomore year or later. Most coaches also don't actively recruit until junior year. Some may start reaching out to sophomores at showcases or camps, but silence at this point doesn't mean anything. Focus on attending showcases, maintaining academics, and improving skills."),
       phases: [.sophomore],
       category: .timeline
     ),
@@ -120,7 +120,7 @@ struct ParentWorry: Identifiable, Sendable {
     ParentWorry(
       id: "all-silent-coaches",
       question: String(localized: "Why are coaches sometimes silent for months, then suddenly contact us?"),
-      answer: String(localized: "Coaches evaluate during specific periods and balance many recruiting tasks. Silence doesn't mean lack of interest. They may be focused on other classes or waiting for more evaluation. Stay in touch but don't read too much into quiet periods."),
+      answer: String(localized: "There can be many reasons, and you often can't tell which. NCAA contact rules may be one: they limit when coaches can write back or meet in person, based on the sport, grade and time of year. Coaches may also be busy with other classes. Check the school's page to see what coaches can do right now, and stay in touch."),
       phases: [.freshman, .sophomore, .junior, .senior],
       category: .timeline
     )

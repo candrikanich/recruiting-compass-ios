@@ -10,12 +10,15 @@ struct EditEventSheet: View {
   let onSave: () -> Void
   let onCancel: () -> Void
 
+  @State private var periodNote = PeriodNoteViewModel()
+
   var body: some View {
     NavigationStack {
       Form {
         basicInfoSection
         schoolSection
         dateTimeSection
+        periodNoteSection
         locationSection
         detailsSection
         statusSection
@@ -35,10 +38,22 @@ struct EditEventSheet: View {
         }
       }
       .interactiveDismissDisabled(isSaving)
+      .loadsPeriodNote(periodNote, schoolId: editData.schoolId)
     }
   }
 
   // MARK: - Sections
+
+  @ViewBuilder
+  private var periodNoteSection: some View {
+    if let note = periodNote.eventNote(
+      schoolId: editData.schoolId, type: editData.type, start: editData.startDate, end: editData.endDate) {
+      Section {
+        PeriodNoteBanner(text: note)
+          .listRowInsets(EdgeInsets())
+      }
+    }
+  }
 
   @ViewBuilder
   private var basicInfoSection: some View {

@@ -8,6 +8,7 @@ struct CreateEventView: View {
   @State private var eventBehindShareTip: String?
   @Environment(FeatureFlagStore.self) private var flags: FeatureFlagStore?
   @FocusState private var isURLFocused: Bool
+  @State private var periodNote = PeriodNoteViewModel()
   @AccessibilityFocusState private var accessibilityField: CreateEventViewModel.FoldedField?
 
   private let athleteName: String?
@@ -36,6 +37,7 @@ struct CreateEventView: View {
           eventInfoSection
           if !viewModel.dateChoices.isEmpty { EventDateChoicesSection(viewModel: viewModel) }
           dateTimeSection
+          periodNoteSection
           Section {
             MoreDetailsToggle(
               isExpanded: $viewModel.isShowingMoreDetails,
@@ -112,6 +114,7 @@ struct CreateEventView: View {
       .errorAlert($viewModel.errorMessage)
     }
     .disabled(viewModel.isSaving)
+    .loadsPeriodNote(periodNote, schoolId: viewModel.formData.schoolId)
     .task {
       await viewModel.loadSchools()
     }
@@ -489,6 +492,23 @@ private extension CreateEventView {
         .foregroundStyle(Color.errorRed)
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityLabel(String(localized: "Error: \(message)"))
+    }
+  }
+}
+
+private extension CreateEventView {
+  // MARK: - Recruiting period note
+
+  @ViewBuilder
+  private var periodNoteSection: some View {
+    if let note = periodNote.eventNote(
+      schoolId: viewModel.formData.schoolId, type: viewModel.formData.type,
+      start: viewModel.formData.startDate.map { RecruitingCalendar.localDay(of: $0) },
+      end: viewModel.formData.endDate.map { RecruitingCalendar.localDay(of: $0) }) {
+      Section {
+        PeriodNoteBanner(text: note)
+          .listRowInsets(EdgeInsets())
+      }
     }
   }
 }

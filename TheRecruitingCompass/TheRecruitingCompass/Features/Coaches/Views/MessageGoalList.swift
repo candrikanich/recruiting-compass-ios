@@ -37,6 +37,7 @@ extension MessageGoal {
 struct MessageGoalList: View {
   let goals: MessageGoalsViewModel
   let recipientLine: String
+  var periodNote: String?
   let instagramHandle: String?
   let onPick: (MessageGoal) -> Void
   let onWriteOwn: () -> Void
@@ -49,6 +50,7 @@ struct MessageGoalList: View {
     ScrollView {
       VStack(alignment: .leading, spacing: 12) {
         QuickCommRecipientSection(recipientLine: recipientLine)
+        if let periodNote { PeriodNoteBanner(text: periodNote) }
         if !goals.isReady {
           ProgressView("Loading your messages…")
             .frame(maxWidth: .infinity)

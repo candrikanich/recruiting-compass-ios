@@ -14,6 +14,7 @@ enum HelpSection: String, CaseIterable, Identifiable, Hashable {
   case account
   case glossary
   case faq
+  case recruitingPeriods
 
   var id: String { rawValue }
 
@@ -25,6 +26,7 @@ enum HelpSection: String, CaseIterable, Identifiable, Hashable {
     case .account: return "account"
     case .glossary: return "glossary"
     case .faq: return "faq"
+    case .recruitingPeriods: return "recruiting-periods"
     }
   }
 
@@ -37,6 +39,7 @@ enum HelpSection: String, CaseIterable, Identifiable, Hashable {
     case "account": self = .account
     case "glossary": self = .glossary
     case "faq": self = .faq
+    case "recruiting-periods": self = .recruitingPeriods
     default: return nil
     }
   }
@@ -49,6 +52,7 @@ enum HelpSection: String, CaseIterable, Identifiable, Hashable {
     case .account: return String(localized: "Account & Settings")
     case .glossary: return String(localized: "Glossary")
     case .faq: return String(localized: "FAQ")
+    case .recruitingPeriods: return String(localized: "Recruiting periods explained")
     }
   }
 
@@ -61,6 +65,7 @@ enum HelpSection: String, CaseIterable, Identifiable, Hashable {
     case .account: return String(localized: "Manage your family, notifications, profile, and account preferences.")
     case .glossary: return String(localized: "Recruiting terms explained in plain language.")
     case .faq: return String(localized: "Quick answers to the questions we hear most.")
+    case .recruitingPeriods: return String(localized: "What coaches can do in each NCAA recruiting period.")
     }
   }
 
@@ -72,6 +77,7 @@ enum HelpSection: String, CaseIterable, Identifiable, Hashable {
     case .account: return "gearshape"
     case .glossary: return "book"
     case .faq: return "questionmark.circle"
+    case .recruitingPeriods: return "calendar.badge.clock"
     }
   }
 }

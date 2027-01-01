@@ -13,6 +13,7 @@ struct QuickCommunicationView: View {
   @State private var viewModel: QuickCommunicationViewModel
   @State private var goals: MessageGoalsViewModel
   @State private var readiness: OutreachReadinessViewModel
+  @State private var periodNote = PeriodNoteViewModel()
   @State private var path = NavigationPath()
   @State private var activeComposer: ActiveComposer?
   @State private var showInfoToast = false
@@ -30,12 +31,13 @@ struct QuickCommunicationView: View {
   @Environment(AuthManager.self) private var authManager
   @Environment(NuxProgressManager.self) private var nuxProgressManager
 
-  init(context: QuickCommunicationContext, onSent: (() -> Void)? = nil) {
+  init(context: QuickCommunicationContext, onSent: (() -> Void)? = nil, goals: MessageGoalsViewModel? = nil) {
     self.context = context
     self.onSent = onSent
-    let composer = QuickCommunicationViewModel(coach: context.coach, schoolName: context.schoolName)
+    let composer = goals?.composer
+      ?? QuickCommunicationViewModel(coach: context.coach, schoolName: context.schoolName)
     _viewModel = State(initialValue: composer)
-    _goals = State(initialValue: MessageGoalsViewModel(composer: composer, event: context.event))
+    _goals = State(initialValue: goals ?? MessageGoalsViewModel(composer: composer, event: context.event))
     _readiness = State(initialValue: OutreachReadinessViewModel(composer: composer))
   }
 
@@ -56,6 +58,7 @@ struct QuickCommunicationView: View {
       Group {
         if context.event == nil { goalList } else { eventStart }
       }
+      .loadsPeriodNote(periodNote, schoolId: context.coach.schoolId)
       .toast(isShowing: $showInfoToast, message: $infoMessage, type: .info, duration: 3.0)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
@@ -115,6 +118,7 @@ struct QuickCommunicationView: View {
     MessageGoalList(
       goals: goals,
       recipientLine: viewModel.recipientLine,
+      periodNote: outreachNote,
       instagramHandle: context.coach.contactInstagram,
       onPick: { goal in
         goals.begin(goal)
@@ -166,6 +170,8 @@ struct QuickCommunicationView: View {
   }
 
   private var isParent: Bool { familyManager.currentMember?.isParent == true }
+
+  private var outreachNote: String? { periodNote.outreachNote(schoolId: context.coach.schoolId) }
 
   /// Tokens for the account signed in now; nil once another account is.
   static func accessTokenSource(for authManager: any AuthManaging) -> () async -> String? {
@@ -241,6 +247,7 @@ struct QuickCommunicationView: View {
         if context.event != nil {
           QuickCommRecipientSection(recipientLine: viewModel.recipientLine)
           ContactRuleNote(window: goals.replyWindow)
+          if let outreachNote { PeriodNoteBanner(text: outreachNote) }
         }
         if goals.start == .goal(.intro) {
           ReadinessCheck(readiness: readiness, profilePage: $profilePage, showsMetrics: $showMetricsSheet)
@@ -450,6 +457,7 @@ struct QuickCommunicationView: View {
     ScrollView {
       VStack(alignment: .leading, spacing: 16) {
         if isParent { ParentWritingWarning() }
+        if let outreachNote { PeriodNoteBanner(text: outreachNote) }
         let preview = UnresolvedTokenHighlighter.attributed(
           viewModel.cleanBody, tokenColor: .warningOrange, nameOf: viewModel.label(for:))
         QuickCommBodyPreview(

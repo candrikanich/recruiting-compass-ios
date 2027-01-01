@@ -100,14 +100,19 @@ enum GlossaryTerms {
       definition: "A scholarship or roster-spot offer the athlete can accept, as opposed to general interest."
     ),
     GlossaryTerm(
+      id: "contact-period",
+      term: "Contact Period",
+      definition: RecruitingRules.rule(for: .contact).definition
+    ),
+    GlossaryTerm(
       id: "dead-period",
       term: "Dead Period",
-      definition: "An NCAA-defined window when a coach cannot have any in-person contact with a recruit, on or off campus."
+      definition: RecruitingRules.rule(for: .dead).definition
     ),
     GlossaryTerm(
       id: "eval-period",
       term: "Evaluation Period",
-      definition: "An NCAA-defined window when a coach may watch a recruit compete or visit their school, but off-campus, in-person recruiting contact is not allowed."
+      definition: RecruitingRules.rule(for: .evaluation).definition
     ),
     GlossaryTerm(
       id: "grayshirt",
@@ -132,12 +137,18 @@ enum GlossaryTerms {
     GlossaryTerm(
       id: "quiet-period",
       term: "Quiet Period",
-      definition: "An NCAA-defined window when a coach may only have recruiting contact with a recruit on the school's own campus."
+      definition: RecruitingRules.rule(for: .quiet).definition
     ),
     GlossaryTerm(
       id: "recruiting-calendar",
       term: "Recruiting Calendar",
-      definition: "The NCAA's sport-specific schedule of contact, evaluation, quiet, and dead periods that governs when a coach can contact a recruit."
+      definition: "The NCAA's sport-specific schedule of contact, evaluation, quiet, and dead periods and recruiting "
+        + "shutdowns that governs when a coach can contact a recruit."
+    ),
+    GlossaryTerm(
+      id: "recruiting-shutdown",
+      term: "Recruiting Shutdown",
+      definition: RecruitingRules.rule(for: .recruitingShutdown).definition
     ),
     GlossaryTerm(
       id: "redshirt",

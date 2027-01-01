@@ -197,6 +197,7 @@ struct RecruitingPeriodCard: View {
   private func footer(_ sources: [RuleSource]) -> some View {
     Divider()
     caption(PeriodCardContent.disclaimer)
+    RecruitingPeriodsLink()
     ForEach(sources, id: \.label) { source in
       if let url = URL(string: source.url) {
         VStack(alignment: .leading, spacing: 0) {

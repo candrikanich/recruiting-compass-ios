@@ -46,6 +46,8 @@ private struct HelpSectionContent: View {
       HelpGlossaryContent()
     case .faq:
       HelpFaqContent()
+    case .recruitingPeriods:
+      HelpRecruitingPeriodsContent()
     }
   }
 }
