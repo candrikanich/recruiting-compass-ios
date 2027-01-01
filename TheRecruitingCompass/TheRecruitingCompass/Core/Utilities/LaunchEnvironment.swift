@@ -82,6 +82,16 @@ enum LaunchEnvironment {
     #endif
   }
 
+  /// Debug-only: `--event-dates-gallery` launches the event picker, the filled message and its check on made-up
+  /// events. False in Release.
+  static func showsEventDatesGallery(arguments: [String]) -> Bool {
+    #if DEBUG
+    arguments.contains("--event-dates-gallery")
+    #else
+    false
+    #endif
+  }
+
   /// Debug-only: `--forms-gallery` launches the add event, school and coach forms, no backend. False in Release.
   static func showsFormsGallery(arguments: [String]) -> Bool {
     #if DEBUG

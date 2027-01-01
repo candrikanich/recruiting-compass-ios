@@ -82,6 +82,10 @@ enum AppEntryPoint {
       PublicMetricsGalleryApp.main()
       return true
     }
+    if LaunchEnvironment.showsEventDatesGallery(arguments: arguments) {
+      EventDatesGalleryApp.main()
+      return true
+    }
     if LaunchEnvironment.showsSharedItemsGallery(arguments: arguments) {
       SharedItemsGalleryApp.main()
       return true

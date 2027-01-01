@@ -154,7 +154,8 @@ final class QuickCommunicationEventTests: XCTestCase {
     let values = TemplateComputed.eventDetailValues(
       EventLite(name: "Camp", startDate: "2027-07-18", endDate: "2027-07-19",
                 location: nil, city: nil, state: nil, url: nil),
-      typed: ["eventName": "Other", "eventLocation": "Akron, OH"])
+      typed: ["eventName": "Other", "eventLocation": "Akron, OH"],
+      now: Date(timeIntervalSince1970: 1_814_443_200)) // Jul 1, 2027, 12:00 UTC
     XCTAssertEqual(values, ["eventName": "Camp", "eventDates": "Jul 18–Jul 19",
                             "visitDate": "Jul 18", "eventLocation": "Akron, OH"])
   }
@@ -174,12 +175,14 @@ private struct EventStubRegistry: TemplateVariablesServicing {
 }
 
 private struct EventStubContext: TemplateContextProviding {
+  /// Fixed, so the dates below don't change with the calendar.
+  static let today = Date(timeIntervalSince1970: 1_596_283_200) // Aug 1, 2020, 12:00 UTC
   let events: [EventLite]
   let loaded: Bool
   func buildContext(coach: Coach, school: School?, athleteUserId: String?,
                     authored: [String: String], now: Date) async -> ResolverContext {
     var context = ResolverContext(tables: [:], prefs: [:], authored: authored,
-                                  derived: [:], metrics: [], events: events, now: now)
+                                  derived: [:], metrics: [], events: events, now: Self.today)
     context.eventsLoaded = loaded
     return context
   }
