@@ -21,6 +21,8 @@ final class SchoolDetailRecruitingPeriodTests: SkeletonScreenTestCase {
 
       XCTAssertEqual(labels.filter { $0 == title }.count, 1, "width \(width): \(labels)")
       XCTAssertTrue(labels.contains(disclaimer), "width \(width): \(labels)")
+      // The school is Division III, so the school's division reached the card.
+      XCTAssertTrue(labels.contains("Division III has no recruiting calendar, but contact rules still apply."), "\(labels)")
       XCTAssertTrue(preferences.fetchedUserIds.contains(ParentViewingAthleteFixture.athleteUserId))
       XCTAssertFalse(preferences.fetchedUserIds.contains(ParentViewingAthleteFixture.parentUserId))
     }
