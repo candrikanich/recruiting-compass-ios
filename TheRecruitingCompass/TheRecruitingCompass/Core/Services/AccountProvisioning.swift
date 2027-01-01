@@ -22,8 +22,8 @@ final class AccountProvisioningService: AccountProvisioning {
   }
 
   /// Never throws out of the auth flow — sign-in/confirmation must succeed regardless of
-  /// whether this flush succeeds. Idempotent: no-ops once the player has a primary sport /
-  /// graduation year, respectively. Sport and grad year flush independently — a parent-invite
+  /// whether this flush succeeds. Idempotent: writes nothing once the player has a primary sport /
+  /// graduation year, respectively, and a home location has been saved. Sport and grad year flush independently — a parent-invite
   /// signup may only carry one of the two (unlike self-signup step 1, which always collects
   /// both together), and dropping the one it does have re-prompts the player for it.
   /// Every read and write names `userId`, and the session is checked against it before each write. Stopping early
@@ -34,7 +34,8 @@ final class AccountProvisioningService: AccountProvisioning {
       guard let metadata = await supabaseManager.currentUserMetadata(), await isSignedIn(userId) else { return }
       let pendingSport = Self.stringValue(metadata["pending_primary_sport"]).flatMap { $0.isEmpty ? nil : $0 }
       let pendingGraduationYear = Self.stringValue(metadata["pending_graduation_year"]).flatMap(Int.init)
-      guard pendingSport != nil || pendingGraduationYear != nil else { return }
+      let pendingZip = Self.stringValue(metadata["pending_zip_code"]).flatMap { $0.isEmpty ? nil : $0 }
+      guard pendingSport != nil || pendingGraduationYear != nil || pendingZip != nil else { return }
 
       var details: PlayerDetails = try await preferenceService.fetchPreferences(category: .player, userId: userId) ?? .default
       var didChange = false
@@ -52,19 +53,21 @@ final class AccountProvisioningService: AccountProvisioning {
         didChange = true
       }
 
-      guard didChange else {
-        logger.debug("Skipping onboarding step 1 flush: nothing pending is still unset")
-        return
-      }
       // Zip first: a saved sport marks the answers as applied, so stopping between the two must leave them pending.
-      if let zipCode = Self.stringValue(metadata["pending_zip_code"]), !zipCode.isEmpty {
-        var location: HomeLocation =
-          try await preferenceService.fetchPreferences(category: .location, userId: userId) ?? .default
-        location.zip = zipCode
-        guard await isSignedIn(userId) else { return }
-        _ = try await preferenceService.savePreferences(category: .location, userId: userId, data: location)
+      // It doesn't depend on `didChange`: a signup can save the sport and year on the server but not the zip.
+      if let pendingZip {
+        let savedLocation: HomeLocation? =
+          try await preferenceService.fetchPreferences(category: .location, userId: userId)
+        // Only a location never saved. One the athlete emptied still has its row.
+        if savedLocation == nil {
+          var location = HomeLocation.default
+          location.zip = pendingZip
+          guard await isSignedIn(userId) else { return }
+          _ = try await preferenceService.savePreferences(category: .location, userId: userId, data: location)
+        }
       }
 
+      guard didChange else { return }
       guard await isSignedIn(userId) else { return }
       _ = try await preferenceService.savePreferences(category: .player, userId: userId, data: details)
 

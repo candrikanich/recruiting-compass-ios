@@ -6,7 +6,8 @@ struct MetricUpdateRequest: Codable, Sendable {
   let unit: String?
   let recordedDate: String?
   let verified: Bool?
-  let notes: String?
+  /// `nil` leaves the saved notes alone; `.some(nil)` clears them.
+  let notes: String??
   let isPrimary: Bool?
   /// `nil` leaves the saved source alone; `.some(nil)` clears it.
   let source: String??
@@ -17,7 +18,7 @@ struct MetricUpdateRequest: Codable, Sendable {
     unit: String? = nil,
     recordedDate: String? = nil,
     verified: Bool? = nil,
-    notes: String? = nil,
+    notes: String?? = nil,
     isPrimary: Bool? = nil,
     source: String?? = nil
   ) {
@@ -38,7 +39,9 @@ struct MetricUpdateRequest: Codable, Sendable {
     try container.encodeIfPresent(unit, forKey: .unit)
     try container.encodeIfPresent(recordedDate, forKey: .recordedDate)
     try container.encodeIfPresent(verified, forKey: .verified)
-    try container.encodeIfPresent(notes, forKey: .notes)
+    if let notes {
+      try container.encode(notes, forKey: .notes)
+    }
     try container.encodeIfPresent(isPrimary, forKey: .isPrimary)
     if let source {
       try container.encode(source, forKey: .source)

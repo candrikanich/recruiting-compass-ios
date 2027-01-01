@@ -18,6 +18,11 @@ struct MetricFormState: Equatable {
     return true
   }
 
+  /// Notes as they are stored: only spaces counts as none.
+  var savedNotes: String? {
+    notes.allSatisfy(\.isWhitespace) ? nil : notes
+  }
+
   var parsedValue: Double? {
     Double(value)
   }
