@@ -106,7 +106,7 @@ struct RecruitingCalendarWidget: View {
     case .noInformation:
       return RecruitingRules.divisionNote(.juco)
     case .outsideSeason:
-      return String(localized: "We don't have this season's dates yet. Check the NCAA's site for the current period.")
+      return PeriodCardContent.outsideSeasonMessage
     case .unlistedDay(let next, _):
       let base = String(localized: "The NCAA doesn't set a period for this sport today.")
       guard let next else { return base }

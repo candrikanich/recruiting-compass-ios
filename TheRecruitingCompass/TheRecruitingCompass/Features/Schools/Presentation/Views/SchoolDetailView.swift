@@ -21,6 +21,11 @@ struct SchoolDetailView: View {
   @State private var shareCardViewModel: ShareCardViewModel?
   @State private var realtimeService: SchoolDetailRealtimeService?
   @State private var isPushSettled = false
+  @State private var showAthleteDetails = false
+  #if DEBUG
+  /// Test seam: stands in for the editor, which reads and writes the real account.
+  private var athleteDetailsStub: AnyView?
+  #endif
   private let preferenceService: any PreferenceManaging = PreferenceServiceImpl(supabaseManager: .shared)
 
   init(schoolId: String) {
@@ -75,6 +80,7 @@ struct SchoolDetailView: View {
 
     .refreshable {
       await viewModel.loadSchool()
+      await viewModel.recruitingPeriod.load(periodAthleteSource)
     }
     .writeGated(by: viewModel.writeGate)
     .onPushSettled($isPushSettled)
@@ -143,6 +149,7 @@ struct SchoolDetailView: View {
       VStack(spacing: 24) {
         headerSection(school: school)
         Divider()
+        recruitingPeriodSection(school: school)
         mapSection(school: school)
         contactSocialSection(school: school)
         collegeDataSection(school: school)
@@ -162,6 +169,7 @@ struct SchoolDetailView: View {
       VStack(spacing: 24) {
         headerSection(school: school)
         Divider()
+        recruitingPeriodSection(school: school)
         statusSection(school: school)
         mapSection(school: school)
         contactSocialSection(school: school)
@@ -235,6 +243,11 @@ struct SchoolDetailView: View {
       type: .success,
       duration: 3.0
     )
+    .sheet(
+      isPresented: $showAthleteDetails,
+      onDismiss: { Task { await viewModel.recruitingPeriod.load(periodAthleteSource) } },
+      content: { athleteDetailsSheet }
+    )
     .sheet(item: $quickCommunicationContext) { context in
       QuickCommunicationView(context: context)
     }
@@ -288,6 +301,39 @@ struct SchoolDetailView: View {
         ShareCardEntryRow(kind: kind) { shareCardViewModel = makeShareCardViewModel(kind: kind, school: school) }
       }
     }
+  }
+
+  @ViewBuilder
+  private var athleteDetailsSheet: some View {
+    #if DEBUG
+    if let athleteDetailsStub {
+      athleteDetailsStub
+    } else {
+      PlayerDetailsSheet()
+    }
+    #else
+    PlayerDetailsSheet()
+    #endif
+  }
+
+  private var periodAthleteSource: PeriodAthleteSource {
+    let user = AuthManager.shared.user
+    return .resolve(
+      role: user?.role, ownId: user?.id, selectedAthleteUserId: familyManager.selectedAthlete?.userId,
+      membership: familyManager.membership, didFamilyReadFail: familyManager.didLastReadFail)
+  }
+
+  @ViewBuilder
+  private func recruitingPeriodSection(school: School) -> some View {
+    RecruitingPeriodCard(
+      model: viewModel.recruitingPeriod,
+      source: periodAthleteSource,
+      division: school.division,
+      onRetry: {
+        if periodAthleteSource == .unreadable { await familyManager.loadFamilyData(forceFresh: true) }
+      },
+      onUpdateDetails: { showAthleteDetails = true }
+    )
   }
 
   private func makeShareCardViewModel(kind: ShareCardKind, school: School) -> ShareCardViewModel {
@@ -517,9 +563,10 @@ struct SchoolDetailView: View {
 #if DEBUG
 extension SchoolDetailView {
   /// Test seam: the real screen around an injected view model (services mocked, no backend).
-  init(schoolId: String, viewModel: SchoolDetailViewModel) {
+  init(schoolId: String, viewModel: SchoolDetailViewModel, athleteDetailsStub: AnyView? = nil) {
     self.init(schoolId: schoolId)
     _viewModel = State(initialValue: viewModel)
+    self.athleteDetailsStub = athleteDetailsStub
   }
 }
 #endif

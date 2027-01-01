@@ -81,7 +81,8 @@ final class CoachTextReplyScreenTests: SkeletonScreenTestCase {
     let viewModel = SchoolDetailViewModel(
       schoolId: "s1", schoolsService: schools, authManager: mockAuth, familyManager: family,
       collegeService: MockCollegeScorecardService(), coachesService: coachesService,
-      preferenceService: MockPreferenceService(), cache: MissingCache())
+      preferenceService: MockPreferenceService(), cache: MissingCache(),
+      makeContactWindowService: { ContactWindowServiceImpl(fetch: { [] }) })
     let window = host(Resizable(
       layout: layout, content: NavigationStack { SchoolDetailView(schoolId: "s1", viewModel: viewModel) }))
     // Past the 700pt that two columns need.

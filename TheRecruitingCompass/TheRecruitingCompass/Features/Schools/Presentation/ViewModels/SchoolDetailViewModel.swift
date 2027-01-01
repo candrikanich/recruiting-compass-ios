@@ -57,6 +57,9 @@ final class SchoolDetailViewModel {
   private(set) var personalFit: PersonalFitAnalysis?
   private var athleteProfile: PlayerDetails?
 
+  // MARK: - What coaches can do right now
+  let recruitingPeriod: RecruitingPeriodCardViewModel
+
   // MARK: - Scholarship Limits
   private var scholarshipLimits: [ScholarshipLimit] = []
 
@@ -121,7 +124,10 @@ final class SchoolDetailViewModel {
     coachesService: (any CoachesManaging)? = nil,
     preferenceService: (any PreferenceManaging)? = nil,
     enrichService: (any SchoolEnriching)? = nil,
-    cache: (any CacheManaging)? = nil
+    cache: (any CacheManaging)? = nil,
+    makeContactWindowService: @escaping @Sendable () -> any ContactWindowServicing = {
+      ContactWindowServiceImpl()
+    }
   ) {
     self.schoolId = schoolId
     self.schoolsService = schoolsService ?? SchoolsServiceImpl(supabaseManager: SupabaseManager.shared)
@@ -133,6 +139,8 @@ final class SchoolDetailViewModel {
       ?? PreferenceServiceImpl(supabaseManager: SupabaseManager.shared)
     self.enrichService = enrichService ?? SchoolEnrichmentServiceImpl()
     self.cache = cache
+    self.recruitingPeriod = RecruitingPeriodCardViewModel(
+      preferenceService: self.preferenceService, makeContactWindowService: makeContactWindowService)
   }
 
   // MARK: - Helper Methods
