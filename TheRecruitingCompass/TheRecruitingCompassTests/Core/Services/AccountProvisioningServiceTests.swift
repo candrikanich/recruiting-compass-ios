@@ -232,4 +232,104 @@ final class AccountProvisioningServiceTests: XCTestCase {
 
     XCTAssertNil(mockPreferenceService.savedPlayerDetails)
   }
+
+  // MARK: - Signup zip when the other answers are already saved (ios#974)
+
+  private func saveSportAndYear() {
+    var details = PlayerDetails.default
+    details.primarySport = "Soccer"
+    details.graduationYear = 2028
+    mockPreferenceService.stubbedPlayerDetails = details
+  }
+
+  private func pendingStepOne() {
+    mockSupabaseManager.currentUserMetadataResult = [
+      "pending_primary_sport": .string("Soccer"),
+      "pending_graduation_year": .string("2028"),
+      "pending_zip_code": .string("94105")
+    ]
+  }
+
+  func testZipIsSavedWhenSportAndYearAreAlreadySet() async {
+    pendingStepOne()
+    saveSportAndYear()
+
+    await sut.flushPendingOnboardingStep1(for: "user-1")
+
+    XCTAssertEqual(mockPreferenceService.savedHomeLocation?.zip, "94105")
+    XCTAssertEqual(mockPreferenceService.savedCategories, [.location])
+  }
+
+  func testAPendingZipAloneIsSaved() async {
+    mockSupabaseManager.currentUserMetadataResult = ["pending_zip_code": .string("94105")]
+
+    await sut.flushPendingOnboardingStep1(for: "user-1")
+
+    XCTAssertEqual(mockPreferenceService.savedHomeLocation?.zip, "94105")
+    XCTAssertEqual(mockPreferenceService.savedCategories, [.location])
+  }
+
+  func testAnEmptyPendingZipSavesNothing() async {
+    mockSupabaseManager.currentUserMetadataResult = ["pending_zip_code": .string("")]
+
+    await sut.flushPendingOnboardingStep1(for: "user-1")
+
+    XCTAssertEqual(mockPreferenceService.savedCategories, [])
+  }
+
+  /// A row with nothing in it is a location the athlete emptied, not one never saved.
+  func testAnEmptiedLocationIsNotFilledInAgain() async {
+    pendingStepOne()
+    saveSportAndYear()
+    mockPreferenceService.stubbedHomeLocation = .default
+
+    await sut.flushPendingOnboardingStep1(for: "user-1")
+
+    XCTAssertEqual(mockPreferenceService.savedCategories, [])
+  }
+
+  func testASavedLocationSurvivesTheFirstSportSave() async {
+    pendingStepOne()
+    var location = HomeLocation.default
+    location.zip = "10001"
+    mockPreferenceService.stubbedHomeLocation = location
+
+    await sut.flushPendingOnboardingStep1(for: "user-1")
+
+    XCTAssertEqual(mockPreferenceService.savedCategories, [.player])
+  }
+
+  func testAFailedZipSaveIsTriedAgainAtTheNextSignIn() async {
+    pendingStepOne()
+    saveSportAndYear()
+    mockPreferenceService.saveErrorsByCategory[.location] = AuthError.networkError("boom")
+    await sut.flushPendingOnboardingStep1(for: "user-1")
+    XCTAssertNil(mockPreferenceService.savedHomeLocation)
+
+    mockPreferenceService.saveErrorsByCategory = [:]
+    await sut.flushPendingOnboardingStep1(for: "user-1")
+
+    XCTAssertEqual(mockPreferenceService.savedHomeLocation?.zip, "94105")
+  }
+
+  func testNothingIsWrittenWhenTheSavedLocationCannotBeRead() async {
+    pendingStepOne()
+    mockPreferenceService.errorsByCategory[.location] = AuthError.networkError("boom")
+
+    await sut.flushPendingOnboardingStep1(for: "user-1")
+
+    XCTAssertEqual(mockPreferenceService.savedCategories, [])
+  }
+
+  func testTheZipStaysWithItsAccountWhenSportAndYearAreAlreadySet() async {
+    pendingStepOne()
+    saveSportAndYear()
+    mockPreferenceService.onFetch = { [self] category in
+      if category == .location { switchAccount() }
+    }
+
+    await sut.flushPendingOnboardingStep1(for: "user-1")
+
+    XCTAssertEqual(mockPreferenceService.savedCategories, [])
+  }
 }

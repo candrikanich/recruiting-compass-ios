@@ -226,7 +226,7 @@ final class PerformanceDashboardViewModel {
       unit: addFormState.unit.isEmpty ? type.defaultUnit : addFormState.unit,
       recordedDate: DateFormatting.dateOnlyString(from: addFormState.recordedDate),
       verified: addFormState.verified,
-      notes: addFormState.notes.isEmpty ? nil : addFormState.notes,
+      notes: addFormState.savedNotes,
       source: MetricSource.normalized(addFormState.source)
     )
 
@@ -264,13 +264,16 @@ final class PerformanceDashboardViewModel {
     isSubmitting = true
     defer { isSubmitting = false }
 
+    // Untouched notes stay out of the request, so an out-of-date form can't clear or overwrite them.
+    let notesEdited = editFormState.notes != (metric.notes ?? "")
+
     let request = MetricUpdateRequest(
       metricType: metricKey,
       value: parsedValue,
       unit: editFormState.unit.isEmpty ? type.defaultUnit : editFormState.unit,
       recordedDate: DateFormatting.dateOnlyString(from: editFormState.recordedDate),
       verified: editFormState.verified,
-      notes: editFormState.notes.isEmpty ? nil : editFormState.notes,
+      notes: notesEdited ? .some(editFormState.savedNotes) : nil,
       source: .some(MetricSource.normalized(editFormState.source))
     )
 
