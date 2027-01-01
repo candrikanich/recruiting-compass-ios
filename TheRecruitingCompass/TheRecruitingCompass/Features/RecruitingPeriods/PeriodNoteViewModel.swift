@@ -53,13 +53,10 @@ final class PeriodNoteViewModel {
   func load(_ key: PeriodNoteKey, using service: PeriodNoteService) async {
     latestRequest += 1
     let request = latestRequest
-    // A re-read keeps the note on screen; another athlete or school never borrows it.
+    // A re-read keeps the note on screen; another athlete or school, or none, never borrows it.
     if key != shownKey { facts = nil }
     shownKey = key
-    guard case .athlete(let userId?) = key.source, let schoolId = key.schoolId, !schoolId.isEmpty else {
-      facts = nil
-      return
-    }
+    guard case .athlete(let userId?) = key.source, let schoolId = key.schoolId, !schoolId.isEmpty else { return }
     do {
       async let division = service.schoolDivision(schoolId)
       let details = try await service.athleteDetails(userId)

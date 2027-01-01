@@ -153,6 +153,12 @@ final class PeriodGuidanceTests: XCTestCase {
         "This school has a dead period on Aug 10. Coaches"), true)
   }
 
+  /// Dec 10 is a dead period for FBS and a contact period for FCS, which can still come and watch.
+  func test_football_saysNothingWhenOnlyOneOfTheTwoRulesItOut() {
+    XCTAssertNil(event(.showcase, start: "2026-12-10", today: "2026-12-01", sport: "Football"))
+    XCTAssertNil(event(.camp, start: "2026-12-10", today: "2026-12-01", sport: "Football"))
+  }
+
   func test_aSportsOwnLimit_isNotBlamedOnThePeriod() {
     XCTAssertEqual(
       event(.showcase, start: "2027-01-10", sport: "Lacrosse"),
