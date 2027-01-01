@@ -56,10 +56,10 @@ final class TermsOfServiceTests: XCTestCase {
     XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 12, 29])
   }
 
-  func testPrivacyRevisionIsDecember23_2026() {
+  func testPrivacyRevisionIsJanuary1_2027() {
     let parts = Calendar(identifier: .gregorian).dateComponents(
       [.year, .month, .day], from: LegalRevision.lastUpdated)
-    XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 12, 23])
+    XCTAssertEqual([parts.year, parts.month, parts.day], [2027, 1, 1])
   }
 
   /// `TermsOfServiceView` renders "Last updated: \(viewModel.lastUpdated)".

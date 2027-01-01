@@ -43,10 +43,10 @@ final class PrivacyPolicyContentTests: XCTestCase {
     XCTAssertEqual(PrivacyPolicyContent.sections.map(\.heading), expectedHeadings)
   }
 
-  func testLastUpdatedIsDecember23_2026() {
+  func testLastUpdatedIsJanuary1_2027() {
     let parts = Calendar(identifier: .gregorian).dateComponents(
       [.year, .month, .day], from: LegalRevision.lastUpdated)
-    XCTAssertEqual([parts.year, parts.month, parts.day], [2026, 12, 23])
+    XCTAssertEqual([parts.year, parts.month, parts.day], [2027, 1, 1])
   }
 
   /// Mirrors web's "Address Suggestions" item in Section 5 (web#2115).
@@ -185,6 +185,22 @@ final class PrivacyPolicyContentTests: XCTestCase {
         "longer linked to your account, so refunds and renewals stay correct. Deleting your account deletes " +
         "your RevenueCat customer record. It does not cancel an Apple subscription, so cancel it first in your " +
         "Apple account settings (how to cancel: https://support.apple.com/en-us/118428)."))
+  }
+
+  /// Mirrors web privacyCopy.spec.ts "privacy policy copy: retention limits" (web#2484).
+  func testRetentionLimitsMatchWeb() throws {
+    let retention = try text(of: "7. Data Retention")
+    for sentence in [
+      "Public profile visits: We delete the record of each visit after 12 months. The number of times a personal " +
+        "link was opened stays with the profile.",
+      "Contact form: We erase the visitor's IP address and user agent after 30 days. The message stays while the " +
+        "athlete's account exists.",
+      "Help page feedback: We delete it after 24 months.",
+      "Audit logs: We keep security- and account-related audit logs for up to one year, and records of actions our " +
+        "administrators take for up to two years, for fraud prevention and legal compliance purposes."
+    ] {
+      XCTAssertTrue(retention.contains(sentence), sentence)
+    }
   }
 
   func testExportNoteMentionsSubscriptionDetails() throws {

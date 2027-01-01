@@ -5,13 +5,15 @@ import Foundation
 /// (utils/legal.ts) and the "Last Updated" date shown on the web legal pages. Bump all
 /// three in lockstep whenever the legal documents materially change.
 enum LegalRevision {
-  /// December 23, 2026 — says "athlete" instead of "player" throughout; no rule changed.
+  /// January 1, 2027 — §7 says how long profile visits, contact form details, help feedback and audit logs are
+  /// kept (web#2484).
+  /// Dec 23: says "athlete" instead of "player" throughout; no rule changed.
   /// Dec 20: "Other Emails We Send" says each non-transactional email has an unsubscribe link (web#2268).
   /// Dec 15: unpublish and deletion wording, "Other Emails We Send",
   /// RevenueCat subscription status and Apple payment entries (web#2211, web#2213, ios#811). Dec 11 changed the
   /// analytics wording, minors defaults, analytics opt-out and named Stripe (ios#785). Dec 10 added Address
   /// Suggestions / Nominatim (web#2115). Dec 6 added the public profile, visitor data, height and weight (web#2042).
-  static let lastUpdated: Date = makeDate(year: 2026, month: 12, day: 23)
+  static let lastUpdated: Date = makeDate(year: 2027, month: 1, day: 1)
 
   /// December 29, 2026 — §11 names each way a parent agrees to the Terms for a minor (web#2600).
   /// Dec 23: says "athlete" instead of "player" throughout; §22(g) says you can still mark tasks complete on a read-only account (web#1234).
