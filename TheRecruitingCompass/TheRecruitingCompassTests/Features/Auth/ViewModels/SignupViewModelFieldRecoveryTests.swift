@@ -21,8 +21,8 @@ final class SignupViewModelFieldRecoveryTests: XCTestCase {
   }
 
   func testFixingTheConfirmationClearsTheMismatchWhileTyping() {
-    sut.password = "StrongPass123"
-    sut.confirmPassword = "StrongPass124"
+    sut.password = "StrongPass1"
+    sut.confirmPassword = "StrongPass2"
     sut.validateConfirmPassword()
     XCTAssertNotNil(sut.fieldErrors[.confirmPassword])
 
