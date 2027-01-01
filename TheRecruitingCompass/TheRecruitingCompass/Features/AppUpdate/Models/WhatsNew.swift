@@ -99,6 +99,16 @@ enum WhatsNewCatalog {
           detail: "Track who you've asked and when each letter is due, under Documents."
         )
       ]
+    ),
+    WhatsNewRelease(
+      version: AppVersion(major: 1, minor: 0, patch: 13),
+      highlights: [
+        WhatsNewHighlight(
+          systemImage: "calendar.badge.checkmark",
+          title: "Camps and showcases",
+          detail: "Open one from your Calendar to talk through whether it's worth it, then see what to do before and after."
+        )
+      ]
     )
   ]
 }

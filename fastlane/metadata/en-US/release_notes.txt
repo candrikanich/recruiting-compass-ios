@@ -1,15 +1,7 @@
-Home now shows you what to do next, and you can put it on your Home Screen.
+Camps and showcases now come with a plan, from deciding whether to go to thanking coaches afterward.
 
-• Next up: one short list of your most useful next steps, right at the top of Home.
-• New Home Screen widget with your next step. Parents see their athlete's.
-• Share camp pages, videos and PDFs from other apps: tap Share, then myCompass, and review them in the app.
-• Calendar puts events and deadlines in one place, with a month view.
-• Track recommendation letters under Documents.
-• Been away a few days? Home shows what changed.
-• Parents get steps to work on before their athlete joins.
-• See and answer coach interest in the new Inbox tab in Athlete profile.
-• Shorter forms for adding schools, coaches and events.
-• Home opens faster, with simpler menu names throughout.
-• Fixed Face ID not asking when you open the app fresh.
-• Fixed some schools getting the wrong division or conference.
-• Clearer messages when a change can't be saved.
+• Is it worth it? Five questions to talk through as a family before you pay. There's no score.
+• Dated steps for before and after the event. If the date changes, the open steps move with it.
+• What to expect on the day, with a version just for baseball. Every event is different, so go by the organizer's schedule.
+• List the schools at an event, then start an invite or a follow-up to a coach. You read each message over and send it yourself.
+• Log the coaches you met, and save your results with their source and date.
