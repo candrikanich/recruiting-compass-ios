@@ -15,10 +15,12 @@ final class EventsServiceImpl: EventsManaging, Sendable {
   }
 
   func createEvent(_ request: CreateEventRequest) async throws -> FullEvent {
+    let actor = await RetentionAnalytics.shared.actorId
     logger.debug("Creating event: \(request.name)")
     do {
       let result: FullEvent = try await supabaseManager.client.insertOrRetry(request, into: "events")
       logger.info("Event created: \(result.id)")
+      await RetentionAnalytics.shared.recordAction(.event, by: actor)
       return result
     } catch {
       logger.error("createEvent failed: \(error.localizedDescription)")
@@ -186,11 +188,13 @@ final class EventsServiceImpl: EventsManaging, Sendable {
   }
 
   func createInteraction(_ request: InteractionCreateRequest) async throws {
+    let actor = await RetentionAnalytics.shared.actorId
     logger.debug("Creating interaction for event: \(request.eventId ?? "none")")
     do {
       let _: Interaction = try await supabaseManager.client.insertOrRetry(request, into: "interactions")
       logger.info("Interaction created for event: \(request.eventId ?? "none")")
       RecordAnalytics.interactionLogged(type: request.type)
+      await RetentionAnalytics.shared.recordAction(.interaction, by: actor)
     } catch {
       logger.error("createInteraction failed: \(error.localizedDescription)")
       throw error
@@ -203,6 +207,7 @@ final class EventsServiceImpl: EventsManaging, Sendable {
     userId: String,
     familyUnitId: String?
   ) async throws -> SchoolSummary {
+    let actor = await RetentionAnalytics.shared.actorId
     logger.debug("Creating school: \(name)")
 
     let request = CreateSchoolRequest(
@@ -222,6 +227,7 @@ final class EventsServiceImpl: EventsManaging, Sendable {
         .value
       logger.info("School created: \(result.id)")
       RecordAnalytics.schoolAdded(division: nil)
+      await RetentionAnalytics.shared.recordAction(.school, by: actor)
       return result
     } catch {
       logger.error("createSchool failed: \(error.localizedDescription)")
