@@ -1111,7 +1111,7 @@
 			repositoryURL = "https://github.com/RevenueCat/purchases-ios-spm.git";
 			requirement = {
 				kind = upToNextMinorVersion;
-				minimumVersion = 5.102.3;
+				minimumVersion = 5.115.1;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
