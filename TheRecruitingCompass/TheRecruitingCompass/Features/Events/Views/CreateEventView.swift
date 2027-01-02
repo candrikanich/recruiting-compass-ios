@@ -52,6 +52,7 @@ struct CreateEventView: View {
           }
         }
         .accessibilityIdentifier("create-event-form")
+        .announcesNextDayEnd(viewModel.rolledEndDay)
 
         bottomBar(proxy)
       }
@@ -213,6 +214,10 @@ struct CreateEventView: View {
         .labelsHidden()
         .accessibilityIdentifier("start-time-picker")
       }
+
+      if let day = viewModel.rolledEndDay {
+        NextDayEndNote(day: day)
+      }
     } header: {
       Text("Date & time")
     }
@@ -233,7 +238,7 @@ struct CreateEventView: View {
           DatePicker(
             "",
             selection: Binding(
-              get: { viewModel.formData.endDate ?? .now },
+              get: { viewModel.shownEndDate ?? .now },
               set: { viewModel.formData.endDate = $0 }
             ),
             displayedComponents: .date

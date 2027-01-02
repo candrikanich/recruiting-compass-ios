@@ -31,7 +31,7 @@ struct ForgotPasswordView: View {
               Text("Back to login")
                 .font(.brand(.footnote, weight: .semibold))
             }
-            .foregroundStyle(Color.darkSlate)
+            .foregroundStyle(.white)
           }
           .buttonStyle(.tapTarget)
           .accessibilityLabel(String(localized: "Back to login screen"))
