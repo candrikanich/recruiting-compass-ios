@@ -25,6 +25,20 @@ final class QuickCommunicationViewModel {
   /// The family's other schools, for catching the wrong name in a message. Nil when they
   /// couldn't be loaded.
   private(set) var otherSchools: [String]? = []
+  /// The message asks who recruits the athlete's area, so its program note starts blank and an edited
+  /// copy still has to say something before the question.
+  private(set) var asksAreaCoach = false
+  /// The first intro to the saved area coach: the athlete's earlier question to the program doesn't
+  /// make it one message too many.
+  private(set) var skipsTimingWarning = false
+  /// The coach's school. Nil until it loads, and when it couldn't be read.
+  private(set) var school: School?
+  /// A parent writes in the athlete's name, and never changes the athlete's home location.
+  var isParent = false
+  /// Off until the athlete ticks it.
+  var savesHometown = false
+  /// Said once when the hometown couldn't be saved. It never holds the message.
+  var hometownNotice: String?
   var channel: SendChannel = .email
   var isLoading = false
   var errorMessage: String?
@@ -52,10 +66,10 @@ final class QuickCommunicationViewModel {
   private let contactWindowService: any ContactWindowServicing
   private let athleteMessagesService: any AthleteMessagesServicing
   private let guardianService: any GuardianManaging
-  private let preferenceService: any PreferenceManaging
-  private var loggedBy: String?
+  let preferenceService: any PreferenceManaging
+  var loggedBy: String?
   private var familyUnitId: String?
-  private var athleteUserId: String?
+  var athleteUserId: String?
   /// Asked for at each request: the sheet can stay open longer than one token lasts.
   private var accessToken: () async -> String? = { nil }
 
@@ -108,7 +122,7 @@ final class QuickCommunicationViewModel {
                         athleteUserId: String? = nil,
                         accessToken: @escaping () async -> String? = { nil }) {
     self.loggedBy = loggedBy
-    self.familyUnitId = familyUnitId
+    self.familyUnitId = familyUnitId ?? self.familyUnitId
     self.athleteUserId = athleteUserId
     self.accessToken = accessToken
   }
@@ -160,7 +174,7 @@ final class QuickCommunicationViewModel {
       ? String(localized: "Tap Copy and open Instagram again to send anyway.")
       : String(localized: "Tap Send again to send anyway.")
     // Answering a coach who just wrote isn't messaging them too often.
-    if check.isVerifiedReply != true && !sendArmed && (check.recentContact || check.messageCountToSchool >= 2) {
+    if check.isVerifiedReply != true && !skipsTimingWarning && !sendArmed && (check.recentContact || check.messageCountToSchool >= 2) {
       sendWarning = check.recentContact
         ? String(localized: """
           You last messaged this program \(check.daysSinceLastContact ?? 0) day(s) ago. \
@@ -211,7 +225,6 @@ final class QuickCommunicationViewModel {
     if registry.isEmpty {
       registry = (try? await templateVariablesService.fetchRegistry()) ?? []
     }
-    var school: School?
     if let familyUnitId {
       school = try? await schoolsService.fetchSchool(id: coach.schoolId, familyUnitId: familyUnitId)
     }
@@ -432,28 +445,6 @@ final class QuickCommunicationViewModel {
 
   // MARK: - Unified missing-info step
 
-  /// One row in the "Complete your info" step — a single unresolved thing the current
-  /// template needs, mapped to a consistent editor. Replaces the old scattered surfaces
-  /// (inline vars panel, metrics sheet CTA, separate specificity step, two pre-send alerts).
-  struct MissingInfoField: Identifiable, Equatable {
-    enum Editor: Equatable { case text(multiline: Bool), boolean, metricLink, eventsLink, film, profile(ProfilePage) }
-    let id: String            // token key
-    let title: String
-    let prompt: String
-    let editor: Editor
-    /// `false` for the specificity fields the athlete must answer in their own voice —
-    /// a parent viewing the sheet sees them locked with an "ask the athlete" note.
-    let editableByParent: Bool
-    /// The message can't be sent without it.
-    var isRequired = false
-    /// Starter text seeded once into an untouched editor; the athlete edits it from there.
-    var prefill: String?
-    /// Warning shown while the editor still holds the unedited `prefill`.
-    var flag: String?
-    /// Answers to start from. Picking one fills the editor.
-    var suggestions: [String] = []
-  }
-
   /// What the template still needs, plus what was typed for it, required rows first.
   /// Empty when the template resolves fully → the step auto-skips straight to Preview. Once
   /// the athlete rewords the message, only the blanks still in it matter.
@@ -494,10 +485,7 @@ final class QuickCommunicationViewModel {
     let authored = referencedVariables.filter { $0.isAuthored && isOpen($0) }
     func authoredRef(_ key: String) -> Bool { authored.contains { $0.key == key } }
     if authoredRef("programNote") {
-      rows.append(.init(id: "programNote", title: String(localized: "Why this program?"),
-        prompt: String(localized: "What draws you to this program specifically?"),
-        editor: .text(multiline: true), editableByParent: false,
-        prefill: MissingInfoField.programNoteStarter, flag: MissingInfoField.personalizeFlag))
+      rows.append(programNoteRow)
     }
     // No starter text: a claim about a roster has to be the athlete's own.
     if authoredRef("rosterNeedNote") {
@@ -542,6 +530,12 @@ final class QuickCommunicationViewModel {
        referencedVariables.contains(where: { $0.key == "position" && isOpen($0) }) {
       rows.append(.init(id: "position", title: registryLabel(for: "position"),
         prompt: String(localized: "Type it here, or save it in your profile to use it every time"),
+        editor: .text(multiline: false), editableByParent: true))
+    }
+    // A saved hometown isn't asked for, and one typed here is used when none is saved.
+    for key in Self.hometownKeys where requiredKeys.contains(key)
+      && referencedVariables.contains(where: { $0.key == key && isOpen($0) }) {
+      rows.append(.init(id: key, title: registryLabel(for: key), prompt: Self.hometownPrompt(key),
         editor: .text(multiline: false), editableByParent: true))
     }
     rows += profileGapRows(label: registryLabel(for:)).filter { gap in !rows.contains { $0.id == gap.id } }
@@ -692,7 +686,7 @@ final class QuickCommunicationViewModel {
   var preSendIssues: [PreSendIssue] {
     let covered = (unresolvedKeys.isEmpty ? [] : ["placeholder", "noteMissing"])
       + (closingNudge == nil ? [] : ["noClosingQuestion"])
-    return (preSendCheck.issues + firstContactIssues).filter { !covered.contains($0.kind) }
+    return (preSendCheck.issues + firstContactIssues).filter { !covered.contains($0.kind) } + bareQuestionIssues
   }
 
   private var preSendCheck: PreSendCheck {
@@ -799,7 +793,7 @@ final class QuickCommunicationViewModel {
     _ template: CommunicationTemplate?, channel: SendChannel? = nil,
     wording: (([String: String]) -> AssembledMessage.Wording)? = nil, labels: [String: String] = [:],
     looksAhead: Bool = true, closingStarters: [String] = [], answers: [String: String]? = nil,
-    eventId: String? = nil) {
+    eventId: String? = nil, asksAreaCoach: Bool = false, skipsTimingWarning: Bool = false) {
     selectedTemplate = template
     self.channel = channel ?? (template?.type == .message ? .text : .email)
     self.wording = wording
@@ -808,6 +802,13 @@ final class QuickCommunicationViewModel {
     self.closingStarters = closingStarters
     // An answer cleared on purpose is "", so it still wins over the saved one.
     authoredValues = (template == nil ? [:] : savedAnswers).merging(answers ?? [:]) { _, given in given }
+    self.asksAreaCoach = asksAreaCoach
+    self.skipsTimingWarning = skipsTimingWarning
+    // An intro sent with the starter unedited saved it as the reason.
+    if asksAreaCoach && authoredValues["programNote"] == MissingInfoField.programNoteStarter {
+      authoredValues["programNote"] = ""
+    }
+    hometownNotice = nil
     editedSubject = nil
     editedBody = nil
     isClosingNudgeDismissed = false
@@ -817,6 +818,7 @@ final class QuickCommunicationViewModel {
     guard answers == nil else { return }
     questionnaireMarkedCompleted = false
     intendedMajorDraft = ""
+    savesHometown = false
   }
 
   /// Toggled by the questionnaire row on the unified step; `commitMissingInfo` persists
@@ -838,6 +840,7 @@ final class QuickCommunicationViewModel {
   func commitMissingInfo() async {
     if shouldPromptQuestionnaire, questionnaireMarkedCompleted { await confirmQuestionnaireCompleted() }
     if shouldPromptIntendedMajor { await saveIntendedMajor() }
+    await saveHometownIfAsked()
     await loadResolverInputs()
   }
 

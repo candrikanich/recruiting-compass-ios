@@ -4,6 +4,7 @@ extension MessageGoal {
   var title: LocalizedStringKey {
     switch self {
     case .intro: return "Introduce myself"
+    case .areaCoach: return "Find my area coach"
     case .update: return "Share an update"
     case .invite: return "Invite them to see me play"
     case .thanks: return "Follow up or say thanks"
@@ -14,6 +15,7 @@ extension MessageGoal {
   var hint: LocalizedStringKey {
     switch self {
     case .intro: return "Your first message to this coach"
+    case .areaCoach: return "Ask who recruits where you live"
     case .update: return "New results, film, grades or a new position"
     case .invite: return "A showcase, a camp or your schedule"
     case .thanks: return "After an event, a camp, a call or a visit"
@@ -25,6 +27,7 @@ extension MessageGoal {
   var suggestion: LocalizedStringKey {
     switch self {
     case .intro: return "Suggested next step. You haven't logged any contact with this coach yet."
+    case .areaCoach: return "Suggested next step. Ask who recruits where you live, so your intro goes to the right coach."
     case .update: return "Suggested next step. Give them something new."
     case .invite: return "Suggested next step. You have an event in the next 2 weeks."
     case .thanks: return "Suggested next step. You talked with this coach in the last 2 days."

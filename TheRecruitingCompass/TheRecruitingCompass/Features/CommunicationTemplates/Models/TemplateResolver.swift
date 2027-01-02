@@ -197,9 +197,9 @@ enum TemplateResolver {
         values[def.key] = resolved
       }
     }
-    // The saved position wins; a typed one fills the gap.
-    if values["position"] == nil {
-      values["position"] = ctx.authored["position"].nonBlankTrimmed
+    // The saved detail wins; a typed one fills the gap.
+    for key in ["position", "hometownCity", "hometownState"] where values[key] == nil {
+      values[key] = ctx.authored[key].nonBlankTrimmed
     }
     let event = TemplateComputed.eventDetailValues(ctx.selectedEvent, typed: ctx.authored, now: ctx.now)
     values.merge(event) { _, event in event }

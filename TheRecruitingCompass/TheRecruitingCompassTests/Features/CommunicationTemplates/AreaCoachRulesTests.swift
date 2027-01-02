@@ -100,15 +100,19 @@ final class AreaCoachRulesTests: XCTestCase {
   }
 
   func test_positionNamesAthlete() {
-    let cases: [(String?, String, Bool)] = [
-      ("Baseball", "Shortstop", true), ("Baseball", "1B", true), ("Swimming", "Butterfly", false),
-      ("Swimming", "Diver", true), ("Track & Field", "Sprinter", true), ("Track & Field", "100m", false),
-      ("Gymnastics", "Vault", false), ("Tennis", "Singles", false), ("Wrestling", "Wrestler", true),
-      ("Wrestling", "152 lbs", false), (nil, "Goalkeeper", true), ("Cross Country", "Distance", false)
+    let people = [
+      ("Baseball", "Shortstop"), ("Baseball", "1B"), ("Swimming", "Diver"), ("Track & Field", "Sprinter"),
+      ("Wrestling", "Wrestler"), ("", "Goalkeeper")
     ]
-    for (sport, position, expected) in cases {
-      XCTAssertEqual(
-        AreaCoachRules.positionNamesAthlete(sport: sport, position: position), expected, "\(sport ?? "-") \(position)")
+    let events = [
+      ("Swimming", "Butterfly"), ("Track & Field", "100m"), ("Gymnastics", "Vault"), ("Tennis", "Singles"),
+      ("Wrestling", "152 lbs"), ("Cross Country", "Distance")
+    ]
+    for (sport, position) in people {
+      XCTAssertTrue(AreaCoachRules.positionNamesAthlete(sport: sport, position: position), "\(sport) \(position)")
+    }
+    for (sport, position) in events {
+      XCTAssertFalse(AreaCoachRules.positionNamesAthlete(sport: sport, position: position), "\(sport) \(position)")
     }
   }
 

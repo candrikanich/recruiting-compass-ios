@@ -15,6 +15,8 @@ struct CoachDetailRail: View {
   let onTwitter: () -> Void
   let onInstagram: () -> Void
   let onLog: () -> Void
+  var recruitsMyArea = false
+  var onToggleArea: (() -> Void)?
 
   var body: some View {
   VStack(alignment: .leading, spacing: 16) {
@@ -29,7 +31,8 @@ struct CoachDetailRail: View {
   @ViewBuilder var identitySection: some View {
     SectionCard {
     CoachDetailHeader(
-      coach: coach, school: viewModel.school, onEdit: onEdit, onDelete: onDelete, onEmail: onEmail
+      coach: coach, school: viewModel.school, onEdit: onEdit, onDelete: onDelete, onEmail: onEmail,
+      recruitsMyArea: recruitsMyArea, onToggleArea: onToggleArea
     )
     }
 

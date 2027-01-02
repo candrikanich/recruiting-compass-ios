@@ -151,6 +151,9 @@ final class SchoolDetailViewModel {
     authManager.user?.id
   }
 
+  /// The page asks for coaches last, so until it has loaded they aren't missing, just not here yet.
+  var isAwaitingCoaches: Bool { isLoading || isLoadingCoaches }
+
   var hasCoaches: Bool {
     !coaches.isEmpty
   }

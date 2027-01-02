@@ -18,6 +18,7 @@ struct SchoolDetailView: View {
   @State private var showCoachPickerForQuickComm = false
   @State private var coachTextReply = CoachTextReplyLaunch()
   @State private var showAddCoach = false
+  @State private var areaCoach: AreaCoachViewModel
   @State private var shareCardViewModel: ShareCardViewModel?
   @State private var realtimeService: SchoolDetailRealtimeService?
   @State private var isPushSettled = false
@@ -30,7 +31,9 @@ struct SchoolDetailView: View {
 
   init(schoolId: String) {
     self.schoolId = schoolId
-    _viewModel = State(initialValue: SchoolsFactory.makeDetailViewModel(schoolId: schoolId))
+    let viewModel = SchoolsFactory.makeDetailViewModel(schoolId: schoolId)
+    _viewModel = State(initialValue: viewModel)
+    _areaCoach = State(initialValue: AreaCoachViewModel(writeGate: viewModel.writeGate))
   }
 
   private enum NavigationDestination: Hashable {
@@ -149,6 +152,7 @@ struct SchoolDetailView: View {
       VStack(spacing: 24) {
         headerSection(school: school)
         Divider()
+        areaCoachSection(school: school)
         recruitingPeriodSection(school: school)
         mapSection(school: school)
         contactSocialSection(school: school)
@@ -169,6 +173,7 @@ struct SchoolDetailView: View {
       VStack(spacing: 24) {
         headerSection(school: school)
         Divider()
+        areaCoachSection(school: school)
         recruitingPeriodSection(school: school)
         statusSection(school: school)
         mapSection(school: school)
@@ -248,9 +253,12 @@ struct SchoolDetailView: View {
       onDismiss: { Task { await viewModel.recruitingPeriod.load(periodAthleteSource) } },
       content: { athleteDetailsSheet }
     )
-    .sheet(item: $quickCommunicationContext) { context in
-      QuickCommunicationView(context: context)
-    }
+    // A message sent from here changes what the area coach card suggests.
+    .sheet(
+      item: $quickCommunicationContext,
+      onDismiss: { Task { await areaCoach.loadContacts(schoolId: schoolId) } },
+      content: { QuickCommunicationView(context: $0) }
+    )
     .coachTextReply($coachTextReply, coaches: viewModel.coaches, schoolName: school.name)
     .confirmationDialog("Select coach", isPresented: $showCoachPickerForQuickComm) {
       ForEach(viewModel.coaches) { coach in
@@ -321,6 +329,14 @@ struct SchoolDetailView: View {
     return .resolve(
       role: user?.role, ownId: user?.id, selectedAthleteUserId: familyManager.selectedAthlete?.userId,
       membership: familyManager.membership, didFamilyReadFail: familyManager.didLastReadFail)
+  }
+
+  private func areaCoachSection(school: School) -> some View {
+    SchoolAreaCoachSection(
+      school: school, viewModel: viewModel, model: areaCoach,
+      onOpenCoach: { navigationDestination = .coachDetail(coachId: $0) },
+      onAddCoach: { showAddCoach = true },
+      onMessage: { quickCommunicationContext = QuickCommunicationContext(coach: $0, schoolName: school.name) })
   }
 
   @ViewBuilder
@@ -419,6 +435,7 @@ struct SchoolDetailView: View {
       onAddCoach: { showAddCoach = true },
       onSelectCoach: { coachId in navigationDestination = .coachDetail(coachId: coachId) },
       schoolName: school.name,
+      areaCoachId: school.areaCoachId,
       onQuickCommunication: { context in quickCommunicationContext = context }
     )
   }
@@ -563,9 +580,13 @@ struct SchoolDetailView: View {
 #if DEBUG
 extension SchoolDetailView {
   /// Test seam: the real screen around an injected view model (services mocked, no backend).
-  init(schoolId: String, viewModel: SchoolDetailViewModel, athleteDetailsStub: AnyView? = nil) {
+  init(
+    schoolId: String, viewModel: SchoolDetailViewModel, athleteDetailsStub: AnyView? = nil,
+    areaCoachViewModel: AreaCoachViewModel? = nil
+  ) {
     self.init(schoolId: schoolId)
     _viewModel = State(initialValue: viewModel)
+    _areaCoach = State(initialValue: areaCoachViewModel ?? AreaCoachViewModel(writeGate: viewModel.writeGate))
     self.athleteDetailsStub = athleteDetailsStub
   }
 }

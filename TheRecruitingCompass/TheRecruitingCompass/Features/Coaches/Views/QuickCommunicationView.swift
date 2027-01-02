@@ -93,6 +93,7 @@ struct QuickCommunicationView: View {
       }
       .task {
         goals.isParent = isParent
+        viewModel.isParent = isParent
         // Runs again on the way back; only the templates can have been edited in the meantime.
         guard !goals.isReady else { return await viewModel.loadTemplates() }
         readiness.isParent = isParent
@@ -192,6 +193,7 @@ struct QuickCommunicationView: View {
     ScrollView {
       VStack(alignment: .leading, spacing: 20) {
         if isParent { ParentWritingWarning() }
+        firstContactNotes(isWritten: true)
         if goals.start == .own { MessageChannelPicker(goals: goals) }
         if viewModel.channel == .email {
           QuickCommSubjectField(subject: subjectBinding)
@@ -230,6 +232,10 @@ struct QuickCommunicationView: View {
     .accessibilityIdentifier(id)
   }
 
+  private func firstContactNotes(isWritten: Bool) -> some View {
+    FirstContactNotes(goals: goals, isParent: isParent, athleteName: athleteName, isWritten: isWritten)
+  }
+
   // MARK: - Form
 
   private var formTitle: LocalizedStringKey {
@@ -246,6 +252,7 @@ struct QuickCommunicationView: View {
     ScrollView {
       VStack(alignment: .leading, spacing: 16) {
         if isParent { ParentWritingWarning() }
+        firstContactNotes(isWritten: false)
         if context.event != nil {
           QuickCommRecipientSection(recipientLine: viewModel.recipientLine)
           ContactRuleNote(window: goals.replyWindow)
@@ -285,6 +292,12 @@ struct QuickCommunicationView: View {
         }
         missingInfoGroup("Required", fields: required, isParent: isParent)
         missingInfoGroup("Optional", fields: optional, isParent: isParent)
+        if viewModel.offersHometownSave {
+          Toggle("Save this hometown to my profile for next time", isOn: $viewModel.savesHometown)
+            .font(.brand(.subheadline))
+            .frame(minHeight: 44)
+            .accessibilityIdentifier("quickCommSaveHometown")
+        }
         if !gaps.isEmpty {
           ProfileGaps(
             gaps: gaps, showsFilmTip: viewModel.optionalFields.contains { $0.id == "videoLink" },
@@ -459,6 +472,13 @@ struct QuickCommunicationView: View {
     ScrollView {
       VStack(alignment: .leading, spacing: 16) {
         if isParent { ParentWritingWarning() }
+        firstContactNotes(isWritten: true)
+        if let notice = viewModel.hometownNotice {
+          Text(notice)
+            .font(.brand(.caption))
+            .foregroundStyle(Color.warningOrange)
+            .accessibilityIdentifier("quickCommHometownNotice")
+        }
         if let outreachNote { PeriodNoteBanner(text: outreachNote) }
         let preview = UnresolvedTokenHighlighter.attributed(
           viewModel.cleanBody, tokenColor: .warningOrange, nameOf: viewModel.label(for:))

@@ -20,6 +20,8 @@ struct CoachDetailView: View {
   let allSchools: [School]
 
   @State private var viewModel: CoachDetailViewModel
+  @State private var areaCoach: AreaCoachViewModel
+  @State private var isMarkingArea = false
   @State private var quickCommunicationContext: QuickCommunicationContext?
   @State private var coachTextReply = CoachTextReplyLaunch()
   @State private var sendProfileVM: SendProfileViewModel
@@ -44,17 +46,20 @@ struct CoachDetailView: View {
     allSchools: [School] = [],
     viewModel: CoachDetailViewModel? = nil,
     sendProfileViewModel: SendProfileViewModel? = nil,
+    areaCoachViewModel: AreaCoachViewModel? = nil,
     makeRealtimeService: @escaping @Sendable () -> any CoachDetailRealtimeManaging = { CoachDetailRealtimeService() }
   ) {
     self.makeRealtimeService = makeRealtimeService
     self.coachId = coachId
     self.allCoaches = allCoaches
     self.allSchools = allSchools
-    _viewModel = State(initialValue: viewModel ?? CoachDetailViewModel(
+    let viewModel = viewModel ?? CoachDetailViewModel(
       coachId: coachId,
       allCoaches: allCoaches,
       allSchools: allSchools
-    ))
+    )
+    _viewModel = State(initialValue: viewModel)
+    _areaCoach = State(initialValue: areaCoachViewModel ?? AreaCoachViewModel(writeGate: viewModel.writeGate))
     _sendProfileVM = State(initialValue: sendProfileViewModel ?? SendProfileViewModel(
       service: PublicProfileServiceImpl(),
       authManager: AuthManager.shared
@@ -133,6 +138,9 @@ struct CoachDetailView: View {
   private func sheetsAndAlerts(_ content: some View) -> some View {
     content
       .writeGated(by: viewModel.writeGate)
+      .modifier(AreaCoachMarking(
+        isPresented: $isMarkingArea, school: areaSchool, model: areaCoach, viewModel: viewModel,
+        familyUnitId: familyManager?.resolvedFamilyUnitId))
       .errorAlert($viewModel.errorMessage, when: viewModel.coach != nil && !viewModel.isEditing)
       .sheet(isPresented: $viewModel.isEditing) {
         if viewModel.editedCoach != nil {
@@ -237,6 +245,7 @@ struct CoachDetailView: View {
       }
       .task {
         await viewModel.loadCoach()
+        if let schoolId = viewModel.coach?.schoolId { await areaCoach.loadSchool(id: schoolId) }
         await viewModel.loadDetails()
         await subscribeRealtime()
       }
@@ -286,7 +295,9 @@ struct CoachDetailView: View {
       onCall: { openChannel(.call(coach.phone ?? ""), value: coach.phone) },
       onTwitter: { openSocial(.twitter, coach: coach) },
       onInstagram: { openSocial(.instagram, coach: coach) },
-      onLog: { showLogInteraction = true }
+      onLog: { showLogInteraction = true },
+      recruitsMyArea: areaSchool?.areaCoachId == coach.id,
+      onToggleArea: areaSchool.map { school in { toggleAreaCoach(coach, school: school) } }
     )
 
     return AdaptiveDetailLayout(sidebarPlacement: .leading, sidebarWidth: 340) {
@@ -318,6 +329,13 @@ struct CoachDetailView: View {
       }
     }
   }
+
+  private func toggleAreaCoach(_ coach: Coach, school: School) {
+    AreaCoachMarking.toggle(coach, school: school, model: areaCoach, viewModel: viewModel, isMarking: $isMarkingArea)
+  }
+
+  /// Read fresh when possible: the copy passed in may predate a change made elsewhere.
+  private var areaSchool: School? { areaCoach.school ?? viewModel.school }
 
   private func coachTextReplyEntry(coach: Coach) -> some View {
     CoachTextReplyEntry(coaches: [coach], schoolName: viewModel.school?.name, launch: $coachTextReply)
