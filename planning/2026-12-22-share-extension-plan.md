@@ -62,7 +62,12 @@ The Shared items row, card and sign-out warning stay hidden until the app contai
 - **Sign-outs the user didn't choose** (expired session, failed Face ID) keep waiting items on the phone, hidden, until
   the same person signs back in. They are deleted if someone else signs in. Decided by Chris on 2026-12-22.
 - **Apple registration:** `com.chrisandrikanich.TheRecruitingCompass.Share` is registered with App Groups turned on (Chris
-  approved it on 2026-12-23). Apple's API can't show which group is linked, so a signed build still has to prove that.
+  approved it on 2026-12-23). That didn't link a group: Xcode Cloud build 363 failed at export with "Automatic signing
+  cannot update your registered bundle identifier to enable App Groups". The group was then linked by hand on Apple's
+  developer site (Identifiers > the App ID > App Groups > Configure), and build 365 (`5cd1467d`) signed and reached
+  TestFlight.
+- **For every new extension:** link its App Group by hand there before merging. Apple's API can turn App Groups on, but
+  it can't choose the group or show which one is linked.
 - **Release:** sharing ships in 1.0.12. Decided by Chris on 2026-12-23, after #954 merged ahead of the cut.
 - **Cancelled camps:** the date is left blank and only offered. Refund-policy wording such as "refunded if camp is
   cancelled" doesn't count. Decided by Chris on 2026-12-23.
