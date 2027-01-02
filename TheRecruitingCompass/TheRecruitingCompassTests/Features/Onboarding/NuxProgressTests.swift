@@ -377,9 +377,18 @@ struct NuxProgressTests {
     ))
   }
 
-  @Test func malformedProgressStillFailsToDecode() {
-    #expect(throws: DecodingError.self) { try decodeStored(#"{"version":"one","checklist":{"items":{}}}"#) }
-    #expect(throws: DecodingError.self) { try decodeStored(#"{"version":1,"checklist":{"items":[]}}"#) }
+  // Reading a bad value as empty would let the next save overwrite what is stored.
+  @Test(arguments: [
+    #"{"version":"one","checklist":{"items":{}}}"#,
+    #"{"version":1,"checklist":{"items":[]}}"#,
+    #"{"checklist":{"dismissedAt":"soon"}}"#,
+    #"{"checklist":{"allCompleteAt":"soon"}}"#,
+    #"{"firstVisits":{"dashboard":"soon"}}"#,
+    #"{"dismissals":{"push_priming":"soon"}}"#,
+    #"{"profileCompletion":{"completedAt":"soon"}}"#
+  ])
+  func malformedProgressStillFailsToDecode(json: String) {
+    #expect(throws: DecodingError.self) { try decodeStored(json) }
   }
 
   @Test func codableRoundTripPreservesNewFields() throws {

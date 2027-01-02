@@ -71,7 +71,7 @@ struct EmailVerificationView: View {
           Text("Back to welcome")
             .font(.brand(.footnote, weight: .semibold))
         }
-        .foregroundStyle(Color.darkSlate)
+        .foregroundStyle(.white)
         .frame(minHeight: 44)
         .contentShape(Rectangle())
       }

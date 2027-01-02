@@ -93,7 +93,7 @@ struct LoginView: View {
           Text("Back to welcome")
             .font(.brand(.footnote, weight: .semibold))
         }
-        .foregroundStyle(Color.darkSlate)
+        .foregroundStyle(.white)
       }
       .buttonStyle(.tapTarget)
       .accessibilityLabel(String(localized: "Back to welcome screen"))

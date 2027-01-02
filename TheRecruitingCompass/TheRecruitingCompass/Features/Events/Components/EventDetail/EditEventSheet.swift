@@ -38,6 +38,7 @@ struct EditEventSheet: View {
         }
       }
       .interactiveDismissDisabled(isSaving)
+      .announcesNextDayEnd(editData.rolledEndDay)
       .loadsPeriodNote(periodNote, schoolId: editData.schoolId)
     }
   }
@@ -110,6 +111,9 @@ struct EditEventSheet: View {
         .accessibilityLabel(String(localized: "End date"))
       TimeToggleRow(title: "Start time", time: $editData.startTime)
       TimeToggleRow(title: "End time", time: $editData.endTime)
+      if let day = editData.rolledEndDay {
+        NextDayEndNote(day: day)
+      }
       TimeToggleRow(title: "Check-in time", time: $editData.checkinTime)
     } header: {
       Text("Date & time")
