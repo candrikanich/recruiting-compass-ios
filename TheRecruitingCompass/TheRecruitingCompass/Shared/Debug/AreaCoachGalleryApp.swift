@@ -24,6 +24,7 @@ private struct AreaCoachGalleryView: View {
 
     let store = GalleryStore(failsLocationSave: scenario == "message-save-fails")
     let writeGate = WriteGate()
+    if scenario == "card-read-only" { writeGate.isReadOnly = { true } }
     let schools = GallerySchools(store: store)
     let coaches = GalleryCoaches()
     let contactService = SchoolContactService(hasRow: { _, _ in false })
@@ -54,7 +55,7 @@ private struct AreaCoachGalleryView: View {
   @ViewBuilder
   private var screen: some View {
     switch scenario {
-    case "card":
+    case "card", "card-read-only":
       NavigationStack {
         ScrollView {
           AreaCoachCard(

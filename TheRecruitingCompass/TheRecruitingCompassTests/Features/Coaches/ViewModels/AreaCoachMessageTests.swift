@@ -255,6 +255,8 @@ final class AreaCoachMessageTests: XCTestCase {
       HomeLocation(address: "1 Made Up Lane", city: "Akron", state: "OH", zip: "00000", latitude: 1, longitude: 2))
     XCTAssertEqual(preferences.savedUserIds, ["a1"])
     XCTAssertNil(goals.composer.hometownNotice)
+    // The mock never hands the save back, so the typed one still has to fill the message.
+    XCTAssertTrue(goals.composer.cleanBody.contains("recruits Akron, OH?"))
   }
 
   func test_savedAndReadBack_theSavedHometownTakesOver() async {

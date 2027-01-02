@@ -303,8 +303,12 @@ final class MockSchoolsService: SchoolsManaging, @unchecked Sendable {
 
   var areaCoachSaves: [SavedAreaCoach?] = []
 
+  /// Awaited inside `updateAreaCoach` so tests can hold a save in flight.
+  var areaCoachGate: AsyncGate?
+
   func updateAreaCoach(id: String, coach: SavedAreaCoach?) async throws -> School {
     areaCoachSaves.append(coach)
+    await areaCoachGate?.wait()
     if shouldThrowError || !shouldSucceed {
       throw errorToThrow
     }

@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import TheRecruitingCompass
 
@@ -125,6 +126,83 @@ final class AreaCoachViewModelTests: XCTestCase {
     XCTAssertNil(saved)
     XCTAssertTrue(schools.areaCoachSaves.isEmpty)
     XCTAssertTrue(gate.isShowingNotice)
+  }
+
+  func test_secondSaveWhileOneIsInFlight_isIgnored() async {
+    schools.stubbedSchool = AreaCoachMessageTests.school(areaCoachId: "c1")
+    let gate = AsyncGate()
+    schools.areaCoachGate = gate
+    let model = makeModel()
+    let first = Task { await model.save(SavedAreaCoach(coachId: "c1"), schoolId: "s1") }
+    while schools.areaCoachSaves.isEmpty { await Task.yield() }
+    XCTAssertTrue(model.isSaving)
+    let second = Task { await model.save(SavedAreaCoach(coachId: "c2"), schoolId: "s1") }
+    for _ in 0..<20 { await Task.yield() }
+    await gate.open()
+    let ignored = await second.value
+    _ = await first.value
+    XCTAssertNil(ignored)
+    XCTAssertEqual(schools.areaCoachSaves.count, 1)
+  }
+
+  func test_coachPage_readOnlyPlan_doesNotOpenTheSheet_orClear() {
+    let gate = WriteGate()
+    gate.isReadOnly = { true }
+    let viewModel = CoachDetailViewModel(coachId: "c1", coachesService: coaches)
+    viewModel.writeGate.isReadOnly = { true }
+    var isMarking = false
+    AreaCoachMarking.toggle(
+      coach(), school: AreaCoachMessageTests.school(), model: makeModel(gate: gate), viewModel: viewModel,
+      isMarking: Binding(get: { isMarking }, set: { isMarking = $0 }))
+    XCTAssertFalse(isMarking)
+    XCTAssertTrue(viewModel.writeGate.isShowingNotice)
+  }
+
+  // MARK: - What no reply can mean
+
+  private static let general = "No reply doesn't always mean no interest. Depending on your sport, grade, and "
+    + "division, a coach may not be allowed to answer yet."
+
+  private func rule(
+    sport: String = "baseball", gender: String? = nil, url: String? = "https://rules.example/d1",
+    verified: String? = "2026-12-01"
+  ) -> ContactWindowRule {
+    var rule = ContactWindowRule(
+      sport: sport, division: "D1", ruleKind: "date_before_grade", reference: "junior", windowDate: "Aug 1",
+      notes: nil)
+    rule.gender = gender
+    rule.sourceUrl = url
+    rule.lastVerifiedOn = verified
+    return rule
+  }
+
+  private func note(
+    _ rules: [ContactWindowRule], division: Division? = .d1, sport: String? = "Baseball", gradYear: Int? = 2029
+  ) throws -> String {
+    PeriodCardContent.noReplyNote(
+      rules: rules, division: division, athlete: PeriodAthlete(sport: sport, gender: nil, graduationYear: gradYear),
+      now: try XCTUnwrap(DateFormatting.parseDateOnly("2026-12-31")))
+  }
+
+  func test_replyNote_givesADateOnlyFromACheckedRule() throws {
+    XCTAssertTrue(try note([rule()]).contains("until Aug 1, 2027"))
+    XCTAssertEqual(try note([rule(url: nil)]), Self.general)
+    XCTAssertEqual(try note([rule(verified: nil)]), Self.general)
+  }
+
+  func test_replyNote_staysGeneral_whenADetailIsMissing() throws {
+    XCTAssertEqual(try note([rule()], gradYear: nil), Self.general)
+    XCTAssertEqual(try note([rule(), rule(sport: "*")], sport: nil), Self.general)
+    XCTAssertEqual(try note([rule(sport: "*")], sport: "  "), Self.general)
+    XCTAssertEqual(try note([rule()], division: nil), Self.general)
+    XCTAssertEqual(try note([rule(gender: "male"), rule(sport: "*")]), Self.general)
+  }
+
+  func test_replyNote_dropsTheMayNotBeAllowedLine_onceCoachesCanAnswer() throws {
+    let reassurance = "No reply doesn't always mean no interest."
+    XCTAssertEqual(try note([rule()], gradYear: 2027), reassurance)
+    XCTAssertEqual(try note([], division: .d2), reassurance)
+    XCTAssertEqual(try note([], division: .d2, sport: nil), Self.general)
   }
 
   // MARK: - Contact check

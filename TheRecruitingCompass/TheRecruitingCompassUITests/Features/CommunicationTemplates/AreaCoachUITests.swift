@@ -139,6 +139,16 @@ final class AreaCoachUITests: XCTestCase {
   }
 
   @MainActor
+  func test_schoolCard_readOnlyPlan_showsTheNotice_notTheForm() {
+    let app = launch("card-read-only")
+    let save = app.buttons["areaCoachSave"]
+    XCTAssertTrue(save.waitForExistence(timeout: 150), "no card")
+    save.tap()
+    XCTAssertTrue(app.alerts["Read-only plan"].waitForExistence(timeout: 10), "no notice")
+    XCTAssertFalse(app.buttons["areaCoachSheetSave"].exists)
+  }
+
+  @MainActor
   func test_coachPage_marksAndClearsTheAreaCoach() {
     let app = launch("coach")
     let mark = app.buttons["Mark as my area coach"]
