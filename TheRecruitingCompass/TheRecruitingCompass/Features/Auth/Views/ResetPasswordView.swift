@@ -33,7 +33,7 @@ struct ResetPasswordView: View {
               Text("Back")
                 .font(.brand(.footnote, weight: .semibold))
             }
-            .foregroundStyle(Color.darkSlate)
+            .foregroundStyle(.white)
             .frame(minHeight: 44)
             .contentShape(Rectangle())
           }

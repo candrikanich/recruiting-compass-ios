@@ -22,6 +22,11 @@ final class CreateEventViewModel {
       } else if oldValue.endDate != nil {
         isEndDateRemoved = true
       }
+      if formData.endTime != nil {
+        isEndTimeRemoved = false
+      } else if oldValue.endTime != nil {
+        isEndTimeRemoved = true
+      }
     }
   }
   var schools: [SchoolSummary] = []
@@ -58,6 +63,7 @@ final class CreateEventViewModel {
   private var filledInEndDate: Date?
   /// Taken off by hand, so a later start date must not bring it back.
   private var isEndDateRemoved = false
+  private var isEndTimeRemoved = false
   private var filledInEndTime: Date?
 
   /// What the form opened with, when it came from a shared page or an email.
@@ -269,14 +275,26 @@ final class CreateEventViewModel {
   }
 
   func onStartTimeChanged() {
-    guard formData.endTime == nil || formData.endTime == filledInEndTime else { return }
+    guard !isEndTimeRemoved, formData.endTime == nil || formData.endTime == filledInEndTime else { return }
     formData.endTime = formData.startTime.flatMap { Calendar.current.date(byAdding: .hour, value: 1, to: $0) }
     filledInEndTime = formData.endTime
+    // Switching the start time off empties the end the form filled in, which isn't the person removing it.
+    isEndTimeRemoved = false
   }
 
   func handleStartTimeChanged(_ time: Date?) {
     formData.startTime = time
     onStartTimeChanged()
+  }
+
+  // MARK: - Past midnight
+
+  var rolledEndDay: String? { CreateEventRequest.rolledEndDay(of: formData) }
+
+  /// What the end date control shows: the day that will be saved.
+  var shownEndDate: Date? {
+    guard rolledEndDay != nil, formData.endDate != nil else { return formData.endDate }
+    return formData.startDate.flatMap { Calendar.current.date(byAdding: .day, value: 1, to: $0) }
   }
 
   // MARK: - Validation

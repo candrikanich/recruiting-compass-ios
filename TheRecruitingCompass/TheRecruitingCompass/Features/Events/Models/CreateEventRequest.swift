@@ -48,7 +48,7 @@ struct CreateEventRequest: RetryableCreate {
       type: formData.type?.rawValue ?? "",
       name: formData.name.trimmingCharacters(in: .whitespaces),
       startDate: formData.startDate.map(dateString) ?? "",
-      endDate: endDate(of: formData).map(dateString),
+      endDate: rolledEndDay(of: formData) ?? formData.endDate.map(dateString),
       startTime: formData.startTime.map(timeString),
       endTime: formData.endTime.map(timeString),
       checkinTime: formData.checkinTime.map(timeString),
@@ -70,13 +70,12 @@ struct CreateEventRequest: RetryableCreate {
   }
 
   /// An end time earlier in the day than the start is after midnight, so it ends the next day: 11:30 PM to 12:30 AM
-  /// must not be saved as ending before it starts.
-  private static func endDate(of formData: CreateEventData) -> Date? {
-    guard let start = formData.startDate, let startTime = formData.startTime, let endTime = formData.endTime,
-          timeString(endTime) < timeString(startTime),
-          dateString(formData.endDate ?? start) == dateString(start)
-    else { return formData.endDate }
-    return Calendar.current.date(byAdding: .day, value: 1, to: start)
+  /// must not be saved as ending before it starts. The form shows this same value before saving.
+  static func rolledEndDay(of formData: CreateEventData) -> String? {
+    guard let start = formData.startDate else { return nil }
+    return EventEnd.rolledDay(
+      start: dateString(start), end: formData.endDate.map(dateString),
+      startTime: formData.startTime.map(timeString), endTime: formData.endTime.map(timeString))
   }
 
   private nonisolated static func dateString(_ date: Date) -> String {
