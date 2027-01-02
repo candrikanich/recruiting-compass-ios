@@ -48,6 +48,13 @@ final class EventEndUITests: XCTestCase {
     XCTAssertTrue(note(in: app).waitForExistence(timeout: 10))
     XCTAssertTrue(note(in: app).label.contains("May 8, 2027"), note(in: app).label)
 
+    // The picker under More details shows the day that will be saved, not the start day.
+    let endDate = app.datePickers["end-date-picker"].firstMatch
+    // The picker's own frame never reads as hittable, so scroll until the row is built.
+    for _ in 0..<5 where !endDate.waitForExistence(timeout: 1) { app.swipeUp(velocity: .slow) }
+    let nextDay = NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", "May 8, 2027", "May 8, 2027")
+    XCTAssertTrue(endDate.descendants(matching: .any).matching(nextDay).firstMatch.exists, endDate.debugDescription)
+
     flip("End time", in: app)
     XCTAssertFalse(app.datePickers["end-time-picker"].exists)
     flip("Start time", in: app, up: false)
