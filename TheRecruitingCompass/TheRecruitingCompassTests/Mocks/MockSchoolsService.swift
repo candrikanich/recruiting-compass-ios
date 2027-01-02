@@ -301,6 +301,19 @@ final class MockSchoolsService: SchoolsManaging, @unchecked Sendable {
 
   // MARK: - Phase 4 Methods
 
+  var areaCoachSaves: [SavedAreaCoach?] = []
+
+  func updateAreaCoach(id: String, coach: SavedAreaCoach?) async throws -> School {
+    areaCoachSaves.append(coach)
+    if shouldThrowError || !shouldSucceed {
+      throw errorToThrow
+    }
+    guard let school = stubbedSchool else {
+      throw NSError(domain: "MockSchoolsService", code: -1)
+    }
+    return school
+  }
+
   func updateCoachingPhilosophy(id: String, philosophy: EditableCoachingPhilosophy) async throws -> School {
     updateCoachingPhilosophyCallCount += 1
     lastUpdatedPhilosophy = philosophy

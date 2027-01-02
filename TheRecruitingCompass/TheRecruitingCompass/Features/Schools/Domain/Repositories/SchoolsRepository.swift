@@ -69,6 +69,11 @@ protocol SchoolsRepository: Sendable {
   // MARK: - Phase 4 Methods (Coaching Philosophy)
   /// Saves the coaching philosophy fields edited by the user.
   func updateCoachingPhilosophy(id: String, philosophy: EditableCoachingPhilosophy) async throws -> School
+
+  // MARK: - Area coach
+  /// Saves who recruits the athlete's area, or clears it with nil. All three columns are written together.
+  /// The database refuses a coach from another school.
+  func updateAreaCoach(id: String, coach: SavedAreaCoach?) async throws -> School
 }
 
 typealias SchoolsManaging = SchoolsRepository

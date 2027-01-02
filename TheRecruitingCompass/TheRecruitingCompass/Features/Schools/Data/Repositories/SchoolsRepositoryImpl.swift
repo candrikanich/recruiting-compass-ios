@@ -449,6 +449,42 @@ final class SchoolsRepositoryImpl: SchoolsRepository, Sendable {
     return updated
   }
 
+  // MARK: - Area coach
+
+  func updateAreaCoach(id: String, coach: SavedAreaCoach?) async throws -> School {
+    let updated: School = try await supabaseManager.client
+      .from("schools")
+      .update(AreaCoachPayload(coach: coach))
+      .eq("id", value: id)
+      .select()
+      .single()
+      .execute()
+      .value
+
+    logger.info("Area coach \(coach == nil ? "cleared" : "saved") for school: \(id)")
+    return updated
+  }
+
+}
+
+// MARK: - Area Coach Payload
+
+/// Every column every time, with an explicit null, so a clear or a blank source or date never keeps an old answer.
+struct AreaCoachPayload: Encodable {
+  let coach: SavedAreaCoach?
+
+  enum CodingKeys: String, CodingKey {
+    case coachId = "area_coach_id"
+    case source = "area_coach_source"
+    case confirmedOn = "area_coach_confirmed_on"
+  }
+
+  func encode(to encoder: Encoder) throws {
+    var container = encoder.container(keyedBy: CodingKeys.self)
+    try container.encode(coach?.coachId, forKey: .coachId)
+    try container.encode(coach?.source?.rawValue, forKey: .source)
+    try container.encode(coach?.confirmedOn, forKey: .confirmedOn)
+  }
 }
 
 // MARK: - School Insert Payload
