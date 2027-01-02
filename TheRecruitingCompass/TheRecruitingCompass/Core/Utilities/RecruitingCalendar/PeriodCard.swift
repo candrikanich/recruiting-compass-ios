@@ -188,13 +188,21 @@ struct PeriodCardContent: Equatable {
 
     // MARK: - First contact
 
+    private struct Contact {
+        let line: FirstContact
+        /// Set only for a date that hasn't come yet.
+        var opensOn: Date?
+        /// Coaches may answer now.
+        var isOpen = false
+    }
+
     private static func firstContact(
         rules: [ContactWindowRule], division: Division?, athlete: PeriodAthlete, gender: String?, now: Date
-    ) -> (line: FirstContact, opensOn: Date?) {
+    ) -> Contact {
         if division == .d2 {
             let source = RecruitingRules.d2FirstContactSource
-            return (FirstContact(
-                text: RecruitingRules.d2FirstContactText, url: source.url, verifiedOn: source.verifiedOn), nil)
+            return Contact(line: FirstContact(
+                text: RecruitingRules.d2FirstContactText, url: source.url, verifiedOn: source.verifiedOn), isOpen: true)
         }
         let dependsOnGrade = String(localized: """
             Depends on your grade and sport. The NCAA also sets the first date coaches can contact you.
@@ -206,7 +214,7 @@ struct PeriodCardContent: Equatable {
                 && $0.sport.lowercased() == athlete.sport?.lowercased()
         }
         if isGenderNeeded {
-            return (FirstContact(text: dependsOnGrade, url: rulesURL, verifiedOn: nil), nil)
+            return Contact(line: FirstContact(text: dependsOnGrade, url: rulesURL, verifiedOn: nil))
         }
         let result = ContactWindow.evaluate(rules: rules, input: ContactWindowInput(
             sport: athlete.sport, division: division?.rawValue, gender: gender,
@@ -215,16 +223,37 @@ struct PeriodCardContent: Equatable {
         switch (result.status, result.opensOn) {
         case (.open, _):
             let text = String(localized: "Talking in person: depends on your grade and sport.")
-            return (FirstContact(text: text, url: url, verifiedOn: nil), nil)
+            return Contact(line: FirstContact(text: text, url: url, verifiedOn: nil), isOpen: true)
         case (.before, let opensOn?):
             let text = String(localized: """
                 For your grade and sport, coaches can't call or message you until \(longDay(of: opensOn)). \
                 You can write to them first.
                 """)
-            return (FirstContact(text: text, url: url, verifiedOn: result.rule?.lastVerifiedOn), opensOn)
+            return Contact(line: FirstContact(text: text, url: url, verifiedOn: result.rule?.lastVerifiedOn), opensOn: opensOn)
         default:
-            return (FirstContact(text: dependsOnGrade, url: url, verifiedOn: nil), nil)
+            return Contact(line: FirstContact(text: dependsOnGrade, url: url, verifiedOn: nil))
         }
+    }
+
+    // MARK: - After a first email
+
+    /// What silence after a first email can mean. A date appears only when its rule has been checked,
+    /// and nothing about waiting is said once coaches can answer. Mirrors web `describeNoReply`.
+    static func noReplyNote(
+        rules: [ContactWindowRule], division: Division?, athlete: PeriodAthlete, now: Date
+    ) -> String {
+        let reassurance = String(localized: "No reply doesn't always mean no interest.")
+        let general = String(localized: """
+            \(reassurance) Depending on your sport, grade, and division, a coach may not be allowed to answer yet.
+            """)
+        // Without a sport, a division-wide date could be the wrong one for them.
+        guard let sport = athlete.sport, !sport.trimmingCharacters(in: .whitespaces).isEmpty else { return general }
+        if division == .d2 { return reassurance }
+        let contact = firstContact(
+            rules: rules, division: division, athlete: athlete, gender: athlete.gender, now: now)
+        if contact.isOpen { return reassurance }
+        guard contact.opensOn != nil else { return general }
+        return "\(reassurance) \(contact.line.text) \(disclaimer)"
     }
 
     // MARK: - Dates

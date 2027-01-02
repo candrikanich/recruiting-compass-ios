@@ -41,6 +41,12 @@ struct School: Codable, Identifiable, Equatable, Sendable {
   let updatedBy: String?
   let createdAt: String
   let updatedAt: String
+  /// The coach who recruits the athlete's area, always one of this school's own.
+  let areaCoachId: String?
+  /// Kept as stored, so a value a later version adds still loads. See `areaCoach`.
+  let areaCoachSource: String?
+  /// yyyy-MM-dd
+  let areaCoachConfirmedOn: String?
 
   // Explicit memberwise init so adding `phone` (defaulted) does not break the
   // dozens of existing labeled call sites that predate the field.
@@ -83,7 +89,10 @@ struct School: Codable, Identifiable, Equatable, Sendable {
     createdBy: String?,
     updatedBy: String?,
     createdAt: String,
-    updatedAt: String
+    updatedAt: String,
+    areaCoachId: String? = nil,
+    areaCoachSource: String? = nil,
+    areaCoachConfirmedOn: String? = nil
   ) {
     self.id = id
     self.userId = userId
@@ -124,6 +133,9 @@ struct School: Codable, Identifiable, Equatable, Sendable {
     self.updatedBy = updatedBy
     self.createdAt = createdAt
     self.updatedAt = updatedAt
+    self.areaCoachId = areaCoachId
+    self.areaCoachSource = areaCoachSource
+    self.areaCoachConfirmedOn = areaCoachConfirmedOn
   }
 
   enum CodingKeys: String, CodingKey {
@@ -159,6 +171,17 @@ struct School: Codable, Identifiable, Equatable, Sendable {
     case updatedBy = "updated_by"
     case createdAt = "created_at"
     case updatedAt = "updated_at"
+    case areaCoachId = "area_coach_id"
+    case areaCoachSource = "area_coach_source"
+    case areaCoachConfirmedOn = "area_coach_confirmed_on"
+  }
+
+  var areaCoach: SavedAreaCoach? {
+    areaCoachId.map {
+      SavedAreaCoach(
+        coachId: $0, source: areaCoachSource.flatMap(AreaCoachSource.init(rawValue:)),
+        confirmedOn: areaCoachConfirmedOn)
+    }
   }
 
   // MARK: - Computed Properties
@@ -235,7 +258,10 @@ struct School: Codable, Identifiable, Equatable, Sendable {
       createdBy: createdBy,
       updatedBy: updatedBy,
       createdAt: createdAt,
-      updatedAt: updatedAt
+      updatedAt: updatedAt,
+      areaCoachId: areaCoachId,
+      areaCoachSource: areaCoachSource,
+      areaCoachConfirmedOn: areaCoachConfirmedOn
     )
   }
 
@@ -279,7 +305,10 @@ struct School: Codable, Identifiable, Equatable, Sendable {
       createdBy: createdBy,
       updatedBy: updatedBy,
       createdAt: createdAt,
-      updatedAt: updatedAt
+      updatedAt: updatedAt,
+      areaCoachId: areaCoachId,
+      areaCoachSource: areaCoachSource,
+      areaCoachConfirmedOn: areaCoachConfirmedOn
     )
   }
 
@@ -323,7 +352,10 @@ struct School: Codable, Identifiable, Equatable, Sendable {
       createdBy: createdBy,
       updatedBy: updatedBy,
       createdAt: createdAt,
-      updatedAt: updatedAt
+      updatedAt: updatedAt,
+      areaCoachId: areaCoachId,
+      areaCoachSource: areaCoachSource,
+      areaCoachConfirmedOn: areaCoachConfirmedOn
     )
   }
 
@@ -367,7 +399,10 @@ struct School: Codable, Identifiable, Equatable, Sendable {
       createdBy: createdBy,
       updatedBy: updatedBy,
       createdAt: createdAt,
-      updatedAt: updatedAt
+      updatedAt: updatedAt,
+      areaCoachId: areaCoachId,
+      areaCoachSource: areaCoachSource,
+      areaCoachConfirmedOn: areaCoachConfirmedOn
     )
   }
 
@@ -411,7 +446,10 @@ struct School: Codable, Identifiable, Equatable, Sendable {
       createdBy: createdBy,
       updatedBy: updatedBy,
       createdAt: createdAt,
-      updatedAt: updatedAt
+      updatedAt: updatedAt,
+      areaCoachId: areaCoachId,
+      areaCoachSource: areaCoachSource,
+      areaCoachConfirmedOn: areaCoachConfirmedOn
     )
   }
 
@@ -455,7 +493,10 @@ struct School: Codable, Identifiable, Equatable, Sendable {
       createdBy: createdBy,
       updatedBy: updatedBy,
       createdAt: createdAt,
-      updatedAt: updatedAt
+      updatedAt: updatedAt,
+      areaCoachId: areaCoachId,
+      areaCoachSource: areaCoachSource,
+      areaCoachConfirmedOn: areaCoachConfirmedOn
     )
   }
 
@@ -499,7 +540,10 @@ struct School: Codable, Identifiable, Equatable, Sendable {
       createdBy: createdBy,
       updatedBy: updatedBy,
       createdAt: createdAt,
-      updatedAt: updatedAt
+      updatedAt: updatedAt,
+      areaCoachId: areaCoachId,
+      areaCoachSource: areaCoachSource,
+      areaCoachConfirmedOn: areaCoachConfirmedOn
     )
   }
 
@@ -545,54 +589,10 @@ struct School: Codable, Identifiable, Equatable, Sendable {
       createdBy: createdBy,
       updatedBy: updatedBy,
       createdAt: createdAt,
-      updatedAt: updatedAt
+      updatedAt: updatedAt,
+      areaCoachId: areaCoachId,
+      areaCoachSource: areaCoachSource,
+      areaCoachConfirmedOn: areaCoachConfirmedOn
     )
-  }
-}
-
-// MARK: - Decodable
-
-extension School {
-  init(from decoder: Decoder) throws {
-    let container = try decoder.container(keyedBy: CodingKeys.self)
-    id = try container.decode(String.self, forKey: .id)
-    userId = try container.decode(String.self, forKey: .userId)
-    name = try container.decode(String.self, forKey: .name)
-    location = try container.decodeIfPresent(String.self, forKey: .location)
-    city = try container.decodeIfPresent(String.self, forKey: .city)
-    state = try container.decodeIfPresent(String.self, forKey: .state)
-    division = try container.decodeIfPresent(String.self, forKey: .division)
-    conference = try container.decodeIfPresent(String.self, forKey: .conference)
-    ranking = try container.decodeIfPresent(Int.self, forKey: .ranking)
-    isFavorite = try container.decodeIfPresent(Bool.self, forKey: .isFavorite) ?? false
-    website = try container.decodeIfPresent(String.self, forKey: .website)
-    faviconUrl = try container.decodeIfPresent(String.self, forKey: .faviconUrl)
-    twitterHandle = try container.decodeIfPresent(String.self, forKey: .twitterHandle)
-    instagramHandle = try container.decodeIfPresent(String.self, forKey: .instagramHandle)
-    phone = try container.decodeIfPresent(String.self, forKey: .phone)
-    athleticsUrl = try container.decodeIfPresent(String.self, forKey: .athleticsUrl)
-    mascot = try container.decodeIfPresent(String.self, forKey: .mascot)
-    schoolColors = try container.decodeIfPresent([String].self, forKey: .schoolColors)
-    ncaaId = try container.decodeIfPresent(String.self, forKey: .ncaaId)
-    status = try container.decode(String.self, forKey: .status)
-    statusChangedAt = try container.decodeIfPresent(String.self, forKey: .statusChangedAt)
-    questionnaireCompleted = try container.decodeIfPresent(Bool.self, forKey: .questionnaireCompleted) ?? false
-    questionnaireCompletedAt = try container.decodeIfPresent(String.self, forKey: .questionnaireCompletedAt)
-    notes = try container.decodeIfPresent(String.self, forKey: .notes)
-    pros = try container.decodeIfPresent([String].self, forKey: .pros) ?? []
-    cons = try container.decodeIfPresent([String].self, forKey: .cons) ?? []
-    offerDetails = try container.decodeIfPresent(OfferDetails.self, forKey: .offerDetails)
-    academicInfo = try container.decodeIfPresent(AcademicInfo.self, forKey: .academicInfo)
-    amenities = try container.decodeIfPresent(Amenities.self, forKey: .amenities)
-    coachingPhilosophy = try container.decodeIfPresent(String.self, forKey: .coachingPhilosophy)
-    coachingStyle = try container.decodeIfPresent(String.self, forKey: .coachingStyle)
-    recruitingApproach = try container.decodeIfPresent(String.self, forKey: .recruitingApproach)
-    communicationStyle = try container.decodeIfPresent(String.self, forKey: .communicationStyle)
-    successMetrics = try container.decodeIfPresent(String.self, forKey: .successMetrics)
-    familyUnitId = try container.decode(String.self, forKey: .familyUnitId)
-    createdBy = try container.decodeIfPresent(String.self, forKey: .createdBy)
-    updatedBy = try container.decodeIfPresent(String.self, forKey: .updatedBy)
-    createdAt = try container.decode(String.self, forKey: .createdAt)
-    updatedAt = try container.decode(String.self, forKey: .updatedAt)
   }
 }

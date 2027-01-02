@@ -7,6 +7,7 @@ struct SchoolCoachesPanel: View {
   var onAddCoach: (() -> Void)?
   var onSelectCoach: ((String) -> Void)?
   var schoolName: String = ""
+  var areaCoachId: String?
   var onQuickCommunication: ((QuickCommunicationContext) -> Void)?
 
   private let maxDisplayedCoaches = 3
@@ -69,6 +70,7 @@ struct SchoolCoachesPanel: View {
               coach: coach,
               variant: .compact,
               schoolName: schoolName,
+              recruitsMyArea: coach.id == areaCoachId,
               onQuickCommunication: onQuickCommunication
             )
             }

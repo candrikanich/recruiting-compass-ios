@@ -236,6 +236,7 @@ struct CoachesListView: View {
           schoolName: viewModel.schoolName(for: coach.schoolId),
           schoolLogoUrl: viewModel.schoolLogoUrl(for: coach.schoolId),
           schoolInitials: viewModel.schoolInitials(for: coach.schoolId),
+          recruitsMyArea: viewModel.allSchools.first { $0.id == coach.schoolId }?.areaCoachId == coach.id,
           onQuickCommunication: { context in
             quickCommunicationContext = context
           }

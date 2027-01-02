@@ -10,6 +10,9 @@ struct CoachDetailHeader: View {
   var onDelete: () -> Void = {}
   /// Email is outreach: it opens Quick Communication (guardian lock, guardrails), never a raw `mailto:`.
   var onEmail: () -> Void = {}
+  var recruitsMyArea = false
+  /// Marks or clears this coach as the area coach. Nil until the school is known.
+  var onToggleArea: (() -> Void)?
 
   @Environment(\.openURL) private var openURL
   @Environment(FeatureFlagStore.self) private var featureFlags: FeatureFlagStore?
@@ -46,6 +49,7 @@ struct CoachDetailHeader: View {
               .font(.brand(.subheadline))
               .foregroundStyle(Color.accentPrimary)
           }
+          if recruitsMyArea { AreaCoachBadge() }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
       }
@@ -56,6 +60,14 @@ struct CoachDetailHeader: View {
         iconButton(system: "trash", tint: Color.Brand.red600, bg: Color.Brand.red100,
                    label: "Delete coach", action: onDelete)
         Spacer(minLength: 0)
+      }
+
+      if let onToggleArea {
+        Button(recruitsMyArea ? "Clear area coach" : "Mark as my area coach", action: onToggleArea)
+          .font(.brand(.subheadline, weight: .medium))
+          .buttonStyle(.bordered)
+          .frame(minHeight: 44)
+          .accessibilityIdentifier("coachAreaToggle")
       }
 
       if hasContact {

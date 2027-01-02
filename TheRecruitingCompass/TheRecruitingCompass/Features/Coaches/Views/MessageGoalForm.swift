@@ -31,6 +31,7 @@ struct MessageGoalForm: View {
           }
           SubjectBuilder(goals: goals)
           ClosingPicker(goals: goals)
+        case .areaCoach: areaCoachQuestions
         case .update: updateQuestions
         case .invite: inviteQuestions
         case .thanks:
@@ -48,6 +49,30 @@ struct MessageGoalForm: View {
         }
       }
     }
+  }
+
+  @ViewBuilder
+  private var areaCoachQuestions: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Text("Check the staff page first. If it lists who recruits your area, save that coach on the school's page and skip this email.")
+        .font(.brand(.subheadline))
+      if let link = StaffPageLink(school: goals.composer.school) {
+        Link(link.title, destination: link.url)
+          .font(.brand(.subheadline, weight: .medium))
+          .frame(minHeight: 44)
+          .accessibilityIdentifier("messageGoalStaffPage")
+      }
+    }
+    question("What do you want to ask?") {
+      ForEach(AssembledMessage.AreaCoachQuestion.allCases, id: \.self) { kind in
+        option(kind.label, isOn: choices.question == kind) { goals.choose { $0.question = kind } }
+          .accessibilityIdentifier("messageGoalQuestion-\(kind.rawValue)")
+      }
+    }
+    option("Add a link to my film", isOn: choices.includeVideo, isMultiple: true) {
+      goals.choose { $0.includeVideo.toggle() }
+    }
+    .accessibilityIdentifier("messageGoalFilm")
   }
 
   @ViewBuilder
@@ -239,6 +264,15 @@ private extension AssembledMessage.UpdateItem {
     case .film: return "Film"
     case .grades: return "Grades or test scores"
     case .position: return "Position or role"
+    }
+  }
+}
+
+private extension AssembledMessage.AreaCoachQuestion {
+  var label: LocalizedStringKey {
+    switch self {
+    case .area: return "Who recruits my area"
+    case .staff: return "Who to contact at a school with a small staff"
     }
   }
 }

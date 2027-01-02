@@ -1,6 +1,6 @@
 import Foundation
 
-/// An intro or update, whose wording adapts to the athlete's situation. The wording comes from the
+/// An intro, the area coach question or an update, whose wording adapts to the athlete's situation. The wording comes from the
 /// `assembled_messages` table: a `[[flag|text]]` span there shows when the rules turn that flag on.
 ///
 /// Ported from web `domain/outreach/assembledMessages.ts`. Both run the cases in
@@ -20,6 +20,7 @@ struct AssembledMessage: Equatable, Sendable {
     case askLater, askRecruiting, askAnotherLook, askNext
     case athleteRole, firstContact, sharesUpdate, schoolConfirmed, schoolExpected
     case askTalk, askTalkIfAble, askAttending, askAttendingLater, sayHello
+    case subjectPosition, subjectRecruit, subjectEvent, askArea, askStaff, staffPosition, yearAndPosition, showVideo
   }
 
   struct Wording: Equatable, Sendable {
@@ -146,6 +147,36 @@ extension AssembledMessage {
       required: (referred ? ["referrerName"] : []) + (needsPosition ? ["position"] : [])
         + (ask == .event ? ["eventName"] : []),
       drop: ask == .event ? [] : ["eventLocation", "eventDates"])
+  }
+}
+
+// MARK: - Area coach
+
+extension AssembledMessage {
+  /// `area` names the athlete's hometown. `staff` suits a program with few coaches.
+  enum AreaCoachQuestion: String, CaseIterable, Sendable {
+    case area, staff
+  }
+
+  static func areaCoachWording(
+    question: AreaCoachQuestion, includeVideo: Bool, resolved: [String: String]
+  ) -> Wording {
+    let hasPosition = has(resolved, "position")
+    let namesAthlete = hasPosition
+      && AreaCoachRules.positionNamesAthlete(sport: resolved["sport"], position: resolved["position"] ?? "")
+    let asksArea = question == .area
+    return Wording(
+      values: turnedOn([
+        .subjectPosition: namesAthlete,
+        .subjectRecruit: !namesAthlete,
+        .subjectEvent: hasPosition && !namesAthlete,
+        .askArea: asksArea,
+        .askStaff: !asksArea,
+        .staffPosition: !asksArea && hasPosition,
+        .yearAndPosition: hasPosition && has(resolved, "gradYear"),
+        .showVideo: includeVideo
+      ]),
+      required: (asksArea ? ["hometownCity", "hometownState"] : []) + (includeVideo ? ["filmLink"] : []))
   }
 }
 

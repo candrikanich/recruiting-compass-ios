@@ -90,7 +90,7 @@ final class MessageGoalsViewModelTests: XCTestCase {
       schoolsService: schools, athleteMessagesService: messages, guardianService: guardian)
     let goals = MessageGoalsViewModel(
       composer: composer, event: event, templatesService: templates, coachesService: coaches,
-      today: { Self.today })
+      today: { Self.today }, contactService: SchoolContactService(hasRow: { _, _ in false }))
     goals.isParent = isParent
     if loaded { await goals.load() }
     return goals
@@ -113,7 +113,8 @@ final class MessageGoalsViewModelTests: XCTestCase {
     coaches.shouldThrowFetchInteractions = true
     let goals = await makeGoals()
     XCTAssertNil(goals.suggested)
-    XCTAssertEqual(goals.goals, MessageGoal.allCases)
+    // No area coach message is stubbed, so that goal stays hidden.
+    XCTAssertEqual(goals.goals, [.intro, .update, .invite, .thanks, .reply])
     XCTAssertFalse(goals.loadFailed)
   }
 

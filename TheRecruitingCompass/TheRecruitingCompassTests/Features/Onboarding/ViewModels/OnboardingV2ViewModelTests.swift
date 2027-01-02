@@ -432,6 +432,7 @@ final class SpySchoolsRepository: SchoolsRepository, @unchecked Sendable {
   func updateBasicInfo(id: String, info: EditableBasicInfo, existingAcademicInfo: AcademicInfo?) async throws -> School { Self.placeholder }
   func mergeCollegeData(id: String, data: CollegeDataResult) async throws -> School { Self.placeholder }
   func updateCoachingPhilosophy(id: String, philosophy: EditableCoachingPhilosophy) async throws -> School { Self.placeholder }
+  func updateAreaCoach(id: String, coach: SavedAreaCoach?) async throws -> School { Self.placeholder }
 }
 
 final class RecordingRecommendationService: SchoolRecommendationManaging, @unchecked Sendable {

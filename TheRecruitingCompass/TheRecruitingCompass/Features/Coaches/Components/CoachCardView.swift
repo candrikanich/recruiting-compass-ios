@@ -14,6 +14,7 @@ struct CoachCardView: View {
   var schoolName: String = ""
   var schoolLogoUrl: String?
   var schoolInitials: String = ""
+  var recruitsMyArea = false
 
   /// When set, email and text buttons open Quick Communication sheet instead of Mail/Messages.
   var onQuickCommunication: ((QuickCommunicationContext) -> Void)?
@@ -40,6 +41,7 @@ struct CoachCardView: View {
         CoachCardRoleBadge(role: coach.role)
       }
 
+      if recruitsMyArea { AreaCoachBadge() }
       CoachCardActionsSection(coach: coach, schoolName: schoolName, onQuickCommunication: onQuickCommunication)
     }
     .padding(12)
@@ -58,6 +60,7 @@ struct CoachCardView: View {
         schoolLogoUrl: schoolLogoUrl,
         schoolInitials: schoolInitials
       )
+      if recruitsMyArea { AreaCoachBadge() }
       CoachCardContentSection(coach: coach)
       CoachCardActionsSection(coach: coach, schoolName: schoolName, onQuickCommunication: onQuickCommunication)
     }

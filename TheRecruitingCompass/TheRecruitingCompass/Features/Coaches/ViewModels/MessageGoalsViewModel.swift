@@ -51,6 +51,8 @@ final class MessageGoalsViewModel {
     var registered: Bool?
     var thanks: ThanksFor?
     var reply: ReplyKind?
+    var question = AssembledMessage.AreaCoachQuestion.area
+    var includeVideo = false
   }
 
   let composer: QuickCommunicationViewModel
@@ -69,24 +71,33 @@ final class MessageGoalsViewModel {
   private var failure: String?
   private var assembled: [String: AssembledMessage] = [:]
   /// Newest first. Nil when they couldn't be loaded, so nothing is claimed about them.
-  private var contacts: [CoachContact]?
+  private(set) var contacts: [CoachContact]?
+  /// Nil when it couldn't be checked.
+  private var isSchoolContacted: Bool?
+  var isTipDismissed = false
 
   private let templatesService: any CommunicationTemplatesServicing
   private let coachesService: any CoachesManaging
-  private let today: () -> String
+  let today: () -> String
+  private let contactService: SchoolContactService
+  let now: () -> Date
 
   init(
     composer: QuickCommunicationViewModel,
     event: EventMessage? = nil,
     templatesService: (any CommunicationTemplatesServicing)? = nil,
     coachesService: (any CoachesManaging)? = nil,
-    today: @escaping () -> String = { LocalDateString.today() }
+    today: @escaping () -> String = { LocalDateString.today() },
+    contactService: SchoolContactService = SchoolContactService(),
+    now: @escaping () -> Date = { Date() }
   ) {
     self.composer = composer
     self.event = event
     self.templatesService = templatesService ?? CommunicationTemplatesServiceImpl()
     self.coachesService = coachesService ?? CoachesServiceImpl(supabaseManager: .shared)
     self.today = today
+    self.contactService = contactService
+    self.now = now
   }
 
   // MARK: - Loading
@@ -99,9 +110,11 @@ final class MessageGoalsViewModel {
     async let messages = loadAssembled()
     async let past = loadContacts()
     async let schools: Void = composer.loadOtherSchools()
+    async let contacted = contactService.isContacted(schoolId: composer.coach.schoolId)
     _ = await (templates, films, inputs, schools)
     assembled = await messages
     contacts = await past
+    isSchoolContacted = await contacted
     // Leaving the screen cuts the requests short, so what came back can't be trusted.
     guard !Task.isCancelled else { return }
     loadFailed = assembled["intro"] == nil || assembled["update"] == nil
@@ -182,9 +195,19 @@ final class MessageGoalsViewModel {
   private static let directIntroSlug = "intro-dm"
   private static let eventIntroSlug = "event-intro"
 
+  private static let areaCoachSlug = "area-coach"
+
+  /// Nil without the school, which says whether a coach is already saved, or the email to offer.
+  private var areaCoach: AreaCoachState? {
+    guard assembled[Self.areaCoachSlug] != nil, let school = composer.school else { return nil }
+    return AreaCoachState.of(
+      areaCoachId: school.areaCoachId, source: school.areaCoachSource, coachId: composer.coach.id,
+      isSchoolContacted: isSchoolContacted)
+  }
+
   /// Without an email address: the intro has a direct message, the others a text.
   private var available: [MessageGoal] {
-    if hasEmail { return MessageGoal.allCases }
+    if hasEmail { return MessageGoal.allCases.filter { $0 != .areaCoach || assembled[Self.areaCoachSlug] != nil } }
     return (canDirectMessage ? [.intro] : []) + (hasPhone ? [.update, .thanks] : [])
   }
 
@@ -194,7 +217,7 @@ final class MessageGoalsViewModel {
       guard let type = event.type, let start = event.startDate else { return nil }
       return .init(type: type, startDate: String(start.prefix(10)))
     }
-    let goal = MessageGoal.suggested(today: today(), contacts: contacts, events: events)
+    let goal = MessageGoal.suggested(today: today(), contacts: contacts, events: events, areaCoach: areaCoach)
     return available.contains(goal) ? goal : nil
   }
 
@@ -300,7 +323,7 @@ final class MessageGoalsViewModel {
       }
     case .goal(.thanks): return choices.thanks?.templates
     case .goal(.reply): return choices.reply?.templates
-    case .goal(.intro), .own, .saved, .event, nil: return nil
+    case .goal(.intro), .goal(.areaCoach), .own, .saved, .event, nil: return nil
     }
   }
 
@@ -338,7 +361,7 @@ final class MessageGoalsViewModel {
         ? String(localized: "Add an email for \(composer.coach.firstName) to send this one.") : nil
     case .goal(.reply):
       return choices.reply == nil ? String(localized: "Choose what you want to do.") : nil
-    case .goal(.intro), .own, .saved, .event, nil:
+    case .goal(.intro), .goal(.areaCoach), .own, .saved, .event, nil:
       return nil
     }
   }
@@ -369,6 +392,7 @@ final class MessageGoalsViewModel {
   private func open(_ next: Start, channel: Channel) {
     choices = Choices()
     failure = nil
+    isTipDismissed = false
     start = next
     picked = tapped
     composer.selectTemplate(nil, channel: channel)
@@ -401,6 +425,10 @@ final class MessageGoalsViewModel {
     if choices.thanks != before.thanks || choices.reply != before.reply || choices.injury != before.injury {
       answers = nil
     }
+    if choices.includeVideo && !before.includeVideo && answers?["filmLink"].nonBlankTrimmed == nil,
+      let film = composer.defaultFilmLink {
+      answers?["filmLink"] = film
+    }
     rewrite(answers: answers)
   }
 
@@ -431,7 +459,8 @@ final class MessageGoalsViewModel {
     let introSlug = choices.rosterNeed ? Self.rosterNeedSlug : "intro"
     let slug = channel == .dm ? Self.directIntroSlug
       : start == .event ? Self.eventIntroSlug
-      : start == .goal(.intro) ? introSlug : (channel == .text ? choice?.text : choice?.email)
+      : start == .goal(.intro) ? introSlug
+      : start == .goal(.areaCoach) ? Self.areaCoachSlug : (channel == .text ? choice?.text : choice?.email)
     guard let slug, let template = assembledTemplate(slug) ?? template(slug) else {
       composer.selectTemplate(nil, channel: channel, answers: answers)
       failure = String(localized: "Couldn't load this message. Close it and try again.")
@@ -442,8 +471,15 @@ final class MessageGoalsViewModel {
       labels: labels(for: slug),
       looksAhead: start != .goal(.thanks) && start != .goal(.update),
       closingStarters: closingStarters(for: slug),
-      answers: answers, eventId: eventId ?? event?.eventId ?? (isAboutEvent ? invited?.id : nil))
+      answers: answers, eventId: eventId ?? event?.eventId ?? (isAboutEvent ? invited?.id : nil),
+      asksAreaCoach: slug == Self.areaCoachSlug, skipsTimingWarning: skipsTimingWarning(for: slug))
     composer.seedStarters(isParent: isParent)
+  }
+
+  /// The first intro to the saved area coach follows the question that found them.
+  private func skipsTimingWarning(for slug: String) -> Bool {
+    (slug == "intro" || slug == Self.rosterNeedSlug) && !composer.coach.id.isEmpty
+      && composer.school?.areaCoachId == composer.coach.id && contacts?.isEmpty == true
   }
 
   private func labels(for slug: String) -> [String: String] {
@@ -484,6 +520,7 @@ final class MessageGoalsViewModel {
     switch slug {
     case "update": String(localized: "Update")
     case Self.eventIntroSlug: String(localized: "Event message")
+    case Self.areaCoachSlug: String(localized: "Find my area coach")
     default: String(localized: "Introduction")
     }
   }
@@ -501,6 +538,9 @@ final class MessageGoalsViewModel {
         opening: AssembledMessage.updateOpening(contacts: contacts ?? [], today: today()),
         beforeContactDate: beforeContactDate)
       return { AssembledMessage.updateWording(situation, resolved: $0) }
+    case Self.areaCoachSlug:
+      let (question, includeVideo) = (choices.question, choices.includeVideo)
+      return { AssembledMessage.areaCoachWording(question: question, includeVideo: includeVideo, resolved: $0) }
     case Self.eventIntroSlug:
       let situation = EventIntroSituation(
         attendance: attendance, contact: composer.contactStatus,
@@ -522,6 +562,9 @@ final class MessageGoalsViewModel {
     var addOns: [String] = []
     let isEmailIntro = start == .goal(.intro) && composer.channel == .email
     if isEmailIntro, choices.referred { addOns = ["referred"] }
+    if start == .goal(.areaCoach) {
+      addOns = [choices.question.rawValue] + (choices.includeVideo ? ["film"] : [])
+    }
     if start == .goal(.update), !choices.injury, composer.channel == .email {
       addOns = AssembledMessage.UpdateItem.allCases.filter(choices.items.contains).map(\.rawValue)
     }

@@ -70,6 +70,13 @@ final class EventMessageTests: XCTestCase {
       createdAt: "2999-05-01T17:00:00Z", updatedAt: nil)
   }
 
+  func test_eventMessage_isAFirstEmail_onlyBeforeWritingToTheCoach() async {
+    let first = await opened()
+    XCTAssertTrue(first.isFirstEmail)
+    let later = await opened(contacts: [contact(.email, .outbound)])
+    XCTAssertFalse(later.isFirstEmail)
+  }
+
   func test_newCoach_getsAnIntroduction_thatNeedsAReasonForThisProgram() async {
     let composer = await opened().composer
     XCTAssertEqual(composer.channel, .email)

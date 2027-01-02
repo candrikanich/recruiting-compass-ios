@@ -124,6 +124,20 @@ enum LaunchEnvironment {
     #endif
   }
 
+  /// Debug-only: `--area-coach-gallery <scenario>` launches an area coach screen for a made-up athlete, no
+  /// backend. Nil in Release, so the argument is inert there.
+  static func areaCoachGalleryScenario(arguments: [String]) -> String? {
+    #if DEBUG
+    guard let flag = arguments.firstIndex(of: "--area-coach-gallery"),
+          arguments.indices.contains(flag + 1) else {
+      return nil
+    }
+    return arguments[flag + 1]
+    #else
+    nil
+    #endif
+  }
+
   /// Debug-only: `--period-note-gallery <scenario>` launches a screen that shows a recruiting period note (or the
   /// explainer) for a made-up athlete, no backend. Nil in Release, so the argument is inert there.
   static func periodNoteGalleryScenario(arguments: [String]) -> String? {

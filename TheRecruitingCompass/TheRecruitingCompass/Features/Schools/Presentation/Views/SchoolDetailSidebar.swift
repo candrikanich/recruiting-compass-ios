@@ -39,6 +39,7 @@ struct SchoolDetailSidebar: View {
         onAddCoach: onAddCoach,
         onSelectCoach: onSelectCoach,
         schoolName: school.name,
+        areaCoachId: school.areaCoachId,
         onQuickCommunication: onQuickCommunication
       )
 

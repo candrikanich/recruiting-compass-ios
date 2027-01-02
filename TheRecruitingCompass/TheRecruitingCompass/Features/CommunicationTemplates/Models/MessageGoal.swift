@@ -1,12 +1,12 @@
 import Foundation
 
-/// The five goals an athlete picks from instead of browsing templates, which template each one
+/// The goals an athlete picks from instead of browsing templates, which template each one
 /// uses, and which goal to suggest first.
 ///
 /// Ported from web `domain/outreach/goals.ts`. Both run the cases in `message-goal-cases.json`,
 /// so change the rules on both or neither.
 enum MessageGoal: String, CaseIterable, Sendable {
-  case intro, update, invite, thanks, reply
+  case intro, areaCoach, update, invite, thanks, reply
 }
 
 /// Library templates, by slug. No `text` means that message is email only.
@@ -109,7 +109,10 @@ extension MessageGoal {
   /// - Parameters:
   ///   - today: yyyy-MM-dd, in the athlete's time zone.
   ///   - contacts: Contacts with this coach, newest first.
-  static func suggested(today: String, contacts: [CoachContact], events: [UpcomingEvent]) -> MessageGoal {
+  ///   - areaCoach: What's known about who recruits the athlete's area at this school.
+  static func suggested(
+    today: String, contacts: [CoachContact], events: [UpcomingEvent], areaCoach: AreaCoachState? = nil
+  ) -> MessageGoal {
     let past = CoachContact.past(contacts, today: today)
 
     if let met = past.firstIndex(where: \.isCallOrVisit) {
@@ -118,8 +121,9 @@ extension MessageGoal {
       }
       if !wroteSince, let days = daysBetween(past[met].date, today), days <= thanksDays { return .thanks }
     }
-    guard let last = past.first else { return .intro }
+    guard let last = past.first else { return areaCoach == .ask ? .areaCoach : .intro }
     if last.direction == .inbound { return .reply }
+    if AreaCoachState.isUnloggedAnswer(areaCoach, contacts: past) { return .reply }
 
     let playsSoon = events.contains { event in
       guard playing.contains(event.type), let days = daysBetween(today, event.startDate) else { return false }
