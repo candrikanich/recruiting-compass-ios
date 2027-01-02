@@ -14,10 +14,11 @@ final class CoachMessageChannelUITests: XCTestCase {
   }
 
   /// Taps the button, then "Write my own", and checks which way "Send as" starts.
+  @discardableResult
   private func assertStarts(
     on channel: String, scenario: String, tapping label: String,
     file: StaticString = #filePath, line: UInt = #line
-  ) {
+  ) -> XCUIApplication {
     let app = launch(scenario)
     let button = app.buttons[label].firstMatch
     XCTAssertTrue(button.waitForExistence(timeout: 150), "no \(label) button", file: file, line: line)
@@ -33,15 +34,16 @@ final class CoachMessageChannelUITests: XCTestCase {
     let picker = app.segmentedControls.firstMatch
     XCTAssertTrue(picker.waitForExistence(timeout: 10), "no Send as", file: file, line: line)
     XCTAssertTrue(picker.buttons[channel].isSelected, "\(label) should start on \(channel)", file: file, line: line)
+    return app
   }
 
   @MainActor
   func test_coachCard_textStartsOnText_andTheAthleteCanSwitch() {
-    assertStarts(on: "Text", scenario: "coach-card", tapping: "Text coach")
-    let picker = XCUIApplication().segmentedControls.firstMatch
+    let app = assertStarts(on: "Text", scenario: "coach-card", tapping: "Text coach")
+    let picker = app.segmentedControls.firstMatch
     picker.buttons["Email"].tap()
     XCTAssertTrue(picker.buttons["Email"].isSelected)
-    XCTAssertTrue(XCUIApplication().textFields.firstMatch.waitForExistence(timeout: 5), "an email has a subject")
+    XCTAssertTrue(app.textFields.firstMatch.waitForExistence(timeout: 5), "an email has a subject")
   }
 
   @MainActor
