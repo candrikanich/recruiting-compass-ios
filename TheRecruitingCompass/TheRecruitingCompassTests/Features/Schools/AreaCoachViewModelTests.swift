@@ -9,6 +9,8 @@ final class AreaCoachViewModelTests: XCTestCase {
 
   private let schools = MockSchoolsService()
   private let coaches = MockCoachesService()
+  private let cache = InMemoryCache()
+  private var announcements: [String] = []
 
   private func coach(_ id: String = "c1") -> Coach {
     Coach(id: id, firstName: "Jordan", lastName: "Delgado", email: "j@x.com", phone: nil, position: "Head coach",
@@ -25,8 +27,8 @@ final class AreaCoachViewModelTests: XCTestCase {
   private func makeModel(gate: WriteGate? = nil, isContacted: Bool = false) -> AreaCoachViewModel {
     AreaCoachViewModel(
       writeGate: gate ?? WriteGate(), schoolsService: schools, coachesService: coaches,
-      contactService: SchoolContactService(hasRow: { _, _ in isContacted }), familyUnitId: { "f1" },
-      today: { "2999-06-10" })
+      contactService: SchoolContactService(hasRow: { _, _ in isContacted }), cache: cache, familyUnitId: { "f1" },
+      today: { "2999-06-10" }, announce: { [weak self] in self?.announcements.append($0) })
   }
 
   // MARK: - Card
@@ -70,9 +72,11 @@ final class AreaCoachViewModelTests: XCTestCase {
       model.nextStep(for: coach(), saved: SavedAreaCoach(coachId: "c1", source: .coachReply))?.action,
       "Write a follow-up")
 
+    let replied = SavedAreaCoach(coachId: "c1", source: .coachReply)
+    XCTAssertNotNil(model.nextStep(for: coach(), saved: replied), "there is a suggestion to lose")
     coaches.shouldThrowFetchInteractions = true
     await model.loadContacts(schoolId: "s1")
-    XCTAssertNil(model.nextStep(for: coach(), saved: fromStaffPage), "a failed load claims nothing")
+    XCTAssertNil(model.nextStep(for: coach(), saved: replied), "a failed load claims nothing")
   }
 
   // MARK: - Saving
@@ -81,8 +85,8 @@ final class AreaCoachViewModelTests: XCTestCase {
     schools.stubbedSchool = AreaCoachMessageTests.school(areaCoachId: "c1")
     let model = makeModel()
     let answer = SavedAreaCoach(coachId: "c1", source: .staffPage, confirmedOn: "2027-01-02")
-    let saved = await model.save(answer, schoolId: "s1")
-    let cleared = await model.save(nil, schoolId: "s1")
+    let saved = await model.save(answer, schoolId: "s1", coachName: "Jordan Delgado")
+    let cleared = await model.save(nil, schoolId: "s1", coachName: nil)
     XCTAssertNotNil(saved)
     XCTAssertNotNil(cleared)
     XCTAssertEqual(schools.areaCoachSaves, [answer, nil])
@@ -111,10 +115,10 @@ final class AreaCoachViewModelTests: XCTestCase {
   func test_failedSaveAndClear_sayWhatDidNotHappen() async {
     schools.shouldThrowError = true
     let model = makeModel()
-    let saved = await model.save(SavedAreaCoach(coachId: "c1"), schoolId: "s1")
+    let saved = await model.save(SavedAreaCoach(coachId: "c1"), schoolId: "s1", coachName: "Jordan Delgado")
     XCTAssertNil(saved)
     XCTAssertEqual(model.failure, "Couldn't save this coach. Check your connection and try again.")
-    let cleared = await model.save(nil, schoolId: "s1")
+    let cleared = await model.save(nil, schoolId: "s1", coachName: nil)
     XCTAssertNil(cleared)
     XCTAssertEqual(model.failure, "Couldn't clear this coach. Try again in a moment.")
   }
@@ -122,7 +126,7 @@ final class AreaCoachViewModelTests: XCTestCase {
   func test_readOnlyPlan_writesNothing_andShowsTheNotice() async {
     let gate = WriteGate()
     gate.isReadOnly = { true }
-    let saved = await makeModel(gate: gate).save(SavedAreaCoach(coachId: "c1"), schoolId: "s1")
+    let saved = await makeModel(gate: gate).save(SavedAreaCoach(coachId: "c1"), schoolId: "s1", coachName: "Jordan Delgado")
     XCTAssertNil(saved)
     XCTAssertTrue(schools.areaCoachSaves.isEmpty)
     XCTAssertTrue(gate.isShowingNotice)
@@ -133,10 +137,10 @@ final class AreaCoachViewModelTests: XCTestCase {
     let gate = AsyncGate()
     schools.areaCoachGate = gate
     let model = makeModel()
-    let first = Task { await model.save(SavedAreaCoach(coachId: "c1"), schoolId: "s1") }
+    let first = Task { await model.save(SavedAreaCoach(coachId: "c1"), schoolId: "s1", coachName: "Jordan Delgado") }
     while schools.areaCoachSaves.isEmpty { await Task.yield() }
     XCTAssertTrue(model.isSaving)
-    let second = Task { await model.save(SavedAreaCoach(coachId: "c2"), schoolId: "s1") }
+    let second = Task { await model.save(SavedAreaCoach(coachId: "c2"), schoolId: "s1", coachName: "Jordan Delgado") }
     for _ in 0..<20 { await Task.yield() }
     await gate.open()
     let ignored = await second.value
@@ -203,6 +207,53 @@ final class AreaCoachViewModelTests: XCTestCase {
     XCTAssertEqual(try note([rule()], gradYear: 2027), reassurance)
     XCTAssertEqual(try note([], division: .d2), reassurance)
     XCTAssertEqual(try note([], division: .d2, sport: nil), Self.general)
+  }
+
+  // MARK: - What VoiceOver hears
+
+  func test_saveAndClear_areAnnounced() async {
+    schools.stubbedSchool = AreaCoachMessageTests.school(areaCoachId: "c1")
+    let model = makeModel()
+    _ = await model.save(SavedAreaCoach(coachId: "c1"), schoolId: "s1", coachName: "Jordan Delgado")
+    XCTAssertEqual(announcements, ["Jordan Delgado saved as your area coach"])
+    _ = await model.save(nil, schoolId: "s1", coachName: nil)
+    XCTAssertEqual(announcements.last, "Area coach cleared")
+    XCTAssertEqual(announcements.count, 2)
+  }
+
+  func test_failedSaveAndClear_areAnnounced() async {
+    schools.shouldThrowError = true
+    let model = makeModel()
+    _ = await model.save(SavedAreaCoach(coachId: "c1"), schoolId: "s1", coachName: "Jordan Delgado")
+    XCTAssertEqual(announcements, ["Couldn't save this coach. Check your connection and try again."])
+    _ = await model.save(nil, schoolId: "s1", coachName: nil)
+    XCTAssertEqual(announcements.last, "Couldn't clear this coach. Try again in a moment.")
+    XCTAssertEqual(announcements.count, 2)
+  }
+
+  // MARK: - After a save
+
+  func test_schoolPage_readsTheNewAnswer_afterASave() async {
+    schools.stubbedSchool = AreaCoachMessageTests.school()
+    let auth = MockAuthManager()
+    let page = SchoolDetailViewModel(
+      schoolId: "s1", schoolsService: schools, authManager: auth,
+      familyManager: ParentViewingAthleteFixture.makeFamilyManager(authManager: auth),
+      collegeService: MockCollegeScorecardService(), coachesService: coaches,
+      preferenceService: MockPreferenceService(), cache: cache,
+      makeContactWindowService: { ContactWindowServiceImpl(fetch: { [] }) })
+    await page.loadSchool()
+    XCTAssertNil(page.school?.areaCoachId)
+    let listKey = ListCacheKeys.schools(familyUnitId: "f1")
+    await cache.set([AreaCoachMessageTests.school()], forKey: listKey, ttlSeconds: 60)
+
+    schools.stubbedSchool = AreaCoachMessageTests.school(areaCoachId: "c1")
+    _ = await makeModel().save(SavedAreaCoach(coachId: "c1"), schoolId: "s1", coachName: "Jordan Delgado")
+    await page.loadSchool()
+
+    XCTAssertEqual(page.school?.areaCoachId, "c1", "the page's cached copy was kept")
+    let list = await cache.get([School].self, forKey: listKey)
+    XCTAssertNil(list, "the school list's cached copy was kept")
   }
 
   // MARK: - Contact check

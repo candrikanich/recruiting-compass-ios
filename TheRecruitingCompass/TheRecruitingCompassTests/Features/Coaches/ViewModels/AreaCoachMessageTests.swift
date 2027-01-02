@@ -246,6 +246,18 @@ final class AreaCoachMessageTests: XCTestCase {
     XCTAssertFalse(readOnly.composer.offersHometownSave)
   }
 
+  func test_instagramIntroThatMentionsAHometown_offersNoSave() async {
+    templates.mockAssembled["intro-dm"] = AssembledMessage(
+      subject: "", body: "Hi, I'm {{playerName}} from {{hometownCity}}.", requiredVariables: [])
+    let goals = await makeGoals()
+    goals.begin(.intro)
+    goals.setChannel(.dm)
+    XCTAssertTrue(
+      goals.composer.missingInfoFields.contains { $0.id == "hometownCity" }, "the message does mention it")
+    goals.composer.authoredValues["hometownCity"] = "Akron"
+    XCTAssertFalse(goals.composer.offersHometownSave)
+  }
+
   func test_tickedHometown_isWrittenOverTheRestOfTheAddress() async {
     preferences.stubbedHomeLocation = HomeLocation(address: "1 Made Up Lane", zip: "00000", latitude: 1, longitude: 2)
     let goals = await makeGoals()

@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import OSLog
+import SwiftUI
 
 private let logger = Logger(subsystem: "com.chrisandrikanich.TheRecruitingCompass", category: "AreaCoach")
 
@@ -43,6 +44,7 @@ final class AreaCoachViewModel {
   private let cache: (any CacheManaging)?
   private let familyUnitId: () -> String?
   private let today: () -> String
+  private let announce: (String) -> Void
 
   init(
     writeGate: WriteGate,
@@ -51,7 +53,8 @@ final class AreaCoachViewModel {
     contactService: SchoolContactService = SchoolContactService(),
     cache: (any CacheManaging)? = nil,
     familyUnitId: @escaping @MainActor () -> String? = { FamilyManager.shared.familyUnitId },
-    today: @escaping () -> String = { LocalDateString.today() }
+    today: @escaping () -> String = { LocalDateString.today() },
+    announce: @escaping (String) -> Void = { AccessibilityNotification.Announcement($0).post() }
   ) {
     self.writeGate = writeGate
     self.schoolsService = schoolsService ?? SchoolsServiceImpl(supabaseManager: .shared)
@@ -60,6 +63,7 @@ final class AreaCoachViewModel {
     self.cache = cache
     self.familyUnitId = familyUnitId
     self.today = today
+    self.announce = announce
   }
 
   static func cardState(areaCoachId: String?, coaches: [Coach], isLoading: Bool) -> CardState {
@@ -130,8 +134,8 @@ final class AreaCoachViewModel {
   // MARK: - Saving
 
   /// Saves the answer, or clears it with nil. Returns the updated school, or nil with `failure` set
-  /// (or the read-only notice showing).
-  func save(_ coach: SavedAreaCoach?, schoolId: String) async -> School? {
+  /// (or the read-only notice showing). Either result is said to VoiceOver here, for every screen.
+  func save(_ coach: SavedAreaCoach?, schoolId: String, coachName: String?) async -> School? {
     guard !isSaving else { return nil }
     isSaving = true
     defer { isSaving = false }
@@ -143,13 +147,18 @@ final class AreaCoachViewModel {
       let cacheToUse = cache ?? InMemoryCache.shared
       await cacheToUse.remove(forKey: "school:\(schoolId)")
       await cacheToUse.remove(forKey: ListCacheKeys.schools(familyUnitId: updated.familyUnitId))
+      announce(coach == nil
+        ? String(localized: "Area coach cleared")
+        : String(localized: "\(coachName ?? "") saved as your area coach"))
       return updated
     } catch {
       logger.error("Save area coach failed: \(error.localizedDescription)")
       let fallback = coach == nil
         ? String(localized: "Couldn't clear this coach. Try again in a moment.")
         : String(localized: "Couldn't save this coach. Check your connection and try again.")
-      failure = await writeGate.explanation(for: error) ?? fallback
+      let message = await writeGate.explanation(for: error) ?? fallback
+      failure = message
+      announce(message)
       return nil
     }
   }

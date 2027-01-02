@@ -19,10 +19,8 @@ struct AreaCoachMarking: ViewModifier {
       return
     }
     Task {
-      if await model.save(nil, schoolId: school.id) == nil {
-        if let failure = model.failure { viewModel.errorMessage = failure }
-      } else {
-        AccessibilityNotification.Announcement(String(localized: "Area coach cleared")).post()
+      if await model.save(nil, schoolId: school.id, coachName: nil) == nil, let failure = model.failure {
+        viewModel.errorMessage = failure
       }
     }
   }
@@ -33,10 +31,7 @@ struct AreaCoachMarking: ViewModifier {
         AreaCoachSheet(
           schoolId: school.id, saved: school.areaCoach, coaches: [coach], model: model,
           initialCoachId: coach.id, familyUnitId: familyUnitId, userId: viewModel.currentUserId
-        ) { _, saved in
-          AccessibilityNotification.Announcement(
-            String(localized: "\(saved.fullName) saved as your area coach")).post()
-        }
+        ) { _, _ in }
       }
     }
   }

@@ -155,10 +155,7 @@ struct AreaCoachSheet: View {
     }
     let answer = SavedAreaCoach(
       coachId: coach.id, source: source, confirmedOn: knowsDate ? LocalDateString.today(now: date) : nil)
-    guard let school = await model.save(answer, schoolId: schoolId) else {
-      if let failure = model.failure { AccessibilityNotification.Announcement(failure).post() }
-      return
-    }
+    guard let school = await model.save(answer, schoolId: schoolId, coachName: coach.fullName) else { return }
     onSaved(school, coach)
     dismiss()
   }

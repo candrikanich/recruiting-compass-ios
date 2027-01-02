@@ -91,9 +91,8 @@ struct AreaCoachCard: View {
     linkButton("Change coach", id: "areaCoachChange") { choose() }
     linkButton("Clear", id: "areaCoachClear") {
       Task {
-        guard let updated = await model.save(nil, schoolId: school.id) else { return }
+        guard let updated = await model.save(nil, schoolId: school.id, coachName: nil) else { return }
         onChanged(updated, nil)
-        AccessibilityNotification.Announcement(String(localized: "Area coach cleared")).post()
       }
     }
     .disabled(model.isSaving)
