@@ -81,6 +81,9 @@ jobs:
       - name: Self-test doc cleanup scanner
         run: node --test scripts/doc-cleanup/scanner.test.mjs
 
+      - name: Demo screenshot seed names no real college
+        run: node --test scripts/demo-seed.test.mjs
+
       - name: Config files still match the committed stubs
         run: scripts/ci/check-generated-config.sh stub
 
