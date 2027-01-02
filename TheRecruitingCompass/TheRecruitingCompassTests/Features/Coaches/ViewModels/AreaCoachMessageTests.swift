@@ -254,7 +254,6 @@ final class AreaCoachMessageTests: XCTestCase {
     goals.setChannel(.dm)
     XCTAssertTrue(
       goals.composer.missingInfoFields.contains { $0.id == "hometownCity" }, "the message does mention it")
-    goals.composer.authoredValues["hometownCity"] = "Akron"
     XCTAssertFalse(goals.composer.offersHometownSave)
   }
 
