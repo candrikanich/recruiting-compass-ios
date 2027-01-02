@@ -281,8 +281,8 @@ struct CoachDetailView: View {
       viewModel: viewModel,
       onEdit: { viewModel.startEditing() },
       onDelete: { viewModel.confirmDelete() },
-      onEmail: { presentQuickCommunication(coach) },
-      onText: { presentQuickCommunication(coach) },
+      onEmail: { presentQuickCommunication(coach, channel: .email) },
+      onText: { presentQuickCommunication(coach, channel: .text) },
       onCall: { openChannel(.call(coach.phone ?? ""), value: coach.phone) },
       onTwitter: { openSocial(.twitter, coach: coach) },
       onInstagram: { openSocial(.instagram, coach: coach) },
@@ -332,8 +332,9 @@ struct CoachDetailView: View {
     }
   }
 
-  private func presentQuickCommunication(_ coach: Coach) {
-    quickCommunicationContext = QuickCommunicationContext(coach: coach, schoolName: viewModel.school?.name)
+  private func presentQuickCommunication(_ coach: Coach, channel: QuickCommunicationViewModel.SendChannel) {
+    quickCommunicationContext = QuickCommunicationContext(
+      coach: coach, schoolName: viewModel.school?.name, channel: channel)
   }
 
   private func openChannel(_ type: CommunicationType, value: String?) {

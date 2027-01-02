@@ -78,7 +78,8 @@ final class MessageGoalsViewModelTests: XCTestCase {
   func makeGoals(
     email: String? = "s@x.com", phone: String? = "4405550134", events: [EventLite] = [],
     contacts: [Interaction] = [], isParent: Bool = false,
-    messages: CapturingMessages = CapturingMessages(), registry: GoalStubRegistry = GoalStubRegistry(),
+    messages: any AthleteMessagesServicing = CapturingMessages(),
+    guardian: MockGuardianService = MockGuardianService(), registry: GoalStubRegistry = GoalStubRegistry(),
     loaded: Bool = true, event: EventMessage? = nil) async -> MessageGoalsViewModel {
     coaches.stubbedInteractions = contacts
     let composer = QuickCommunicationViewModel(
@@ -86,7 +87,7 @@ final class MessageGoalsViewModelTests: XCTestCase {
                    position: "Head coach", schoolId: "s1", createdAt: "", updatedAt: ""),
       schoolName: "Duke University", templatesService: templates,
       templateVariablesService: registry, contextService: GoalStubContext(events: events),
-      schoolsService: schools, athleteMessagesService: messages, guardianService: MockGuardianService())
+      schoolsService: schools, athleteMessagesService: messages, guardianService: guardian)
     let goals = MessageGoalsViewModel(
       composer: composer, event: event, templatesService: templates, coachesService: coaches,
       today: { Self.today })

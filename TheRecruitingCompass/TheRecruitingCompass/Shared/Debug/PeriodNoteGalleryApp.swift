@@ -71,8 +71,28 @@ private struct PeriodNoteGalleryView: View {
     case "explainer-wide":
       NavigationStack { HelpSectionDetailView(section: .recruitingPeriods) }
         .environment(\.horizontalSizeClass, .regular)
+    case "coach-card":
+      MessageEntryPoint { open in
+        CoachCardView(coach: coach, schoolName: "Example State University", onQuickCommunication: open)
+          .padding()
+      }
+    case "coach-detail":
+      NavigationStack { CoachDetailView(coachId: coach.id, allCoaches: [coach]) }
+    case "coach-followup":
+      ScrollView { CoachFollowupWidget(coaches: [coach], allCoaches: [coach], schools: []) }
     default:
       QuickCommunicationView(context: QuickCommunicationContext(coach: coach, schoolName: "Example State University"))
+    }
+  }
+
+  /// Presents the sheet for a card, the way the coach lists do.
+  private struct MessageEntryPoint<Card: View>: View {
+    @ViewBuilder let card: (@escaping (QuickCommunicationContext) -> Void) -> Card
+    @State private var context: QuickCommunicationContext?
+
+    var body: some View {
+      card { context = $0 }
+        .sheet(item: $context) { QuickCommunicationView(context: $0) }
     }
   }
 

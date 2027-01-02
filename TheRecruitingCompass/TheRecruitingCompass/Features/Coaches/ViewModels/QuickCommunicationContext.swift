@@ -6,6 +6,8 @@ struct QuickCommunicationContext: Identifiable {
   let schoolName: String?
   /// Set when the message is opened from an event.
   var event: EventMessage?
+  /// The Email or Text button that opened it, if one did.
+  var channel: QuickCommunicationViewModel.SendChannel?
 
   var id: String { coach.id }
 }
