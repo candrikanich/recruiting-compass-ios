@@ -20,9 +20,19 @@ struct EditEventData {
   var registered: Bool = false
   var attended: Bool = false
   var performanceNotes: String = ""
+  /// The dates and times as the event was loaded.
+  var loadedTiming: Timing?
+
+  struct Timing: Equatable {
+    let startDate, endDate, startTime, endTime: String
+  }
+
+  private var timing: Timing {
+    Timing(startDate: startDate, endDate: endDate, startTime: startTime, endTime: endTime)
+  }
 
   static func from(_ event: FullEvent) -> EditEventData {
-    EditEventData(
+    var data = EditEventData(
       name: event.name,
       type: EventType(rawValue: event.type),
       startDate: event.startDate,
@@ -43,17 +53,16 @@ struct EditEventData {
       attended: event.attended,
       performanceNotes: event.performanceNotes ?? ""
     )
+    data.loadedTiming = data.timing
+    return data
   }
 
-  /// Ending earlier in the day than it starts means after midnight, so the next day, as when adding an event.
-  private var savedEndDate: String? {
-    let typed = endDate.isEmpty ? nil : endDate
-    guard !startTime.isEmpty, !endTime.isEmpty, endTime < startTime, (typed ?? startDate) == startDate else { return typed }
-    let formatter = DateFormatter()
-    formatter.locale = Locale(identifier: "en_US_POSIX")
-    formatter.dateFormat = "yyyy-MM-dd"
-    let nextDay = formatter.date(from: startDate).flatMap { Calendar.current.date(byAdding: .day, value: 1, to: $0) }
-    return nextDay.map(formatter.string) ?? typed
+  /// The next day, when the end time is after midnight. Nil while the dates and times are as loaded: saving an
+  /// event nobody re-timed must not change its dates.
+  var rolledEndDay: String? {
+    guard timing != loadedTiming else { return nil }
+    return EventEnd.rolledDay(
+      start: startDate, end: endDate.isEmpty ? nil : endDate, startTime: startTime, endTime: endTime)
   }
 
   func toUpdateRequest() -> EventUpdateRequest {
@@ -61,7 +70,7 @@ struct EditEventData {
       name: name.isEmpty ? nil : name,
       type: type?.rawValue,
       startDate: startDate.isEmpty ? nil : startDate,
-      endDate: savedEndDate,
+      endDate: rolledEndDay ?? (endDate.isEmpty ? nil : endDate),
       startTime: startTime.isEmpty ? nil : startTime,
       endTime: endTime.isEmpty ? nil : endTime,
       checkinTime: checkinTime.isEmpty ? nil : checkinTime,
