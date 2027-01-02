@@ -130,6 +130,12 @@ extension MessageGoalsViewModelTests {
     XCTAssertEqual(goals.composer.channel, .text)
   }
 
+  func test_phoneOnly_noButton_blankMessage_startsOnText() async {
+    let goals = await tapped(nil, email: nil)
+    goals.beginOwn()
+    XCTAssertEqual(goals.composer.channel, .text)
+  }
+
   func test_emailOnly_staysOnEmail_evenAskedForAText() async {
     let goals = await tapped(.text, phone: nil)
     goals.beginOwn()
