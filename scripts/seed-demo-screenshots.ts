@@ -36,6 +36,8 @@ const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
 
 const PARENT = { email: "dana@example.com", name: "Dana Rivera", role: "parent" } as const;
 const PLAYER = { email: "jordan@example.com", name: "Jordan Rivera", role: "player" } as const;
+// A second guardian: with only one, Family management explains why they cannot be removed yet.
+const SECOND_PARENT = { email: "alex@example.com", name: "Alex Rivera", role: "parent" } as const;
 const PASSWORD = "DemoPassword1";
 const BASEBALL_SPORT_ID = "d1aacf0c-4dfe-4ded-bca2-0e151c83cc25";
 
@@ -166,7 +168,7 @@ const SCHOOLS: SchoolSeed[] = [
 
 // What "Lookup college data" would store in schools.academic_info, with invented numbers and no prices.
 const academicInfo = (s: SchoolSeed) => ({
-  address: `100 Orchard Road, ${s.city}, ${s.state}`, city: s.city, state: s.state,
+  address: "100 Orchard Road", city: s.city, state: s.state,
   latitude: s.latitude, longitude: s.longitude,
   student_size: s.enrollment, admission_rate: s.admissionRate,
   sat_25th: 1180, sat_75th: 1390, act_25th: 25, act_75th: 31,
@@ -304,6 +306,15 @@ async function seedNotifications(userId: string) {
   ]).select("id"));
 }
 
+// Home recommends real colleges from the NCAA catalog. The web API only recommends schools that sponsor the
+// athlete's sport once any program data exists, so one made-up program leaves nothing to recommend.
+async function hideRealRecommendations() {
+  must("college_programs", await supabase.from("college_programs").upsert(
+    { school_catalog_key: "larkspur ridge university", sport: "Baseball", division: "D1", gender: "men" },
+    { onConflict: "school_catalog_key,sport,gender" },
+  ).select("id"));
+}
+
 // The app gates players on a `player` preferences row with a primary sport.
 async function seedPlayerPreferences(playerId: string) {
   await supabase.from("user_preferences").delete().eq("user_id", playerId).eq("category", "player");
@@ -352,7 +363,9 @@ async function seedTasks(playerId: string) {
 async function main() {
   const parentId = await ensureAuthUser(PARENT.email, PARENT.name, PARENT.role);
   const playerId = await ensureAuthUser(PLAYER.email, PLAYER.name, PLAYER.role);
+  const secondParentId = await ensureAuthUser(SECOND_PARENT.email, SECOND_PARENT.name, SECOND_PARENT.role);
   await upsertUserRow(parentId, PARENT.email, PARENT.name, PARENT.role);
+  await upsertUserRow(secondParentId, SECOND_PARENT.email, SECOND_PARENT.name, SECOND_PARENT.role);
   await upsertUserRow(playerId, PLAYER.email, PLAYER.name, PLAYER.role, {
     graduation_year: juniorGraduationYear(),
     primary_sport_id: BASEBALL_SPORT_ID,
@@ -361,12 +374,25 @@ async function main() {
     hometown_city: "Charlotte", hometown_state: "NC", height_inches: 74, weight_lbs: 185,
     jersey_number: "22", dominant_side: "left", profile_completeness: 92,
     phase_milestone_data: { onboarding_complete: true },
+    // A finished first-run checklist, so Home shows real tasks instead of setup steps.
+    nux_progress: {
+      version: 1, checklist: { items: {}, dismissedAt: isoOffset(-30), allCompleteAt: null },
+      firstVisits: {}, dismissals: {},
+    },
     // Explicit: web's get_athlete_status maps a null phase to grade 12, which would score the
     // seeded grade-11 tasks against the senior-year denominator.
     current_phase: "junior",
+    date_of_birth: `${juniorGraduationYear() - 18}-03-15`,
   });
   const familyId = await ensureFamily(parentId, playerId);
 
+  const { data: secondMember } = await supabase
+    .from("family_members").select("id").eq("user_id", secondParentId).maybeSingle();
+  if (!secondMember) {
+    must("second parent member", await supabase.from("family_members")
+      .insert({ family_unit_id: familyId, user_id: secondParentId, role: "parent" }).select("id"));
+  }
+  await hideRealRecommendations();
   await seedPlayerPreferences(playerId);
   await wipe(parentId, playerId);
   const ids = await seedSchoolsAndCoaches(parentId, familyId);
