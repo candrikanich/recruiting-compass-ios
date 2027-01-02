@@ -58,4 +58,14 @@ final class CoachMessageChannelUITests: XCTestCase {
   func test_followUpList_textStartsOnText() {
     assertStarts(on: "Text", scenario: "coach-followup", tapping: "Text Jordan Example")
   }
+
+  @MainActor
+  func test_coachPage_emailStartsOnEmail() {
+    assertStarts(on: "Email", scenario: "coach-detail", tapping: "Email")
+  }
+
+  @MainActor
+  func test_followUpList_emailStartsOnEmail() {
+    assertStarts(on: "Email", scenario: "coach-followup", tapping: "Email Jordan Example")
+  }
 }
