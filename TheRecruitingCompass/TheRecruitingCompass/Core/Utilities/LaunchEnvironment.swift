@@ -44,6 +44,15 @@ enum LaunchEnvironment {
     #endif
   }
 
+  /// Debug-only: `--offers-gallery` launches the offers screen on made-up data. False in Release.
+  static func showsOffersGallery(arguments: [String]) -> Bool {
+    #if DEBUG
+    arguments.contains("--offers-gallery")
+    #else
+    false
+    #endif
+  }
+
   /// Debug-only: `--read-only-gallery` launches the read-only banner, notice and forms on a made-up plan. False in Release.
   static func showsReadOnlyGallery(arguments: [String]) -> Bool {
     #if DEBUG
