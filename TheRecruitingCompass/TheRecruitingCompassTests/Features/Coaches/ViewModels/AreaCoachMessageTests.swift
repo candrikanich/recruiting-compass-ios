@@ -203,6 +203,8 @@ final class AreaCoachMessageTests: XCTestCase {
     XCTAssertTrue(goals.composer.cleanBody.contains("recruits Toledo, OH?"))
     XCTAssertFalse(goals.composer.missingInfoFields.contains { $0.id.hasPrefix("hometown") })
     XCTAssertFalse(goals.composer.offersHometownSave)
+    goals.composer.authoredValues["hometownCity"] = "Elsewhere"
+    XCTAssertTrue(goals.composer.cleanBody.contains("recruits Toledo, OH?"), "the saved one wins")
   }
 
   func test_noSavedHometown_isTyped_andFillsTheMessage() async {
