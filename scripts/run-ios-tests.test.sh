@@ -11,6 +11,8 @@ mkdir -p "$BIN"
 export STUB_DIR="$TMP" PATH="$BIN:$PATH"
 export IOS_TEST_LOCK_DIR="$TMP/state" SIM_SWEEP_KEEP_FILE="$TMP/keep" RUN_IOS_TESTS_LOG_DIR="$TMP/logs"
 export RUN_IOS_TESTS_RUNTIME_FILE="$TMP/runtime"
+# The DerivedData guard stands down under CI, and this file also runs there.
+unset CI
 
 AGENT=AAAAAAAA-0000-0000-0000-000000000001
 PERF=AAAAAAAA-0000-0000-0000-000000000002
@@ -216,6 +218,60 @@ check "a silent run is killed" eq "$rc" 124
 check "and reported as stalled" out_has "STALLED"
 check "stall final line" last_line_has "** TEST FAILED **"
 sleep 5 # let the stub's orphaned sleep finish
+
+# DerivedData stays off the internal drive (#911). $TMP is on that drive; /dev is a volume of its
+# own on every Mac, so it stands in for an external one (xcodebuild is stubbed, nothing is written).
+EXTERNAL=/dev/run-ios-tests-dd
+refused() { # <label> <run args...>
+  local label="$1"; shift
+  reset
+  local rc
+  rc=$(run "$@")
+  check "$label: exits 64" eq "$rc" 64
+  check "$label: says where to build" out_has "/Volumes/Build"
+  check "$label: nothing is built or booted" test ! -e "$TMP/calls"
+}
+allowed() { # <label> <run args...>
+  local label="$1"; shift
+  reset
+  local rc
+  rc=$(run "$@")
+  check "$label" eq "$rc" 0
+}
+
+refused "a temp folder" --derived-data "$TMP/dd"
+refused "a folder that does not exist yet" --derived-data "$TMP/not/made/yet"
+refused "/tmp" --derived-data /tmp/run-ios-tests-dd
+refused "an agent job folder" --derived-data "$HOME/.claude/jobs/none/tmp/dd"
+cd "$TMP" || exit 1
+refused "a relative path" --derived-data dd
+cd - > /dev/null || exit 1
+refused "a path that climbs off the external volume" --derived-data "/dev/..$TMP/dd"
+refused "-derivedDataPath after --" -- -derivedDataPath "$TMP/dd"
+refused "a later -derivedDataPath" -- -derivedDataPath "$EXTERNAL" -derivedDataPath "$TMP/dd"
+
+allowed "an external volume is accepted" --derived-data "$EXTERNAL"
+check "and used" test_call_has "-derivedDataPath $EXTERNAL "
+allowed "an external -derivedDataPath after -- is accepted" -- -derivedDataPath "$EXTERNAL"
+ln -s /dev "$TMP/to-external"
+allowed "a link is judged by where it leads" --derived-data "$TMP/to-external/run-ios-tests-dd"
+ln -s "$EXTERNAL" "$TMP/dangling"
+allowed "even before its target exists" --derived-data "$TMP/dangling"
+
+reset
+rc=$(CI=true run --derived-data "$TMP/dd")
+check "CI runners may use the internal drive" eq "$rc" 0
+
+# A checkout on the internal drive (~/ci, hosted runners) keeps its own default.
+mkdir -p "$TMP/checkout/scripts"
+cp -R "$SCRIPT" "$(dirname "$SCRIPT")/lib" "$TMP/checkout/scripts/"
+REAL_SCRIPT="$SCRIPT"
+SCRIPT="$TMP/checkout/scripts/run-ios-tests.sh"
+allowed "an internal checkout builds into its default"
+check "which is on the internal drive" test_call_has "/checkout/.build/DerivedData "
+allowed "naming that default is fine too" --derived-data "$TMP/checkout/.build/DerivedData"
+refused "but no other internal folder" --derived-data "$TMP/checkout/dd"
+SCRIPT="$REAL_SCRIPT"
 
 # Two runs at once: the second waits for the first instead of overlapping.
 reset
