@@ -14,6 +14,9 @@
 #   --verbose          stream all xcodebuild output, not just failures
 #   --derived-data <p> default: <this checkout>/.build/DerivedData
 #
+# A run builds about 6 GB and the internal drive is small, so outside CI a DerivedData path on it
+# (from --derived-data or -derivedDataPath) is refused, except this checkout's default.
+#
 # Every agent, worktree and the nightly share one lock (scripts/lib/ios-test-lock.sh). The build
 # happens before the lock, so builds still overlap; only simulator time is serialized. By default
 # tests run on the shared "TRC Agent iPhone" (created on first use) and it is shut down afterwards,
@@ -45,7 +48,8 @@ SHOWN='error:|Test Case .* failed|\*\* TEST|Testing failed|Fatal error'
 usage() { sed -n '2,/^set -euo/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'; }
 
 WAIT=7200 MODE=unit FRESH=0 KEEP_SIM=0 DIAGNOSTICS=0 VERBOSE=0 DESTINATION=""
-DERIVED="$REPO_DIR/.build/DerivedData"
+DEFAULT_DERIVED="$REPO_DIR/.build/DerivedData"
+DERIVED="$DEFAULT_DERIVED"
 ONLY=()
 EXTRA=()
 while [ $# -gt 0 ]; do
@@ -66,6 +70,30 @@ while [ $# -gt 0 ]; do
     *) usage >&2; exit 64 ;;
   esac
   shift
+done
+
+# Judged by volume, not by name: follow links (dangling ones too), then ask the nearest folder that
+# exists. A checkout on the internal drive (~/ci) still builds into its own default.
+require_external_derived_data() { # <path>
+  [ -z "${CI:-}" ] || return 0
+  /usr/bin/python3 -c '
+import os, sys
+path, default = map(os.path.realpath, sys.argv[1:])
+here = path
+while not os.path.exists(here):
+    here = os.path.dirname(here)
+internal = os.stat("/System/Volumes/Data").st_dev
+sys.exit(path != default and os.stat(here).st_dev == internal)
+' "$1" "$DEFAULT_DERIVED" && return 0
+  echo "run-ios-tests: DerivedData may not go on the internal drive: $1" >&2
+  echo "run-ios-tests: use this checkout's default ($DEFAULT_DERIVED) or a folder under /Volumes/Build" >&2
+  exit 64
+}
+require_external_derived_data "$DERIVED"
+previous=""
+for arg in ${EXTRA[@]+"${EXTRA[@]}"}; do
+  [ "$previous" != -derivedDataPath ] || require_external_derived_data "$arg"
+  previous="$arg"
 done
 
 if [ ${#ONLY[@]} -gt 0 ]; then
