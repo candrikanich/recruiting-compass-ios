@@ -57,6 +57,10 @@ final class MessageGoalsViewModel {
   /// The event this was opened from, which starts its message as soon as it loads.
   let event: EventMessage?
   var isParent = false
+  /// The Email or Text button that opened this, if one did.
+  @ObservationIgnored var tapped: Channel?
+  /// What the athlete asked for on this message: the button, then "Send as".
+  private var picked: Channel?
 
   private(set) var isReady = false
   private(set) var loadFailed = false
@@ -306,6 +310,14 @@ final class MessageGoalsViewModel {
       + (canDirectMessage && start == .goal(.intro) ? [.dm] : [])
   }
 
+  /// Said when the athlete asked for a text and this message has none.
+  var noTextNotice: String? {
+    guard picked == .text, hasPhone, start != .saved, unmadeChoice == nil, !channels.contains(.text) else { return nil }
+    return composer.channel == .dm
+      ? String(localized: "This message can't be sent as a text, so it's written for Instagram.")
+      : String(localized: "This message can't be sent as a text, so it's written as an email.")
+  }
+
   /// What still holds this message, in plain words.
   var blocked: String? { failure ?? unmadeChoice }
 
@@ -344,7 +356,8 @@ final class MessageGoalsViewModel {
   }
 
   func beginOwn() {
-    open(.own, channel: hasEmail ? .email : .text)
+    let asksForText = tapped == .text && hasPhone
+    open(.own, channel: asksForText || !hasEmail ? .text : .email)
   }
 
   func beginSaved(_ template: CommunicationTemplate) {
@@ -357,6 +370,7 @@ final class MessageGoalsViewModel {
     choices = Choices()
     failure = nil
     start = next
+    picked = tapped
     composer.selectTemplate(nil, channel: channel)
     MessageGoalAnalytics.picked(
       next.analyticsName, suggested: suggested.map { next == .goal($0) } ?? false)
@@ -392,6 +406,7 @@ final class MessageGoalsViewModel {
 
   func setChannel(_ next: Channel) {
     guard next != composer.channel else { return }
+    picked = next
     // A blank message is kept as is. A text shows no subject, but it's there for going back to email.
     guard start != .own else { return composer.channel = next }
     let eventId = composer.selectedEventId
@@ -402,7 +417,11 @@ final class MessageGoalsViewModel {
   /// Rewrite the message for the choices as they are now.
   private func rewrite(answers: [String: String]? = nil, eventId: String? = nil) {
     var channel = composer.channel
-    if !channels.contains(channel), let first = channels.first { channel = first }
+    if let picked, channels.contains(picked) {
+      channel = picked
+    } else if !channels.contains(channel), let first = channels.first {
+      channel = first
+    }
     composer.channel = channel
     failure = nil
     guard unmadeChoice == nil else {

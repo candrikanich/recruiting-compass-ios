@@ -202,12 +202,12 @@ private struct CoachCardActionsSection: View {
     case .email:
       if let email = coach.contactEmail {
         outreachButton(icon: "envelope.fill", color: Color.accentPrimary, label: String(localized: "Email coach"),
-                       fallback: .email(email), value: email)
+                       channel: .email, fallback: .email(email), value: email)
       }
     case .text:
       if let phone = coach.contactPhone {
         outreachButton(icon: "message.fill", color: .successGreen, label: String(localized: "Text coach"),
-                       fallback: .phone(phone), value: phone)
+                       channel: .text, fallback: .phone(phone), value: phone)
       }
     // Call is always the OS dialer, never the Quick Communication modal.
     case .call:
@@ -223,6 +223,7 @@ private struct CoachCardActionsSection: View {
 
   @ViewBuilder
   private func outreachButton(icon: String, color: Color, label: String,
+                              channel: QuickCommunicationViewModel.SendChannel,
                               fallback: CommunicationType, value: String) -> some View {
     if let onQuickCommunication {
       quickCommunicationTriggerButton(
@@ -231,7 +232,7 @@ private struct CoachCardActionsSection: View {
         label: label,
         hint: "Opens Quick Communication with templates"
       ) {
-        onQuickCommunication(QuickCommunicationContext(coach: coach, schoolName: schoolName))
+        onQuickCommunication(QuickCommunicationContext(coach: coach, schoolName: schoolName, channel: channel))
       }
     } else {
       CommunicationButton(type: fallback, value: value)

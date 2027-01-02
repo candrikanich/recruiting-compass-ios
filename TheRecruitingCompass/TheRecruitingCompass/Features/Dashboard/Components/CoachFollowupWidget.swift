@@ -91,8 +91,8 @@ struct CoachFollowupWidget: View {
             CoachFollowupRow(
               coach: coach,
               schoolName: EntityNameLookup.schoolName(for: coach.schoolId, in: schoolNameMap),
-              onEmail: { Task { await presentQuickComm(coach) } },
-              onText: { Task { await presentQuickComm(coach) } },
+              onEmail: { Task { await presentQuickComm(coach, channel: .email) } },
+              onText: { Task { await presentQuickComm(coach, channel: .text) } },
               onProfile: { profileCoachId = coach.id },
               showsOutreach: featureFlags.isEnabled(.athleteMessages)
             )
@@ -174,13 +174,14 @@ struct CoachFollowupWidget: View {
   }
 
   @MainActor
-  private func presentQuickComm(_ listed: Coach) async {
+  private func presentQuickComm(_ listed: Coach, channel: QuickCommunicationViewModel.SendChannel) async {
     let coach = await Self.coachForOutreach(listed, isPartial: followupTotal != nil) { id in
       try? await CoachesServiceImpl(supabaseManager: .shared).fetchCoach(id: id)
     }
     quickCommContext = QuickCommunicationContext(
       coach: coach,
-      schoolName: EntityNameLookup.schoolName(for: coach.schoolId, in: schoolNameMap)
+      schoolName: EntityNameLookup.schoolName(for: coach.schoolId, in: schoolNameMap),
+      channel: channel
     )
   }
 }

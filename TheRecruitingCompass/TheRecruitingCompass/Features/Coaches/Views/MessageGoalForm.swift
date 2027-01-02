@@ -11,6 +11,12 @@ struct MessageGoalForm: View {
     VStack(alignment: .leading, spacing: 16) {
       if case .goal(let goal) = goals.start {
         MessageChannelPicker(goals: goals)
+        if let notice = goals.noTextNotice {
+          Text(notice)
+            .font(.brand(.subheadline))
+            .foregroundStyle(.secondary)
+            .accessibilityIdentifier("messageGoalNoText")
+        }
         switch goal {
         case .intro where goals.composer.channel == .dm:
           EmptyView()

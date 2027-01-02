@@ -36,8 +36,10 @@ struct QuickCommunicationView: View {
     self.onSent = onSent
     let composer = goals?.composer
       ?? QuickCommunicationViewModel(coach: context.coach, schoolName: context.schoolName)
+    let goals = goals ?? MessageGoalsViewModel(composer: composer, event: context.event)
+    goals.tapped = context.channel
     _viewModel = State(initialValue: composer)
-    _goals = State(initialValue: goals ?? MessageGoalsViewModel(composer: composer, event: context.event))
+    _goals = State(initialValue: goals)
     _readiness = State(initialValue: OutreachReadinessViewModel(composer: composer))
   }
 
