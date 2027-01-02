@@ -79,6 +79,21 @@ final class AreaCoachViewModelTests: XCTestCase {
     XCTAssertNil(model.nextStep(for: coach(), saved: replied), "a failed load claims nothing")
   }
 
+  func test_nextStep_readsTheNewestContactFirst() async {
+    func dated(_ direction: Direction, _ day: String) -> Interaction {
+      Interaction(
+        id: day, type: .email, direction: direction, schoolId: "s1", coachId: "c1", subject: nil, content: nil,
+        sentiment: nil, occurredAt: "\(day)T17:00:00Z", loggedBy: nil, attachments: nil, familyUnitId: "f1",
+        createdAt: "\(day)T17:00:00Z", updatedAt: nil)
+    }
+    coaches.stubbedSchoolInteractions = [dated(.inbound, "2999-04-01"), dated(.outbound, "2999-05-01")]
+    let model = makeModel()
+    await model.loadContacts(schoolId: "s1")
+    XCTAssertNil(
+      model.nextStep(for: coach(), saved: SavedAreaCoach(coachId: "c1", source: .staffPage)),
+      "the athlete wrote last")
+  }
+
   // MARK: - Saving
 
   func test_save_writesTheWholeAnswer_andClearWritesNothing() async {

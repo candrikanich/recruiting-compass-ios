@@ -62,17 +62,17 @@ final class AreaCoachMessageTests: XCTestCase {
       familyUnitId: "f1", createdAt: "\(day)T17:00:00Z", updatedAt: nil)
   }
 
-  private func makeGoals(
+  func makeGoals(
     contacts: [Interaction] = [], isSchoolContacted: Bool? = false, coachEmail: String? = "s@x.com",
     isParent: Bool = false, athleteUserId: String = "a1", loggedBy: String = "a1", familyUnitId: String? = "f1",
     messages: any AthleteMessagesServicing = CapturingMessages(), rules: [ContactWindowRule] = [],
-    now: Date = Date()) async -> MessageGoalsViewModel {
+    now: Date = Date(), gender: String? = nil) async -> MessageGoalsViewModel {
     coaches.stubbedInteractions = contacts
     let composer = QuickCommunicationViewModel(
       coach: Coach(id: "c1", firstName: "Jordan", lastName: "Delgado", email: coachEmail, phone: nil,
                    position: "Head coach", schoolId: "s1", instagramHandle: "coachj", createdAt: "", updatedAt: ""),
       schoolName: "Lakeshore University", templatesService: templates, videoLinksService: films,
-      templateVariablesService: AreaRegistry(), contextService: AreaContext(preferences: preferences),
+      templateVariablesService: AreaRegistry(), contextService: AreaContext(preferences: preferences, gender: gender),
       schoolsService: schools, contactWindowService: ContactWindowServiceImpl(fetch: { rules }),
       athleteMessagesService: messages, guardianService: MockGuardianService(), preferenceService: preferences)
     composer.isParent = isParent
@@ -189,7 +189,7 @@ final class AreaCoachMessageTests: XCTestCase {
 
   // MARK: - Hometown
 
-  private func beginAreaCoach(_ goals: MessageGoalsViewModel, city: String = "Akron", state: String = "OH") {
+  func beginAreaCoach(_ goals: MessageGoalsViewModel, city: String = "Akron", state: String = "OH") {
     goals.begin(.areaCoach)
     goals.composer.authoredValues["programNote"] = Self.note
     goals.composer.authoredValues["hometownCity"] = city
@@ -425,10 +425,10 @@ final class RecentMessages: AthleteMessagesServicing, @unchecked Sendable {
 final class AreaFilmStub: VideoLinksManaging, @unchecked Sendable {
   var links: [VideoLink] = []
 
-  static func link(_ url: String) -> VideoLink {
+  static func link(_ url: String, health: VideoLinkHealth = .healthy) -> VideoLink {
     VideoLink(
       id: url, userId: "a1", familyUnitId: "f1", platform: .hudl, url: url, title: "Film", position: 0,
-      healthStatus: .healthy, lastHealthCheck: nil, createdAt: nil, updatedAt: nil)
+      healthStatus: health, lastHealthCheck: nil, createdAt: nil, updatedAt: nil)
   }
 
   func fetchVideoLinks(userId: String) async throws -> [VideoLink] { links }
@@ -462,6 +462,7 @@ private struct AreaRegistry: TemplateVariablesServicing {
 /// Reads the home location the way the real context does, so a save shows up on the next read.
 private struct AreaContext: TemplateContextProviding {
   let preferences: MockPreferenceService
+  var gender: String?
 
   func buildContext(coach: Coach, school: School?, athleteUserId: String?,
                     authored: [String: String], now: Date) async -> ResolverContext {
@@ -470,7 +471,7 @@ private struct AreaContext: TemplateContextProviding {
     return ResolverContext(
       tables: ["users": ["full_name": "Sam Rivera", "graduation_year": "2029"],
                "schools": ["division": school?.division ?? ""]],
-      prefs: [:], locationPrefs: saved, authored: authored, derived: ["sport": "Baseball"], metrics: [], events: [],
-      now: now)
+      prefs: gender.map { ["gender": $0] } ?? [:], locationPrefs: saved, authored: authored,
+      derived: ["sport": "Baseball"], metrics: [], events: [], now: now)
   }
 }
