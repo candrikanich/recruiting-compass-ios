@@ -366,14 +366,19 @@ final class ParentTipViewModelTests: XCTestCase {
   // MARK: - The day
 
   func test_today_followsTheTimeZoneTheDeviceIsInNow() async {
-    let original = NSTimeZone.default
-    defer { NSTimeZone.default = original }
+    let original = ProcessInfo.processInfo.environment["TZ"]
+    defer {
+      if let original { setenv("TZ", original, 1) } else { unsetenv("TZ") }
+      NSTimeZone.resetSystemTimeZone()
+    }
     // 00:30 UTC on Jan 1: already Jan 1 in Tokyo, still Dec 31 in Los Angeles.
     let now = Date(timeIntervalSince1970: 1_798_763_400)
-    NSTimeZone.default = TimeZone(identifier: "Asia/Tokyo") ?? .gmt
+    setenv("TZ", "Asia/Tokyo", 1)
+    NSTimeZone.resetSystemTimeZone()
     let viewModel = ParentTipViewModel(service: service, now: { now }, reportFailure: { _ in })
     await viewModel.show(athleteId: "a")
-    NSTimeZone.default = TimeZone(identifier: "America/Los_Angeles") ?? .gmt
+    setenv("TZ", "America/Los_Angeles", 1)
+    NSTimeZone.resetSystemTimeZone()
     await viewModel.reload()
 
     XCTAssertEqual(service.tipRequests.map(\.today), ["2027-01-01", "2026-12-31"])
