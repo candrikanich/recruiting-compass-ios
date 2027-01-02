@@ -4,11 +4,17 @@ struct OffersListView: View {
   @State private var viewModel = OffersListViewModel()
   @Namespace private var rowZoomNamespace
 
+  /// Nothing logged and no form open. An open form outranks both the empty state and the loading skeleton, so a
+  /// reload never takes it off the screen.
+  private var hasNothingToShow: Bool {
+    viewModel.allOffers.isEmpty && !viewModel.showAddForm
+  }
+
   var body: some View {
-    SkeletonReveal(isLoading: viewModel.isLoading && viewModel.allOffers.isEmpty) {
+    SkeletonReveal(isLoading: viewModel.isLoading && hasNothingToShow) {
       SkeletonListView(label: String(localized: "Loading offers"))
     } content: {
-      if viewModel.allOffers.isEmpty {
+      if hasNothingToShow {
         OfferEmptyState(
           isFilteredEmpty: false,
           onClearFilters: nil,
@@ -114,12 +120,14 @@ struct OffersListView: View {
   private var offersListContent: some View {
     ScrollView {
       LazyVStack(spacing: 0) {
-        OfferSummaryCards(
-          acceptedCount: viewModel.acceptedCount,
-          pendingCount: viewModel.pendingCount,
-          declinedCount: viewModel.declinedCount
-        )
-        .padding(.vertical, 8)
+        if !viewModel.allOffers.isEmpty {
+          OfferSummaryCards(
+            acceptedCount: viewModel.acceptedCount,
+            pendingCount: viewModel.pendingCount,
+            declinedCount: viewModel.declinedCount
+          )
+          .padding(.vertical, 8)
+        }
 
         if viewModel.showAddForm {
           AddOfferForm(
@@ -138,26 +146,33 @@ struct OffersListView: View {
           .padding(.vertical, 8)
         }
 
-        OfferFilterBar(filters: $viewModel.filters)
-          .padding(.vertical, 8)
-
-        FilteredResultsHeader(
-          resultCount: viewModel.filteredOffers.count,
-          itemName: "offer",
-          activeFilterCount: viewModel.filters.activeFilterCount
-        )
-        .padding(.horizontal, 16)
-        .padding(.vertical, 4)
-
-        if viewModel.filteredOffers.isEmpty {
-          OfferEmptyState(
-            isFilteredEmpty: true,
-            onClearFilters: { viewModel.clearFilters() }
-          )
-        } else {
-          offerCards
+        if !viewModel.allOffers.isEmpty {
+          filteredResults
         }
       }
+    }
+  }
+
+  @ViewBuilder
+  private var filteredResults: some View {
+    OfferFilterBar(filters: $viewModel.filters)
+      .padding(.vertical, 8)
+
+    FilteredResultsHeader(
+      resultCount: viewModel.filteredOffers.count,
+      itemName: "offer",
+      activeFilterCount: viewModel.filters.activeFilterCount
+    )
+    .padding(.horizontal, 16)
+    .padding(.vertical, 4)
+
+    if viewModel.filteredOffers.isEmpty {
+      OfferEmptyState(
+        isFilteredEmpty: true,
+        onClearFilters: { viewModel.clearFilters() }
+      )
+    } else {
+      offerCards
     }
   }
 

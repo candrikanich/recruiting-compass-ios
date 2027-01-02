@@ -90,6 +90,10 @@ enum AppEntryPoint {
       EventDatesGalleryApp.main()
       return true
     }
+    if LaunchEnvironment.showsOffersGallery(arguments: arguments) {
+      OffersGalleryApp.main()
+      return true
+    }
     if LaunchEnvironment.showsSharedItemsGallery(arguments: arguments) {
       SharedItemsGalleryApp.main()
       return true
