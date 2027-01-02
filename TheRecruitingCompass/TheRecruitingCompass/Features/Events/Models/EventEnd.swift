@@ -7,7 +7,8 @@ enum EventEnd {
   /// The day the event ends on when its end time is earlier in the day than its start: the next one. Nil when the
   /// end date needs no change, including an end date already set to another day.
   nonisolated static func rolledDay(start: String, end: String?, startTime: String?, endTime: String?) -> String? {
-    guard let startTime, !startTime.isEmpty, let endTime, !endTime.isEmpty, endTime < startTime,
+    // An empty start time needs no check of its own: no end time sorts before it.
+    guard let startTime, let endTime, !endTime.isEmpty, endTime < startTime,
           (end ?? start) == start, let day = try? dayStyle.parse(start)
     else { return nil }
     var calendar = Calendar(identifier: .gregorian)

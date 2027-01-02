@@ -142,6 +142,9 @@ final class EventEndTests: XCTestCase {
     moved.startDate = "2027-02-28"
     moved.endDate = "2027-02-28"
     XCTAssertEqual(moved.toUpdateRequest().endDate, "2027-03-01")
+    var onlyTheStartDate = EditEventData.from(event(end: nil, from: "23:30", to: "00:30"))
+    onlyTheStartDate.startDate = "2027-02-28"
+    XCTAssertEqual(onlyTheStartDate.toUpdateRequest().endDate, "2027-03-01")
   }
 
   private func assertRolls(_ what: String, line: UInt = #line, after edit: (inout EditEventData) -> Void) {

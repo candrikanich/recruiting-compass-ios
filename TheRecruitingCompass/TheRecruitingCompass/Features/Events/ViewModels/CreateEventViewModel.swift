@@ -22,11 +22,7 @@ final class CreateEventViewModel {
       } else if oldValue.endDate != nil {
         isEndDateRemoved = true
       }
-      if formData.endTime != nil {
-        isEndTimeRemoved = false
-      } else if oldValue.endTime != nil {
-        isEndTimeRemoved = true
-      }
+      if formData.endTime == nil, oldValue.endTime != nil { isEndTimeRemoved = true }
     }
   }
   var schools: [SchoolSummary] = []
